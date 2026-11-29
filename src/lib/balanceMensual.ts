@@ -1,3 +1,4 @@
+import { esSucursalCorporativo } from "@/lib/sucursalCorporativo";
 import type { BalanceGastoMensualFila } from "@/services/finBalGastoMensualBalance.service";
 
 export interface BalanceMensualBloque {
@@ -93,9 +94,9 @@ export function repartoIgualEnteros(total: number, cantidad: number): number[] {
  * (Cx Merc., Cx Fin, IVA, IIBB; ver `listarFilasBalanceMensual`).
  *
  * - **Global:** todas las imputaciones (cualquier sucursal).
- * - **Por sucursal:** todas las sucursales. A cada una se le suman
+ * - **Por sucursal:** todas las sucursales menos CORPORATIVO. A cada una se le suman
  *   los montos imputados directamente a esa sucursal **más** una parte **igual** del total de
- *   costos variables/fijos sin sucursal.
+ *   costos variables/fijos sin sucursal (incluye lo cargado en CORPORATIVO).
  *
  * Clasificación costos: tipo contiene `VARIABLE` → variable; `FIJO` → fijo; si no, **fijo**.
  *
@@ -112,11 +113,14 @@ export function resumenBalanceMensualDesdeFilas(
   let poolCv = 0;
   let poolCf = 0;
 
-  const byNombreFromDb = new Map(sucursalesGeneranBalance.map((s) => [s.nombre, s.id] as const));
+  const operativas = sucursalesGeneranBalance.filter((s) => !esSucursalCorporativo(s));
+  const byNombreFromDb = new Map(operativas.map((s) => [s.nombre, s.id] as const));
   const nombresSet = new Set<string>();
-  for (const s of sucursalesGeneranBalance) nombresSet.add(s.nombre);
+  for (const s of operativas) nombresSet.add(s.nombre);
   for (const f of filas) {
-    if (f.sucursalGeneraBalance) nombresSet.add(f.sucursalNombre);
+    if (f.sucursalGeneraBalance && !esSucursalCorporativo({ nombre: f.sucursalNombre })) {
+      nombresSet.add(f.sucursalNombre);
+    }
   }
   const sucursalesOrdenadas = [...nombresSet].sort((a, b) => a.localeCompare(b, "es"));
 
@@ -160,7 +164,7 @@ export function resumenBalanceMensualDesdeFilas(
     };
   });
 
-  const ventasGlobal = sucursales.reduce((acc, s) => acc + s.bloque.ventas, 0);
+  const ventasGlobal = Object.values(ventasPorSucursalNombre).reduce((acc, n) => acc + n, 0);
   return {
     global: construirBloque(ventasGlobal, gCv, gCf),
     sucursales,

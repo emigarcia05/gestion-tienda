@@ -18,6 +18,7 @@ import {
   editarFinBalGastoFinalAction,
 } from "@/actions/finBalGastosCatalogo";
 import ModalMicroLabel from "@/components/shared/ModalMicroLabel";
+import { esSucursalCorporativo, SUCURSAL_CORPORATIVO_ID } from "@/lib/sucursalCorporativo";
 import { cn } from "@/lib/utils";
 
 /** Trigger de selects en este modal: asegura texto visible (p. ej. plazo **0**) sobre `bg-card`. */
@@ -109,6 +110,15 @@ export default function CrearEditarFinBalGastoFinalModal({
   ivaInicial,
   onSuccess,
 }: Props) {
+  const sucursalesMensuales = useMemo(() => {
+    const corp = sucursales.find((s) => esSucursalCorporativo(s));
+    const resto = sucursales
+      .filter((s) => !esSucursalCorporativo(s))
+      .slice()
+      .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+    return [{ id: corp?.id ?? SUCURSAL_CORPORATIVO_ID, nombre: "CORPORATIVO" }, ...resto];
+  }, [sucursales]);
+
   const diasOpciones = useMemo(() => Array.from({ length: 28 }, (_, i) => i + 1), []);
   const plazoPagoOpciones = useMemo(() => Array.from({ length: 31 }, (_, i) => i), []);
   const normalizarPlazoPago = (value: number) => Math.max(0, Math.min(30, Math.trunc(value)));
@@ -372,22 +382,31 @@ export default function CrearEditarFinBalGastoFinalModal({
           <label className="flex flex-col gap-1">
             <ModalMicroLabel>SUCURSAL</ModalMicroLabel>
             {gastoMensual === true ? (
-              <Select
-                value={sucursalId ?? ""}
-                onValueChange={setSucursalId}
-                disabled={saving || sucursales.length === 0}
-              >
-                <SelectTrigger className={SELECT_TRIGGER_FILTER_CLASS}>
-                  <SelectValue placeholder="SELECCIONAR SUCURSAL" />
-                </SelectTrigger>
-                <SelectContent className="select-content-filtro" position="popper" side="bottom" align="start">
-                  {sucursales.map((s) => (
-                    <SelectItem key={s.id} value={s.id}>
-                      {s.nombre}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <>
+                <Select
+                  value={sucursalId ?? ""}
+                  onValueChange={setSucursalId}
+                  disabled={saving || sucursalesMensuales.length === 0}
+                >
+                  <SelectTrigger className={SELECT_TRIGGER_FILTER_CLASS}>
+                    <SelectValue placeholder="SELECCIONAR SUCURSAL" />
+                  </SelectTrigger>
+                  <SelectContent className="select-content-filtro" position="popper" side="bottom" align="start">
+                    {sucursalesMensuales.map((s) => (
+                      <SelectItem key={s.id} value={s.id}>
+                        {s.nombre}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {esSucursalCorporativo(
+                  sucursalesMensuales.find((s) => s.id === sucursalId) ?? { id: sucursalId }
+                ) ? (
+                  <p className="text-xs text-muted-foreground">
+                    El monto se reparte en partes iguales entre las sucursales.
+                  </p>
+                ) : null}
+              </>
             ) : gastoMensual === false ? (
               <>
                 <div
@@ -442,71 +461,73 @@ export default function CrearEditarFinBalGastoFinalModal({
             </Select>
           </label>
 
-          <label className="flex flex-col gap-1">
-            <ModalMicroLabel>DÍA DEVENGADO</ModalMicroLabel>
-            <Select
-              value={
-                gastoMensual === true && diaDevengado != null ? String(diaDevengado) : undefined
-              }
-              onValueChange={(v) => setDiaDevengado(Number(v))}
-              disabled={saving || gastoMensual !== true}
-            >
-              <SelectTrigger className={SELECT_TRIGGER_FILTER_CLASS}>
-                <SelectValue
-                  placeholder={
-                    gastoMensual === true
-                      ? "SELECCIONAR DÍA"
-                      : gastoMensual === false
-                        ? "NO APLICA (EVENTUAL)"
-                        : "SELECCIONAR TIPO DE GASTO PRIMERO"
-                  }
-                />
-              </SelectTrigger>
-              <SelectContent className="select-content-filtro max-h-60" position="popper" side="bottom" align="start">
-                {diasOpciones.map((d) => (
-                  <SelectItem key={d} value={String(d)}>
-                    {d}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </label>
+          <div className="grid grid-cols-2 gap-3">
+            <label className="flex min-w-0 flex-col gap-1">
+              <ModalMicroLabel>DÍA DEVENGADO</ModalMicroLabel>
+              <Select
+                value={
+                  gastoMensual === true && diaDevengado != null ? String(diaDevengado) : undefined
+                }
+                onValueChange={(v) => setDiaDevengado(Number(v))}
+                disabled={saving || gastoMensual !== true}
+              >
+                <SelectTrigger className={SELECT_TRIGGER_FILTER_CLASS}>
+                  <SelectValue
+                    placeholder={
+                      gastoMensual === true
+                        ? "SELECCIONAR DÍA"
+                        : gastoMensual === false
+                          ? "NO APLICA"
+                          : "ELEGÍ EL TIPO"
+                    }
+                  />
+                </SelectTrigger>
+                <SelectContent className="select-content-filtro max-h-60" position="popper" side="bottom" align="start">
+                  {diasOpciones.map((d) => (
+                    <SelectItem key={d} value={String(d)}>
+                      {d}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </label>
 
-          <label className="flex flex-col gap-1">
-            <ModalMicroLabel>PLAZO DE PAGO</ModalMicroLabel>
-            <Select
-              value={
-                gastoMensual === true && typeof vencimiento === "number"
-                  ? String(vencimiento)
-                  : undefined
-              }
-              onValueChange={(v) => setVencimiento(normalizarPlazoPago(Number(v)))}
-              disabled={saving || gastoMensual !== true}
-            >
-              <SelectTrigger className={GASTO_FINAL_SELECT_TRIGGER_CLASS}>
-                <SelectValue
-                  placeholder={
-                    gastoMensual === true
-                      ? "SELECCIONAR PLAZO (DÍAS)"
-                      : gastoMensual === false
-                        ? "NO APLICA (EVENTUAL)"
-                        : "SELECCIONAR TIPO DE GASTO PRIMERO"
-                  }
-                >
-                  {gastoMensual === true && typeof vencimiento === "number"
+            <label className="flex min-w-0 flex-col gap-1">
+              <ModalMicroLabel>PLAZO DE PAGO</ModalMicroLabel>
+              <Select
+                value={
+                  gastoMensual === true && typeof vencimiento === "number"
                     ? String(vencimiento)
-                    : undefined}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent className="select-content-filtro max-h-60" position="popper" side="bottom" align="start">
-                {plazoPagoOpciones.map((d) => (
-                  <SelectItem key={d} value={String(d)}>
-                    {d}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </label>
+                    : undefined
+                }
+                onValueChange={(v) => setVencimiento(normalizarPlazoPago(Number(v)))}
+                disabled={saving || gastoMensual !== true}
+              >
+                <SelectTrigger className={GASTO_FINAL_SELECT_TRIGGER_CLASS}>
+                  <SelectValue
+                    placeholder={
+                      gastoMensual === true
+                        ? "SELECCIONAR PLAZO"
+                        : gastoMensual === false
+                          ? "NO APLICA"
+                          : "ELEGÍ EL TIPO"
+                    }
+                  >
+                    {gastoMensual === true && typeof vencimiento === "number"
+                      ? String(vencimiento)
+                      : undefined}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent className="select-content-filtro max-h-60" position="popper" side="bottom" align="start">
+                  {plazoPagoOpciones.map((d) => (
+                    <SelectItem key={d} value={String(d)}>
+                      {d}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </label>
+          </div>
 
           {gastoMensual === false ? (
             <p className="text-xs text-muted-foreground -mt-1">

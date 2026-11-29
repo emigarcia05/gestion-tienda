@@ -3,6 +3,7 @@
  * para la pantalla `/finanzas/balance/gastos`.
  */
 import type { IvaProveedor } from "@prisma/client";
+import { esSucursalCorporativo } from "@/lib/sucursalCorporativo";
 import { prisma } from "@/lib/prisma";
 import {
   esGastoReemplazadoPorLibro,
@@ -63,11 +64,11 @@ export interface BalanceGastoMensualFila {
   fechaDevengoIso: string;
   sucursalNombre: string;
   /**
-   * La imputación tiene sucursal real (entra a su columna). Sin sucursal queda en false
-   * y, si `sucursalCentroCosto`, entra al reparto.
+   * La imputación tiene sucursal de local (entra a su columna). Sin sucursal, o sucursal
+   * CORPORATIVO, queda en false y, si `sucursalCentroCosto`, entra al reparto igual.
    */
   sucursalGeneraBalance: boolean;
-  /** Sin sucursal (libros) entra al pool de reparto. */
+  /** Sin sucursal (libros) o CORPORATIVO entra al pool de reparto. */
   sucursalCentroCosto: boolean;
   tipoGastoNombre: string;
   /** `bal_gasto.gasto_mensual`: recurrente mensual vs eventual (único). */
@@ -379,7 +380,7 @@ export async function listarImputacionesMensualesBalance(params: {
     orderBy: [{ mes: "asc" }, { createdAt: "asc" }],
     include: {
       imputacionSucursal: {
-        select: { nombre: true },
+        select: { id: true, nombre: true },
       },
       gastoFinal: {
         select: {
@@ -387,7 +388,7 @@ export async function listarImputacionesMensualesBalance(params: {
           diaDevengado: true,
           vencimiento: true,
           comentarios: true,
-          sucursal: { select: { nombre: true } },
+          sucursal: { select: { id: true, nombre: true } },
           proveedor: { select: { nombre: true } },
           gasto: {
             select: {
@@ -427,6 +428,7 @@ export async function listarImputacionesMensualesBalance(params: {
     const gastoFinalComentarios = comRaw.length > 0 ? comRaw.toUpperCase() : null;
 
     const sucursalDisplay = r.imputacionSucursal ?? gf.sucursal;
+    const corporativo = sucursalDisplay != null && esSucursalCorporativo(sucursalDisplay);
 
     return {
       id: r.id,
@@ -435,7 +437,7 @@ export async function listarImputacionesMensualesBalance(params: {
       anio: anioFila,
       fechaDevengoIso,
       sucursalNombre: sucursalDisplay?.nombre.toUpperCase() ?? "—",
-      sucursalGeneraBalance: sucursalDisplay != null,
+      sucursalGeneraBalance: sucursalDisplay != null && !corporativo,
       sucursalCentroCosto: sucursalDisplay != null,
       tipoGastoNombre: gf.gasto.rubro.tipo.nombre.toUpperCase(),
       esGastoMensual: gf.gastoMensual,

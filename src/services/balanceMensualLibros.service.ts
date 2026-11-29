@@ -18,6 +18,7 @@ import {
   listarImputacionesMensualesBalance,
   type BalanceGastoMensualFila,
 } from "@/services/finBalGastoMensualBalance.service";
+import { esSucursalCorporativo } from "@/lib/sucursalCorporativo";
 import {
   mapaSucursalIdPorCodigo,
   SELECT_SUCURSAL_VENTA,
@@ -139,14 +140,16 @@ function filasDeLibro(
     const monto = Math.round(montoRaw);
     if (monto === 0) continue;
     const suc = sucursalId ? sucursales.get(sucursalId) : undefined;
+    const corporativo =
+      sucursalId != null && esSucursalCorporativo({ id: sucursalId, nombre: suc?.nombre });
     out.push({
       id: `libro:${libro}:${sucursalId ?? "reparto"}`,
       gastoFinalId: "",
       mes,
       anio,
       fechaDevengoIso: fechaIso,
-      sucursalNombre: suc?.nombre ?? SUCURSAL_REPARTO_LIBROS,
-      sucursalGeneraBalance: suc != null,
+      sucursalNombre: corporativo ? "CORPORATIVO" : (suc?.nombre ?? SUCURSAL_REPARTO_LIBROS),
+      sucursalGeneraBalance: suc != null && !corporativo,
       sucursalCentroCosto: true,
       tipoGastoNombre: TIPO_GASTO_LIBROS_BALANCE,
       esGastoMensual: true,

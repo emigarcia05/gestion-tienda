@@ -3,6 +3,7 @@ import {
   partCostosVariablesFijos,
   repartoIgualEnteros,
 } from "@/lib/balanceMensual";
+import { esSucursalCorporativo } from "@/lib/sucursalCorporativo";
 
 /** Clave sintética para la fila de reparto de lo que no tiene sucursal (pool). */
 export const BALANCE_MENSUAL_RUBRO_REPARTO_CC = "__reparto_cc__" as const;
@@ -30,9 +31,13 @@ function sucursalesOrdenadasComoResumen(
   sucursalesGeneranBalance: { id: string; nombre: string }[],
 ): string[] {
   const nombresSet = new Set<string>();
-  for (const s of sucursalesGeneranBalance) nombresSet.add(s.nombre);
+  for (const s of sucursalesGeneranBalance) {
+    if (!esSucursalCorporativo(s)) nombresSet.add(s.nombre);
+  }
   for (const f of filas) {
-    if (f.sucursalGeneraBalance) nombresSet.add(f.sucursalNombre);
+    if (f.sucursalGeneraBalance && !esSucursalCorporativo({ nombre: f.sucursalNombre })) {
+      nombresSet.add(f.sucursalNombre);
+    }
   }
   return [...nombresSet].sort((a, b) => a.localeCompare(b, "es"));
 }
