@@ -1,13 +1,12 @@
 /**
- * Ventas Mensuales: suma de comprobantes de venta (`vtas_comprobantes`) por sucursal y mes.
+ * Suma de comprobantes de venta (`vtas_comprobantes`) por sucursal y mes.
  * Fiscal y no fiscal suman `imp_total × cotizacion`; las NC restan. Solo comprobantes con
- * `fecha >= VENTAS_MENSUALES_DESDE_ISO` (sin backfill). Fuente de las ventas del Balance mensual.
+ * `fecha >= VENTAS_MENSUALES_DESDE_ISO` (sin backfill). La usan el Balance mensual y el tablero.
  */
 
 import { esFacturaTipo, esFacturaTipoNotaCredito } from "@/lib/factura";
 import { prismaDateOnlyFromIsoYmd } from "@/lib/fechaArgentina";
 import { prisma } from "@/lib/prisma";
-import { mesAnioCalendarioArgentina } from "@/services/finBalGastoMensualBalance.service";
 
 /** Primer día que se suma (los comprobantes anteriores no cuentan). */
 export const VENTAS_MENSUALES_DESDE_ISO = "2026-10-26";
@@ -22,17 +21,6 @@ const TIPOS_VENTA = [
 export interface SucursalGeneraBalanceOption {
   id: string;
   nombre: string;
-}
-
-export interface VentasMensualesPeriodo {
-  mes: number;
-  anio: number;
-  porSucursalId: Record<string, number>;
-}
-
-export interface VentasMensualesData {
-  periodos: VentasMensualesPeriodo[];
-  sucursales: SucursalGeneraBalanceOption[];
 }
 
 function redondear2(n: number): number {
@@ -151,30 +139,4 @@ export async function ventasPorSucursalNombreMes(
     if (monto !== undefined) out[s.nombre] = monto;
   }
   return out;
-}
-
-/** Grilla de Ventas Mensuales: un periodo por mes, del mes AR actual hacia atrás hasta el mes de inicio. */
-export async function listarVentasMensuales(): Promise<VentasMensualesData> {
-  const actual = mesAnioCalendarioArgentina();
-  const inicio = fechaDesdeVentas();
-  const mesInicio = inicio.getUTCMonth() + 1;
-  const anioInicio = inicio.getUTCFullYear();
-  const hasta = actual.mes === 12 ? primerDiaMes(1, actual.anio + 1) : primerDiaMes(actual.mes + 1, actual.anio);
-
-  const [sucursales, porPeriodo] = await Promise.all([
-    listarSucursalesGeneraBalance(),
-    sumarVentasPorPeriodoYSucursal(inicio, hasta),
-  ]);
-
-  const periodos: VentasMensualesPeriodo[] = [];
-  let { mes, anio } = actual;
-  while (anio > anioInicio || (anio === anioInicio && mes >= mesInicio)) {
-    periodos.push({ mes, anio, porSucursalId: porPeriodo.get(clavePeriodo(mes, anio)) ?? {} });
-    mes -= 1;
-    if (mes < 1) {
-      mes = 12;
-      anio -= 1;
-    }
-  }
-  return { periodos, sucursales };
 }

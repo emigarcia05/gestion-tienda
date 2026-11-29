@@ -223,7 +223,7 @@ export async function actualizarPlazosPagosProveedoresMercaderia(
 /**
  * Lista únicamente los proveedores con `proveedor_mercaderia = false`
  * (contraparte de `getProveedoresMercaderia`). Alimenta la columna
- * "PROVEEDORES" de `/finanzas/balance/catalogo-gastos`, donde se gestiona
+ * "PROVEEDORES" del modal Gestionar Gastos (`/finanzas/balance/gastos`), donde se gestiona
  * el catálogo maestro de proveedores "no de mercadería" (gastos operativos,
  * servicios, impuestos, etc.). Usa el mismo índice
  * `proveedores_proveedor_mercaderia_idx`.

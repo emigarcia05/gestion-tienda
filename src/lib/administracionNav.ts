@@ -120,20 +120,6 @@ const balanceScreens: AdmScreenDef[] = [
     permiso: PERMISOS.finanzas.acceso,
   },
   {
-    id: "catalogo-gastos",
-    label: "Catálogo Gastos",
-    href: F.balance.catalogoGastos,
-    icon: "folder-tree",
-    permiso: PERMISOS.finanzas.acceso,
-  },
-  {
-    id: "ventas-mensuales",
-    label: "Ventas Mensuales",
-    href: F.balance.ventasMensuales,
-    icon: "circle-dollar",
-    permiso: PERMISOS.finanzas.acceso,
-  },
-  {
     id: "cx-merc-vend",
     label: "Cx Merc. Vend.",
     href: F.balance.cxMercVend,
@@ -435,7 +421,7 @@ function collectPillarScreens(pillar: AdmPillarDef): AdmScreenDef[] {
 }
 
 export function isAdmScreenActive(pathname: string, screen: AdmScreenDef): boolean {
-  // Prefijo más largo gana entre todos los screens (ej. Balance Gastos vs Catálogo Gastos).
+  // Prefijo más largo gana entre todos los screens.
   let best: AdmScreenDef | null = null;
   for (const pillar of [...FIN_PILLARS, ...ADM_PILLARS]) {
     for (const s of collectPillarScreens(pillar)) {

@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { Check, Pencil, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -12,7 +13,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog } from "@/components/ui/dialog";
 import AppModal from "@/components/shared/AppModal";
-import ClassicFilteredTableLayout from "@/components/shared/ClassicFilteredTableLayout";
 import CatalogoFinderColumn from "@/components/shared/catalogo-finder/CatalogoFinderColumn";
 import CatalogoFinderRow from "@/components/shared/catalogo-finder/CatalogoFinderRow";
 import CatalogoFinderEmpty from "@/components/shared/catalogo-finder/CatalogoFinderEmpty";
@@ -30,17 +30,19 @@ import type {
   FinBalGastoJerarquiaTipo,
 } from "@/services/finBalGastosCatalogo.service";
 import type { ProveedorListItem } from "@/services/proveedor.service";
+import { obtenerFinBalGastosCatalogoAction } from "@/actions/finBalGastosCatalogo";
 
 /**
- * Página del catálogo jerárquico Finanzas → Balance → Gastos.
+ * Finder del catálogo de gastos, abierto desde ACCIONES → Gestionar Gastos
+ * en `/finanzas/balance/gastos`.
  *
- * Layout tipo Finder de 4 columnas:
- *   [TIPOS]  →  [RUBROS]  →  [GASTOS]  →  [GASTO FINAL]
+ * Layout tipo Finder de 5 columnas:
+ *   [TIPOS]  →  [RUBROS]  →  [GASTOS]  →  [GASTO FINAL]  →  [indicadores]
  *
- * Las 4 primeras columnas son cascada: tipo → rubro → gasto (`bal_gasto_cat`,
+ * Las primeras columnas son cascada: tipo → rubro → gasto (`bal_gasto_cat`,
  * sin proveedor) → filas de `bal_gasto` (proveedor, sucursal, mensual o no,
  * día devengado y plazo de pago en la UI de columna GASTO FINAL).
- * La gestión de **PROVEEDORES** se resuelve con un botón en el header que
+ * La gestión de **PROVEEDORES** se resuelve con un botón del modal que
  * abre un modal autónomo (lista + búsqueda + alta/edición), reutilizando
  * `ProveedorModal` de `/administrador/proveedores/proveedores`.
  *
@@ -57,14 +59,8 @@ import type { ProveedorListItem } from "@/services/proveedor.service";
  */
 
 interface Props {
-  jerarquia: FinBalGastoJerarquiaTipo[];
-  /**
-   * Lista de proveedores "no-mercadería" (payload del servicio
-   * `getProveedoresNoMercaderia`). Se usa en el modal de **PROVEEDORES**
-   * (lectura + búsqueda + apertura del modal en edición).
-   */
-  proveedores: ProveedorListItem[];
-  sucursales: { id: string; nombre: string }[];
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
   esEditor: boolean;
 }
 
@@ -119,12 +115,15 @@ type ModalEliminarGastoFinalState =
   | { open: true; id: string; proveedorNombre: string; sucursalNombre: string };
 
 export default function FinBalGastosCatalogoPageClient({
-  jerarquia,
-  proveedores,
-  sucursales,
+  open,
+  onOpenChange,
   esEditor,
 }: Props) {
   const router = useRouter();
+  const [jerarquia, setJerarquia] = useState<FinBalGastoJerarquiaTipo[]>([]);
+  const [proveedores, setProveedores] = useState<ProveedorListItem[]>([]);
+  const [sucursales, setSucursales] = useState<{ id: string; nombre: string }[]>([]);
+  const [cargando, setCargando] = useState(false);
   const [selectedTipoId, setSelectedTipoId] = useState<string | null>(null);
   const [selectedRubroId, setSelectedRubroId] = useState<string | null>(null);
   const [selectedGastoId, setSelectedGastoId] = useState<string | null>(null);
@@ -229,9 +228,41 @@ export default function FinBalGastosCatalogoPageClient({
     setSelectedGastoId(id);
   }
 
+  const cargarCatalogo = useCallback(async () => {
+    setCargando(true);
+    const res = await obtenerFinBalGastosCatalogoAction();
+    setCargando(false);
+    if (!res.ok) {
+      toast.error(res.error);
+      return;
+    }
+    setJerarquia(res.data.jerarquia);
+    setProveedores(res.data.proveedores);
+    setSucursales(res.data.sucursales);
+  }, []);
+
+  useEffect(() => {
+    if (!open) {
+      setSelectedTipoId(null);
+      setSelectedRubroId(null);
+      setSelectedGastoId(null);
+      return;
+    }
+    void cargarCatalogo();
+  }, [open, cargarCatalogo]);
+
   function onSuccessRefresh() {
+    void cargarCatalogo();
     router.refresh();
   }
+
+  const hijoAbierto =
+    crearEditar.open ||
+    eliminar.open ||
+    proveedorModal.open ||
+    proveedoresModalOpen ||
+    gastoFinalModal.open ||
+    eliminarGastoFinal.open;
 
   function openProveedorNuevo() {
     setProveedoresModalOpen(false);
@@ -263,18 +294,37 @@ export default function FinBalGastosCatalogoPageClient({
   }
 
   return (
-    <ClassicFilteredTableLayout
-      title="FINANZAS"
-      subtitle="Balance · Catálogo Gastos"
-      contentWidth="full"
-      actions={
-        <Button type="button" className="h-10 px-4" onClick={() => setProveedoresModalOpen(true)}>
-          PROVEEDORES
-        </Button>
-      }
+    <>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next && hijoAbierto) return;
+        onOpenChange(next);
+      }}
     >
-      <div className="flex-1 min-h-0 w-full overflow-hidden py-4">
-        <div className="grid h-full min-h-0 grid-cols-5 gap-3">
+      <AppModal
+        title="Gestionar Gastos"
+        size="xl"
+        className="max-w-[min(90rem,calc(100%-2rem))]"
+        scrollBody={false}
+        actions={
+          <Button
+            type="button"
+            variant="outline"
+            className="h-10 px-4"
+            onClick={() => setProveedoresModalOpen(true)}
+          >
+            Proveedores
+          </Button>
+        }
+      >
+        <div className="relative h-[32rem] min-h-0 w-full">
+          {cargando ? (
+            <p className="absolute inset-0 z-10 flex items-center justify-center bg-gris text-sm text-muted-foreground">
+              Cargando…
+            </p>
+          ) : null}
+          <div className="grid h-full min-h-0 grid-cols-5 gap-3">
           <CatalogoFinderColumn
             titulo="TIPOS"
             subtitulo={`${jerarquia.length} registro${jerarquia.length === 1 ? "" : "s"}`}
@@ -554,6 +604,8 @@ export default function FinBalGastosCatalogoPageClient({
 
         </div>
       </div>
+      </AppModal>
+    </Dialog>
 
       {/* Modal único de alta/edición para los 3 niveles */}
       {crearEditar.open && (
@@ -731,6 +783,6 @@ export default function FinBalGastosCatalogoPageClient({
           />
         )}
       </Dialog>
-    </ClassicFilteredTableLayout>
+    </>
   );
 }

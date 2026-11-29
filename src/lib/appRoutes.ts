@@ -103,8 +103,6 @@ export const APP_ROUTES = {
       raiz: `${FINANZAS}/balance`,
       balanceMensual: `${FINANZAS}/balance/balance-mensual`,
       gastos: `${FINANZAS}/balance/gastos`,
-      catalogoGastos: `${FINANZAS}/balance/catalogo-gastos`,
-      ventasMensuales: `${FINANZAS}/balance/ventas-mensuales`,
       cxMercVend: `${FINANZAS}/balance/cx-merc-vend`,
       cxFinCobros: `${FINANZAS}/balance/cx-fin-cobros`,
       balanceIva: `${FINANZAS}/balance/balance-iva`,
@@ -315,8 +313,10 @@ export const LEGACY_ROUTE_REDIRECTS: readonly (readonly [string, string])[] = [
 
   // Finanzas · BALANCE
   ["/finanzas/balance/mensual", R.finanzas.balance.balanceMensual],
-  ["/finanzas/balance/gastos/catalogo", R.finanzas.balance.catalogoGastos],
-  ["/finanzas/balance/vtas", R.finanzas.balance.ventasMensuales],
+  ["/finanzas/balance/gastos/catalogo", R.finanzas.balance.gastos],
+  ["/finanzas/balance/catalogo-gastos", R.finanzas.balance.gastos],
+  ["/finanzas/balance/vtas", R.finanzas.balance.balanceMensual],
+  ["/finanzas/balance/ventas-mensuales", R.finanzas.balance.balanceMensual],
 
   // Finanzas · OPERACIONES
   ["/finanzas/control-comprobantes", R.finanzas.operaciones.compCompras],

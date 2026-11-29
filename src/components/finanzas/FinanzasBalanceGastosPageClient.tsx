@@ -30,6 +30,7 @@ import ClassicFilteredTableLayout from "@/components/shared/ClassicFilteredTable
 import TablaGastos, { type BalanceGastoMensualFila } from "@/components/finanzas/TablaGastos";
 import BalanceMensualGastoHistoricoModal from "@/components/finanzas/BalanceMensualGastoHistoricoModal";
 import EliminarFinBalGastoMensualModal from "@/components/finanzas/EliminarFinBalGastoMensualModal";
+import FinBalGastosCatalogoPageClient from "@/components/finanzas/FinBalGastosCatalogoPageClient";
 import GastoUnicoBalanceModal from "@/components/finanzas/GastoUnicoBalanceModal";
 import IvaDiscriminaCargaMesModal from "@/components/finanzas/IvaDiscriminaCargaMesModal";
 import RegistrarMontoPagoFinBalGastoMensualModal from "@/components/finanzas/RegistrarMontoPagoFinBalGastoMensualModal";
@@ -187,6 +188,7 @@ export default function FinanzasBalanceGastosPageClient({
   const [filaRegistrarMontoPago, setFilaRegistrarMontoPago] = useState<BalanceGastoMensualFila | null>(null);
   const [eliminar, setEliminar] = useState<{ id: string; etiqueta: string } | null>(null);
   const [gastoUnicoOpen, setGastoUnicoOpen] = useState(false);
+  const [catalogoOpen, setCatalogoOpen] = useState(false);
   const [historicoOpen, setHistoricoOpen] = useState(false);
   const [historicoGastoFinalId, setHistoricoGastoFinalId] = useState<string | null>(null);
   const [ivaCargaMesModalOpen, setIvaCargaMesModalOpen] = useState(false);
@@ -353,8 +355,8 @@ export default function FinanzasBalanceGastosPageClient({
         subtitle="Gastos"
         contentWidth="full"
         actions={
-          esEditor ? (
-            <div className="flex flex-wrap items-center gap-2">
+          <>
+            {esEditor ? (
               <Button
                 type="button"
                 onClick={() => void handleCargarMes()}
@@ -371,8 +373,10 @@ export default function FinanzasBalanceGastosPageClient({
                 ) : (
                   <Plus className="h-4 w-4 shrink-0" aria-hidden />
                 )}
-                GASTO FIJO
+                Nuevo Gasto Fijo
               </Button>
+            ) : null}
+            {esEditor ? (
               <Button
                 type="button"
                 onClick={() => setGastoUnicoOpen(true)}
@@ -380,10 +384,17 @@ export default function FinanzasBalanceGastosPageClient({
                 className="h-10 px-4 gap-2"
               >
                 <Plus className="h-4 w-4 shrink-0" aria-hidden />
-                GASTO EVENTUAL
+                Nuevo Gasto Eventual
               </Button>
-            </div>
-          ) : undefined
+            ) : null}
+            <Button
+              type="button"
+              onClick={() => setCatalogoOpen(true)}
+              className="h-10 px-4"
+            >
+              Gestionar Gastos
+            </Button>
+          </>
         }
         filters={
           <FilterBar className="filtros-contenedor-tienda bg-card">
@@ -622,6 +633,12 @@ export default function FinanzasBalanceGastosPageClient({
         id={eliminar?.id ?? null}
         etiqueta={eliminar?.etiqueta ?? null}
         onSuccess={() => router.refresh()}
+      />
+
+      <FinBalGastosCatalogoPageClient
+        open={catalogoOpen}
+        onOpenChange={setCatalogoOpen}
+        esEditor={esEditor}
       />
 
       <GastoUnicoBalanceModal

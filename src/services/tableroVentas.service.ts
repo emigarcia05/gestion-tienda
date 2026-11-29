@@ -28,7 +28,7 @@ import {
 } from "@/services/ventasMensuales.service";
 import type { ServiceResult } from "@/types/service.types";
 
-/** Misma canasta que Ventas Mensuales: factura y NC, fiscal y no fiscal. */
+/** Misma canasta que las ventas del balance: factura y NC, fiscal y no fiscal. */
 const TIPOS_VENTA = [
   "factura_fiscal",
   "factura_no_fiscal",

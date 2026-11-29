@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { revalidatePedidoUrgenteTrasCambioIvaSaldo } from "@/lib/revalidatePedidoUrgenteTrasCambioIvaSaldo";
-import { requireEditorFinanzas } from "@/lib/actionGates";
+import { requireEditorFinanzas, requireFinanzasLectura } from "@/lib/actionGates";
 import type { ActionResult } from "@/lib/types";
 import {
   crearFinBalGastoFinalSchema,
@@ -31,11 +31,18 @@ import {
   eliminarFinBalGastoFinal,
   eliminarFinBalGastoRubro,
   eliminarFinBalGastoTipo,
+  listarFinBalGastosJerarquia,
   type FinBalGastoFinalItem,
+  type FinBalGastoJerarquiaTipo,
   type FinBalGastoItem,
   type FinBalGastoRubroItem,
   type FinBalGastoTipoItem,
 } from "@/services/finBalGastosCatalogo.service";
+import { listarSucursalesParaGastos } from "@/services/finBalGastoMensualBalance.service";
+import {
+  getProveedoresNoMercaderia,
+  type ProveedorListItem,
+} from "@/services/proveedor.service";
 
 function firstZodErrorMessage(error: {
   flatten: () => { fieldErrors: Record<string, string[] | undefined>; formErrors: string[] };
@@ -50,8 +57,33 @@ function firstZodErrorMessage(error: {
 function revalidateBalancePaths(): void {
   revalidatePath("/finanzas");
   revalidatePath("/finanzas/balance/gastos");
-  revalidatePath("/finanzas/balance/catalogo-gastos");
   revalidatePedidoUrgenteTrasCambioIvaSaldo();
+}
+
+export interface CatalogoGastosModalData {
+  jerarquia: FinBalGastoJerarquiaTipo[];
+  proveedores: ProveedorListItem[];
+  sucursales: { id: string; nombre: string }[];
+}
+
+/** Lectura del finder de Gestionar Gastos (modal de `/finanzas/balance/gastos`). */
+export async function obtenerFinBalGastosCatalogoAction(): Promise<
+  ActionResult<CatalogoGastosModalData>
+> {
+  const gate = await requireFinanzasLectura();
+  if (gate) return gate;
+
+  try {
+    const [jerarquia, proveedores, sucursales] = await Promise.all([
+      listarFinBalGastosJerarquia(),
+      getProveedoresNoMercaderia(),
+      listarSucursalesParaGastos(),
+    ]);
+    return { ok: true, data: { jerarquia, proveedores, sucursales } };
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : "No se pudo cargar el catálogo de gastos.";
+    return { ok: false, error: message };
+  }
 }
 
 // ─── Tipo (raíz) ──────────────────────────────────────────────────────────
