@@ -39,22 +39,38 @@ interface Props {
   proveedor?: ProveedorParaModal | null;
   /** Llamado tras guardar o eliminar para que el padre refresque. */
   onSuccess?: () => void;
+  /**
+   * Alta: precarga Proveedor Mercadería. `false` = NO (alta desde Gasto Final).
+   * Sin este prop, el alta sigue pidiendo SI/NO.
+   */
+  proveedorMercaderiaInicial?: boolean;
+  /** Alta exitosa, antes de cerrar. */
+  onCreado?: (proveedor: { id: string; nombre: string }) => void;
 }
 
-export default function ProveedorModal({ open, onOpenChange, proveedor, onSuccess }: Props) {
+export default function ProveedorModal({
+  open,
+  onOpenChange,
+  proveedor,
+  onSuccess,
+  proveedorMercaderiaInicial,
+  onCreado,
+}: Props) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const isEdit = !!proveedor;
-  const modoKey = `${open ? "abierto" : "cerrado"}:${proveedor?.id ?? "nuevo"}`;
+  const mercaderiaPrecargada = !isEdit && proveedorMercaderiaInicial != null;
+  const modoKey = `${open ? "abierto" : "cerrado"}:${proveedor?.id ?? "nuevo"}:${proveedorMercaderiaInicial ?? ""}`;
   const [modoVisto, setModoVisto] = useState(modoKey);
-  const [mercaderiaListo, setMercaderiaListo] = useState(isEdit);
+  const [mercaderiaListo, setMercaderiaListo] = useState(isEdit || mercaderiaPrecargada);
   if (modoKey !== modoVisto) {
     setModoVisto(modoKey);
-    setMercaderiaListo(isEdit);
+    setMercaderiaListo(isEdit || mercaderiaPrecargada);
   }
 
-  function handleSuccess() {
+  function handleSuccess(creado?: { id: string; nombre: string }) {
     onOpenChange(false);
+    if (creado) onCreado?.(creado);
     onSuccess?.();
     router.refresh();
   }
@@ -84,6 +100,7 @@ export default function ProveedorModal({ open, onOpenChange, proveedor, onSucces
         proveedor={proveedor ?? undefined}
         hideSubmitButton
         modalOpen={open}
+        proveedorMercaderiaInicial={isEdit ? undefined : proveedorMercaderiaInicial}
         onProveedorMercaderiaListoChange={setMercaderiaListo}
         onSuccess={handleSuccess}
         onPendingChange={setPending}

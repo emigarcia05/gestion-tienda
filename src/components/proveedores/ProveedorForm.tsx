@@ -41,7 +41,6 @@ interface Props {
     /** Política IVA persistida (solo edición: precarga SIEMPRE/NUNCA/PREGUNTA). */
     iva?: IvaProveedorValue;
   };
-  onSuccess?: () => void;
   /** Id del form para asociar botón externo con form="id". */
   id?: string;
   /** Si true, no renderiza la fila del botón Guardar (para usar botonera del modal). */
@@ -50,8 +49,15 @@ interface Props {
   onPendingChange?: (pending: boolean) => void;
   /** Desde el modal: al abrirse, reinicia “Proveedor Mercadería” en alta y precarga en edición. */
   modalOpen?: boolean;
+  /**
+   * Alta: valor inicial de Proveedor Mercadería. Sin este prop, el usuario tiene que elegir.
+   * `false` = NO (alta desde Gasto Final).
+   */
+  proveedorMercaderiaInicial?: boolean;
   /** Si el usuario ya eligió SI/NO (para deshabilitar Guardar del modal en alta). */
   onProveedorMercaderiaListoChange?: (listo: boolean) => void;
+  /** Alta exitosa: id y nombre ya normalizado, para precargar un select. */
+  onSuccess?: (creado?: { id: string; nombre: string }) => void;
 }
 
 function SubmitButton({ isEdit, pending }: { isEdit: boolean; pending: boolean }) {
@@ -70,6 +76,7 @@ export default function ProveedorForm({
   hideSubmitButton = false,
   onPendingChange,
   modalOpen = true,
+  proveedorMercaderiaInicial,
   onProveedorMercaderiaListoChange,
 }: Props) {
   const [pending, startTransition] = useTransition();
@@ -84,8 +91,10 @@ export default function ProveedorForm({
    * Edición: precarga el valor persistido.
    */
   const [proveedorMercaderia, setProveedorMercaderia] = useState<ProveedorMercaderiaSel>(() => {
-    if (!proveedor) return "";
-    return proveedor.proveedorMercaderia === false ? "no" : "si";
+    if (proveedor) return proveedor.proveedorMercaderia === false ? "no" : "si";
+    if (proveedorMercaderiaInicial === false) return "no";
+    if (proveedorMercaderiaInicial === true) return "si";
+    return "";
   });
 
   /**
@@ -132,7 +141,13 @@ export default function ProveedorForm({
   useEffect(() => {
     if (!modalOpen) return;
     if (!proveedor) {
-      setProveedorMercaderia("");
+      setProveedorMercaderia(
+        proveedorMercaderiaInicial === false
+          ? "no"
+          : proveedorMercaderiaInicial === true
+            ? "si"
+            : ""
+      );
       setEsFabrica("no");
       setPedidoUrgente("si");
     } else {
@@ -140,7 +155,7 @@ export default function ProveedorForm({
       setEsFabrica(proveedor.esFabrica === true ? "si" : "no");
       setPedidoUrgente(proveedor.pedidoUrgente === true ? "si" : "no");
     }
-  }, [modalOpen, proveedor]);
+  }, [modalOpen, proveedor, proveedorMercaderiaInicial]);
 
   useEffect(() => {
     if (!modalOpen) return;
@@ -167,17 +182,33 @@ export default function ProveedorForm({
     startTransition(async () => {
       onPendingChange?.(true);
       try {
-        const result = isEdit
-          ? await editarProveedor(proveedor.id, formData)
-          : await crearProveedor(formData);
-
-        if (result.ok) {
-          toast.success(isEdit ? "Proveedor actualizado." : "Proveedor guardado con éxito.");
-          if (!isEdit) form.reset();
+        if (isEdit) {
+          const result = await editarProveedor(proveedor.id, formData);
+          if (!result.ok) {
+            toast.error(result.error);
+            return;
+          }
+          toast.success("Proveedor actualizado.");
           onSuccess?.();
-        } else {
-          toast.error(result.error);
+          return;
         }
+
+        const result = await crearProveedor(formData);
+        if (!result.ok) {
+          toast.error(result.error);
+          return;
+        }
+        toast.success("Proveedor guardado con éxito.");
+        const creado = {
+          id: result.data.id,
+          nombre: String(formData.get("nombre") ?? "")
+            .trim()
+            .toLocaleUpperCase("es-AR"),
+        };
+        form.reset();
+        onSuccess?.(creado);
+      } catch {
+        toast.error("Error inesperado.");
       } finally {
         onPendingChange?.(false);
       }

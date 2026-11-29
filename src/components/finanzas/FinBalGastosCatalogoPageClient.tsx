@@ -643,6 +643,7 @@ export default function FinBalGastosCatalogoPageClient({
           gastoMensualInicial={gastoFinalModal.gastoMensualInicial}
           diaDevengadoInicial={gastoFinalModal.diaDevengadoInicial}
           vencimientoInicial={gastoFinalModal.vencimientoInicial}
+          onProveedorCreado={() => void cargarCatalogo()}
           comentariosInicial={
             gastoFinalModal.modo === "editar" ? gastoFinalModal.comentariosInicial : undefined
           }

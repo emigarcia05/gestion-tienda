@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
+import { Plus } from "lucide-react";
 import { Dialog } from "@/components/ui/dialog";
 import AppModal from "@/components/shared/AppModal";
 import { Button } from "@/components/ui/button";
@@ -18,13 +19,21 @@ import {
   editarFinBalGastoFinalAction,
 } from "@/actions/finBalGastosCatalogo";
 import ModalMicroLabel from "@/components/shared/ModalMicroLabel";
+import ProveedorModal from "@/components/proveedores/ProveedorModal";
 import { esSucursalCorporativo, SUCURSAL_CORPORATIVO_ID } from "@/lib/sucursalCorporativo";
+import { TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 
 /** Trigger de selects en este modal: asegura texto visible (p. ej. plazo **0**) sobre `bg-card`. */
 const GASTO_FINAL_SELECT_TRIGGER_CLASS = cn(
   SELECT_TRIGGER_FILTER_CLASS,
   "text-foreground [&_[data-slot=select-value]]:text-foreground"
+);
+
+/** Mismo alto que el select `.input-filtro-unificado`. */
+const SELECT_SIDE_ICON_BTN_CLASS = cn(
+  TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  "h-10 w-10 min-h-10 max-h-10"
 );
 
 type Modo = "crear" | "editar";
@@ -85,6 +94,8 @@ interface Props {
   /** En edición: valor persistido de **GENERA IVA CRÉDITO** (`bal_gasto.iva`). En alta no hay valor hasta que el usuario elija. */
   ivaInicial?: IvaValue;
   onSuccess?: () => void;
+  /** Tras crear un proveedor no-mercadería desde este modal (recarga el catálogo). */
+  onProveedorCreado?: () => void;
 }
 
 function comentariosNormalizadosParaEstado(raw: string | null | undefined): string {
@@ -109,6 +120,7 @@ export default function CrearEditarFinBalGastoFinalModal({
   comentariosInicial = null,
   ivaInicial,
   onSuccess,
+  onProveedorCreado,
 }: Props) {
   const sucursalesMensuales = useMemo(() => {
     const corp = sucursales.find((s) => esSucursalCorporativo(s));
@@ -133,6 +145,14 @@ export default function CrearEditarFinBalGastoFinalModal({
   /** En alta: `""` hasta elegir opción; en edición siempre `IvaValue` tras hidratar. */
   const [iva, setIva] = useState<IvaValue | "">("");
   const [saving, setSaving] = useState(false);
+  const [nuevoProveedorOpen, setNuevoProveedorOpen] = useState(false);
+  const [proveedoresAlta, setProveedoresAlta] = useState<ProveedorOpcionGastoFinal[]>([]);
+
+  const proveedoresDelSelect = useMemo(() => {
+    const porId = new Map(proveedoresOpciones.map((p) => [p.id, p]));
+    for (const alta of proveedoresAlta) porId.set(alta.id, alta);
+    return [...porId.values()].sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+  }, [proveedoresOpciones, proveedoresAlta]);
 
   useEffect(() => {
     if (!open) return;
@@ -159,6 +179,8 @@ export default function CrearEditarFinBalGastoFinalModal({
     setComentarios(
       esEdicion ? comentariosNormalizadosParaEstado(comentariosInicial) : ""
     );
+    setNuevoProveedorOpen(false);
+    setProveedoresAlta([]);
   }, [
     open,
     modo,
@@ -263,10 +285,10 @@ export default function CrearEditarFinBalGastoFinalModal({
 
   useEffect(() => {
     if (!open) return;
-    if (proveedorId && !proveedoresOpciones.some((p) => p.id === proveedorId)) {
+    if (proveedorId && !proveedoresDelSelect.some((p) => p.id === proveedorId)) {
       setProveedorId("");
     }
-  }, [open, proveedorId, proveedoresOpciones]);
+  }, [open, proveedorId, proveedoresDelSelect]);
 
   function comentariosParaPersistir(): string | null {
     const t = comentarios.trim().toLocaleUpperCase("es-AR");
@@ -320,10 +342,12 @@ export default function CrearEditarFinBalGastoFinalModal({
   const titulo = modo === "crear" ? "Nuevo Gasto Final" : "Editar Gasto Final";
 
   return (
+    <>
     <Dialog
       open={open}
       onOpenChange={(next) => {
         if (saving && !next) return;
+        if (nuevoProveedorOpen && !next) return;
         onOpenChange(next);
       }}
     >
@@ -428,29 +452,45 @@ export default function CrearEditarFinBalGastoFinalModal({
             )}
           </label>
 
-          <label className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1">
             <ModalMicroLabel>PROVEEDOR</ModalMicroLabel>
-            <Select
-              value={proveedorId ?? ""}
-              onValueChange={setProveedorId}
-              disabled={
-                saving ||
-                proveedoresOpciones.length === 0 ||
-                (gastoMensual === true && !sucursalId)
-              }
-            >
-              <SelectTrigger className={SELECT_TRIGGER_FILTER_CLASS}>
-                <SelectValue placeholder="SELECCIONAR PROVEEDOR" />
-              </SelectTrigger>
-              <SelectContent className="select-content-filtro" position="popper" side="bottom" align="start">
-                {proveedoresOpciones.map((p) => (
-                  <SelectItem key={p.id} value={p.id}>
-                    {p.nombre}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </label>
+            <div className="flex items-center gap-2">
+              <div className="min-w-0 flex-1">
+                <Select
+                  value={proveedorId ?? ""}
+                  onValueChange={setProveedorId}
+                  disabled={
+                    saving ||
+                    proveedoresDelSelect.length === 0 ||
+                    (gastoMensual === true && !sucursalId)
+                  }
+                >
+                  <SelectTrigger className={cn(SELECT_TRIGGER_FILTER_CLASS, "w-full")}>
+                    <SelectValue placeholder="SELECCIONAR PROVEEDOR" />
+                  </SelectTrigger>
+                  <SelectContent className="select-content-filtro" position="popper" side="bottom" align="start">
+                    {proveedoresDelSelect.map((p) => (
+                      <SelectItem key={p.id} value={p.id}>
+                        {p.nombre}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className={SELECT_SIDE_ICON_BTN_CLASS}
+                title="Nuevo Proveedor"
+                aria-label="Nuevo Proveedor"
+                disabled={saving}
+                onClick={() => setNuevoProveedorOpen(true)}
+              >
+                <Plus className="h-4 w-4" aria-hidden />
+              </Button>
+            </div>
+          </div>
 
           <div className="grid grid-cols-2 gap-3">
             <label className="flex min-w-0 flex-col gap-1">
@@ -588,5 +628,26 @@ export default function CrearEditarFinBalGastoFinalModal({
         </div>
       </AppModal>
     </Dialog>
+
+    <Dialog
+      open={nuevoProveedorOpen}
+      onOpenChange={(next) => !next && setNuevoProveedorOpen(false)}
+    >
+      {nuevoProveedorOpen ? (
+        <ProveedorModal
+          open={nuevoProveedorOpen}
+          onOpenChange={(next) => !next && setNuevoProveedorOpen(false)}
+          proveedorMercaderiaInicial={false}
+          onCreado={(creado) => {
+            setProveedoresAlta((prev) =>
+              prev.some((p) => p.id === creado.id) ? prev : [...prev, creado]
+            );
+            setProveedorId(creado.id);
+            onProveedorCreado?.();
+          }}
+        />
+      ) : null}
+    </Dialog>
+    </>
   );
 }
