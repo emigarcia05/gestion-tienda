@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { ChevronDown, Loader2, Plus } from "lucide-react";
+import { ChevronDown, FolderTree, Loader2, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -390,8 +390,9 @@ export default function FinanzasBalanceGastosPageClient({
             <Button
               type="button"
               onClick={() => setCatalogoOpen(true)}
-              className="h-10 px-4"
+              className="h-10 px-4 gap-2"
             >
+              <FolderTree className="h-4 w-4 shrink-0" aria-hidden />
               Gestionar Gastos
             </Button>
           </>

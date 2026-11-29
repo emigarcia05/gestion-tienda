@@ -382,31 +382,22 @@ export default function CrearEditarFinBalGastoFinalModal({
           <label className="flex flex-col gap-1">
             <ModalMicroLabel>SUCURSAL</ModalMicroLabel>
             {gastoMensual === true ? (
-              <>
-                <Select
-                  value={sucursalId ?? ""}
-                  onValueChange={setSucursalId}
-                  disabled={saving || sucursalesMensuales.length === 0}
-                >
-                  <SelectTrigger className={SELECT_TRIGGER_FILTER_CLASS}>
-                    <SelectValue placeholder="SELECCIONAR SUCURSAL" />
-                  </SelectTrigger>
-                  <SelectContent className="select-content-filtro" position="popper" side="bottom" align="start">
-                    {sucursalesMensuales.map((s) => (
-                      <SelectItem key={s.id} value={s.id}>
-                        {s.nombre}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                {esSucursalCorporativo(
-                  sucursalesMensuales.find((s) => s.id === sucursalId) ?? { id: sucursalId }
-                ) ? (
-                  <p className="text-xs text-muted-foreground">
-                    El monto se reparte en partes iguales entre las sucursales.
-                  </p>
-                ) : null}
-              </>
+              <Select
+                value={sucursalId ?? ""}
+                onValueChange={setSucursalId}
+                disabled={saving || sucursalesMensuales.length === 0}
+              >
+                <SelectTrigger className={SELECT_TRIGGER_FILTER_CLASS}>
+                  <SelectValue placeholder="SELECCIONAR SUCURSAL" />
+                </SelectTrigger>
+                <SelectContent className="select-content-filtro" position="popper" side="bottom" align="start">
+                  {sucursalesMensuales.map((s) => (
+                    <SelectItem key={s.id} value={s.id}>
+                      {s.nombre}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             ) : gastoMensual === false ? (
               <>
                 <div
