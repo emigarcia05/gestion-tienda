@@ -45,7 +45,7 @@ INSERT INTO "prod_familias" (
 SELECT
   gen_random_uuid()::text,
   c."id_rubro" || '|' || coalesce(c."id_sub_rubro", '-') || '|' || c."id_marca" || '|' || coalesce(c."id_marca_linea", '-'),
-  r."nombre" || ' · ' || coalesce(s."nombre", 'SIN SUB-RUBRO') || ' · ' || m."nombre" || ' · ' || coalesce(l."nombre", 'SIN LÍNEA'),
+  concat_ws(' · ', r."nombre", s."nombre", m."nombre", l."nombre"),
   c."id_rubro",
   c."id_sub_rubro",
   c."id_marca",

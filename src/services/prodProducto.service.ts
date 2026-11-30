@@ -118,6 +118,7 @@ export async function listarFamiliasOpciones(): Promise<OpcionCatalogoItem[]> {
 
 /** Catálogo para Gestionar Familias. Las descripciones alimentan el buscador. */
 export async function listarFamiliasCatalogo(): Promise<FamiliaCatalogoItem[]> {
+  await refrescarNombresFamilia({});
   const filas = await prisma.prodFamilia.findMany({
     orderBy: { familiaNombre: "asc" },
     select: {
