@@ -9,6 +9,7 @@ import type {
   FamiliaCatalogoItem,
   ItemSelectorFamilia,
   MarcaCatalogoItem,
+  MarcaConLineasCatalogoItem,
   OpcionCatalogoItem,
   RubroCatalogoItem,
 } from "@/lib/listaProductos";
@@ -16,11 +17,13 @@ import type { ActionResult } from "@/lib/types";
 import {
   buscarItemsFamiliaSchema,
   crearFamiliaSchema,
+  crearLineaMarcaSchema,
   crearMarcaSchema,
   crearProductosTiendaLoteSchema,
   crearRubroSchema,
   crearSubRubroSchema,
   editarFamiliaSchema,
+  editarLineaMarcaSchema,
   guardarItemsFamiliaSchema,
   editarMarcaSchema,
   editarProductoTiendaSchema,
@@ -36,20 +39,24 @@ import {
 import type { FinAnaMcCategoriaItem } from "@/lib/finAnaMcCategorias";
 import type { ItemPxListasPreciosTabla, ListaPrecioPxListasColumna } from "@/lib/pxListasPrecios";
 import {
+  crearLineaMarca,
   crearMarca,
   crearProductosTiendaLote,
   crearRubro,
   crearSubRubro,
+  editarLineaMarca,
   editarMarca,
   editarProductoTienda,
   editarRubro,
   editarSubRubro,
+  eliminarLineaMarca,
   eliminarMarca,
   eliminarProductoTienda,
   eliminarRubro,
   eliminarSubRubro,
   listarColoresOpciones,
   listarMarcasCatalogo,
+  listarMarcasConLineas,
   listarPresentacionesOpciones,
   listarRubrosCatalogo,
 } from "@/services/listaProductos.service";
@@ -256,6 +263,49 @@ export async function editarMarcaAction(raw: unknown): Promise<ActionResult<{ id
   const parsed = editarMarcaSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, error: firstZodErrorMessage(parsed.error) };
   const out = fromServiceResult(await editarMarca(parsed.data));
+  if (out.ok) revalidateListaProductos();
+  return out;
+}
+
+export async function listarMarcasConLineasAction(): Promise<
+  ActionResult<MarcaConLineasCatalogoItem[]>
+> {
+  const gate = await requireTiendaLectura();
+  if (gate) return gate;
+  try {
+    return { ok: true, data: await listarMarcasConLineas() };
+  } catch (e) {
+    console.error("[listarMarcasConLineasAction]", e);
+    return { ok: false, error: "No se pudieron listar las líneas." };
+  }
+}
+
+export async function crearLineaMarcaAction(raw: unknown): Promise<ActionResult<{ id: string }>> {
+  const gate = await requireEditorTienda();
+  if (gate) return gate;
+  const parsed = crearLineaMarcaSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, error: firstZodErrorMessage(parsed.error) };
+  const out = fromServiceResult(await crearLineaMarca(parsed.data));
+  if (out.ok) revalidateListaProductos();
+  return out;
+}
+
+export async function editarLineaMarcaAction(raw: unknown): Promise<ActionResult<{ id: string }>> {
+  const gate = await requireEditorTienda();
+  if (gate) return gate;
+  const parsed = editarLineaMarcaSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, error: firstZodErrorMessage(parsed.error) };
+  const out = fromServiceResult(await editarLineaMarca(parsed.data));
+  if (out.ok) revalidateListaProductos();
+  return out;
+}
+
+export async function eliminarLineaMarcaAction(raw: unknown): Promise<ActionResult<{ id: string }>> {
+  const gate = await requireEditorTienda();
+  if (gate) return gate;
+  const parsed = idCatalogoInputSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, error: firstZodErrorMessage(parsed.error) };
+  const out = fromServiceResult(await eliminarLineaMarca(parsed.data.id));
   if (out.ok) revalidateListaProductos();
   return out;
 }

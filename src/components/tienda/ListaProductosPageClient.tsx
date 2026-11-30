@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Boxes, FolderTree, Palette, Plus, Ruler, Tags } from "lucide-react";
+import { Boxes, FolderTree, Layers, Palette, Plus, Ruler, Tags } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import ClassicFilteredTableLayout from "@/components/shared/ClassicFilteredTableLayout";
 import PaginacionTabla from "@/components/shared/PaginacionTabla";
@@ -10,6 +10,7 @@ import FiltrosTienda from "@/components/tienda/FiltrosTienda";
 import TablaTienda from "@/components/tienda/TablaTienda";
 import AgregarProductoTiendaModal from "@/components/tienda/AgregarProductoTiendaModal";
 import GestionarFamiliasModal from "@/components/tienda/GestionarFamiliasModal";
+import GestionarLineasMarcaModal from "@/components/tienda/GestionarLineasMarcaModal";
 import GestionarCatalogosProductoTienda, {
   type CatalogoProductoTienda,
 } from "@/components/tienda/GestionarCatalogosProductoTienda";
@@ -62,6 +63,7 @@ export default function ListaProductosPageClient({
   const router = useRouter();
   const [agregarAbierto, setAgregarAbierto] = useState(false);
   const [familiasAbiertas, setFamiliasAbiertas] = useState(false);
+  const [lineasAbiertas, setLineasAbiertas] = useState(false);
   const [gestionando, setGestionando] = useState<CatalogoProductoTienda | null>(null);
   const puedeEditarCxProd = puede(rol, PERMISOS.cxPxTienda.acceso);
   const cerrarGestion = useCallback(() => setGestionando(null), []);
@@ -79,6 +81,10 @@ export default function ListaProductosPageClient({
       <Button type="button" size="sm" variant="outline" onClick={() => setGestionando("marcas")}>
         <Tags className="h-4 w-4" aria-hidden />
         Gestionar Marcas
+      </Button>
+      <Button type="button" size="sm" variant="outline" onClick={() => setLineasAbiertas(true)}>
+        <Layers className="h-4 w-4" aria-hidden />
+        Gestionar Líneas
       </Button>
       <Button type="button" size="sm" variant="outline" onClick={() => setGestionando("rubros")}>
         <FolderTree className="h-4 w-4" aria-hidden />
@@ -148,6 +154,12 @@ export default function ListaProductosPageClient({
       <GestionarCatalogosProductoTienda
         abierto={gestionando}
         onClose={cerrarGestion}
+        esEditor={esEditor}
+        onCatalogoChanged={refrescar}
+      />
+      <GestionarLineasMarcaModal
+        open={lineasAbiertas}
+        onOpenChange={setLineasAbiertas}
         esEditor={esEditor}
         onCatalogoChanged={refrescar}
       />

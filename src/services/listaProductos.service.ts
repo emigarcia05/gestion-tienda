@@ -2,13 +2,16 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import type {
   MarcaCatalogoItem,
+  MarcaConLineasCatalogoItem,
   OpcionCatalogoItem,
   RubroCatalogoItem,
 } from "@/lib/listaProductos";
 import type {
+  CrearLineaMarcaInput,
   CrearMarcaInput,
   CrearProductoTiendaItemInput,
   CrearProductosTiendaLoteInput,
+  EditarLineaMarcaInput,
   EditarProductoTiendaInput,
   CrearRubroInput,
   CrearSubRubroInput,
@@ -408,6 +411,107 @@ export async function eliminarMarca(id: string): Promise<ServiceResult<{ id: str
   } catch (error) {
     console.error("[listaProductos.service] eliminarMarca:", error);
     return { success: false, error: "No se pudo eliminar la marca." };
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Líneas de marca (`prod_marcas_linea`)
+// ---------------------------------------------------------------------------
+
+export async function listarMarcasConLineas(): Promise<MarcaConLineasCatalogoItem[]> {
+  const rows = await prisma.marca.findMany({
+    orderBy: { nombre: "asc" },
+    select: {
+      id: true,
+      nombre: true,
+      lineas: {
+        orderBy: { nombre: "asc" },
+        select: {
+          id: true,
+          nombre: true,
+          _count: { select: { prodTiendas: true } },
+        },
+      },
+    },
+  });
+  return rows.map((marca) => ({
+    id: marca.id,
+    nombre: marca.nombre,
+    lineas: marca.lineas.map((linea) => ({
+      id: linea.id,
+      nombre: linea.nombre,
+      productos: linea._count.prodTiendas,
+    })),
+  }));
+}
+
+export async function crearLineaMarca(
+  input: CrearLineaMarcaInput
+): Promise<ServiceResult<{ id: string }>> {
+  const marca = await prisma.marca.findUnique({
+    where: { id: input.idMarca },
+    select: { id: true },
+  });
+  if (!marca) return { success: false, error: "Marca no encontrada." };
+  const nombre = normalizarNombreCatalogo(input.nombre);
+  try {
+    const created = await prisma.prodMarcaLinea.create({
+      data: { idMarca: input.idMarca, nombre },
+      select: { id: true },
+    });
+    return { success: true, data: created };
+  } catch (error) {
+    if (esErrorPrisma(error, "P2002")) {
+      return { success: false, error: "La marca ya tiene una línea con ese nombre." };
+    }
+    console.error("[listaProductos.service] crearLineaMarca:", error);
+    return { success: false, error: "No se pudo crear la línea." };
+  }
+}
+
+export async function editarLineaMarca(
+  input: EditarLineaMarcaInput
+): Promise<ServiceResult<{ id: string }>> {
+  const actual = await prisma.prodMarcaLinea.findUnique({
+    where: { id: input.id },
+    select: { id: true },
+  });
+  if (!actual) return { success: false, error: "Línea no encontrada." };
+  const nombre = normalizarNombreCatalogo(input.nombre);
+  try {
+    await prisma.prodMarcaLinea.update({
+      where: { id: input.id },
+      data: { nombre },
+    });
+    return { success: true, data: { id: input.id } };
+  } catch (error) {
+    if (esErrorPrisma(error, "P2002")) {
+      return { success: false, error: "La marca ya tiene una línea con ese nombre." };
+    }
+    console.error("[listaProductos.service] editarLineaMarca:", error);
+    return { success: false, error: "No se pudo actualizar la línea." };
+  }
+}
+
+/** Bloqueada si algún `prod_lista` apunta a la línea. */
+export async function eliminarLineaMarca(id: string): Promise<ServiceResult<{ id: string }>> {
+  const linea = await prisma.prodMarcaLinea.findUnique({
+    where: { id },
+    select: { _count: { select: { prodTiendas: true } } },
+  });
+  if (!linea) return { success: false, error: "Línea no encontrada." };
+  if (linea._count.prodTiendas > 0) {
+    return {
+      success: false,
+      error: `La línea tiene ${linea._count.prodTiendas} producto(s) vinculado(s).`,
+    };
+  }
+  try {
+    await prisma.prodMarcaLinea.delete({ where: { id } });
+    return { success: true, data: { id } };
+  } catch (error) {
+    console.error("[listaProductos.service] eliminarLineaMarca:", error);
+    return { success: false, error: "No se pudo eliminar la línea." };
   }
 }
 

@@ -140,6 +140,16 @@ export const crearMarcaSchema = z.object({
 
 export const editarMarcaSchema = crearMarcaSchema.extend({ id: idCatalogoSchema });
 
+export const crearLineaMarcaSchema = z.object({
+  idMarca: idCatalogoSchema,
+  nombre: nombreCatalogoSchema,
+});
+
+export const editarLineaMarcaSchema = z.object({
+  id: idCatalogoSchema,
+  nombre: nombreCatalogoSchema,
+});
+
 export const crearRubroSchema = z.object({ nombre: nombreCatalogoSchema });
 
 export const editarRubroSchema = crearRubroSchema.extend({ id: idCatalogoSchema });
@@ -155,6 +165,8 @@ export type CrearProductosTiendaLoteInput = z.infer<typeof crearProductosTiendaL
 export type EditarProductoTiendaInput = z.infer<typeof editarProductoTiendaSchema>;
 export type CrearMarcaInput = z.infer<typeof crearMarcaSchema>;
 export type EditarMarcaInput = z.infer<typeof editarMarcaSchema>;
+export type CrearLineaMarcaInput = z.infer<typeof crearLineaMarcaSchema>;
+export type EditarLineaMarcaInput = z.infer<typeof editarLineaMarcaSchema>;
 export type CrearRubroInput = z.infer<typeof crearRubroSchema>;
 export type EditarRubroInput = z.infer<typeof editarRubroSchema>;
 export type CrearSubRubroInput = z.infer<typeof crearSubRubroSchema>;

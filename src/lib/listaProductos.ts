@@ -15,6 +15,20 @@ export type FamiliaCatalogoItem = {
   url: string;
 };
 
+/** `prod_marcas_linea` dentro de una marca. `productos` = filas `prod_lista` con ese `id_marca_linea`. */
+export type LineaMarcaCatalogoItem = {
+  id: string;
+  nombre: string;
+  productos: number;
+};
+
+/** Marca con sus líneas, en **Gestionar Líneas**. */
+export type MarcaConLineasCatalogoItem = {
+  id: string;
+  nombre: string;
+  lineas: LineaMarcaCatalogoItem[];
+};
+
 /** `prod_marcas` en **Gestionar Marcas**; `productos` = filas `prod_lista` vinculadas. */
 export type MarcaCatalogoItem = {
   id: string;

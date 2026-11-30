@@ -1521,8 +1521,25 @@ model Marca {
   codColorPedidosHistoriaItems  PedidoHistoriaItem[]
   consultaTecnica               ConsultaTecnicaRecomendacion[]
   fichasTecnicas                ConsultaTecnicaFicha[]
+  lineas                        ProdMarcaLinea[]
 
   @@map("prod_marcas")
+}
+
+/// Línea comercial de una marca. Una marca tiene muchas; el nombre es único dentro de la marca.
+model ProdMarcaLinea {
+  id        String   @id @default(cuid())
+  idMarca   String   @map("id_marca")
+  nombre    String   @db.VarChar(120)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  marca       Marca       @relation(fields: [idMarca], references: [id], onDelete: Cascade)
+  prodTiendas ProdPropio[]
+
+  @@unique([idMarca, nombre], map: "prod_marcas_linea_marca_nombre_ux")
+  @@index([idMarca], map: "prod_marcas_linea_id_marca_idx")
+  @@map("prod_marcas_linea")
 }
 
 /**
@@ -1631,6 +1648,8 @@ model ProdPropio {
   /// FK compuesta (`id_sub_rubro`, `id_rubro`) → `prod_sub_rubros`: el sub-rubro pertenece al rubro del ítem.
   idSubRubro                  String?   @map("id_sub_rubro")
   idMarca                     String?   @map("id_marca") // FK a prod_marcas
+  /// Línea de la marca (`prod_marcas_linea`). `null` = sin línea. Tiene que ser de `id_marca`.
+  idMarcaLinea                String?   @map("id_marca_linea")
   /**
    * Histórico DUX: a partir de 2026-05-28 ya no se sincroniza. La relación tienda ↔ proveedor se infiere de `listaPreciosProveedores` (vínculos manuales).
    */
@@ -1680,6 +1699,7 @@ model ProdPropio {
   rubroRelation             ProdRubro?                     @relation(fields: [idRubro], references: [id], onDelete: Restrict)
   subRubroRelation          ProdSubRubro?                  @relation(fields: [idSubRubro, idRubro], references: [id, idRubro], onDelete: Restrict)
   marcaRelation             Marca?                         @relation(fields: [idMarca], references: [id], onDelete: SetNull)
+  marcaLinea                ProdMarcaLinea?                @relation(fields: [idMarcaLinea], references: [id], onDelete: Restrict)
   presentacion              ProdPresentacion?              @relation(fields: [idPresentacion], references: [id], onDelete: SetNull)
   color                     ProdColor?                     @relation(fields: [idColor], references: [id], onDelete: SetNull)
   familia                   ProdFamilia?                   @relation(fields: [familiaId], references: [id], onDelete: SetNull)
@@ -1700,6 +1720,7 @@ model ProdPropio {
   @@index([competenciaIdPxListaGeneral], map: "prod_lista_competencia_id_px_lista_general_idx")
   @@index([descripcionTienda], map: "prod_lista_descripcion_idx")
   @@index([idMarca], map: "prod_lista_id_marca_idx")
+  @@index([idMarcaLinea], map: "prod_lista_id_marca_linea_idx")
   @@index([idRubro], map: "prod_lista_id_rubro_idx")
   @@index([idSubRubro], map: "prod_lista_id_sub_rubro_idx")
   @@index([idPresentacion], map: "prod_lista_id_presentacion_idx")
