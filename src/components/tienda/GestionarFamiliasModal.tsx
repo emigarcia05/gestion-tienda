@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { Pencil, Search } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -16,13 +16,7 @@ import {
 import { FiltroIndividualContainer } from "@/components/FilterBar";
 import AppModal from "@/components/shared/AppModal";
 import ModalMicroLabel from "@/components/shared/ModalMicroLabel";
-import {
-  crearFamiliaAction,
-  editarFamiliaAction,
-  eliminarFamiliaAction,
-  listarFamiliasCatalogoAction,
-} from "@/actions/listaProductos";
-import GestionarItemsFamiliaModal from "@/components/tienda/GestionarItemsFamiliaModal";
+import { editarFamiliaAction, listarFamiliasCatalogoAction } from "@/actions/listaProductos";
 import { matchByMultiTerm } from "@/lib/busqueda";
 import type { FamiliaCatalogoItem } from "@/lib/listaProductos";
 import { TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS } from "@/lib/ui-classes";
@@ -35,7 +29,7 @@ interface Props {
   onOpenChange: (open: boolean) => void;
   esEditor: boolean;
   onCatalogoChanged?: () => void;
-  /** Desde el «+» del producto: abre solo NUEVA FAMILIA. */
+  /** El alta ya no existe: la familia sale de la combinación del producto. */
   soloCrear?: boolean;
   onCreado?: (id: string) => void;
 }
@@ -46,20 +40,14 @@ export default function GestionarFamiliasModal({
   esEditor,
   onCatalogoChanged,
   soloCrear = false,
-  onCreado,
 }: Props) {
   const [items, setItems] = useState<FamiliaCatalogoItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [busqueda, setBusqueda] = useState("");
-  const [formOpen, setFormOpen] = useState(false);
-  const [editing, setEditing] = useState<FamiliaCatalogoItem | null>(null);
-  const [formNombre, setFormNombre] = useState("");
-  const [formUrl, setFormUrl] = useState("");
   const [fichaFiltro, setFichaFiltro] = useState<"" | "si" | "no">("");
+  const [editing, setEditing] = useState<FamiliaCatalogoItem | null>(null);
+  const [formUrl, setFormUrl] = useState("");
   const [pending, setPending] = useState(false);
-  const [itemsAbiertos, setItemsAbiertos] = useState(false);
-  const [borrarTarget, setBorrarTarget] = useState<FamiliaCatalogoItem | null>(null);
-  const [borrando, setBorrando] = useState(false);
 
   const cargar = useCallback(async () => {
     setLoading(true);
@@ -81,17 +69,16 @@ export default function GestionarFamiliasModal({
     setBusqueda("");
     setFichaFiltro("");
     setEditing(null);
-    setFormNombre("");
     setFormUrl("");
-    setBorrarTarget(null);
-    if (soloCrear) return;
-    setFormOpen(false);
+    if (soloCrear) {
+      onOpenChange(false);
+      return;
+    }
     void cargar();
-  }, [open, cargar, soloCrear]);
+  }, [open, cargar, soloCrear, onOpenChange]);
 
   const listaFiltrada = useMemo(() => {
     const q = busqueda.trim();
-    if (!q) return items;
     return items.filter((familia) => {
       if (fichaFiltro === "si" && !familia.tieneFicha) return false;
       if (fichaFiltro === "no" && familia.tieneFicha) return false;
@@ -100,38 +87,23 @@ export default function GestionarFamiliasModal({
     });
   }, [items, busqueda, fichaFiltro]);
 
-  const puedeGuardar = esEditor && formNombre.trim().length > 0 && !pending;
-
-  function abrirForm(item: FamiliaCatalogoItem | null) {
+  function abrirFicha(item: FamiliaCatalogoItem) {
     if (!esEditor || pending) return;
     setEditing(item);
-    setFormNombre(item?.nombre ?? "");
-    setFormUrl(item?.url ?? "");
-    setFormOpen(true);
+    setFormUrl(item.url);
   }
 
   async function guardar() {
-    if (!puedeGuardar) return;
+    if (!editing || pending) return;
     setPending(true);
     try {
-      const res = editing
-        ? await editarFamiliaAction({
-            id: editing.id,
-            nombre: formNombre,
-            url: formUrl,
-          })
-        : await crearFamiliaAction({ nombre: formNombre });
+      const res = await editarFamiliaAction({ id: editing.id, url: formUrl });
       if (!res.ok) {
         toast.error(res.error);
         return;
       }
-      toast.success(editing ? "Familia actualizada." : "Familia creada.");
-      if (soloCrear && !editing) {
-        onCreado?.(res.data.id);
-        onOpenChange(false);
-        return;
-      }
-      setFormOpen(false);
+      toast.success("Ficha actualizada.");
+      setEditing(null);
       await cargar();
       onCatalogoChanged?.();
     } finally {
@@ -139,32 +111,9 @@ export default function GestionarFamiliasModal({
     }
   }
 
-  async function confirmarBorrar() {
-    if (!borrarTarget || borrando) return;
-    setBorrando(true);
-    try {
-      const res = await eliminarFamiliaAction({ id: borrarTarget.id });
-      if (!res.ok) {
-        toast.error(res.error);
-        return;
-      }
-      toast.success("Familia eliminada.");
-      setBorrarTarget(null);
-      await cargar();
-      onCatalogoChanged?.();
-    } finally {
-      setBorrando(false);
-    }
-  }
-
   return (
     <>
-      <Dialog
-        open={soloCrear ? false : open}
-        onOpenChange={(next) =>
-          !pending && !borrando && !formOpen && !borrarTarget && !itemsAbiertos && onOpenChange(next)
-        }
-      >
+      <Dialog open={open && editing == null && !soloCrear} onOpenChange={(next) => !pending && onOpenChange(next)}>
         <AppModal
           title="GESTIONAR FAMILIAS"
           size="lg"
@@ -203,29 +152,18 @@ export default function GestionarFamiliasModal({
                   onChange={(e) => setBusqueda(e.target.value)}
                   placeholder="BUSCAR POR DESCRIPCIÓN..."
                   className="h-10 pl-9"
-                  aria-label="Buscar familia por descripción"
+                  aria-label="Buscar familia"
                 />
               </div>
-              {esEditor ? (
-                <Button
-                  type="button"
-                  size="icon"
-                  className="h-10 w-10 shrink-0"
-                  aria-label="Nueva familia"
-                  disabled={pending}
-                  onClick={() => abrirForm(null)}
-                >
-                  <Plus className="h-5 w-5" />
-                </Button>
-              ) : null}
             </div>
-
             <div className="min-h-[12rem]">
               {loading && items.length === 0 ? (
                 <p className="text-sm text-muted-foreground">Cargando...</p>
               ) : listaFiltrada.length === 0 ? (
                 <p className="text-sm text-muted-foreground">
-                  {items.length === 0 ? "No hay familias." : "Ninguna familia coincide con la búsqueda."}
+                  {items.length === 0
+                    ? "No hay familias. Se crean al guardar un producto."
+                    : "Ninguna familia coincide con la búsqueda."}
                 </p>
               ) : (
                 <ul className="flex max-h-[55vh] flex-col gap-2 overflow-y-auto pr-1">
@@ -234,34 +172,24 @@ export default function GestionarFamiliasModal({
                       key={familia.id}
                       className="flex items-center gap-2 rounded-md border border-border bg-card px-3 py-2"
                     >
-                      <p className="min-w-0 flex-1 truncate font-medium text-foreground">{familia.nombre}</p>
+                      <p className="min-w-0 flex-1 truncate text-sm text-foreground" title={familia.nombre}>
+                        {familia.nombre}
+                        {familia.tieneFicha ? (
+                          <span className="ml-2 text-xs text-muted-foreground">CON FICHA</span>
+                        ) : null}
+                      </p>
                       {esEditor ? (
-                        <div className="ml-2 flex shrink-0 items-center gap-1.5">
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            className={LIST_ROW_ICON_BTN_CLASS}
-                            aria-label={`Editar ${familia.nombre}`}
-                            title="Editar"
-                            disabled={pending}
-                            onClick={() => abrirForm(familia)}
-                          >
-                            <Pencil className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            className={LIST_ROW_ICON_BTN_CLASS}
-                            aria-label={`Borrar ${familia.nombre}`}
-                            title="Borrar"
-                            disabled={pending}
-                            onClick={() => setBorrarTarget(familia)}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className={LIST_ROW_ICON_BTN_CLASS}
+                          aria-label={`Ficha de ${familia.nombre}`}
+                          disabled={pending}
+                          onClick={() => abrirFicha(familia)}
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </Button>
                       ) : null}
                     </li>
                   ))}
@@ -272,106 +200,35 @@ export default function GestionarFamiliasModal({
         </AppModal>
       </Dialog>
 
-      <Dialog
-        open={soloCrear ? open : formOpen}
-        onOpenChange={(next) => {
-          if (pending || itemsAbiertos) return;
-          if (!next) setItemsAbiertos(false);
-          setFormOpen(next);
-          if (!next && soloCrear) onOpenChange(false);
-        }}
-      >
+      <Dialog open={editing != null} onOpenChange={(next) => !pending && !next && setEditing(null)}>
         <AppModal
-          title={editing ? "EDITAR FAMILIA" : "NUEVA FAMILIA"}
-          size="md"
-          actions={
-            <div className="flex w-full justify-end gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                disabled={pending}
-                onClick={() => {
-                  setFormOpen(false);
-                  if (soloCrear) onOpenChange(false);
-                }}
-              >
-                Cancelar
-              </Button>
-              <Button type="button" disabled={!puedeGuardar} onClick={() => void guardar()}>
-                Guardar
-              </Button>
-            </div>
-          }
-        >
-            <div className="flex flex-col gap-4">
-            <div className="flex flex-col gap-1">
-              <ModalMicroLabel>NOMBRE</ModalMicroLabel>
-              <Input
-                value={formNombre}
-                maxLength={120}
-                disabled={pending}
-                aria-label="Nombre de familia"
-                onChange={(e) => setFormNombre(e.target.value.toLocaleUpperCase("es-AR"))}
-              />
-            </div>
-            {editing ? (
-              <>
-                <div className="flex flex-col gap-1">
-                  <ModalMicroLabel>URL</ModalMicroLabel>
-                  <Input
-                    value={formUrl}
-                    maxLength={2048}
-                    disabled={pending}
-                    placeholder="https://"
-                    aria-label="URL de la ficha técnica"
-                    onChange={(e) => setFormUrl(e.target.value.trimStart())}
-                  />
-                </div>
-              </>
-            ) : null}
-            {editing ? (
-              <Button type="button" disabled={pending} onClick={() => setItemsAbiertos(true)}>
-                Gestionar Items
-              </Button>
-            ) : null}
-          </div>
-        </AppModal>
-      </Dialog>
-
-      {editing ? (
-        <GestionarItemsFamiliaModal
-          open={itemsAbiertos}
-          onOpenChange={setItemsAbiertos}
-          familiaId={editing.id}
-          onGuardado={() => {
-            void cargar();
-            onCatalogoChanged?.();
-          }}
-        />
-      ) : null}
-
-      <Dialog open={Boolean(borrarTarget)} onOpenChange={(o) => !o && !borrando && setBorrarTarget(null)}>
-        <AppModal
-          title="BORRAR FAMILIA"
+          title="FICHA TECNICA"
           size="sm"
           actions={
-            <div className="flex w-full justify-end gap-2">
-              <Button type="button" variant="outline" disabled={borrando} onClick={() => setBorrarTarget(null)}>
+            <>
+              <Button type="button" variant="outline" disabled={pending} onClick={() => setEditing(null)}>
                 Cancelar
               </Button>
-              <Button type="button" variant="destructive" disabled={borrando} onClick={() => void confirmarBorrar()}>
-                Borrar
+              <Button type="button" disabled={pending} onClick={() => void guardar()}>
+                Guardar
               </Button>
-            </div>
+            </>
           }
         >
-          <p className="text-sm text-muted-foreground">
-            ¿Borrar la familia{" "}
-            <span className="font-semibold text-foreground">
-              {borrarTarget?.nombre ?? ""}
-            </span>
-            ? Los ítems quedan sin familia.
-          </p>
+          <div className="flex flex-col gap-4">
+            <p className="text-sm text-foreground">{editing?.nombre ?? ""}</p>
+            <div className="flex flex-col gap-1">
+              <ModalMicroLabel>URL</ModalMicroLabel>
+              <Input
+                value={formUrl}
+                maxLength={2048}
+                disabled={pending}
+                placeholder="https://"
+                aria-label="URL de la ficha técnica"
+                onChange={(e) => setFormUrl(e.target.value.trimStart())}
+              />
+            </div>
+          </div>
         </AppModal>
       </Dialog>
     </>

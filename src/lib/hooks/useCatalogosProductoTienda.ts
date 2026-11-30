@@ -4,27 +4,33 @@ import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
   listarColoresOpcionesAction,
-  listarFamiliasOpcionesAction,
   listarMarcasCatalogoAction,
+  listarMarcasConLineasAction,
   listarPresentacionesOpcionesAction,
   listarRubrosCatalogoAction,
 } from "@/actions/listaProductos";
-import type { MarcaCatalogoItem, OpcionCatalogoItem, RubroCatalogoItem } from "@/lib/listaProductos";
+import type {
+  MarcaCatalogoItem,
+  MarcaConLineasCatalogoItem,
+  OpcionCatalogoItem,
+  RubroCatalogoItem,
+} from "@/lib/listaProductos";
 
 export type CatalogosProductoTienda = {
   rubros: RubroCatalogoItem[];
   marcas: MarcaCatalogoItem[];
+  /** Líneas agrupadas por marca (`prod_marcas_linea`). */
+  lineas: MarcaConLineasCatalogoItem[];
   presentaciones: OpcionCatalogoItem[];
   colores: OpcionCatalogoItem[];
-  familias: OpcionCatalogoItem[];
 };
 
 const CATALOGOS_VACIOS: CatalogosProductoTienda = {
   rubros: [],
   marcas: [],
+  lineas: [],
   presentaciones: [],
   colores: [],
-  familias: [],
 };
 
 /**
@@ -44,20 +50,20 @@ export function useCatalogosProductoTienda(
     void Promise.all([
       listarRubrosCatalogoAction(),
       listarMarcasCatalogoAction(),
+      listarMarcasConLineasAction(),
       listarPresentacionesOpcionesAction(),
       listarColoresOpcionesAction(),
-      listarFamiliasOpcionesAction(),
-    ]).then(([rubros, marcas, presentaciones, colores, familias]) => {
+    ]).then(([rubros, marcas, lineas, presentaciones, colores]) => {
       if (!activo) return;
-      for (const res of [rubros, marcas, presentaciones, colores, familias]) {
+      for (const res of [rubros, marcas, lineas, presentaciones, colores]) {
         if (!res.ok) toast.error(res.error);
       }
       setCatalogos({
         rubros: rubros.ok ? rubros.data : [],
         marcas: marcas.ok ? marcas.data : [],
+        lineas: lineas.ok ? lineas.data : [],
         presentaciones: presentaciones.ok ? presentaciones.data : [],
         colores: colores.ok ? colores.data : [],
-        familias: familias.ok ? familias.data : [],
       });
     });
     return () => {

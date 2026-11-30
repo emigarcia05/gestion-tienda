@@ -1,5 +1,10 @@
 import { Prisma } from "@prisma/client";
 import { filtroTexto } from "@/lib/busqueda";
+import {
+  claveCombinacionFamilia,
+  nombreCombinacionFamilia,
+  type CombinacionFamiliaIds,
+} from "@/lib/familiaCombinacion";
 import type { FamiliaCatalogoItem, ItemSelectorFamilia, OpcionCatalogoItem } from "@/lib/listaProductos";
 import { prisma } from "@/lib/prisma";
 import type {
@@ -10,6 +15,96 @@ import type { ServiceResult } from "@/types";
 
 function nombreFamiliaOcupado(error: unknown): boolean {
   return error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
+}
+
+const SELECT_NOMBRES_FAMILIA = {
+  rubro: { select: { nombre: true } },
+  subRubro: { select: { nombre: true } },
+  marca: { select: { nombre: true } },
+  marcaLinea: { select: { nombre: true } },
+} as const;
+
+function nombreDesdeRelaciones(fila: {
+  rubro: { nombre: string };
+  subRubro: { nombre: string } | null;
+  marca: { nombre: string };
+  marcaLinea: { nombre: string } | null;
+}): string {
+  return nombreCombinacionFamilia({
+    rubro: fila.rubro.nombre,
+    subRubro: fila.subRubro?.nombre ?? null,
+    marca: fila.marca.nombre,
+    linea: fila.marcaLinea?.nombre ?? null,
+  });
+}
+
+/** Busca o crea la familia de la combinación. El vacío de sub-rubro y línea entra en la clave. */
+export async function asegurarFamiliaCombinacion(
+  tx: Prisma.TransactionClient,
+  ids: CombinacionFamiliaIds
+): Promise<string> {
+  const clave = claveCombinacionFamilia(ids);
+  const [rubro, subRubro, marca, linea] = await Promise.all([
+    tx.prodRubro.findUnique({ where: { id: ids.idRubro }, select: { nombre: true } }),
+    ids.idSubRubro
+      ? tx.prodSubRubro.findUnique({ where: { id: ids.idSubRubro }, select: { nombre: true } })
+      : null,
+    tx.marca.findUnique({ where: { id: ids.idMarca }, select: { nombre: true } }),
+    ids.idMarcaLinea
+      ? tx.prodMarcaLinea.findUnique({ where: { id: ids.idMarcaLinea }, select: { nombre: true } })
+      : null,
+  ]);
+  if (!rubro || !marca) throw new Error("La combinación de la familia ya no existe.");
+  const familiaNombre = nombreCombinacionFamilia({
+    rubro: rubro.nombre,
+    subRubro: subRubro?.nombre ?? null,
+    marca: marca.nombre,
+    linea: linea?.nombre ?? null,
+  });
+  const existente = await tx.prodFamilia.findUnique({ where: { clave }, select: { id: true, familiaNombre: true } });
+  if (existente) {
+    if (existente.familiaNombre !== familiaNombre) {
+      await tx.prodFamilia.update({ where: { id: existente.id }, data: { familiaNombre } });
+    }
+    return existente.id;
+  }
+  try {
+    const creada = await tx.prodFamilia.create({
+      data: {
+        clave,
+        familiaNombre,
+        idRubro: ids.idRubro,
+        idSubRubro: ids.idSubRubro,
+        idMarca: ids.idMarca,
+        idMarcaLinea: ids.idMarcaLinea,
+      },
+      select: { id: true },
+    });
+    return creada.id;
+  } catch (error: unknown) {
+    if (!nombreFamiliaOcupado(error)) throw error;
+    const otra = await tx.prodFamilia.findUnique({ where: { clave }, select: { id: true } });
+    if (!otra) throw error;
+    return otra.id;
+  }
+}
+
+/** Reescribe el nombre guardado cuando cambia un catálogo de la combinación. */
+export async function refrescarNombresFamilia(where: {
+  idRubro?: string;
+  idSubRubro?: string;
+  idMarca?: string;
+  idMarcaLinea?: string;
+}): Promise<void> {
+  const filas = await prisma.prodFamilia.findMany({
+    where,
+    select: { id: true, familiaNombre: true, ...SELECT_NOMBRES_FAMILIA },
+  });
+  for (const fila of filas) {
+    const familiaNombre = nombreDesdeRelaciones(fila);
+    if (familiaNombre === fila.familiaNombre) continue;
+    await prisma.prodFamilia.update({ where: { id: fila.id }, data: { familiaNombre } });
+  }
 }
 
 /** Opciones del Select FAMILIA en Nuevo Item / Editar (solo id y nombre). */
@@ -27,8 +122,8 @@ export async function listarFamiliasCatalogo(): Promise<FamiliaCatalogoItem[]> {
     orderBy: { familiaNombre: "asc" },
     select: {
       id: true,
-      familiaNombre: true,
       fichaUrl: true,
+      ...SELECT_NOMBRES_FAMILIA,
       prodTiendas: {
         select: { descripcionTienda: true },
         orderBy: { descripcionTienda: "asc" },
@@ -39,7 +134,7 @@ export async function listarFamiliasCatalogo(): Promise<FamiliaCatalogoItem[]> {
     const url = fila.fichaUrl?.trim() ?? "";
     return {
       id: fila.id,
-      nombre: fila.familiaNombre,
+      nombre: nombreDesdeRelaciones(fila),
       descripciones: fila.prodTiendas
         .map((item) => (item.descripcionTienda ?? "").trim())
         .filter((descripcion) => descripcion.length > 0),
@@ -49,25 +144,15 @@ export async function listarFamiliasCatalogo(): Promise<FamiliaCatalogoItem[]> {
   });
 }
 
-export async function crearFamilia(input: CrearFamiliaInput): Promise<ServiceResult<{ id: string }>> {
-  try {
-    const creada = await prisma.prodFamilia.create({
-      data: { familiaNombre: input.nombre },
-      select: { id: true },
-    });
-    return { success: true, data: { id: creada.id } };
-  } catch (error: unknown) {
-    if (nombreFamiliaOcupado(error)) {
-      return { success: false, error: "Ya existe una familia con ese nombre." };
-    }
-    console.error("[prodProducto] crear flia:", error instanceof Error ? error.name : "error");
-    return { success: false, error: "No se pudo crear la familia." };
-  }
+export async function crearFamilia(_input: CrearFamiliaInput): Promise<ServiceResult<{ id: string }>> {
+  return {
+    success: false,
+    error: "La familia se crea al guardar el producto, según rubro, sub-rubro, marca y línea.",
+  };
 }
 
 export async function editarFamilia(input: EditarFamiliaInput): Promise<ServiceResult<{ id: string }>> {
   const data: Prisma.ProdFamiliaUpdateInput = {
-    familiaNombre: input.nombre,
     fichaUrl: input.url.length === 0 ? null : input.url,
   };
   try {

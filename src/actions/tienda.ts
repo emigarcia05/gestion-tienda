@@ -138,6 +138,10 @@ export interface ItemTiendaParaTabla {
   idRubro: string | null;
   idSubRubro: string | null;
   idMarca: string | null;
+  /** `prod_marcas_linea.id`. `null` = sin línea. */
+  idMarcaLinea: string | null;
+  /** Nombre de la línea. Vacío si el ítem no tiene línea. */
+  lineaNombre: string;
   idPresentacion: string | null;
   /** `prod_presentaciones.texto`. */
   presentacion: string | null;
@@ -286,6 +290,7 @@ export async function getTiendaPageData(params: {
           presentacion: { select: { texto: true } },
           color: { select: { nombre: true } },
           familia: { select: { familiaNombre: true } },
+          marcaLinea: { select: { nombre: true } },
           ...SELECT_NOMBRES_CATALOGO_PROD_PROPIO,
         },
         skip,
@@ -354,6 +359,8 @@ export async function getTiendaPageData(params: {
       bulto: bultoProdTiendaValido(r.bulto),
       precioEditable: r.precioEditable,
       idMarca: r.idMarca,
+      idMarcaLinea: r.idMarcaLinea,
+      lineaNombre: r.marcaLinea?.nombre ?? "",
       idPresentacion: r.idPresentacion,
       presentacion: r.presentacion?.texto ?? null,
       idColor: r.idColor,

@@ -18,7 +18,7 @@ import {
   TERMINACIONES_PROD_LISTA,
 } from "@/lib/prodListaTerminacion";
 import { cn } from "@/lib/utils";
-/** Sentinel de los Select opcionales (SUB-RUBRO / PRESENTACIÓN / COLOR / TERMINACIÓN). */
+/** Sentinel de los Select opcionales (SUB-RUBRO / LÍNEA / PRESENTACIÓN / COLOR / TERMINACIÓN). */
 export const SIN_VALOR_PRODUCTO_TIENDA = "none";
 
 /** Grilla de dos columnas (switches / acciones) en Agregar / Editar producto. */
@@ -33,14 +33,14 @@ export type CamposProductoTiendaForm = {
   /** Sub-rubro del rubro elegido (`SIN_VALOR_PRODUCTO_TIENDA` = sin sub-rubro). */
   idSubRubro: string;
   idMarca: string;
+  /** Línea de la marca (`SIN_VALOR_PRODUCTO_TIENDA` = sin línea). */
+  idMarcaLinea: string;
   idPresentacion: string;
   idColor: string;
   /** `SIN_VALOR_PRODUCTO_TIENDA` = sin terminación. */
   terminacion: string;
   /** Texto del input UN. POR BULTO (solo dígitos; vacío = sin bulto). */
   bulto: string;
-  /** `SIN_VALOR_PRODUCTO_TIENDA` = sin familia. */
-  familiaId: string;
   /** `prod_lista.precio_editable`. */
   precioEditable: boolean;
 };
@@ -50,11 +50,11 @@ export const CAMPOS_PRODUCTO_TIENDA_VACIOS: CamposProductoTiendaForm = {
   idRubro: "",
   idSubRubro: SIN_VALOR_PRODUCTO_TIENDA,
   idMarca: "",
+  idMarcaLinea: SIN_VALOR_PRODUCTO_TIENDA,
   idPresentacion: SIN_VALOR_PRODUCTO_TIENDA,
   idColor: SIN_VALOR_PRODUCTO_TIENDA,
   terminacion: SIN_VALOR_PRODUCTO_TIENDA,
   bulto: "",
-  familiaId: SIN_VALOR_PRODUCTO_TIENDA,
   precioEditable: false,
 };
 
@@ -84,10 +84,13 @@ export function camposConCatalogoCreado(
     return { ...prev, idRubro: id, idSubRubro: SIN_VALOR_PRODUCTO_TIENDA };
   }
   if (catalogo === "subRubros") return { ...prev, idSubRubro: id };
-  if (catalogo === "marcas") return { ...prev, idMarca: id };
+  if (catalogo === "marcas") {
+    return { ...prev, idMarca: id, idMarcaLinea: SIN_VALOR_PRODUCTO_TIENDA };
+  }
+  if (catalogo === "lineas") return { ...prev, idMarcaLinea: id };
   if (catalogo === "colores") return { ...prev, idColor: id };
   if (catalogo === "presentacion") return { ...prev, idPresentacion: id };
-  return { ...prev, familiaId: id };
+  return prev;
 }
 
 export function camposProductoTiendaParaAction(campos: CamposProductoTiendaForm) {
@@ -96,6 +99,7 @@ export function camposProductoTiendaParaAction(campos: CamposProductoTiendaForm)
     idRubro: campos.idRubro,
     idSubRubro: campos.idSubRubro === SIN_VALOR_PRODUCTO_TIENDA ? null : campos.idSubRubro,
     idMarca: campos.idMarca,
+    idMarcaLinea: campos.idMarcaLinea === SIN_VALOR_PRODUCTO_TIENDA ? null : campos.idMarcaLinea,
     idPresentacion: campos.idPresentacion === SIN_VALOR_PRODUCTO_TIENDA ? null : campos.idPresentacion,
     idColor: campos.idColor === SIN_VALOR_PRODUCTO_TIENDA ? null : campos.idColor,
     terminacion:
@@ -104,7 +108,6 @@ export function camposProductoTiendaParaAction(campos: CamposProductoTiendaForm)
         : null,
     bulto: parsearBultoProductoTienda(campos.bulto).bulto,
     precioEditable: campos.precioEditable,
-    familiaId: campos.familiaId === SIN_VALOR_PRODUCTO_TIENDA ? null : campos.familiaId,
   };
 }
 
@@ -186,7 +189,8 @@ function SelectCatalogo({
 
 /**
  * Agregar / Editar producto:
- * DESCRIPCIÓN · RUBRO | SUB-RUBRO · MARCA | COLOR · PRESENTACIÓN | TERMINACIÓN · UN. POR BULTO | FAMILIA.
+ * DESCRIPCIÓN · RUBRO | SUB-RUBRO | MARCA · LÍNEA | COLOR | PRESENTACIÓN · TERMINACIÓN | UN. POR BULTO.
+ * La familia sale de esa combinación al guardar.
  * PX. EDITABLE vive en la sección Px Venta.
  */
 export default function ProductoTiendaCampos({
@@ -207,6 +211,7 @@ export default function ProductoTiendaCampos({
 }) {
   const bultoInvalido = parsearBultoProductoTienda(campos.bulto).invalido;
   const subRubros = catalogos.rubros.find((r) => r.id === campos.idRubro)?.subRubros ?? [];
+  const lineas = catalogos.lineas.find((m) => m.id === campos.idMarca)?.lineas ?? [];
   return (
     <>
       <div className="flex flex-col gap-1">
@@ -246,12 +251,25 @@ export default function ProductoTiendaCampos({
         <SelectCatalogo
           label="MARCA"
           value={campos.idMarca}
-          onChange={(v) => onChange({ idMarca: v })}
+          onChange={(v) =>
+            onChange(v === campos.idMarca ? {} : { idMarca: v, idMarcaLinea: SIN_VALOR_PRODUCTO_TIENDA })
+          }
           opciones={catalogos.marcas}
           placeholder="MARCA (OBLIGATORIO)"
           disabled={disabled}
           onGestionar={onGestionar ? () => onGestionar("marcas") : undefined}
           gestionarLabel="Nueva marca"
+        />
+        <SelectCatalogo
+          label="LÍNEA"
+          value={campos.idMarcaLinea}
+          onChange={(v) => onChange({ idMarcaLinea: v })}
+          opciones={lineas}
+          placeholder={campos.idMarca ? "LÍNEA" : "ELEGÍ UNA MARCA"}
+          opcionVacia="SIN LÍNEA"
+          disabled={disabled || !campos.idMarca}
+          onGestionar={onGestionar ? () => onGestionar("lineas") : undefined}
+          gestionarLabel="Nueva línea"
         />
         <SelectCatalogo
           label="COLOR"
@@ -296,17 +314,6 @@ export default function ProductoTiendaCampos({
             aria-invalid={bultoInvalido || undefined}
           />
         </div>
-        <SelectCatalogo
-          label="FAMILIA"
-          value={campos.familiaId}
-          onChange={(v) => onChange({ familiaId: v })}
-          opciones={catalogos.familias}
-          placeholder="FAMILIA"
-          opcionVacia="SIN FAMILIA"
-          disabled={disabled}
-          onGestionar={onGestionar ? () => onGestionar("familias") : undefined}
-          gestionarLabel="Nueva familia"
-        />
       </div>
     </>
   );

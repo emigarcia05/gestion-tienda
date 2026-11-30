@@ -260,6 +260,7 @@ model ProdRubro {
   subRubros          ProdSubRubro[]
   prodPropios        ProdPropio[]
   consultaTecnica    ConsultaTecnicaRecomendacion[]
+  familias           ProdFamilia[]
 
   @@map("prod_rubros")
 }
@@ -356,6 +357,7 @@ model ProdSubRubro {
 
   rubro           ProdRubro       @relation(fields: [idRubro], references: [id], onDelete: Cascade)
   prodPropios     ProdPropio[]
+  familias        ProdFamilia[]
 
   @@unique([idRubro, nombre], map: "prod_sub_rubros_id_rubro_nombre_key")
   @@unique([id, idRubro], map: "prod_sub_rubros_id_id_rubro_key")
@@ -1522,6 +1524,7 @@ model Marca {
   consultaTecnica               ConsultaTecnicaRecomendacion[]
   fichasTecnicas                ConsultaTecnicaFicha[]
   lineas                        ProdMarcaLinea[]
+  familias                      ProdFamilia[]
 
   @@map("prod_marcas")
 }
@@ -1536,6 +1539,7 @@ model ProdMarcaLinea {
 
   marca       Marca       @relation(fields: [idMarca], references: [id], onDelete: Cascade)
   prodTiendas ProdPropio[]
+  familias    ProdFamilia[]
 
   @@unique([idMarca, nombre], map: "prod_marcas_linea_marca_nombre_ux")
   @@index([idMarca], map: "prod_marcas_linea_id_marca_idx")
@@ -1621,21 +1625,35 @@ enum TerminacionProdLista {
 }
 
 /**
- * Familia de ítems de tienda. El mismo código agrupa SKU que cambian de tamaño, color o terminación.
- * El precio y el stock siguen en cada `prod_lista`.
+ * Familia de ítems de tienda. La identidad es rubro + sub-rubro + marca + línea
+ * (sub-rubro y línea pueden ir vacíos). El precio y el stock siguen en cada `prod_lista`.
  */
 model ProdFamilia {
   id            String   @id @default(cuid())
-  /// Nombre en mayúsculas. Único: dos familias no pueden llamarse igual.
-  familiaNombre String   @unique(map: "prod_familias_familia_nombre_key") @map("familia_nombre") @db.VarChar(120)
+  /// Rubro|sub-rubro|marca|línea. Vacío = `-`. Identidad de la familia.
+  clave         String   @unique(map: "prod_familias_clave_key") @db.VarChar(280)
+  /// Nombre armado con los catálogos. No se carga a mano.
+  familiaNombre String   @map("familia_nombre") @db.VarChar(480)
+  idRubro       String   @map("id_rubro")
+  idSubRubro    String?  @map("id_sub_rubro")
+  idMarca       String   @map("id_marca")
+  idMarcaLinea  String?  @map("id_marca_linea")
   /// URL http(s) de la ficha técnica. Vacío = no hay enlace. No se guarda el PDF.
   fichaUrl       String? @map("ficha_url") @db.VarChar(2048)
   createdAt     DateTime @default(now()) @map("created_at")
   updatedAt     DateTime @updatedAt @map("updated_at")
 
+  rubro        ProdRubro       @relation(fields: [idRubro], references: [id], onDelete: Restrict)
+  subRubro     ProdSubRubro?   @relation(fields: [idSubRubro], references: [id], onDelete: Restrict)
+  marca        Marca           @relation(fields: [idMarca], references: [id], onDelete: Restrict)
+  marcaLinea   ProdMarcaLinea? @relation(fields: [idMarcaLinea], references: [id], onDelete: Restrict)
   prodTiendas            ProdPropio[]
   prioridadesComparacion ComparacionFamilia[]
 
+  @@index([idRubro], map: "prod_familias_id_rubro_idx")
+  @@index([idSubRubro], map: "prod_familias_id_sub_rubro_idx")
+  @@index([idMarca], map: "prod_familias_id_marca_idx")
+  @@index([idMarcaLinea], map: "prod_familias_id_marca_linea_idx")
   @@map("prod_familias")
 }
 

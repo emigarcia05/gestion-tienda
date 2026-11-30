@@ -1,4 +1,5 @@
 import { Prisma } from "@prisma/client";
+import { asegurarFamiliaCombinacion, refrescarNombresFamilia } from "@/services/prodProducto.service";
 import { prisma } from "@/lib/prisma";
 import type {
   MarcaCatalogoItem,
@@ -30,18 +31,17 @@ const LOCK_COD_TIENDA = 72_431_001;
 
 class ErrorNegocio extends Error {}
 
-/** `null` deja el ítem sin familia. Un id tiene que existir: desde el ítem no se crea la familia. */
-async function familiaIdParaGuardar(
+/** La familia es la combinación. Sin rubro o sin marca no hay familia. */
+async function familiaDeCombinacion(
   tx: Prisma.TransactionClient,
-  familiaId: string | null
-): Promise<string | null> {
-  if (!familiaId) return null;
-  const familia = await tx.prodFamilia.findUnique({
-    where: { id: familiaId },
-    select: { id: true },
-  });
-  if (!familia) throw new ErrorNegocio("La familia ya no existe.");
-  return familia.id;
+  campos: { idRubro: string; idSubRubro: string | null; idMarca: string; idMarcaLinea: string | null }
+): Promise<string> {
+  try {
+    return await asegurarFamiliaCombinacion(tx, campos);
+  } catch (error) {
+    if (error instanceof ErrorNegocio) throw error;
+    throw new ErrorNegocio("No se pudo armar la familia de la combinación.");
+  }
 }
 
 function normalizarNombreCatalogo(nombre: string): string {
@@ -76,6 +76,7 @@ type CamposProductoTienda = Pick<
   | "idRubro"
   | "idSubRubro"
   | "idMarca"
+  | "idMarcaLinea"
   | "idPresentacion"
   | "idColor"
   | "terminacion"
@@ -86,12 +87,18 @@ type CamposProductoTienda = Pick<
 /** Valida los catálogos elegidos (sub-rubro del rubro elegido) y arma las FKs de `prod_lista`. */
 async function resolverCamposProductoTienda(tx: Prisma.TransactionClient, campos: CamposProductoTienda) {
   const etiqueta = campos.descripcion.trim().toLocaleUpperCase("es-AR");
-  const [rubro, subRubro, marca, presentacion, color] = await Promise.all([
+  const [rubro, subRubro, marca, linea, presentacion, color] = await Promise.all([
     tx.prodRubro.findUnique({ where: { id: campos.idRubro }, select: { id: true } }),
     campos.idSubRubro
       ? tx.prodSubRubro.findUnique({ where: { id: campos.idSubRubro }, select: { id: true, idRubro: true } })
       : null,
     tx.marca.findUnique({ where: { id: campos.idMarca }, select: { id: true } }),
+    campos.idMarcaLinea
+      ? tx.prodMarcaLinea.findUnique({
+          where: { id: campos.idMarcaLinea },
+          select: { id: true, idMarca: true },
+        })
+      : null,
     campos.idPresentacion
       ? tx.prodPresentacion.findUnique({ where: { id: campos.idPresentacion }, select: { id: true } })
       : null,
@@ -105,6 +112,10 @@ async function resolverCamposProductoTienda(tx: Prisma.TransactionClient, campos
     throw new ErrorNegocio(`${etiqueta}: el sub-rubro no pertenece al rubro elegido.`);
   }
   if (!marca) throw new ErrorNegocio(`${etiqueta}: la marca elegida ya no existe.`);
+  if (campos.idMarcaLinea && !linea) throw new ErrorNegocio(`${etiqueta}: la línea elegida ya no existe.`);
+  if (linea && linea.idMarca !== marca.id) {
+    throw new ErrorNegocio(`${etiqueta}: la línea no pertenece a la marca elegida.`);
+  }
   if (campos.idPresentacion && !presentacion) {
     throw new ErrorNegocio(`${etiqueta}: la presentación elegida ya no existe.`);
   }
@@ -116,6 +127,7 @@ async function resolverCamposProductoTienda(tx: Prisma.TransactionClient, campos
       idRubro: rubro.id,
       idSubRubro: subRubro?.id ?? null,
       idMarca: marca.id,
+      idMarcaLinea: linea?.id ?? null,
       idPresentacion: presentacion?.id ?? null,
       idColor: color?.id ?? null,
       terminacion: campos.terminacion,
@@ -155,7 +167,12 @@ async function crearUnProductoTienda(
       esProductoPropio: item.esProductoPropio || item.esProductoCompuesto,
       esProductoCompuesto: item.esProductoCompuesto,
       costoCompraCodExt: lineaProveedor?.codExt ?? null,
-      familiaId: await familiaIdParaGuardar(tx, item.familiaId),
+      familiaId: await familiaDeCombinacion(tx, {
+        idRubro: data.idRubro,
+        idSubRubro: data.idSubRubro,
+        idMarca: data.idMarca,
+        idMarcaLinea: data.idMarcaLinea,
+      }),
     },
   });
   if (lineaProveedor) {
@@ -224,7 +241,12 @@ export async function editarProductoTienda(
         where: { codTienda: input.codTienda },
         data: {
           ...data,
-          familiaId: await familiaIdParaGuardar(tx, input.familiaId),
+          familiaId: await familiaDeCombinacion(tx, {
+            idRubro: data.idRubro,
+            idSubRubro: data.idSubRubro,
+            idMarca: data.idMarca,
+            idMarcaLinea: data.idMarcaLinea,
+          }),
         },
       });
     });
@@ -373,6 +395,7 @@ export async function editarMarca(input: EditarMarcaInput): Promise<ServiceResul
           ]
         : []),
     ]);
+    await refrescarNombresFamilia({ idMarca: input.id });
     return { success: true, data: { id: input.id } };
   } catch (error) {
     if (esErrorPrisma(error, "P2002")) {
@@ -483,6 +506,7 @@ export async function editarLineaMarca(
       where: { id: input.id },
       data: { nombre },
     });
+    await refrescarNombresFamilia({ idMarcaLinea: input.id });
     return { success: true, data: { id: input.id } };
   } catch (error) {
     if (esErrorPrisma(error, "P2002")) {
@@ -571,6 +595,7 @@ export async function editarRubro(input: EditarRubroInput): Promise<ServiceResul
         data: { rubro: nombre },
       }),
     ]);
+    await refrescarNombresFamilia({ idRubro: input.id });
     return { success: true, data: { id: input.id } };
   } catch (error) {
     if (esErrorPrisma(error, "P2002")) {
@@ -632,6 +657,7 @@ export async function editarSubRubro(input: EditarSubRubroInput): Promise<Servic
   const nombre = normalizarNombreCatalogo(input.nombre);
   try {
     await prisma.prodSubRubro.update({ where: { id: input.id }, data: { nombre } });
+    await refrescarNombresFamilia({ idSubRubro: input.id });
     return { success: true, data: { id: input.id } };
   } catch (error) {
     if (esErrorPrisma(error, "P2025")) return { success: false, error: "Sub-rubro no encontrado." };

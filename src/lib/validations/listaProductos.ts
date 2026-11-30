@@ -31,6 +31,8 @@ const camposProductoTiendaSchema = z.object({
   /** Debe pertenecer a `idRubro` (FK compuesta en `prod_lista`). */
   idSubRubro: idCatalogoSchema.nullable(),
   idMarca: idCatalogoSchema,
+  /** Línea de `idMarca`. `null` = sin línea. */
+  idMarcaLinea: idCatalogoSchema.nullable(),
   idPresentacion: idCatalogoSchema.nullable(),
   idColor: idCatalogoSchema.nullable(),
   /** `null` = sin terminación. */
@@ -50,8 +52,6 @@ export const crearProductoTiendaItemSchema = camposProductoTiendaSchema
     codExtVinculo: listaPreciosCodExtSchema.nullable(),
     esProductoCompuesto: z.boolean(),
     componentes: componentesCompuestoSchema,
-    /** `null` = el ítem queda sin familia. No crea la familia: tiene que existir en el catálogo. */
-    familiaId: idCatalogoSchema.nullable(),
   })
   .superRefine((item, ctx) => {
     if (item.esProductoPropio && item.codExtVinculo) {
@@ -91,8 +91,6 @@ export const crearProductosTiendaLoteSchema = z
 /** Editar: vínculos, costo y producto propio se manejan con sus propias acciones (inmediatas). */
 export const editarProductoTiendaSchema = camposProductoTiendaSchema.extend({
   codTienda: listaPreciosCodTiendaSchema,
-  /** `null` = el ítem queda sin familia. No crea la familia: tiene que existir en el catálogo. */
-  familiaId: idCatalogoSchema.nullable(),
 });
 
 export const eliminarProductoTiendaSchema = z.object({ codTienda: listaPreciosCodTiendaSchema });
@@ -117,7 +115,7 @@ const familiaUrlSchema = z
   .max(2048, "La URL es demasiado larga.")
   .refine((valor) => valor.length === 0 || /^https?:\/\//i.test(valor), "Ingresá una URL válida (http/https).");
 
-export const editarFamiliaSchema = crearFamiliaSchema.extend({
+export const editarFamiliaSchema = z.object({
   id: idCatalogoSchema,
   url: familiaUrlSchema,
 });

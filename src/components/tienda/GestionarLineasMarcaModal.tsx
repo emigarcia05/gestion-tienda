@@ -26,6 +26,11 @@ interface Props {
   onOpenChange: (open: boolean) => void;
   esEditor: boolean;
   onCatalogoChanged?: () => void;
+  /** Desde el «+» del producto: abre solo NUEVA LÍNEA de la marca elegida. */
+  soloCrear?: boolean;
+  marcaId?: string | null;
+  marcaNombre?: string | null;
+  onCreado?: (id: string) => void;
 }
 
 type FormLinea = {
@@ -40,6 +45,10 @@ export default function GestionarLineasMarcaModal({
   onOpenChange,
   esEditor,
   onCatalogoChanged,
+  soloCrear = false,
+  marcaId = null,
+  marcaNombre = null,
+  onCreado,
 }: Props) {
   const [items, setItems] = useState<MarcaConLineasCatalogoItem[]>([]);
   const [loading, setLoading] = useState(false);
@@ -69,10 +78,18 @@ export default function GestionarLineasMarcaModal({
     if (!open) return;
     setBusqueda("");
     setExpandidos(new Set());
-    setForm(null);
     setBorrarTarget(null);
+    if (soloCrear) {
+      setForm(
+        marcaId
+          ? { id: null, idMarca: marcaId, marcaNombre: marcaNombre ?? "", nombre: "" }
+          : null
+      );
+      return;
+    }
+    setForm(null);
     void cargar();
-  }, [open, cargar]);
+  }, [open, cargar, soloCrear, marcaId, marcaNombre]);
 
   const q = busqueda.trim();
   const listaFiltrada = useMemo(() => {
@@ -115,6 +132,11 @@ export default function GestionarLineasMarcaModal({
         return;
       }
       toast.success(form.id ? "Línea actualizada." : "Línea creada.");
+      if (soloCrear && !form.id) {
+        onCreado?.(res.data.id);
+        onOpenChange(false);
+        return;
+      }
       setForm(null);
       await cargar();
       onCatalogoChanged?.();
@@ -141,7 +163,7 @@ export default function GestionarLineasMarcaModal({
     }
   }
 
-  const listaAbierta = open && form == null && borrarTarget == null;
+  const listaAbierta = !soloCrear && open && form == null && borrarTarget == null;
 
   return (
     <>
@@ -269,7 +291,14 @@ export default function GestionarLineasMarcaModal({
         </AppModal>
       </Dialog>
 
-      <Dialog open={form != null} onOpenChange={(next) => !pending && !next && setForm(null)}>
+      <Dialog
+        open={soloCrear ? open && form != null : form != null}
+        onOpenChange={(next) => {
+          if (pending || next) return;
+          setForm(null);
+          if (soloCrear) onOpenChange(false);
+        }}
+      >
         <AppModal
           title={form?.id ? "EDITAR LINEA" : "NUEVA LINEA"}
           size="sm"

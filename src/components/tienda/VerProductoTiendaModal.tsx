@@ -85,6 +85,7 @@ export default function VerProductoTiendaModal({
             <LineaLecturaModal etiqueta="COD." valor={fmtCelda(item.codItem)} tabular />
             <LineaLecturaModal etiqueta="DESCRIPCIÓN" valor={fmtCelda(item.descripcion)} />
             <LineaLecturaModal etiqueta="MARCA" valor={fmtCelda(item.marca)} />
+            <LineaLecturaModal etiqueta="LÍNEA" valor={fmtCelda(item.lineaNombre)} />
             <LineaLecturaModal etiqueta="RUBRO" valor={fmtCelda(item.rubro)} />
             <LineaLecturaModal etiqueta="SUB-RUBRO" valor={fmtCelda(item.subRubro)} />
             <LineaLecturaModal etiqueta="PRESENTACIÓN" valor={fmtCelda(item.presentacion)} />

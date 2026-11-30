@@ -334,6 +334,7 @@ export default function AgregarProductoTiendaModal({ open, onOpenChange, onCread
         esEditor
         altaDirecta
         rubroPadre={rubroSel ?? null}
+        marcaPadre={catalogos.marcas.find((m) => m.id === campos.idMarca) ?? null}
         onCreado={(catalogo, id) => setCampos((prev) => camposConCatalogoCreado(prev, catalogo, id))}
         onCatalogoChanged={recargar}
       />

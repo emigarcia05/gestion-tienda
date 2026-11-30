@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import GestionarFamiliasModal from "@/components/tienda/GestionarFamiliasModal";
+import GestionarLineasMarcaModal from "@/components/tienda/GestionarLineasMarcaModal";
 import GestionarMarcasModal from "@/components/tienda/GestionarMarcasModal";
 import GestionarRubrosModal from "@/components/tienda/GestionarRubrosModal";
 import GestionarEstPorProdColoresModal from "@/components/estadisticas-productos/GestionarEstPorProdColoresModal";
@@ -18,6 +19,7 @@ const PRESENTACIONES_INICIALES: EstPorProdPresentacionItem[] = [];
 
 export type CatalogoProductoTienda =
   | "marcas"
+  | "lineas"
   | "rubros"
   | "subRubros"
   | "colores"
@@ -36,6 +38,7 @@ export default function GestionarCatalogosProductoTienda({
   onCatalogoChanged,
   altaDirecta = false,
   rubroPadre = null,
+  marcaPadre = null,
   onCreado,
 }: {
   abierto: CatalogoProductoTienda | null;
@@ -46,6 +49,8 @@ export default function GestionarCatalogosProductoTienda({
   altaDirecta?: boolean;
   /** Rubro ya elegido en el producto; lo usa el alta de sub-rubro. */
   rubroPadre?: { id: string; nombre: string } | null;
+  /** Marca ya elegida en el producto; la usa el alta de línea. */
+  marcaPadre?: { id: string; nombre: string } | null;
   /** Atributo recién creado, para dejarlo elegido en el producto. */
   onCreado?: (catalogo: CatalogoProductoTienda, id: string) => void;
 }) {
@@ -84,6 +89,16 @@ export default function GestionarCatalogosProductoTienda({
         esEditor={esEditor}
         soloCrear={altaDirecta && abierto === "familias"}
         onCreado={(id) => onCreado?.("familias", id)}
+        onCatalogoChanged={onCatalogoChanged}
+      />
+      <GestionarLineasMarcaModal
+        open={abierto === "lineas"}
+        onOpenChange={cerrar}
+        esEditor={esEditor}
+        soloCrear={altaDirecta && abierto === "lineas"}
+        marcaId={marcaPadre?.id ?? null}
+        marcaNombre={marcaPadre?.nombre ?? null}
+        onCreado={(id) => onCreado?.("lineas", id)}
         onCatalogoChanged={onCatalogoChanged}
       />
       <GestionarMarcasModal

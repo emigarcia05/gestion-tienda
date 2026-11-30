@@ -47,11 +47,11 @@ export default function EditarProductoTiendaModal({
     idRubro: item.idRubro ?? "",
     idSubRubro: item.idSubRubro ?? SIN_VALOR_PRODUCTO_TIENDA,
     idMarca: item.idMarca ?? "",
+    idMarcaLinea: item.idMarcaLinea ?? SIN_VALOR_PRODUCTO_TIENDA,
     idPresentacion: item.idPresentacion ?? SIN_VALOR_PRODUCTO_TIENDA,
     idColor: item.idColor ?? SIN_VALOR_PRODUCTO_TIENDA,
     terminacion: item.terminacion ?? SIN_VALOR_PRODUCTO_TIENDA,
     bulto: item.bulto != null ? String(item.bulto) : "",
-    familiaId: item.familiaId ?? SIN_VALOR_PRODUCTO_TIENDA,
     precioEditable: item.precioEditable,
   });
   const [pending, setPending] = useState(false);
@@ -155,6 +155,7 @@ export default function EditarProductoTiendaModal({
         esEditor
         altaDirecta
         rubroPadre={catalogos.rubros.find((r) => r.id === campos.idRubro) ?? null}
+        marcaPadre={catalogos.marcas.find((m) => m.id === campos.idMarca) ?? null}
         onCreado={(catalogo, id) => setCampos((prev) => camposConCatalogoCreado(prev, catalogo, id))}
         onCatalogoChanged={recargar}
       />
