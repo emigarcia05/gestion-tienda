@@ -382,11 +382,14 @@
   }
 
   /**
-   * Tabla con pie de totales siempre visible: el scroll vertical solo afecta a encabezado + cuerpo.
+   * Tabla con pie de totales siempre visible.
    * Estructura (misma tarjeta / borde que `.contenedor-tabla-gestion`):
    * `.contenedor-tabla-gestion.contenedor-tabla-gestion--pie-fijo` (flex column, overflow hidden)
    *   → `.contenedor-tabla-gestion--pie-fijo-scroll` (flex-1 min-h-0 overflow auto) → `<Table>` sin `<tfoot>`
-   *   → **total en tarjeta** `.finanzas-resumen-tarjeta` bajo el scroll (Tesorería, Balance · Gastos).
+   *     (el encabezado queda fijo por sticky dentro de este scroll)
+   *   → pie fuera del scroll: tarjetas `.finanzas-resumen-tarjeta` (Tesorería, Balance · Gastos)
+   *     o `.contenedor-tabla-gestion--pie-fijo-pie` con otra `<Table>` solo de `<tfoot>` y el mismo colgroup
+   *     (Balance IVA, Balance IIBB, Cx Fin Cobros). `scrollbar-gutter: stable` en los dos para que las columnas coincidan.
    */
   .contenedor-tabla-gestion.contenedor-tabla-gestion--pie-fijo {
     overflow: hidden;
@@ -396,6 +399,11 @@
     min-height: 0;
     min-width: 0;
     overflow: auto;
+    scrollbar-gutter: stable;
+  }
+  .contenedor-tabla-gestion--pie-fijo-pie {
+    flex-shrink: 0;
+    overflow: hidden;
     scrollbar-gutter: stable;
   }
 

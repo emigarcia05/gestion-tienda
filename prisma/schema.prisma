@@ -1128,6 +1128,7 @@ model FinBalGastoFinal {
 /**
  * Cuota / imputación mensual ligada a un `FinBalGastoFinal`.
  * Fecha de devengo lógica: `new Date(anio, mes - 1, diaDevengado)` usando `diaDevengado` del padre (mensual).
+ * `monto` y `pagado` son pesos enteros (INTEGER, sin centavos).
  * Restricciones en DB: mes 1–12, anio 2000–2100, monto ≥ 0, 0 ≤ pagado ≤ monto.
  * Unicidad `(gasto_final_id, mes, anio)` solo si `gastoMensualEnAlta = true` (índice parcial en PostgreSQL).
  */

@@ -453,6 +453,7 @@ export default function GastoUnicoBalanceModal({
                   Monto <span className="text-destructive">*</span>
                 </ModalMicroLabel>
                 <MontoArInput
+                  soloPesosEnteros
                   valueNormalized={montoNorm}
                   onValueNormalizedChange={setMontoNorm}
                   disabled={guardando || imputacionSucursalId === ""}
@@ -463,6 +464,7 @@ export default function GastoUnicoBalanceModal({
                 <ModalMicroLabel>Pagado</ModalMicroLabel>
                 <div className="relative w-full">
                   <MontoArInput
+                    soloPesosEnteros
                     valueNormalized={pagadoNorm}
                     onValueNormalizedChange={setPagadoNorm}
                     disabled={guardando || imputacionSucursalId === ""}

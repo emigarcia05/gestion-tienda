@@ -189,6 +189,7 @@ export default function RegistrarMontoPagoFinBalGastoMensualModal({
             <label className="flex w-full flex-col items-center gap-1 text-center">
               <ModalMicroLabel>MONTO</ModalMicroLabel>
               <MontoArInput
+                soloPesosEnteros
                 valueNormalized={montoNorm}
                 onValueNormalizedChange={setMontoNorm}
                 disabled={saving || aplicandoRepetir || montoBloqueado}
@@ -240,6 +241,7 @@ export default function RegistrarMontoPagoFinBalGastoMensualModal({
               <ModalMicroLabel>PAGADO</ModalMicroLabel>
               <div className="relative w-full">
                 <MontoArInput
+                  soloPesosEnteros
                   valueNormalized={pagadoNorm}
                   onValueNormalizedChange={setPagadoNorm}
                   disabled={saving || !hayDatoMonto}

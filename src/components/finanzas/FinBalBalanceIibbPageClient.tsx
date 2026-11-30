@@ -55,6 +55,19 @@ const BASE_PATH = APP_ROUTES.finanzas.balance.balanceIibb;
 
 const TD_NUM = "celda-datos celda-numero tabular-nums text-right";
 
+function ColgroupBalanceIibb() {
+  return (
+    <colgroup>
+      <col className="w-[10%]" />
+      <col className="w-[13%]" />
+      <col />
+      <col className="w-[14%]" />
+      <col className="w-[14%]" />
+      <col className="w-[8%]" />
+    </colgroup>
+  );
+}
+
 const MOVIMIENTOS_AJUSTE: readonly { value: SentidoAjusteBalIibb; label: string }[] = [
   { value: "SUMA", label: "SUMA (+)" },
   { value: "RESTA", label: "RESTA (−)" },
@@ -152,16 +165,10 @@ export default function FinBalBalanceIibbPageClient({ data, esEditor }: Props) {
         </FilterBar>
       }
     >
-      <div className="contenedor-tabla-gestion min-h-0 flex-1">
+      <div className="contenedor-tabla-gestion contenedor-tabla-gestion--pie-fijo flex min-h-0 flex-1 flex-col overflow-hidden">
+        <div className="contenedor-tabla-gestion--pie-fijo-scroll">
         <Table variant="compact" className="tabla-gestion-compacta w-full">
-          <colgroup>
-            <col className="w-[10%]" />
-            <col className="w-[13%]" />
-            <col />
-            <col className="w-[14%]" />
-            <col className="w-[14%]" />
-            <col className="w-[8%]" />
-          </colgroup>
+          <ColgroupBalanceIibb />
           <TableHeader>
             <TableRow>
               <TableHead className="text-center">FECHA</TableHead>
@@ -222,21 +229,27 @@ export default function FinBalBalanceIibbPageClient({ data, esEditor }: Props) {
               <TableCell className="celda-datos" aria-hidden />
             </TableRow>
           </TableBody>
-          <TableFooter>
-            <TableRow className="hover:bg-transparent">
-              <TableCell colSpan={3} className="celda-datos font-bold uppercase">
-                TOTAL DEL MES
-              </TableCell>
-              <TableCell className={cn(claseImporte(data.totalDebito), "font-bold")}>
-                {fmtCx(data.totalDebito)}
-              </TableCell>
-              <TableCell className={cn(claseImporte(data.saldoFinal), "font-bold")}>
-                {fmtCx(data.saldoFinal)}
-              </TableCell>
-              <TableCell className="celda-datos" aria-hidden />
-            </TableRow>
-          </TableFooter>
         </Table>
+        </div>
+        <div className="contenedor-tabla-gestion--pie-fijo-pie">
+          <Table variant="compact" className="tabla-gestion-compacta w-full">
+            <ColgroupBalanceIibb />
+            <TableFooter>
+              <TableRow className="hover:bg-transparent">
+                <TableCell colSpan={3} className="celda-datos font-bold uppercase">
+                  TOTAL DEL MES
+                </TableCell>
+                <TableCell className={cn(claseImporte(data.totalDebito), "font-bold")}>
+                  {fmtCx(data.totalDebito)}
+                </TableCell>
+                <TableCell className={cn(claseImporte(data.saldoFinal), "font-bold")}>
+                  {fmtCx(data.saldoFinal)}
+                </TableCell>
+                <TableCell className="celda-datos" aria-hidden />
+              </TableRow>
+            </TableFooter>
+          </Table>
+        </div>
       </div>
       <FacturaComprobanteDetalleModal
         open={comprobanteVtaIdVer !== null}

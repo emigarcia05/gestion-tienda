@@ -31,6 +31,22 @@ const MENSAJE_VACIO = "No hay cobros con costo financiero para mostrar.";
 
 const TD_NUM = "celda-datos celda-numero tabular-nums text-right";
 
+function ColgroupCxFinCobros() {
+  return (
+    <colgroup>
+      <col className="w-[9%]" />
+      <col className="w-[13%]" />
+      <col />
+      <col className="w-[17%]" />
+      <col className="w-[10%]" />
+      <col className="w-[7%]" />
+      <col className="w-[9%]" />
+      <col className="w-[11%]" />
+      <col className="w-[8%]" />
+    </colgroup>
+  );
+}
+
 interface Props {
   data: CxFinCobrosData;
 }
@@ -71,19 +87,10 @@ export default function FinBalCxFinCobrosPageClient({ data }: Props) {
       }
     >
       <div className="flex h-full min-h-0 flex-col">
-        <div className="contenedor-tabla-gestion min-h-0 flex-1">
+        <div className="contenedor-tabla-gestion contenedor-tabla-gestion--pie-fijo flex min-h-0 flex-1 flex-col overflow-hidden">
+          <div className="contenedor-tabla-gestion--pie-fijo-scroll">
           <Table variant="compact" className="tabla-gestion-compacta w-full">
-            <colgroup>
-              <col className="w-[9%]" />
-              <col className="w-[13%]" />
-              <col />
-              <col className="w-[17%]" />
-              <col className="w-[10%]" />
-              <col className="w-[7%]" />
-              <col className="w-[9%]" />
-              <col className="w-[11%]" />
-              <col className="w-[8%]" />
-            </colgroup>
+            <ColgroupCxFinCobros />
             <TableHeader>
               <TableRow>
                 <TableHead className="text-center">FECHA</TableHead>
@@ -124,18 +131,24 @@ export default function FinBalCxFinCobrosPageClient({ data }: Props) {
                 ))
               )}
             </TableBody>
-            {data.total > 0 ? (
-              <TableFooter>
-                <TableRow className="hover:bg-transparent">
-                  <TableCell colSpan={6} className="celda-datos font-bold uppercase">
-                    TOTAL CX
-                  </TableCell>
-                  <TableCell className={cn(TD_NUM, "font-bold")}>{fmtCx(data.totalCx)}</TableCell>
-                  <TableCell colSpan={2} className="celda-datos" aria-hidden />
-                </TableRow>
-              </TableFooter>
-            ) : null}
           </Table>
+          </div>
+          {data.total > 0 ? (
+            <div className="contenedor-tabla-gestion--pie-fijo-pie">
+              <Table variant="compact" className="tabla-gestion-compacta w-full">
+                <ColgroupCxFinCobros />
+                <TableFooter>
+                  <TableRow className="hover:bg-transparent">
+                    <TableCell colSpan={6} className="celda-datos font-bold uppercase">
+                      TOTAL CX
+                    </TableCell>
+                    <TableCell className={cn(TD_NUM, "font-bold")}>{fmtCx(data.totalCx)}</TableCell>
+                    <TableCell colSpan={2} className="celda-datos" aria-hidden />
+                  </TableRow>
+                </TableFooter>
+              </Table>
+            </div>
+          ) : null}
         </div>
         {data.totalPaginas > 1 ? (
           <div className="flex justify-end pt-2 shrink-0">
