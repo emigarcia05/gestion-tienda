@@ -2353,6 +2353,21 @@ main button[data-variant="default"]:hover:not(:disabled),
 main button:not([data-variant]):hover:not(:disabled) {
   filter: brightness(0.9);
 }
+/* Info de alternativas: gana al CTA azul de `main button:not([data-variant])`. */
+main button.busqueda-prioridad-info,
+main button.busqueda-prioridad-info:hover:not(:disabled),
+main button.busqueda-prioridad-info:focus-visible,
+main button.busqueda-prioridad-info:active:not(:disabled) {
+  background-color: transparent !important;
+  background-image: none !important;
+  color: var(--primary) !important;
+  filter: none !important;
+  box-shadow: none !important;
+}
+main button.busqueda-prioridad-info svg {
+  stroke: var(--primary);
+  fill: none;
+}
 /* Secundario/outline: paginación, cancelar, etc. Mismas dimensiones y radio.
  * Outline: texto siempre `--primary` (#0072BB), también en el pie oscuro del modal
  * (si no, hereda el blanco de `.pie-pagina--solido` y no se lee). */
