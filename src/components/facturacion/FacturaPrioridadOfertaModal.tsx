@@ -46,9 +46,7 @@ export default function FacturaPrioridadOfertaModal({
   const continuarRef = useRef<HTMLButtonElement>(null);
   const abierto = item != null;
   const opciones = item ? opcionesPrioridadMejores(item) : [];
-  const frase = item
-    ? `En la categoria ${item.prioridadVenta?.categoriaNombre ?? ""}, se puede ofrecer:`
-    : "";
+  const categoriaNombre = item?.prioridadVenta?.categoriaNombre ?? "";
 
   useEffect(() => {
     if (!abierto) return;
@@ -60,7 +58,8 @@ export default function FacturaPrioridadOfertaModal({
     <Dialog open={abierto && opciones.length > 0} onOpenChange={onOpenChange}>
       <AppModal
         size="xl"
-        title={frase}
+        className="max-w-[72rem]"
+        title="PROD. CON ALTERNATIVAS"
         padding="sm"
         actions={
           <Button
@@ -75,17 +74,28 @@ export default function FacturaPrioridadOfertaModal({
           </Button>
         }
       >
-        <Table scrollX={false}>
+        <p className="mb-3 text-center text-sm font-semibold text-foreground">
+          {`En la categoria ${categoriaNombre}`}
+          <br />
+          se puede ofrecer:
+        </p>
+        <Table className="table-fixed" scrollX={false}>
+          <colgroup>
+            <col style={{ width: "16%" }} />
+            <col style={{ width: "50%" }} />
+            <col style={{ width: "12%" }} />
+            <col style={{ width: "12%" }} />
+            <col style={{ width: "5%" }} />
+            <col style={{ width: "5%" }} />
+          </colgroup>
           <TableHeader>
             <TableRow className="hover:bg-transparent">
-              <TableHead>PRIORIDAD</TableHead>
-              <TableHead>DESCRIPCIÓN</TableHead>
-              <TableHead>PX LISTA</TableHead>
-              <TableHead>PX C/ DESC.</TableHead>
-              <TableHead>STOCK</TableHead>
-              <TableHead>
-                <span className="sr-only">Agregar</span>
-              </TableHead>
+              <TableHead className="text-center">PRIORIDAD</TableHead>
+              <TableHead className="text-center">DESCRIPCIÓN</TableHead>
+              <TableHead className="text-center">PX LISTA</TableHead>
+              <TableHead className="text-center">PX C/ DESC.</TableHead>
+              <TableHead className="text-center">STOCK</TableHead>
+              <TableHead className="text-center">ACC.</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -106,7 +116,7 @@ export default function FacturaPrioridadOfertaModal({
                   <TableCell className="celda-datos celda-numero">{`$${fmtPrecio(opcion.pxLista)}`}</TableCell>
                   <TableCell className="celda-datos celda-numero">{`$${fmtPrecio(pxDesc)}`}</TableCell>
                   <TableCell className="celda-datos celda-numero">{fmtCantidad(opcion.stock)}</TableCell>
-                  <TableCell className="celda-datos">
+                  <TableCell className="celda-datos text-center">
                     <Button
                       type="button"
                       size="icon-xs"

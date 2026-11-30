@@ -1557,6 +1557,34 @@
 .typeahead-listbox-filas > li > [role="button"].typeahead-listbox-fila-activa {
   background-color: color-mix(in oklab, var(--primary) 20%, var(--card));
 }
+/* Info de alternativas: alto de la fila. Anula el CTA de 2.5rem de `main button`.
+   El hueco (`--busqueda-fila-pad`) es el padding vertical de la fila; 0 si no hay. */
+main button.busqueda-prioridad-info,
+button.busqueda-prioridad-info,
+main button.busqueda-prioridad-info:hover:not(:disabled),
+main button.busqueda-prioridad-info:focus-visible,
+main button.busqueda-prioridad-info:active:not(:disabled) {
+  position: absolute;
+  top: calc(-1 * var(--busqueda-fila-pad, 0px));
+  right: 0;
+  bottom: calc(-1 * var(--busqueda-fila-pad, 0px));
+  left: 0;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+  font-weight: inherit !important;
+  color: var(--primary) !important;
+}
 .tabla-gestion-compacta tbody tr[data-state="selected"] {
   --tabla-row-bg: var(--muted);
   background-color: var(--muted);

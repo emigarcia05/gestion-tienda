@@ -75,7 +75,7 @@ export default function FacturaProductoBusquedaLista({
   onVerStock,
   onVerEspeciales,
   className,
-  filaClassName = "min-h-7 py-1",
+  filaClassName = "min-h-7 py-1 [--busqueda-fila-pad:0.25rem]",
   descuento = null,
   lineas = [],
 }: FacturaProductoBusquedaListaProps) {
@@ -131,23 +131,25 @@ export default function FacturaProductoBusquedaLista({
                 <span
                   className={cn(
                     TYPEAHEAD_LISTBOX_CELL_CLASS,
-                    "whitespace-normal text-foreground"
+                    "flex h-full items-center justify-center self-stretch overflow-visible whitespace-normal text-foreground"
                   )}
                 >
-                  <span className="inline-flex max-w-full items-center justify-center gap-1">
+                  <span className="inline-flex h-full max-w-full items-center justify-center gap-1">
                     <span className="truncate">{item.descripcion}</span>
                     {mejores.length > 0 ? (
-                      <button
-                        type="button"
-                        className="inline-flex shrink-0 text-primary"
-                        aria-label="Ver alternativas de mayor prioridad"
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          onElegir(item);
-                        }}
-                      >
-                        <Info className="size-3.5" aria-hidden />
-                      </button>
+                      <span className="relative h-full w-3.5 shrink-0">
+                        <button
+                          type="button"
+                          className="busqueda-prioridad-info"
+                          aria-label="Ver alternativas de mayor prioridad"
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            onElegir(item);
+                          }}
+                        >
+                          <Info className="size-3.5" aria-hidden />
+                        </button>
+                      </span>
                     ) : null}
                   </span>
                 </span>
