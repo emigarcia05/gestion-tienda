@@ -22,6 +22,9 @@ import CrearEditarFinBalCatalogoItemModal, {
 import CrearEditarFinBalGastoFinalModal from "./CrearEditarFinBalGastoFinalModal";
 import EliminarFinBalCatalogoItemModal from "./EliminarFinBalCatalogoItemModal";
 import EliminarFinBalGastoFinalModal from "./EliminarFinBalGastoFinalModal";
+import VerFinBalGastoFinalModal, {
+  type GastoFinalLectura,
+} from "./VerFinBalGastoFinalModal";
 import ProveedorModal, {
   type ProveedorParaModal,
 } from "@/components/proveedores/ProveedorModal";
@@ -50,12 +53,13 @@ import { obtenerFinBalGastosCatalogoAction } from "@/actions/finBalGastosCatalog
  *   - Click en un ítem de las 3 primeras columnas lo selecciona y revela la siguiente.
  *   - Click en un proveedor dentro del modal abre edición.
  *   - Cada columna tiene su propio header con `+ Nuevo` (solo para editor).
- *   - Cada fila expone acciones "Editar" y "Eliminar" al pasar el mouse
+ *   - Cada fila expone acciones al pasar el mouse. En GASTO FINAL: Ver, Editar
+ *     y Eliminar. Ver abre el resto de los datos en solo lectura.
  *     (proveedores se gestionan desde su modal dedicado).
  *
  * Vistas de rol:
  *   - `editor`: botonera completa en las columnas mutables.
- *   - `simple`: solo lectura. No se muestran botones de mutación.
+ *   - `simple`: solo lectura. En GASTO FINAL ve **Ver**; no hay botones de mutación.
  */
 
 interface Props {
@@ -114,6 +118,8 @@ type ModalEliminarGastoFinalState =
   | { open: false }
   | { open: true; id: string; proveedorNombre: string; sucursalNombre: string };
 
+type ModalVerGastoFinalState = { open: false } | { open: true; item: GastoFinalLectura };
+
 export default function FinBalGastosCatalogoPageClient({
   open,
   onOpenChange,
@@ -137,6 +143,7 @@ export default function FinBalGastosCatalogoPageClient({
   const [eliminarGastoFinal, setEliminarGastoFinal] = useState<ModalEliminarGastoFinalState>({
     open: false,
   });
+  const [verGastoFinal, setVerGastoFinal] = useState<ModalVerGastoFinalState>({ open: false });
 
   const tipoSeleccionado = useMemo(
     () => jerarquia.find((t) => t.id === selectedTipoId) ?? null,
@@ -262,7 +269,8 @@ export default function FinBalGastosCatalogoPageClient({
     proveedorModal.open ||
     proveedoresModalOpen ||
     gastoFinalModal.open ||
-    eliminarGastoFinal.open;
+    eliminarGastoFinal.open ||
+    verGastoFinal.open;
 
   function openProveedorNuevo() {
     setProveedoresModalOpen(false);
@@ -509,38 +517,53 @@ export default function FinBalGastosCatalogoPageClient({
                   key={a.id}
                   nombre={a.proveedor.nombre}
                   gastoFinalDetalle={{
-                    gastoNombre: gastoSeleccionado.nombre,
-                    sucursalNombre: a.sucursal?.nombre ?? "—",
+                    sucursalNombre: a.sucursal?.nombre ?? "",
                     proveedorNombre: a.proveedor.nombre,
-                    gastoMensual: a.gastoMensual,
-                    diaDevengado: a.diaDevengado,
-                    vencimiento: a.vencimiento,
-                    ivaCredito: a.iva,
-                    comentarios: a.comentarios,
                   }}
                   selected={false}
-                  mostrarAcciones={esEditor}
-                  onEditar={() =>
-                    setGastoFinalModal({
+                  mostrarAcciones
+                  onVer={() =>
+                    setVerGastoFinal({
                       open: true,
-                      modo: "editar",
-                      id: a.id,
-                      proveedorIdInicial: a.proveedorId,
-                      sucursalIdInicial: a.sucursalId ?? undefined,
-                      gastoMensualInicial: a.gastoMensual,
-                      diaDevengadoInicial: a.diaDevengado,
-                      vencimientoInicial: a.vencimiento,
-                      comentariosInicial: a.comentarios,
-                      ivaInicial: a.iva,
+                      item: {
+                        gastoNombre: gastoSeleccionado.nombre,
+                        sucursalNombre: a.sucursal?.nombre ?? "",
+                        proveedorNombre: a.proveedor.nombre,
+                        gastoMensual: a.gastoMensual,
+                        diaDevengado: a.diaDevengado,
+                        vencimiento: a.vencimiento,
+                        ivaCredito: a.iva,
+                        comentarios: a.comentarios,
+                      },
                     })
                   }
-                  onEliminar={() =>
-                    setEliminarGastoFinal({
-                      open: true,
-                      id: a.id,
-                      proveedorNombre: a.proveedor.nombre,
-                      sucursalNombre: a.sucursal?.nombre ?? "",
-                    })
+                  onEditar={
+                    esEditor
+                      ? () =>
+                          setGastoFinalModal({
+                            open: true,
+                            modo: "editar",
+                            id: a.id,
+                            proveedorIdInicial: a.proveedorId,
+                            sucursalIdInicial: a.sucursalId ?? undefined,
+                            gastoMensualInicial: a.gastoMensual,
+                            diaDevengadoInicial: a.diaDevengado,
+                            vencimientoInicial: a.vencimiento,
+                            comentariosInicial: a.comentarios,
+                            ivaInicial: a.iva,
+                          })
+                      : undefined
+                  }
+                  onEliminar={
+                    esEditor
+                      ? () =>
+                          setEliminarGastoFinal({
+                            open: true,
+                            id: a.id,
+                            proveedorNombre: a.proveedor.nombre,
+                            sucursalNombre: a.sucursal?.nombre ?? "",
+                          })
+                      : undefined
                   }
                 />
               ))
@@ -653,6 +676,14 @@ export default function FinBalGastosCatalogoPageClient({
           onSuccess={onSuccessRefresh}
         />
       )}
+
+      <VerFinBalGastoFinalModal
+        open={verGastoFinal.open}
+        onOpenChange={(next) => {
+          if (!next) setVerGastoFinal({ open: false });
+        }}
+        item={verGastoFinal.open ? verGastoFinal.item : null}
+      />
 
       {eliminarGastoFinal.open && (
         <EliminarFinBalGastoFinalModal

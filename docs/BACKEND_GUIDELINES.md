@@ -234,12 +234,12 @@ GET de estado y POST del mismo job: **mismo guard**.
 
 | Campo | Regla |
 |-------|--------|
-| `proveedor_mercaderia` | Default alta `false`; UI mercadería default SI. Filtros de Ventas · COMPRAS y Administrador · PROVEEDORES → solo `true`. `getProveedoresMercaderia` / `getProveedoresNoMercaderia` / `getProveedores`. |
+| `proveedor_mercaderia` | Default alta `false` (el modal también arranca en NO). Con NO, el resto del formulario de mercadería queda bloqueado y no es obligatorio. Con SI, plazo 1, tiempo de entrega, coeficiente tintométrico y WhatsApp son obligatorios. Filtros de Ventas · COMPRAS y Administrador · PROVEEDORES → solo `true`. `getProveedoresMercaderia` / `getProveedoresNoMercaderia` / `getProveedores`. El modal ya no pide `id_proveedor_dux`; en edición se conserva el valor ya guardado. |
 | `es_fabrica` | Opt-in. Pedido A Fáb. + retención historial 60/14 días. Si es `true`, `pedido_urgente` queda `false` (CHECK `proveedores_es_fabrica_pedido_urgente_check`). |
-| `pedido_urgente` | Default alta DB `false`; UI de alta arranca en SI. `true`: el proveedor sale en Pedir Mercadería y admite **REPOSICIÓN** y **URGENTE**. Filtro de esa pantalla: mercadería, `es_fabrica = false`, `pedido_urgente = true` y al menos un ítem habilitado. |
+| `pedido_urgente` | Default alta DB `false`; el modal arranca en NO y solo se edita si `proveedor_mercaderia` es SI (y `es_fabrica` es NO). `true`: el proveedor sale en Pedir Mercadería y admite **REPOSICIÓN** y **URGENTE**. Filtro de esa pantalla: mercadería, `es_fabrica = false`, `pedido_urgente = true` y al menos un ítem habilitado. |
 | `tiempo_entrega_en_dias` | Integer nullable 0–999. |
 | `coeficiente_tintometrico` | `> 0`, hasta 6 decimales. Edición masiva: `actualizarCoeficientesTintometricosAction` (`stock.acceso` + editor). |
-| `plazo_pago_1_dias` … `plazo_pago_4_dias` | Plan de pago (días). 1.º obligatorio en UI (default cálculo 30). 2–4 opcionales, crecientes. Valores `PLAZOS_PAGO_DIAS_PERMITIDOS` = 0, 30, 60, 90, 120, 150 (0 = vence el día del comprobante; vencido desde el día siguiente, regla `fecha_venc < hoy`). `fecha_venc = fecha_comp + dias` (piso 0, TS y SQL). Cuotas iguales sobre total; pagos FIFO. |
+| `plazo_pago_1_dias` … `plazo_pago_4_dias` | Plan de pago (días). 1.º obligatorio solo si `proveedor_mercaderia` (alta: default 30). 2–4 opcionales, crecientes. Valores `PLAZOS_PAGO_DIAS_PERMITIDOS` = 0, 30, 60, 90, 120, 150 (0 = vence el día del comprobante; vencido desde el día siguiente, regla `fecha_venc < hoy`). `fecha_venc = fecha_comp + dias` (piso 0, TS y SQL). Cuotas iguales sobre total; pagos FIFO. |
 | `iva` | Enum `IvaProveedor`: `SIEMPRE` \| `NUNCA` \| `PREGUNTA` (default). Transversal (también `bal_gasto.iva`). Zod: `@/lib/validations/iva.ts`. |
 | `prefijo` | Opcional; 3 letras A-Z o `null`. |
 

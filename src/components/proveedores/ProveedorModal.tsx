@@ -39,10 +39,7 @@ interface Props {
   proveedor?: ProveedorParaModal | null;
   /** Llamado tras guardar o eliminar para que el padre refresque. */
   onSuccess?: () => void;
-  /**
-   * Alta: precarga Proveedor Mercadería. `false` = NO (alta desde Gasto Final).
-   * Sin este prop, el alta sigue pidiendo SI/NO.
-   */
+  /** Alta: `true` arranca en SI. Sin el prop, o con `false`, arranca en NO. */
   proveedorMercaderiaInicial?: boolean;
   /** Alta exitosa, antes de cerrar. */
   onCreado?: (proveedor: { id: string; nombre: string }) => void;
@@ -57,15 +54,14 @@ export default function ProveedorModal({
   onCreado,
 }: Props) {
   const router = useRouter();
-  const [pending, setPending] = useState(false);
   const isEdit = !!proveedor;
-  const mercaderiaPrecargada = !isEdit && proveedorMercaderiaInicial != null;
+  const [pending, setPending] = useState(false);
   const modoKey = `${open ? "abierto" : "cerrado"}:${proveedor?.id ?? "nuevo"}:${proveedorMercaderiaInicial ?? ""}`;
   const [modoVisto, setModoVisto] = useState(modoKey);
-  const [mercaderiaListo, setMercaderiaListo] = useState(isEdit || mercaderiaPrecargada);
+  const [mercaderiaListo, setMercaderiaListo] = useState(true);
   if (modoKey !== modoVisto) {
     setModoVisto(modoKey);
-    setMercaderiaListo(isEdit || mercaderiaPrecargada);
+    setMercaderiaListo(true);
   }
 
   function handleSuccess(creado?: { id: string; nombre: string }) {

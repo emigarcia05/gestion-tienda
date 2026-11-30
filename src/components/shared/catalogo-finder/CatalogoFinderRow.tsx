@@ -10,18 +10,10 @@ import {
 } from "@/lib/ui-classes";
 import { Button } from "@/components/ui/button";
 
-/** Layout de fila en columna GASTO FINAL (catálogo balance): 4 renglones + comentarios opcional. */
+/** Fila de la columna GASTO FINAL: en la lista solo sucursal y proveedor. */
 export interface CatalogoFinderGastoFinalDetalle {
-  gastoNombre: string;
   sucursalNombre: string;
   proveedorNombre: string;
-  gastoMensual: boolean;
-  diaDevengado: number | null;
-  /** Días hasta el pago (`bal_gasto.plazo_pago_dias`). */
-  vencimiento: number | null;
-  /** Misma política que **GENERA IVA CRÉDITO** en el modal (`bal_gasto.iva`). */
-  ivaCredito: "SIEMPRE" | "NUNCA" | "PREGUNTA";
-  comentarios: string | null;
 }
 
 export default function CatalogoFinderRow({
@@ -57,8 +49,8 @@ export default function CatalogoFinderRow({
   mostrarAcciones: boolean;
   /** Opcional: modal de solo lectura (p. ej. Marketing · Ideas). */
   onVer?: () => void;
-  onEditar: () => void;
-  onEliminar: () => void;
+  onEditar?: () => void;
+  onEliminar?: () => void;
   /** Adornment a la derecha del nombre (p. ej. ícono Maps). */
   nombreAccion?: ReactNode;
   /** Texto a la derecha del nombre (` - sufijo`), `font-normal` al 75 % del nombre. */
@@ -81,7 +73,6 @@ export default function CatalogoFinderRow({
   nombreContenido?: ReactNode;
 }) {
   const isClickable = typeof onClick === "function";
-  const gastoFinalComentarios = gastoFinalDetalle?.comentarios?.trim() ?? "";
   const accionesFijas = eliminarSiempreVisible || accionesSiempreVisibles;
   const accionJuntoAEliminar = Boolean(accionesFijas && !nombreCentrado && nombreAccion);
   return (
@@ -107,10 +98,6 @@ export default function CatalogoFinderRow({
       <div className="min-w-0 flex-1 flex flex-col gap-0.5">
         {gastoFinalDetalle ? (
           <>
-            <div className="truncate text-center text-xs font-semibold uppercase tracking-wide text-foreground">
-              {gastoFinalDetalle.gastoNombre}
-            </div>
-            <div className="h-px w-full bg-border" />
             <div className="min-w-0 truncate text-[11px] leading-tight">
               <span className="font-semibold uppercase tracking-wide text-foreground">
                 SUCURSAL:{" "}
@@ -123,34 +110,6 @@ export default function CatalogoFinderRow({
               </span>
               <span className="font-normal text-foreground">{gastoFinalDetalle.proveedorNombre}</span>
             </div>
-            <div className="truncate text-[11px] leading-tight text-foreground">
-              <span className="font-semibold uppercase tracking-wide text-foreground">DIA DEVENGADO: </span>
-              <span className="font-normal text-foreground">{gastoFinalDetalle.diaDevengado ?? "-"}</span>
-            </div>
-            <div className="truncate text-[11px] leading-tight text-foreground">
-              <span className="font-semibold uppercase tracking-wide text-foreground">PLAZO PAGO: </span>
-              <span className="font-normal text-foreground">
-                {gastoFinalDetalle.vencimiento == null ? "-" : `${gastoFinalDetalle.vencimiento} DIAS`}
-              </span>
-            </div>
-            <div className="truncate text-[11px] leading-tight text-foreground">
-              <span className="font-semibold uppercase tracking-wide text-foreground">IVA CRÉDITO: </span>
-              <span className="font-normal text-foreground">{gastoFinalDetalle.ivaCredito}</span>
-            </div>
-            <div className="truncate text-[11px] leading-tight text-foreground">
-              <span className="font-semibold uppercase tracking-wide text-foreground">TIPO: </span>
-              <span className="font-normal text-foreground">
-                {gastoFinalDetalle.gastoMensual ? "MENSUAL" : "EVENTUAL"}
-              </span>
-            </div>
-            {gastoFinalComentarios ? (
-              <div
-                className="line-clamp-2 break-words text-[11px] font-normal leading-snug text-muted-foreground"
-                title={gastoFinalComentarios}
-              >
-                ({gastoFinalComentarios})
-              </div>
-            ) : null}
           </>
         ) : (
           <>
@@ -229,7 +188,7 @@ export default function CatalogoFinderRow({
           onKeyDown={(e) => e.stopPropagation()}
         >
           {accionJuntoAEliminar ? <div className="shrink-0">{nombreAccion}</div> : null}
-          {accionesSiempreVisibles ? (
+          {accionesSiempreVisibles && onEditar ? (
             <Button
               type="button"
               variant="ghost"
@@ -241,9 +200,9 @@ export default function CatalogoFinderRow({
             >
               <Pencil className={TABLE_ROW_ACTION_ICON_CLASS} aria-hidden />
             </Button>
-          ) : (
+          ) : accionesSiempreVisibles ? null : (
             <div className="relative flex shrink-0 items-center">
-              {accionJuntoAEliminar ? (
+              {accionJuntoAEliminar && onEditar ? (
                 <div className="pointer-events-none mr-1 flex w-7 shrink-0 items-center justify-center opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100">
                   <Button
                     type="button"
@@ -257,7 +216,7 @@ export default function CatalogoFinderRow({
                     <Pencil className={TABLE_ROW_ACTION_ICON_CLASS} aria-hidden />
                   </Button>
                 </div>
-              ) : (
+              ) : accionJuntoAEliminar ? null : (
                 <div className="pointer-events-none absolute right-full mr-1 flex items-center gap-1 opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100">
                   {onVer ? (
                     <Button
@@ -272,19 +231,22 @@ export default function CatalogoFinderRow({
                       <Eye className={TABLE_ROW_ACTION_ICON_CLASS} aria-hidden />
                     </Button>
                   ) : null}
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className={cn(TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS, "!h-7 !w-7 !p-1")}
-                    title="Editar"
-                    aria-label={`Editar ${nombre}`}
-                    onClick={() => onEditar()}
-                  >
-                    <Pencil className={TABLE_ROW_ACTION_ICON_CLASS} aria-hidden />
-                  </Button>
+                  {onEditar ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className={cn(TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS, "!h-7 !w-7 !p-1")}
+                      title="Editar"
+                      aria-label={`Editar ${nombre}`}
+                      onClick={() => onEditar()}
+                    >
+                      <Pencil className={TABLE_ROW_ACTION_ICON_CLASS} aria-hidden />
+                    </Button>
+                  ) : null}
                 </div>
               )}
+              {onEliminar ? (
               <Button
                 type="button"
                 variant="ghost"
@@ -296,9 +258,10 @@ export default function CatalogoFinderRow({
               >
                 <Trash2 className={TABLE_ROW_ACTION_ICON_CLASS} aria-hidden />
               </Button>
+              ) : null}
             </div>
           )}
-          {accionesSiempreVisibles ? (
+          {accionesSiempreVisibles && onEliminar ? (
             <Button
               type="button"
               variant="ghost"
@@ -332,34 +295,38 @@ export default function CatalogoFinderRow({
               <Eye className={TABLE_ROW_ACTION_ICON_CLASS} aria-hidden />
             </Button>
           ) : null}
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className={cn(TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS, "pointer-events-auto !h-7 !w-7 !p-1")}
-            title="Editar"
-            aria-label={`Editar ${nombre}`}
-            onClick={(e) => {
-              e.stopPropagation();
-              onEditar();
-            }}
-          >
-            <Pencil className={TABLE_ROW_ACTION_ICON_CLASS} aria-hidden />
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className={cn(TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS, "pointer-events-auto !h-7 !w-7 !p-1")}
-            title="Eliminar"
-            aria-label={`Eliminar ${nombre}`}
-            onClick={(e) => {
-              e.stopPropagation();
-              onEliminar();
-            }}
-          >
-            <Trash2 className={TABLE_ROW_ACTION_ICON_CLASS} aria-hidden />
-          </Button>
+          {onEditar ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className={cn(TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS, "pointer-events-auto !h-7 !w-7 !p-1")}
+              title="Editar"
+              aria-label={`Editar ${nombre}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                onEditar();
+              }}
+            >
+              <Pencil className={TABLE_ROW_ACTION_ICON_CLASS} aria-hidden />
+            </Button>
+          ) : null}
+          {onEliminar ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className={cn(TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS, "pointer-events-auto !h-7 !w-7 !p-1")}
+              title="Eliminar"
+              aria-label={`Eliminar ${nombre}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                onEliminar();
+              }}
+            >
+              <Trash2 className={TABLE_ROW_ACTION_ICON_CLASS} aria-hidden />
+            </Button>
+          ) : null}
         </div>
       ) : null}
 

@@ -12,17 +12,37 @@ const whatsappSchema = z
   .refine((v) => v.length === 0 || (v.length >= 10 && v.length <= 15), "WhatsApp: 10 a 15 dígitos (internacional sin +).")
   .transform((v) => (v === "" ? null : v));
 
+/** Vacío → null. Si hay texto, número > 0 con hasta 6 decimales. El default 1 se aplica al guardar si no es mercadería. */
 const coeficienteTintometricoSchema = z
   .string()
   .optional()
-  .default("1")
-  .transform((s) => (s ?? "").trim())
-  .transform((s) => (s === "" ? "1" : s))
-  .transform((s) => s.replace(/\s+/g, "").replace(",", "."))
-  .refine((s) => /^(\d+)(\.\d{1,6})?$/.test(s), "Coef. Tintométrico inválido (hasta 6 decimales).")
-  .transform((s) => Number(s))
-  .refine((n) => Number.isFinite(n) && n > 0, "Coef. Tintométrico debe ser mayor a 0.")
-  .refine((n) => n <= 1_000_000, "Coef. Tintométrico fuera de rango.");
+  .default("")
+  .transform((s) => (s ?? "").trim().replace(/\s+/g, "").replace(",", "."))
+  .superRefine((s, ctx) => {
+    if (s === "") return;
+    if (!/^(\d+)(\.\d{1,6})?$/.test(s)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Coef. Tintométrico inválido (hasta 6 decimales).",
+      });
+      return;
+    }
+    const n = Number(s);
+    if (!Number.isFinite(n) || n <= 0) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Coef. Tintométrico debe ser mayor a 0.",
+      });
+      return;
+    }
+    if (n > 1_000_000) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Coef. Tintométrico fuera de rango.",
+      });
+    }
+  })
+  .transform((s) => (s === "" ? null : Number(s)));
 
 const PLAZOS_PAGO_PERMITIDOS = new Set<number>(PLAZOS_PAGO_DIAS_PERMITIDOS);
 const PLAZOS_PAGO_MENSAJE = `Solo se permiten ${PLAZOS_PAGO_DIAS_PERMITIDOS_LABEL}.`;
@@ -45,22 +65,10 @@ const plazoPagoSlotSchema = z
   })
   .transform((s) => (s === null ? null : Number.parseInt(s, 10)));
 
-/** Plan de pago proveedor: 1.º obligatorio, 2–4 opcionales, orden creciente. */
+/** Plan de pago proveedor: los cuatro slots aceptan vacío; el 1.º es obligatorio solo si es proveedor de mercadería. */
 export const planPlazosProveedorFormSchema = z
   .object({
-    plazoPago1Dias: z
-      .string()
-      .transform((s) => (s ?? "").trim())
-      .refine((s) => s !== "", "El 1.er plazo de pago es obligatorio.")
-      .pipe(
-        z
-          .string()
-          .refine((s) => {
-            const n = Number.parseInt(s, 10);
-            return Number.isFinite(n) && PLAZOS_PAGO_PERMITIDOS.has(n) && String(n) === s;
-          }, PLAZOS_PAGO_MENSAJE)
-          .transform((s) => Number.parseInt(s, 10))
-      ),
+    plazoPago1Dias: plazoPagoSlotSchema,
     plazoPago2Dias: plazoPagoSlotSchema,
     plazoPago3Dias: plazoPagoSlotSchema,
     plazoPago4Dias: plazoPagoSlotSchema,
@@ -110,7 +118,7 @@ export const plazosPagosSchema = z
 
 /**
  * Flag "Proveedor Mercadería" desde el form (hidden `si` / `no`).
- * Obligatorio en alta y edición: no se infiere un default si falta el valor.
+ * Alta y edición envían SI o NO. El modal arranca en NO.
  */
 export const proveedorMercaderiaFormSchema = z
   .string()
@@ -208,9 +216,41 @@ export const createProveedorSchema = z
     iva: ivaProveedorFormSchema,
   })
   .and(planPlazosProveedorFormSchema)
+  .superRefine((data, ctx) => {
+    if (!data.proveedorMercaderia) return;
+    if (data.plazoPago1Dias == null) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "El 1.er plazo de pago es obligatorio.",
+        path: ["plazoPago1Dias"],
+      });
+    }
+    if (data.tiempoEntregaEnDias == null) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "El tiempo de entrega es obligatorio.",
+        path: ["tiempoEntregaEnDias"],
+      });
+    }
+    if (data.whatsapp == null) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "El WhatsApp es obligatorio.",
+        path: ["whatsapp"],
+      });
+    }
+    if (data.coeficienteTintometrico == null) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "El coeficiente tintométrico es obligatorio.",
+        path: ["coeficienteTintometrico"],
+      });
+    }
+  })
   .transform((data) => ({
     ...data,
     pedidoUrgente: data.esFabrica ? false : data.pedidoUrgente,
+    coeficienteTintometrico: data.coeficienteTintometrico ?? 1,
   }));
 export type CreateProveedorFormData = z.infer<typeof createProveedorSchema>;
 

@@ -33,7 +33,8 @@ export interface CreateProveedorInput {
   idProveedorDux?: string | null;
   whatsapp?: string | null;
   coeficienteTintometrico: number;
-  plazoPago1Dias: number;
+  /** Null si no es proveedor de mercadería y el 1.er plazo quedó vacío. */
+  plazoPago1Dias: number | null;
   plazoPago2Dias?: number | null;
   plazoPago3Dias?: number | null;
   plazoPago4Dias?: number | null;
@@ -57,7 +58,8 @@ export interface UpdateProveedorInput {
   idProveedorDux?: string | null;
   whatsapp?: string | null;
   coeficienteTintometrico: number;
-  plazoPago1Dias: number;
+  /** Null si no es proveedor de mercadería y el 1.er plazo quedó vacío. */
+  plazoPago1Dias: number | null;
   plazoPago2Dias?: number | null;
   plazoPago3Dias?: number | null;
   plazoPago4Dias?: number | null;

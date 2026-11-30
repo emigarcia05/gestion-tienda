@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/select";
 import ModalSiNoChoice from "@/components/shared/ModalSiNoChoice";
 import { crearProveedor, editarProveedor } from "@/actions/proveedores";
+import { cn } from "@/lib/utils";
 
 type IvaProveedorValue = "SIEMPRE" | "NUNCA" | "PREGUNTA";
 
@@ -49,10 +50,7 @@ interface Props {
   onPendingChange?: (pending: boolean) => void;
   /** Desde el modal: al abrirse, reinicia “Proveedor Mercadería” en alta y precarga en edición. */
   modalOpen?: boolean;
-  /**
-   * Alta: valor inicial de Proveedor Mercadería. Sin este prop, el usuario tiene que elegir.
-   * `false` = NO (alta desde Gasto Final).
-   */
+  /** Alta: `true` arranca en SI. Sin el prop, o con `false`, arranca en NO. */
   proveedorMercaderiaInicial?: boolean;
   /** Si el usuario ya eligió SI/NO (para deshabilitar Guardar del modal en alta). */
   onProveedorMercaderiaListoChange?: (listo: boolean) => void;
@@ -87,14 +85,11 @@ export default function ProveedorForm({
 
   /**
    * SI/NO de `proveedorMercaderia`. Controlled + hidden `name="proveedorMercaderia"`.
-   * Alta: sin valor por defecto (el usuario debe elegir).
-   * Edición: precarga el valor persistido.
+   * Alta: NO. Edición: valor persistido.
    */
   const [proveedorMercaderia, setProveedorMercaderia] = useState<ProveedorMercaderiaSel>(() => {
     if (proveedor) return proveedor.proveedorMercaderia === false ? "no" : "si";
-    if (proveedorMercaderiaInicial === false) return "no";
-    if (proveedorMercaderiaInicial === true) return "si";
-    return "";
+    return proveedorMercaderiaInicial === true ? "si" : "no";
   });
 
   /**
@@ -107,11 +102,11 @@ export default function ProveedorForm({
   );
 
   /**
-   * SI/NO de `pedidoUrgente`. Alta: SI (entra en Pedir Mercadería).
-   * Edición: precarga el valor persistido.
+   * SI/NO de `pedidoUrgente`. Alta: NO. Solo se edita si es proveedor de mercadería
+   * y no es fábrica. Edición: precarga el valor persistido.
    */
   const [pedidoUrgente, setPedidoUrgente] = useState<EsFabricaSel>(() => {
-    if (!proveedor) return "si";
+    if (!proveedor) return "no";
     return proveedor.pedidoUrgente === true ? "si" : "no";
   });
 
@@ -126,7 +121,11 @@ export default function ProveedorForm({
 
   const PLAZO_OPTS = ["30", "60", "90", "120", "150"] as const;
   const [plazo1, setPlazo1] = useState(() =>
-    proveedor?.plazoPago1Dias != null ? String(proveedor.plazoPago1Dias) : "30"
+    proveedor?.plazoPago1Dias != null
+      ? String(proveedor.plazoPago1Dias)
+      : proveedor
+        ? ""
+        : "30"
   );
   const [plazo2, setPlazo2] = useState(() =>
     proveedor?.plazoPago2Dias != null ? String(proveedor.plazoPago2Dias) : ""
@@ -141,15 +140,9 @@ export default function ProveedorForm({
   useEffect(() => {
     if (!modalOpen) return;
     if (!proveedor) {
-      setProveedorMercaderia(
-        proveedorMercaderiaInicial === false
-          ? "no"
-          : proveedorMercaderiaInicial === true
-            ? "si"
-            : ""
-      );
+      setProveedorMercaderia(proveedorMercaderiaInicial === true ? "si" : "no");
       setEsFabrica("no");
-      setPedidoUrgente("si");
+      setPedidoUrgente("no");
     } else {
       setProveedorMercaderia(proveedor.proveedorMercaderia === false ? "no" : "si");
       setEsFabrica(proveedor.esFabrica === true ? "si" : "no");
@@ -160,7 +153,13 @@ export default function ProveedorForm({
   useEffect(() => {
     if (!modalOpen) return;
     setIva(proveedor?.iva ?? "PREGUNTA");
-    setPlazo1(proveedor?.plazoPago1Dias != null ? String(proveedor.plazoPago1Dias) : "30");
+    setPlazo1(
+      proveedor?.plazoPago1Dias != null
+        ? String(proveedor.plazoPago1Dias)
+        : proveedor
+          ? ""
+          : "30"
+    );
     setPlazo2(proveedor?.plazoPago2Dias != null ? String(proveedor.plazoPago2Dias) : "");
     setPlazo3(proveedor?.plazoPago3Dias != null ? String(proveedor.plazoPago3Dias) : "");
     setPlazo4(proveedor?.plazoPago4Dias != null ? String(proveedor.plazoPago4Dias) : "");
@@ -178,6 +177,25 @@ export default function ProveedorForm({
     }
     const form = e.currentTarget;
     const formData = new FormData(form);
+    if (proveedorMercaderia === "si") {
+      if (!String(formData.get("plazoPago1Dias") ?? "").trim()) {
+        toast.error("El 1.er plazo de pago es obligatorio.");
+        return;
+      }
+      if (!String(formData.get("tiempoEntregaEnDias") ?? "").trim()) {
+        toast.error("El tiempo de entrega es obligatorio.");
+        return;
+      }
+      const whatsappDigitos = String(formData.get("whatsapp") ?? "").replace(/\D/g, "");
+      if (whatsappDigitos.length < 10) {
+        toast.error("El WhatsApp es obligatorio.");
+        return;
+      }
+      if (!String(formData.get("coeficienteTintometrico") ?? "").trim()) {
+        toast.error("El coeficiente tintométrico es obligatorio.");
+        return;
+      }
+    }
 
     startTransition(async () => {
       onPendingChange?.(true);
@@ -215,10 +233,13 @@ export default function ProveedorForm({
     });
   }
 
+  const esMercaderia = proveedorMercaderia === "si";
+  const mercaderiaBloqueada = pending || !esMercaderia;
+
   return (
     <form id={id} onSubmit={handleSubmit} className="space-y-4">
       <div className="space-y-1.5">
-        <Label htmlFor="nombre">NOMBRE DEL PROVEEDOR</Label>
+        <Label htmlFor="nombre">NOMBRE DE PROVEEDOR</Label>
         <Input
           id="nombre"
           name="nombre"
@@ -247,53 +268,6 @@ export default function ProveedorForm({
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="proveedorMercaderia">
-          PROVEEDOR MERCADERÍA{" "}
-          <span className="text-destructive" aria-hidden>
-            *
-          </span>
-        </Label>
-        <Select
-          value={proveedorMercaderia === "" ? undefined : proveedorMercaderia}
-          onValueChange={(v) => setProveedorMercaderia(v as "si" | "no")}
-          disabled={pending}
-          required
-        >
-          <SelectTrigger id="proveedorMercaderia" className="w-full" aria-required>
-            <SelectValue placeholder="SELECCIONAR SI O NO" />
-          </SelectTrigger>
-          <SelectContent position="popper" side="bottom" align="start">
-            <SelectItem value="si">SI</SelectItem>
-            <SelectItem value="no">NO</SelectItem>
-          </SelectContent>
-        </Select>
-        <input type="hidden" name="proveedorMercaderia" value={proveedorMercaderia} />
-      </div>
-
-      <div className="space-y-1.5">
-        <ModalSiNoChoice
-          label="ES FÁBRICA"
-          value={esFabrica === "si"}
-          onChange={(checked) => {
-            setEsFabrica(checked ? "si" : "no");
-            if (checked) setPedidoUrgente("no");
-          }}
-          disabled={pending}
-        />
-        <input type="hidden" name="esFabrica" value={esFabrica} />
-      </div>
-
-      <div className="space-y-1.5">
-        <ModalSiNoChoice
-          label="PEDIDO URGENTE"
-          value={esFabrica === "si" ? false : pedidoUrgente === "si"}
-          onChange={(checked) => setPedidoUrgente(checked ? "si" : "no")}
-          disabled={pending || esFabrica === "si"}
-        />
-        <input type="hidden" name="pedidoUrgente" value={esFabrica === "si" ? "no" : pedidoUrgente} />
-      </div>
-
-      <div className="space-y-1.5">
         <Label htmlFor="iva">IVA</Label>
         <Select
           value={iva}
@@ -313,30 +287,53 @@ export default function ProveedorForm({
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="idProveedorDux">ID PROVEEDOR EN DUX</Label>
-        <Input
-          id="idProveedorDux"
-          name="idProveedorDux"
-          placeholder="EJ: 1234"
-          defaultValue={proveedor?.idProveedorDux ?? ""}
+        <ModalSiNoChoice
+          label="PROVEEDOR DE MERCADERÍA"
+          value={esMercaderia}
+          onChange={(checked) => setProveedorMercaderia(checked ? "si" : "no")}
           disabled={pending}
         />
+        <input type="hidden" name="proveedorMercaderia" value={proveedorMercaderia === "si" ? "si" : "no"} />
+      </div>
+
+      {proveedor?.idProveedorDux ? (
+        <input type="hidden" name="idProveedorDux" value={proveedor.idProveedorDux} />
+      ) : null}
+
+      <div className={cn("space-y-4", !esMercaderia && "pointer-events-none opacity-50")}>
+      <div className="space-y-1.5">
+        <ModalSiNoChoice
+          label="ES FÁBRICA"
+          value={esFabrica === "si"}
+          onChange={(checked) => {
+            setEsFabrica(checked ? "si" : "no");
+            if (checked) setPedidoUrgente("no");
+          }}
+          disabled={mercaderiaBloqueada}
+        />
+        <input type="hidden" name="esFabrica" value={esFabrica} />
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="whatsapp">WHATSAPP</Label>
-        <Input
-          id="whatsapp"
-          name="whatsapp"
-          placeholder="EJ: 5491112345678 (SIN +)"
-          defaultValue={proveedor?.whatsapp ?? ""}
-          disabled={pending}
-          inputMode="numeric"
+        <ModalSiNoChoice
+          label="PEDIDO URGENTE"
+          value={esFabrica === "si" ? false : pedidoUrgente === "si"}
+          onChange={(checked) => setPedidoUrgente(checked ? "si" : "no")}
+          disabled={mercaderiaBloqueada || esFabrica === "si"}
         />
+        <input type="hidden" name="pedidoUrgente" value={esFabrica === "si" ? "no" : pedidoUrgente} />
       </div>
 
       <div className="space-y-1.5">
-        <Label>PLAZOS PAGO (DÍAS)</Label>
+        <Label>
+          PLAZO PAGO (EN DÍAS)
+          {esMercaderia ? (
+            <span className="text-destructive" aria-hidden>
+              {" "}
+              *
+            </span>
+          ) : null}
+        </Label>
         <input type="hidden" name="plazoPago1Dias" value={plazo1} />
         <input type="hidden" name="plazoPago2Dias" value={plazo2} />
         <input type="hidden" name="plazoPago3Dias" value={plazo3} />
@@ -344,7 +341,7 @@ export default function ProveedorForm({
         <div className="grid grid-cols-4 gap-2">
           {(
             [
-              { label: "1.º", value: plazo1, set: setPlazo1, required: true },
+              { label: "1.º", value: plazo1, set: setPlazo1, required: esMercaderia },
               { label: "2.º", value: plazo2, set: setPlazo2, required: false },
               { label: "3.º", value: plazo3, set: setPlazo3, required: false },
               { label: "4.º", value: plazo4, set: setPlazo4, required: false },
@@ -355,7 +352,7 @@ export default function ProveedorForm({
               <Select
                 value={slot.value || "none"}
                 onValueChange={(v) => slot.set(v === "none" ? "" : v)}
-                disabled={pending}
+                disabled={mercaderiaBloqueada}
               >
                 <SelectTrigger className="w-full">
                   <SelectValue placeholder={slot.required ? "Oblig." : "—"} />
@@ -376,7 +373,13 @@ export default function ProveedorForm({
 
       <div className="space-y-1.5">
         <Label htmlFor="tiempoEntregaEnDias">
-          TIEMPO ENTREGA MERCADERÍA EN DÍAS
+          TIEMPO DE ENTREGA EN MERCADERÍA (EN DÍAS)
+          {esMercaderia ? (
+            <span className="text-destructive" aria-hidden>
+              {" "}
+              *
+            </span>
+          ) : null}
         </Label>
         <Input
           id="tiempoEntregaEnDias"
@@ -388,20 +391,55 @@ export default function ProveedorForm({
               : ""
           }
           disabled={pending}
+          readOnly={!esMercaderia}
+          required={esMercaderia}
           inputMode="numeric"
         />
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="coeficienteTintometrico">COEF. TINTOMÉTRICO</Label>
+        <Label htmlFor="coeficienteTintometrico">
+          COEFICIENTE TINTOMÉTRICO
+          {esMercaderia ? (
+            <span className="text-destructive" aria-hidden>
+              {" "}
+              *
+            </span>
+          ) : null}
+        </Label>
         <Input
           id="coeficienteTintometrico"
           name="coeficienteTintometrico"
           placeholder="EJ: 1,250000"
           defaultValue={String(proveedor?.coeficienteTintometrico ?? 1)}
           disabled={pending}
+          readOnly={!esMercaderia}
+          required={esMercaderia}
           inputMode="decimal"
         />
+      </div>
+
+      <div className="space-y-1.5">
+        <Label htmlFor="whatsapp">
+          WHATSAPP
+          {esMercaderia ? (
+            <span className="text-destructive" aria-hidden>
+              {" "}
+              *
+            </span>
+          ) : null}
+        </Label>
+        <Input
+          id="whatsapp"
+          name="whatsapp"
+          placeholder="EJ: 5491112345678 (SIN +)"
+          defaultValue={proveedor?.whatsapp ?? ""}
+          disabled={pending}
+          readOnly={!esMercaderia}
+          required={esMercaderia}
+          inputMode="numeric"
+        />
+      </div>
       </div>
 
       {!hideSubmitButton && (
