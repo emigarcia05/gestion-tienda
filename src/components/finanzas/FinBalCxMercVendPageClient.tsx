@@ -73,7 +73,7 @@ export default function FinBalCxMercVendPageClient({ data }: Props) {
 
   return (
     <ClassicFilteredTableLayout
-      title="FINANZAS"
+      title="FIN & CONT."
       subtitle={`Cx Merc. Vend. · ${ETIQUETA_VISTA_CX_MERC_VEND[vista]}`}
       contentWidth="full"
       actions={

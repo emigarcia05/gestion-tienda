@@ -112,7 +112,7 @@ export default function FinBalBalanceIibbPageClient({ data, esEditor }: Props) {
 
   return (
     <ClassicFilteredTableLayout
-      title="FINANZAS"
+      title="FIN & CONT."
       subtitle="Balance IIBB"
       contentWidth="full"
       actions={

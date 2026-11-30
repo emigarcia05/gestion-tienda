@@ -31,7 +31,7 @@ function firstZodErrorMessage(error: {
 
 function revalidateCategorizacion() {
   revalidatePath("/administrador/estadisticas");
-  revalidatePath(ESTADISTICAS_PRODUCTOS_ROUTES.categorizacion);
+  revalidatePath(ESTADISTICAS_PRODUCTOS_ROUTES.estadisticasVtas);
 }
 
 export async function listarEstPorProdUnPresentacionesAction(): Promise<

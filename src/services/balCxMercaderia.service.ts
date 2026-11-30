@@ -2,8 +2,9 @@
  * Cx. Mercadería Vendida (`bal_cx_mercaderia`): 1–2 filas valorizadas por cada línea de
  * `stock_movimientos` de venta (EGRESO) o NC (INGRESO). Costo sin IVA, congelado al registrar.
  * Venta: lote DESC. POR STOCK con saldo y luego costo vigente (`resolverCostoCompraTiendaConOrigen`).
- * NC: devuelve al lote lo que la venta asociada (`cbte_asoc_id`) consumió de él; el resto al
- * costo de esa venta; si no hay venta asociada, costo vigente.
+ * Si ese costo es 0 y el rubro es FUERA DE LISTA o TINTOMÉTRICO, el resto sale del precio de
+ * lista de la línea (`cxMercaderiaSinCostoCompra`). NC: devuelve al lote lo que la venta asociada
+ * (`cbte_asoc_id`) consumió de él; el resto al costo de esa venta; si no hay venta asociada, la misma regla.
  */
 import {
   Prisma,
@@ -13,6 +14,12 @@ import {
 import { prisma } from "@/lib/prisma";
 import { filtroTexto } from "@/lib/busqueda";
 import { cantidadDesdePrisma, redondearCantidadUnDecimal } from "@/lib/cantidadUnDecimal";
+import {
+  costoTotalDesdeUnitario,
+  costoUnitarioDesdePxLista,
+  emparejarPxListaPorMovimiento,
+  rubroSinCostoCompra,
+} from "@/lib/cxMercaderiaSinCostoCompra";
 import {
   clavePeriodoEstPorProd,
   etiquetaPeriodoCortoEstPorProd,
@@ -188,7 +195,8 @@ type FilaCxNueva = Prisma.BalCxMercaderiaCreateManyInput;
  * Valoriza las líneas del `stock_comprobantes` recién creado para la venta / NC.
  * Debe correr en la misma transacción que el ledger de stock.
  * Venta: consume lotes DESC. POR STOCK con saldo (fila propia a `costo_unitario` del lote);
- * el resto, costo vigente. NC: devuelve primero al lote lo que esa venta consumió de él.
+ * el resto, costo vigente. Rubro FUERA DE LISTA o TINTOMÉTRICO sin costo de compra: el resto es
+ * el % del precio de lista de esa línea. NC: devuelve primero al lote lo que esa venta consumió de él.
  */
 export async function registrarCxMercaderiaDeStockEnTx(
   tx: Prisma.TransactionClient,
@@ -208,7 +216,9 @@ export async function registrarCxMercaderiaDeStockEnTx(
       codItem: true,
       sucursalId: true,
       cantidad: true,
+      createdAt: true,
     },
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
   });
   if (movimientos.length === 0) return 0;
 
@@ -216,18 +226,47 @@ export async function registrarCxMercaderiaDeStockEnTx(
   const codItemsEgreso = [
     ...new Set(movimientos.filter((m) => m.tipoMovimiento === "EGRESO").map((m) => m.codItem)),
   ];
-  const [productos, costoVentaOriginal, lotesVenta] = await Promise.all([
+  const [productos, costoVentaOriginal, lotesVenta, comprobante] = await Promise.all([
     tx.prodPropio.findMany({
       where: { codTienda: { in: codItems } },
-      select: { codTienda: true, ...SELECT_COSTO_COMPRA_TIENDA },
+      select: {
+        codTienda: true,
+        rubroRelation: { select: { nombre: true } },
+        ...SELECT_COSTO_COMPRA_TIENDA,
+      },
     }),
     input.comprobanteVentaOriginalId
       ? costosVentaOriginalPorItem(tx, input.comprobanteVentaOriginalId)
       : Promise.resolve(new Map<string, CostoVentaOriginalItem>()),
     lotesConSaldoParaVenta(tx, codItemsEgreso),
+    tx.comprobanteVta.findUnique({
+      where: { id: input.comprobanteVtaId },
+      select: {
+        items: {
+          orderBy: { orden: "asc" },
+          select: { orden: true, codTienda: true, cantidad: true, px: true },
+        },
+      },
+    }),
   ]);
   const costoVigente = new Map(
     productos.map((p) => [p.codTienda, resolverCostoCompraTiendaConOrigen(p)])
+  );
+  const rubroPorCod = new Map(
+    productos.map((p) => [p.codTienda, p.rubroRelation?.nombre ?? null])
+  );
+  const pxPorMovimiento = emparejarPxListaPorMovimiento(
+    (comprobante?.items ?? []).map((item) => ({
+      orden: item.orden,
+      codTienda: item.codTienda,
+      cantidad: cantidadDesdePrisma(item.cantidad),
+      px: Number(item.px),
+    })),
+    movimientos.map((m) => ({
+      id: m.id,
+      codItem: m.codItem,
+      cantidad: cantidadDesdePrisma(m.cantidad),
+    }))
   );
 
   const data: FilaCxNueva[] = [];
@@ -249,10 +288,18 @@ export async function registrarCxMercaderiaDeStockEnTx(
       fecha: input.fecha,
       cantidad,
       costoUnitario,
-      costoTotal: redondear(costoUnitario * cantidad, 2),
+      costoTotal: costoTotalDesdeUnitario(costoUnitario, cantidad),
       origenCosto,
       descPromoId,
     };
+  };
+  const costoResto = (m: (typeof movimientos)[number], vigente: { costo: number; origen: "CX_PROVEEDOR" | "MANUAL" | "COMPUESTO" | "SIN_COSTO" }) => {
+    if (vigente.origen !== "SIN_COSTO" || !rubroSinCostoCompra(rubroPorCod.get(m.codItem))) {
+      return { costo: vigente.costo, origen: vigente.origen };
+    }
+    const costo = costoUnitarioDesdePxLista(pxPorMovimiento.get(m.id) ?? 0);
+    if (costo <= 0) return { costo: 0, origen: "SIN_COSTO" as const };
+    return { costo, origen: "PX_LISTA" as const };
   };
   const consumir = (porciones: PorcionLote[], m: (typeof movimientos)[number], resto: number, signo: 1 | -1) => {
     for (const p of porciones) {
@@ -275,19 +322,28 @@ export async function registrarCxMercaderiaDeStockEnTx(
     const vigente = costoVigente.get(m.codItem) ?? { costo: 0, origen: "SIN_COSTO" as const };
     if (m.tipoMovimiento === "EGRESO") {
       const resto = consumir(lotesVenta.get(m.codItem) ?? [], m, cantidad, 1);
-      if (resto > 0) data.push(fila(m, resto, vigente.costo, vigente.origen, null));
+      if (resto > 0) {
+        const especial = costoResto(m, vigente);
+        data.push(fila(m, resto, especial.costo, especial.origen, null));
+      }
       continue;
     }
     const original = costoVentaOriginal.get(m.codItem);
     if (!original) {
-      data.push(fila(m, cantidad, vigente.costo, vigente.origen, null));
+      const especial = costoResto(m, vigente);
+      data.push(fila(m, cantidad, especial.costo, especial.origen, null));
       continue;
     }
     const resto = consumir(original.lotes, m, cantidad, -1);
     if (resto > 0) {
-      data.push(
-        fila(m, resto, original.costoNormal ?? original.costoPromedio, "VENTA_ORIGINAL", null)
-      );
+      const costoOriginal = original.costoNormal ?? original.costoPromedio;
+      const porLista =
+        costoOriginal > 0 ? null : costoResto(m, { costo: 0, origen: "SIN_COSTO" });
+      if (porLista?.origen === "PX_LISTA") {
+        data.push(fila(m, resto, porLista.costo, porLista.origen, null));
+      } else {
+        data.push(fila(m, resto, costoOriginal, "VENTA_ORIGINAL", null));
+      }
     }
   }
 

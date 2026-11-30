@@ -507,7 +507,6 @@ model Sucursal {
   pedidosHistoria                PedidoHistoria[]
   finBalGastoFinal               FinBalGastoFinal[]
   finBalGastoMensualImputaciones FinBalGastoMensual[]   @relation("FinBalGastoMensualImputacionSucursal")
-  estPorProd                     EstPorProd[]
   personalSucursalPorDefecto     GlobalPersonal[]       @relation("PersonalSucursalPorDefecto")
   enviosFinal                    EnviosFinal[]
   ptoVtasAsociados               PtoVtaSucursal[]
@@ -1174,40 +1173,6 @@ model FinBalGastoMensual {
 }
 
 /**
- * Estadísticas de ventas en unidades por producto y sucursal (`est_por_prod`).
- * La sucursal debe existir en `sucursales` (validado en servicio).
- * `cod_tienda` referencia `prod_lista.cod_tienda` (código numérico DUX importado como texto).
- */
-model EstPorProd {
-  id         String   @id @default(cuid())
-  sucursalId String   @map("sucursal_id")
-  /**
-   * Mes calendario 1–12.
-   */
-  mes        Int
-  /**
-   * Año calendario (columna física `anio`).
-   */
-  anio       Int      @map("anio")
-  codTienda  String   @map("cod_tienda")
-  /**
-   * Ventas en unidades importadas desde planilla.
-   */
-  vtasEnUn   Decimal  @map("vtas_en_un") @db.Decimal(14, 4)
-  createdAt  DateTime @default(now()) @map("created_at")
-  updatedAt  DateTime @updatedAt @map("updated_at")
-
-  sucursal Sucursal   @relation(fields: [sucursalId], references: [id], onDelete: Restrict)
-  producto ProdPropio @relation(fields: [codTienda], references: [codTienda], onDelete: Restrict)
-
-  @@unique([sucursalId, mes, anio, codTienda], map: "est_por_prod_sucursal_periodo_cod_ux")
-  @@index([sucursalId])
-  @@index([anio, mes])
-  @@index([codTienda])
-  @@map("est_por_prod")
-}
-
-/**
  * Catálogo de nombres de color para estadísticas por producto.
  * El color no viene en columna: se detecta por match (regex) del `nombre`
  * (MAYÚSCULAS) dentro de la descripción del producto en `prod_lista`.
@@ -1724,7 +1689,6 @@ model ProdPropio {
   preciosCompetencia        ProdPrecioCompetencia[]
   preciosLista              ProdPropioListaPrecio[]
   preciosListaEdicion       ProdPropioListaPrecioEdicion[]
-  estPorProd                EstPorProd[]
   stockMovimientos          StockMovimiento[]
   cxMercaderia              BalCxMercaderia[]
   stockTransferenciaItems   StockTransferenciaItem[]
@@ -1862,6 +1826,8 @@ enum BalCxMercaderiaOrigenCosto {
   SIN_COSTO      @map("sin_costo")
   /// Lote DESC. POR STOCK (`cobro_desc_promo_items.costo_unitario`); ver `desc_promo_id`.
   DESC_STOCK     @map("desc_stock")
+  /// Rubro sin costo de compra (FUERA DE LISTA / TINTOMÉTRICO): % del precio de lista de la línea.
+  PX_LISTA       @map("px_lista")
 
   @@map("bal_cx_mercaderia_origen_costo")
 }

@@ -19,8 +19,7 @@ import {
 
 function revalidateEstColores(): void {
   revalidatePath("/administrador/estadisticas");
-  revalidatePath("/administrador/estadisticas/carga-de-datos");
-  revalidatePath("/administrador/estadisticas/configuracion");
+  revalidatePath("/administrador/estadisticas/ventas");
 }
 
 export async function listarEstPorProdColoresAction(): Promise<

@@ -72,7 +72,7 @@ export default function EstVtasGraficoTopProductos({
               {vacioPorDependencia
                 ? vacioPorDependencia
                 : sinVentasCargadas
-                  ? "No hay ventas cargadas. Subí datos en Carga De Datos y volvé a abrir este módulo."
+                  ? "No hay unidades vendidas cargadas."
                   : "No hay ventas para los filtros o el periodo seleccionados. Probá otra fecha con datos cargados."}
             </p>
           </div>

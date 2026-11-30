@@ -8,12 +8,9 @@ import { formatIsoYmdDdMmYyyyArgentina } from "@/lib/fechaArgentina";
 import {
   PEDIDO_A_FABRICA_DIAS_CALENDARIO_POR_MES,
   PEDIDO_A_FABRICA_DIAS_VENTA_POR_MES,
-  PEDIDO_A_FABRICA_MESES_PROM_VTA,
   calcularFechaLlegadaPedidoIso,
   calcularFechaStockeoPedidoIso,
-  etiquetaPeriodoMesAnio,
   normalizarFechaPedidoPedidoAFabrica,
-  periodosUltimosDosMesesCompletos,
 } from "@/lib/pedidoAFabricaPromVta";
 
 interface Props {
@@ -50,7 +47,6 @@ export default function InfoPromedioPedidoAFabricaModal({
   tiempoEntregaEnDias = null,
   tiempoStockeo = null,
 }: Props) {
-  const { anterior, reciente, actual } = periodosUltimosDosMesesCompletos();
   const fechaPedido = normalizarFechaPedidoPedidoAFabrica(fechaPedidoIso);
   const fechaLlegada = calcularFechaLlegadaPedidoIso(
     fechaPedido,
@@ -79,28 +75,9 @@ export default function InfoPromedioPedidoAFabricaModal({
             <h3 id="info-formulas-prom-vta" className="font-semibold tracking-wide">
               PROM. VTA.
             </h3>
-            <ul className="list-none space-y-1 pl-0">
-              <FormulaLine
-                left="Días en Mes"
-                right={PEDIDO_A_FABRICA_DIAS_VENTA_POR_MES}
-              />
-              <FormulaLine
-                left="Prom. Vta P/ Día"
-                right={
-                  <>
-                    (Cantidad Vendida últimos {PEDIDO_A_FABRICA_MESES_PROM_VTA}{" "}
-                    meses) / (Días en Mes × {PEDIDO_A_FABRICA_MESES_PROM_VTA}),
-                    redondeado a 1 decimal
-                  </>
-                }
-              />
-            </ul>
             <p className="rounded-md border border-border bg-muted/40 px-3 py-2 text-xs">
-              <span className="font-semibold">Hoy (AR)</span>
-              {" = "}
-              {etiquetaPeriodoMesAnio(actual)}. Ventas de{" "}
-              {etiquetaPeriodoMesAnio(anterior)} y{" "}
-              {etiquetaPeriodoMesAnio(reciente)}.
+              PROM. VTA. queda vacío. Se eliminó la tabla de unidades vendidas por
+              sucursal (`est_por_prod`) junto con Carga de Datos.
             </p>
           </section>
 

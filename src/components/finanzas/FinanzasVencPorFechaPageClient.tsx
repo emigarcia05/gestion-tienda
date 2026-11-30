@@ -124,7 +124,7 @@ export default function FinanzasVencPorFechaPageClient({
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <ClassicFilteredTableLayout
-        title="Finanzas"
+        title="FIN & CONT."
         subtitle="Flujo De Fondo"
         className="min-h-0 flex-1"
         contentWidth="full"

@@ -5,10 +5,6 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { PAGE_SIZE, skipForPagina, totalPaginasFromTotal } from "@/lib/pagination";
-import {
-  calcularPromVtaDiariaDesdeTotal,
-  periodosUltimosDosMesesCompletos,
-} from "@/lib/pedidoAFabricaPromVta";
 import { bultoProdTiendaValido } from "@/services/tiendaBultos.service";
 import { buildMapCantAPedirAFabricaPorProveedor } from "@/services/pedidosEnvio.service";
 import { getIdDepositoPorSucursalCodigo } from "@/services/prodTiendaStock.service";
@@ -35,8 +31,7 @@ export type DatosSucursalProductoPedidoAFabrica = {
   /** Saldo `stock_movimientos`; `null` sin vínculo. */
   stockActual: number | null;
   /**
-   * Promedio diario de venta (1 decimal): suma `est_por_prod` de los 2 meses previos / 48
-   * (24 días × 2). `null` sin vínculo tienda.
+   * Promedio diario de venta. Queda `null`: la tabla `est_por_prod` se eliminó con Carga de Datos.
    */
   promVta: number | null;
 };
@@ -131,38 +126,13 @@ function emptyPorSucursal(
 }
 
 /**
- * PROM. VTA. diario por (`cod_tienda`, `sucursal_id`):
- * suma de ventas de los 2 meses calendario previos / 48, 1 decimal.
+ * PROM. VTA. diario. Vacío: `est_por_prod` se eliminó con Carga de Datos.
  */
 async function buildMapPromVtaDiaria(
-  codTiendas: string[],
-  sucursalIds: string[]
+  _codTiendas: string[],
+  _sucursalIds: string[]
 ): Promise<Map<string, number>> {
-  const map = new Map<string, number>();
-  if (codTiendas.length === 0 || sucursalIds.length === 0) return map;
-
-  const { anterior, reciente } = periodosUltimosDosMesesCompletos();
-  const rows = await prisma.estPorProd.findMany({
-    where: {
-      codTienda: { in: codTiendas },
-      sucursalId: { in: sucursalIds },
-      OR: [
-        { anio: anterior.anio, mes: anterior.mes },
-        { anio: reciente.anio, mes: reciente.mes },
-      ],
-    },
-    select: { codTienda: true, sucursalId: true, vtasEnUn: true },
-  });
-
-  const sumas = new Map<string, number>();
-  for (const r of rows) {
-    const key = `${r.codTienda}\0${r.sucursalId}`;
-    sumas.set(key, (sumas.get(key) ?? 0) + Number(r.vtasEnUn));
-  }
-  for (const [key, total] of sumas) {
-    map.set(key, calcularPromVtaDiariaDesdeTotal(total));
-  }
-  return map;
+  return new Map();
 }
 
 /** Búsqueda por descripción tienda (vínculo) o descripción proveedor. */

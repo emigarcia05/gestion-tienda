@@ -1,7 +1,5 @@
-import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { EstVtasProductoItem, EstVtasVentaItem } from "@/lib/estVtasTypes";
-import { EST_POR_PROD_CARGA_DESDE } from "@/lib/estPorProdPeriodo";
 import { matchColoresEnDescripcion } from "@/lib/estPorProdColores";
 import {
   etiquetaPresentacionMedida,
@@ -18,10 +16,6 @@ import { listarEstPorProdTerminaciones } from "@/services/estPorProdTerminacion.
 
 function upperOrEmpty(value: string | null | undefined): string {
   return (value ?? "").trim().toLocaleUpperCase("es-AR");
-}
-
-function decimalToNumber(value: Prisma.Decimal): number {
-  return Number(value.toString());
 }
 
 /**
@@ -100,36 +94,9 @@ export async function listarProductosEstVtas(): Promise<EstVtasProductoItem[]> {
 }
 
 /**
- * Ventas `est_por_prod` desde `EST_POR_PROD_CARGA_DESDE` (Mayo 2026) en adelante.
- * Agregación / filtros de sucursal y periodo en el cliente del dashboard.
+ * Unidades vendidas por sucursal y periodo.
+ * La tabla `est_por_prod` se eliminó con Carga de Datos: el dashboard queda sin series.
  */
 export async function listarVentasEstVtas(): Promise<EstVtasVentaItem[]> {
-  try {
-    const { mes: mesMin, anio: anioMin } = EST_POR_PROD_CARGA_DESDE;
-    const rows = await prisma.estPorProd.findMany({
-      where: {
-        OR: [
-          { anio: { gt: anioMin } },
-          { anio: anioMin, mes: { gte: mesMin } },
-        ],
-      },
-      select: {
-        sucursalId: true,
-        mes: true,
-        anio: true,
-        codTienda: true,
-        vtasEnUn: true,
-      },
-    });
-    return rows.map((r) => ({
-      sucursalId: r.sucursalId,
-      mes: r.mes,
-      anio: r.anio,
-      codTienda: r.codTienda,
-      vtasEnUn: decimalToNumber(r.vtasEnUn),
-    }));
-  } catch (e: unknown) {
-    console.error("[estVtas.service] listarVentasEstVtas:", e);
-    return [];
-  }
+  return [];
 }

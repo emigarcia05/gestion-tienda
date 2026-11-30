@@ -29,7 +29,7 @@ export default function FinanzasVencimientosGastosPageClient({
   return (
     <div className="area-page-shell">
       <ClassicFilteredTableLayout
-        title="Finanzas"
+        title="FIN & CONT."
         subtitle="Resumen Venc."
         className="min-h-0 flex-1"
       >

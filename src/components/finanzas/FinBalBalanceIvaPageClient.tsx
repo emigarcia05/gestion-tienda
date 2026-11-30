@@ -122,7 +122,7 @@ export default function FinBalBalanceIvaPageClient({ data, esEditor }: Props) {
 
   return (
     <ClassicFilteredTableLayout
-      title="FINANZAS"
+      title="FIN & CONT."
       subtitle="Balance IVA"
       contentWidth="full"
       actions={

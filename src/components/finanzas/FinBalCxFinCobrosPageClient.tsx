@@ -58,7 +58,7 @@ export default function FinBalCxFinCobrosPageClient({ data }: Props) {
 
   return (
     <ClassicFilteredTableLayout
-      title="FINANZAS"
+      title="FIN & CONT."
       subtitle="Cx Fin Cobros"
       contentWidth="full"
       filters={

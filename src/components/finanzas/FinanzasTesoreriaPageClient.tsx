@@ -105,7 +105,7 @@ export default function FinanzasTesoreriaPageClient({
   return (
     <div className="area-page-shell">
       <ClassicFilteredTableLayout
-        title="Finanzas"
+        title="FIN & CONT."
         subtitle="Fondos"
         filters={
           <FilterBar className="filtros-contenedor-tienda bg-card">

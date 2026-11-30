@@ -32,7 +32,7 @@ export default function ControlComprobantesPageClient({
   return (
     <div className="area-page-shell">
       <ClassicFilteredTableLayout
-        title="Finanzas"
+        title="FIN & CONT."
         subtitle="Comp. Compras"
         actions={
           esEditor ? (

@@ -234,7 +234,7 @@ export async function editarProductoTienda(
 }
 
 /**
- * Con historia (stock, transferencias, compras, ventas, estadísticas o componente de un compuesto) no se
+ * Con historia (stock, transferencias, compras, ventas o componente de un compuesto) no se
  * puede borrar: queda `habilitado = false` (baja lógica) y devuelve los usos que lo impidieron.
  * Sin historia: borra sus reglas de reposición; los vínculos con proveedores quedan libres (FK SET NULL)
  * y precios de lista / competencia se borran en cascada.
@@ -249,12 +249,11 @@ export async function eliminarProductoTienda(
         select: { codTienda: true },
       });
       if (!existe) throw new ErrorNegocio("El producto ya no existe.");
-      const [movStock, transferencias, compras, ventas, estadisticas, componenteDe] = await Promise.all([
+      const [movStock, transferencias, compras, ventas, componenteDe] = await Promise.all([
         tx.stockMovimiento.count({ where: { codItem: codTienda } }),
         tx.stockTransferenciaItem.count({ where: { codItem: codTienda } }),
         tx.pedidoHistoriaItem.count({ where: { codTienda } }),
         tx.comprobanteVtaItem.count({ where: { codTienda } }),
-        tx.estPorProd.count({ where: { codTienda } }),
         tx.prodListaCompuesto.count({ where: { codTiendaComponente: codTienda } }),
       ]);
       const usos = [
@@ -263,7 +262,6 @@ export async function eliminarProductoTienda(
         transferencias > 0 && "transferencias",
         compras > 0 && "pedidos / compras",
         ventas > 0 && "comprobantes de venta",
-        estadisticas > 0 && "estadísticas de ventas",
       ].filter((u): u is string => Boolean(u));
       if (usos.length > 0) {
         await tx.prodPropio.update({ where: { codTienda }, data: { habilitado: false } });

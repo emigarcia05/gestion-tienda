@@ -76,8 +76,6 @@ export const APP_ROUTES = {
     },
     estadisticas: {
       ventas: `${ADMINISTRADOR}/estadisticas/ventas`,
-      cargaDeDatos: `${ADMINISTRADOR}/estadisticas/carga-de-datos`,
-      configuracion: `${ADMINISTRADOR}/estadisticas/configuracion`,
     },
     usuarios: {
       usuarios: `${ADMINISTRADOR}/usuarios/usuarios`,
@@ -281,8 +279,10 @@ export const LEGACY_ROUTE_REDIRECTS: readonly (readonly [string, string])[] = [
   ["/estadisticas-productos/est-para-compra", R.administrador.pedidosAFabrica.pedidosAFabrica],
   ["/estadisticas-productos", R.administrador.estadisticas.ventas],
   ["/estadisticas-productos/estadisticas-vtas", R.administrador.estadisticas.ventas],
-  ["/estadisticas-productos/ventas-por-producto", R.administrador.estadisticas.cargaDeDatos],
-  ["/estadisticas-productos/categorizacion", R.administrador.estadisticas.configuracion],
+  ["/estadisticas-productos/ventas-por-producto", R.administrador.estadisticas.ventas],
+  ["/estadisticas-productos/categorizacion", R.administrador.estadisticas.ventas],
+  ["/administrador/estadisticas/carga-de-datos", R.administrador.estadisticas.ventas],
+  ["/administrador/estadisticas/configuracion", R.administrador.estadisticas.ventas],
   ["/finanzas/usuarios", R.administrador.usuarios.usuarios],
 
   // Administrador · COBROS & DESC. (ex Administrador · DESC. & PROMOS + Finanzas · COBROS / ex /vtas-cobros)

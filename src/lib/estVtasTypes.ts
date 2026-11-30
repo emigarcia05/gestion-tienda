@@ -107,7 +107,7 @@ export type EstVtasProductoItem = EstCategorizacionItem & {
   factorSuma: number;
 };
 
-/** Venta en unidades importada (`est_por_prod`) para el dashboard de Vtas. */
+/** Venta en unidades para el dashboard de Vtas. Sin filas desde que se eliminó `est_por_prod`. */
 export type EstVtasVentaItem = {
   sucursalId: string;
   mes: number;

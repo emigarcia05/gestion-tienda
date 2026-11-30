@@ -106,7 +106,7 @@ export default function EstVtasGraficoBarrasMensual({
               {vacioPorDependencia
                 ? vacioPorDependencia
                 : sinVentasCargadas
-                  ? "No hay ventas cargadas. Subí datos en Carga De Datos y volvé a abrir este módulo."
+                  ? "No hay unidades vendidas cargadas."
                   : "No hay ventas para los filtros o el periodo seleccionados."}
             </p>
           </div>

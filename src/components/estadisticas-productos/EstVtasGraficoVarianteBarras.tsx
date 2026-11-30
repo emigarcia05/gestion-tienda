@@ -44,7 +44,7 @@ interface Props {
    * (gráfico dependiente). Si no hay, se usan los vacíos de ventas/filtros.
    */
   vacioPorDependencia?: string | null;
-  /** True si no hay ninguna fila en `est_por_prod` (nada cargado). */
+  /** True si no hay unidades cargadas. */
   sinVentasCargadas?: boolean;
   /** Aria del Select de dimensión (distinguir gráfico 1 vs 2). */
   ariaLabelDimension?: string;
@@ -391,7 +391,7 @@ export default function EstVtasGraficoVarianteBarras({
               {vacioPorDependencia
                 ? vacioPorDependencia
                 : sinVentasCargadas
-                  ? "No hay ventas cargadas. Subí datos en Carga De Datos y volvé a abrir este módulo."
+                  ? "No hay unidades vendidas cargadas."
                   : "No hay ventas para los filtros o el periodo seleccionados. Probá otra fecha con datos cargados."}
             </p>
           ) : (

@@ -291,20 +291,6 @@ const estadisticasScreens: AdmScreenDef[] = [
     icon: "line-chart",
     permiso: PERMISOS.estadisticasProductos.acceso,
   },
-  {
-    id: "carga-de-datos",
-    label: "Carga De Datos",
-    href: A.estadisticas.cargaDeDatos,
-    icon: "package-search",
-    permiso: PERMISOS.estadisticasProductos.acceso,
-  },
-  {
-    id: "categorizacion",
-    label: "Configuracion",
-    href: A.estadisticas.configuracion,
-    icon: "tags",
-    permiso: PERMISOS.estadisticasProductos.acceso,
-  },
 ];
 
 const usuariosScreens: AdmScreenDef[] = [
