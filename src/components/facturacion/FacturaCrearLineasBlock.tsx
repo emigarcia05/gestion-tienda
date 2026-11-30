@@ -14,7 +14,10 @@ import FacturaPxSugeridosModal from "@/components/facturacion/FacturaPxSugeridos
 import FacturaDescuentoModal from "@/components/facturacion/FacturaDescuentoModal";
 import FacturaLineaComentarioModal from "@/components/facturacion/FacturaLineaComentarioModal";
 import FacturaDescEspecialesItemModal from "@/components/facturacion/FacturaDescEspecialesItemModal";
-import FacturaProductoBusquedaLista from "@/components/facturacion/FacturaProductoBusquedaLista";
+import FacturaProductoBusquedaLista, {
+  opcionesPrioridadMejores,
+} from "@/components/facturacion/FacturaProductoBusquedaLista";
+import FacturaPrioridadOfertaModal from "@/components/facturacion/FacturaPrioridadOfertaModal";
 import FacturaProductoStockModal from "@/components/facturacion/FacturaProductoStockModal";
 import FacturaTintometricoModal from "@/components/facturacion/FacturaTintometricoModal";
 import { BotoneraStepperVertical } from "@/components/shared/EnteroStepperInput";
@@ -172,6 +175,11 @@ export default function FacturaCrearLineasBlock({
     item: ProductoFacturaBusquedaItem;
     mantenerBusqueda: boolean;
   } | null>(null);
+  const [prioridadOferta, setPrioridadOferta] = useState<ProductoFacturaBusquedaItem | null>(
+    null
+  );
+  const [prioridadDesdeAvanzada, setPrioridadDesdeAvanzada] = useState(false);
+  const [prioridadMantenerBusqueda, setPrioridadMantenerBusqueda] = useState(false);
   const [stockDesdeAvanzada, setStockDesdeAvanzada] = useState(false);
   const [especialesDesdeAvanzada, setEspecialesDesdeAvanzada] = useState(false);
   /** Cantidad de la línea cuando el modal de stock se abre desde el remito. */
@@ -284,7 +292,8 @@ export default function FacturaCrearLineasBlock({
         comentarioModalOpen ||
         busquedaAvanzadaOpen ||
         pxSugeridosOpen ||
-        tintometricoPendiente != null
+        tintometricoPendiente != null ||
+        prioridadOferta != null
       )
         return;
       const el = wrapRef.current;
@@ -303,6 +312,7 @@ export default function FacturaCrearLineasBlock({
     busquedaAvanzadaOpen,
     pxSugeridosOpen,
     tintometricoPendiente,
+    prioridadOferta,
   ]);
 
   useEffect(() => {
@@ -381,6 +391,42 @@ export default function FacturaCrearLineasBlock({
     if (opts?.enfocarCantidad !== false) {
       pendingFocusCantidadKeyRef.current = keyFoco;
     }
+  }
+
+  function elegirProductoBusqueda(
+    item: ProductoFacturaBusquedaItem,
+    opts?: { desdeAvanzada?: boolean; mantenerBusqueda?: boolean }
+  ) {
+    if (opcionesPrioridadMejores(item).length > 0) {
+      setPrioridadDesdeAvanzada(opts?.desdeAvanzada ?? false);
+      setPrioridadMantenerBusqueda(opts?.mantenerBusqueda ?? false);
+      setPrioridadOferta(item);
+      if (!opts?.desdeAvanzada) setAbierto(false);
+      return;
+    }
+    if (opts?.desdeAvanzada) {
+      setBusquedaAvanzadaOpen(false);
+      setStockDesdeAvanzada(false);
+      setEspecialesDesdeAvanzada(false);
+    }
+    agregarItem(item, { mantenerBusqueda: opts?.mantenerBusqueda });
+  }
+
+  function confirmarPrioridadOferta(elegido: ProductoFacturaBusquedaItem) {
+    const mantenerBusqueda = prioridadMantenerBusqueda;
+    const desdeAvanzada = prioridadDesdeAvanzada;
+    setPrioridadOferta(null);
+    setPrioridadDesdeAvanzada(false);
+    setPrioridadMantenerBusqueda(false);
+    if (desdeAvanzada) {
+      setBusquedaAvanzadaOpen(false);
+      setStockDesdeAvanzada(false);
+      setEspecialesDesdeAvanzada(false);
+    }
+    agregarItem(
+      { ...elegido, prioridadVenta: null },
+      { mantenerBusqueda }
+    );
   }
 
   async function agregarDesdePxSugerido(fila: FilaListaPrecioParaCliente) {
@@ -616,7 +662,7 @@ export default function FacturaCrearLineasBlock({
                 }
                 if (e.key === "Enter" && sugerencias[highlight]) {
                   e.preventDefault();
-                  agregarItem(sugerencias[highlight]!);
+                  elegirProductoBusqueda(sugerencias[highlight]!);
                   return;
                 }
                 if (e.key === "Escape") {
@@ -998,7 +1044,7 @@ export default function FacturaCrearLineasBlock({
                 sucursalCodigo={sucursalUsuario}
                 activoIndex={highlight}
                 onActivar={setHighlight}
-                onElegir={(item) => agregarItem(item)}
+                onElegir={(item) => elegirProductoBusqueda(item)}
                 onVerStock={(item) => {
                   setAbierto(false);
                   setStockDesdeAvanzada(false);
@@ -1033,10 +1079,11 @@ export default function FacturaCrearLineasBlock({
         open={
           busquedaAvanzadaOpen &&
           stockModalItem == null &&
-          especialesModalItem == null
+          especialesModalItem == null &&
+          prioridadOferta == null
         }
         onOpenChange={(open) => {
-          if (!open && (stockDesdeAvanzada || especialesDesdeAvanzada)) return;
+          if (!open && (stockDesdeAvanzada || especialesDesdeAvanzada || prioridadDesdeAvanzada)) return;
           setBusquedaAvanzadaOpen(open);
           if (!open) {
             setStockDesdeAvanzada(false);
@@ -1047,10 +1094,7 @@ export default function FacturaCrearLineasBlock({
         descuento={descuento}
         lineas={lineas}
         onElegir={(item) => {
-          setBusquedaAvanzadaOpen(false);
-          setStockDesdeAvanzada(false);
-          setEspecialesDesdeAvanzada(false);
-          agregarItem(item, { mantenerBusqueda: true });
+          elegirProductoBusqueda(item, { desdeAvanzada: true, mantenerBusqueda: true });
         }}
         onVerStock={(item) => {
           setStockDesdeAvanzada(true);
@@ -1061,6 +1105,26 @@ export default function FacturaCrearLineasBlock({
           setEspecialesDesdeAvanzada(true);
           setEspecialesModalItem(item);
         }}
+      />
+
+      <FacturaPrioridadOfertaModal
+        item={prioridadOferta}
+        descuento={descuento}
+        lineas={lineas}
+        onOpenChange={(open) => {
+          if (open) return;
+          const desdeAvanzada = prioridadDesdeAvanzada;
+          setPrioridadOferta(null);
+          setPrioridadDesdeAvanzada(false);
+          setPrioridadMantenerBusqueda(false);
+          if (desdeAvanzada) return;
+          const qActual = q.trim();
+          if (qActual.length >= FACTURA_BUSQUEDA_PRODUCTOS_MIN_CHARS) {
+            void fetchSugerencias(qActual);
+            setAbierto(true);
+          }
+        }}
+        onElegir={confirmarPrioridadOferta}
       />
 
       <FacturaProductoStockModal

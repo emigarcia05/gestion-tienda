@@ -1,8 +1,6 @@
 "use client";
 
-import { useState } from "react";
 import { Info } from "lucide-react";
-import { fmtCantidad } from "@/lib/cantidadUnDecimal";
 import { fmtPrecio } from "@/lib/format";
 import { itemTieneDescEspecial } from "@/lib/descPromo";
 import {
@@ -23,18 +21,25 @@ import type {
   ProductoFacturaBusquedaItem,
   ProductoFacturaOpcionPrioridad,
 } from "@/services/facturaProductos.service";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableRow,
-} from "@/components/ui/table";
 import FacturaProductoDescEspecialCelda from "@/components/facturacion/FacturaProductoDescEspecialCelda";
 import FacturaProductoStockCelda from "@/components/facturacion/FacturaProductoStockCelda";
 
-const SUBFILA_DETALLE_CLASS = "tabla-fila-detalle-competencia";
-const SUBFILA_CELDA_CLASS = "tabla-fila-detalle-competencia-celda";
-const SUBFILA_HUECA_CLASS = "tabla-fila-detalle-competencia-hueca";
+/** Equivalentes con prioridad estrictamente mejor que el ítem buscado. */
+export function opcionesPrioridadMejores(
+  item: ProductoFacturaBusquedaItem
+): ProductoFacturaOpcionPrioridad[] {
+  const grupo = item.prioridadVenta;
+  if (!grupo) return [];
+  const propia = grupo.opciones.find((opcion) => opcion.codTienda === item.codTienda);
+  if (!propia) return [];
+  return grupo.opciones.filter((opcion) => opcion.orden < propia.orden);
+}
+
+export function itemDesdeOpcionPrioridad(
+  opcion: ProductoFacturaOpcionPrioridad
+): ProductoFacturaBusquedaItem {
+  return { ...opcion, prioridadVenta: null };
+}
 
 const FILA_BUSQUEDA_GRID_BASE =
   "grid w-full items-center justify-items-stretch gap-1.5 px-2";
@@ -75,7 +80,6 @@ export default function FacturaProductoBusquedaLista({
   lineas = [],
 }: FacturaProductoBusquedaListaProps) {
   const filaGrid = FILA_BUSQUEDA_PRODUCTOS_GRID;
-  const [prioridadAbierta, setPrioridadAbierta] = useState<string | null>(null);
 
   return (
     <div className={cn(TYPEAHEAD_LISTBOX_BODY_SCROLL_CLASS, className)}>
@@ -101,21 +105,9 @@ export default function FacturaProductoBusquedaLista({
           const pxLista = item.pxLista;
           const pxDesc = pxConDescuento(pxLista, pct);
           const esDescEspecial = itemTieneDescEspecial(item);
-          const prioridad = item.prioridadVenta;
+          const mejores = opcionesPrioridadMejores(item);
           return (
-            <li
-              key={item.codTienda}
-              role="option"
-              aria-selected={activo}
-              onMouseEnter={() => {
-                if (prioridad) setPrioridadAbierta(item.codTienda);
-              }}
-              onMouseLeave={() => {
-                setPrioridadAbierta((actual) =>
-                  actual === item.codTienda ? null : actual
-                );
-              }}
-            >
+            <li key={item.codTienda} role="option" aria-selected={activo}>
               <div
                 role="button"
                 tabIndex={-1}
@@ -144,11 +136,18 @@ export default function FacturaProductoBusquedaLista({
                 >
                   <span className="inline-flex max-w-full items-center justify-center gap-1">
                     <span className="truncate">{item.descripcion}</span>
-                    {prioridad ? (
-                      <Info
-                        className="size-3.5 shrink-0 text-primary"
-                        aria-hidden
-                      />
+                    {mejores.length > 0 ? (
+                      <button
+                        type="button"
+                        className="inline-flex shrink-0 text-primary"
+                        aria-label="Ver alternativas de mayor prioridad"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          onElegir(item);
+                        }}
+                      >
+                        <Info className="size-3.5" aria-hidden />
+                      </button>
                     ) : null}
                   </span>
                 </span>
@@ -182,111 +181,10 @@ export default function FacturaProductoBusquedaLista({
                   <span className={TYPEAHEAD_LISTBOX_CELL_CLASS} />
                 )}
               </div>
-              {prioridad && prioridadAbierta === item.codTienda ? (
-                <PrioridadVentaSubtabla
-                  categoriaNombre={prioridad.categoriaNombre}
-                  opciones={prioridad.opciones.filter(
-                    (opcion) => opcion.codTienda !== item.codTienda
-                  )}
-                  descuento={descuento}
-                  lineas={lineas}
-                  onElegir={onElegir}
-                />
-              ) : null}
             </li>
           );
         })}
       </ul>
     </div>
-  );
-}
-
-function PrioridadVentaSubtabla({
-  categoriaNombre,
-  opciones,
-  descuento,
-  lineas,
-  onElegir,
-}: {
-  categoriaNombre: string;
-  opciones: readonly ProductoFacturaOpcionPrioridad[];
-  descuento: FacturaDescuentoEstado | null;
-  lineas: readonly FacturaLineaLocal[];
-  onElegir: (item: ProductoFacturaBusquedaItem) => void;
-}) {
-  if (opciones.length === 0) return null;
-  const frase = `En la categoria "${categoriaNombre}", podemos ofrecerle estas otras alternativas`;
-  return (
-    <Table scrollX={false}>
-      <colgroup>
-        <col className="w-6" />
-        <col className="w-28" />
-        <col />
-        <col className="w-24" />
-        <col className="w-28" />
-        <col className="w-16" />
-      </colgroup>
-      <TableBody>
-        <TableRow className={cn(SUBFILA_DETALLE_CLASS, "hover:bg-transparent")}>
-          <TableCell
-            className={cn("celda-datos", SUBFILA_HUECA_CLASS)}
-            aria-hidden
-          />
-          <TableCell
-            colSpan={5}
-            className={cn("celda-datos max-w-0", SUBFILA_CELDA_CLASS)}
-          >
-            <span className="block truncate text-xs text-foreground" title={frase}>
-              {frase}
-            </span>
-          </TableCell>
-        </TableRow>
-        <TableRow className={cn(SUBFILA_DETALLE_CLASS, "hover:bg-transparent")}>
-          <TableCell className={cn("celda-datos", SUBFILA_HUECA_CLASS)} aria-hidden />
-          <TableCell className={cn("celda-datos", SUBFILA_CELDA_CLASS)}>PRIORIDAD</TableCell>
-          <TableCell className={cn("celda-datos", SUBFILA_CELDA_CLASS)}>DESCRIPCIÓN</TableCell>
-          <TableCell className={cn("celda-datos", SUBFILA_CELDA_CLASS)}>PX LISTA</TableCell>
-          <TableCell className={cn("celda-datos", SUBFILA_CELDA_CLASS)}>PX C/ DESC.</TableCell>
-          <TableCell className={cn("celda-datos", SUBFILA_CELDA_CLASS)}>STOCK</TableCell>
-        </TableRow>
-        {opciones.map((opcion) => {
-          const comoItem = { ...opcion, prioridadVenta: null };
-          const pxOpcion = opcion.pxLista;
-          const pxOpcionDesc = pxConDescuento(
-            pxOpcion,
-            porcentajeDescuentoParaProductoBusqueda(comoItem, descuento, lineas)
-          );
-          return (
-            <TableRow
-              key={`${opcion.orden}-${opcion.codTienda}`}
-              className={cn(
-                SUBFILA_DETALLE_CLASS,
-                "cursor-pointer hover:bg-transparent"
-              )}
-              onClick={() => onElegir(comoItem)}
-            >
-              <TableCell className={cn("celda-datos", SUBFILA_HUECA_CLASS)} aria-hidden />
-              <TableCell className={cn("celda-datos", SUBFILA_CELDA_CLASS)}>
-                {`PRIORIDAD ${opcion.orden}`}
-              </TableCell>
-              <TableCell className={cn("celda-datos max-w-0", SUBFILA_CELDA_CLASS)}>
-                <span className="block truncate text-xs text-foreground" title={opcion.descripcion}>
-                  {opcion.descripcion}
-                </span>
-              </TableCell>
-              <TableCell className={cn("celda-datos celda-numero", SUBFILA_CELDA_CLASS)}>
-                {`$${fmtPrecio(pxOpcion)}`}
-              </TableCell>
-              <TableCell className={cn("celda-datos celda-numero", SUBFILA_CELDA_CLASS)}>
-                {`$${fmtPrecio(pxOpcionDesc)}`}
-              </TableCell>
-              <TableCell className={cn("celda-datos celda-numero", SUBFILA_CELDA_CLASS)}>
-                {fmtCantidad(opcion.stock)}
-              </TableCell>
-            </TableRow>
-          );
-        })}
-      </TableBody>
-    </Table>
   );
 }
