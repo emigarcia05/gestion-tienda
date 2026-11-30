@@ -4,6 +4,7 @@
  */
 
 import { etiquetaClienteListado } from "@/lib/envios";
+import { esSucursalCorporativo } from "@/lib/sucursalCorporativo";
 import {
   horarioSucursalParaDiasHabiles,
   pesoDiaHabilFijo,
@@ -457,12 +458,13 @@ export async function obtenerTableroVentas(): Promise<ServiceResult<TableroVenta
     }
 
     const codigo = await sucursalCodigoSesion();
-    const [sucursalIdPorCodigo, sucursales] = await Promise.all([
+    const [sucursalIdPorCodigo, sucursalesTodas] = await Promise.all([
       mapaSucursalIdPorCodigo(),
       prisma.sucursal.findMany({
         select: { id: true, nombre: true, codigo: true, horario: true },
       }),
     ]);
+    const sucursales = sucursalesTodas.filter((s) => !esSucursalCorporativo(s));
     const sucursalId = codigo ? sucursalIdPorCodigo.get(codigo) : undefined;
     const sucursalNombre =
       sucursales.find((s) => s.codigo.trim().toLowerCase() === codigo)?.nombre.toLocaleUpperCase("es") ??

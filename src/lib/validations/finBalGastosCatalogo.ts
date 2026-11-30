@@ -81,7 +81,7 @@ export type EliminarFinBalGastoInput = z.infer<typeof eliminarFinBalGastoSchema>
 
 // ─── Gasto final (`bal_gasto`: gasto + proveedor + sucursal según mensual) ─
 
-/** Entrada HTTP: vacío / null se normaliza según `gasto_mensual` en el schema refinado. */
+/** Entrada HTTP: vacío / null = sin sucursal (el balance lo reparte). El eventual siempre queda en null. */
 const gastoFinalSucursalEntradaSchema = z
   .union([globalSucursalIdSchema, z.literal(""), z.null()])
   .optional();
@@ -153,34 +153,19 @@ const crearFinBalGastoFinalSchemaBase = z.object({
   }
 });
 
-export const crearFinBalGastoFinalSchema = crearFinBalGastoFinalSchemaBase
-  .superRefine((data, ctx) => {
-    const vacio = data.sucursalId == null || data.sucursalId === "";
-    if (data.gastoMensual && vacio) {
-      ctx.addIssue({
-        code: "custom",
-        message: "La sucursal es obligatoria cuando el gasto es mensual.",
-        path: ["sucursalId"],
-      });
-    }
-    if (!data.gastoMensual && !vacio) {
-      ctx.addIssue({
-        code: "custom",
-        message: "Para gasto eventual no debe indicarse sucursal.",
-        path: ["sucursalId"],
-      });
-    }
-  })
-  .transform((data) => ({
+export const crearFinBalGastoFinalSchema = crearFinBalGastoFinalSchemaBase.transform((data) => {
+  const sucursal = data.gastoMensual ? data.sucursalId : null;
+  return {
     gastoId: data.gastoId,
     proveedorId: data.proveedorId,
     gastoMensual: data.gastoMensual,
     diaDevengado: data.diaDevengado,
     vencimiento: data.vencimiento,
     comentarios: data.comentarios,
-    sucursalId: data.gastoMensual ? (data.sucursalId as string) : null,
+    sucursalId: sucursal == null || sucursal === "" ? null : sucursal,
     iva: data.iva,
-  }));
+  };
+});
 export type CrearFinBalGastoFinalInput = z.output<typeof crearFinBalGastoFinalSchema>;
 
 const editarFinBalGastoFinalSchemaBase = z.object({
@@ -227,34 +212,19 @@ const editarFinBalGastoFinalSchemaBase = z.object({
   }
 });
 
-export const editarFinBalGastoFinalSchema = editarFinBalGastoFinalSchemaBase
-  .superRefine((data, ctx) => {
-    const vacio = data.sucursalId == null || data.sucursalId === "";
-    if (data.gastoMensual && vacio) {
-      ctx.addIssue({
-        code: "custom",
-        message: "La sucursal es obligatoria cuando el gasto es mensual.",
-        path: ["sucursalId"],
-      });
-    }
-    if (!data.gastoMensual && !vacio) {
-      ctx.addIssue({
-        code: "custom",
-        message: "Para gasto eventual no debe indicarse sucursal.",
-        path: ["sucursalId"],
-      });
-    }
-  })
-  .transform((data) => ({
+export const editarFinBalGastoFinalSchema = editarFinBalGastoFinalSchemaBase.transform((data) => {
+  const sucursal = data.gastoMensual ? data.sucursalId : null;
+  return {
     id: data.id,
     proveedorId: data.proveedorId,
     gastoMensual: data.gastoMensual,
     diaDevengado: data.diaDevengado,
     vencimiento: data.vencimiento,
     comentarios: data.comentarios,
-    sucursalId: data.gastoMensual ? (data.sucursalId as string) : null,
+    sucursalId: sucursal == null || sucursal === "" ? null : sucursal,
     iva: data.iva,
-  }));
+  };
+});
 export type EditarFinBalGastoFinalInput = z.output<typeof editarFinBalGastoFinalSchema>;
 
 export const eliminarFinBalGastoFinalSchema = z.object({

@@ -148,7 +148,7 @@ function filasDeLibro(
       mes,
       anio,
       fechaDevengoIso: fechaIso,
-      sucursalNombre: corporativo ? "CORPORATIVO" : (suc?.nombre ?? SUCURSAL_REPARTO_LIBROS),
+      sucursalNombre: corporativo || suc == null ? SUCURSAL_REPARTO_LIBROS : suc.nombre,
       sucursalGeneraBalance: suc != null && !corporativo,
       sucursalCentroCosto: true,
       tipoGastoNombre: TIPO_GASTO_LIBROS_BALANCE,

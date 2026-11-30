@@ -1,7 +1,6 @@
 import { type IvaProveedor } from "@prisma/client";
-import { HORARIO_SUCURSAL_CERRADO } from "@/lib/horarioSucursal";
 import { prisma } from "@/lib/prisma";
-import { SUCURSAL_CORPORATIVO_ID } from "@/lib/sucursalCorporativo";
+import { esSucursalCorporativo } from "@/lib/sucursalCorporativo";
 import type { ServiceResult } from "@/types/service.types";
 import type {
   CrearFinBalGastoFinalInput,
@@ -478,59 +477,23 @@ function mapFinBalGastoFinalRow(row: {
   };
 }
 
-async function sucursalExiste(sucursalId: string): Promise<boolean> {
-  const s = await prisma.sucursal.findUnique({
-    where: { id: sucursalId },
-    select: { id: true },
-  });
-  return s != null;
-}
-
 /**
- * El alta manda `suc_corporativo` aunque la fila real tenga otro id
- * (el seed no se insertó si `codigo = corporativo` ya existía).
- * Resuelve ese id; si no hay fila, la crea.
+ * Sucursal a persistir en `bal_gasto`. Vacío o CORPORATIVO quedan en null:
+ * el balance reparte ese monto en partes iguales entre las sucursales reales.
+ * El eventual no guarda sucursal.
  */
-async function resolverSucursalMensualId(sucursalId: string): Promise<string | null> {
-  if (await sucursalExiste(sucursalId)) return sucursalId;
-  if (sucursalId !== SUCURSAL_CORPORATIVO_ID) return null;
-
-  const existente = await prisma.sucursal.findFirst({
-    where: {
-      OR: [
-        { codigo: { equals: "corporativo", mode: "insensitive" } },
-        { nombre: { equals: "CORPORATIVO", mode: "insensitive" } },
-      ],
-    },
-    select: { id: true },
+async function sucursalIdParaGastoFinal(
+  gastoMensual: boolean,
+  sucursalId: string | null
+): Promise<ServiceResult<string | null>> {
+  if (!gastoMensual || sucursalId == null) return { success: true, data: null };
+  const row = await prisma.sucursal.findUnique({
+    where: { id: sucursalId },
+    select: { id: true, nombre: true, codigo: true },
   });
-  if (existente) return existente.id;
-
-  try {
-    const creada = await prisma.sucursal.create({
-      data: {
-        id: SUCURSAL_CORPORATIVO_ID,
-        codigo: "corporativo",
-        nombre: "CORPORATIVO",
-        pedido: false,
-        horario: HORARIO_SUCURSAL_CERRADO,
-      },
-      select: { id: true },
-    });
-    return creada.id;
-  } catch {
-    const deNuevo = await prisma.sucursal.findFirst({
-      where: {
-        OR: [
-          { id: SUCURSAL_CORPORATIVO_ID },
-          { codigo: { equals: "corporativo", mode: "insensitive" } },
-          { nombre: { equals: "CORPORATIVO", mode: "insensitive" } },
-        ],
-      },
-      select: { id: true },
-    });
-    return deNuevo?.id ?? null;
-  }
+  if (!row) return { success: false, error: "Elegí una sucursal válida." };
+  if (esSucursalCorporativo(row)) return { success: true, data: null };
+  return { success: true, data: row.id };
 }
 
 /** Comentarios persistidos comparables (misma regla que Zod `comentariosFinBalGastoFinalSchema`). */
@@ -582,24 +545,9 @@ async function validarComentariosParaTriplaGastoFinalRepetida(params: {
 export async function crearFinBalGastoFinal(
   input: CrearFinBalGastoFinalInput
 ): Promise<ServiceResult<FinBalGastoFinalItem>> {
-  let sucursalId = input.sucursalId;
-  if (input.gastoMensual) {
-    if (!sucursalId) {
-      return { success: false, error: "La sucursal es obligatoria para gasto mensual." };
-    }
-    sucursalId = await resolverSucursalMensualId(sucursalId);
-    if (!sucursalId) {
-      return {
-        success: false,
-        error: "Elegí una sucursal válida.",
-      };
-    }
-  } else if (sucursalId != null) {
-    return {
-      success: false,
-      error: "Los gastos eventuales no deben tener sucursal asignada.",
-    };
-  }
+  const sucursalResuelta = await sucursalIdParaGastoFinal(input.gastoMensual, input.sucursalId);
+  if (!sucursalResuelta.success) return { success: false, error: sucursalResuelta.error };
+  const sucursalId = sucursalResuelta.data;
   const triplaOk = await validarComentariosParaTriplaGastoFinalRepetida({
     gastoId: input.gastoId,
     proveedorId: input.proveedorId,
@@ -645,24 +593,9 @@ export async function editarFinBalGastoFinal(
   if (!prev) {
     return { success: false, error: "Gasto final no encontrado." };
   }
-  let sucursalId = input.sucursalId;
-  if (input.gastoMensual) {
-    if (!sucursalId) {
-      return { success: false, error: "La sucursal es obligatoria para gasto mensual." };
-    }
-    sucursalId = await resolverSucursalMensualId(sucursalId);
-    if (!sucursalId) {
-      return {
-        success: false,
-        error: "Elegí una sucursal válida.",
-      };
-    }
-  } else if (sucursalId != null) {
-    return {
-      success: false,
-      error: "Los gastos eventuales no deben tener sucursal asignada.",
-    };
-  }
+  const sucursalResuelta = await sucursalIdParaGastoFinal(input.gastoMensual, input.sucursalId);
+  if (!sucursalResuelta.success) return { success: false, error: sucursalResuelta.error };
+  const sucursalId = sucursalResuelta.data;
   const triplaOk = await validarComentariosParaTriplaGastoFinalRepetida({
     gastoId: prev.gastoId,
     proveedorId: input.proveedorId,

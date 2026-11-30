@@ -20,7 +20,7 @@ import {
 } from "@/actions/finBalGastosCatalogo";
 import ModalMicroLabel from "@/components/shared/ModalMicroLabel";
 import ProveedorModal from "@/components/proveedores/ProveedorModal";
-import { esSucursalCorporativo, SUCURSAL_CORPORATIVO_ID } from "@/lib/sucursalCorporativo";
+import { esSucursalCorporativo } from "@/lib/sucursalCorporativo";
 import { TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 
@@ -31,6 +31,9 @@ const GASTO_FINAL_SELECT_TRIGGER_CLASS = cn(
 );
 
 /** Mismo alto que el select `.input-filtro-unificado`. */
+/** Sentinel del Select: no se persiste sucursal y el balance reparte el monto. */
+const SUCURSAL_SIN_LOCAL = "none";
+
 const SELECT_SIDE_ICON_BTN_CLASS = cn(
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
   "h-10 w-10 min-h-10 max-h-10"
@@ -54,13 +57,21 @@ export interface FinBalGastoFinalFilaHermana {
   comentarios: string | null;
 }
 
-function sucursalIdNormalizadoTripla(id: string | null | undefined): string | null {
-  if (id == null || id === "") return null;
+function sucursalIdNormalizadoTripla(
+  id: string | null | undefined,
+  locales: { id: string }[]
+): string | null {
+  if (id == null || id === "" || id === SUCURSAL_SIN_LOCAL) return null;
+  if (!locales.some((s) => s.id === id)) return null;
   return id;
 }
 
-function mismaSucursalTripla(a: string | null | undefined, b: string): boolean {
-  return sucursalIdNormalizadoTripla(a) === sucursalIdNormalizadoTripla(b);
+function mismaSucursalTripla(
+  a: string | null | undefined,
+  b: string,
+  locales: { id: string }[]
+): boolean {
+  return sucursalIdNormalizadoTripla(a, locales) === sucursalIdNormalizadoTripla(b, locales);
 }
 
 function comentariosNormModal(c: string | null | undefined): string {
@@ -122,14 +133,21 @@ export default function CrearEditarFinBalGastoFinalModal({
   onSuccess,
   onProveedorCreado,
 }: Props) {
-  const sucursalesMensuales = useMemo(() => {
-    const corp = sucursales.find((s) => esSucursalCorporativo(s));
-    const resto = sucursales
-      .filter((s) => !esSucursalCorporativo(s))
-      .slice()
-      .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
-    return [{ id: corp?.id ?? SUCURSAL_CORPORATIVO_ID, nombre: "CORPORATIVO" }, ...resto];
-  }, [sucursales]);
+  const sucursalesMensuales = useMemo(
+    () =>
+      sucursales
+        .filter((s) => !esSucursalCorporativo(s))
+        .slice()
+        .sort((a, b) => a.nombre.localeCompare(b.nombre, "es")),
+    [sucursales]
+  );
+
+  const sucursalInicialForm = useMemo(() => {
+    if (!gastoMensualInicial) return "";
+    const idIni = sucursalIdInicial ?? "";
+    if (sucursalesMensuales.some((s) => s.id === idIni)) return idIni;
+    return SUCURSAL_SIN_LOCAL;
+  }, [gastoMensualInicial, sucursalIdInicial, sucursalesMensuales]);
 
   const diasOpciones = useMemo(() => Array.from({ length: 28 }, (_, i) => i + 1), []);
   const plazoPagoOpciones = useMemo(() => Array.from({ length: 31 }, (_, i) => i), []);
@@ -157,7 +175,7 @@ export default function CrearEditarFinBalGastoFinalModal({
   useEffect(() => {
     if (!open) return;
     const esEdicion = modo === "editar";
-    setSucursalId(esEdicion ? (sucursalIdInicial ?? "") : "");
+    setSucursalId(esEdicion ? sucursalInicialForm : "");
     setProveedorId(esEdicion ? proveedorIdInicial : "");
     if (esEdicion) {
       setGastoMensual(gastoMensualInicial);
@@ -184,7 +202,7 @@ export default function CrearEditarFinBalGastoFinalModal({
   }, [
     open,
     modo,
-    sucursalIdInicial,
+    sucursalInicialForm,
     proveedorIdInicial,
     gastoMensualInicial,
     diaDevengadoInicial,
@@ -200,10 +218,10 @@ export default function CrearEditarFinBalGastoFinalModal({
     return filasMismoGastoFinal.filter(
       (f) =>
         f.proveedorId === proveedorId &&
-        mismaSucursalTripla(f.sucursalId, sucursalId) &&
+        mismaSucursalTripla(f.sucursalId, sucursalId, sucursalesMensuales) &&
         (modo === "crear" || !id || f.id !== id)
     );
-  }, [filasMismoGastoFinal, proveedorId, sucursalId, modo, id, gastoMensual]);
+  }, [filasMismoGastoFinal, proveedorId, sucursalId, sucursalesMensuales, modo, id, gastoMensual]);
 
   const comentariosNorm = useMemo(() => comentariosNormModal(comentarios), [comentarios]);
 
@@ -232,7 +250,7 @@ export default function CrearEditarFinBalGastoFinalModal({
         : false;
     return (
       proveedorId !== proveedorIdInicial ||
-      sucursalId !== (sucursalIdInicial ?? "") ||
+      sucursalId !== sucursalInicialForm ||
       gastoMensual !== gastoMensualInicial ||
       cambioDiaOPlazo ||
       comentarios !== comIni ||
@@ -243,7 +261,7 @@ export default function CrearEditarFinBalGastoFinalModal({
     proveedorId,
     proveedorIdInicial,
     sucursalId,
-    sucursalIdInicial,
+    sucursalInicialForm,
     gastoMensual,
     gastoMensualInicial,
     diaDevengado,
@@ -303,7 +321,8 @@ export default function CrearEditarFinBalGastoFinalModal({
         const r = await crearFinBalGastoFinalAction({
           gastoId,
           proveedorId,
-          sucursalId: gastoMensual === true ? sucursalId : null,
+          sucursalId:
+            gastoMensual === true && sucursalId !== SUCURSAL_SIN_LOCAL ? sucursalId : null,
           gastoMensual: gastoMensual as boolean,
           diaDevengado: gastoMensual === true ? diaDevengado : null,
           vencimiento: gastoMensual === true ? vencimiento : null,
@@ -319,7 +338,8 @@ export default function CrearEditarFinBalGastoFinalModal({
         const r = await editarFinBalGastoFinalAction({
           id: id!,
           proveedorId,
-          sucursalId: gastoMensual === true ? sucursalId : null,
+          sucursalId:
+            gastoMensual === true && sucursalId !== SUCURSAL_SIN_LOCAL ? sucursalId : null,
           gastoMensual: gastoMensual as boolean,
           diaDevengado: gastoMensual === true ? diaDevengado : null,
           vencimiento: gastoMensual === true ? vencimiento : null,
@@ -406,22 +426,30 @@ export default function CrearEditarFinBalGastoFinalModal({
           <label className="flex flex-col gap-1">
             <ModalMicroLabel>SUCURSAL</ModalMicroLabel>
             {gastoMensual === true ? (
-              <Select
-                value={sucursalId ?? ""}
-                onValueChange={setSucursalId}
-                disabled={saving || sucursalesMensuales.length === 0}
-              >
-                <SelectTrigger className={SELECT_TRIGGER_FILTER_CLASS}>
-                  <SelectValue placeholder="SELECCIONAR SUCURSAL" />
-                </SelectTrigger>
-                <SelectContent className="select-content-filtro" position="popper" side="bottom" align="start">
-                  {sucursalesMensuales.map((s) => (
-                    <SelectItem key={s.id} value={s.id}>
-                      {s.nombre}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <>
+                <Select
+                  value={sucursalId ?? ""}
+                  onValueChange={setSucursalId}
+                  disabled={saving || sucursalesMensuales.length === 0}
+                >
+                  <SelectTrigger className={SELECT_TRIGGER_FILTER_CLASS}>
+                    <SelectValue placeholder="SELECCIONAR SUCURSAL" />
+                  </SelectTrigger>
+                  <SelectContent className="select-content-filtro" position="popper" side="bottom" align="start">
+                    <SelectItem value={SUCURSAL_SIN_LOCAL}>SIN SUCURSAL</SelectItem>
+                    {sucursalesMensuales.map((s) => (
+                      <SelectItem key={s.id} value={s.id}>
+                        {s.nombre}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {sucursalId === SUCURSAL_SIN_LOCAL ? (
+                  <p className="text-xs text-muted-foreground">
+                    El monto se reparte en partes iguales entre las sucursales.
+                  </p>
+                ) : null}
+              </>
             ) : gastoMensual === false ? (
               <>
                 <div

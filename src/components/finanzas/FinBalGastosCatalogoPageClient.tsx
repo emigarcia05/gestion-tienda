@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Check, Pencil, Search } from "lucide-react";
+import { esSucursalCorporativo } from "@/lib/sucursalCorporativo";
 import { cn } from "@/lib/utils";
 import {
   TABLE_ROW_ACTION_ICON_CLASS,
@@ -120,6 +121,13 @@ type ModalEliminarGastoFinalState =
 
 type ModalVerGastoFinalState = { open: false } | { open: true; item: GastoFinalLectura };
 
+function etiquetaSucursalGastoFinal(
+  sucursal: { id: string; nombre: string } | null
+): string {
+  if (!sucursal || esSucursalCorporativo(sucursal)) return "SIN SUCURSAL";
+  return sucursal.nombre;
+}
+
 export default function FinBalGastosCatalogoPageClient({
   open,
   onOpenChange,
@@ -178,13 +186,10 @@ export default function FinBalGastosCatalogoPageClient({
   }, [gastoSeleccionado]);
 
   const sucursalesIndicador = useMemo(() => {
-    return [...sucursales].sort((a, b) => {
-      const aCorp = a.nombre.toLocaleUpperCase("es") === "CORPORATIVO";
-      const bCorp = b.nombre.toLocaleUpperCase("es") === "CORPORATIVO";
-      if (aCorp && !bCorp) return 1;
-      if (!aCorp && bCorp) return -1;
-      return a.nombre.localeCompare(b.nombre, "es");
-    });
+    return sucursales
+      .filter((s) => !esSucursalCorporativo(s))
+      .slice()
+      .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
   }, [sucursales]);
 
   const proveedoresOpcionesModal = useMemo(
@@ -250,9 +255,11 @@ export default function FinBalGastosCatalogoPageClient({
 
   useEffect(() => {
     if (!open) {
+      /* eslint-disable react-hooks/set-state-in-effect -- al cerrar el diálogo hay que soltar la selección */
       setSelectedTipoId(null);
       setSelectedRubroId(null);
       setSelectedGastoId(null);
+      /* eslint-enable react-hooks/set-state-in-effect */
       return;
     }
     void cargarCatalogo();
@@ -517,7 +524,7 @@ export default function FinBalGastosCatalogoPageClient({
                   key={a.id}
                   nombre={a.proveedor.nombre}
                   gastoFinalDetalle={{
-                    sucursalNombre: a.sucursal?.nombre ?? "",
+                    sucursalNombre: etiquetaSucursalGastoFinal(a.sucursal),
                     proveedorNombre: a.proveedor.nombre,
                   }}
                   selected={false}
@@ -527,7 +534,7 @@ export default function FinBalGastosCatalogoPageClient({
                       open: true,
                       item: {
                         gastoNombre: gastoSeleccionado.nombre,
-                        sucursalNombre: a.sucursal?.nombre ?? "",
+                        sucursalNombre: etiquetaSucursalGastoFinal(a.sucursal),
                         proveedorNombre: a.proveedor.nombre,
                         gastoMensual: a.gastoMensual,
                         diaDevengado: a.diaDevengado,
@@ -561,7 +568,7 @@ export default function FinBalGastosCatalogoPageClient({
                             open: true,
                             id: a.id,
                             proveedorNombre: a.proveedor.nombre,
-                            sucursalNombre: a.sucursal?.nombre ?? "",
+                            sucursalNombre: etiquetaSucursalGastoFinal(a.sucursal),
                           })
                       : undefined
                   }

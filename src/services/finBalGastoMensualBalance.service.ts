@@ -3,6 +3,7 @@
  * para la pantalla `/finanzas/balance/gastos`.
  */
 import type { IvaProveedor } from "@prisma/client";
+import { SUCURSAL_REPARTO_LIBROS } from "@/lib/balanceMensualLibros";
 import { esSucursalCorporativo } from "@/lib/sucursalCorporativo";
 import { prisma } from "@/lib/prisma";
 import {
@@ -46,10 +47,13 @@ export interface SucursalOption {
 }
 
 export async function listarSucursalesParaGastos(): Promise<SucursalOption[]> {
-  return prisma.sucursal.findMany({
-    select: { id: true, nombre: true },
+  const rows = await prisma.sucursal.findMany({
+    select: { id: true, nombre: true, codigo: true },
     orderBy: [{ nombre: "asc" }],
   });
+  return rows
+    .filter((row) => !esSucursalCorporativo(row))
+    .map((row) => ({ id: row.id, nombre: row.nombre }));
 }
 
 export interface BalanceGastoMensualFila {
@@ -226,13 +230,13 @@ export async function listarPendientesDiscriminaIvaCargaMesCatalogo(params: {
   try {
     const finals = (
       await prisma.finBalGastoFinal.findMany({
-        where: { gastoMensual: true, sucursalId: { not: null } },
+        where: { gastoMensual: true },
         select: {
           id: true,
           iva: true,
           proveedor: { select: { nombre: true } },
           gasto: SELECT_GASTO_CON_TIPO,
-          sucursal: { select: { nombre: true } },
+          sucursal: { select: { id: true, nombre: true, codigo: true } },
         },
       })
     ).filter((f) => !gastoFinalReemplazadoPorLibro(f));
@@ -254,7 +258,11 @@ export async function listarPendientesDiscriminaIvaCargaMesCatalogo(params: {
       .filter((f) => !ya.has(f.id) && f.iva === "PREGUNTA")
       .map((f) => ({
         gastoFinalId: f.id,
-        etiqueta: `${f.gasto.nombre.toUpperCase()} · ${f.proveedor.nombre.toUpperCase()} · ${f.sucursal?.nombre.toUpperCase() ?? "—"}`,
+        etiqueta: `${f.gasto.nombre.toUpperCase()} · ${f.proveedor.nombre.toUpperCase()} · ${
+          f.sucursal && !esSucursalCorporativo(f.sucursal)
+            ? f.sucursal.nombre.toUpperCase()
+            : "SIN SUCURSAL"
+        }`,
       }));
 
     pendientesPregunta.sort((a, b) => a.etiqueta.localeCompare(b.etiqueta, "es"));
@@ -285,7 +293,7 @@ export async function cargarImputacionesMensualesDesdeCatalogo(params: {
   try {
     const finals = (
       await prisma.finBalGastoFinal.findMany({
-        where: { gastoMensual: true, sucursalId: { not: null } },
+        where: { gastoMensual: true },
         select: { id: true, iva: true, gasto: SELECT_GASTO_CON_TIPO },
       })
     ).filter((f) => !gastoFinalReemplazadoPorLibro(f));
@@ -428,7 +436,7 @@ export async function listarImputacionesMensualesBalance(params: {
     const gastoFinalComentarios = comRaw.length > 0 ? comRaw.toUpperCase() : null;
 
     const sucursalDisplay = r.imputacionSucursal ?? gf.sucursal;
-    const corporativo = sucursalDisplay != null && esSucursalCorporativo(sucursalDisplay);
+    const reparto = sucursalDisplay == null || esSucursalCorporativo(sucursalDisplay);
 
     return {
       id: r.id,
@@ -436,9 +444,9 @@ export async function listarImputacionesMensualesBalance(params: {
       mes: mesFila,
       anio: anioFila,
       fechaDevengoIso,
-      sucursalNombre: sucursalDisplay?.nombre.toUpperCase() ?? "—",
-      sucursalGeneraBalance: sucursalDisplay != null && !corporativo,
-      sucursalCentroCosto: sucursalDisplay != null,
+      sucursalNombre: reparto ? SUCURSAL_REPARTO_LIBROS : sucursalDisplay.nombre.toUpperCase(),
+      sucursalGeneraBalance: !reparto,
+      sucursalCentroCosto: true,
       tipoGastoNombre: gf.gasto.rubro.tipo.nombre.toUpperCase(),
       esGastoMensual: gf.gastoMensual,
       rubroNombre: gf.gasto.rubro.nombre.toUpperCase(),

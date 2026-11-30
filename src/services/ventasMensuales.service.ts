@@ -5,6 +5,7 @@
  */
 
 import { esFacturaTipo, esFacturaTipoNotaCredito } from "@/lib/factura";
+import { esSucursalCorporativo } from "@/lib/sucursalCorporativo";
 import { prismaDateOnlyFromIsoYmd } from "@/lib/fechaArgentina";
 import { prisma } from "@/lib/prisma";
 
@@ -41,13 +42,15 @@ function fechaDesdeVentas(): Date {
   return d;
 }
 
-/** Todas las sucursales: columnas de Ventas Mensuales y Balance mensual. */
+/** Sucursales reales: columnas de Balance mensual. CORPORATIVO no es un local. */
 export async function listarSucursalesGeneraBalance(): Promise<SucursalGeneraBalanceOption[]> {
   const rows = await prisma.sucursal.findMany({
-    select: { id: true, nombre: true },
+    select: { id: true, nombre: true, codigo: true },
     orderBy: [{ nombre: "asc" }],
   });
-  return rows.map((r) => ({ id: r.id, nombre: r.nombre.toLocaleUpperCase("es") }));
+  return rows
+    .filter((r) => !esSucursalCorporativo(r))
+    .map((r) => ({ id: r.id, nombre: r.nombre.toLocaleUpperCase("es") }));
 }
 
 /** `select` de `vtas_comprobantes` que necesita `sucursalIdDeVenta`. */

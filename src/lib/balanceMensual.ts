@@ -94,9 +94,9 @@ export function repartoIgualEnteros(total: number, cantidad: number): number[] {
  * (Cx Merc., Cx Fin, IVA, IIBB; ver `listarFilasBalanceMensual`).
  *
  * - **Global:** todas las imputaciones (cualquier sucursal).
- * - **Por sucursal:** todas las sucursales menos CORPORATIVO. A cada una se le suman
+ * - **Por sucursal:** las sucursales reales (sin CORPORATIVO). A cada una se le suman
  *   los montos imputados directamente a esa sucursal **más** una parte **igual** del total de
- *   costos variables/fijos sin sucursal (incluye lo cargado en CORPORATIVO).
+ *   costos variables/fijos sin sucursal (incluye lo que sigue cargado en CORPORATIVO).
  *
  * Clasificación costos: tipo contiene `VARIABLE` → variable; `FIJO` → fijo; si no, **fijo**.
  *
