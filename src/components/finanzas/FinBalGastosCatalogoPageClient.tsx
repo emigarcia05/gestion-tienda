@@ -526,6 +526,7 @@ export default function FinBalGastosCatalogoPageClient({
                   gastoFinalDetalle={{
                     sucursalNombre: etiquetaSucursalGastoFinal(a.sucursal),
                     proveedorNombre: a.proveedor.nombre,
+                    comentarios: a.comentarios,
                   }}
                   selected={false}
                   mostrarAcciones

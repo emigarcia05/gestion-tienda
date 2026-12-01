@@ -10,10 +10,11 @@ import {
 } from "@/lib/ui-classes";
 import { Button } from "@/components/ui/button";
 
-/** Fila de la columna GASTO FINAL: en la lista solo sucursal y proveedor. */
+/** Fila de la columna GASTO FINAL: sucursal, proveedor y, si hay texto, comentarios. */
 export interface CatalogoFinderGastoFinalDetalle {
   sucursalNombre: string;
   proveedorNombre: string;
+  comentarios?: string | null;
 }
 
 export default function CatalogoFinderRow({
@@ -110,6 +111,19 @@ export default function CatalogoFinderRow({
               </span>
               <span className="font-normal text-foreground">{gastoFinalDetalle.proveedorNombre}</span>
             </div>
+            {gastoFinalDetalle.comentarios?.trim() ? (
+              <div
+                className="min-w-0 truncate text-[11px] leading-tight"
+                title={gastoFinalDetalle.comentarios.trim()}
+              >
+                <span className="font-semibold uppercase tracking-wide text-foreground">
+                  COMENTARIOS:{" "}
+                </span>
+                <span className="font-normal text-foreground">
+                  {gastoFinalDetalle.comentarios.trim()}
+                </span>
+              </div>
+            ) : null}
           </>
         ) : (
           <>
