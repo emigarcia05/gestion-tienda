@@ -76,6 +76,7 @@ export async function listarSerieHistorialFilaBalanceMensual(params: {
           mes,
           anio,
           monto,
+          ventas: bloque?.ventas ?? 0,
           etiquetaMes: `${MESES_CORTO_ES[mes] ?? String(mes)} ${anio}`,
         } satisfies HistoricoMontoGastoFinalBalanceItem;
       }),

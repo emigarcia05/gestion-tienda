@@ -81,7 +81,54 @@ function variacionVsMesAnterior(
   return { kind: "down", pct: Math.abs(pctEntero) };
 }
 
-function CeldaVariacionPct({ variacion }: { variacion: VariacionMesAnterior }) {
+/** En ventas y resultados, subir es favorable. En costos y punto de equilibrio, subir es desfavorable. */
+const FILAS_ALZA_FAVORABLE = new Set<BalanceMensualFilaHistorialId>([
+  "ventas",
+  "ro",
+  "re",
+  "mc",
+]);
+
+function textoPctSobreVentas(
+  monto: number,
+  ventas: number,
+  yaEsPorcentaje: boolean,
+): string | null {
+  if (ventas <= 0) return null;
+  if (yaEsPorcentaje) return `${Math.round(monto)}%`;
+  return `${Math.round((monto / ventas) * 100)}%`;
+}
+
+function CeldaPctSobreVentas({ texto }: { texto: string | null }) {
+  if (texto == null) {
+    return (
+      <span
+        className="text-[9px] tabular-nums text-muted-foreground"
+        aria-label="Sin ventas en el mes para calcular el porcentaje sobre las ventas"
+      >
+        —
+      </span>
+    );
+  }
+  return (
+    <span
+      className="text-[11px] font-medium tabular-nums text-foreground"
+      aria-label={`Porcentaje sobre las ventas: ${texto}`}
+    >
+      {texto}
+    </span>
+  );
+}
+
+function CeldaVariacionPct({
+  variacion,
+  alzaFavorable,
+}: {
+  variacion: VariacionMesAnterior;
+  alzaFavorable: boolean;
+}) {
+  const claseAlza = alzaFavorable ? TEXT_SUCCESS_CLASS : "text-destructive";
+  const claseBaja = alzaFavorable ? "text-destructive" : TEXT_SUCCESS_CLASS;
   if (variacion.kind === "sin_anterior") {
     return (
       <span
@@ -119,7 +166,7 @@ function CeldaVariacionPct({ variacion }: { variacion: VariacionMesAnterior }) {
         aria-label={`Variación respecto al mes anterior: sube ${variacion.pct} por ciento`}
       >
         <ArrowUp
-          className="h-3.5 w-3.5 shrink-0 text-destructive"
+          className={cn("h-3.5 w-3.5 shrink-0", claseAlza)}
           strokeWidth={2.5}
           aria-hidden
         />
@@ -135,7 +182,7 @@ function CeldaVariacionPct({ variacion }: { variacion: VariacionMesAnterior }) {
       aria-label={`Variación respecto al mes anterior: baja ${variacion.pct} por ciento`}
     >
       <ArrowDown
-        className={cn("h-3.5 w-3.5 shrink-0", TEXT_SUCCESS_CLASS)}
+        className={cn("h-3.5 w-3.5 shrink-0", claseBaja)}
         strokeWidth={2.5}
         aria-hidden
       />
@@ -254,6 +301,9 @@ export default function BalanceMensualGastoHistoricoModal({
   );
 
   const maxMonto = serieCronologica.reduce((m, p) => Math.max(m, p.monto), 0);
+  const alzaFavorable =
+    historialFila != null && FILAS_ALZA_FAVORABLE.has(historialFila.filaConceptoId);
+  const yaEsPorcentaje = formatoValor === "porcentaje";
 
   const tituloModal =
     tituloOverride?.trim() ||
@@ -306,10 +356,26 @@ export default function BalanceMensualGastoHistoricoModal({
                 {serieConVariacion.map((p) => {
                   const pxAlt =
                     maxMonto > 0
-                      ? Math.round((p.monto / maxMonto) * 128)
+                      ? Math.round((p.monto / maxMonto) * 104)
                       : 0;
                   const alturaPx = p.monto > 0 ? Math.max(pxAlt, 6) : 2;
                   const barInteractive = Boolean(onSeleccionarMesEnGrafico);
+                  const pctSobreVentas = textoPctSobreVentas(
+                    p.monto,
+                    p.ventas,
+                    yaEsPorcentaje,
+                  );
+                  const barra = (
+                    <div
+                      className={cn(
+                        "w-[82%] rounded-t-sm",
+                        p.monto > 0 ? "bg-[#0072BB]" : "bg-muted-foreground/20",
+                      )}
+                      style={{ height: `${alturaPx}px` }}
+                      title={`${p.etiquetaMes}: ${fmtValorHistorialSerie(p.monto, formatoValor)}`}
+                      aria-hidden
+                    />
+                  );
                   return (
                     <div
                       key={`${p.anio}-${p.mes}`}
@@ -318,30 +384,24 @@ export default function BalanceMensualGastoHistoricoModal({
                       {barInteractive ? (
                         <button
                           type="button"
-                          className="flex h-36 w-full items-end justify-center rounded-sm bg-muted/25 px-0.5 outline-none transition-opacity hover:opacity-95 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                          className="flex h-36 w-full flex-col items-center justify-end gap-0.5 rounded-sm bg-muted/25 px-0.5 outline-none transition-opacity hover:opacity-95 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                           aria-label={`Ver desglose por rubro en ${p.etiquetaMes} de ${p.anio}`}
                           title={`${p.etiquetaMes}: ${fmtValorHistorialSerie(p.monto, formatoValor)} — Clic para desglose`}
                           onClick={() => void onSeleccionarMesEnGrafico?.(p.mes, p.anio)}
                         >
-                          <div
-                            className={cn(
-                              "w-[82%] rounded-t-sm",
-                              p.monto > 0 ? "bg-[#0072BB]" : "bg-muted-foreground/20",
-                            )}
-                            style={{ height: `${alturaPx}px` }}
-                            aria-hidden
+                          <CeldaVariacionPct
+                            variacion={p.variacion}
+                            alzaFavorable={alzaFavorable}
                           />
+                          {barra}
                         </button>
                       ) : (
-                        <div className="flex h-36 w-full items-end justify-center rounded-sm bg-muted/25 px-0.5">
-                          <div
-                            className={cn(
-                              "w-[82%] rounded-t-sm",
-                              p.monto > 0 ? "bg-[#0072BB]" : "bg-muted-foreground/20",
-                            )}
-                            style={{ height: `${alturaPx}px` }}
-                            title={`${p.etiquetaMes}: ${fmtValorHistorialSerie(p.monto, formatoValor)}`}
+                        <div className="flex h-36 w-full flex-col items-center justify-end gap-0.5 rounded-sm bg-muted/25 px-0.5">
+                          <CeldaVariacionPct
+                            variacion={p.variacion}
+                            alzaFavorable={alzaFavorable}
                           />
+                          {barra}
                         </div>
                       )}
                       <span className="text-center text-[9px] leading-tight text-muted-foreground">
@@ -351,7 +411,7 @@ export default function BalanceMensualGastoHistoricoModal({
                         {fmtValorHistorialSerie(p.monto, formatoValor)}
                       </span>
                       <div className="flex min-h-[1rem] items-start justify-center">
-                        <CeldaVariacionPct variacion={p.variacion} />
+                        <CeldaPctSobreVentas texto={pctSobreVentas} />
                       </div>
                     </div>
                   );

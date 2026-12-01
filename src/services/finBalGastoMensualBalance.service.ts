@@ -15,6 +15,10 @@ import type { ServiceResult } from "@/types/service.types";
 import { sincronizarIvaGastoMensual } from "@/services/balIvaSync.service";
 import type { FlujoFondoDetalleDiaFila } from "@/services/vencimientosPorFecha.service";
 import { ordenarDetallesFlujoDia } from "@/services/vencimientosPorFecha.service";
+import {
+  listarSucursalesGeneraBalance,
+  ventasPorSucursalNombreMes,
+} from "@/services/ventasMensuales.service";
 
 /** Resuelve si la imputación discrimina IVA según la política del gasto final y la respuesta del usuario (PREGUNTA). */
 export function discriminaIvaDesdePoliticaGastoFinal(
@@ -482,8 +486,27 @@ export interface HistoricoMontoGastoFinalBalanceItem {
   mes: number;
   anio: number;
   monto: number;
+  /**
+   * Ventas del mismo mes y de la misma columna (sucursal de la imputación, o total si no hay sucursal).
+   * Sirve para el porcentaje del monto sobre las ventas en el gráfico.
+   */
+  ventas: number;
   /** Etiqueta corta para el eje X (ej. `abr 2026`). */
   etiquetaMes: string;
+}
+
+function ventasDeSucursalOTotal(
+  porNombre: Record<string, number>,
+  sucursal: string | null,
+): number {
+  if (sucursal) {
+    const clave = sucursal.toLocaleLowerCase("es-AR");
+    const hit = Object.entries(porNombre).find(
+      ([nombre]) => nombre.toLocaleLowerCase("es-AR") === clave,
+    );
+    if (hit) return hit[1];
+  }
+  return Object.values(porNombre).reduce((acc, monto) => acc + monto, 0);
 }
 
 /** Orden estable: mes más antiguo primero (eje temporal del gráfico). */
@@ -506,15 +529,43 @@ export async function listarHistoricoMontosGastoFinalBalance(
   const rows = await prisma.finBalGastoMensual.findMany({
     where: { gastoFinalId },
     orderBy: [{ anio: "asc" }, { mes: "asc" }],
-    select: { mes: true, anio: true, monto: true },
+    select: {
+      mes: true,
+      anio: true,
+      monto: true,
+      imputacionSucursal: { select: { nombre: true } },
+      gastoFinal: { select: { sucursal: { select: { nombre: true } } } },
+    },
   });
+  const sucursales = await listarSucursalesGeneraBalance();
+  const periodos = new Map<string, { mes: number; anio: number }>();
+  for (const r of rows) {
+    periodos.set(`${r.anio}-${r.mes}`, { mes: r.mes, anio: r.anio });
+  }
+  const ventasPorPeriodo = new Map<string, Record<string, number>>();
+  await Promise.all(
+    [...periodos.entries()].map(async ([clave, periodo]) => {
+      ventasPorPeriodo.set(
+        clave,
+        await ventasPorSucursalNombreMes(periodo.mes, periodo.anio, sucursales),
+      );
+    }),
+  );
   return ordenarHistoricoMontosCronologicamenteAsc(
-    rows.map((r) => ({
-      mes: r.mes,
-      anio: r.anio,
-      monto: r.monto,
-      etiquetaMes: `${MESES_CORTO_ES[r.mes] ?? String(r.mes)} ${r.anio}`,
-    })),
+    rows.map((r) => {
+      const sucursal =
+        r.imputacionSucursal?.nombre ?? r.gastoFinal.sucursal?.nombre ?? null;
+      return {
+        mes: r.mes,
+        anio: r.anio,
+        monto: r.monto,
+        ventas: ventasDeSucursalOTotal(
+          ventasPorPeriodo.get(`${r.anio}-${r.mes}`) ?? {},
+          sucursal,
+        ),
+        etiquetaMes: `${MESES_CORTO_ES[r.mes] ?? String(r.mes)} ${r.anio}`,
+      };
+    }),
   );
 }
 
