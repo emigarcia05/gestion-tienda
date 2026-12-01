@@ -534,6 +534,110 @@ export function listarGastosDetalleRubro(
   return out;
 }
 
+export interface BalanceMensualGastoDescripcion {
+  clave: string;
+  gastoNombre: string;
+  rubroNombre: string;
+  monto: number;
+  /** Suma del rubro en la misma columna y tipo de costo. Denominador del % en gastos fijos. */
+  totalRubro: number;
+  gastoFinalId: string;
+  tieneHistorialDisponible: boolean;
+}
+
+/**
+ * Gastos de la columna (global o sucursal) para costos variables o fijos.
+ * En sucursal, lo que no tiene sucursal entra prorrateado con el mismo factor del balance.
+ * El historial usa el `gastoFinalId` de la línea de mayor monto del grupo.
+ */
+export function listarGastosDescripcionCostoMensual(
+  filas: BalanceGastoMensualFila[],
+  sucursalesGeneranBalance: { id: string; nombre: string }[],
+  columna: BalanceMensualColumnaDetalle,
+  tipo: "variables" | "fijos",
+): BalanceMensualGastoDescripcion[] {
+  const ctx = contextoRepartoBalanceMensual(filas, sucursalesGeneranBalance);
+  let factorPool = 1;
+  if (columna.ambito === "sucursal") {
+    const idx = ctx.sucursalesOrdenadas.indexOf(columna.nombre);
+    if (idx < 0) return [];
+    const poolTotal = tipo === "variables" ? ctx.poolCvTotal : ctx.poolCfTotal;
+    const repartoPart =
+      tipo === "variables" ? ctx.repartoPoolCv[idx] ?? 0 : ctx.repartoPoolCf[idx] ?? 0;
+    factorPool = poolTotal > 0 ? repartoPart / poolTotal : 0;
+  }
+
+  const mapa = new Map<
+    string,
+    {
+      gastoNombre: string;
+      rubroNombre: string;
+      monto: number;
+      gastoFinalId: string;
+      maxLinea: number;
+    }
+  >();
+
+  function sumar(f: BalanceGastoMensualFila, monto: number) {
+    if (monto <= 0) return;
+    const rubroNombre = f.rubroNombre.trim() || "Sin rubro";
+    const clave = `${rubroNombre}\u0000${f.gastoNombre}`;
+    const cur = mapa.get(clave) ?? {
+      gastoNombre: f.gastoNombre,
+      rubroNombre,
+      monto: 0,
+      gastoFinalId: "",
+      maxLinea: -1,
+    };
+    cur.monto += monto;
+    const id = f.gastoFinalId.trim();
+    if (id && monto > cur.maxLinea) {
+      cur.maxLinea = monto;
+      cur.gastoFinalId = id;
+    }
+    mapa.set(clave, cur);
+  }
+
+  for (const f of filas) {
+    const m = montoTipo(f, tipo);
+    if (m <= 0) continue;
+    if (columna.ambito === "global") {
+      sumar(f, m);
+      continue;
+    }
+    if (f.sucursalGeneraBalance && f.sucursalNombre === columna.nombre) {
+      sumar(f, m);
+      continue;
+    }
+    if (f.sucursalCentroCosto && !f.sucursalGeneraBalance && factorPool > 0) {
+      sumar(f, Math.round(m * factorPool));
+    }
+  }
+
+  const totalesRubro = new Map<string, number>();
+  for (const g of mapa.values()) {
+    totalesRubro.set(g.rubroNombre, (totalesRubro.get(g.rubroNombre) ?? 0) + g.monto);
+  }
+
+  const out: BalanceMensualGastoDescripcion[] = [];
+  for (const [clave, g] of mapa) {
+    if (g.monto <= 0) continue;
+    out.push({
+      clave,
+      gastoNombre: g.gastoNombre,
+      rubroNombre: g.rubroNombre,
+      monto: g.monto,
+      totalRubro: totalesRubro.get(g.rubroNombre) ?? g.monto,
+      gastoFinalId: g.gastoFinalId,
+      tieneHistorialDisponible: g.gastoFinalId.length > 0,
+    });
+  }
+  ordenarDetalleBalancePorMontoDesc(out, (a, b) =>
+    a.gastoNombre.localeCompare(b.gastoNombre, "es"),
+  );
+  return out;
+}
+
 /**
  * `gastoFinalId` de la línea con mayor monto (entre las que tienen id) dentro del rubro,
  * para abrir evolución mensual desde el modal por rubro.

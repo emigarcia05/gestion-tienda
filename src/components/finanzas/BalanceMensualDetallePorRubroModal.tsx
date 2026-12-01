@@ -1,7 +1,5 @@
 "use client";
 
-import type { KeyboardEvent } from "react";
-import { Fragment } from "react";
 import { ChartNoAxesColumn } from "lucide-react";
 import { Dialog } from "@/components/ui/dialog";
 import AppModal from "@/components/shared/AppModal";
@@ -15,60 +13,27 @@ import {
   TableRow,
   EmptyTableRow,
 } from "@/components/ui/table";
-import TablaSubencabezadoSeccionRow from "@/components/shared/TablaSubencabezadoSeccionRow";
-import { fmtPrecio, fmtPctDeTotal, fmtTituloPalabras } from "@/lib/format";
+import { fmtPrecio, fmtTituloPalabras } from "@/lib/format";
 import {
   BALANCE_MODAL_BOTON_HISTORIAL_CLASS,
-  BALANCE_MODAL_HISTORIAL_RUBRO_TITLE,
   BALANCE_MODAL_TD_HISTORIAL_CLASS,
   BALANCE_MODAL_TH_HISTORIAL_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
-import type {
-  BalanceMensualSeccionTipoRubros,
-  ElegirRubroBalancePayload,
-} from "@/lib/balanceMensualDetalle";
+import type { BalanceMensualGastoDescripcion } from "@/lib/balanceMensualDetalle";
 
-const TH_CENTER = "text-center whitespace-nowrap";
-const TD_MONTO = "celda-datos tabular-nums";
+const TH_DERECHA = "text-right whitespace-nowrap";
+const TD_DERECHA = "celda-datos text-right tabular-nums font-normal";
 const CELL_MIN = "min-w-0";
-
-function CeldaPorcentajeConBarra({
-  parte,
-  totalTipoCelda,
-}: {
-  parte: number;
-  totalTipoCelda: number;
-}) {
-  const texto = fmtPctDeTotal(parte, totalTipoCelda);
-  const pct = totalTipoCelda > 0 ? (parte / totalTipoCelda) * 100 : 0;
-  const barW =
-    totalTipoCelda > 0 && parte > 0 ? Math.min(100, Math.max(pct, 3)) : 0;
-
-  return (
-    <div className="flex w-full min-w-0 flex-col items-stretch gap-1.5 py-0.5">
-      <div className="flex justify-center tabular-nums">
-        <span>{texto}</span>
-      </div>
-      <div
-        className="h-2 w-full overflow-hidden rounded-sm bg-muted/60"
-        title={texto !== "—" ? `${texto} sobre el total de esta columna` : undefined}
-        aria-hidden
-      >
-        {barW > 0 ? (
-          <div
-            className="h-full rounded-sm bg-primary"
-            style={{ width: `${barW}%` }}
-          />
-        ) : null}
-      </div>
-    </div>
-  );
-}
 
 function fmtMonto(n: number) {
   if (n === 0) return "—";
   return `$${fmtPrecio(n)}`;
+}
+
+function fmtPct(parte: number, denominador: number) {
+  if (denominador <= 0) return "—";
+  return `${Math.round((parte / denominador) * 100)}%`;
 }
 
 interface Props {
@@ -77,14 +42,10 @@ interface Props {
   titulo: string;
   subtitulo: string;
   tipo: "variables" | "fijos";
-  totalCvCelda: number;
-  totalCfCelda: number;
-  secciones: BalanceMensualSeccionTipoRubros[];
-  onElegirRubro: (payload: ElegirRubroBalancePayload) => void;
-  /** Evolución mensual por rubro (id representativo de mayor impacto en el rubro). */
-  onAbrirHistoricoRubro: (rubroClave: string) => void;
-  /** Si el rubro tiene al menos un gasto final vinculado para evolución mensual. */
-  historialRubroDisponible: (rubroClave: string) => boolean;
+  /** Ventas de la misma columna y mes. Denominador del % en gastos variables. */
+  ventasCelda: number;
+  gastos: BalanceMensualGastoDescripcion[];
+  onAbrirHistorico: (payload: { gastoFinalId: string; etiqueta: string }) => void;
   onVolver?: () => void;
 }
 
@@ -94,25 +55,16 @@ export default function BalanceMensualDetallePorRubroModal({
   titulo,
   subtitulo,
   tipo,
-  totalCvCelda,
-  totalCfCelda,
-  secciones,
-  onElegirRubro,
-  onAbrirHistoricoRubro,
-  historialRubroDisponible,
+  ventasCelda,
+  gastos,
+  onAbrirHistorico,
   onVolver,
 }: Props) {
-  const totalTipoCelda = tipo === "variables" ? totalCvCelda : totalCfCelda;
-  const etiquetaPctBase =
-    tipo === "variables" ? "% SOBRE COSTOS VARIABLES" : "% SOBRE COSTOS FIJOS";
-
-  function onFilaRubroKeyDown(e: KeyboardEvent<HTMLTableRowElement>, payload: ElegirRubroBalancePayload) {
-    if (e.key === "Enter" || e.key === " ") {
-      if ((e.target as HTMLElement).closest("button")) return;
-      e.preventDefault();
-      onElegirRubro(payload);
-    }
-  }
+  const sobreVentas = tipo === "variables";
+  const etiquetaPct = sobreVentas ? "% SOBRE VENTAS" : "% SOBRE RUBRO";
+  const tituloPct = sobreVentas
+    ? "Participación del gasto sobre las ventas de esta columna."
+    : "Participación del gasto sobre el total de su rubro en esta columna.";
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -149,100 +101,64 @@ export default function BalanceMensualDetallePorRubroModal({
                 className="tabla-gestion-compacta table-fixed w-full min-w-[32rem]"
               >
                 <colgroup>
-                  <col className="w-[40%]" />
-                  <col className="w-[26%]" />
-                  <col className="w-[26%]" />
+                  <col className="w-[46%]" />
+                  <col className="w-[24%]" />
+                  <col className="w-[18%]" />
                   <col className="w-11" />
                 </colgroup>
                 <TableHeader>
                   <TableRow className="hover:bg-transparent">
-                    <TableHead className={CELL_MIN}>RUBRO</TableHead>
-                    <TableHead className={cn(TH_CENTER, CELL_MIN)}>MONTO</TableHead>
-                    <TableHead
-                      className={cn(TH_CENTER, CELL_MIN, "text-[10px] leading-tight")}
-                      title={`Participación del rubro sobre el total de ${tipo === "variables" ? "costos variables" : "costos fijos"} de esta columna del balance.`}
-                    >
-                      <span className="block">{etiquetaPctBase}</span>
+                    <TableHead className={cn(CELL_MIN, "!text-left")}>GASTO</TableHead>
+                    <TableHead className={cn(TH_DERECHA, CELL_MIN)}>MONTO</TableHead>
+                    <TableHead className={cn(TH_DERECHA, CELL_MIN)} title={tituloPct}>
+                      {etiquetaPct}
                     </TableHead>
                     <TableHead className={BALANCE_MODAL_TH_HISTORIAL_CLASS} scope="col" title="Evolución mensual">
-                      <span className="inline-block px-0.5">Hist.</span>
+                      <span className="inline-block px-0.5">ACC.</span>
                     </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {secciones.length === 0 ||
-                  secciones.every((s) => s.rubros.length === 0) ? (
-                    <EmptyTableRow
-                      colSpan={4}
-                      message="No hay imputaciones para este concepto en el periodo."
-                    />
+                  {gastos.length === 0 ? (
+                    <EmptyTableRow colSpan={4} message="No hay gastos para este periodo." />
                   ) : (
-                    secciones.map((sec) => {
-                      const totalBloque = sec.rubros.reduce((a, r) => a + r.monto, 0);
+                    gastos.map((g) => {
+                      const pct = fmtPct(g.monto, sobreVentas ? ventasCelda : g.totalRubro);
                       return (
-                      <Fragment key={`${sec.etiquetaTipo}-${sec.tipoGastoNombre ?? "pool"}`}>
-                        <TablaSubencabezadoSeccionRow
-                          titulo={sec.etiquetaTipo}
-                          colSpan={4}
-                          totalBloque={totalBloque}
-                        />
-                        {sec.rubros.map((r) => {
-                          const payload: ElegirRubroBalancePayload = {
-                            rubro: r,
-                            tipoGastoNombre: sec.tipoGastoNombre,
-                            etiquetaTipo: sec.etiquetaTipo,
-                          };
-                          return (
-                          <TableRow
-                            key={`${sec.tipoGastoNombre ?? "r"}-${r.clave}`}
-                            role="button"
-                            tabIndex={0}
-                            className="cursor-pointer hover:bg-muted/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                            aria-label={`Ver gastos del rubro — ${r.etiqueta}`}
-                            onClick={(ev) => {
-                              if ((ev.target as HTMLElement).closest("button")) return;
-                              onElegirRubro(payload);
-                            }}
-                            onKeyDown={(e) => onFilaRubroKeyDown(e, payload)}
-                          >
-                            <TableCell className={cn(CELL_MIN, "celda-datos align-middle !text-left")}>
-                              <span className="font-medium text-foreground">{r.etiqueta}</span>
-                            </TableCell>
-                            <TableCell className={cn(TD_MONTO, "align-middle px-2 text-right")}>
-                              <span className="tabular-nums text-foreground">{fmtMonto(r.monto)}</span>
-                            </TableCell>
-                            <TableCell
-                              className={cn(
-                                TD_MONTO,
-                                "align-middle whitespace-normal !px-2 !text-center",
-                              )}
-                            >
-                              <CeldaPorcentajeConBarra parte={r.monto} totalTipoCelda={totalTipoCelda} />
-                            </TableCell>
-                            <TableCell className={BALANCE_MODAL_TD_HISTORIAL_CLASS}>
-                              <div className="flex justify-center py-0.5">
-                                {historialRubroDisponible(r.clave) ? (
-                                  <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="icon"
-                                    className={BALANCE_MODAL_BOTON_HISTORIAL_CLASS}
-                                    aria-label={`Ver evolución mensual — ${r.etiqueta}`}
-                                    title={BALANCE_MODAL_HISTORIAL_RUBRO_TITLE}
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      onAbrirHistoricoRubro(r.clave);
-                                    }}
-                                  >
-                                    <ChartNoAxesColumn aria-hidden />
-                                  </Button>
-                                ) : null}
-                              </div>
-                            </TableCell>
-                          </TableRow>
-                          );
-                        })}
-                      </Fragment>
+                        <TableRow key={g.clave}>
+                          <TableCell className={cn(CELL_MIN, "celda-datos align-middle !text-left")}>
+                            <span className="block font-medium text-foreground">{g.gastoNombre}</span>
+                            <span className="block text-[10px] leading-tight text-muted-foreground">
+                              {g.rubroNombre}
+                            </span>
+                          </TableCell>
+                          <TableCell className={cn(TD_DERECHA, "align-middle px-2")}>
+                            {fmtMonto(g.monto)}
+                          </TableCell>
+                          <TableCell className={cn(TD_DERECHA, "align-middle px-2")}>{pct}</TableCell>
+                          <TableCell className={BALANCE_MODAL_TD_HISTORIAL_CLASS}>
+                            <div className="flex justify-center py-0.5">
+                              {g.tieneHistorialDisponible && g.gastoFinalId ? (
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="icon"
+                                  className={BALANCE_MODAL_BOTON_HISTORIAL_CLASS}
+                                  aria-label={`Ver historial por mes — ${g.gastoNombre}`}
+                                  title="Ver historial por mes"
+                                  onClick={() =>
+                                    onAbrirHistorico({
+                                      gastoFinalId: g.gastoFinalId,
+                                      etiqueta: g.gastoNombre,
+                                    })
+                                  }
+                                >
+                                  <ChartNoAxesColumn aria-hidden />
+                                </Button>
+                              ) : null}
+                            </div>
+                          </TableCell>
+                        </TableRow>
                       );
                     })
                   )}
