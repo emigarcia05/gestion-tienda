@@ -16,6 +16,15 @@ import {
 import { FiltroIndividualContainer } from "@/components/FilterBar";
 import AppModal from "@/components/shared/AppModal";
 import ModalMicroLabel from "@/components/shared/ModalMicroLabel";
+import {
+  EmptyTableRow,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { editarFamiliaAction, listarFamiliasCatalogoAction } from "@/actions/listaProductos";
 import { matchByMultiTerm } from "@/lib/busqueda";
 import type { FamiliaCatalogoItem } from "@/lib/listaProductos";
@@ -227,6 +236,28 @@ export default function GestionarFamiliasModal({
                 aria-label="URL de la ficha técnica"
                 onChange={(e) => setFormUrl(e.target.value.trimStart())}
               />
+            </div>
+            <div className="contenedor-tabla-gestion overflow-hidden rounded-md border border-border bg-card">
+              <Table variant="compact" scrollX={false} className="table-fixed">
+                <TableHeader>
+                  <TableRow className="hover:bg-transparent">
+                    <TableHead className="!text-left">DESCRIPCIÓN</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {(editing?.descripciones.length ?? 0) === 0 ? (
+                    <EmptyTableRow colSpan={1} message="Esta familia no tiene ítems." />
+                  ) : (
+                    editing?.descripciones.map((descripcion, indice) => (
+                      <TableRow key={`${indice}-${descripcion}`}>
+                        <TableCell className="celda-datos celda-datos--crece !text-left">
+                          {descripcion}
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
+                </TableBody>
+              </Table>
             </div>
           </div>
         </AppModal>

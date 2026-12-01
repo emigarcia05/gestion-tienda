@@ -11,6 +11,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import ModalMicroLabel from "@/components/shared/ModalMicroLabel";
+import { nombreCombinacionFamilia } from "@/lib/familiaCombinacion";
 import type { CatalogoProductoTienda } from "@/components/tienda/GestionarCatalogosProductoTienda";
 import type { CatalogosProductoTienda } from "@/lib/hooks/useCatalogosProductoTienda";
 import {
@@ -189,8 +190,8 @@ function SelectCatalogo({
 
 /**
  * Agregar / Editar producto:
- * DESCRIPCIÓN · RUBRO | SUB-RUBRO | MARCA · LÍNEA | COLOR | PRESENTACIÓN · TERMINACIÓN | UN. POR BULTO.
- * La familia sale de esa combinación al guardar.
+ * DESCRIPCIÓN · RUBRO | SUB-RUBRO | MARCA · LÍNEA | COLOR | PRESENTACIÓN · TERMINACIÓN | UN. POR BULTO | FAMILIA.
+ * FAMILIA es solo lectura: el nombre de la combinación. Al guardar se asigna esa familia.
  * PX. EDITABLE vive en la sección Px Venta.
  */
 export default function ProductoTiendaCampos({
@@ -210,8 +211,27 @@ export default function ProductoTiendaCampos({
   onGestionar?: (catalogo: CatalogoProductoTienda) => void;
 }) {
   const bultoInvalido = parsearBultoProductoTienda(campos.bulto).invalido;
-  const subRubros = catalogos.rubros.find((r) => r.id === campos.idRubro)?.subRubros ?? [];
+  const rubro = catalogos.rubros.find((r) => r.id === campos.idRubro);
+  const subRubros = rubro?.subRubros ?? [];
   const lineas = catalogos.lineas.find((m) => m.id === campos.idMarca)?.lineas ?? [];
+  const marca = catalogos.marcas.find((m) => m.id === campos.idMarca);
+  const subRubroNombre =
+    campos.idSubRubro && campos.idSubRubro !== SIN_VALOR_PRODUCTO_TIENDA
+      ? subRubros.find((s) => s.id === campos.idSubRubro)?.nombre ?? null
+      : null;
+  const lineaNombre =
+    campos.idMarcaLinea && campos.idMarcaLinea !== SIN_VALOR_PRODUCTO_TIENDA
+      ? lineas.find((l) => l.id === campos.idMarcaLinea)?.nombre ?? null
+      : null;
+  const familiaNombre =
+    rubro && marca
+      ? nombreCombinacionFamilia({
+          rubro: rubro.nombre,
+          subRubro: subRubroNombre,
+          marca: marca.nombre,
+          linea: lineaNombre,
+        })
+      : "";
   return (
     <>
       <div className="flex flex-col gap-1">
@@ -312,6 +332,17 @@ export default function ProductoTiendaCampos({
             placeholder="UN. POR BULTO"
             disabled={disabled}
             aria-invalid={bultoInvalido || undefined}
+          />
+        </div>
+        <div className="flex min-w-0 flex-col gap-1">
+          <ModalMicroLabel>FAMILIA</ModalMicroLabel>
+          <Input
+            value={familiaNombre}
+            readOnly
+            disabled={disabled}
+            title={familiaNombre || undefined}
+            placeholder="FAMILIA"
+            aria-label="Familia según rubro, sub-rubro, marca y línea"
           />
         </div>
       </div>
