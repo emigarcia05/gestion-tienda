@@ -37,7 +37,7 @@ interface Props {
   tituloOverride?: string | null;
   /** Clasificación del gasto en el balance (título del modal). */
   costoClase?: "fijos" | "variables";
-  /** Con acceso desde costo variable/fijo en grilla: clic en barra abre desglose por rubro de ese mes. */
+  /** Clic en la barra azul abre el detalle de ese mes. */
   onSeleccionarMesEnGrafico?: (mes: number, anio: number) => void | Promise<void>;
   /** Navegación hacia el modal anterior (ej. detalle de líneas). */
   onVolver?: () => void;
@@ -369,14 +369,28 @@ export default function BalanceMensualGastoHistoricoModal({
                     p.ventas,
                     yaEsPorcentaje,
                   );
-                  const barra = (
-                    <div
+                  const claseBarra = cn(
+                    "block w-[82%] shrink-0 rounded-t-sm border-0 p-0",
+                    p.monto > 0 ? "bg-[#0072BB]" : "bg-muted-foreground/20",
+                  );
+                  const tituloBarra = `${p.etiquetaMes}: ${fmtValorHistorialSerie(p.monto, formatoValor)}`;
+                  const barra = barInteractive ? (
+                    <button
+                      type="button"
                       className={cn(
-                        "w-[82%] rounded-t-sm",
-                        p.monto > 0 ? "bg-[#0072BB]" : "bg-muted-foreground/20",
+                        claseBarra,
+                        "cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
                       )}
                       style={{ height: `${alturaPx}px` }}
-                      title={`${p.etiquetaMes}: ${fmtValorHistorialSerie(p.monto, formatoValor)}`}
+                      title={`${tituloBarra} — Clic para ver el detalle`}
+                      aria-label={`Ver detalle de ${p.etiquetaMes} de ${p.anio}`}
+                      onClick={() => void onSeleccionarMesEnGrafico?.(p.mes, p.anio)}
+                    />
+                  ) : (
+                    <div
+                      className={claseBarra}
+                      style={{ height: `${alturaPx}px` }}
+                      title={tituloBarra}
                       aria-hidden
                     />
                   );
@@ -385,29 +399,13 @@ export default function BalanceMensualGastoHistoricoModal({
                       key={`${p.anio}-${p.mes}`}
                       className="flex w-14 shrink-0 flex-col items-stretch gap-0.5"
                     >
-                      {barInteractive ? (
-                        <button
-                          type="button"
-                          className="flex h-36 w-full flex-col items-center justify-end gap-0.5 rounded-sm bg-muted/25 px-0.5 outline-none transition-opacity hover:opacity-95 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                          aria-label={`Ver desglose por rubro en ${p.etiquetaMes} de ${p.anio}`}
-                          title={`${p.etiquetaMes}: ${fmtValorHistorialSerie(p.monto, formatoValor)} — Clic para desglose`}
-                          onClick={() => void onSeleccionarMesEnGrafico?.(p.mes, p.anio)}
-                        >
-                          <CeldaVariacionPct
-                            variacion={p.variacion}
-                            alzaFavorable={alzaFavorable}
-                          />
-                          {barra}
-                        </button>
-                      ) : (
-                        <div className="flex h-36 w-full flex-col items-center justify-end gap-0.5 rounded-sm bg-muted/25 px-0.5">
-                          <CeldaVariacionPct
-                            variacion={p.variacion}
-                            alzaFavorable={alzaFavorable}
-                          />
-                          {barra}
-                        </div>
-                      )}
+                      <div className="flex h-36 w-full flex-col items-center justify-end gap-0.5 rounded-sm bg-muted/25 px-0.5">
+                        <CeldaVariacionPct
+                          variacion={p.variacion}
+                          alzaFavorable={alzaFavorable}
+                        />
+                        {barra}
+                      </div>
                       <span className="text-center text-[9px] leading-tight text-muted-foreground">
                         {p.etiquetaMes}
                       </span>

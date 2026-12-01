@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { BarChart2 } from "lucide-react";
 import FilterBar, {
@@ -40,6 +40,9 @@ import {
 } from "@/lib/ui-classes";
 import { Button } from "@/components/ui/button";
 import BalanceMensualDetallePorRubroModal from "@/components/finanzas/BalanceMensualDetallePorRubroModal";
+import BalanceMensualDetalleResultadoModal, {
+  type FilaComposicionResultadoBalance,
+} from "@/components/finanzas/BalanceMensualDetalleResultadoModal";
 import BalanceMensualDetalleVentasModal from "@/components/finanzas/BalanceMensualDetalleVentasModal";
 import BalanceMensualGastoHistoricoModal from "@/components/finanzas/BalanceMensualGastoHistoricoModal";
 import type { BalanceGastoMensualFila } from "@/services/finBalGastoMensualBalance.service";
@@ -108,12 +111,46 @@ type ColumnaBalance = {
   sucursalId: string | null;
 };
 
-/** Contexto de columna/tipo de costo al abrir historial desde la grilla (clic en barra → desglose). */
+/** Filas cuyo gráfico abre un detalle al hacer clic en la barra. */
+const FILAS_DETALLE_BARRA_HISTORIAL = [
+  "ventas",
+  "cv",
+  "cf",
+  "ro",
+  "re",
+] as const;
+
+type FilaDetalleBarraHistorial = (typeof FILAS_DETALLE_BARRA_HISTORIAL)[number];
+
+function esFilaDetalleBarraHistorial(filaId: string): filaId is FilaDetalleBarraHistorial {
+  return (FILAS_DETALLE_BARRA_HISTORIAL as readonly string[]).includes(filaId);
+}
+
+/** Contexto de la fila al abrir historial desde la grilla (clic en la barra → detalle). */
 type HistoricoDetalleCostosOrigen = {
-  tipoCosto: "variables" | "fijos" | "ventas";
+  filaId: FilaDetalleBarraHistorial;
   columna: BalanceMensualColumnaDetalle;
   etiquetaColumna: string;
 };
+
+function filasComposicionResultado(
+  filaId: "ro" | "re",
+  bloque: BalanceMensualBloque,
+): FilaComposicionResultadoBalance[] {
+  if (filaId === "ro") {
+    return [
+      { concepto: "Ventas", monto: bloque.ventas },
+      { concepto: "Costos variables", monto: bloque.costosVariables },
+      { concepto: "Rdo. operativo", monto: bloque.resultadoOperativo, esTotal: true },
+    ];
+  }
+  return [
+    { concepto: "Ventas", monto: bloque.ventas },
+    { concepto: "Costos variables", monto: bloque.costosVariables },
+    { concepto: "Costos fijos", monto: bloque.costosFijos },
+    { concepto: "Rdo. ejercicio", monto: bloque.resultadoEjercicio, esTotal: true },
+  ];
+}
 
 /** Fondo más claro que el encabezado #0072BB, para filas de resultado. */
 const BG_FILA_RESULTADO = "#a9d6f1";
@@ -171,17 +208,10 @@ const FILAS_BALANCE: FilaBalance[] = [
     get: (b) => b.costosVariables,
   },
   {
-    id: "ro_sin",
+    id: "ro",
     tipo: "monto",
-    etiquetaConcepto: "Rdo. Operativo (Sin IIBB e IVA)",
-    get: (b) => b.resultadoOperativoSinIibbIva,
-    filaResultado: true,
-  },
-  {
-    id: "ro_con",
-    tipo: "monto",
-    etiquetaConcepto: "Rdo. Operativo (Con IIBB e IVA)",
-    get: (b) => b.resultadoOperativoConIibbIva,
+    etiquetaConcepto: "Rdo. Operativo",
+    get: (b) => b.resultadoOperativo,
     filaResultado: true,
   },
   {
@@ -191,17 +221,10 @@ const FILAS_BALANCE: FilaBalance[] = [
     get: (b) => b.costosFijos,
   },
   {
-    id: "re_sin",
+    id: "re",
     tipo: "monto",
-    etiquetaConcepto: "Rdo. Ejercicio (Sin IIBB e IVA)",
-    get: (b) => b.resultadoEjercicioSinIibbIva,
-    filaResultado: true,
-  },
-  {
-    id: "re_con",
-    tipo: "monto",
-    etiquetaConcepto: "Rdo. Ejercicio (Con IIBB e IVA)",
-    get: (b) => b.resultadoEjercicioConIibbIva,
+    etiquetaConcepto: "Rdo. Ejercicio",
+    get: (b) => b.resultadoEjercicio,
     filaResultado: true,
   },
   {
@@ -422,6 +445,14 @@ export default function FinanzasBalanceMensualPageClient({
   const [detalleVentasOpen, setDetalleVentasOpen] = useState(false);
   const [detalleVentasFilas, setDetalleVentasFilas] = useState<DetalleVentaRubroBalance[]>([]);
   const [detalleVentasEtiqueta, setDetalleVentasEtiqueta] = useState("");
+  const [detalleResultadoOpen, setDetalleResultadoOpen] = useState(false);
+  const [detalleResultadoTitulo, setDetalleResultadoTitulo] = useState("");
+  const [detalleResultadoEtiqueta, setDetalleResultadoEtiqueta] = useState("");
+  const [detalleResultadoFilas, setDetalleResultadoFilas] = useState<
+    FilaComposicionResultadoBalance[]
+  >([]);
+  /** El gráfico se cierra para mostrar el detalle: ese cierre no debe borrarlo. */
+  const cierreHistoricoPorDetalleRef = useRef(false);
   const [detalleRubrosCtx, setDetalleRubrosCtx] = useState<DetalleRubrosModalCtx | null>(null);
   const [historicoOpen, setHistoricoOpen] = useState(false);
   const [historicoGastoFinalId, setHistoricoGastoFinalId] = useState<string | null>(null);
@@ -511,8 +542,30 @@ export default function FinanzasBalanceMensualPageClient({
     }
   }, [detalleRubrosDesdeHistoricoGrilla]);
 
+  const cerrarDetalleResultado = useCallback(() => {
+    setDetalleResultadoOpen(false);
+    setDetalleResultadoTitulo("");
+    setDetalleResultadoEtiqueta("");
+    setDetalleResultadoFilas([]);
+    setDetalleModalesMesAnio(null);
+  }, []);
+
+  const volverDesdeDetalleResultado = useCallback(() => {
+    const reabrirHistorico = detalleRubrosDesdeHistoricoGrilla;
+    cerrarDetalleResultado();
+    setDetalleRubrosDesdeHistoricoGrilla(false);
+    if (reabrirHistorico) {
+      setHistoricoOpen(true);
+    }
+  }, [cerrarDetalleResultado, detalleRubrosDesdeHistoricoGrilla]);
+
   const handleHistoricoOpenChange = useCallback(
     (nextOpen: boolean) => {
+      if (!nextOpen && cierreHistoricoPorDetalleRef.current) {
+        cierreHistoricoPorDetalleRef.current = false;
+        setHistoricoOpen(false);
+        return;
+      }
       setHistoricoOpen(nextOpen);
       if (!nextOpen && historicoAbiertoDesde === "gasto") {
         setHistoricoGastoFinalId(null);
@@ -529,30 +582,42 @@ export default function FinanzasBalanceMensualPageClient({
           setDetalleVentasOpen(false);
           setDetalleVentasFilas([]);
           setDetalleVentasEtiqueta("");
+          cerrarDetalleResultado();
           setDetalleRubrosDesdeHistoricoGrilla(false);
         }
       }
     },
-    [cerrarDetalleRubrosModal, detalleRubrosDesdeHistoricoGrilla, historicoAbiertoDesde],
+    [
+      cerrarDetalleResultado,
+      cerrarDetalleRubrosModal,
+      detalleRubrosDesdeHistoricoGrilla,
+      historicoAbiertoDesde,
+    ],
   );
+
+  function cerrarHistoricoParaVerDetalle() {
+    cierreHistoricoPorDetalleRef.current = true;
+    setHistoricoOpen(false);
+  }
 
   async function handleSeleccionarMesEnGraficoHistorico(mesBar: number, anioBar: number) {
     if (!historicoDetalleCostosOrigen) return;
-    if (historicoDetalleCostosOrigen.tipoCosto === "ventas") {
+    const { filaId, columna, etiquetaColumna } = historicoDetalleCostosOrigen;
+    if (filaId === "ventas") {
       const det = await listarDetalleVentasPorRubroBalanceAction({
         mes: mesBar,
         anio: anioBar,
-        columna: historicoDetalleCostosOrigen.columna,
+        columna,
       });
       if (!det.ok) {
         toast.error(det.error);
         return;
       }
       setDetalleVentasFilas(det.data);
-      setDetalleVentasEtiqueta(historicoDetalleCostosOrigen.etiquetaColumna);
+      setDetalleVentasEtiqueta(etiquetaColumna);
       setDetalleModalesMesAnio({ mes: mesBar, anio: anioBar });
       setDetalleRubrosDesdeHistoricoGrilla(true);
-      setHistoricoOpen(false);
+      cerrarHistoricoParaVerDetalle();
       setDetalleVentasOpen(true);
       return;
     }
@@ -567,7 +632,6 @@ export default function FinanzasBalanceMensualPageClient({
       ventasPorSucursalNombre,
       sucursalesGeneranBalance,
     );
-    const { tipoCosto, columna, etiquetaColumna } = historicoDetalleCostosOrigen;
     const bloque =
       columna.ambito === "global"
         ? resumenB.global
@@ -576,17 +640,25 @@ export default function FinanzasBalanceMensualPageClient({
       toast.error("No se encontró la columna en el resumen de ese periodo.");
       return;
     }
-    setFilasParaModalesDetalle(filasB);
     setDetalleModalesMesAnio({ mes: mesBar, anio: anioBar });
-    setDetalleRubrosCtx({
-      tipo: tipoCosto,
-      columna,
-      etiquetaColumna,
-      ventasCelda: bloque.ventas,
-    });
     setDetalleRubrosDesdeHistoricoGrilla(true);
-    setHistoricoOpen(false);
-    setDetalleRubrosOpen(true);
+    if (filaId === "cv" || filaId === "cf") {
+      setFilasParaModalesDetalle(filasB);
+      setDetalleRubrosCtx({
+        tipo: filaId === "cv" ? "variables" : "fijos",
+        columna,
+        etiquetaColumna,
+        ventasCelda: bloque.ventas,
+      });
+      cerrarHistoricoParaVerDetalle();
+      setDetalleRubrosOpen(true);
+      return;
+    }
+    setDetalleResultadoTitulo(ETIQUETA_FILA_BALANCE_HISTORIAL[filaId]);
+    setDetalleResultadoEtiqueta(etiquetaColumna);
+    setDetalleResultadoFilas(filasComposicionResultado(filaId, bloque));
+    cerrarHistoricoParaVerDetalle();
+    setDetalleResultadoOpen(true);
   }
 
   return (
@@ -681,14 +753,9 @@ export default function FinanzasBalanceMensualPageClient({
               setHistoricoGastoFinalId(null);
               setHistoricoAbiertoDesde("grilla");
               setHistoricoDetalleCostosOrigen(
-                payload.filaId === "cv" || payload.filaId === "cf" || payload.filaId === "ventas"
+                esFilaDetalleBarraHistorial(payload.filaId)
                   ? {
-                      tipoCosto:
-                        payload.filaId === "cv"
-                          ? "variables"
-                          : payload.filaId === "cf"
-                            ? "fijos"
-                            : "ventas",
+                      filaId: payload.filaId,
                       columna: payload.columna,
                       etiquetaColumna: payload.etiquetaColumna,
                     }
@@ -774,10 +841,11 @@ export default function FinanzasBalanceMensualPageClient({
         costoClase={
           historicoAbiertoDesde === "gasto"
             ? detalleRubrosCtx?.tipo
-            : historicoDetalleCostosOrigen?.tipoCosto === "fijos" ||
-                historicoDetalleCostosOrigen?.tipoCosto === "variables"
-              ? historicoDetalleCostosOrigen.tipoCosto
-              : undefined
+            : historicoDetalleCostosOrigen?.filaId === "cf"
+              ? "fijos"
+              : historicoDetalleCostosOrigen?.filaId === "cv"
+                ? "variables"
+                : undefined
         }
         onSeleccionarMesEnGrafico={
           historicoAbiertoDesde !== "gasto" && historicoDetalleCostosOrigen
@@ -787,6 +855,28 @@ export default function FinanzasBalanceMensualPageClient({
         onVolver={
           historicoAbiertoDesde === "gasto" ? () => handleHistoricoOpenChange(false) : undefined
         }
+      />
+      <BalanceMensualDetalleResultadoModal
+        open={detalleResultadoOpen}
+        onOpenChange={(open) => {
+          if (!open) {
+            volverDesdeDetalleResultado();
+            return;
+          }
+          setDetalleResultadoOpen(true);
+        }}
+        titulo={detalleResultadoTitulo || "Detalle del resultado"}
+        subtitulo={
+          detalleResultadoEtiqueta
+            ? fmtLineaContextoModalBalance(
+                detalleResultadoEtiqueta,
+                mesAnioEtiquetaModalesDetalle.mes,
+                mesAnioEtiquetaModalesDetalle.anio,
+              )
+            : ""
+        }
+        filas={detalleResultadoFilas}
+        onVolver={volverDesdeDetalleResultado}
       />
     </div>
   );

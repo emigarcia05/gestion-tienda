@@ -31,7 +31,7 @@ const GASTOS_CATALOGO_REEMPLAZADOS = new Set(
   ["IVA", "IIBB", "MERCADERÍA", "COSTOS FIN. COBRO"].map(normalizarNombreGasto)
 );
 
-/** IVA o IIBB del libro (nombres `IVA` / `IIBB`, sin tildes). */
+/** IVA o IIBB del libro (nombres `IVA` / `IIBB`, sin tildes). En el balance van siempre sin sucursal. */
 export function esImpuestoIvaIibbBalance(gastoNombre: string): boolean {
   const n = normalizarNombreGasto(gastoNombre);
   return n === "IVA" || n === "IIBB";

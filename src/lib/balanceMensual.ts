@@ -118,6 +118,7 @@ export function repartoIgualEnteros(total: number, cantidad: number): number[] {
  * - **Por sucursal:** las sucursales reales (sin CORPORATIVO). A cada una se le suman
  *   los montos imputados directamente a esa sucursal **más** una parte **igual** del total de
  *   costos variables/fijos sin sucursal (incluye lo que sigue cargado en CORPORATIVO).
+ *   IVA e IIBB llegan siempre sin sucursal: el total del libro se reparte en partes iguales.
  *
  * Clasificación costos: tipo contiene `VARIABLE` → variable; `FIJO` → fijo; si no, **fijo**.
  *

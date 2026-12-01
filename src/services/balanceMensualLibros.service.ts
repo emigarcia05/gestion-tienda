@@ -1,6 +1,7 @@
 /**
  * Balance mensual · Costos Variables que salen de libros (no de Gastos): `bal_cx_mercaderia`,
- * `bal_cx_financiero`, `bal_iva` (posición del mes, nunca negativa) y `bal_iibb`.
+ * `bal_cx_financiero`, `bal_iva` (posición del mes, nunca negativa, total sin sucursal) y `bal_iibb`
+ * (total sin sucursal).
  * Se devuelven como filas sintéticas `BalanceGastoMensualFila` (tipo GASTO VARIABLE, sin
  * `gastoFinalId`) para que el resumen, el reparto por sucursal y los modales de detalle las
  * traten igual que una imputación. Los gastos manuales que reemplazan se excluyen.
@@ -19,11 +20,6 @@ import {
   type BalanceGastoMensualFila,
 } from "@/services/finBalGastoMensualBalance.service";
 import { esSucursalCorporativo } from "@/lib/sucursalCorporativo";
-import {
-  mapaSucursalIdPorCodigo,
-  SELECT_SUCURSAL_VENTA,
-  sucursalIdDeVenta,
-} from "@/services/ventasMensuales.service";
 
 /** Importe por `sucursales.id`; `null` = sin sucursal (se reparte en partes iguales). */
 type MontosPorSucursal = Map<string | null, number>;
@@ -72,57 +68,32 @@ async function cxFinancieroPorSucursal(fecha: { gte: Date; lt: Date }): Promise<
 }
 
 /**
- * IVA a pagar del mes (Σ débito − Σ crédito de las filas de ese mes). Sucursal por origen: venta →
- * la de la venta; gasto → la de la imputación; Cx Fin → la del movimiento; compra y ajuste → reparto.
+ * IVA a pagar del mes (Σ débito − Σ crédito de las filas de ese mes).
  * Si el total del mes da ≤ 0 (saldo a favor) no suma nada.
+ * El balance no usa la sucursal del movimiento: el total entra al reparto igual.
  */
-async function ivaPorSucursal(
-  fecha: { gte: Date; lt: Date },
-  sucursalIdPorCodigo: Map<string, string>
-): Promise<MontosPorSucursal> {
+async function ivaTotalSinSucursal(fecha: { gte: Date; lt: Date }): Promise<MontosPorSucursal> {
   const rows = await prisma.balIva.findMany({
     where: { fecha },
-    select: {
-      debito: true,
-      credito: true,
-      comprobanteVta: { select: SELECT_SUCURSAL_VENTA },
-      gastoMensual: {
-        select: { imputacionSucursalId: true, gastoFinal: { select: { sucursalId: true } } },
-      },
-      tesoreriaMovimiento: { select: { sucursalId: true } },
-    },
+    select: { debito: true, credito: true },
   });
-  const out: MontosPorSucursal = new Map();
   let total = 0;
-  for (const r of rows) {
-    const neto = Number(r.debito) - Number(r.credito);
-    total += neto;
-    const sucursalId = r.comprobanteVta
-      ? sucursalIdDeVenta(r.comprobanteVta, sucursalIdPorCodigo)
-      : r.gastoMensual
-        ? (r.gastoMensual.imputacionSucursalId ?? r.gastoMensual.gastoFinal.sucursalId)
-        : r.tesoreriaMovimiento?.sucursalId;
-    sumar(out, sucursalId, neto);
-  }
-  return total > 0 ? out : new Map();
+  for (const r of rows) total += Number(r.debito) - Number(r.credito);
+  const out: MontosPorSucursal = new Map();
+  if (total > 0) out.set(null, total);
+  return out;
 }
 
-/** IIBB del mes: venta → sucursal de la venta; ajuste → reparto. */
-async function iibbPorSucursal(
-  fecha: { gte: Date; lt: Date },
-  sucursalIdPorCodigo: Map<string, string>
-): Promise<MontosPorSucursal> {
+/** IIBB del mes. El total entra al reparto igual, sin la sucursal de la venta ni la del ajuste. */
+async function iibbTotalSinSucursal(fecha: { gte: Date; lt: Date }): Promise<MontosPorSucursal> {
   const rows = await prisma.balIibb.findMany({
     where: { fecha },
-    select: { debito: true, comprobanteVta: { select: SELECT_SUCURSAL_VENTA } },
+    select: { debito: true },
   });
+  let total = 0;
+  for (const r of rows) total += Number(r.debito);
   const out: MontosPorSucursal = new Map();
-  for (const r of rows) {
-    const sucursalId = r.comprobanteVta
-      ? sucursalIdDeVenta(r.comprobanteVta, sucursalIdPorCodigo)
-      : null;
-    sumar(out, sucursalId, Number(r.debito));
-  }
+  if (total !== 0) out.set(null, total);
   return out;
 }
 
@@ -167,18 +138,15 @@ function filasDeLibro(
   return out;
 }
 
-/** Filas sintéticas de Cx Merc., Cx Fin, IVA e IIBB del mes (una por libro × sucursal). */
+/** Filas sintéticas del mes: Cx Merc. y Cx Fin por sucursal; IVA e IIBB, una sola fila sin sucursal. */
 export async function listarFilasLibrosBalanceMensual(
   mes: number,
   anio: number
 ): Promise<BalanceGastoMensualFila[]> {
   const fecha = rangoMes(mes, anio);
-  const [sucursalesRows, sucursalIdPorCodigo] = await Promise.all([
-    prisma.sucursal.findMany({
-      select: { id: true, nombre: true },
-    }),
-    mapaSucursalIdPorCodigo(),
-  ]);
+  const sucursalesRows = await prisma.sucursal.findMany({
+    select: { id: true, nombre: true },
+  });
   const sucursales = new Map(
     sucursalesRows.map((s) => [
       s.id,
@@ -188,8 +156,8 @@ export async function listarFilasLibrosBalanceMensual(
   const [cxMercaderia, cxFinanciero, iva, iibb] = await Promise.all([
     cxMercaderiaPorSucursal(fecha),
     cxFinancieroPorSucursal(fecha),
-    ivaPorSucursal(fecha, sucursalIdPorCodigo),
-    iibbPorSucursal(fecha, sucursalIdPorCodigo),
+    ivaTotalSinSucursal(fecha),
+    iibbTotalSinSucursal(fecha),
   ]);
   return [
     ...filasDeLibro("cxMercaderia", cxMercaderia, sucursales, mes, anio),
