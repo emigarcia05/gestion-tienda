@@ -266,6 +266,22 @@ model ProdRubro {
 }
 
 /**
+ * Calidad comercial de una familia en Análisis Cat.
+ * Catálogo fijo: no se carga desde la pantalla.
+ */
+model ProdCalidad {
+  id        String   @id @default(cuid())
+  nombre    String   @unique(map: "prod_calidad_nombre_key") @db.VarChar(80)
+  orden     Int      @unique(map: "prod_calidad_orden_key")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  familias ProdFamilia[]
+
+  @@map("prod_calidad")
+}
+
+/**
  * Ficha técnica de Consulta Técnica (Ventas). Una por marca y rubro.
  * La sugerencia de WhatsApp todavía no la lee.
  */
@@ -1638,6 +1654,10 @@ model ProdFamilia {
   idSubRubro    String?  @map("id_sub_rubro")
   idMarca       String   @map("id_marca")
   idMarcaLinea  String?  @map("id_marca_linea")
+  /// Calidad en Análisis Cat. `null` = todavía no entra en una prioridad.
+  idCalidad     String?  @map("id_calidad")
+  /// Orden dentro de rubro + subrubro + calidad. 1 = primera. `null` si no tiene calidad.
+  ordenPrioridad Int?    @map("orden_prioridad")
   /// URL http(s) de la ficha técnica. Vacío = no hay enlace. No se guarda el PDF.
   fichaUrl       String? @map("ficha_url") @db.VarChar(2048)
   createdAt     DateTime @default(now()) @map("created_at")
@@ -1647,6 +1667,7 @@ model ProdFamilia {
   subRubro     ProdSubRubro?   @relation(fields: [idSubRubro], references: [id], onDelete: Restrict)
   marca        Marca           @relation(fields: [idMarca], references: [id], onDelete: Restrict)
   marcaLinea   ProdMarcaLinea? @relation(fields: [idMarcaLinea], references: [id], onDelete: Restrict)
+  calidad      ProdCalidad?    @relation(fields: [idCalidad], references: [id], onDelete: Restrict)
   prodTiendas            ProdPropio[]
   prioridadesComparacion ComparacionFamilia[]
 
@@ -1654,6 +1675,7 @@ model ProdFamilia {
   @@index([idSubRubro], map: "prod_familias_id_sub_rubro_idx")
   @@index([idMarca], map: "prod_familias_id_marca_idx")
   @@index([idMarcaLinea], map: "prod_familias_id_marca_linea_idx")
+  @@index([idCalidad], map: "prod_familias_id_calidad_idx")
   @@map("prod_familias")
 }
 

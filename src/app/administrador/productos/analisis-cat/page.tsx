@@ -2,8 +2,11 @@ import { redirect } from "next/navigation";
 import { GP_ROUTES } from "@/lib/gestionProductosRoutes";
 import { getRol } from "@/lib/sesion";
 import { PERMISOS, puede } from "@/lib/permisos";
-import { getArbolCategorias } from "@/services/categoriasComparacion.service";
-import ComparacionCategoriasClient from "@/components/proveedores/ComparacionCategoriasClient";
+import {
+  listarCalidadesAnalisisCat,
+  listarRubrosAnalisisCat,
+} from "@/services/analisisCatFamilias.service";
+import AnalisisCatClient from "@/components/proveedores/analisis-cat/AnalisisCatClient";
 
 export const dynamic = "force-dynamic";
 
@@ -13,11 +16,14 @@ export default async function ComparacionCategoriasPage() {
     redirect(GP_ROUTES.ayudaVendedor.pxVenta.pxVtaSugerido);
   }
 
-  const arbol = await getArbolCategorias();
+  const [rubros, calidades] = await Promise.all([
+    listarRubrosAnalisisCat(),
+    listarCalidadesAnalisisCat(),
+  ]);
 
   return (
     <div className="area-page-shell">
-      <ComparacionCategoriasClient arbolInicial={arbol} rol={rol} />
+      <AnalisisCatClient rubros={rubros} calidades={calidades} rol={rol} />
     </div>
   );
 }

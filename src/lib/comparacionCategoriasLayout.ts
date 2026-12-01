@@ -25,6 +25,10 @@ export const COMP_CATEGORIAS_TABLA_PANEL_CLASS =
 export const COMP_CATEGORIAS_SELECTOR_GRID_CLASS =
   "grid h-full min-h-0 grid-cols-[1fr_1fr_1.15fr_2fr] gap-3";
 
+/** Análisis Cat.: RUBRO · SUBRUBRO · CALIDAD · PRIORIDAD FLIA. */
+export const ANALISIS_CAT_SELECTOR_GRID_CLASS =
+  "grid h-full min-h-0 grid-cols-[1fr_1fr_1fr_1.35fr] gap-3";
+
 /**
  * Ancho compartido modales Comp. Categorías con tabla de búsqueda
  * (Asignar Productos + Agregar Referencia De Competencia).
