@@ -18,50 +18,40 @@ import FilterBar, {
 } from "@/components/FilterBar";
 import FiltroBusquedaInput from "@/components/shared/FiltroBusquedaInput";
 import { useFiltrosConBusqueda } from "@/lib/hooks/useFiltrosConBusqueda";
-const FOCUS_KEY = "filtros-tienda-focus";
 
-type ProveedorFiltro = { id: string; nombre: string; prefijo: string };
+const FOCUS_KEY = "filtros-tienda-focus";
 
 interface Props {
   marcas: string[];
   rubros: string[];
-  /** Solo si `modoFiltroTercero` = `subRubro` (p. ej. Px Listas). */
-  subRubros?: string[];
-  proveedores: ProveedorFiltro[];
+  lineas: string[];
+  colores: string[];
+  presentaciones: string[];
   qActual: string;
   marcaActual: string;
   rubroActual: string;
-  subRubroActual?: string;
-  /** Solo si `modoFiltroTercero` = `cxCompra` (Cx Compra). */
-  proveedoresCxCompra?: ProveedorFiltro[];
-  cxCompraActual?: string;
-  proveedorActual: string;
+  lineaActual: string;
+  colorActual: string;
+  presentacionActual: string;
   vinculadoActual: string;
-  /** Temporal: SI = tiene familia; NO = sin vínculo. */
-  fliaActual?: string;
-  /** Cx Compra: tercer desplegable = CX COMPRA; por defecto SUB-RUBRO. */
-  modoFiltroTercero?: "subRubro" | "cxCompra";
 }
 
 export default function FiltrosTienda({
   marcas,
   rubros,
-  subRubros = [],
-  proveedores,
+  lineas,
+  colores,
+  presentaciones,
   qActual,
   marcaActual,
   rubroActual,
-  subRubroActual = "",
-  proveedoresCxCompra = [],
-  cxCompraActual = "",
-  proveedorActual,
+  lineaActual,
+  colorActual,
+  presentacionActual,
   vinculadoActual,
-  fliaActual = "",
-  modoFiltroTercero = "subRubro",
 }: Props) {
   const pathname = usePathname();
   const router = useRouter();
-  const usaCxCompra = modoFiltroTercero === "cxCompra";
 
   const {
     q,
@@ -84,64 +74,29 @@ export default function FiltrosTienda({
     q?: string;
     marca?: string;
     rubro?: string;
-    subRubro?: string;
-    cxCompra?: string;
-    proveedor?: string;
+    linea?: string;
+    color?: string;
+    presentacion?: string;
     vinculado?: string;
-    flia?: string;
   }) {
     const p = new URLSearchParams();
     const qVal = updates.q !== undefined ? updates.q : q;
     const marcaVal = updates.marca !== undefined ? updates.marca : marcaActual;
     const rubroVal = updates.rubro !== undefined ? updates.rubro : rubroActual;
-    const subRubroVal =
-      updates.subRubro !== undefined ? updates.subRubro : subRubroActual;
-    const cxCompraVal =
-      updates.cxCompra !== undefined ? updates.cxCompra : cxCompraActual;
-    const proveedorVal =
-      updates.proveedor !== undefined ? updates.proveedor : proveedorActual;
-    const vincVal =
-      updates.vinculado !== undefined ? updates.vinculado : vinculadoActual;
-    const fliaVal = updates.flia !== undefined ? updates.flia : fliaActual;
+    const lineaVal = updates.linea !== undefined ? updates.linea : lineaActual;
+    const colorVal = updates.color !== undefined ? updates.color : colorActual;
+    const presentacionVal =
+      updates.presentacion !== undefined ? updates.presentacion : presentacionActual;
+    const vincVal = updates.vinculado !== undefined ? updates.vinculado : vinculadoActual;
     if (qVal) p.set("q", qVal);
-    if (marcaVal) p.set("marca", marcaVal);
     if (rubroVal) p.set("rubro", rubroVal);
-    if (usaCxCompra) {
-      if (cxCompraVal) p.set("cxCompra", cxCompraVal);
-    } else if (subRubroVal) {
-      p.set("subRubro", subRubroVal);
-    }
-    if (proveedorVal) p.set("proveedor", proveedorVal);
+    if (marcaVal) p.set("marca", marcaVal);
+    if (lineaVal) p.set("linea", lineaVal);
+    if (colorVal) p.set("color", colorVal);
+    if (presentacionVal) p.set("presentacion", presentacionVal);
     if (vincVal) p.set("vinculado", vincVal);
-    if (fliaVal) p.set("flia", fliaVal);
     const query = p.toString();
     router.push(query ? `${pathname}?${query}` : pathname);
-  }
-
-  function handleMarca(value: string) {
-    navigate(
-      usaCxCompra
-        ? { marca: value, rubro: "", cxCompra: "" }
-        : { marca: value, rubro: "", subRubro: "" }
-    );
-  }
-  function handleRubro(value: string) {
-    navigate(usaCxCompra ? { rubro: value, cxCompra: "" } : { rubro: value, subRubro: "" });
-  }
-  function handleSubRubro(value: string) {
-    navigate({ subRubro: value });
-  }
-  function handleCxCompra(value: string) {
-    navigate({ cxCompra: value });
-  }
-  function handleProveedor(value: string) {
-    navigate({ proveedor: value });
-  }
-  function handleVinculado(value: string) {
-    navigate({ vinculado: value });
-  }
-  function handleFlia(value: string) {
-    navigate({ flia: value });
   }
 
   function limpiarFiltros() {
@@ -153,197 +108,51 @@ export default function FiltrosTienda({
     <FilterBar className="filtros-contenedor-tienda bg-card">
       <FilterRowSelection>
         <FilaFiltrosDesplegables columnas={6}>
-          <FiltroIndividualContainer
-            className={FILTER_SELECT_WRAPPER_CLASS}
-            activo={Boolean(marcaActual)}
-            onLimpiar={() => handleMarca("")}
-          >
-            <Select
-              value={marcaActual ?? ""}
-              onValueChange={(v) => handleMarca(v)}
-            >
-              <SelectTrigger
-                id="filtro-tienda-marca"
-                className="input-filtro-unificado"
-              >
-                <SelectValue placeholder="MARCA" />
-              </SelectTrigger>
-              <SelectContent
-                position="popper"
-                side="bottom"
-                align="start"
-                className="select-content-filtro"
-              >
-                {marcas.map((m) => (
-                  <SelectItem key={m} value={m}>
-                    {m}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </FiltroIndividualContainer>
-          <FiltroIndividualContainer
-            className={FILTER_SELECT_WRAPPER_CLASS}
-            activo={Boolean(rubroActual)}
-            onLimpiar={() => handleRubro("")}
-          >
-            <Select
-              value={rubroActual ?? ""}
-              onValueChange={(v) => handleRubro(v)}
-            >
-              <SelectTrigger
-                id="filtro-tienda-rubro"
-                className="input-filtro-unificado"
-              >
-                <SelectValue placeholder="RUBRO" />
-              </SelectTrigger>
-              <SelectContent
-                position="popper"
-                side="bottom"
-                align="start"
-                className="select-content-filtro"
-              >
-                {rubros.map((r) => (
-                  <SelectItem key={r} value={r}>
-                    {r}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </FiltroIndividualContainer>
-          {usaCxCompra ? (
-            <FiltroIndividualContainer
-              className={FILTER_SELECT_WRAPPER_CLASS}
-              activo={Boolean(cxCompraActual)}
-              onLimpiar={() => handleCxCompra("")}
-            >
-              <Select
-                value={cxCompraActual ?? ""}
-                onValueChange={(v) => handleCxCompra(v)}
-              >
-                <SelectTrigger
-                  id="filtro-tienda-cx-compra"
-                  className="input-filtro-unificado"
-                >
-                  <SelectValue placeholder="CX COMPRA" />
-                </SelectTrigger>
-                <SelectContent
-                  position="popper"
-                  side="bottom"
-                  align="start"
-                  className="select-content-filtro"
-                >
-                  {proveedoresCxCompra.map((p) => (
-                    <SelectItem key={p.id} value={p.id}>
-                      {p.prefijo ? `[${p.prefijo}] ` : ""}
-                      {p.nombre}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </FiltroIndividualContainer>
-          ) : (
-            <FiltroIndividualContainer
-              className={FILTER_SELECT_WRAPPER_CLASS}
-              activo={Boolean(subRubroActual)}
-              onLimpiar={() => handleSubRubro("")}
-            >
-              <Select
-                value={subRubroActual ?? ""}
-                onValueChange={(v) => handleSubRubro(v)}
-              >
-                <SelectTrigger
-                  id="filtro-tienda-subrubro"
-                  className="input-filtro-unificado"
-                >
-                  <SelectValue placeholder="SUB-RUBRO" />
-                </SelectTrigger>
-                <SelectContent
-                  position="popper"
-                  side="bottom"
-                  align="start"
-                  className="select-content-filtro"
-                >
-                  {subRubros.map((s) => (
-                    <SelectItem key={s} value={s}>
-                      {s}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </FiltroIndividualContainer>
-          )}
-          <FiltroIndividualContainer
-            className={FILTER_SELECT_WRAPPER_CLASS}
-            activo={Boolean(proveedorActual)}
-            onLimpiar={() => handleProveedor("")}
-          >
-            <Select
-              value={proveedorActual ?? ""}
-              onValueChange={(v) => handleProveedor(v)}
-            >
-              <SelectTrigger
-                id="filtro-tienda-proveedor"
-                className="input-filtro-unificado"
-              >
-                <SelectValue placeholder="PROV. VINC." />
-              </SelectTrigger>
-              <SelectContent
-                position="popper"
-                side="bottom"
-                align="start"
-                className="select-content-filtro"
-              >
-                {proveedores.map((p) => (
-                  <SelectItem key={p.id} value={p.id}>
-                    {p.prefijo ? `[${p.prefijo}] ` : ""}
-                    {p.nombre}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </FiltroIndividualContainer>
+          <FiltroCatalogo
+            id="filtro-tienda-rubro"
+            placeholder="RUBRO"
+            value={rubroActual}
+            opciones={rubros}
+            onChange={(value) => navigate({ rubro: value })}
+          />
+          <FiltroCatalogo
+            id="filtro-tienda-marca"
+            placeholder="MARCA"
+            value={marcaActual}
+            opciones={marcas}
+            onChange={(value) => navigate({ marca: value, linea: "" })}
+          />
+          <FiltroCatalogo
+            id="filtro-tienda-linea"
+            placeholder="LÍNEA"
+            value={lineaActual}
+            opciones={lineas}
+            onChange={(value) => navigate({ linea: value })}
+          />
+          <FiltroCatalogo
+            id="filtro-tienda-color"
+            placeholder="COLOR"
+            value={colorActual}
+            opciones={colores}
+            onChange={(value) => navigate({ color: value })}
+          />
+          <FiltroCatalogo
+            id="filtro-tienda-presentacion"
+            placeholder="PRESENTACIÓN"
+            value={presentacionActual}
+            opciones={presentaciones}
+            onChange={(value) => navigate({ presentacion: value })}
+          />
           <FiltroIndividualContainer
             className={FILTER_SELECT_WRAPPER_CLASS}
             activo={Boolean(vinculadoActual)}
-            onLimpiar={() => handleVinculado("")}
+            onLimpiar={() => navigate({ vinculado: "" })}
           >
-            <Select
-              value={vinculadoActual ?? ""}
-              onValueChange={(v) => handleVinculado(v)}
-            >
-              <SelectTrigger
-                id="filtro-tienda-vinculado"
-                className="input-filtro-unificado"
-              >
+            <Select value={vinculadoActual ?? ""} onValueChange={(v) => navigate({ vinculado: v })}>
+              <SelectTrigger id="filtro-tienda-vinculado" className="input-filtro-unificado">
                 <SelectValue placeholder="VINCULADO" />
               </SelectTrigger>
-              <SelectContent
-                position="popper"
-                side="bottom"
-                align="start"
-                className="select-content-filtro"
-              >
-                <SelectItem value="no">NO</SelectItem>
-                <SelectItem value="si">SI</SelectItem>
-              </SelectContent>
-            </Select>
-          </FiltroIndividualContainer>
-          <FiltroIndividualContainer
-            className={FILTER_SELECT_WRAPPER_CLASS}
-            activo={Boolean(fliaActual)}
-            onLimpiar={() => handleFlia("")}
-          >
-            <Select value={fliaActual ?? ""} onValueChange={(v) => handleFlia(v)}>
-              <SelectTrigger id="filtro-tienda-flia" className="input-filtro-unificado">
-                <SelectValue placeholder="FLIA" />
-              </SelectTrigger>
-              <SelectContent
-                position="popper"
-                side="bottom"
-                align="start"
-                className="select-content-filtro"
-              >
+              <SelectContent position="popper" side="bottom" align="start" className="select-content-filtro">
                 <SelectItem value="no">NO</SelectItem>
                 <SelectItem value="si">SI</SelectItem>
               </SelectContent>
@@ -365,5 +174,40 @@ export default function FiltrosTienda({
         <LimpiarFiltrosButton onClick={limpiarFiltros} />
       </div>
     </FilterBar>
+  );
+}
+
+function FiltroCatalogo({
+  id,
+  placeholder,
+  value,
+  opciones,
+  onChange,
+}: {
+  id: string;
+  placeholder: string;
+  value: string;
+  opciones: string[];
+  onChange: (value: string) => void;
+}) {
+  return (
+    <FiltroIndividualContainer
+      className={FILTER_SELECT_WRAPPER_CLASS}
+      activo={Boolean(value)}
+      onLimpiar={() => onChange("")}
+    >
+      <Select value={value ?? ""} onValueChange={onChange}>
+        <SelectTrigger id={id} className="input-filtro-unificado">
+          <SelectValue placeholder={placeholder} />
+        </SelectTrigger>
+        <SelectContent position="popper" side="bottom" align="start" className="select-content-filtro">
+          {opciones.map((opcion) => (
+            <SelectItem key={opcion} value={opcion}>
+              {opcion}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </FiltroIndividualContainer>
   );
 }

@@ -101,6 +101,9 @@ async function getTiendaEmptyWithOpciones() {
     marcas: catalogo.marcas.map((marca) => ({ marca })),
     rubros: catalogo.rubros.map((rubro) => ({ rubro })),
     subRubros: catalogo.subRubros.map((subRubro) => ({ subRubro })),
+    lineas: catalogo.lineas,
+    colores: catalogo.colores,
+    presentaciones: catalogo.presentaciones,
     totalPaginas: 0,
   };
 }
@@ -201,6 +204,9 @@ export async function getTiendaPageData(params: {
   subRubro?: string;
   cxCompra?: string;
   marca?: string;
+  linea?: string;
+  color?: string;
+  presentacion?: string;
   proveedor?: string;
   vinculado?: string;
   flia?: string;
@@ -221,6 +227,9 @@ export async function getTiendaPageData(params: {
     subRubro = "",
     cxCompra = "",
     marca = "",
+    linea = "",
+    color = "",
+    presentacion = "",
     proveedor = "",
     vinculado: vinculadoRaw = "",
     flia: fliaRaw = "",
@@ -235,7 +244,7 @@ export async function getTiendaPageData(params: {
   const andParts: Prisma.ProdPropioWhereInput[] = [{ habilitado: true }];
   const textFilter = filtroTexto(q, ["descripcionTienda", "codTienda"]);
   if (textFilter.AND?.length) andParts.push(textFilter);
-  andParts.push(...whereCatalogoProdPropio({ rubro, subRubro, marca }));
+  andParts.push(...whereCatalogoProdPropio({ rubro, subRubro, marca, linea, color, presentacion }));
   // Filtro CX COMPRA: ítems cuyo CX PROD. apunta a una fila lista de ese proveedor (`costo_compra_cod_ext`).
   const cxCompraIdParsed = prismaCuidSchema.safeParse(cxCompra);
   if (cxCompraIdParsed.success) {
@@ -387,6 +396,9 @@ export async function getTiendaPageData(params: {
     marcas: catalogo.marcas.map((marca) => ({ marca })),
     rubros: catalogo.rubros.map((rubro) => ({ rubro })),
     subRubros: catalogo.subRubros.map((subRubro) => ({ subRubro })),
+    lineas: catalogo.lineas,
+    colores: catalogo.colores,
+    presentaciones: catalogo.presentaciones,
     totalPaginas,
   };
 }

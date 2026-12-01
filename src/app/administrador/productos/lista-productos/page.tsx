@@ -11,11 +11,11 @@ interface Props {
   searchParams: Promise<{
     q?: string;
     rubro?: string;
-    cxCompra?: string;
     marca?: string;
-    proveedor?: string;
+    linea?: string;
+    color?: string;
+    presentacion?: string;
     vinculado?: string;
-    flia?: string;
     pagina?: string;
   }>;
 }
@@ -25,21 +25,19 @@ export default async function ListaProductosPage({ searchParams }: Props) {
   if (!puede(rol, PERMISOS.tienda.acceso)) redirect(GP_ROUTES.ayudaVendedor.pxVenta.pxVtaSugerido);
 
   const sp = await searchParams;
-  const { q = "", rubro = "", cxCompra = "", marca = "", proveedor = "", pagina = "1" } = sp;
+  const { q = "", rubro = "", marca = "", linea = "", color = "", presentacion = "", pagina = "1" } = sp;
   const vLower = (sp.vinculado ?? "").toLowerCase();
   const vinculado = vLower === "no" || vLower === "si" ? vLower : "";
-  const fLower = (sp.flia ?? "").toLowerCase();
-  const flia = fLower === "no" || fLower === "si" ? fLower : "";
 
   const [data, editor] = await Promise.all([
     getTiendaPageData({
       q,
       rubro,
-      cxCompra,
       marca,
-      proveedor,
+      linea,
+      color,
+      presentacion,
       vinculado: vinculado || undefined,
-      flia: flia || undefined,
       pagina,
     }),
     esEditor(),
@@ -50,13 +48,14 @@ export default async function ListaProductosPage({ searchParams }: Props) {
       items={data.items}
       total={data.total}
       totalPaginas={data.totalPaginas}
-      proveedores={data.proveedores}
       marcas={data.marcas.map((m) => m.marca)}
       rubros={data.rubros.map((r) => r.rubro)}
-      proveedoresCxCompra={data.proveedoresCxCompra}
+      lineas={data.lineas}
+      colores={data.colores}
+      presentaciones={data.presentaciones}
       rol={rol}
       esEditor={editor}
-      filtros={{ q, rubro, cxCompra, marca, proveedor, vinculado, flia }}
+      filtros={{ q, rubro, marca, linea, color, presentacion, vinculado }}
       paginaNum={Math.max(1, parseInt(pagina, 10) || 1)}
     />
   );

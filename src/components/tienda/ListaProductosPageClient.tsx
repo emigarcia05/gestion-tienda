@@ -14,11 +14,7 @@ import GestionarLineasMarcaModal from "@/components/tienda/GestionarLineasMarcaM
 import GestionarCatalogosProductoTienda, {
   type CatalogoProductoTienda,
 } from "@/components/tienda/GestionarCatalogosProductoTienda";
-import type {
-  ItemTiendaParaTabla,
-  ProveedorOpcionFiltro,
-  ProveedorTintoLts,
-} from "@/actions/tienda";
+import type { ItemTiendaParaTabla } from "@/actions/tienda";
 import { GP_ROUTES } from "@/lib/gestionProductosRoutes";
 import { PAGE_SIZE } from "@/lib/pagination";
 import { PERMISOS, puede, type Rol } from "@/lib/permisos";
@@ -26,21 +22,22 @@ import { PERMISOS, puede, type Rol } from "@/lib/permisos";
 export type FiltrosListaProductosUrl = {
   q: string;
   rubro: string;
-  cxCompra: string;
   marca: string;
-  proveedor: string;
+  linea: string;
+  color: string;
+  presentacion: string;
   vinculado: string;
-  flia: string;
 };
 
 interface Props {
   items: ItemTiendaParaTabla[];
   total: number;
   totalPaginas: number;
-  proveedores: ProveedorTintoLts[];
   marcas: string[];
   rubros: string[];
-  proveedoresCxCompra: ProveedorOpcionFiltro[];
+  lineas: string[];
+  colores: string[];
+  presentaciones: string[];
   rol: Rol;
   esEditor: boolean;
   filtros: FiltrosListaProductosUrl;
@@ -51,10 +48,11 @@ export default function ListaProductosPageClient({
   items,
   total,
   totalPaginas,
-  proveedores,
   marcas,
   rubros,
-  proveedoresCxCompra,
+  lineas,
+  colores,
+  presentaciones,
   rol,
   esEditor,
   filtros,
@@ -112,18 +110,18 @@ export default function ListaProductosPageClient({
         actions={actions}
         filters={
           <FiltrosTienda
-            modoFiltroTercero="cxCompra"
             marcas={marcas}
             rubros={rubros}
-            proveedores={proveedores}
-            proveedoresCxCompra={proveedoresCxCompra}
+            lineas={lineas}
+            colores={colores}
+            presentaciones={presentaciones}
             qActual={filtros.q}
             marcaActual={filtros.marca}
             rubroActual={filtros.rubro}
-            cxCompraActual={filtros.cxCompra}
-            proveedorActual={filtros.proveedor}
+            lineaActual={filtros.linea}
+            colorActual={filtros.color}
+            presentacionActual={filtros.presentacion}
             vinculadoActual={filtros.vinculado}
-            fliaActual={filtros.flia}
           />
         }
       >

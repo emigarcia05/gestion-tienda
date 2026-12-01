@@ -29,8 +29,11 @@ import {
 } from "@/lib/ui-classes";
 import { fmtCelda, fmtPrecio } from "@/lib/format";
 
-/** COD. · DESCRIPCIÓN · MARCA · RUBRO · COLOR · PRESENTACIÓN · COSTO · ACCIONES */
-const COL_WIDTHS = [5, 35, 10, 10, 10, 10, 10, 10] as const;
+/**
+ * COD. · DESCRIPCIÓN · RUBRO · MARCA · LÍNEA · COLOR · PRESEN. · COSTO · ACCIONES.
+ * DESCRIPCIÓN es 32 % (pedido 40 %) para dejar 8 % a ACCIONES.
+ */
+const COL_WIDTHS = [5, 32, 10, 10, 10, 10, 7, 8, 8] as const;
 const COL_COUNT = COL_WIDTHS.length;
 
 const MENSAJE_SIN_FILTRO =
@@ -92,10 +95,11 @@ export default function TablaTienda({
           <TableRow className="hover:bg-transparent">
             <TableHead>COD.</TableHead>
             <TableHead>DESCRIPCIÓN</TableHead>
-            <TableHead>MARCA</TableHead>
             <TableHead>RUBRO</TableHead>
+            <TableHead>MARCA</TableHead>
+            <TableHead>LÍNEA</TableHead>
             <TableHead>COLOR</TableHead>
-            <TableHead>PRESENTACIÓN</TableHead>
+            <TableHead>PRESEN.</TableHead>
             <TableHead className="text-center">COSTO</TableHead>
             <TableHead className="text-center">ACCIONES</TableHead>
           </TableRow>
@@ -113,8 +117,9 @@ export default function TablaTienda({
                 <TableCell className="celda-datos celda-destacado min-w-0 overflow-hidden">
                   {item.descripcion}
                 </TableCell>
-                <TableCell className="celda-datos min-w-0 truncate">{fmtCelda(item.marca)}</TableCell>
                 <TableCell className="celda-datos min-w-0 truncate">{fmtCelda(item.rubro)}</TableCell>
+                <TableCell className="celda-datos min-w-0 truncate">{fmtCelda(item.marca)}</TableCell>
+                <TableCell className="celda-datos min-w-0 truncate">{fmtCelda(item.lineaNombre)}</TableCell>
                 <TableCell className="celda-datos min-w-0 truncate">{fmtCelda(item.color)}</TableCell>
                 <TableCell className="celda-datos min-w-0 truncate">{fmtCelda(item.presentacion)}</TableCell>
                 <TableCell className="celda-datos celda-numero tabular-nums text-center">

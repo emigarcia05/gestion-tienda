@@ -9,14 +9,20 @@ export type FiltroCatalogoProdPropio = {
   rubro?: string | null;
   subRubro?: string | null;
   marca?: string | null;
+  linea?: string | null;
+  color?: string | null;
+  presentacion?: string | null;
 };
 
-/** Partes `AND` para filtrar ítems por nombre de rubro / sub-rubro / marca (vacío = sin filtro). */
+/** Partes `AND` para filtrar ítems por nombre de catálogo (vacío = sin filtro). */
 export function whereCatalogoProdPropio(f: FiltroCatalogoProdPropio): Prisma.ProdPropioWhereInput[] {
   const parts: Prisma.ProdPropioWhereInput[] = [];
   if (f.rubro) parts.push({ rubroRelation: { nombre: f.rubro } });
   if (f.subRubro) parts.push({ subRubroRelation: { nombre: f.subRubro } });
   if (f.marca) parts.push({ marcaRelation: { nombre: f.marca } });
+  if (f.linea) parts.push({ marcaLinea: { nombre: f.linea } });
+  if (f.color) parts.push({ color: { nombre: f.color } });
+  if (f.presentacion) parts.push({ presentacion: { texto: f.presentacion } });
   return parts;
 }
 
@@ -77,14 +83,54 @@ export async function listarNombresMarcasProdPropios(where: Prisma.ProdPropioWhe
   return rows.map((m) => m.nombre);
 }
 
-/** Rubros / sub-rubros / marcas usados por ítems que cumplen `where`. */
+/** Nombres de líneas usados por ítems que cumplen `where` (sin duplicar entre marcas). */
+export async function listarNombresLineasProdPropios(where: Prisma.ProdPropioWhereInput = {}): Promise<string[]> {
+  const rows = await prisma.prodMarcaLinea.findMany({
+    where: { prodTiendas: { some: where } },
+    select: { nombre: true },
+    orderBy: { nombre: "asc" },
+  });
+  return [...new Set(rows.map((l) => l.nombre))];
+}
+
+/** Nombres de colores usados por ítems que cumplen `where`. */
+export async function listarNombresColoresProdPropios(where: Prisma.ProdPropioWhereInput = {}): Promise<string[]> {
+  const rows = await prisma.prodColor.findMany({
+    where: { prodTiendas: { some: where } },
+    select: { nombre: true },
+    orderBy: { nombre: "asc" },
+  });
+  return rows.map((c) => c.nombre);
+}
+
+/** Textos de presentación usados por ítems que cumplen `where`. */
+export async function listarTextosPresentacionProdPropios(where: Prisma.ProdPropioWhereInput = {}): Promise<string[]> {
+  const rows = await prisma.prodPresentacion.findMany({
+    where: { prodTiendas: { some: where } },
+    select: { texto: true },
+    orderBy: { texto: "asc" },
+  });
+  return rows.map((p) => p.texto);
+}
+
+/** Rubros, sub-rubros, marcas, líneas, colores y presentaciones usados por ítems que cumplen `where`. */
 export async function listarNombresCatalogoProdPropios(
   where: Prisma.ProdPropioWhereInput = {}
-): Promise<{ rubros: string[]; subRubros: string[]; marcas: string[] }> {
-  const [rubros, subRubros, marcas] = await Promise.all([
+): Promise<{
+  rubros: string[];
+  subRubros: string[];
+  marcas: string[];
+  lineas: string[];
+  colores: string[];
+  presentaciones: string[];
+}> {
+  const [rubros, subRubros, marcas, lineas, colores, presentaciones] = await Promise.all([
     listarNombresRubrosProdPropios(where),
     listarNombresSubRubrosProdPropios(where),
     listarNombresMarcasProdPropios(where),
+    listarNombresLineasProdPropios(where),
+    listarNombresColoresProdPropios(where),
+    listarTextosPresentacionProdPropios(where),
   ]);
-  return { rubros, subRubros, marcas };
+  return { rubros, subRubros, marcas, lineas, colores, presentaciones };
 }
