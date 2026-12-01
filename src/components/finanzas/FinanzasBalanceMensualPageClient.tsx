@@ -131,15 +131,15 @@ const CLASE_BOTON_ACCION_BALANCE_MENSUAL = cn(
   "!h-7 !w-7 min-h-0 !p-1"
 );
 /**
- * Misma grilla en cada celda de la columna: el % y el monto ocupan siempre el mismo
- * ancho, alineados a la derecha con cifras tabulares, y el botón queda a la derecha.
+ * El grupo % + monto + botón queda centrado en la columna.
+ * Anchos fijos y texto a la derecha para que los dígitos coincidan entre filas.
  */
 const CLASE_VALOR_BALANCE_MENSUAL = cn(
-  "grid w-full min-w-0 items-center gap-1.5",
-  "grid-cols-[5.5rem_minmax(0,1fr)_1.75rem]"
+  "grid w-max max-w-full items-center gap-1.5",
+  "grid-cols-[4.5rem_7.75rem_1.75rem]"
 );
 const CLASE_PCT_BALANCE_MENSUAL = "text-right tabular-nums";
-const CLASE_MONTO_BALANCE_MENSUAL = "min-w-0 text-right tabular-nums whitespace-nowrap";
+const CLASE_MONTO_BALANCE_MENSUAL = "text-right tabular-nums whitespace-nowrap";
 
 type FilaBalance =
   | {
@@ -215,18 +215,6 @@ const FILAS_BALANCE: FilaBalance[] = [
     tipo: "texto",
     etiquetaConcepto: "Punto de Equilibrio",
     valor: (b) => fmtMontoPe(b),
-  },
-  {
-    id: "mc_hist",
-    tipo: "texto",
-    etiquetaConcepto: "Margen Contribución Histórico",
-    valor: () => "—",
-  },
-  {
-    id: "pe_hist",
-    tipo: "texto",
-    etiquetaConcepto: "Punto de Equilibrio Histórico",
-    valor: () => "—",
   },
 ];
 
@@ -340,11 +328,17 @@ function TablaBalanceMensualAlineada({
                       key={`${fila.id}-${c.key}`}
                       className={cn(
                         CLASE_CELDA_BALANCE_MENSUAL,
-                        "justify-end border-r border-border/80 text-sm last:border-r-0",
+                        "justify-center",
+                        "border-r border-border/80 text-sm last:border-r-0",
                         esFilaResultado ? "border-[#0072BB]/20" : "text-foreground"
                       )}
                       style={esFilaResultado ? { color: FG_FILA_RESULTADO } : undefined}
                     >
+                      {fila.id === "mc" || fila.id === "pe" ? (
+                        <span className="w-full text-center tabular-nums font-normal">
+                          {fila.id === "mc" ? partes.pct : partes.monto}
+                        </span>
+                      ) : (
                       <div className={CLASE_VALOR_BALANCE_MENSUAL}>
                         <span className={cn(CLASE_PCT_BALANCE_MENSUAL, "font-normal")}>
                           {partes.pct}
@@ -387,6 +381,7 @@ function TablaBalanceMensualAlineada({
                           <span aria-hidden />
                         )}
                       </div>
+                      )}
                     </div>
                   );
                 })}
