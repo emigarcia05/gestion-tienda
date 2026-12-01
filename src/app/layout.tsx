@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import TablaCeldaTextoCompleto from "@/components/shared/TablaCeldaTextoCompleto";
 import { Toaster } from "@/components/ui/sonner";
 import AppShell from "@/components/layout/AppShell";
 import TooltipProvider from "@/components/providers/TooltipProvider";
@@ -60,6 +61,7 @@ export default async function RootLayout({
               {children}
             </AppShell>
             <Toaster richColors position="bottom-right" />
+            <TablaCeldaTextoCompleto />
           </ImportResultProvider>
         </TooltipProvider>
       </body>

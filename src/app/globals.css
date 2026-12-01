@@ -1209,10 +1209,7 @@
   overflow: hidden;
   position: relative;
 }
-/* Lectura completa en celdas truncadas:
- * el contenido puede desbordar sobre celdas vecinas; un ::before opaco repite la cebra
- * / hover de fila y tapa el texto de la derecha. Sin width: 100vw (provocaba scroll
- * horizontal y efectos raros en el contenedor). */
+/* El texto que no entra se lee en el cartel de `TablaCeldaTextoCompleto`, no desbordando la celda. */
 .tabla-gestion-compacta tbody tr td:hover {
   overflow: hidden;
   z-index: auto;

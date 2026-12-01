@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import { FILTRO_CATALOGO_SIN } from "@/lib/filtroCatalogoProducto";
 import { prisma } from "@/lib/prisma";
 
 /**
@@ -14,15 +15,35 @@ export type FiltroCatalogoProdPropio = {
   presentacion?: string | null;
 };
 
-/** Partes `AND` para filtrar ítems por nombre de catálogo (vacío = sin filtro). */
+function parteCatalogo(
+  valor: string | null | undefined,
+  vacio: Prisma.ProdPropioWhereInput,
+  conNombre: Prisma.ProdPropioWhereInput,
+): Prisma.ProdPropioWhereInput | null {
+  if (!valor) return null;
+  return valor === FILTRO_CATALOGO_SIN ? vacio : conNombre;
+}
+
+/** Partes `AND` para filtrar ítems por nombre de catálogo (vacío = sin filtro; `sin` = sin ese dato). */
 export function whereCatalogoProdPropio(f: FiltroCatalogoProdPropio): Prisma.ProdPropioWhereInput[] {
   const parts: Prisma.ProdPropioWhereInput[] = [];
-  if (f.rubro) parts.push({ rubroRelation: { nombre: f.rubro } });
-  if (f.subRubro) parts.push({ subRubroRelation: { nombre: f.subRubro } });
-  if (f.marca) parts.push({ marcaRelation: { nombre: f.marca } });
-  if (f.linea) parts.push({ marcaLinea: { nombre: f.linea } });
-  if (f.color) parts.push({ color: { nombre: f.color } });
-  if (f.presentacion) parts.push({ presentacion: { texto: f.presentacion } });
+  const rubro = parteCatalogo(f.rubro, { idRubro: null }, { rubroRelation: { nombre: f.rubro ?? "" } });
+  const subRubro = parteCatalogo(
+    f.subRubro,
+    { idSubRubro: null },
+    { subRubroRelation: { nombre: f.subRubro ?? "" } },
+  );
+  const marca = parteCatalogo(f.marca, { idMarca: null }, { marcaRelation: { nombre: f.marca ?? "" } });
+  const linea = parteCatalogo(f.linea, { idMarcaLinea: null }, { marcaLinea: { nombre: f.linea ?? "" } });
+  const color = parteCatalogo(f.color, { idColor: null }, { color: { nombre: f.color ?? "" } });
+  const presentacion = parteCatalogo(
+    f.presentacion,
+    { idPresentacion: null },
+    { presentacion: { texto: f.presentacion ?? "" } },
+  );
+  for (const parte of [rubro, subRubro, marca, linea, color, presentacion]) {
+    if (parte) parts.push(parte);
+  }
   return parts;
 }
 

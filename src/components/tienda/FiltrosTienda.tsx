@@ -18,6 +18,7 @@ import FilterBar, {
 } from "@/components/FilterBar";
 import FiltroBusquedaInput from "@/components/shared/FiltroBusquedaInput";
 import { useFiltrosConBusqueda } from "@/lib/hooks/useFiltrosConBusqueda";
+import { FILTRO_CATALOGO_SIN } from "@/lib/filtroCatalogoProducto";
 
 const FOCUS_KEY = "filtros-tienda-focus";
 
@@ -111,6 +112,7 @@ export default function FiltrosTienda({
           <FiltroCatalogo
             id="filtro-tienda-rubro"
             placeholder="RUBRO"
+            etiquetaSin="SIN RUBRO"
             value={rubroActual}
             opciones={rubros}
             onChange={(value) => navigate({ rubro: value })}
@@ -118,6 +120,7 @@ export default function FiltrosTienda({
           <FiltroCatalogo
             id="filtro-tienda-marca"
             placeholder="MARCA"
+            etiquetaSin="SIN MARCA"
             value={marcaActual}
             opciones={marcas}
             onChange={(value) => navigate({ marca: value, linea: "" })}
@@ -125,6 +128,7 @@ export default function FiltrosTienda({
           <FiltroCatalogo
             id="filtro-tienda-linea"
             placeholder="LÍNEA"
+            etiquetaSin="SIN LÍNEA"
             value={lineaActual}
             opciones={lineas}
             onChange={(value) => navigate({ linea: value })}
@@ -132,6 +136,7 @@ export default function FiltrosTienda({
           <FiltroCatalogo
             id="filtro-tienda-color"
             placeholder="COLOR"
+            etiquetaSin="SIN COLOR"
             value={colorActual}
             opciones={colores}
             onChange={(value) => navigate({ color: value })}
@@ -139,6 +144,7 @@ export default function FiltrosTienda({
           <FiltroCatalogo
             id="filtro-tienda-presentacion"
             placeholder="PRESENTACIÓN"
+            etiquetaSin="SIN PRESENTACIÓN"
             value={presentacionActual}
             opciones={presentaciones}
             onChange={(value) => navigate({ presentacion: value })}
@@ -180,12 +186,14 @@ export default function FiltrosTienda({
 function FiltroCatalogo({
   id,
   placeholder,
+  etiquetaSin,
   value,
   opciones,
   onChange,
 }: {
   id: string;
   placeholder: string;
+  etiquetaSin: string;
   value: string;
   opciones: string[];
   onChange: (value: string) => void;
@@ -201,11 +209,14 @@ function FiltroCatalogo({
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
         <SelectContent position="popper" side="bottom" align="start" className="select-content-filtro">
-          {opciones.map((opcion) => (
-            <SelectItem key={opcion} value={opcion}>
-              {opcion}
-            </SelectItem>
-          ))}
+          <SelectItem value={FILTRO_CATALOGO_SIN}>{etiquetaSin}</SelectItem>
+          {opciones
+            .filter((opcion) => opcion !== FILTRO_CATALOGO_SIN)
+            .map((opcion) => (
+              <SelectItem key={opcion} value={opcion}>
+                {opcion}
+              </SelectItem>
+            ))}
         </SelectContent>
       </Select>
     </FiltroIndividualContainer>
