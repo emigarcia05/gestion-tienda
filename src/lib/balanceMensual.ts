@@ -1,3 +1,4 @@
+import { esImpuestoIvaIibbBalance } from "@/lib/balanceMensualLibros";
 import { esSucursalCorporativo } from "@/lib/sucursalCorporativo";
 import type { BalanceGastoMensualFila } from "@/services/finBalGastoMensualBalance.service";
 
@@ -5,10 +6,18 @@ export interface BalanceMensualBloque {
   ventas: number;
   costosVariables: number;
   costosFijos: number;
+  /** IVA + IIBB de la columna (ya incluidos en `costosVariables`). */
+  impuestosIvaIibb: number;
+  /** Igual que `resultadoOperativoConIibbIva`. Lo usan margen y punto de equilibrio. */
   resultadoOperativo: number;
-  /** Porcentaje sobre ventas; `null` si no hay ventas. */
+  resultadoOperativoSinIibbIva: number;
+  resultadoOperativoConIibbIva: number;
+  /** Porcentaje sobre ventas del resultado operativo con IIBB e IVA; `null` si no hay ventas. */
   margenContribucionPct: number | null;
+  /** Igual que `resultadoEjercicioConIibbIva`. */
   resultadoEjercicio: number;
+  resultadoEjercicioSinIibbIva: number;
+  resultadoEjercicioConIibbIva: number;
 }
 
 export interface BalanceMensualSucursalBloque {
@@ -58,18 +67,30 @@ export function puntoEquilibrioVentasPesos(b: BalanceMensualBloque): number | nu
   return Math.round(costosFijos / ratio);
 }
 
-function construirBloque(ventas: number, cv: number, cf: number): BalanceMensualBloque {
-  const resultadoOperativo = ventas - cv;
-  const resultadoEjercicio = ventas - cv - cf;
+function construirBloque(
+  ventas: number,
+  cv: number,
+  cf: number,
+  impuestos: number,
+): BalanceMensualBloque {
+  const resultadoOperativoConIibbIva = ventas - cv;
+  const resultadoOperativoSinIibbIva = ventas - (cv - impuestos);
+  const resultadoEjercicioConIibbIva = resultadoOperativoConIibbIva - cf;
+  const resultadoEjercicioSinIibbIva = resultadoOperativoSinIibbIva - cf;
   const margenContribucionPct =
-    ventas > 0 ? Math.round((resultadoOperativo / ventas) * 10000) / 100 : null;
+    ventas > 0 ? Math.round((resultadoOperativoConIibbIva / ventas) * 10000) / 100 : null;
   return {
     ventas,
     costosVariables: cv,
     costosFijos: cf,
-    resultadoOperativo,
+    impuestosIvaIibb: impuestos,
+    resultadoOperativo: resultadoOperativoConIibbIva,
+    resultadoOperativoSinIibbIva,
+    resultadoOperativoConIibbIva,
     margenContribucionPct,
-    resultadoEjercicio,
+    resultadoEjercicio: resultadoEjercicioConIibbIva,
+    resultadoEjercicioSinIibbIva,
+    resultadoEjercicioConIibbIva,
   };
 }
 
@@ -110,8 +131,10 @@ export function resumenBalanceMensualDesdeFilas(
 ): BalanceMensualResumen {
   let gCv = 0;
   let gCf = 0;
+  let gImp = 0;
   let poolCv = 0;
   let poolCf = 0;
+  let poolImp = 0;
 
   const operativas = sucursalesGeneranBalance.filter((s) => !esSucursalCorporativo(s));
   const byNombreFromDb = new Map(operativas.map((s) => [s.nombre, s.id] as const));
@@ -130,43 +153,52 @@ export function resumenBalanceMensualDesdeFilas(
   const directCf: Record<string, number> = Object.fromEntries(
     sucursalesOrdenadas.map((n) => [n, 0])
   );
+  const directImp: Record<string, number> = Object.fromEntries(
+    sucursalesOrdenadas.map((n) => [n, 0])
+  );
 
   for (const f of filas) {
     const { costosVariables: cv, costosFijos: cf } = partCostosVariablesFijos(
       f.tipoGastoNombre,
       f.monto
     );
+    const impuestos = esImpuestoIvaIibbBalance(f.gastoNombre) ? cv : 0;
     gCv += cv;
     gCf += cf;
+    gImp += impuestos;
 
     if (f.sucursalCentroCosto && !f.sucursalGeneraBalance) {
       poolCv += cv;
       poolCf += cf;
+      poolImp += impuestos;
     } else if (f.sucursalGeneraBalance) {
       const k = f.sucursalNombre;
       directCv[k] = (directCv[k] ?? 0) + cv;
       directCf[k] = (directCf[k] ?? 0) + cf;
+      directImp[k] = (directImp[k] ?? 0) + impuestos;
     }
   }
 
   const n = sucursalesOrdenadas.length;
   const addCv = n > 0 ? repartoIgualEnteros(poolCv, n) : [];
   const addCf = n > 0 ? repartoIgualEnteros(poolCf, n) : [];
+  const addImp = n > 0 ? repartoIgualEnteros(poolImp, n) : [];
 
   const sucursales: BalanceMensualSucursalBloque[] = sucursalesOrdenadas.map((nombre, i) => {
     const v = ventasPorSucursalNombre[nombre] ?? 0;
     const cv = (directCv[nombre] ?? 0) + (addCv[i] ?? 0);
     const cf = (directCf[nombre] ?? 0) + (addCf[i] ?? 0);
+    const impuestos = (directImp[nombre] ?? 0) + (addImp[i] ?? 0);
     return {
       nombre,
       sucursalId: byNombreFromDb.get(nombre) ?? "",
-      bloque: construirBloque(v, cv, cf),
+      bloque: construirBloque(v, cv, cf, impuestos),
     };
   });
 
   const ventasGlobal = Object.values(ventasPorSucursalNombre).reduce((acc, n) => acc + n, 0);
   return {
-    global: construirBloque(ventasGlobal, gCv, gCf),
+    global: construirBloque(ventasGlobal, gCv, gCf, gImp),
     sucursales,
   };
 }

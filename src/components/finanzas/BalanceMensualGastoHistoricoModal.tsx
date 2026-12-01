@@ -84,7 +84,11 @@ function variacionVsMesAnterior(
 /** En ventas y resultados, subir es favorable. En costos y punto de equilibrio, subir es desfavorable. */
 const FILAS_ALZA_FAVORABLE = new Set<BalanceMensualFilaHistorialId>([
   "ventas",
+  "ro_sin",
+  "ro_con",
   "ro",
+  "re_sin",
+  "re_con",
   "re",
   "mc",
 ]);

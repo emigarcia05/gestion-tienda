@@ -31,6 +31,12 @@ const GASTOS_CATALOGO_REEMPLAZADOS = new Set(
   ["IVA", "IIBB", "MERCADERÍA", "COSTOS FIN. COBRO"].map(normalizarNombreGasto)
 );
 
+/** IVA o IIBB del libro (nombres `IVA` / `IIBB`, sin tildes). */
+export function esImpuestoIvaIibbBalance(gastoNombre: string): boolean {
+  const n = normalizarNombreGasto(gastoNombre);
+  return n === "IVA" || n === "IIBB";
+}
+
 /** `true` si el gasto de catálogo (tipo variable) ya no se carga ni suma al Balance mensual. */
 export function esGastoReemplazadoPorLibro(tipoGastoNombre: string, gastoNombre: string): boolean {
   return (

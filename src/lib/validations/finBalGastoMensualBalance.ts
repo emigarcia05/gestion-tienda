@@ -67,8 +67,12 @@ export type HistoricoMontosGastoFinalBalanceInput = z.infer<
 const filaConceptoHistorialBalanceEnum = z.enum([
   "ventas",
   "cv",
+  "ro_sin",
+  "ro_con",
   "ro",
   "cf",
+  "re_sin",
+  "re_con",
   "re",
   "mc",
   "pe",
@@ -91,6 +95,14 @@ export const serieHistorialFilaBalanceSchema = z.object({
   cantidadMeses: z.coerce.number().int().min(1).max(60).optional().default(12),
 });
 export type SerieHistorialFilaBalanceInput = z.infer<typeof serieHistorialFilaBalanceSchema>;
+
+/** Desglose de ventas de un mes (barra del historial de Ventas). */
+export const detalleVentasBalanceMensualSchema = z.object({
+  mes: z.coerce.number().int().min(1).max(12),
+  anio: z.coerce.number().int().min(2026).max(2046),
+  columna: columnaSerieHistorialFilaSchema,
+});
+export type DetalleVentasBalanceMensualInput = z.infer<typeof detalleVentasBalanceMensualSchema>;
 
 export const crearImputacionGastoUnicoBalanceSchema = z
   .object({

@@ -40,6 +40,7 @@ import {
 } from "@/lib/ui-classes";
 import { Button } from "@/components/ui/button";
 import BalanceMensualDetallePorRubroModal from "@/components/finanzas/BalanceMensualDetallePorRubroModal";
+import BalanceMensualDetalleVentasModal from "@/components/finanzas/BalanceMensualDetalleVentasModal";
 import BalanceMensualGastoHistoricoModal from "@/components/finanzas/BalanceMensualGastoHistoricoModal";
 import type { BalanceGastoMensualFila } from "@/services/finBalGastoMensualBalance.service";
 import {
@@ -47,7 +48,11 @@ import {
   type BalanceMensualColumnaDetalle,
 } from "@/lib/balanceMensualDetalle";
 import { dateToIsoYmdArgentina } from "@/lib/fechaArgentina";
-import { cargarFilasBalanceMensualPeriodoAction } from "@/actions/finBalGastoMensualBalance";
+import {
+  cargarFilasBalanceMensualPeriodoAction,
+  listarDetalleVentasPorRubroBalanceAction,
+} from "@/actions/finBalGastoMensualBalance";
+import type { DetalleVentaRubroBalance } from "@/services/ventasMensuales.service";
 import { toast } from "sonner";
 
 const ANIO_FILTRO_MIN = 2026;
@@ -105,7 +110,7 @@ type ColumnaBalance = {
 
 /** Contexto de columna/tipo de costo al abrir historial desde la grilla (clic en barra → desglose). */
 type HistoricoDetalleCostosOrigen = {
-  tipoCosto: "variables" | "fijos";
+  tipoCosto: "variables" | "fijos" | "ventas";
   columna: BalanceMensualColumnaDetalle;
   etiquetaColumna: string;
 };
@@ -166,10 +171,17 @@ const FILAS_BALANCE: FilaBalance[] = [
     get: (b) => b.costosVariables,
   },
   {
-    id: "ro",
+    id: "ro_sin",
     tipo: "monto",
-    etiquetaConcepto: "RESULTADO OPERATIVO",
-    get: (b) => b.resultadoOperativo,
+    etiquetaConcepto: "Rdo. Operativo (Sin IIBB e IVA)",
+    get: (b) => b.resultadoOperativoSinIibbIva,
+    filaResultado: true,
+  },
+  {
+    id: "ro_con",
+    tipo: "monto",
+    etiquetaConcepto: "Rdo. Operativo (Con IIBB e IVA)",
+    get: (b) => b.resultadoOperativoConIibbIva,
     filaResultado: true,
   },
   {
@@ -179,10 +191,17 @@ const FILAS_BALANCE: FilaBalance[] = [
     get: (b) => b.costosFijos,
   },
   {
-    id: "re",
+    id: "re_sin",
     tipo: "monto",
-    etiquetaConcepto: "RESULTADO DEL EJERCICIO",
-    get: (b) => b.resultadoEjercicio,
+    etiquetaConcepto: "Rdo. Ejercicio (Sin IIBB e IVA)",
+    get: (b) => b.resultadoEjercicioSinIibbIva,
+    filaResultado: true,
+  },
+  {
+    id: "re_con",
+    tipo: "monto",
+    etiquetaConcepto: "Rdo. Ejercicio (Con IIBB e IVA)",
+    get: (b) => b.resultadoEjercicioConIibbIva,
     filaResultado: true,
   },
   {
@@ -242,12 +261,12 @@ function TablaBalanceMensualAlineada({
   }) => void;
 }) {
   const nDatos = columnas.length;
-  const gridTemplateColumns = `minmax(10.5rem, 1.05fr) repeat(${nDatos}, minmax(14.25rem, 1fr))`;
+  const gridTemplateColumns = `minmax(20.5rem, 1.25fr) repeat(${nDatos}, minmax(14.25rem, 1fr))`;
 
   return (
     <div className="overflow-hidden rounded-lg border border-border bg-card shadow-sm">
       <div className="overflow-x-auto">
-        <div style={{ minWidth: `calc(10.5rem + ${nDatos} * 14.25rem)` }}>
+        <div style={{ minWidth: `calc(20.5rem + ${nDatos} * 14.25rem)` }}>
           <div
             className={cn(
               "grid border-b border-white/20 bg-[#0072BB] text-white",
@@ -405,6 +424,9 @@ export default function FinanzasBalanceMensualPageClient({
   const router = useRouter();
   const pathname = usePathname();
   const [detalleRubrosOpen, setDetalleRubrosOpen] = useState(false);
+  const [detalleVentasOpen, setDetalleVentasOpen] = useState(false);
+  const [detalleVentasFilas, setDetalleVentasFilas] = useState<DetalleVentaRubroBalance[]>([]);
+  const [detalleVentasEtiqueta, setDetalleVentasEtiqueta] = useState("");
   const [detalleRubrosCtx, setDetalleRubrosCtx] = useState<DetalleRubrosModalCtx | null>(null);
   const [historicoOpen, setHistoricoOpen] = useState(false);
   const [historicoGastoFinalId, setHistoricoGastoFinalId] = useState<string | null>(null);
@@ -482,6 +504,18 @@ export default function FinanzasBalanceMensualPageClient({
     }
   }, [cerrarDetalleRubrosModal, detalleRubrosDesdeHistoricoGrilla]);
 
+  const volverDesdeDetalleVentas = useCallback(() => {
+    const reabrirHistorico = detalleRubrosDesdeHistoricoGrilla;
+    setDetalleVentasOpen(false);
+    setDetalleVentasFilas([]);
+    setDetalleVentasEtiqueta("");
+    setDetalleModalesMesAnio(null);
+    setDetalleRubrosDesdeHistoricoGrilla(false);
+    if (reabrirHistorico) {
+      setHistoricoOpen(true);
+    }
+  }, [detalleRubrosDesdeHistoricoGrilla]);
+
   const handleHistoricoOpenChange = useCallback(
     (nextOpen: boolean) => {
       setHistoricoOpen(nextOpen);
@@ -497,6 +531,9 @@ export default function FinanzasBalanceMensualPageClient({
         setHistoricoAbiertoDesde(null);
         if (detalleRubrosDesdeHistoricoGrilla) {
           cerrarDetalleRubrosModal();
+          setDetalleVentasOpen(false);
+          setDetalleVentasFilas([]);
+          setDetalleVentasEtiqueta("");
           setDetalleRubrosDesdeHistoricoGrilla(false);
         }
       }
@@ -506,6 +543,24 @@ export default function FinanzasBalanceMensualPageClient({
 
   async function handleSeleccionarMesEnGraficoHistorico(mesBar: number, anioBar: number) {
     if (!historicoDetalleCostosOrigen) return;
+    if (historicoDetalleCostosOrigen.tipoCosto === "ventas") {
+      const det = await listarDetalleVentasPorRubroBalanceAction({
+        mes: mesBar,
+        anio: anioBar,
+        columna: historicoDetalleCostosOrigen.columna,
+      });
+      if (!det.ok) {
+        toast.error(det.error);
+        return;
+      }
+      setDetalleVentasFilas(det.data);
+      setDetalleVentasEtiqueta(historicoDetalleCostosOrigen.etiquetaColumna);
+      setDetalleModalesMesAnio({ mes: mesBar, anio: anioBar });
+      setDetalleRubrosDesdeHistoricoGrilla(true);
+      setHistoricoOpen(false);
+      setDetalleVentasOpen(true);
+      return;
+    }
     const res = await cargarFilasBalanceMensualPeriodoAction({ mes: mesBar, anio: anioBar });
     if (!res.ok) {
       toast.error(res.error);
@@ -631,9 +686,14 @@ export default function FinanzasBalanceMensualPageClient({
               setHistoricoGastoFinalId(null);
               setHistoricoAbiertoDesde("grilla");
               setHistoricoDetalleCostosOrigen(
-                payload.filaId === "cv" || payload.filaId === "cf"
+                payload.filaId === "cv" || payload.filaId === "cf" || payload.filaId === "ventas"
                   ? {
-                      tipoCosto: payload.filaId === "cv" ? "variables" : "fijos",
+                      tipoCosto:
+                        payload.filaId === "cv"
+                          ? "variables"
+                          : payload.filaId === "cf"
+                            ? "fijos"
+                            : "ventas",
                       columna: payload.columna,
                       etiquetaColumna: payload.etiquetaColumna,
                     }
@@ -679,6 +739,28 @@ export default function FinanzasBalanceMensualPageClient({
           setHistoricoOpen(true);
         }}
       />
+      <BalanceMensualDetalleVentasModal
+        open={detalleVentasOpen}
+        onOpenChange={(open) => {
+          if (!open) {
+            volverDesdeDetalleVentas();
+            return;
+          }
+          setDetalleVentasOpen(true);
+        }}
+        titulo="Detalle de ventas"
+        subtitulo={
+          detalleVentasEtiqueta
+            ? fmtLineaContextoModalBalance(
+                detalleVentasEtiqueta,
+                mesAnioEtiquetaModalesDetalle.mes,
+                mesAnioEtiquetaModalesDetalle.anio,
+              )
+            : ""
+        }
+        filas={detalleVentasFilas}
+        onVolver={volverDesdeDetalleVentas}
+      />
       <BalanceMensualGastoHistoricoModal
         key={`${historicoAbiertoDesde ?? ""}-${historicoGastoFinalId ?? ""}-${historicoFilaGrilla?.filaId ?? ""}-${historicoFilaGrilla?.etiquetaColumna ?? ""}`}
         open={historicoOpen}
@@ -697,7 +779,10 @@ export default function FinanzasBalanceMensualPageClient({
         costoClase={
           historicoAbiertoDesde === "gasto"
             ? detalleRubrosCtx?.tipo
-            : historicoDetalleCostosOrigen?.tipoCosto
+            : historicoDetalleCostosOrigen?.tipoCosto === "fijos" ||
+                historicoDetalleCostosOrigen?.tipoCosto === "variables"
+              ? historicoDetalleCostosOrigen.tipoCosto
+              : undefined
         }
         onSeleccionarMesEnGrafico={
           historicoAbiertoDesde !== "gasto" && historicoDetalleCostosOrigen

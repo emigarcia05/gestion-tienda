@@ -10,6 +10,7 @@ import {
   editarMontoFinBalGastoMensualSchema,
   eliminarFinBalGastoMensualSchema,
   historicoMontosGastoFinalBalanceSchema,
+  detalleVentasBalanceMensualSchema,
   serieHistorialFilaBalanceSchema,
   listarGastosFinalesNoMensualesParamsSchema,
   mesAnioQuerySchema,
@@ -35,8 +36,10 @@ import {
 import { listarSerieHistorialFilaBalanceMensual } from "@/services/balanceMensualHistorialFila.service";
 import { listarFilasBalanceMensual } from "@/services/balanceMensualLibros.service";
 import {
+  listarDetalleVentasPorRubroBalance,
   listarSucursalesGeneraBalance,
   ventasPorSucursalNombreMes,
+  type DetalleVentaRubroBalance,
 } from "@/services/ventasMensuales.service";
 
 function revalidateGastosPaths(): void {
@@ -236,6 +239,25 @@ export async function listarSerieHistorialFilaBalanceMensualAction(
   } catch (e: unknown) {
     const msg =
       e instanceof Error ? e.message : "No se pudo cargar el histórico de la fila del balance.";
+    return { ok: false, error: msg };
+  }
+}
+
+/** Rubros de venta del mes, misma columna que la barra del historial de Ventas. */
+export async function listarDetalleVentasPorRubroBalanceAction(
+  raw: unknown,
+): Promise<ActionResult<DetalleVentaRubroBalance[]>> {
+  const gate = await requireFinanzasLectura();
+  if (gate) return gate;
+
+  const parsed = detalleVentasBalanceMensualSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, error: firstZodErrorMessage(parsed.error) };
+
+  try {
+    const data = await listarDetalleVentasPorRubroBalance(parsed.data);
+    return { ok: true, data };
+  } catch (e: unknown) {
+    const msg = e instanceof Error ? e.message : "No se pudo cargar el detalle de ventas.";
     return { ok: false, error: msg };
   }
 }

@@ -143,3 +143,119 @@ export async function ventasPorSucursalNombreMes(
   }
   return out;
 }
+
+export interface DetalleVentaRubroBalance {
+  rubroNombre: string;
+  /** Pesos enteros. La suma de las filas coincide con el total redondeado de la columna. */
+  monto: number;
+}
+
+/**
+ * Ventas del mes repartidas por rubro de `prod_lista`.
+ * Cada comprobante aporta `imp_total × cotizacion` (NC restan), prorrateado entre sus ítems
+ * según el importe de línea. Misma sucursal y mismo corte de fecha que el balance.
+ */
+export async function listarDetalleVentasPorRubroBalance(params: {
+  mes: number;
+  anio: number;
+  columna: { ambito: "global" } | { ambito: "sucursal"; nombre: string };
+}): Promise<DetalleVentaRubroBalance[]> {
+  const sucursales = await listarSucursalesGeneraBalance();
+  const idPorNombre = new Map(
+    sucursales.map((s) => [s.nombre.toLocaleUpperCase("es-AR"), s.id]),
+  );
+  const idsColumna = new Set<string>();
+  if (params.columna.ambito === "global") {
+    for (const s of sucursales) idsColumna.add(s.id);
+  } else {
+    const id = idPorNombre.get(params.columna.nombre.toLocaleUpperCase("es-AR"));
+    if (!id) return [];
+    idsColumna.add(id);
+  }
+
+  const desde = primerDiaMes(params.mes, params.anio);
+  const hasta =
+    params.mes === 12 ? primerDiaMes(1, params.anio + 1) : primerDiaMes(params.mes + 1, params.anio);
+  const inicio = desde < fechaDesdeVentas() ? fechaDesdeVentas() : desde;
+  if (inicio >= hasta || idsColumna.size === 0) return [];
+
+  const [rows, sucursalIdPorCodigo] = await Promise.all([
+    prisma.comprobanteVta.findMany({
+      where: {
+        tipoComprobante: { in: [...TIPOS_VENTA] },
+        estado: "autorizado",
+        fecha: { gte: inicio, lt: hasta },
+      },
+      select: {
+        tipoComprobante: true,
+        impTotal: true,
+        cotizacion: true,
+        ...SELECT_SUCURSAL_VENTA,
+        items: { select: { codTienda: true, importe: true } },
+      },
+    }),
+    mapaSucursalIdPorCodigo(),
+  ]);
+
+  const codigos = new Set<string>();
+  for (const r of rows) {
+    for (const item of r.items) {
+      const cod = item.codTienda.trim();
+      if (cod) codigos.add(cod);
+    }
+  }
+  const rubroPorCod = new Map<string, string>();
+  if (codigos.size > 0) {
+    const productos = await prisma.prodPropio.findMany({
+      where: { codTienda: { in: [...codigos] } },
+      select: { codTienda: true, rubroRelation: { select: { nombre: true } } },
+    });
+    for (const p of productos) {
+      const nombre = p.rubroRelation?.nombre.trim();
+      if (nombre) rubroPorCod.set(p.codTienda, nombre.toLocaleUpperCase("es-AR"));
+    }
+  }
+
+  const acum = new Map<string, number>();
+  function sumar(rubro: string, monto: number) {
+    if (monto === 0) return;
+    acum.set(rubro, (acum.get(rubro) ?? 0) + monto);
+  }
+
+  for (const r of rows) {
+    const sucursalId = sucursalIdDeVenta(r, sucursalIdPorCodigo);
+    if (!sucursalId || !idsColumna.has(sucursalId) || !esFacturaTipo(r.tipoComprobante)) continue;
+    const signo = esFacturaTipoNotaCredito(r.tipoComprobante) ? -1 : 1;
+    const total = signo * Number(r.impTotal) * Number(r.cotizacion);
+    if (total === 0) continue;
+    const pesos = r.items.map((item) => Math.abs(Number(item.importe)));
+    const sumaPesos = pesos.reduce((acc, n) => acc + n, 0);
+    if (r.items.length === 0 || sumaPesos <= 0) {
+      sumar("SIN RUBRO", total);
+      continue;
+    }
+    let asignado = 0;
+    r.items.forEach((item, idx) => {
+      const parte =
+        idx === r.items.length - 1 ? total - asignado : (total * (pesos[idx] ?? 0)) / sumaPesos;
+      asignado += parte;
+      const rubro = rubroPorCod.get(item.codTienda.trim()) ?? "SIN RUBRO";
+      sumar(rubro, parte);
+    });
+  }
+
+  const crudo = [...acum.entries()].filter(([, monto]) => monto !== 0);
+  if (crudo.length === 0) return [];
+  const objetivo = Math.round(crudo.reduce((acc, [, monto]) => acc + monto, 0));
+  const filas = crudo.map(([rubroNombre, monto]) => ({
+    rubroNombre,
+    monto: Math.round(monto),
+  }));
+  const drift = objetivo - filas.reduce((acc, f) => acc + f.monto, 0);
+  if (drift !== 0) {
+    const destino = [...filas].sort((a, b) => Math.abs(b.monto) - Math.abs(a.monto))[0];
+    if (destino) destino.monto += drift;
+  }
+  filas.sort((a, b) => b.monto - a.monto || a.rubroNombre.localeCompare(b.rubroNombre, "es"));
+  return filas.filter((f) => f.monto !== 0);
+}

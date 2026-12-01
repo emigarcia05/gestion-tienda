@@ -5,8 +5,12 @@ import { puntoEquilibrioVentasPesos } from "@/lib/balanceMensual";
 export const BALANCE_MENSUAL_FILAS_HISTORIAL_IDS = [
   "ventas",
   "cv",
+  "ro_sin",
+  "ro_con",
   "ro",
   "cf",
+  "re_sin",
+  "re_con",
   "re",
   "mc",
   "pe",
@@ -21,9 +25,13 @@ export const ETIQUETA_FILA_BALANCE_HISTORIAL: Record<
 > = {
   ventas: "Ventas",
   cv: "Costos Variables",
-  ro: "Resultado operativo",
+  ro_sin: "Rdo. Operativo (Sin IIBB e IVA)",
+  ro_con: "Rdo. Operativo (Con IIBB e IVA)",
+  ro: "Rdo. Operativo (Con IIBB e IVA)",
   cf: "Costos Fijos",
-  re: "Resultado del ejercicio",
+  re_sin: "Rdo. Ejercicio (Sin IIBB e IVA)",
+  re_con: "Rdo. Ejercicio (Con IIBB e IVA)",
+  re: "Rdo. Ejercicio (Con IIBB e IVA)",
   mc: "Margen contribución",
   pe: "Punto de equilibrio",
 };
@@ -48,10 +56,16 @@ export function montoFilaBalanceHistorial(
       return bloque.costosVariables;
     case "cf":
       return bloque.costosFijos;
+    case "ro_sin":
+      return bloque.resultadoOperativoSinIibbIva;
+    case "ro_con":
     case "ro":
-      return bloque.resultadoOperativo;
+      return bloque.resultadoOperativoConIibbIva;
+    case "re_sin":
+      return bloque.resultadoEjercicioSinIibbIva;
+    case "re_con":
     case "re":
-      return bloque.resultadoEjercicio;
+      return bloque.resultadoEjercicioConIibbIva;
     case "mc":
       return bloque.margenContribucionPct ?? 0;
     case "pe":
