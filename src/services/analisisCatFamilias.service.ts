@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { encontrarIdListaGeneralPxListas } from "@/lib/pxListasPreciosCategoria";
 
 const FAMILIA_CON_LISTA = { prodTiendas: { some: { habilitado: true } } } as const;
 
@@ -7,9 +8,64 @@ export type SubrubroAnalisisCat = { id: string; nombre: string };
 export type CalidadAnalisisCat = { id: string; nombre: string; orden: number };
 export type FamiliaPrioridadAnalisisCat = {
   id: string;
+  marcaNombre: string;
   familiaNombre: string;
   orden: number;
+  /** Promedio ponderado por litros (u otra unidad) de la lista 1 - GENERAL. `null` si no hay datos. */
+  porcUtilidadPromedio: number | null;
 };
+
+export type MuestraPorcPresentacion = {
+  unidadMedidaId: string;
+  presentacionId: string;
+  volumen: number;
+  porcUtilidad: number;
+};
+
+/**
+ * PORC. UTILIDAD promedio de una familia.
+ * Cada presentación aporta una sola vez: el promedio de sus ítems, pesado por `presentacion_numerica`.
+ * Si hay más de una unidad, se usa la de mayor volumen total.
+ */
+export function porcUtilidadPonderadaPorPresentacion(
+  muestras: MuestraPorcPresentacion[],
+): number | null {
+  const porUnidad = new Map<string, Map<string, { volumen: number; porcs: number[] }>>();
+  for (const muestra of muestras) {
+    if (!(muestra.volumen > 0) || !Number.isFinite(muestra.porcUtilidad)) continue;
+    let grupos = porUnidad.get(muestra.unidadMedidaId);
+    if (!grupos) {
+      grupos = new Map();
+      porUnidad.set(muestra.unidadMedidaId, grupos);
+    }
+    const grupo = grupos.get(muestra.presentacionId) ?? {
+      volumen: muestra.volumen,
+      porcs: [],
+    };
+    grupo.volumen = muestra.volumen;
+    grupo.porcs.push(muestra.porcUtilidad);
+    grupos.set(muestra.presentacionId, grupo);
+  }
+
+  let elegidos: Map<string, { volumen: number; porcs: number[] }> | null = null;
+  let mayorVolumen = 0;
+  for (const grupos of porUnidad.values()) {
+    let volumen = 0;
+    for (const grupo of grupos.values()) volumen += grupo.volumen;
+    if (volumen > mayorVolumen) {
+      mayorVolumen = volumen;
+      elegidos = grupos;
+    }
+  }
+  if (!elegidos || mayorVolumen <= 0) return null;
+
+  let numerador = 0;
+  for (const grupo of elegidos.values()) {
+    const promedio = grupo.porcs.reduce((suma, valor) => suma + valor, 0) / grupo.porcs.length;
+    numerador += grupo.volumen * promedio;
+  }
+  return Math.round((numerador / mayorVolumen) * 100) / 100;
+}
 export type PresentacionFamiliaAnalisisCat = {
   id: string;
   texto: string;
@@ -21,12 +77,96 @@ export type ItemFamiliaPresentacion = {
 
 export type DireccionPrioridadFamiliaAnalisis = "subir" | "bajar";
 
-export async function listarRubrosAnalisisCat(): Promise<RubroAnalisisCat[]> {
+export type CombinacionAnalisisCat = {
+  id: string;
+  rubro: RubroAnalisisCat;
+  subrubro: SubrubroAnalisisCat;
+  calidad: CalidadAnalisisCat;
+};
+
+export async function listarCombinacionesAnalisisCat(): Promise<CombinacionAnalisisCat[]> {
+  const filas = await prisma.analisisCatCombinacion.findMany({
+    orderBy: [
+      { rubro: { nombre: "asc" } },
+      { subRubro: { nombre: "asc" } },
+      { calidad: { orden: "asc" } },
+    ],
+    select: {
+      id: true,
+      rubro: { select: { id: true, nombre: true } },
+      subRubro: { select: { id: true, nombre: true } },
+      calidad: { select: { id: true, nombre: true, orden: true } },
+    },
+  });
+  return filas.map((f) => ({
+    id: f.id,
+    rubro: f.rubro,
+    subrubro: f.subRubro,
+    calidad: f.calidad,
+  }));
+}
+
+export async function listarRubrosParaCombinacion(): Promise<RubroAnalisisCat[]> {
   return prisma.prodRubro.findMany({
-    where: { familias: { some: FAMILIA_CON_LISTA } },
     orderBy: { nombre: "asc" },
     select: { id: true, nombre: true },
   });
+}
+
+export async function listarSubrubrosParaCombinacion(
+  rubroId: string,
+): Promise<SubrubroAnalisisCat[]> {
+  return prisma.prodSubRubro.findMany({
+    where: { idRubro: rubroId },
+    orderBy: { nombre: "asc" },
+    select: { id: true, nombre: true },
+  });
+}
+
+export async function crearCombinacionAnalisisCat(input: {
+  rubroId: string;
+  subrubroId: string;
+  calidadId: string;
+}): Promise<{ ok: true } | { ok: false; error: string }> {
+  const subrubro = await prisma.prodSubRubro.findFirst({
+    where: { id: input.subrubroId, idRubro: input.rubroId },
+    select: { id: true },
+  });
+  if (!subrubro) return { ok: false, error: "Ese subrubro no pertenece al rubro." };
+  const calidad = await prisma.prodCalidad.findUnique({
+    where: { id: input.calidadId },
+    select: { id: true },
+  });
+  if (!calidad) return { ok: false, error: "La calidad no existe." };
+  const ya = await prisma.analisisCatCombinacion.findFirst({
+    where: {
+      idRubro: input.rubroId,
+      idSubRubro: input.subrubroId,
+      idCalidad: input.calidadId,
+    },
+    select: { id: true },
+  });
+  if (ya) return { ok: false, error: "Esa combinación ya existe." };
+  await prisma.analisisCatCombinacion.create({
+    data: {
+      idRubro: input.rubroId,
+      idSubRubro: input.subrubroId,
+      idCalidad: input.calidadId,
+    },
+  });
+  return { ok: true };
+}
+
+export async function quitarCombinacionAnalisisCat(
+  id: string,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const fila = await prisma.analisisCatCombinacion.findUnique({
+    where: { id },
+    select: { id: true },
+  });
+  if (!fila) return { ok: false, error: "La combinación no existe." };
+  await prisma.analisisCatCombinacion.delete({ where: { id } });
+  return { ok: true };
 }
 
 export async function listarSubrubrosAnalisisCat(rubroId: string): Promise<SubrubroAnalisisCat[]> {
@@ -44,6 +184,13 @@ export async function listarCalidadesAnalisisCat(): Promise<CalidadAnalisisCat[]
   });
 }
 
+async function idListaGeneralAnalisisCat(): Promise<number | null> {
+  const listas = await prisma.prodPropioListaPrecioNombre.findMany({
+    select: { idLista: true, nombreLista: true },
+  });
+  return encontrarIdListaGeneralPxListas(listas);
+}
+
 export async function listarFamiliasPrioridadAnalisisCat(
   rubroId: string,
   subrubroId: string,
@@ -57,13 +204,84 @@ export async function listarFamiliasPrioridadAnalisisCat(
       ...FAMILIA_CON_LISTA,
     },
     orderBy: [{ ordenPrioridad: "asc" }, { familiaNombre: "asc" }],
-    select: { id: true, familiaNombre: true, ordenPrioridad: true },
+    select: {
+      id: true,
+      familiaNombre: true,
+      ordenPrioridad: true,
+      marca: { select: { nombre: true } },
+    },
   });
-  return filas.map((f, index) => ({
-    id: f.id,
-    familiaNombre: f.familiaNombre,
-    orden: f.ordenPrioridad ?? index + 1,
+  const porcs = await porcUtilidadPromedioPorFamilia(filas.map((fila) => fila.id));
+  return filas.map((fila, index) => ({
+    id: fila.id,
+    marcaNombre: fila.marca.nombre,
+    familiaNombre: fila.familiaNombre,
+    orden: fila.ordenPrioridad ?? index + 1,
+    porcUtilidadPromedio: porcs.get(fila.id) ?? null,
   }));
+}
+
+async function porcUtilidadPromedioPorFamilia(
+  familiaIds: string[],
+): Promise<Map<string, number | null>> {
+  const salida = new Map<string, number | null>();
+  for (const id of familiaIds) salida.set(id, null);
+  if (familiaIds.length === 0) return salida;
+
+  const idLista = await idListaGeneralAnalisisCat();
+  if (idLista == null) return salida;
+
+  const items = await prisma.prodPropio.findMany({
+    where: {
+      familiaId: { in: familiaIds },
+      habilitado: true,
+      idPresentacion: { not: null },
+    },
+    select: {
+      familiaId: true,
+      codTienda: true,
+      presentacion: {
+        select: { id: true, unidadMedidaId: true, presentacionNumerica: true },
+      },
+    },
+  });
+  const codigos = items.map((item) => item.codTienda);
+  const precios =
+    codigos.length === 0
+      ? []
+      : await prisma.prodPropioListaPrecio.findMany({
+          where: {
+            idLista,
+            codTienda: { in: codigos },
+            porcUtilidad: { not: null },
+          },
+          select: { codTienda: true, porcUtilidad: true },
+        });
+  const porcPorCodigo = new Map<string, number>();
+  for (const precio of precios) {
+    if (precio.porcUtilidad == null) continue;
+    porcPorCodigo.set(precio.codTienda, Number(precio.porcUtilidad));
+  }
+
+  const muestrasPorFamilia = new Map<string, MuestraPorcPresentacion[]>();
+  for (const item of items) {
+    const presentacion = item.presentacion;
+    const porc = porcPorCodigo.get(item.codTienda);
+    if (!item.familiaId || !presentacion || porc == null) continue;
+    const lista = muestrasPorFamilia.get(item.familiaId) ?? [];
+    lista.push({
+      unidadMedidaId: presentacion.unidadMedidaId,
+      presentacionId: presentacion.id,
+      volumen: Number(presentacion.presentacionNumerica),
+      porcUtilidad: porc,
+    });
+    muestrasPorFamilia.set(item.familiaId, lista);
+  }
+
+  for (const id of familiaIds) {
+    salida.set(id, porcUtilidadPonderadaPorPresentacion(muestrasPorFamilia.get(id) ?? []));
+  }
+  return salida;
 }
 
 export async function listarFamiliasDisponiblesAnalisisCat(

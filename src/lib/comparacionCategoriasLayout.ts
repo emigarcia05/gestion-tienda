@@ -25,9 +25,10 @@ export const COMP_CATEGORIAS_TABLA_PANEL_CLASS =
 export const COMP_CATEGORIAS_SELECTOR_GRID_CLASS =
   "grid h-full min-h-0 grid-cols-[1fr_1fr_1.15fr_2fr] gap-3";
 
-/** Análisis Cat.: RUBRO · SUBRUBRO · CALIDAD · PRIORIDAD FLIA. */
-export const ANALISIS_CAT_SELECTOR_GRID_CLASS =
-  "grid h-full min-h-0 grid-cols-[1fr_1fr_1fr_1.35fr] gap-3";
+/** Análisis Cat.: fila de comparaciones (50 %) y fila de familias (50 %). */
+export const ANALISIS_CAT_STACK_CLASS = "flex h-full min-h-0 flex-1 flex-col gap-3 py-3";
+
+export const ANALISIS_CAT_PANEL_CLASS = "flex min-h-0 flex-1 basis-0 flex-col overflow-hidden";
 
 /**
  * Ancho compartido modales Comp. Categorías con tabla de búsqueda

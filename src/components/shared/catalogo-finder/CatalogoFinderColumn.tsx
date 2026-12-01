@@ -27,6 +27,7 @@ export default function CatalogoFinderColumn({
    * `titulo`: mismo layout, tipografía de título de paso (wizard Envios).
    */
   headerVariant = "finder",
+  busqueda,
   children,
   className,
 }: {
@@ -37,6 +38,8 @@ export default function CatalogoFinderColumn({
   deshabilitada?: boolean;
   nuevoLado?: "start" | "end";
   headerVariant?: "finder" | "titulo";
+  /** Buscador fijo bajo el encabezado, fuera del scroll de las filas. */
+  busqueda?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
 }) {
@@ -118,6 +121,9 @@ export default function CatalogoFinderColumn({
           </>
         )}
       </header>
+      {busqueda ? (
+        <div className="shrink-0 border-b border-border px-2 py-1.5">{busqueda}</div>
+      ) : null}
       <div className="flex-1 min-h-0 overflow-y-auto">{children}</div>
     </section>
   );

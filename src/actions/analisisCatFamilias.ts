@@ -7,26 +7,35 @@ import { GP_ROUTES } from "@/lib/gestionProductosRoutes";
 import type { ActionResult } from "@/lib/types";
 import {
   asignarFamiliaCalidadSchema,
+  crearCombinacionAnalisisCatSchema,
   familiasDisponiblesAnalisisCatSchema,
   familiasPrioridadAnalisisCatSchema,
   itemsFamiliaPresentacionSchema,
   moverFamiliaCalidadSchema,
   presentacionesFamiliaSchema,
+  quitarCombinacionAnalisisCatSchema,
   quitarFamiliaCalidadSchema,
   subrubrosAnalisisCatSchema,
 } from "@/lib/validations/analisisCatFamilias";
 import {
   asignarFamiliaCalidadAnalisisCat,
+  crearCombinacionAnalisisCat,
+  listarCombinacionesAnalisisCat,
   listarFamiliasDisponiblesAnalisisCat,
   listarFamiliasPrioridadAnalisisCat,
   listarItemsFamiliaPresentacion,
   listarPresentacionesFamiliaAnalisisCat,
+  listarRubrosParaCombinacion,
   listarSubrubrosAnalisisCat,
+  listarSubrubrosParaCombinacion,
   moverFamiliaCalidadAnalisisCat,
+  quitarCombinacionAnalisisCat,
   quitarFamiliaCalidadAnalisisCat,
   type FamiliaPrioridadAnalisisCat,
   type ItemFamiliaPresentacion,
+  type CombinacionAnalisisCat,
   type PresentacionFamiliaAnalisisCat,
+  type RubroAnalisisCat,
   type SubrubroAnalisisCat,
 } from "@/services/analisisCatFamilias.service";
 
@@ -48,6 +57,52 @@ async function puedeVer(): Promise<boolean> {
 async function puedeEditar(): Promise<boolean> {
   const rol = await getRol();
   return puede(rol, PERMISOS.comparacionCategorias.editar);
+}
+
+export async function listarCombinacionesAnalisisCatAction(): Promise<
+  ActionResult<CombinacionAnalisisCat[]>
+> {
+  if (!(await puedeVer())) return sinPermiso();
+  const data = await listarCombinacionesAnalisisCat();
+  return { ok: true, data };
+}
+
+export async function listarRubrosParaCombinacionAction(): Promise<
+  ActionResult<RubroAnalisisCat[]>
+> {
+  if (!(await puedeEditar())) return sinPermisoEditar();
+  const data = await listarRubrosParaCombinacion();
+  return { ok: true, data };
+}
+
+export async function listarSubrubrosParaCombinacionAction(raw: unknown): Promise<
+  ActionResult<SubrubroAnalisisCat[]>
+> {
+  if (!(await puedeEditar())) return sinPermisoEditar();
+  const parsed = subrubrosAnalisisCatSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, error: "No se pudo leer el rubro." };
+  const data = await listarSubrubrosParaCombinacion(parsed.data.rubroId);
+  return { ok: true, data };
+}
+
+export async function crearCombinacionAnalisisCatAction(raw: unknown): Promise<ActionResult> {
+  if (!(await puedeEditar())) return sinPermisoEditar();
+  const parsed = crearCombinacionAnalisisCatSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, error: "La combinación no es válida." };
+  const res = await crearCombinacionAnalisisCat(parsed.data);
+  if (!res.ok) return res;
+  revalidatePath(PATH);
+  return { ok: true, data: undefined };
+}
+
+export async function quitarCombinacionAnalisisCatAction(raw: unknown): Promise<ActionResult> {
+  if (!(await puedeEditar())) return sinPermisoEditar();
+  const parsed = quitarCombinacionAnalisisCatSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, error: "No se pudo quitar la combinación." };
+  const res = await quitarCombinacionAnalisisCat(parsed.data.id);
+  if (!res.ok) return res;
+  revalidatePath(PATH);
+  return { ok: true, data: undefined };
 }
 
 export async function listarSubrubrosAnalisisCatAction(

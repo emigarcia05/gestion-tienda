@@ -261,6 +261,7 @@ model ProdRubro {
   prodPropios        ProdPropio[]
   consultaTecnica    ConsultaTecnicaRecomendacion[]
   familias           ProdFamilia[]
+  combinacionesAnalisis AnalisisCatCombinacion[]
 
   @@map("prod_rubros")
 }
@@ -276,9 +277,29 @@ model ProdCalidad {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  familias ProdFamilia[]
+  familias      ProdFamilia[]
+  combinaciones AnalisisCatCombinacion[]
 
   @@map("prod_calidad")
+}
+
+/** Combinación de Análisis Cat.: un rubro, un subrubro y una calidad ya existentes. */
+model AnalisisCatCombinacion {
+  id         String   @id @default(cuid())
+  idRubro    String   @map("id_rubro")
+  idSubRubro String   @map("id_sub_rubro")
+  idCalidad  String   @map("id_calidad")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  rubro    ProdRubro    @relation(fields: [idRubro], references: [id], onDelete: Restrict)
+  subRubro ProdSubRubro @relation(fields: [idSubRubro], references: [id], onDelete: Restrict)
+  calidad  ProdCalidad  @relation(fields: [idCalidad], references: [id], onDelete: Restrict)
+
+  @@unique([idRubro, idSubRubro, idCalidad], map: "prod_analisis_cat_combinacion_ux")
+  @@index([idRubro], map: "prod_analisis_cat_combinacion_rubro_idx")
+  @@index([idSubRubro], map: "prod_analisis_cat_combinacion_subrubro_idx")
+  @@map("prod_analisis_cat_combinacion")
 }
 
 /**
@@ -374,6 +395,7 @@ model ProdSubRubro {
   rubro           ProdRubro       @relation(fields: [idRubro], references: [id], onDelete: Cascade)
   prodPropios     ProdPropio[]
   familias        ProdFamilia[]
+  combinacionesAnalisis AnalisisCatCombinacion[]
 
   @@unique([idRubro, nombre], map: "prod_sub_rubros_id_rubro_nombre_key")
   @@unique([id, idRubro], map: "prod_sub_rubros_id_id_rubro_key")

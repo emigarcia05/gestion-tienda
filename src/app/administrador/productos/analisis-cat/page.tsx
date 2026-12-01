@@ -4,7 +4,7 @@ import { getRol } from "@/lib/sesion";
 import { PERMISOS, puede } from "@/lib/permisos";
 import {
   listarCalidadesAnalisisCat,
-  listarRubrosAnalisisCat,
+  listarCombinacionesAnalisisCat,
 } from "@/services/analisisCatFamilias.service";
 import AnalisisCatClient from "@/components/proveedores/analisis-cat/AnalisisCatClient";
 
@@ -16,14 +16,14 @@ export default async function ComparacionCategoriasPage() {
     redirect(GP_ROUTES.ayudaVendedor.pxVenta.pxVtaSugerido);
   }
 
-  const [rubros, calidades] = await Promise.all([
-    listarRubrosAnalisisCat(),
+  const [combinaciones, calidades] = await Promise.all([
+    listarCombinacionesAnalisisCat(),
     listarCalidadesAnalisisCat(),
   ]);
 
   return (
     <div className="area-page-shell">
-      <AnalisisCatClient rubros={rubros} calidades={calidades} rol={rol} />
+      <AnalisisCatClient combinaciones={combinaciones} calidades={calidades} rol={rol} />
     </div>
   );
 }

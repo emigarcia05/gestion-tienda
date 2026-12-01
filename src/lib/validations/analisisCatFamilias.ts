@@ -38,3 +38,13 @@ export const itemsFamiliaPresentacionSchema = z.object({
   familiaId: prismaCuidSchema,
   presentacionId: prismaCuidSchema,
 });
+
+export const crearCombinacionAnalisisCatSchema = z.object({
+  rubroId: prismaCuidSchema,
+  subrubroId: prismaCuidSchema,
+  calidadId: calidadIdSchema,
+});
+
+export const quitarCombinacionAnalisisCatSchema = z.object({
+  id: prismaCuidSchema,
+});
