@@ -16,6 +16,7 @@ import PxListasItemEnProducto, {
 import ProductoTiendaCampos, {
   CAMPOS_PRODUCTO_TIENDA_VACIOS,
   PRODUCTO_TIENDA_GRID_CLASS,
+  SIN_VALOR_PRODUCTO_TIENDA,
   camposConCatalogoCreado,
   camposProductoTiendaCompletos,
   camposProductoTiendaParaAction,
@@ -31,11 +32,19 @@ import TablaComponentesCompuesto, {
 } from "@/components/tienda/TablaComponentesCompuesto";
 import { crearProductosTiendaLoteAction } from "@/actions/listaProductos";
 import {
+  aplicarSugerenciaEnCampos,
+  type CampoSugeridoProducto,
+  type CatalogosSugerenciaProducto,
+} from "@/lib/sugerirCatalogoProducto";
+import {
   costoProductoCompuesto,
   parseCantidadComponente,
   type ComponenteCandidatoItem,
 } from "@/lib/productoCompuesto";
-import { useCatalogosProductoTienda } from "@/lib/hooks/useCatalogosProductoTienda";
+import {
+  useCatalogosProductoTienda,
+  type CatalogosProductoTienda,
+} from "@/lib/hooks/useCatalogosProductoTienda";
 import type { CrearProductoTiendaItemInput } from "@/lib/validations/listaProductos";
 import { cn } from "@/lib/utils";
 
@@ -51,6 +60,45 @@ function etiquetaVinculo(p: ProductoConProveedor): string {
   return `[${p.proveedor.prefijo}] ${p.descripcion}`;
 }
 
+function catalogosParaSugerir(catalogos: CatalogosProductoTienda): CatalogosSugerenciaProducto {
+  return {
+    rubros: catalogos.rubros,
+    marcas: catalogos.lineas,
+    colores: catalogos.colores,
+    presentaciones: catalogos.presentaciones,
+  };
+}
+
+/** Un Select elegido a mano no vuelve a pisarse. Cambiar rubro o marca libera al hijo. */
+function registrarEleccionManual(
+  patch: Partial<CamposProductoTiendaForm>,
+  manuales: Set<CampoSugeridoProducto>
+): void {
+  if ("idRubro" in patch) {
+    manuales.add("idRubro");
+    manuales.delete("idSubRubro");
+  }
+  if ("idSubRubro" in patch && !("idRubro" in patch)) manuales.add("idSubRubro");
+  if ("idMarca" in patch) {
+    manuales.add("idMarca");
+    manuales.delete("idMarcaLinea");
+  }
+  if ("idMarcaLinea" in patch && !("idMarca" in patch)) manuales.add("idMarcaLinea");
+  if ("idColor" in patch) manuales.add("idColor");
+  if ("idPresentacion" in patch) manuales.add("idPresentacion");
+  if ("terminacion" in patch) manuales.add("terminacion");
+}
+
+function campoDeAlta(catalogo: CatalogoProductoTienda): CampoSugeridoProducto | null {
+  if (catalogo === "rubros") return "idRubro";
+  if (catalogo === "subRubros") return "idSubRubro";
+  if (catalogo === "marcas") return "idMarca";
+  if (catalogo === "lineas") return "idMarcaLinea";
+  if (catalogo === "colores") return "idColor";
+  if (catalogo === "presentacion") return "idPresentacion";
+  return null;
+}
+
 export default function AgregarProductoTiendaModal({ open, onOpenChange, onCreado }: Props) {
   const catalogos = useCatalogosProductoTienda(open);
   const pxVentaRef = useRef<PxVentaItemHandle>(null);
@@ -63,7 +111,8 @@ export default function AgregarProductoTiendaModal({ open, onOpenChange, onCread
   const [selectorAbierto, setSelectorAbierto] = useState(false);
   const [pending, setPending] = useState(false);
   const [gestionando, setGestionando] = useState<CatalogoProductoTienda | null>(null);
-  const { recargar } = catalogos;
+  const manualesRef = useRef<Set<CampoSugeridoProducto>>(new Set());
+  const { recargar, rubros, lineas, colores, presentaciones } = catalogos;
   const cerrarGestion = useCallback(() => {
     setGestionando(null);
     recargar();
@@ -71,12 +120,39 @@ export default function AgregarProductoTiendaModal({ open, onOpenChange, onCread
 
   useEffect(() => {
     if (!open) return;
+    manualesRef.current.clear();
     setCampos(CAMPOS_PRODUCTO_TIENDA_VACIOS);
     setVinculo(null);
     setEsPropio(false);
     setEsCompuesto(false);
     setComponentes([]);
   }, [open]);
+
+  useEffect(() => {
+    const entrada: CatalogosSugerenciaProducto = {
+      rubros,
+      marcas: lineas,
+      colores,
+      presentaciones,
+    };
+    setCampos((prev) =>
+      aplicarSugerenciaEnCampos(prev, entrada, manualesRef.current, SIN_VALOR_PRODUCTO_TIENDA)
+    );
+  }, [rubros, lineas, colores, presentaciones]);
+
+  function cambiarCampos(patch: Partial<CamposProductoTiendaForm>) {
+    if (!("descripcion" in patch) || Object.keys(patch).some((clave) => clave !== "descripcion")) {
+      registrarEleccionManual(patch, manualesRef.current);
+    }
+    setCampos((prev) =>
+      aplicarSugerenciaEnCampos(
+        { ...prev, ...patch },
+        catalogosParaSugerir(catalogos),
+        manualesRef.current,
+        SIN_VALOR_PRODUCTO_TIENDA
+      )
+    );
+  }
 
   const componentesValidos =
     componentes.length > 0 && componentes.every((c) => parseCantidadComponente(c.cantidadInput) != null);
@@ -206,7 +282,7 @@ export default function AgregarProductoTiendaModal({ open, onOpenChange, onCread
             <h3 className={SECCION_TITULO_CLASS}>DESCRIPCIÓN Y DATOS</h3>
             <ProductoTiendaCampos
               campos={campos}
-              onChange={(patch) => setCampos((prev) => ({ ...prev, ...patch }))}
+              onChange={cambiarCampos}
               catalogos={catalogos}
               disabled={pending}
               autoFocus
@@ -335,7 +411,20 @@ export default function AgregarProductoTiendaModal({ open, onOpenChange, onCread
         altaDirecta
         rubroPadre={rubroSel ?? null}
         marcaPadre={catalogos.marcas.find((m) => m.id === campos.idMarca) ?? null}
-        onCreado={(catalogo, id) => setCampos((prev) => camposConCatalogoCreado(prev, catalogo, id))}
+        onCreado={(catalogo, id) => {
+          const campo = campoDeAlta(catalogo);
+          if (campo) manualesRef.current.add(campo);
+          if (catalogo === "rubros") manualesRef.current.delete("idSubRubro");
+          if (catalogo === "marcas") manualesRef.current.delete("idMarcaLinea");
+          setCampos((prev) =>
+            aplicarSugerenciaEnCampos(
+              camposConCatalogoCreado(prev, catalogo, id),
+              catalogosParaSugerir(catalogos),
+              manualesRef.current,
+              SIN_VALOR_PRODUCTO_TIENDA
+            )
+          );
+        }}
         onCatalogoChanged={recargar}
       />
     </Dialog>
