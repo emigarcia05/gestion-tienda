@@ -2,7 +2,9 @@ import type { BalanceGastoMensualFila } from "@/services/finBalGastoMensualBalan
 import {
   partCostosVariablesFijos,
   repartoIgualEnteros,
+  repartoProporcionalEnteros,
 } from "@/lib/balanceMensual";
+import { esImpuestoIvaIibbBalance } from "@/lib/balanceMensualLibros";
 import { esSucursalCorporativo } from "@/lib/sucursalCorporativo";
 
 /** Clave sintética para la fila de reparto de lo que no tiene sucursal (pool). */
@@ -66,15 +68,19 @@ function ordenarDetalleBalancePorMontoDesc<T extends { monto: number }>(
 export function contextoRepartoBalanceMensual(
   filas: BalanceGastoMensualFila[],
   sucursalesGeneranBalance: { id: string; nombre: string }[],
+  ventasPorSucursalNombre: Record<string, number> = {},
 ): {
   sucursalesOrdenadas: string[];
-  /** Solo la parte repartida del pool (sin sumar imputación directa). */
+  /** Pool de variables en la sucursal: parte igual (sin IVA/IIBB) + parte según ventas. */
   repartoPoolCv: number[];
   repartoPoolCf: number[];
+  /** Parte de IVA + IIBB según las ventas de cada sucursal. */
+  repartoPoolImp: number[];
   directCv: Record<string, number>;
   directCf: Record<string, number>;
   poolCvTotal: number;
   poolCfTotal: number;
+  poolImpTotal: number;
 } {
   const sucursalesOrdenadas = sucursalesOrdenadasComoResumen(
     filas,
@@ -83,6 +89,7 @@ export function contextoRepartoBalanceMensual(
   const n = sucursalesOrdenadas.length;
   let poolCvTotal = 0;
   let poolCfTotal = 0;
+  let poolImpTotal = 0;
   const directCv: Record<string, number> = Object.fromEntries(
     sucursalesOrdenadas.map((nombre) => [nombre, 0]),
   );
@@ -98,6 +105,7 @@ export function contextoRepartoBalanceMensual(
     if (f.sucursalCentroCosto && !f.sucursalGeneraBalance) {
       poolCvTotal += costosVariables;
       poolCfTotal += costosFijos;
+      if (esImpuestoIvaIibbBalance(f.gastoNombre)) poolImpTotal += costosVariables;
     } else if (f.sucursalGeneraBalance) {
       const k = f.sucursalNombre;
       directCv[k] = (directCv[k] ?? 0) + costosVariables;
@@ -105,17 +113,23 @@ export function contextoRepartoBalanceMensual(
     }
   }
 
-  const repartoPoolCv = n > 0 ? repartoIgualEnteros(poolCvTotal, n) : [];
+  const poolCvSinImp = poolCvTotal - poolImpTotal;
+  const repartoCvSinImp = n > 0 ? repartoIgualEnteros(poolCvSinImp, n) : [];
   const repartoPoolCf = n > 0 ? repartoIgualEnteros(poolCfTotal, n) : [];
+  const pesosVentas = sucursalesOrdenadas.map((nombre) => ventasPorSucursalNombre[nombre] ?? 0);
+  const repartoPoolImp = n > 0 ? repartoProporcionalEnteros(poolImpTotal, pesosVentas) : [];
+  const repartoPoolCv = repartoCvSinImp.map((parte, i) => parte + (repartoPoolImp[i] ?? 0));
 
   return {
     sucursalesOrdenadas,
     repartoPoolCv,
     repartoPoolCf,
+    repartoPoolImp,
     directCv,
     directCf,
     poolCvTotal,
     poolCfTotal,
+    poolImpTotal,
   };
 }
 
@@ -139,8 +153,13 @@ export function agruparRubrosCostoMensual(
   sucursalesGeneranBalance: { id: string; nombre: string }[],
   columna: BalanceMensualColumnaDetalle,
   tipo: "variables" | "fijos",
+  ventasPorSucursalNombre: Record<string, number> = {},
 ): BalanceMensualRubroAgrupado[] {
-  const ctx = contextoRepartoBalanceMensual(filas, sucursalesGeneranBalance);
+  const ctx = contextoRepartoBalanceMensual(
+    filas,
+    sucursalesGeneranBalance,
+    ventasPorSucursalNombre,
+  );
   const mapa = new Map<string, number>();
 
   if (columna.ambito === "global") {
@@ -206,6 +225,7 @@ export function agruparTiposYRubrosCostoMensual(
   sucursalesGeneranBalance: { id: string; nombre: string }[],
   columna: BalanceMensualColumnaDetalle,
   tipoCosto: "variables" | "fijos",
+  ventasPorSucursalNombre: Record<string, number> = {},
 ): BalanceMensualSeccionTipoRubros[] {
   const secciones: BalanceMensualSeccionTipoRubros[] = [];
   const tiposOrden: string[] = [];
@@ -229,7 +249,11 @@ export function agruparTiposYRubrosCostoMensual(
     }
   } else {
     const nombre = columna.nombre;
-    const ctx = contextoRepartoBalanceMensual(filas, sucursalesGeneranBalance);
+    const ctx = contextoRepartoBalanceMensual(
+      filas,
+      sucursalesGeneranBalance,
+      ventasPorSucursalNombre,
+    );
     const idx = ctx.sucursalesOrdenadas.indexOf(nombre);
     if (idx < 0) return [];
 
@@ -276,7 +300,11 @@ export function agruparTiposYRubrosCostoMensual(
   }
 
   if (columna.ambito === "sucursal") {
-    const ctx = contextoRepartoBalanceMensual(filas, sucursalesGeneranBalance);
+    const ctx = contextoRepartoBalanceMensual(
+      filas,
+      sucursalesGeneranBalance,
+      ventasPorSucursalNombre,
+    );
     const idx = ctx.sucursalesOrdenadas.indexOf(columna.nombre);
     if (idx >= 0) {
       const poolPart =
@@ -313,6 +341,7 @@ export function totalMontoTipoEnCelda(
   columna: BalanceMensualColumnaDetalle,
   tipoCosto: "variables" | "fijos",
   tipoGastoNombre: string,
+  ventasPorSucursalNombre: Record<string, number> = {},
 ): number {
   if (columna.ambito === "global") {
     let t = 0;
@@ -324,35 +353,44 @@ export function totalMontoTipoEnCelda(
     return t;
   }
 
-  const ctx = contextoRepartoBalanceMensual(filas, sucursalesGeneranBalance);
+  const ctx = contextoRepartoBalanceMensual(
+    filas,
+    sucursalesGeneranBalance,
+    ventasPorSucursalNombre,
+  );
   const nombre = columna.nombre;
   const idx = ctx.sucursalesOrdenadas.indexOf(nombre);
   if (idx < 0) return 0;
 
-  const poolTotal = tipoCosto === "variables" ? ctx.poolCvTotal : ctx.poolCfTotal;
-  const repartoPart =
-    tipoCosto === "variables"
-      ? ctx.repartoPoolCv[idx] ?? 0
-      : ctx.repartoPoolCf[idx] ?? 0;
-  const factor = poolTotal > 0 ? repartoPart / poolTotal : 0;
+  const poolCvSinImp = ctx.poolCvTotal - ctx.poolImpTotal;
+  const parteImp = ctx.repartoPoolImp[idx] ?? 0;
+  const parteCvSinImp = (ctx.repartoPoolCv[idx] ?? 0) - parteImp;
+  const parteCf = ctx.repartoPoolCf[idx] ?? 0;
 
   let direct = 0;
+  let poolImpTipo = 0;
+  let poolOtrosTipo = 0;
   for (const f of filas) {
     if (f.tipoGastoNombre !== tipoGastoNombre) continue;
     const m = montoTipo(f, tipoCosto);
     if (m <= 0) continue;
-    if (f.sucursalGeneraBalance && f.sucursalNombre === nombre) direct += m;
+    if (f.sucursalGeneraBalance && f.sucursalNombre === nombre) {
+      direct += m;
+      continue;
+    }
+    if (!(f.sucursalCentroCosto && !f.sucursalGeneraBalance)) continue;
+    if (tipoCosto === "variables" && esImpuestoIvaIibbBalance(f.gastoNombre)) {
+      poolImpTipo += m;
+    } else {
+      poolOtrosTipo += m;
+    }
   }
 
-  let poolTipo = 0;
-  for (const f of filas) {
-    if (f.tipoGastoNombre !== tipoGastoNombre) continue;
-    const m = montoTipo(f, tipoCosto);
-    if (m <= 0) continue;
-    if (f.sucursalCentroCosto && !f.sucursalGeneraBalance) poolTipo += m;
-  }
-
-  return direct + poolTipo * factor;
+  const factorImp = ctx.poolImpTotal > 0 ? parteImp / ctx.poolImpTotal : 0;
+  const poolOtrosTotal = tipoCosto === "variables" ? poolCvSinImp : ctx.poolCfTotal;
+  const parteOtros = tipoCosto === "variables" ? parteCvSinImp : parteCf;
+  const factorOtros = poolOtrosTotal > 0 ? parteOtros / poolOtrosTotal : 0;
+  return direct + Math.round(poolImpTipo * factorImp + poolOtrosTipo * factorOtros);
 }
 
 export interface BalanceMensualGastoAgregado {
@@ -539,15 +577,14 @@ export interface BalanceMensualGastoDescripcion {
   gastoNombre: string;
   rubroNombre: string;
   monto: number;
-  /** Suma del rubro en la misma columna y tipo de costo. Denominador del % en gastos fijos. */
-  totalRubro: number;
   gastoFinalId: string;
   tieneHistorialDisponible: boolean;
 }
 
 /**
  * Gastos de la columna (global o sucursal) para costos variables o fijos.
- * En sucursal, lo que no tiene sucursal entra prorrateado con el mismo factor del balance.
+ * En sucursal, lo que no tiene sucursal entra con la misma parte que la columna:
+ * IVA e IIBB según las ventas; el resto, en partes iguales.
  * El historial usa el `gastoFinalId` de la línea de mayor monto del grupo.
  */
 export function listarGastosDescripcionCostoMensual(
@@ -555,16 +592,23 @@ export function listarGastosDescripcionCostoMensual(
   sucursalesGeneranBalance: { id: string; nombre: string }[],
   columna: BalanceMensualColumnaDetalle,
   tipo: "variables" | "fijos",
+  ventasPorSucursalNombre: Record<string, number> = {},
 ): BalanceMensualGastoDescripcion[] {
-  const ctx = contextoRepartoBalanceMensual(filas, sucursalesGeneranBalance);
-  let factorPool = 1;
+  const ctx = contextoRepartoBalanceMensual(
+    filas,
+    sucursalesGeneranBalance,
+    ventasPorSucursalNombre,
+  );
+  let parteImp = 0;
+  let parteOtros = 0;
   if (columna.ambito === "sucursal") {
     const idx = ctx.sucursalesOrdenadas.indexOf(columna.nombre);
     if (idx < 0) return [];
-    const poolTotal = tipo === "variables" ? ctx.poolCvTotal : ctx.poolCfTotal;
-    const repartoPart =
-      tipo === "variables" ? ctx.repartoPoolCv[idx] ?? 0 : ctx.repartoPoolCf[idx] ?? 0;
-    factorPool = poolTotal > 0 ? repartoPart / poolTotal : 0;
+    parteImp = tipo === "variables" ? ctx.repartoPoolImp[idx] ?? 0 : 0;
+    parteOtros =
+      tipo === "variables"
+        ? (ctx.repartoPoolCv[idx] ?? 0) - parteImp
+        : ctx.repartoPoolCf[idx] ?? 0;
   }
 
   const mapa = new Map<
@@ -598,6 +642,9 @@ export function listarGastosDescripcionCostoMensual(
     mapa.set(clave, cur);
   }
 
+  const poolImpFilas: { fila: BalanceGastoMensualFila; monto: number }[] = [];
+  const poolOtrosFilas: { fila: BalanceGastoMensualFila; monto: number }[] = [];
+
   for (const f of filas) {
     const m = montoTipo(f, tipo);
     if (m <= 0) continue;
@@ -609,14 +656,29 @@ export function listarGastosDescripcionCostoMensual(
       sumar(f, m);
       continue;
     }
-    if (f.sucursalCentroCosto && !f.sucursalGeneraBalance && factorPool > 0) {
-      sumar(f, Math.round(m * factorPool));
+    if (!(f.sucursalCentroCosto && !f.sucursalGeneraBalance)) continue;
+    if (tipo === "variables" && esImpuestoIvaIibbBalance(f.gastoNombre)) {
+      poolImpFilas.push({ fila: f, monto: m });
+    } else {
+      poolOtrosFilas.push({ fila: f, monto: m });
     }
   }
 
-  const totalesRubro = new Map<string, number>();
-  for (const g of mapa.values()) {
-    totalesRubro.set(g.rubroNombre, (totalesRubro.get(g.rubroNombre) ?? 0) + g.monto);
+  function sumarPartes(
+    grupo: { fila: BalanceGastoMensualFila; monto: number }[],
+    objetivo: number,
+  ) {
+    if (grupo.length === 0 || objetivo === 0) return;
+    const partes = repartoProporcionalEnteros(
+      objetivo,
+      grupo.map((g) => g.monto),
+    );
+    grupo.forEach((g, i) => sumar(g.fila, partes[i] ?? 0));
+  }
+
+  if (columna.ambito === "sucursal") {
+    sumarPartes(poolImpFilas, parteImp);
+    sumarPartes(poolOtrosFilas, parteOtros);
   }
 
   const out: BalanceMensualGastoDescripcion[] = [];
@@ -627,7 +689,6 @@ export function listarGastosDescripcionCostoMensual(
       gastoNombre: g.gastoNombre,
       rubroNombre: g.rubroNombre,
       monto: g.monto,
-      totalRubro: totalesRubro.get(g.rubroNombre) ?? g.monto,
       gastoFinalId: g.gastoFinalId,
       tieneHistorialDisponible: g.gastoFinalId.length > 0,
     });

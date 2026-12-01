@@ -32,8 +32,8 @@ export interface BalanceMensualResumen {
   global: BalanceMensualBloque;
   /**
    * Una entrada por sucursal, orden alfabético por nombre.
-   * Cada bloque = imputaciones directas a esa sucursal + parte **igual** de lo que
-   * no tiene sucursal (libros: compras y ajustes).
+   * Cada bloque = imputaciones directas a esa sucursal + parte de lo que no tiene sucursal
+   * (IVA e IIBB según las ventas del mes; el resto, en partes iguales).
    */
   sucursales: BalanceMensualSucursalBloque[];
 }
@@ -111,6 +111,34 @@ export function repartoIgualEnteros(total: number, cantidad: number): number[] {
 }
 
 /**
+ * Reparte `total` en enteros según el peso de cada entrada (las partes suman `total`).
+ * Un peso ≤ 0 no recibe nada. Si la suma de pesos es ≤ 0, reparte en partes iguales.
+ * El resto de la división se suma a las mayores partes fraccionarias.
+ */
+export function repartoProporcionalEnteros(total: number, pesos: number[]): number[] {
+  const n = pesos.length;
+  if (n === 0) return [];
+  if (total === 0) return Array(n).fill(0);
+  const signo = total < 0 ? -1 : 1;
+  const absTotal = Math.abs(Math.trunc(total));
+  const w = pesos.map((p) => (p > 0 ? p : 0));
+  const suma = w.reduce((acc, p) => acc + p, 0);
+  if (suma <= 0) return repartoIgualEnteros(total, n);
+  const exactos = w.map((p) => (absTotal * p) / suma);
+  const base = exactos.map((x) => Math.floor(x));
+  const resto = absTotal - base.reduce((acc, x) => acc + x, 0);
+  const orden = exactos
+    .map((x, i) => ({ i, frac: x - Math.floor(x) }))
+    .sort((a, b) => b.frac - a.frac || a.i - b.i);
+  const out = base.slice();
+  for (let k = 0; k < resto && k < orden.length; k++) {
+    const idx = orden[k]?.i ?? 0;
+    out[idx] = (out[idx] ?? 0) + 1;
+  }
+  return signo < 0 ? out.map((x) => -x) : out;
+}
+
+/**
  * Resume las filas del mes para balance mensual: imputaciones de Gastos + filas de libros
  * (Cx Merc., Cx Fin, IVA, IIBB; ver `listarFilasBalanceMensual`).
  *
@@ -118,7 +146,8 @@ export function repartoIgualEnteros(total: number, cantidad: number): number[] {
  * - **Por sucursal:** las sucursales reales (sin CORPORATIVO). A cada una se le suman
  *   los montos imputados directamente a esa sucursal **más** una parte **igual** del total de
  *   costos variables/fijos sin sucursal (incluye lo que sigue cargado en CORPORATIVO).
- *   IVA e IIBB llegan siempre sin sucursal: el total del libro se reparte en partes iguales.
+ *   IVA e IIBB llegan siempre sin sucursal: el total del libro se reparte según las ventas
+ *   del mes de cada sucursal (`repartoProporcionalEnteros`). Si ninguna tiene ventas, en partes iguales.
  *
  * Clasificación costos: tipo contiene `VARIABLE` → variable; `FIJO` → fijo; si no, **fijo**.
  *
@@ -181,13 +210,15 @@ export function resumenBalanceMensualDesdeFilas(
   }
 
   const n = sucursalesOrdenadas.length;
-  const addCv = n > 0 ? repartoIgualEnteros(poolCv, n) : [];
+  const poolCvSinImp = poolCv - poolImp;
+  const addCvSinImp = n > 0 ? repartoIgualEnteros(poolCvSinImp, n) : [];
   const addCf = n > 0 ? repartoIgualEnteros(poolCf, n) : [];
-  const addImp = n > 0 ? repartoIgualEnteros(poolImp, n) : [];
+  const pesosVentas = sucursalesOrdenadas.map((nombre) => ventasPorSucursalNombre[nombre] ?? 0);
+  const addImp = n > 0 ? repartoProporcionalEnteros(poolImp, pesosVentas) : [];
 
   const sucursales: BalanceMensualSucursalBloque[] = sucursalesOrdenadas.map((nombre, i) => {
     const v = ventasPorSucursalNombre[nombre] ?? 0;
-    const cv = (directCv[nombre] ?? 0) + (addCv[i] ?? 0);
+    const cv = (directCv[nombre] ?? 0) + (addCvSinImp[i] ?? 0) + (addImp[i] ?? 0);
     const cf = (directCf[nombre] ?? 0) + (addCf[i] ?? 0);
     const impuestos = (directImp[nombre] ?? 0) + (addImp[i] ?? 0);
     return {

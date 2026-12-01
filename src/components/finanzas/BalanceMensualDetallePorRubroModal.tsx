@@ -61,10 +61,11 @@ export default function BalanceMensualDetallePorRubroModal({
   onVolver,
 }: Props) {
   const sobreVentas = tipo === "variables";
-  const etiquetaPct = sobreVentas ? "% SOBRE VENTAS" : "% SOBRE RUBRO";
+  const totalCostosFijos = gastos.reduce((acc, g) => acc + g.monto, 0);
+  const etiquetaPct = sobreVentas ? "% SOBRE VENTAS" : "% SOBRE C.F.";
   const tituloPct = sobreVentas
     ? "Participación del gasto sobre las ventas de esta columna."
-    : "Participación del gasto sobre el total de su rubro en esta columna.";
+    : "Participación del gasto sobre los costos fijos de esta columna.";
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -123,7 +124,7 @@ export default function BalanceMensualDetallePorRubroModal({
                     <EmptyTableRow colSpan={4} message="No hay gastos para este periodo." />
                   ) : (
                     gastos.map((g) => {
-                      const pct = fmtPct(g.monto, sobreVentas ? ventasCelda : g.totalRubro);
+                      const pct = fmtPct(g.monto, sobreVentas ? ventasCelda : totalCostosFijos);
                       return (
                         <TableRow key={g.clave}>
                           <TableCell className={cn(CELL_MIN, "celda-datos align-middle !text-left")}>

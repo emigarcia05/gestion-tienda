@@ -423,6 +423,7 @@ interface Props {
   resumen: BalanceMensualResumen;
   filas: BalanceGastoMensualFila[];
   sucursalesGeneranBalance: { id: string; nombre: string }[];
+  ventasPorSucursalNombre: Record<string, number>;
 }
 
 type DetalleRubrosModalCtx = {
@@ -438,6 +439,7 @@ export default function FinanzasBalanceMensualPageClient({
   resumen,
   filas,
   sucursalesGeneranBalance,
+  ventasPorSucursalNombre,
 }: Props) {
   const router = useRouter();
   const pathname = usePathname();
@@ -469,6 +471,7 @@ export default function FinanzasBalanceMensualPageClient({
     useState<HistoricoDetalleCostosOrigen | null>(null);
   const [filasParaModalesDetalle, setFilasParaModalesDetalle] =
     useState<BalanceGastoMensualFila[] | null>(null);
+  const [ventasDetalle, setVentasDetalle] = useState<Record<string, number> | null>(null);
   const [detalleModalesMesAnio, setDetalleModalesMesAnio] = useState<{
     mes: number;
     anio: number;
@@ -478,6 +481,7 @@ export default function FinanzasBalanceMensualPageClient({
     useState(false);
 
   const filasEfectivasDetalle = filasParaModalesDetalle ?? filas;
+  const ventasEfectivasDetalle = ventasDetalle ?? ventasPorSucursalNombre;
 
   const gastosDescripcion = useMemo(() => {
     if (!detalleRubrosCtx) return [];
@@ -486,8 +490,14 @@ export default function FinanzasBalanceMensualPageClient({
       sucursalesGeneranBalance,
       detalleRubrosCtx.columna,
       detalleRubrosCtx.tipo,
+      ventasEfectivasDetalle,
     );
-  }, [detalleRubrosCtx, filasEfectivasDetalle, sucursalesGeneranBalance]);
+  }, [
+    detalleRubrosCtx,
+    filasEfectivasDetalle,
+    sucursalesGeneranBalance,
+    ventasEfectivasDetalle,
+  ]);
 
   function navegarPeriodo(nuevoMes: number, nuevoAnio: number) {
     const q = new URLSearchParams();
@@ -518,6 +528,7 @@ export default function FinanzasBalanceMensualPageClient({
     setDetalleRubrosOpen(false);
     setDetalleRubrosCtx(null);
     setFilasParaModalesDetalle(null);
+    setVentasDetalle(null);
     setDetalleModalesMesAnio(null);
   }, []);
 
@@ -644,6 +655,7 @@ export default function FinanzasBalanceMensualPageClient({
     setDetalleRubrosDesdeHistoricoGrilla(true);
     if (filaId === "cv" || filaId === "cf") {
       setFilasParaModalesDetalle(filasB);
+    setVentasDetalle(ventasPorSucursalNombre);
       setDetalleRubrosCtx({
         tipo: filaId === "cv" ? "variables" : "fijos",
         columna,

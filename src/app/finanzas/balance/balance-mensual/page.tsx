@@ -72,6 +72,7 @@ export default async function BalanceMensualPage({ searchParams }: Props) {
       resumen={resumen}
       filas={filas}
       sucursalesGeneranBalance={sucursalesBalance}
+      ventasPorSucursalNombre={ventasPorSucursalNombre}
     />
   );
 }

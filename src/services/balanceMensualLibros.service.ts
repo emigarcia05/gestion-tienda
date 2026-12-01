@@ -70,7 +70,7 @@ async function cxFinancieroPorSucursal(fecha: { gte: Date; lt: Date }): Promise<
 /**
  * IVA a pagar del mes (Σ débito − Σ crédito de las filas de ese mes).
  * Si el total del mes da ≤ 0 (saldo a favor) no suma nada.
- * El balance no usa la sucursal del movimiento: el total entra al reparto igual.
+ * El balance no usa la sucursal del movimiento: el total se reparte según las ventas del mes.
  */
 async function ivaTotalSinSucursal(fecha: { gte: Date; lt: Date }): Promise<MontosPorSucursal> {
   const rows = await prisma.balIva.findMany({
@@ -84,7 +84,7 @@ async function ivaTotalSinSucursal(fecha: { gte: Date; lt: Date }): Promise<Mont
   return out;
 }
 
-/** IIBB del mes. El total entra al reparto igual, sin la sucursal de la venta ni la del ajuste. */
+/** IIBB del mes. El total se reparte según las ventas, sin la sucursal de la venta ni la del ajuste. */
 async function iibbTotalSinSucursal(fecha: { gte: Date; lt: Date }): Promise<MontosPorSucursal> {
   const rows = await prisma.balIibb.findMany({
     where: { fecha },
