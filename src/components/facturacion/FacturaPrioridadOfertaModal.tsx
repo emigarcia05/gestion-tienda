@@ -94,7 +94,7 @@ export default function FacturaPrioridadOfertaModal({
           <TableHeader>
             <TableRow className="hover:bg-transparent">
               <TableHead className="text-center">PRIORIDAD</TableHead>
-              <TableHead className="text-center">CATEGORÍA M.C</TableHead>
+              <TableHead className="text-center">RENTABILIDAD</TableHead>
               <TableHead className="text-center">DESCRIPCIÓN</TableHead>
               <TableHead className="text-center">PX LISTA</TableHead>
               <TableHead className="text-center">PX C/ DESC.</TableHead>

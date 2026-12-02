@@ -4,6 +4,7 @@ import {
   resolverCategoriaMargenPxListas,
 } from "@/lib/pxListasPreciosCategoria";
 import { listarFinAnaMcCategorias } from "@/services/finAnaMcCategorias.service";
+import { mapPxVentaDeLista } from "@/services/prodTiendaPrecios.service";
 
 const FAMILIA_CON_LISTA = { prodTiendas: { some: { habilitado: true } } } as const;
 
@@ -19,24 +20,63 @@ export type FamiliaPrioridadAnalisisCat = {
   porcUtilidadPromedio: number | null;
   /** Nombre de `fin_ana_mc_cat` para ese promedio. Vacío si no cae en un rango. */
   categoriaMc: string;
+  /**
+   * Mismo peso por volumen que `porcUtilidadPromedio`, en pesos:
+   * (PORC. UTILIDAD / 100) × PX publicado de **1 - GENERAL**. `null` si no hay datos.
+   */
+  mcPonderado: number | null;
+  /** Presentaciones que entran en el promedio de utilidad. `null` si no hay datos. */
+  detallePorc: DetallePorcAnalisisCat | null;
+  /** Presentaciones que entran en el M.C. ponderado. `null` si no hay datos. */
+  detalleMc: DetalleMcAnalisisCat | null;
 };
 
 export type MuestraPorcPresentacion = {
   unidadMedidaId: string;
   presentacionId: string;
+  presentacionTexto: string;
   volumen: number;
   porcUtilidad: number;
 };
+
+export type TerminoPorcAnalisisCat = {
+  presentacionTexto: string;
+  volumen: number;
+  porcUtilidad: number;
+};
+
+export type DetallePorcAnalisisCat = {
+  volumenTotal: number;
+  terminos: TerminoPorcAnalisisCat[];
+};
+
+export type TerminoMcAnalisisCat = TerminoPorcAnalisisCat & {
+  pxLista: number;
+};
+
+export type DetalleMcAnalisisCat = {
+  volumenTotal: number;
+  terminos: TerminoMcAnalisisCat[];
+};
+
+function ordenarTerminos<T extends TerminoPorcAnalisisCat>(terminos: T[]): T[] {
+  return [...terminos].sort(
+    (a, b) => b.volumen - a.volumen || a.presentacionTexto.localeCompare(b.presentacionTexto, "es"),
+  );
+}
 
 /**
  * PORC. UTILIDAD promedio de una familia.
  * Cada presentación aporta una sola vez: el promedio de sus ítems, pesado por `presentacion_numerica`.
  * Si hay más de una unidad, se usa la de mayor volumen total.
  */
-export function porcUtilidadPonderadaPorPresentacion(
+export function detallePorcUtilidadPonderada(
   muestras: MuestraPorcPresentacion[],
-): number | null {
-  const porUnidad = new Map<string, Map<string, { volumen: number; porcs: number[] }>>();
+): { valor: number; detalle: DetallePorcAnalisisCat } | null {
+  const porUnidad = new Map<
+    string,
+    Map<string, { texto: string; volumen: number; porcs: number[] }>
+  >();
   for (const muestra of muestras) {
     if (!(muestra.volumen > 0) || !Number.isFinite(muestra.porcUtilidad)) continue;
     let grupos = porUnidad.get(muestra.unidadMedidaId);
@@ -45,6 +85,7 @@ export function porcUtilidadPonderadaPorPresentacion(
       porUnidad.set(muestra.unidadMedidaId, grupos);
     }
     const grupo = grupos.get(muestra.presentacionId) ?? {
+      texto: muestra.presentacionTexto,
       volumen: muestra.volumen,
       porcs: [],
     };
@@ -53,7 +94,7 @@ export function porcUtilidadPonderadaPorPresentacion(
     grupos.set(muestra.presentacionId, grupo);
   }
 
-  let elegidos: Map<string, { volumen: number; porcs: number[] }> | null = null;
+  let elegidos: Map<string, { texto: string; volumen: number; porcs: number[] }> | null = null;
   let mayorVolumen = 0;
   for (const grupos of porUnidad.values()) {
     let volumen = 0;
@@ -65,12 +106,101 @@ export function porcUtilidadPonderadaPorPresentacion(
   }
   if (!elegidos || mayorVolumen <= 0) return null;
 
+  const terminos: TerminoPorcAnalisisCat[] = [];
   let numerador = 0;
   for (const grupo of elegidos.values()) {
     const promedio = grupo.porcs.reduce((suma, valor) => suma + valor, 0) / grupo.porcs.length;
     numerador += grupo.volumen * promedio;
+    terminos.push({
+      presentacionTexto: grupo.texto,
+      volumen: grupo.volumen,
+      porcUtilidad: promedio,
+    });
   }
-  return Math.round((numerador / mayorVolumen) * 100) / 100;
+  return {
+    valor: Math.round((numerador / mayorVolumen) * 100) / 100,
+    detalle: { volumenTotal: mayorVolumen, terminos: ordenarTerminos(terminos) },
+  };
+}
+
+export function porcUtilidadPonderadaPorPresentacion(
+  muestras: MuestraPorcPresentacion[],
+): number | null {
+  return detallePorcUtilidadPonderada(muestras)?.valor ?? null;
+}
+
+export type MuestraMcPresentacion = MuestraPorcPresentacion & {
+  pxLista: number;
+};
+
+/**
+ * M.C. PONDERADO de una familia.
+ * Misma presentación y el mismo peso por volumen que el PORC. UTILIDAD.
+ * El valor de cada presentación es su PORC. UTILIDAD promedio × el PX promedio de **1 - GENERAL**.
+ */
+export function detalleMcPonderado(
+  muestras: MuestraMcPresentacion[],
+): { valor: number; detalle: DetalleMcAnalisisCat } | null {
+  const porUnidad = new Map<
+    string,
+    Map<string, { texto: string; volumen: number; porcs: number[]; pxs: number[] }>
+  >();
+  for (const muestra of muestras) {
+    if (!(muestra.volumen > 0) || !Number.isFinite(muestra.porcUtilidad)) continue;
+    if (!(muestra.pxLista > 0) || !Number.isFinite(muestra.pxLista)) continue;
+    let grupos = porUnidad.get(muestra.unidadMedidaId);
+    if (!grupos) {
+      grupos = new Map();
+      porUnidad.set(muestra.unidadMedidaId, grupos);
+    }
+    const grupo = grupos.get(muestra.presentacionId) ?? {
+      texto: muestra.presentacionTexto,
+      volumen: muestra.volumen,
+      porcs: [],
+      pxs: [],
+    };
+    grupo.volumen = muestra.volumen;
+    grupo.porcs.push(muestra.porcUtilidad);
+    grupo.pxs.push(muestra.pxLista);
+    grupos.set(muestra.presentacionId, grupo);
+  }
+
+  let elegidos: Map<
+    string,
+    { texto: string; volumen: number; porcs: number[]; pxs: number[] }
+  > | null = null;
+  let mayorVolumen = 0;
+  for (const grupos of porUnidad.values()) {
+    let volumen = 0;
+    for (const grupo of grupos.values()) volumen += grupo.volumen;
+    if (volumen > mayorVolumen) {
+      mayorVolumen = volumen;
+      elegidos = grupos;
+    }
+  }
+  if (!elegidos || mayorVolumen <= 0) return null;
+
+  const terminos: TerminoMcAnalisisCat[] = [];
+  let numerador = 0;
+  for (const grupo of elegidos.values()) {
+    const porc = grupo.porcs.reduce((suma, valor) => suma + valor, 0) / grupo.porcs.length;
+    const px = grupo.pxs.reduce((suma, valor) => suma + valor, 0) / grupo.pxs.length;
+    numerador += grupo.volumen * (porc / 100) * px;
+    terminos.push({
+      presentacionTexto: grupo.texto,
+      volumen: grupo.volumen,
+      porcUtilidad: porc,
+      pxLista: px,
+    });
+  }
+  return {
+    valor: Math.round((numerador / mayorVolumen) * 100) / 100,
+    detalle: { volumenTotal: mayorVolumen, terminos: ordenarTerminos(terminos) },
+  };
+}
+
+export function mcPonderadoPorPresentacion(muestras: MuestraMcPresentacion[]): number | null {
+  return detalleMcPonderado(muestras)?.valor ?? null;
 }
 export type PresentacionFamiliaAnalisisCat = {
   id: string;
@@ -293,12 +423,13 @@ export async function listarFamiliasPrioridadAnalisisCat(
       marca: { select: { nombre: true } },
     },
   });
-  const [porcs, categoriasMc] = await Promise.all([
-    porcUtilidadPromedioPorFamilia(filas.map((fila) => fila.id)),
+  const [metricas, categoriasMc] = await Promise.all([
+    metricasUtilidadPorFamilia(filas.map((fila) => fila.id)),
     listarFinAnaMcCategorias(),
   ]);
   return filas.map((fila, index) => {
-    const porcUtilidadPromedio = porcs.get(fila.id) ?? null;
+    const metrica = metricas.get(fila.id);
+    const porcUtilidadPromedio = metrica?.porcUtilidadPromedio ?? null;
     return {
       id: fila.id,
       marcaNombre: fila.marca.nombre,
@@ -306,15 +437,43 @@ export async function listarFamiliasPrioridadAnalisisCat(
       orden: fila.ordenPrioridad ?? index + 1,
       porcUtilidadPromedio,
       categoriaMc: resolverCategoriaMargenPxListas(porcUtilidadPromedio, categoriasMc),
+      mcPonderado: metrica?.mcPonderado ?? null,
+      detallePorc: metrica?.detallePorc ?? null,
+      detalleMc: metrica?.detalleMc ?? null,
     };
   });
 }
 
-async function porcUtilidadPromedioPorFamilia(
+async function metricasUtilidadPorFamilia(
   familiaIds: string[],
-): Promise<Map<string, number | null>> {
-  const salida = new Map<string, number | null>();
-  for (const id of familiaIds) salida.set(id, null);
+): Promise<
+  Map<
+    string,
+    {
+      porcUtilidadPromedio: number | null;
+      mcPonderado: number | null;
+      detallePorc: DetallePorcAnalisisCat | null;
+      detalleMc: DetalleMcAnalisisCat | null;
+    }
+  >
+> {
+  const salida = new Map<
+    string,
+    {
+      porcUtilidadPromedio: number | null;
+      mcPonderado: number | null;
+      detallePorc: DetallePorcAnalisisCat | null;
+      detalleMc: DetalleMcAnalisisCat | null;
+    }
+  >();
+  for (const id of familiaIds) {
+    salida.set(id, {
+      porcUtilidadPromedio: null,
+      mcPonderado: null,
+      detallePorc: null,
+      detalleMc: null,
+    });
+  }
   if (familiaIds.length === 0) return salida;
 
   const idLista = await idListaGeneralAnalisisCat();
@@ -330,7 +489,7 @@ async function porcUtilidadPromedioPorFamilia(
       familiaId: true,
       codTienda: true,
       presentacion: {
-        select: { id: true, unidadMedidaId: true, presentacionNumerica: true },
+        select: { id: true, texto: true, unidadMedidaId: true, presentacionNumerica: true },
       },
     },
   });
@@ -351,24 +510,40 @@ async function porcUtilidadPromedioPorFamilia(
     if (precio.porcUtilidad == null) continue;
     porcPorCodigo.set(precio.codTienda, Number(precio.porcUtilidad));
   }
+  const pxPorCodigo = await mapPxVentaDeLista(codigos, idLista);
 
-  const muestrasPorFamilia = new Map<string, MuestraPorcPresentacion[]>();
+  const muestrasPorcPorFamilia = new Map<string, MuestraPorcPresentacion[]>();
+  const muestrasMcPorFamilia = new Map<string, MuestraMcPresentacion[]>();
   for (const item of items) {
     const presentacion = item.presentacion;
     const porc = porcPorCodigo.get(item.codTienda);
     if (!item.familiaId || !presentacion || porc == null) continue;
-    const lista = muestrasPorFamilia.get(item.familiaId) ?? [];
-    lista.push({
+    const base: MuestraPorcPresentacion = {
       unidadMedidaId: presentacion.unidadMedidaId,
       presentacionId: presentacion.id,
+      presentacionTexto: presentacion.texto,
       volumen: Number(presentacion.presentacionNumerica),
       porcUtilidad: porc,
-    });
-    muestrasPorFamilia.set(item.familiaId, lista);
+    };
+    const listaPorc = muestrasPorcPorFamilia.get(item.familiaId) ?? [];
+    listaPorc.push(base);
+    muestrasPorcPorFamilia.set(item.familiaId, listaPorc);
+    const px = pxPorCodigo.get(item.codTienda);
+    if (px == null) continue;
+    const listaMc = muestrasMcPorFamilia.get(item.familiaId) ?? [];
+    listaMc.push({ ...base, pxLista: px });
+    muestrasMcPorFamilia.set(item.familiaId, listaMc);
   }
 
   for (const id of familiaIds) {
-    salida.set(id, porcUtilidadPonderadaPorPresentacion(muestrasPorFamilia.get(id) ?? []));
+    const porc = detallePorcUtilidadPonderada(muestrasPorcPorFamilia.get(id) ?? []);
+    const mc = detalleMcPonderado(muestrasMcPorFamilia.get(id) ?? []);
+    salida.set(id, {
+      porcUtilidadPromedio: porc?.valor ?? null,
+      mcPonderado: mc?.valor ?? null,
+      detallePorc: porc?.detalle ?? null,
+      detalleMc: mc?.detalle ?? null,
+    });
   }
   return salida;
 }

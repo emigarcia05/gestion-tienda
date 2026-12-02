@@ -42,7 +42,7 @@ export function itemDesdeOpcionPrioridad(
 const FILA_BUSQUEDA_GRID_BASE =
   "grid w-full items-center justify-items-stretch gap-1.5 px-2";
 
-/** COD. | DESCRIPCIÓN | PX. LISTA | PX C/ DESC. | STOCK | CATEGORÍA M.C */
+/** COD. | DESCRIPCIÓN | PX. LISTA | PX C/ DESC. | STOCK | RENTABILIDAD */
 export const FILA_BUSQUEDA_PRODUCTOS_GRID = cn(
   FILA_BUSQUEDA_GRID_BASE,
   "grid-cols-[5.5rem_minmax(0,1fr)_6.75rem_6.75rem_4rem_8.5rem]"
@@ -62,7 +62,7 @@ interface FacturaProductoBusquedaListaProps {
   lineas?: readonly FacturaLineaLocal[];
 }
 
-/** Grilla COD. / DESCRIPCIÓN / PX. LISTA / PX C/ DESC. / STOCK / CATEGORÍA M.C. */
+/** Grilla COD. / DESCRIPCIÓN / PX. LISTA / PX C/ DESC. / STOCK / RENTABILIDAD. */
 export default function FacturaProductoBusquedaLista({
   items,
   sucursalCodigo,
@@ -88,7 +88,7 @@ export default function FacturaProductoBusquedaLista({
         <span className={TYPEAHEAD_LISTBOX_CELL_CLASS}>PX. LISTA</span>
         <span className={TYPEAHEAD_LISTBOX_CELL_CLASS}>PX C/ DESC.</span>
         <span className={TYPEAHEAD_LISTBOX_CELL_CLASS}>STOCK</span>
-        <span className={TYPEAHEAD_LISTBOX_CELL_CLASS}>CATEGORÍA M.C</span>
+        <span className={TYPEAHEAD_LISTBOX_CELL_CLASS}>RENTABILIDAD</span>
       </div>
       <ul className={cn(TYPEAHEAD_LISTBOX_UL_CLASS, "flex-none overflow-visible")}>
         {items.map((item, idx) => {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import { ChevronDown, ChevronUp, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronUp, Info, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
@@ -29,6 +29,9 @@ import ClassicFilteredTableLayout from "@/components/shared/ClassicFilteredTable
 import FiltroBusquedaInput from "@/components/shared/FiltroBusquedaInput";
 import ToolbarActionButton from "@/components/shared/ToolbarActionButton";
 import AgregarFamiliaAnalisisCatModal from "@/components/proveedores/analisis-cat/AgregarFamiliaAnalisisCatModal";
+import DetalleCalculoFamiliaAnalisisCatModal, {
+  type InfoCalculoFamiliaAnalisisCat,
+} from "@/components/proveedores/analisis-cat/DetalleCalculoFamiliaAnalisisCatModal";
 import NuevaCombinacionAnalisisCatModal from "@/components/proveedores/analisis-cat/NuevaCombinacionAnalisisCatModal";
 import {
   asignarFamiliaCalidadAction,
@@ -44,6 +47,7 @@ import {
   quitarFamiliaCalidadAction,
 } from "@/actions/analisisCatFamilias";
 import { matchByMultiTerm } from "@/lib/busqueda";
+import { fmtPrecio } from "@/lib/format";
 import {
   ANALISIS_CAT_PANEL_CLASS,
   ANALISIS_CAT_STACK_CLASS,
@@ -100,6 +104,11 @@ function fmtPorcUtilidad(valor: number | null): string {
   })}%`;
 }
 
+function fmtMcPonderado(valor: number | null): string {
+  if (valor == null || Number.isNaN(valor)) return "";
+  return `$${fmtPrecio(valor)}`;
+}
+
 export default function AnalisisCatClient({
   combinaciones: combinacionesIniciales,
   calidades,
@@ -109,6 +118,7 @@ export default function AnalisisCatClient({
   const [combinaciones, setCombinaciones] = useState(combinacionesIniciales);
   const [comparacionId, setComparacionId] = useState<string | null>(null);
   const [familias, setFamilias] = useState<FamiliaPrioridadAnalisisCat[]>([]);
+  const [infoCalculo, setInfoCalculo] = useState<InfoCalculoFamiliaAnalisisCat | null>(null);
   const [cargandoFamilias, setCargandoFamilias] = useState(false);
   const [quitarPendingId, setQuitarPendingId] = useState<string | null>(null);
   const [quitarCombinacionPendingId, setQuitarCombinacionPendingId] = useState<string | null>(null);
@@ -616,22 +626,23 @@ export default function AnalisisCatClient({
                   <TableRow className="hover:bg-transparent">
                     <TableHead className="w-[14rem]">MARCA</TableHead>
                     <TableHead>FAMILIA</TableHead>
-                    <TableHead className="w-[10rem] text-right">PORC. UTILIDAD</TableHead>
+                    <TableHead className="w-[12rem] text-right">PORC. UTILIDAD</TableHead>
                     <TableHead className="w-[10rem]">CATEGORÍA M.C</TableHead>
+                    <TableHead className="w-[12rem] text-right">M.C. PONDERADO</TableHead>
                     {puedeEditar ? <TableHead className="w-[7.5rem]" /> : null}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {comparacion == null ? (
                     <EmptyTableRow
-                      colSpan={puedeEditar ? 5 : 4}
+                      colSpan={puedeEditar ? 6 : 5}
                       message="Elegí una comparación para ver sus familias."
                     />
                   ) : cargandoFamilias ? (
-                    <EmptyTableRow colSpan={puedeEditar ? 5 : 4} message="Cargando familias…" />
+                    <EmptyTableRow colSpan={puedeEditar ? 6 : 5} message="Cargando familias…" />
                   ) : familias.length === 0 ? (
                     <EmptyTableRow
-                      colSpan={puedeEditar ? 5 : 4}
+                      colSpan={puedeEditar ? 6 : 5}
                       message="Sin familias. Usá + para agregar."
                     />
                   ) : (
@@ -642,9 +653,65 @@ export default function AnalisisCatClient({
                           <TableCell className="celda-datos">{familia.marcaNombre}</TableCell>
                           <TableCell className="celda-datos">{familia.familiaNombre}</TableCell>
                           <TableCell className="celda-datos text-right tabular-nums">
-                            {fmtPorcUtilidad(familia.porcUtilidadPromedio)}
+                            <span className="inline-flex items-center justify-end gap-1">
+                              <span>{fmtPorcUtilidad(familia.porcUtilidadPromedio)}</span>
+                              {familia.detallePorc && familia.porcUtilidadPromedio != null ? (
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="icon-xs"
+                                  className="!size-6 !p-0 text-primary"
+                                  title="Cómo se calculó"
+                                  aria-label={`Cómo se calculó el porcentaje de utilidad de ${familia.familiaNombre}`}
+                                  onClick={() => {
+                                    if (
+                                      familia.detallePorc == null ||
+                                      familia.porcUtilidadPromedio == null
+                                    ) {
+                                      return;
+                                    }
+                                    setInfoCalculo({
+                                      tipo: "porc",
+                                      familiaNombre: familia.familiaNombre,
+                                      valor: familia.porcUtilidadPromedio,
+                                      detalle: familia.detallePorc,
+                                    });
+                                  }}
+                                >
+                                  <Info className="size-3.5" aria-hidden />
+                                </Button>
+                              ) : null}
+                            </span>
                           </TableCell>
                           <TableCell className="celda-datos">{familia.categoriaMc}</TableCell>
+                          <TableCell className="celda-datos text-right tabular-nums">
+                            <span className="inline-flex items-center justify-end gap-1">
+                              <span>{fmtMcPonderado(familia.mcPonderado)}</span>
+                              {familia.detalleMc && familia.mcPonderado != null ? (
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="icon-xs"
+                                  className="!size-6 !p-0 text-primary"
+                                  title="Cómo se calculó"
+                                  aria-label={`Cómo se calculó el margen ponderado de ${familia.familiaNombre}`}
+                                  onClick={() => {
+                                    if (familia.detalleMc == null || familia.mcPonderado == null) {
+                                      return;
+                                    }
+                                    setInfoCalculo({
+                                      tipo: "mc",
+                                      familiaNombre: familia.familiaNombre,
+                                      valor: familia.mcPonderado,
+                                      detalle: familia.detalleMc,
+                                    });
+                                  }}
+                                >
+                                  <Info className="size-3.5" aria-hidden />
+                                </Button>
+                              ) : null}
+                            </span>
+                          </TableCell>
                           {puedeEditar ? (
                             <TableCell className="celda-datos">
                               <div className="flex items-center justify-end gap-0.5">
@@ -734,6 +801,12 @@ export default function AnalisisCatClient({
         cargando={cargandoDisponibles}
         pendingId={asignarPendingId}
         onElegir={(id) => void confirmarFamilia(id)}
+      />
+      <DetalleCalculoFamiliaAnalisisCatModal
+        info={infoCalculo}
+        onOpenChange={(abierto) => {
+          if (!abierto) setInfoCalculo(null);
+        }}
       />
     </>
   );

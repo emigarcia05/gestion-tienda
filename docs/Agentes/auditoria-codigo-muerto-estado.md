@@ -2,9 +2,9 @@
 
 Plan de recorrido. No es un agente: no va en la tabla de `docs/Agentes/README.md`.
 
-- Siguiente: 72
+- Siguiente: 81
 - Total de pasos: 194
-- Hechos: 71
+- Hechos: 80
 - Archivos en el plan: 973
 
 Cada paso queda en pendiente hasta ejecutarse. Al cerrar un paso: estado `hecho`, líneas revisadas (las de abajo, antes de borrar), líneas eliminadas, porcentaje y dudosos.
@@ -84,15 +84,15 @@ Una tanda junta pasos pendientes seguidos. `src/app`: hasta 2.500 líneas o 8 pa
 69. src/components/marketing (1/4) — hecho — 1188 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
 70. src/components/marketing (2/4) — hecho — 1338 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
 71. src/components/marketing (3/4) — hecho — 1497 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
-72. src/components/marketing (4/4) — pendiente — 5 archivos, 666 líneas
-73. src/components/pedido-a-fabrica (1/2) — pendiente — 3 archivos, 1256 líneas
-74. src/components/pedido-a-fabrica (2/2) — pendiente — 1 archivos, 515 líneas
-75. src/components/pedidos (1/7) — pendiente — 8 archivos, 1371 líneas
-76. src/components/pedidos (2/7) — pendiente — 5 archivos, 1288 líneas
-77. src/components/pedidos (3/7) — pendiente — 4 archivos, 1464 líneas
-78. src/components/pedidos (4/7) — pendiente — 1 archivos, 1352 líneas
-79. src/components/pedidos (5/7) — pendiente — 4 archivos, 1048 líneas
-80. src/components/pedidos (6/7) — pendiente — 4 archivos, 1294 líneas
+72. src/components/marketing (4/4) — hecho — 666 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+73. src/components/pedido-a-fabrica (1/2) — hecho — 1233 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+74. src/components/pedido-a-fabrica (2/2) — hecho — 515 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+75. src/components/pedidos (1/7) — hecho — 1419 líneas revisadas, 229 eliminadas (16,14%). Dudosos: ninguno
+76. src/components/pedidos (2/7) — hecho — 1288 líneas revisadas, 654 eliminadas (50,78%). Dudosos: ninguno
+77. src/components/pedidos (3/7) — hecho — 1464 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+78. src/components/pedidos (4/7) — hecho — 1425 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+79. src/components/pedidos (5/7) — hecho — 1054 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+80. src/components/pedidos (6/7) — hecho — 1294 líneas revisadas, 280 eliminadas (21,64%). Dudosos: ninguno
 81. src/components/pedidos (7/7) — pendiente — 2 archivos, 517 líneas
 82. src/components/precios-competencia (1/2) — pendiente — 8 archivos, 1420 líneas
 83. src/components/precios-competencia (2/2) — pendiente — 2 archivos, 351 líneas
@@ -1383,11 +1383,12 @@ Archivos:
 
 ### 72. src/components/marketing (4/4)
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 666
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 0
+- Porcentaje: 0,00
+- Dudosos: ninguno
+- Nota: Los cinco archivos miden 666, como el plan. El calendario usa el cuadro de mando y el modal del día. La grilla, el cuadro y el modal del día usan el ícono de red. Ideas abre los dos modales de lectura. Imports se usan. Los comentarios son notas de negocio.
 
 Archivos:
 
@@ -1399,11 +1400,12 @@ Archivos:
 
 ### 73. src/components/pedido-a-fabrica (1/2)
 
-- Estado: pendiente
-- Líneas revisadas: 1256
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1233
+- Líneas eliminadas: 0
+- Porcentaje: 0,00
+- Dudosos: ninguno
+- Nota: El plan contaba 1256; los tres archivos miden 1233. La página de pedidos a fábrica importa el cliente. El cliente abre el modal de promedio. La tabla abre el detalle de sucursales y usa `DetalleSucursalesPedidoAFabricaVariante`. `ProveedorFabricaOption` se usa en el mismo archivo. Imports y helpers se usan. Los comentarios son notas de negocio.
 
 Archivos:
 
@@ -1413,11 +1415,12 @@ Archivos:
 
 ### 74. src/components/pedido-a-fabrica (2/2)
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 515
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 0
+- Porcentaje: 0,00
+- Dudosos: ninguno
+- Nota: El archivo mide 515, como el plan. El cliente de pedidos a fábrica importa la tabla y `FiltroSiNoPedidoAFabrica`. `totalPorSucursalesPedidoAFabrica` se usa en la tabla. Imports y helpers se usan. Los comentarios son notas de negocio.
 
 Archivos:
 
@@ -1425,11 +1428,12 @@ Archivos:
 
 ### 75. src/components/pedidos (1/7)
 
-- Estado: pendiente
-- Líneas revisadas: 1371
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1419
+- Líneas eliminadas: 229
+- Porcentaje: 16,14
+- Dudosos: ninguno
+- Nota: El plan contaba 1371; los ocho archivos miden 1419. Se borraron `CantidadPedidoModal.tsx` (132) y `CantidadPedidoUrgenteModal.tsx` (97): nadie los importaba y las guías no los nombran. Stock y el detalle de pedido abren agregar productos. Pedir mercadería abre tintométrico, borrar reposición y cant. a pedir. Compras recepcionadas abre su cliente. Reposición y reposición corp abren configurar. `OpcionBorrarReposicion` se importa. El resto de imports y helpers se usa. Los comentarios que quedan son notas de negocio.
 
 Archivos:
 
@@ -1444,11 +1448,12 @@ Archivos:
 
 ### 76. src/components/pedidos (2/7)
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 1288
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 654
+- Porcentaje: 50,78
+- Dudosos: ninguno
+- Nota: Los cinco archivos miden 1288, como el plan. Se borraron `FiltrosEnviarPedido.tsx` (323) y `FiltrosReposicion.tsx` (331): nadie los importaba. Se sacó el nombre de enviar pedido del comentario de `useFiltrosConBusqueda`. Compras usa `FiltrosCompras`. Historial usa `FiltrosHistorialPedidos` y `EstadoFiltroPedido`. Pedir mercadería usa `FiltrosPedidoUrgente`. Imports se usan. El comentario que queda es una nota de negocio.
 
 Archivos:
 
@@ -1460,11 +1465,12 @@ Archivos:
 
 ### 77. src/components/pedidos (3/7)
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 1464
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 0
+- Porcentaje: 0,00
+- Dudosos: ninguno
+- Nota: Los cuatro archivos miden 1464, como el plan. Pedir mercadería, tintométrico y pedidos a fábrica abren `GenerarPedidoToolbarButton`. Compras emitidas abre el historial, que abre el confirm de borrado. Tintométrico abre el alta de ítem y usa `NuevoItemTintometricoDraft`. Los tipos del botón se usan en el mismo archivo. Imports se usan. Los comentarios son notas de negocio.
 
 Archivos:
 
@@ -1475,11 +1481,12 @@ Archivos:
 
 ### 78. src/components/pedidos (4/7)
 
-- Estado: pendiente
-- Líneas revisadas: 1352
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1425
+- Líneas eliminadas: 0
+- Porcentaje: 0,00
+- Dudosos: ninguno
+- Nota: El plan contaba 1352; el archivo mide 1425. Compras recepcionadas y compras emitidas abren el modal. `PedidoHistoriaDetalleVariante` y `ProveedorRecepcionDirecta` se usan en el mismo archivo. Imports y helpers se usan. Los comentarios son notas de negocio.
 
 Archivos:
 
@@ -1487,11 +1494,12 @@ Archivos:
 
 ### 79. src/components/pedidos (5/7)
 
-- Estado: pendiente
-- Líneas revisadas: 1048
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1054
+- Líneas eliminadas: 0
+- Porcentaje: 0,00
+- Dudosos: ninguno
+- Nota: El plan contaba 1048; los cuatro archivos miden 1054. Compras, historial, balance IVA y control de comprobantes abren la lectura. Tintométrico y pedir mercadería entran desde sus páginas. Pedir mercadería monta el auto-refresh de IVA. Imports se usan. Los comentarios son notas de negocio.
 
 Archivos:
 
@@ -1502,11 +1510,12 @@ Archivos:
 
 ### 80. src/components/pedidos (6/7)
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 1294
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 280
+- Porcentaje: 21,64
+- Dudosos: ninguno
+- Nota: Los cuatro archivos miden 1294, como el plan. Se quitó la grilla `TablaPedidoUrgente` y el tipo `PedidoFilterValor`: nadie los importaba. Quedó `ProductoPedidoUrgente`, que usa `pedidoUrgenteCantidades`. Reposición usa el form y el selector de productos. El alta tintométrica abre la base. Imports de esos tres se usan. Los comentarios que quedan son notas de negocio. La guía no nombra la grilla eliminada.
 
 Archivos:
 
