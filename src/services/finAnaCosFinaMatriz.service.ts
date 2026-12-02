@@ -15,6 +15,7 @@ type DbClient = Prisma.TransactionClient;
  * - Si el par forma+entidad tiene cuotas: una fila por cuota.
  * - Si no: una fila con `cuota_id` null.
  * - Forma sin entidades: una fila con `terminal_id` null (entidad vacía en la grilla).
+ * - Una fila con cobros no se borra: queda `habilitado` false para no usarla en cobros nuevos.
  */
 export async function sincronizarMatrizFinAnaCosFina(tx: DbClient): Promise<void> {
   const [vinculos, pagosSinEntidad, cuotas, existentes] = await Promise.all([
@@ -120,7 +121,24 @@ export async function sincronizarMatrizFinAnaCosFina(tx: DbClient): Promise<void
   const huerfanosIds = existentes
     .filter((row) => !deseadoSet.has(claveMatriz(row.terminalId, row.pagoId, row.cuotaId)))
     .map((row) => row.id);
-  if (huerfanosIds.length > 0) {
-    await tx.finAnaCosFina.deleteMany({ where: { id: { in: huerfanosIds } } });
+  if (huerfanosIds.length === 0) return;
+
+  const conCobros = await tx.tesoreriaMovimiento.findMany({
+    where: { cxFinId: { in: huerfanosIds } },
+    select: { cxFinId: true },
+    distinct: ["cxFinId"],
+  });
+  const protegidos = new Set(
+    conCobros.flatMap((row) => (row.cxFinId ? [row.cxFinId] : []))
+  );
+  const borrables = huerfanosIds.filter((id) => !protegidos.has(id));
+  if (borrables.length > 0) {
+    await tx.finAnaCosFina.deleteMany({ where: { id: { in: borrables } } });
+  }
+  if (protegidos.size > 0) {
+    await tx.finAnaCosFina.updateMany({
+      where: { id: { in: [...protegidos] } },
+      data: { habilitado: false },
+    });
   }
 }

@@ -242,7 +242,7 @@ export default function GestionarMarcasFinAnaCosFinaModal({
                       <p className="min-w-0 flex-1 truncate text-left font-medium text-foreground">
                         {item.nombre}
                         <span className="ml-2 text-xs font-semibold text-muted-foreground">
-                          {item.habilitada ? "TRUE" : "FALSE"}
+                          {item.habilitada ? "HABILITADA" : "DESHABILITADO"}
                         </span>
                       </p>
                       {esEditor ? (

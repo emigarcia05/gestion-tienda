@@ -61,7 +61,6 @@ export default function FinAnaCosFinaPageClient({
   const [openGestionarMarcas, setOpenGestionarMarcas] = useState(false);
   const [openGestionarPagos, setOpenGestionarPagos] = useState(false);
   const [openGestionarCuotas, setOpenGestionarCuotas] = useState(false);
-  const [openGestionarMetodos, setOpenGestionarMetodos] = useState(false);
   const [openCalculoCxTotal, setOpenCalculoCxTotal] = useState(false);
 
   const filasState = useMemo(
@@ -141,14 +140,6 @@ export default function FinAnaCosFinaPageClient({
             >
               <Settings2 className="size-4 shrink-0" aria-hidden />
               Gestionar Entidades
-            </Button>
-            <Button
-              type="button"
-              onClick={() => setOpenGestionarMetodos(true)}
-              className="h-10 gap-2 px-4"
-            >
-              <Settings2 className="size-4 shrink-0" aria-hidden />
-              Gestionar Métodos
             </Button>
             <Button
               type="button"
@@ -320,14 +311,6 @@ export default function FinAnaCosFinaPageClient({
         onCatalogoChanged={handleCatalogoMarcasChanged}
       />
 
-      <GestionarMetodosFinAnaCosFinaModal
-        open={openGestionarMetodos}
-        onOpenChange={setOpenGestionarMetodos}
-        entidadesIniciales={marcas}
-        esEditor={esEditor}
-        onCatalogoChanged={handleCatalogoMarcasChanged}
-      />
-
       <GestionarCuotasFinAnaCosFinaModal
         open={openGestionarCuotas}
         onOpenChange={setOpenGestionarCuotas}
@@ -337,6 +320,14 @@ export default function FinAnaCosFinaPageClient({
       />
 
       <CalculoCxTotalFinAnaCosFinaModal open={openCalculoCxTotal} onOpenChange={setOpenCalculoCxTotal} />
+      <GestionarMetodosFinAnaCosFinaModal
+        open={openGestionarMetodos}
+        onOpenChange={setOpenGestionarMetodos}
+        entidadesIniciales={marcas}
+        esEditor={esEditor}
+        onCatalogoChanged={handleCatalogoMarcasChanged}
+      />
+
     </>
   );
 }

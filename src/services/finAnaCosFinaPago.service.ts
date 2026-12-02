@@ -212,27 +212,6 @@ export async function editarFinAnaCosFinaPago(
   const quitadas = actuales
     .map((row) => row.entidadId)
     .filter((entidadId) => !entidadIds.includes(entidadId));
-  if (quitadas.length > 0) {
-    const usadas = await prisma.finAnaCosFina.findMany({
-      where: {
-        pagoId: input.id,
-        terminalId: { in: quitadas },
-        movimientosTesoreria: { some: {} },
-      },
-      select: { terminal: { select: { nombre: true } } },
-    });
-    const nombres: string[] = [];
-    for (const fila of usadas) {
-      const nombre = fila.terminal?.nombre.toLocaleUpperCase("es-AR");
-      if (nombre && !nombres.includes(nombre)) nombres.push(nombre);
-    }
-    if (nombres.length > 0) {
-      return {
-        success: false,
-        error: `No se puede quitar ${nombres.join(", ")}: hay cobros registrados con esa forma de pago.`,
-      };
-    }
-  }
 
   try {
     const updated = await prisma.$transaction(async (tx) => {
@@ -256,6 +235,12 @@ export async function editarFinAnaCosFinaPago(
         await tx.cobrosFormaPagoEntidad.createMany({
           data: entidadIds.map((entidadId) => ({ pagoId: input.id, entidadId })),
           skipDuplicates: true,
+        });
+      }
+
+      if (quitadas.length > 0) {
+        await tx.cobrosCuotaVinculo.deleteMany({
+          where: { pagoId: input.id, entidadId: { in: quitadas } },
         });
       }
 
