@@ -66,8 +66,8 @@ export interface AppModalProps
   title: React.ReactNode;
   /** Contenido dinámico: formulario o datos. Se renderiza dentro de la card blanca centrada en el cuerpo. */
   children: React.ReactNode;
-  /** Botonera del footer. Centrada verticalmente; acciones principales con bg #0072BB (primary) y texto blanco; cancelar con variant="outline" o "ghost". */
-  actions: React.ReactNode;
+  /** Botonera del footer. `null` omite el pie (el cierre queda en la X). */
+  actions: React.ReactNode | null;
   /** Clases adicionales del contenedor raíz (DialogContent). */
   className?: string;
   /** Clases adicionales del contenedor interno (card blanca del cuerpo). */
@@ -165,15 +165,16 @@ export default function AppModal({
         </div>
       </div>
 
-      {/* Footer: azul oscuro; la botonera resalta por color de botón */}
-      <div
-        className={cn(
-          "pie-pagina pie-pagina--solido shrink-0 flex flex-row items-center justify-end gap-2 px-6 py-4",
-          footerClassName
-        )}
-      >
-        {actions}
-      </div>
+      {actions != null ? (
+        <div
+          className={cn(
+            "pie-pagina pie-pagina--solido shrink-0 flex flex-row items-center justify-end gap-2 px-6 py-4",
+            footerClassName
+          )}
+        >
+          {actions}
+        </div>
+      ) : null}
     </DialogContent>
   );
 }

@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useRef } from "react";
 import { ArrowDown, ArrowUp, Plus } from "lucide-react";
 import AppModal from "@/components/shared/AppModal";
 import { Button } from "@/components/ui/button";
@@ -42,17 +41,10 @@ export default function FacturaPrioridadOfertaModal({
   onOpenChange,
   onElegir,
 }: Props) {
-  const continuarRef = useRef<HTMLButtonElement>(null);
   const abierto = item != null;
   const opciones = item?.prioridadVenta?.opciones ?? [];
   const categoriaNombre = item?.prioridadVenta?.categoriaNombre ?? "";
   const pxElegida = item?.pxLista ?? 0;
-
-  useEffect(() => {
-    if (!abierto) return;
-    const id = requestAnimationFrame(() => continuarRef.current?.focus());
-    return () => cancelAnimationFrame(id);
-  }, [abierto]);
 
   return (
     <Dialog open={abierto && opciones.length > 0} onOpenChange={onOpenChange}>
@@ -61,18 +53,7 @@ export default function FacturaPrioridadOfertaModal({
         className="max-w-[72rem]"
         title="PROD. CON ALTERNATIVAS"
         padding="sm"
-        actions={
-          <Button
-            ref={continuarRef}
-            type="button"
-            onClick={() => {
-              if (!item) return;
-              onElegir(item);
-            }}
-          >
-            Continuar Con Opcion Elegida
-          </Button>
-        }
+        actions={null}
       >
         <p className="mb-3 text-center text-sm font-semibold text-foreground">
           Por cuestiones de rentabilidad, en la categoria
