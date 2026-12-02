@@ -12,6 +12,8 @@ interface FamiliaOpcion {
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  rubroNombre: string;
+  subrubroNombre: string;
   familias: FamiliaOpcion[];
   cargando: boolean;
   pendingId: string | null;
@@ -21,11 +23,14 @@ interface Props {
 export default function AgregarFamiliaAnalisisCatModal({
   open,
   onOpenChange,
+  rubroNombre,
+  subrubroNombre,
   familias,
   cargando,
   pendingId,
   onElegir,
 }: Props) {
+  const tituloComparacion = [rubroNombre, subrubroNombre].filter((parte) => parte.trim()).join(" · ");
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <AppModal
@@ -40,11 +45,14 @@ export default function AgregarFamiliaAnalisisCatModal({
         }
       >
         <div className="min-h-0 flex-1 overflow-y-auto">
+          <p className="px-1 pb-2 text-center text-xs font-bold uppercase tracking-wide text-foreground">
+            {tituloComparacion}
+          </p>
           {cargando ? (
             <p className="px-1 py-4 text-sm text-muted-foreground">Cargando familias…</p>
           ) : familias.length === 0 ? (
             <p className="px-1 py-4 text-sm text-muted-foreground">
-              No hay familias de este rubro y subrubro sin calidad.
+              No hay familias de {tituloComparacion} sin calidad.
             </p>
           ) : (
             <ul className="flex flex-col">

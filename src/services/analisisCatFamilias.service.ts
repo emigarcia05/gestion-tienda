@@ -288,10 +288,15 @@ export async function listarFamiliasDisponiblesAnalisisCat(
   rubroId: string,
   subrubroId: string,
 ): Promise<{ id: string; familiaNombre: string }[]> {
+  const subrubro = await prisma.prodSubRubro.findFirst({
+    where: { id: subrubroId, idRubro: rubroId },
+    select: { id: true },
+  });
+  if (!subrubro) return [];
   return prisma.prodFamilia.findMany({
     where: {
       idRubro: rubroId,
-      idSubRubro: subrubroId,
+      idSubRubro: subrubro.id,
       idCalidad: null,
       ...FAMILIA_CON_LISTA,
     },
@@ -306,16 +311,25 @@ export async function asignarFamiliaCalidadAnalisisCat(input: {
   calidadId: string;
   familiaId: string;
 }): Promise<{ ok: true } | { ok: false; error: string }> {
+  const subrubro = await prisma.prodSubRubro.findFirst({
+    where: { id: input.subrubroId, idRubro: input.rubroId },
+    select: { id: true },
+  });
+  if (!subrubro) {
+    return { ok: false, error: "La familia no coincide con el rubro y el subrubro de la comparación." };
+  }
   const familia = await prisma.prodFamilia.findFirst({
     where: {
       id: input.familiaId,
       idRubro: input.rubroId,
-      idSubRubro: input.subrubroId,
+      idSubRubro: subrubro.id,
       ...FAMILIA_CON_LISTA,
     },
     select: { id: true, idCalidad: true },
   });
-  if (!familia) return { ok: false, error: "La familia no está en ese rubro y subrubro." };
+  if (!familia) {
+    return { ok: false, error: "La familia no coincide con el rubro y el subrubro de la comparación." };
+  }
   if (familia.idCalidad) return { ok: false, error: "La familia ya tiene una calidad." };
 
   const calidad = await prisma.prodCalidad.findUnique({

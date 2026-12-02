@@ -1,16 +1,22 @@
 import { z } from "zod";
-import { prismaCuidSchema } from "@/lib/validations/common";
+import { prismaIdSchema } from "@/lib/validations/common";
+
+/**
+ * Rubro, subrubro, familia y presentación: CUID de Prisma o UUID del backfill SQL.
+ * `prod_calidad` es semilla fija y no entra en este esquema.
+ */
+const catalogoIdSchema = prismaIdSchema;
 
 /** Id de `prod_calidad` (semilla fija, no es un cuid de Prisma). */
 const calidadIdSchema = z.string().trim().min(1).max(40);
 
 export const subrubrosAnalisisCatSchema = z.object({
-  rubroId: prismaCuidSchema,
+  rubroId: catalogoIdSchema,
 });
 
 export const familiasDisponiblesAnalisisCatSchema = z.object({
-  rubroId: prismaCuidSchema,
-  subrubroId: prismaCuidSchema,
+  rubroId: catalogoIdSchema,
+  subrubroId: catalogoIdSchema,
 });
 
 export const familiasPrioridadAnalisisCatSchema = familiasDisponiblesAnalisisCatSchema.extend({
@@ -18,33 +24,33 @@ export const familiasPrioridadAnalisisCatSchema = familiasDisponiblesAnalisisCat
 });
 
 export const asignarFamiliaCalidadSchema = familiasPrioridadAnalisisCatSchema.extend({
-  familiaId: prismaCuidSchema,
+  familiaId: catalogoIdSchema,
 });
 
 export const quitarFamiliaCalidadSchema = z.object({
-  familiaId: prismaCuidSchema,
+  familiaId: catalogoIdSchema,
 });
 
 export const moverFamiliaCalidadSchema = z.object({
-  familiaId: prismaCuidSchema,
+  familiaId: catalogoIdSchema,
   direccion: z.enum(["subir", "bajar"]),
 });
 
 export const presentacionesFamiliaSchema = z.object({
-  familiaId: prismaCuidSchema,
+  familiaId: catalogoIdSchema,
 });
 
 export const itemsFamiliaPresentacionSchema = z.object({
-  familiaId: prismaCuidSchema,
-  presentacionId: prismaCuidSchema,
+  familiaId: catalogoIdSchema,
+  presentacionId: catalogoIdSchema,
 });
 
 export const crearCombinacionAnalisisCatSchema = z.object({
-  rubroId: prismaCuidSchema,
-  subrubroId: prismaCuidSchema,
+  rubroId: catalogoIdSchema,
+  subrubroId: catalogoIdSchema,
   calidadId: calidadIdSchema,
 });
 
 export const quitarCombinacionAnalisisCatSchema = z.object({
-  id: prismaCuidSchema,
+  id: catalogoIdSchema,
 });

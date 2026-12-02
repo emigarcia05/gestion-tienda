@@ -5,6 +5,13 @@ import { ChevronDown, ChevronUp, Loader2, Plus, Trash2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   Table,
   TableBody,
   TableCell,
@@ -13,6 +20,11 @@ import {
   TableRow,
   EmptyTableRow,
 } from "@/components/ui/table";
+import {
+  FilaFiltrosDesplegables,
+  FiltroIndividualContainer,
+  SELECT_TRIGGER_FILTER_CLASS,
+} from "@/components/FilterBar";
 import ClassicFilteredTableLayout from "@/components/shared/ClassicFilteredTableLayout";
 import FiltroBusquedaInput from "@/components/shared/FiltroBusquedaInput";
 import ToolbarActionButton from "@/components/shared/ToolbarActionButton";
@@ -64,6 +76,19 @@ interface Props {
   rol: Rol;
 }
 
+const FILTRO_TODOS = "todos";
+
+function distintosPorId<T extends { id: string; nombre: string }>(items: T[]): T[] {
+  const vistos = new Set<string>();
+  const salida: T[] = [];
+  for (const item of items) {
+    if (vistos.has(item.id)) continue;
+    vistos.add(item.id);
+    salida.push(item);
+  }
+  return salida.sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+}
+
 function fmtPorcUtilidad(valor: number | null): string {
   if (valor == null || Number.isNaN(valor)) return "";
   const redondeado = Math.round(valor * 100) / 100;
@@ -100,6 +125,9 @@ export default function AnalisisCatClient({
   const [cargandoDisponibles, setCargandoDisponibles] = useState(false);
   const [asignarPendingId, setAsignarPendingId] = useState<string | null>(null);
   const [consulta, setConsulta] = useState("");
+  const [filtroRubroId, setFiltroRubroId] = useState(FILTRO_TODOS);
+  const [filtroSubrubroId, setFiltroSubrubroId] = useState(FILTRO_TODOS);
+  const [filtroCalidadId, setFiltroCalidadId] = useState(FILTRO_TODOS);
   const { q, handleQChange, isDebouncing, ref } = useFiltrosConBusqueda({
     qActual: "",
     debounceMs: 300,
@@ -107,16 +135,82 @@ export default function AnalisisCatClient({
   });
 
   const comparacion = combinaciones.find((fila) => fila.id === comparacionId) ?? null;
+  const opcionesRubro = useMemo(
+    () => distintosPorId(combinaciones.map((fila) => fila.rubro)),
+    [combinaciones],
+  );
+  const opcionesSubrubro = useMemo(
+    () =>
+      distintosPorId(
+        combinaciones
+          .filter((fila) => filtroRubroId === FILTRO_TODOS || fila.rubro.id === filtroRubroId)
+          .map((fila) => fila.subrubro),
+      ),
+    [combinaciones, filtroRubroId],
+  );
+  const opcionesCalidad = useMemo(
+    () =>
+      distintosPorId(
+        combinaciones
+          .filter(
+            (fila) =>
+              (filtroRubroId === FILTRO_TODOS || fila.rubro.id === filtroRubroId) &&
+              (filtroSubrubroId === FILTRO_TODOS || fila.subrubro.id === filtroSubrubroId),
+          )
+          .map((fila) => fila.calidad),
+      ),
+    [combinaciones, filtroRubroId, filtroSubrubroId],
+  );
+  const rubroFiltro = opcionesRubro.some((opcion) => opcion.id === filtroRubroId)
+    ? filtroRubroId
+    : FILTRO_TODOS;
+  const subrubroFiltro = opcionesSubrubro.some((opcion) => opcion.id === filtroSubrubroId)
+    ? filtroSubrubroId
+    : FILTRO_TODOS;
+  const calidadFiltro = opcionesCalidad.some((opcion) => opcion.id === filtroCalidadId)
+    ? filtroCalidadId
+    : FILTRO_TODOS;
   const visibles = useMemo(
     () =>
-      combinaciones.filter((fila) =>
-        matchByMultiTerm(
-          [fila.rubro.nombre, fila.subrubro.nombre, fila.calidad.nombre],
-          consulta,
-        ),
+      combinaciones.filter(
+        (fila) =>
+          (rubroFiltro === FILTRO_TODOS || fila.rubro.id === rubroFiltro) &&
+          (subrubroFiltro === FILTRO_TODOS || fila.subrubro.id === subrubroFiltro) &&
+          (calidadFiltro === FILTRO_TODOS || fila.calidad.id === calidadFiltro) &&
+          matchByMultiTerm(
+            [fila.rubro.nombre, fila.subrubro.nombre, fila.calidad.nombre],
+            consulta,
+          ),
       ),
-    [combinaciones, consulta],
+    [combinaciones, rubroFiltro, subrubroFiltro, calidadFiltro, consulta],
   );
+
+  function elegirFiltroRubro(id: string) {
+    setFiltroRubroId(id);
+    if (id === FILTRO_TODOS) return;
+    const delRubro = combinaciones.filter((fila) => fila.rubro.id === id);
+    const subrubroSigue = delRubro.some((fila) => fila.subrubro.id === filtroSubrubroId);
+    if (!subrubroSigue) setFiltroSubrubroId(FILTRO_TODOS);
+    const conSub = subrubroSigue
+      ? delRubro.filter((fila) => fila.subrubro.id === filtroSubrubroId)
+      : delRubro;
+    if (!conSub.some((fila) => fila.calidad.id === filtroCalidadId)) {
+      setFiltroCalidadId(FILTRO_TODOS);
+    }
+  }
+
+  function elegirFiltroSubrubro(id: string) {
+    setFiltroSubrubroId(id);
+    if (id === FILTRO_TODOS) return;
+    const delPar = combinaciones.filter(
+      (fila) =>
+        (filtroRubroId === FILTRO_TODOS || fila.rubro.id === filtroRubroId) &&
+        fila.subrubro.id === id,
+    );
+    if (!delPar.some((fila) => fila.calidad.id === filtroCalidadId)) {
+      setFiltroCalidadId(FILTRO_TODOS);
+    }
+  }
 
   const cargarFamilias = useCallback(async (rubro: string, subrubro: string, calidad: string) => {
     setCargandoFamilias(true);
@@ -308,14 +402,70 @@ export default function AnalisisCatClient({
               <span className="min-w-0" aria-hidden />
             </header>
             <div className="shrink-0 border-b border-border px-3 py-2">
-              <FiltroBusquedaInput
-                id="analisis-cat-buscar-comparacion"
-                placeholder="BUSCAR POR RUBRO, SUBRUBRO O CALIDAD..."
-                value={q}
-                onChange={handleQChange}
-                isDebouncing={isDebouncing}
-                inputRef={ref}
-              />
+              <FilaFiltrosDesplegables columnas={4}>
+                <FiltroIndividualContainer
+                  activo={rubroFiltro !== FILTRO_TODOS}
+                  onLimpiar={() => setFiltroRubroId(FILTRO_TODOS)}
+                >
+                  <Select value={rubroFiltro} onValueChange={elegirFiltroRubro}>
+                    <SelectTrigger id="analisis-cat-filtro-rubro" className={SELECT_TRIGGER_FILTER_CLASS} aria-label="RUBRO">
+                      <SelectValue placeholder="RUBRO" />
+                    </SelectTrigger>
+                    <SelectContent position="popper" side="bottom" align="start" className="select-content-filtro">
+                      <SelectItem value={FILTRO_TODOS}>RUBRO</SelectItem>
+                      {opcionesRubro.map((opcion) => (
+                        <SelectItem key={opcion.id} value={opcion.id}>
+                          {opcion.nombre}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </FiltroIndividualContainer>
+                <FiltroIndividualContainer
+                  activo={subrubroFiltro !== FILTRO_TODOS}
+                  onLimpiar={() => setFiltroSubrubroId(FILTRO_TODOS)}
+                >
+                  <Select value={subrubroFiltro} onValueChange={elegirFiltroSubrubro}>
+                    <SelectTrigger id="analisis-cat-filtro-subrubro" className={SELECT_TRIGGER_FILTER_CLASS} aria-label="SUBRUBRO">
+                      <SelectValue placeholder="SUBRUBRO" />
+                    </SelectTrigger>
+                    <SelectContent position="popper" side="bottom" align="start" className="select-content-filtro">
+                      <SelectItem value={FILTRO_TODOS}>SUBRUBRO</SelectItem>
+                      {opcionesSubrubro.map((opcion) => (
+                        <SelectItem key={opcion.id} value={opcion.id}>
+                          {opcion.nombre}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </FiltroIndividualContainer>
+                <FiltroIndividualContainer
+                  activo={calidadFiltro !== FILTRO_TODOS}
+                  onLimpiar={() => setFiltroCalidadId(FILTRO_TODOS)}
+                >
+                  <Select value={calidadFiltro} onValueChange={setFiltroCalidadId}>
+                    <SelectTrigger id="analisis-cat-filtro-calidad" className={SELECT_TRIGGER_FILTER_CLASS} aria-label="CALIDAD">
+                      <SelectValue placeholder="CALIDAD" />
+                    </SelectTrigger>
+                    <SelectContent position="popper" side="bottom" align="start" className="select-content-filtro">
+                      <SelectItem value={FILTRO_TODOS}>CALIDAD</SelectItem>
+                      {opcionesCalidad.map((opcion) => (
+                        <SelectItem key={opcion.id} value={opcion.id}>
+                          {opcion.nombre}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </FiltroIndividualContainer>
+                <FiltroBusquedaInput
+                  id="analisis-cat-buscar-comparacion"
+                  placeholder="DESCRIPCION..."
+                  value={q}
+                  onChange={handleQChange}
+                  isDebouncing={isDebouncing}
+                  inputRef={ref}
+                />
+              </FilaFiltrosDesplegables>
             </div>
             <div className="contenedor-tabla-gestion min-h-0 flex-1">
               <Table variant="compact" scrollX={false} className="tabla-gestion-compacta">
@@ -513,6 +663,8 @@ export default function AnalisisCatClient({
       <AgregarFamiliaAnalisisCatModal
         open={modalFamilia}
         onOpenChange={setModalFamilia}
+        rubroNombre={comparacion?.rubro.nombre ?? ""}
+        subrubroNombre={comparacion?.subrubro.nombre ?? ""}
         familias={disponibles}
         cargando={cargandoDisponibles}
         pendingId={asignarPendingId}
