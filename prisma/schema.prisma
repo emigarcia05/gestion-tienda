@@ -1442,7 +1442,6 @@ model ListaPrecioProveedor {
   proveedor           Proveedor                            @relation(fields: [idProveedor], references: [id], onDelete: Cascade)
   precioRex           ProdPrecioRex?                       @relation(fields: [idPrecioRex], references: [id], onDelete: SetNull)
   prodTienda          ProdPropio?                          @relation(fields: [codTiendaVinculo], references: [codTienda], onDelete: SetNull)
-  itemsComparacion    ComparacionItem[]
   reglaDescEspecial   ProdPrecioDescEspecialReglaProducto?
   /**
    * Ítems tienda que usan esta fila como costo lista en Cx/Px Tienda.
@@ -1452,91 +1451,6 @@ model ListaPrecioProveedor {
   @@unique([idProveedor, codProdProveedor], map: "proveedores_prod_lista_id_proveedor_cod_prod_prov_key")
   @@index([idPrecioRex], map: "proveedores_prod_lista_id_precio_rex_idx")
   @@map("proveedores_prod_lista")
-}
-
-/**
- * Ítem de lista proveedor asignado a una subcategoría en Comp. Categorías (+ DTO. EXTRA, DIF % REF. MAN.).
- */
-model ComparacionItem {
-  id                         String   @id @default(cuid())
-  subcategoriaId             String   @map("subcategoria_id")
-  listaPrecioProveedorCodExt String   @map("cod_ext_prod_precios_provee")
-  dtoExtra                   Int?     @map("dto_extra") // 0-99, null si está vacío
-  difPxRefManual             Int?     @map("dif_px_ref_manual") // entero con signo % vs px referencia
-  createdAt                  DateTime @default(now()) @map("created_at")
-  updatedAt                  DateTime @updatedAt @map("updated_at")
-
-  subcategoria         SubcategoriaComparacion @relation(fields: [subcategoriaId], references: [id], onDelete: Cascade)
-  listaPrecioProveedor ListaPrecioProveedor    @relation(fields: [listaPrecioProveedorCodExt], references: [codExt], onDelete: Cascade)
-
-  @@unique([subcategoriaId, listaPrecioProveedorCodExt], map: "prod_comp_item_comparados_sub_cod_ext_ux")
-  @@index([subcategoriaId], map: "prod_comp_item_comparados_subcategoria_id_idx")
-  @@map("prod_comp_item_comparados")
-}
-
-/** Px de referencia de una subcategoría (`prod_comp_item_referencia`). */
-model ComparacionSubcategoriaRefComp {
-  id               String   @id @default(cuid())
-  subcategoriaId   String   @map("subcategoria_id")
-  refCodTienda     String   @map("ref_cod_tienda")
-  refCompetenciaId String   @map("ref_competencia_id")
-  orden            Int      @default(0) @map("orden")
-  createdAt        DateTime @default(now()) @map("created_at")
-  updatedAt        DateTime @updatedAt @map("updated_at")
-
-  subcategoria          SubcategoriaComparacion @relation(fields: [subcategoriaId], references: [id], onDelete: Cascade)
-  referenciaCompetencia ProdPrecioCompetencia   @relation(fields: [refCodTienda, refCompetenciaId], references: [codTienda, competenciaId], onDelete: Cascade)
-
-  @@unique([subcategoriaId, refCodTienda, refCompetenciaId], map: "prod_comp_item_referencia_sub_ref_ux")
-  @@index([subcategoriaId], map: "prod_comp_item_referencia_subcategoria_id_idx")
-  @@map("prod_comp_item_referencia")
-}
-
-// ─── Comparación por categorías (Categoria → Subcategoria) ───
-model CategoriaComparacion {
-  id        String   @id @default(cuid())
-  nombre    String
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
-
-  subcategorias SubcategoriaComparacion[]
-
-  @@map("prod_comp_categorias")
-}
-
-model SubcategoriaComparacion {
-  id                  String   @id @default(cuid())
-  categoriaId         String   @map("categoria_id")
-  nombre              String
-  costoCompraObjetivo Decimal? @map("costo_compra_objetivo") @db.Decimal(14, 4)
-  createdAt           DateTime @default(now()) @map("created_at")
-  updatedAt           DateTime @updatedAt @map("updated_at")
-
-  categoria              CategoriaComparacion           @relation(fields: [categoriaId], references: [id], onDelete: Cascade)
-  itemsComparados        ComparacionItem[]
-  referenciasCompetencia ComparacionSubcategoriaRefComp[]
-  familiasPrioridad      ComparacionFamilia[]
-
-  @@map("prod_comp_sub_cat")
-}
-
-/** Prioridad de venta de una subcategoría: familias de `prod_familias`, en orden. */
-model ComparacionFamilia {
-  id             String   @id @default(cuid())
-  subcategoriaId String   @map("subcategoria_id")
-  familiaId      String   @map("familia_id")
-  /** 1 = primera prioridad de venta. */
-  orden          Int      @map("orden")
-  createdAt      DateTime @default(now()) @map("created_at")
-  updatedAt      DateTime @updatedAt @map("updated_at")
-
-  subcategoria SubcategoriaComparacion @relation(fields: [subcategoriaId], references: [id], onDelete: Cascade)
-  familia      ProdFamilia             @relation(fields: [familiaId], references: [id], onDelete: Cascade)
-
-  @@unique([subcategoriaId, familiaId], map: "prod_comp_familias_sub_familia_ux")
-  @@unique([subcategoriaId, orden], map: "prod_comp_familias_sub_orden_ux")
-  @@index([familiaId], map: "prod_comp_familias_familia_id_idx")
-  @@map("prod_comp_familias")
 }
 
 // Catálogo de marcas; se alimenta desde el texto "marca" que viene de la API en prod_lista.
@@ -1690,8 +1604,7 @@ model ProdFamilia {
   marca        Marca           @relation(fields: [idMarca], references: [id], onDelete: Restrict)
   marcaLinea   ProdMarcaLinea? @relation(fields: [idMarcaLinea], references: [id], onDelete: Restrict)
   calidad      ProdCalidad?    @relation(fields: [idCalidad], references: [id], onDelete: Restrict)
-  prodTiendas            ProdPropio[]
-  prioridadesComparacion ComparacionFamilia[]
+  prodTiendas ProdPropio[]
 
   @@index([idRubro], map: "prod_familias_id_rubro_idx")
   @@index([idSubRubro], map: "prod_familias_id_sub_rubro_idx")
@@ -2122,9 +2035,8 @@ model ProdPrecioCompetencia {
   relevadoAt    DateTime? @map("relevado_at")
   updatedAt     DateTime  @updatedAt @map("updated_at")
 
-  prodTienda              ProdPropio                       @relation(fields: [codTienda], references: [codTienda], onDelete: Cascade)
-  competencia             ProdCompetencia                  @relation(fields: [competenciaId], references: [id], onDelete: Cascade)
-  referenciasComparacion ComparacionSubcategoriaRefComp[]
+  prodTienda  ProdPropio      @relation(fields: [codTienda], references: [codTienda], onDelete: Cascade)
+  competencia ProdCompetencia @relation(fields: [competenciaId], references: [id], onDelete: Cascade)
 
   @@id([codTienda, competenciaId])
   @@index([competenciaId], map: "prod_precios_competencia_competencia_id_idx")

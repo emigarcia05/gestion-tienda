@@ -61,58 +61,6 @@ export function calcPxCompraFinal(
   );
 }
 
-/** Inputs de `proveedores_prod_lista` para recalcular costo en Comp. Categorias. */
-export type DatosCostoComparacion = {
-  pxListaProveedor: number;
-  pxDolares: boolean;
-  cotizacionDolar: number;
-  dtoProveedor: number;
-  dtoMarca: number;
-  dtoRubro: number;
-  dtoCantidad: number;
-  dtoFinanciero: number;
-  cxTransporte: number;
-  descEspecial: number;
-  /** Moneda del ítem; si > 0, Px Final ignora descuentos y dto extra (sí aplica Cx. Transporte). */
-  pxPromoFijo: number | null;
-};
-
-/**
- * Costo sin IVA en **Comparacion por categorías**: misma fórmula que `px_compra_final_sin_iva`
- * más `dto_extra_comparacion` (persistido en `prod_comp_item_comparados`, no en `proveedores_prod_lista`).
- * Con Px Promo Fijo el dto extra **no** se aplica.
- */
-export function calcCostoComparacion(
-  datos: DatosCostoComparacion,
-  dtoExtraComparacion: number | null | undefined
-): number | null {
-  const hayPromo = datos.pxPromoFijo != null && datos.pxPromoFijo > 0;
-  if (!hayPromo && !(datos.pxListaProveedor > 0)) return null;
-  const base = listaPrecioBasePesos(
-    datos.pxListaProveedor,
-    datos.pxDolares,
-    datos.cotizacionDolar
-  );
-  const dtoExtra =
-    datos.pxPromoFijo != null && datos.pxPromoFijo > 0 ? 0 : (dtoExtraComparacion ?? 0);
-  const px = calcPxCompraFinal(
-    base,
-    datos.dtoRubro,
-    datos.dtoCantidad,
-    datos.cxTransporte,
-    datos.dtoProveedor,
-    datos.dtoMarca,
-    datos.dtoFinanciero,
-    dtoExtra,
-    datos.descEspecial,
-    datos.pxPromoFijo,
-    datos.cotizacionDolar,
-    datos.pxDolares
-  );
-  if (!Number.isFinite(px) || px <= 0) return null;
-  return roundPrecioListaTienda(px);
-}
-
 /**
  * Marcación / margen sobre costo **sin IVA** (lista tienda neto vs costo de compra).
  * Fórmula: ((px_lista_tienda / (1 + IVA%)) / costo_compra - 1) × 100.

@@ -75,7 +75,7 @@ export default function FacturaPrioridadOfertaModal({
         }
       >
         <p className="mb-3 text-center text-sm font-semibold text-foreground">
-          {`En la categoria ${categoriaNombre}`}
+          {`En la comparación ${categoriaNombre}`}
           <br />
           se puede ofrecer:
         </p>

@@ -47,8 +47,8 @@ export interface ProductoFacturaBusquedaItem {
   /** Promos de alcance ITEMS (DESC. ESPECIAL) de este código. */
   descEspeciales: DescPromoEspecialFactura[];
   /**
-   * Equivalentes de la subcategoría (mismo color, presentación y terminación),
-   * ordenados por prioridad de venta. `null` si no hay al menos dos opciones.
+   * Equivalentes de la comparación de Análisis Cat. (mismo color, presentación y terminación),
+   * ordenados por `orden_prioridad` de la familia. `null` si no hay al menos dos opciones.
    */
   prioridadVenta: ProductoFacturaPrioridadVenta | null;
 }
@@ -70,7 +70,7 @@ export interface ProductoFacturaOpcionPrioridad {
 }
 
 export interface ProductoFacturaPrioridadVenta {
-  /** Subcategoría de Análisis Cat. donde vive la prioridad. */
+  /** Comparación de Análisis Cat.: rubro · subrubro · calidad. */
   categoriaNombre: string;
   opciones: ProductoFacturaOpcionPrioridad[];
 }
@@ -82,7 +82,7 @@ type FilaEquivalencia = {
 };
 
 type FilaPrioridadFactura = {
-  subcategoriaId: string;
+  combinacionId: string;
   familiaId: string;
   orden: number;
   categoriaNombre: string;
@@ -147,10 +147,14 @@ function candidatoDesdeBusqueda(row: FilaBusquedaPrioridad): CandidatoPrioridadF
   };
 }
 
+function claveCombinacionFactura(idRubro: string, idSubRubro: string, idCalidad: string): string {
+  return `${idRubro}\0${idSubRubro}\0${idCalidad}`;
+}
+
 /**
- * Para cada ítem buscado, los equivalentes de una subcategoría
+ * Para cada ítem buscado, los equivalentes de su comparación de Análisis Cat.
  * (mismo color, presentación y terminación; vacío coincide con vacío),
- * ordenados por `prod_comp_familias.orden`. Hace falta al menos otra opción.
+ * ordenados por `prod_familias.orden_prioridad`. Hace falta al menos otra opción.
  */
 async function resolverPrioridadVentaPorCod(
   rows: FilaBusquedaPrioridad[]
@@ -160,40 +164,94 @@ async function resolverPrioridadVentaPorCod(
   if (conFamilia.length === 0) return vacio;
 
   const familiaIds = [...new Set(conFamilia.map((row) => row.familiaId as string))];
-  const propias = await prisma.comparacionFamilia.findMany({
-    where: { familiaId: { in: familiaIds } },
-    select: { subcategoriaId: true },
-  });
-  if (propias.length === 0) return vacio;
-
-  const subcategoriaIds = [...new Set(propias.map((fila) => fila.subcategoriaId))];
-  const prioridades = await prisma.comparacionFamilia.findMany({
-    where: { subcategoriaId: { in: subcategoriaIds } },
-    select: {
-      subcategoriaId: true,
-      familiaId: true,
-      orden: true,
-      subcategoria: { select: { nombre: true } },
+  const familiasBuscadas = await prisma.prodFamilia.findMany({
+    where: {
+      id: { in: familiaIds },
+      idCalidad: { not: null },
+      idSubRubro: { not: null },
+      ordenPrioridad: { not: null },
     },
-    orderBy: [{ orden: "asc" }],
+    select: {
+      id: true,
+      idRubro: true,
+      idSubRubro: true,
+      idCalidad: true,
+    },
   });
-  const porSubcategoria = new Map<string, FilaPrioridadFactura[]>();
-  for (const fila of prioridades) {
-    const lista = porSubcategoria.get(fila.subcategoriaId) ?? [];
-    lista.push({
-      subcategoriaId: fila.subcategoriaId,
-      familiaId: fila.familiaId,
-      orden: fila.orden,
-      categoriaNombre: fila.subcategoria.nombre,
+  if (familiasBuscadas.length === 0) return vacio;
+
+  const triples = new Map<string, { idRubro: string; idSubRubro: string; idCalidad: string }>();
+  for (const familia of familiasBuscadas) {
+    if (!familia.idSubRubro || !familia.idCalidad) continue;
+    const clave = claveCombinacionFactura(familia.idRubro, familia.idSubRubro, familia.idCalidad);
+    triples.set(clave, {
+      idRubro: familia.idRubro,
+      idSubRubro: familia.idSubRubro,
+      idCalidad: familia.idCalidad,
     });
-    porSubcategoria.set(fila.subcategoriaId, lista);
+  }
+  if (triples.size === 0) return vacio;
+
+  const combinaciones = await prisma.analisisCatCombinacion.findMany({
+    where: { OR: [...triples.values()] },
+    select: {
+      id: true,
+      idRubro: true,
+      idSubRubro: true,
+      idCalidad: true,
+      rubro: { select: { nombre: true } },
+      subRubro: { select: { nombre: true } },
+      calidad: { select: { nombre: true } },
+    },
+  });
+  if (combinaciones.length === 0) return vacio;
+
+  const comboPorClave = new Map(
+    combinaciones.map((combo) => [
+      claveCombinacionFactura(combo.idRubro, combo.idSubRubro, combo.idCalidad),
+      combo,
+    ]),
+  );
+  const familias = await prisma.prodFamilia.findMany({
+    where: {
+      OR: combinaciones.map((combo) => ({
+        idRubro: combo.idRubro,
+        idSubRubro: combo.idSubRubro,
+        idCalidad: combo.idCalidad,
+        ordenPrioridad: { not: null },
+      })),
+    },
+    select: {
+      id: true,
+      idRubro: true,
+      idSubRubro: true,
+      idCalidad: true,
+      ordenPrioridad: true,
+    },
+    orderBy: [{ ordenPrioridad: "asc" }],
+  });
+  const porComparacion = new Map<string, FilaPrioridadFactura[]>();
+  for (const familia of familias) {
+    if (familia.ordenPrioridad == null || !familia.idSubRubro || !familia.idCalidad) continue;
+    const combo = comboPorClave.get(
+      claveCombinacionFactura(familia.idRubro, familia.idSubRubro, familia.idCalidad),
+    );
+    if (!combo) continue;
+    const lista = porComparacion.get(combo.id) ?? [];
+    lista.push({
+      combinacionId: combo.id,
+      familiaId: familia.id,
+      orden: familia.ordenPrioridad,
+      categoriaNombre: `${combo.rubro.nombre} · ${combo.subRubro.nombre} · ${combo.calidad.nombre}`,
+    });
+    porComparacion.set(combo.id, lista);
   }
 
   const or: Prisma.ProdPropioWhereInput[] = [];
   const orVistos = new Set<string>();
   for (const row of conFamilia) {
     const familiaId = row.familiaId as string;
-    for (const filas of porSubcategoria.values()) {
+    for (const filas of porComparacion.values()) {
       if (!filas.some((fila) => fila.familiaId === familiaId)) continue;
       for (const fila of filas) {
         if (fila.familiaId === familiaId) continue;
@@ -260,7 +318,7 @@ async function resolverPrioridadVentaPorCod(
     let mejor: GrupoPrioridadResuelto | null = null;
     let ordenPropioMejor = -1;
 
-    for (const filas of porSubcategoria.values()) {
+    for (const filas of porComparacion.values()) {
       const propia = filas.find((fila) => fila.familiaId === familiaId);
       if (!propia) continue;
       const opciones: GrupoPrioridadResuelto["opciones"] = [];
