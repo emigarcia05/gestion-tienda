@@ -2,9 +2,9 @@
 
 Plan de recorrido. No es un agente: no va en la tabla de `docs/Agentes/README.md`.
 
-- Siguiente: 41
+- Siguiente: 59
 - Total de pasos: 194
-- Hechos: 40
+- Hechos: 58
 - Archivos en el plan: 973
 
 Cada paso queda en pendiente hasta ejecutarse. Al cerrar un paso: estado `hecho`, líneas revisadas (las de abajo, antes de borrar), líneas eliminadas, porcentaje y dudosos.
@@ -53,24 +53,24 @@ Una tanda junta pasos pendientes seguidos. `src/app`: hasta 2.500 líneas o 8 pa
 38. src/components/estadisticas-productos (2/5) — hecho — 600 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
 39. src/components/estadisticas-productos (3/5) — hecho — 1341 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
 40. src/components/estadisticas-productos (4/5) — hecho — 1460 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
-41. src/components/estadisticas-productos (5/5) — pendiente — 1 archivos, 716 líneas
-42. src/components/facturacion (1/10) — pendiente — 5 archivos, 1289 líneas
-43. src/components/facturacion (2/10) — pendiente — 3 archivos, 1500 líneas
-44. src/components/facturacion (3/10) — pendiente — 2 archivos, 1313 líneas
-45. src/components/facturacion (4/10) — pendiente — 1 archivos, 1291 líneas
-46. src/components/facturacion (5/10) — pendiente — 1 archivos, 1455 líneas
-47. src/components/facturacion (6/10) — pendiente — 2 archivos, 820 líneas
-48. src/components/facturacion (7/10) — pendiente — 2 archivos, 928 líneas
-49. src/components/facturacion (8/10) — pendiente — 1 archivos, 1232 líneas
-50. src/components/facturacion (9/10) — pendiente — 6 archivos, 1497 líneas
-51. src/components/facturacion (10/10) — pendiente — 3 archivos, 381 líneas
-52. src/components/finanzas (1/15) — pendiente — 6 archivos, 1445 líneas
-53. src/components/finanzas (2/15) — pendiente — 6 archivos, 1309 líneas
-54. src/components/finanzas (3/15) — pendiente — 8 archivos, 1320 líneas
-55. src/components/finanzas (4/15) — pendiente — 3 archivos, 978 líneas
-56. src/components/finanzas (5/15) — pendiente — 1 archivos, 656 líneas
-57. src/components/finanzas (6/15) — pendiente — 2 archivos, 1445 líneas
-58. src/components/finanzas (7/15) — pendiente — 6 archivos, 1486 líneas
+41. src/components/estadisticas-productos (5/5) — hecho — 0 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+42. src/components/facturacion (1/10) — hecho — 1289 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+43. src/components/facturacion (2/10) — hecho — 1500 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+44. src/components/facturacion (3/10) — hecho — 1404 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+45. src/components/facturacion (4/10) — hecho — 1291 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+46. src/components/facturacion (5/10) — hecho — 1455 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+47. src/components/facturacion (6/10) — hecho — 820 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+48. src/components/facturacion (7/10) — hecho — 928 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+49. src/components/facturacion (8/10) — hecho — 1232 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+50. src/components/facturacion (9/10) — hecho — 1541 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+51. src/components/facturacion (10/10) — hecho — 381 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+52. src/components/finanzas (1/15) — hecho — 878 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+53. src/components/finanzas (2/15) — hecho — 1410 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+54. src/components/finanzas (3/15) — hecho — 1320 líneas revisadas, 268 eliminadas (20,30%). Dudosos: ninguno
+55. src/components/finanzas (4/15) — hecho — 956 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+56. src/components/finanzas (5/15) — hecho — 674 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+57. src/components/finanzas (6/15) — hecho — 1455 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+58. src/components/finanzas (7/15) — hecho — 1525 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
 59. src/components/finanzas (8/15) — pendiente — 3 archivos, 1492 líneas
 60. src/components/finanzas (9/15) — pendiente — 2 archivos, 1084 líneas
 61. src/components/finanzas (10/15) — pendiente — 3 archivos, 1288 líneas
@@ -906,11 +906,12 @@ Archivos:
 
 ### 41. src/components/estadisticas-productos (5/5)
 
-- Estado: pendiente
-- Líneas revisadas: 716
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 0
+- Líneas eliminadas: 0
+- Porcentaje: 0,00
+- Dudosos: ninguno
+- Nota: `ImportarEstPorProdModal.tsx` ya no está en el repo. No se eliminó nada en este paso. `docs/BACKEND_GUIDELINES.md` todavía lo nombra; no se tocó la guía porque este paso no borró el archivo.
 
 Archivos:
 
@@ -918,11 +919,12 @@ Archivos:
 
 ### 42. src/components/facturacion (1/10)
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 1289
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 0
+- Porcentaje: 0,00
+- Dudosos: ninguno
+- Nota: La lista de clientes abre los detalles de asociados y proyectos. El typeahead lo usa el listado de facturas y la búsqueda avanzada lo usa el bloque de líneas. Los helpers y los imports de los cinco archivos se usan.
 
 Archivos:
 
@@ -934,11 +936,12 @@ Archivos:
 
 ### 43. src/components/facturacion (2/10)
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 1500
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 0
+- Porcentaje: 0,00
+- Dudosos: ninguno
+- Nota: El listado y la cuenta corriente abren los tres modales. El de cobros y el de detalle de cobro abren el detalle del comprobante. Finanzas y stock también abren el detalle. Los helpers y los imports se usan.
 
 Archivos:
 
@@ -948,11 +951,12 @@ Archivos:
 
 ### 44. src/components/facturacion (3/10)
 
-- Estado: pendiente
-- Líneas revisadas: 1313
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1404
+- Líneas eliminadas: 0
+- Porcentaje: 0,00
+- Dudosos: ninguno
+- Nota: El plan contaba 1313; los archivos miden 1404. El listado y la cuenta corriente abren el modal de PDF. Crear factura usa `FacturaCrearLineasBlock` y el tipo `FacturaRemitoSnapshot`. Los helpers y los imports se usan.
 
 Archivos:
 
@@ -961,11 +965,12 @@ Archivos:
 
 ### 45. src/components/facturacion (4/10)
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 1291
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 0
+- Porcentaje: 0,00
+- Dudosos: ninguno
+- Nota: `/ventas/ventas/crear` importa `FacturaCrearPageClient`. Los helpers de cliente, clase, emisión y las clases de cabecera se usan en el mismo archivo.
 
 Archivos:
 
@@ -973,11 +978,12 @@ Archivos:
 
 ### 46. src/components/facturacion (5/10)
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 1455
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 0
+- Porcentaje: 0,00
+- Dudosos: ninguno
+- Nota: `/ventas/clientes/cuentas-corrientes` y `/cc/[token]` importan `FacturaCuentaCorrientePageClient`. Los helpers de búsqueda, filtros y las tres vistas se usan en el mismo archivo.
 
 Archivos:
 
@@ -985,11 +991,12 @@ Archivos:
 
 ### 47. src/components/facturacion (6/10)
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 820
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 0
+- Porcentaje: 0,00
+- Dudosos: ninguno
+- Nota: `FacturaCrearLineasBlock` abre los dos modales. Los helpers de porcentaje, pesos y forma de pago se usan en `FacturaDescuentoModal`.
 
 Archivos:
 
@@ -998,11 +1005,12 @@ Archivos:
 
 ### 48. src/components/facturacion (7/10)
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 928
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 0
+- Porcentaje: 0,00
+- Dudosos: ninguno
+- Nota: Crear factura abre los dos modales. El bloque de líneas también abre el de comentario. `FacturaGenerarComprobanteAccion` se usa en el mismo archivo. Los helpers de cobro y PDF se usan.
 
 Archivos:
 
@@ -1011,11 +1019,12 @@ Archivos:
 
 ### 49. src/components/facturacion (8/10)
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 1232
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 0
+- Porcentaje: 0,00
+- Dudosos: ninguno
+- Nota: `/ventas/ventas/comprobantes` y `/presupuestos` importan `FacturaListadoPageClient`. Los filtros, las acciones de fila y los dos `colgroup` se usan.
 
 Archivos:
 
@@ -1023,11 +1032,12 @@ Archivos:
 
 ### 50. src/components/facturacion (9/10)
 
-- Estado: pendiente
-- Líneas revisadas: 1497
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1541
+- Líneas eliminadas: 0
+- Porcentaje: 0,00
+- Dudosos: ninguno
+- Nota: El plan contaba 1497; los seis archivos miden 1541. Crear factura abre movimientos y stock. La cuenta corriente abre el pago. La lista de búsqueda usa las celdas de stock y de desc. especial. `opcionesPrioridadMejores`, `itemDesdeOpcionPrioridad` y `FILA_BUSQUEDA_PRODUCTOS_GRID` se usan.
 
 Archivos:
 
@@ -1040,11 +1050,12 @@ Archivos:
 
 ### 51. src/components/facturacion (10/10)
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 381
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 0
+- Porcentaje: 0,00
+- Dudosos: ninguno
+- Nota: El bloque de líneas abre PX sugeridos y tintométrico. Crear factura abre el saldo del cliente. Los helpers de precio y código de color se usan en el modal tintométrico.
 
 Archivos:
 
@@ -1054,11 +1065,12 @@ Archivos:
 
 ### 52. src/components/finanzas (1/15)
 
-- Estado: pendiente
-- Líneas revisadas: 1445
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 878
+- Líneas eliminadas: 0
+- Porcentaje: 0,00
+- Dudosos: ninguno
+- Nota: El plan contaba 1445. `BalanceMensualDetalleGastosPorRubroModal.tsx` y `BalanceMensualDetalleGastosRubroModal.tsx` ya no están; no se borraron en este paso. Los otros cuatro archivos suman 878. Tesorería abre el monto de caja; IVA e IIBB usan el ajuste de saldo; el balance mensual abre el detalle por rubro y el histórico. Los helpers se usan. `AjusteSaldoLibroInput` se usa en el mismo archivo.
 
 Archivos:
 
@@ -1071,11 +1083,12 @@ Archivos:
 
 ### 53. src/components/finanzas (2/15)
 
-- Estado: pendiente
-- Líneas revisadas: 1309
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1410
+- Líneas eliminadas: 0
+- Porcentaje: 0,00
+- Dudosos: ninguno
+- Nota: El plan contaba 1309; los seis archivos miden 1410. Costos financieros abre el cálculo de Cx Total. Tesorería abre los cheques emitidos. Comp. compras usa el cliente de control. El catálogo de gastos abre los dos modales de alta. `CeldaVerComprobante` la usan IVA, IIBB, Cx Merc y Cx Fin. `NivelCatalogo`, `ProveedorOpcionGastoFinal` y `FinBalGastoFinalFilaHermana` se usan.
 
 Archivos:
 
@@ -1088,11 +1101,12 @@ Archivos:
 
 ### 54. src/components/finanzas (3/15)
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 1320
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 268
+- Porcentaje: 20,30
+- Dudosos: ninguno
+- Nota: Se eliminó `CrearEntidadTesoreriaModal.tsx` (268 líneas): nadie lo importaba. El resto se usa: tesorería abre editar y eliminar caja; vencimientos y movimientos abren el detalle; la tabla de costos financieros abre el editor; el catálogo y los gastos abren sus modales de baja. `categoriaDetalleMovimiento` se usa en su archivo.
 
 Archivos:
 
@@ -1107,11 +1121,12 @@ Archivos:
 
 ### 55. src/components/finanzas (4/15)
 
-- Estado: pendiente
-- Líneas revisadas: 978
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 956
+- Líneas eliminadas: 0
+- Porcentaje: 0,00
+- Dudosos: ninguno
+- Nota: El plan contaba 978; los tres archivos miden 956. Cx Merc y Cx Fin usan `FiltrosFinBalCx`. Cobros Cx Fina y margen de contribución importan sus clientes. `FiltrosBalCxValores` se usa en el mismo archivo. Los helpers de filtros y de columnas se usan.
 
 Archivos:
 
@@ -1121,11 +1136,12 @@ Archivos:
 
 ### 56. src/components/finanzas (5/15)
 
-- Estado: pendiente
-- Líneas revisadas: 656
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 674
+- Líneas eliminadas: 0
+- Porcentaje: 0,00
+- Dudosos: ninguno
+- Nota: El plan contaba 656; el archivo mide 674. `/finanzas/balance/gastos` importa `FinanzasBalanceGastosPageClient`. Los filtros de mes, año, tipo y estado, y la carga del mes, se usan.
 
 Archivos:
 
@@ -1133,11 +1149,12 @@ Archivos:
 
 ### 57. src/components/finanzas (6/15)
 
-- Estado: pendiente
-- Líneas revisadas: 1445
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1455
+- Líneas eliminadas: 0
+- Porcentaje: 0,00
+- Dudosos: ninguno
+- Nota: El plan contaba 1445; los dos archivos miden 1455. `/finanzas/balance/balance-mensual` importa el cliente del balance. `/finanzas/tesoreria/movimientos` importa el de movimientos. La grilla, los modales de detalle y los filtros de periodo se usan.
 
 Archivos:
 
@@ -1146,11 +1163,12 @@ Archivos:
 
 ### 58. src/components/finanzas (7/15)
 
-- Estado: pendiente
-- Líneas revisadas: 1486
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1525
+- Líneas eliminadas: 0
+- Porcentaje: 0,00
+- Dudosos: ninguno
+- Nota: El plan contaba 1486; los seis archivos miden 1525. Cajas, vencimientos de gastos, flujo de fondos, IVA, IIBB y Cx Fin Cobros importan sus clientes. Los colgroups, los ajustes y los helpers de importe se usan. Las props exportadas se usan en el mismo archivo.
 
 Archivos:
 

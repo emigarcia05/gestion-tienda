@@ -8,6 +8,7 @@ import type { ActionResult } from "@/lib/types";
 import {
   asignarFamiliaCalidadSchema,
   crearCombinacionAnalisisCatSchema,
+  editarCombinacionAnalisisCatSchema,
   familiasDisponiblesAnalisisCatSchema,
   familiasPrioridadAnalisisCatSchema,
   itemsFamiliaPresentacionSchema,
@@ -20,6 +21,7 @@ import {
 import {
   asignarFamiliaCalidadAnalisisCat,
   crearCombinacionAnalisisCat,
+  editarCombinacionAnalisisCat,
   listarCombinacionesAnalisisCat,
   listarFamiliasDisponiblesAnalisisCat,
   listarFamiliasPrioridadAnalisisCat,
@@ -90,6 +92,16 @@ export async function crearCombinacionAnalisisCatAction(raw: unknown): Promise<A
   const parsed = crearCombinacionAnalisisCatSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, error: "La combinación no es válida." };
   const res = await crearCombinacionAnalisisCat(parsed.data);
+  if (!res.ok) return res;
+  revalidatePath(PATH);
+  return { ok: true, data: undefined };
+}
+
+export async function editarCombinacionAnalisisCatAction(raw: unknown): Promise<ActionResult> {
+  if (!(await puedeEditar())) return sinPermisoEditar();
+  const parsed = editarCombinacionAnalisisCatSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, error: "La combinación no es válida." };
+  const res = await editarCombinacionAnalisisCat(parsed.data);
   if (!res.ok) return res;
   revalidatePath(PATH);
   return { ok: true, data: undefined };

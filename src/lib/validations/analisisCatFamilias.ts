@@ -54,3 +54,7 @@ export const crearCombinacionAnalisisCatSchema = z.object({
 export const quitarCombinacionAnalisisCatSchema = z.object({
   id: catalogoIdSchema,
 });
+
+export const editarCombinacionAnalisisCatSchema = crearCombinacionAnalisisCatSchema.extend({
+  id: catalogoIdSchema,
+});

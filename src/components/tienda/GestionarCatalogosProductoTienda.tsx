@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import GestionarFamiliasModal from "@/components/tienda/GestionarFamiliasModal";
-import GestionarLineasMarcaModal from "@/components/tienda/GestionarLineasMarcaModal";
 import GestionarMarcasModal from "@/components/tienda/GestionarMarcasModal";
 import GestionarRubrosModal from "@/components/tienda/GestionarRubrosModal";
 import GestionarEstPorProdColoresModal from "@/components/estadisticas-productos/GestionarEstPorProdColoresModal";
@@ -80,6 +79,8 @@ export default function GestionarCatalogosProductoTienda({
 
   const altaRubro = altaDirecta && abierto === "rubros";
   const altaSubRubro = altaDirecta && abierto === "subRubros";
+  const altaMarca = altaDirecta && abierto === "marcas";
+  const altaLinea = altaDirecta && abierto === "lineas";
 
   return (
     <>
@@ -91,22 +92,14 @@ export default function GestionarCatalogosProductoTienda({
         onCreado={(id) => onCreado?.("familias", id)}
         onCatalogoChanged={onCatalogoChanged}
       />
-      <GestionarLineasMarcaModal
-        open={abierto === "lineas"}
-        onOpenChange={cerrar}
-        esEditor={esEditor}
-        soloCrear={altaDirecta && abierto === "lineas"}
-        marcaId={marcaPadre?.id ?? null}
-        marcaNombre={marcaPadre?.nombre ?? null}
-        onCreado={(id) => onCreado?.("lineas", id)}
-        onCatalogoChanged={onCatalogoChanged}
-      />
       <GestionarMarcasModal
-        open={abierto === "marcas"}
+        open={abierto === "marcas" || abierto === "lineas"}
         onOpenChange={cerrar}
         esEditor={esEditor}
-        soloCrear={altaDirecta && abierto === "marcas"}
-        onCreado={(id) => onCreado?.("marcas", id)}
+        soloCrear={altaLinea ? "linea" : altaMarca ? "marca" : false}
+        marcaPadreId={marcaPadre?.id ?? null}
+        marcaPadreNombre={marcaPadre?.nombre ?? null}
+        onCreado={(id) => onCreado?.(altaLinea ? "lineas" : "marcas", id)}
         onCatalogoChanged={onCatalogoChanged}
       />
       <GestionarRubrosModal

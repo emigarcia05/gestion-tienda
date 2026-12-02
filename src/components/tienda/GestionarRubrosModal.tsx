@@ -244,7 +244,7 @@ export default function GestionarRubrosModal({
         onOpenChange={(next) => !pending && !borrando && !form && !borrarTarget && onOpenChange(next)}
       >
         <AppModal
-          title="GESTIONAR RUBROS"
+          title="GESTIONAR RUBROS & SUBRUBROS"
           size="lg"
           className="max-w-xl"
           scrollBody

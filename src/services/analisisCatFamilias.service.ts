@@ -157,6 +157,82 @@ export async function crearCombinacionAnalisisCat(input: {
   return { ok: true };
 }
 
+export async function editarCombinacionAnalisisCat(input: {
+  id: string;
+  rubroId: string;
+  subrubroId: string;
+  calidadId: string;
+}): Promise<{ ok: true } | { ok: false; error: string }> {
+  const actual = await prisma.analisisCatCombinacion.findUnique({
+    where: { id: input.id },
+    select: { id: true, idRubro: true, idSubRubro: true, idCalidad: true },
+  });
+  if (!actual) return { ok: false, error: "La combinación no existe." };
+
+  const subrubro = await prisma.prodSubRubro.findFirst({
+    where: { id: input.subrubroId, idRubro: input.rubroId },
+    select: { id: true },
+  });
+  if (!subrubro) return { ok: false, error: "Ese subrubro no pertenece al rubro." };
+  const calidad = await prisma.prodCalidad.findUnique({
+    where: { id: input.calidadId },
+    select: { id: true },
+  });
+  if (!calidad) return { ok: false, error: "La calidad no existe." };
+
+  const misma =
+    actual.idRubro === input.rubroId &&
+    actual.idSubRubro === input.subrubroId &&
+    actual.idCalidad === input.calidadId;
+  if (misma) return { ok: true };
+
+  const ya = await prisma.analisisCatCombinacion.findFirst({
+    where: {
+      id: { not: actual.id },
+      idRubro: input.rubroId,
+      idSubRubro: input.subrubroId,
+      idCalidad: input.calidadId,
+    },
+    select: { id: true },
+  });
+  if (ya) return { ok: false, error: "Esa combinación ya existe." };
+
+  const dondeFamilias = {
+    idRubro: actual.idRubro,
+    idSubRubro: actual.idSubRubro,
+    idCalidad: actual.idCalidad,
+  };
+  if (actual.idRubro === input.rubroId && actual.idSubRubro === input.subrubroId) {
+    const ocupadas = await prisma.prodFamilia.count({
+      where: {
+        idRubro: input.rubroId,
+        idSubRubro: input.subrubroId,
+        idCalidad: input.calidadId,
+      },
+    });
+    if (ocupadas > 0) return { ok: false, error: "Ya hay familias en esa calidad." };
+    await prisma.prodFamilia.updateMany({
+      where: dondeFamilias,
+      data: { idCalidad: input.calidadId },
+    });
+  } else {
+    await prisma.prodFamilia.updateMany({
+      where: dondeFamilias,
+      data: { idCalidad: null, ordenPrioridad: null },
+    });
+  }
+
+  await prisma.analisisCatCombinacion.update({
+    where: { id: actual.id },
+    data: {
+      idRubro: input.rubroId,
+      idSubRubro: input.subrubroId,
+      idCalidad: input.calidadId,
+    },
+  });
+  return { ok: true };
+}
+
 export async function quitarCombinacionAnalisisCat(
   id: string,
 ): Promise<{ ok: true } | { ok: false; error: string }> {

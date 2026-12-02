@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import { ChevronDown, ChevronUp, Loader2, Plus, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronUp, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
@@ -33,6 +33,7 @@ import NuevaCombinacionAnalisisCatModal from "@/components/proveedores/analisis-
 import {
   asignarFamiliaCalidadAction,
   crearCombinacionAnalisisCatAction,
+  editarCombinacionAnalisisCatAction,
   listarCombinacionesAnalisisCatAction,
   listarFamiliasDisponiblesAnalisisCatAction,
   listarFamiliasPrioridadAnalisisCatAction,
@@ -57,6 +58,7 @@ import {
   CATALOGO_FINDER_COLUMN_NOVO_BUTTON_COMPACT_CLASS,
   CATALOGO_FINDER_ROW_SELECTED_CLASS,
   TABLE_ROW_ACTION_ICON_CLASS,
+  TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
@@ -112,6 +114,7 @@ export default function AnalisisCatClient({
   const [quitarCombinacionPendingId, setQuitarCombinacionPendingId] = useState<string | null>(null);
   const [moverPendingId, setMoverPendingId] = useState<string | null>(null);
   const [modalCombinacion, setModalCombinacion] = useState(false);
+  const [combinacionEditandoId, setCombinacionEditandoId] = useState<string | null>(null);
   const [guardandoCombinacion, setGuardandoCombinacion] = useState(false);
   const [rubrosCombo, setRubrosCombo] = useState<RubroAnalisisCat[]>([]);
   const [subrubrosCombo, setSubrubrosCombo] = useState<SubrubroAnalisisCat[]>([]);
@@ -234,6 +237,7 @@ export default function AnalisisCatClient({
   }
 
   async function abrirCombinacion() {
+    setCombinacionEditandoId(null);
     setRubroComboId("");
     setSubrubroComboId("");
     setCalidadComboId("");
@@ -265,14 +269,45 @@ export default function AnalisisCatClient({
     setSubrubrosCombo(res.data);
   }
 
+  async function abrirEditarCombinacion(fila: CombinacionAnalisisCat) {
+    setCombinacionEditandoId(fila.id);
+    setRubroComboId(fila.rubro.id);
+    setSubrubroComboId(fila.subrubro.id);
+    setCalidadComboId(fila.calidad.id);
+    setSubrubrosCombo([]);
+    setModalCombinacion(true);
+    setCargandoRubrosCombo(true);
+    setCargandoSubrubrosCombo(true);
+    const [rubros, subrubros] = await Promise.all([
+      listarRubrosParaCombinacionAction(),
+      listarSubrubrosParaCombinacionAction({ rubroId: fila.rubro.id }),
+    ]);
+    setCargandoRubrosCombo(false);
+    setCargandoSubrubrosCombo(false);
+    if (!rubros.ok) {
+      toast.error(rubros.error);
+      setRubrosCombo([]);
+    } else {
+      setRubrosCombo(rubros.data);
+    }
+    if (!subrubros.ok) {
+      toast.error(subrubros.error);
+      return;
+    }
+    setSubrubrosCombo(subrubros.data);
+  }
+
   async function guardarCombinacion() {
     if (!rubroComboId || !subrubroComboId || !calidadComboId) return;
     setGuardandoCombinacion(true);
-    const res = await crearCombinacionAnalisisCatAction({
+    const payload = {
       rubroId: rubroComboId,
       subrubroId: subrubroComboId,
       calidadId: calidadComboId,
-    });
+    };
+    const res = combinacionEditandoId
+      ? await editarCombinacionAnalisisCatAction({ id: combinacionEditandoId, ...payload })
+      : await crearCombinacionAnalisisCatAction(payload);
     if (!res.ok) {
       setGuardandoCombinacion(false);
       toast.error(res.error);
@@ -286,6 +321,13 @@ export default function AnalisisCatClient({
     }
     setCombinaciones(lista.data);
     setModalCombinacion(false);
+    const idEditada = combinacionEditandoId;
+    setCombinacionEditandoId(null);
+    if (idEditada) {
+      const editada = lista.data.find((fila) => fila.id === idEditada);
+      if (editada) elegirComparacion(editada);
+      return;
+    }
     const creada = lista.data.find(
       (fila) =>
         fila.rubro.id === rubroComboId &&
@@ -474,7 +516,7 @@ export default function AnalisisCatClient({
                     <TableHead>RUBRO</TableHead>
                     <TableHead>SUBRUBRO</TableHead>
                     <TableHead>CALIDAD</TableHead>
-                    {puedeEditar ? <TableHead className="w-12" /> : null}
+                    {puedeEditar ? <TableHead className="w-24" /> : null}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -499,26 +541,43 @@ export default function AnalisisCatClient({
                         <TableCell className="celda-datos">{fila.subrubro.nombre}</TableCell>
                         <TableCell className="celda-datos">{fila.calidad.nombre}</TableCell>
                         {puedeEditar ? (
-                          <TableCell className="celda-datos w-12 text-right">
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon"
-                              className={cn(TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS, "!h-7 !w-7 !p-1")}
-                              title="Quitar"
-                              aria-label={`Quitar ${fila.rubro.nombre}`}
-                              disabled={quitarCombinacionPendingId != null}
-                              onClick={(event) => {
-                                event.stopPropagation();
-                                void quitarCombinacion(fila.id);
-                              }}
-                            >
-                              {quitarCombinacionPendingId === fila.id ? (
-                                <Loader2 className={cn(TABLE_ROW_ACTION_ICON_CLASS, "animate-spin")} aria-hidden />
-                              ) : (
-                                <Trash2 className={TABLE_ROW_ACTION_ICON_CLASS} aria-hidden />
-                              )}
-                            </Button>
+                          <TableCell className="celda-datos celda-datos--accion-relleno-fila">
+                            <div className={TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS}>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                className={cn(TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS, "!h-7 !w-7 !p-1")}
+                                title="Editar"
+                                aria-label={`Editar ${fila.rubro.nombre}`}
+                                disabled={quitarCombinacionPendingId != null}
+                                onClick={(event) => {
+                                  event.stopPropagation();
+                                  void abrirEditarCombinacion(fila);
+                                }}
+                              >
+                                <Pencil className={TABLE_ROW_ACTION_ICON_CLASS} aria-hidden />
+                              </Button>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                className={cn(TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS, "!h-7 !w-7 !p-1")}
+                                title="Quitar"
+                                aria-label={`Quitar ${fila.rubro.nombre}`}
+                                disabled={quitarCombinacionPendingId != null}
+                                onClick={(event) => {
+                                  event.stopPropagation();
+                                  void quitarCombinacion(fila.id);
+                                }}
+                              >
+                                {quitarCombinacionPendingId === fila.id ? (
+                                  <Loader2 className={cn(TABLE_ROW_ACTION_ICON_CLASS, "animate-spin")} aria-hidden />
+                                ) : (
+                                  <Trash2 className={TABLE_ROW_ACTION_ICON_CLASS} aria-hidden />
+                                )}
+                              </Button>
+                            </div>
                           </TableCell>
                         ) : null}
                       </TableRow>
@@ -642,7 +701,11 @@ export default function AnalisisCatClient({
       </ClassicFilteredTableLayout>
       <NuevaCombinacionAnalisisCatModal
         open={modalCombinacion}
-        onOpenChange={setModalCombinacion}
+        titulo={combinacionEditandoId ? "EDITAR COMBINACIÓN" : "NUEVA COMBINACIÓN"}
+        onOpenChange={(abierto) => {
+          setModalCombinacion(abierto);
+          if (!abierto) setCombinacionEditandoId(null);
+        }}
         rubros={rubrosCombo}
         subrubros={subrubrosCombo}
         calidades={calidades}

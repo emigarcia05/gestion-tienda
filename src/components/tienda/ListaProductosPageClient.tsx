@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Boxes, FolderTree, Layers, Palette, Plus, RefreshCw, Ruler, Tags } from "lucide-react";
+import { Boxes, FolderTree, Palette, Plus, RefreshCw, Ruler, Tags } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -14,7 +14,6 @@ import FiltrosTienda from "@/components/tienda/FiltrosTienda";
 import TablaTienda from "@/components/tienda/TablaTienda";
 import AgregarProductoTiendaModal from "@/components/tienda/AgregarProductoTiendaModal";
 import GestionarFamiliasModal from "@/components/tienda/GestionarFamiliasModal";
-import GestionarLineasMarcaModal from "@/components/tienda/GestionarLineasMarcaModal";
 import GestionarCatalogosProductoTienda, {
   type CatalogoProductoTienda,
 } from "@/components/tienda/GestionarCatalogosProductoTienda";
@@ -68,7 +67,6 @@ export default function ListaProductosPageClient({
   const [confirmarValores, setConfirmarValores] = useState(false);
   const [actualizandoValores, setActualizandoValores] = useState(false);
   const [familiasAbiertas, setFamiliasAbiertas] = useState(false);
-  const [lineasAbiertas, setLineasAbiertas] = useState(false);
   const [gestionando, setGestionando] = useState<CatalogoProductoTienda | null>(null);
   const puedeEditarCxProd = puede(rol, PERMISOS.cxPxTienda.acceso);
   const cerrarGestion = useCallback(() => setGestionando(null), []);
@@ -113,17 +111,13 @@ export default function ListaProductosPageClient({
           onClick={() => setConfirmarValores(true)}
         />
       ) : null}
-      <Button type="button" size="sm" variant="outline" onClick={() => setGestionando("marcas")}>
-        <Tags className="h-4 w-4" aria-hidden />
-        Gestionar Marcas
-      </Button>
-      <Button type="button" size="sm" variant="outline" onClick={() => setLineasAbiertas(true)}>
-        <Layers className="h-4 w-4" aria-hidden />
-        Gestionar Líneas
-      </Button>
       <Button type="button" size="sm" variant="outline" onClick={() => setGestionando("rubros")}>
         <FolderTree className="h-4 w-4" aria-hidden />
-        Gestionar Rubros
+        Gestionar Rubros & Subrubros
+      </Button>
+      <Button type="button" size="sm" variant="outline" onClick={() => setGestionando("marcas")}>
+        <Tags className="h-4 w-4" aria-hidden />
+        Gestionar Marcas & Lineas
       </Button>
       <Button type="button" size="sm" variant="outline" onClick={() => setGestionando("colores")}>
         <Palette className="h-4 w-4" aria-hidden />
@@ -223,12 +217,6 @@ export default function ListaProductosPageClient({
       <GestionarCatalogosProductoTienda
         abierto={gestionando}
         onClose={cerrarGestion}
-        esEditor={esEditor}
-        onCatalogoChanged={refrescar}
-      />
-      <GestionarLineasMarcaModal
-        open={lineasAbiertas}
-        onOpenChange={setLineasAbiertas}
         esEditor={esEditor}
         onCatalogoChanged={refrescar}
       />

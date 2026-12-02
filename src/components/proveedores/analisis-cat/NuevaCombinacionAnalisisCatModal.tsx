@@ -19,6 +19,7 @@ import type {
 
 interface Props {
   open: boolean;
+  titulo?: string;
   onOpenChange: (open: boolean) => void;
   rubros: RubroAnalisisCat[];
   subrubros: SubrubroAnalisisCat[];
@@ -37,6 +38,7 @@ interface Props {
 
 export default function NuevaCombinacionAnalisisCatModal({
   open,
+  titulo = "NUEVA COMBINACIÓN",
   onOpenChange,
   rubros,
   subrubros,
@@ -57,7 +59,7 @@ export default function NuevaCombinacionAnalisisCatModal({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <AppModal
-        title="NUEVA COMBINACIÓN"
+        title={titulo}
         size="md"
         actions={
           <>
