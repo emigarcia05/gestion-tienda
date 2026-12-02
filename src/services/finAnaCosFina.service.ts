@@ -17,6 +17,8 @@ export type FinAnaCosFinaItem = {
   cuotaId: string | null;
   /** Etiqueta del catálogo `cobros_cuotas.cuotas`; null si el par todavía no tiene cuota. */
   cuotas: string | null;
+  /** Nombres de `cobros_metodos` de la entidad de la fila. */
+  metodoNombres: string[];
   diasAcreditacion: number | null;
   arancel: number;
   costoFinanciero: number;
@@ -27,7 +29,17 @@ function decimalToNumber(value: Prisma.Decimal): number {
 }
 
 const FIN_ANA_COS_FINA_INCLUDE = {
-  terminal: { select: { nombre: true, orden: true } },
+  terminal: {
+    select: {
+      nombre: true,
+      orden: true,
+      metodos: {
+        where: { habilitada: true },
+        orderBy: { nombre: "asc" as const },
+        select: { nombre: true },
+      },
+    },
+  },
   pago: { select: { nombre: true } },
   cuota: { select: { cuotas: true } },
 } as const;
@@ -42,7 +54,7 @@ type FinAnaCosFinaRow = {
   diasAcreditacion: number | null;
   arancel: Prisma.Decimal;
   costoFinanciero: Prisma.Decimal;
-  terminal: { nombre: string; orden: number } | null;
+  terminal: { nombre: string; orden: number; metodos: { nombre: string }[] } | null;
   pago: { nombre: string };
   cuota: { cuotas: string } | null;
 };
@@ -59,6 +71,7 @@ function mapRow(row: FinAnaCosFinaRow): FinAnaCosFinaItem {
     pagoNombre: row.pago.nombre.toUpperCase(),
     cuotaId: row.cuotaId,
     cuotas: row.cuota?.cuotas ?? null,
+    metodoNombres: (row.terminal?.metodos ?? []).map((metodo) => metodo.nombre.toLocaleUpperCase("es-AR")),
     diasAcreditacion: row.diasAcreditacion,
     arancel: decimalToNumber(row.arancel),
     costoFinanciero: decimalToNumber(row.costoFinanciero),

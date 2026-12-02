@@ -2230,6 +2230,7 @@ model FinAnaCosFinaTerminalMarca {
   filas                FinAnaCosFina[]
   formasPago           CobrosFormaPagoEntidad[]
   cuotaVinculos        CobrosCuotaVinculo[]
+  metodos              CobrosMetodo[]
   cobrosPorSucursal    CobrosPorSucursal[]
   movimientosTesoreria TesoreriaMovimiento[]
   cxFinanciero         BalCxFinanciero[]
@@ -2264,7 +2265,6 @@ model FinAnaCosFinaPagoCat {
 
   filasCostos          FinAnaCosFina[]
   entidades            CobrosFormaPagoEntidad[]
-  metodos              CobrosFormaPagoMetodo[]
   cuotaVinculos        CobrosCuotaVinculo[]
   cobrosPorSucursal    CobrosPorSucursal[]
   movimientosTesoreria TesoreriaMovimiento[]
@@ -2499,33 +2499,22 @@ model CobrosCuotaVinculo {
 }
 
 /**
- * Catálogo de métodos de una forma de pago. Sin reglas propias.
- * Una forma puede no elegir ninguno (`cobros_forma_pago_metodos`).
+ * Método de una entidad (`cobros_entidades`). Una entidad tiene muchos; el nombre es único dentro de esa entidad.
  */
 model CobrosMetodo {
   id         String   @id @default(cuid())
-  nombre     String   @unique(map: "cobros_metodos_nombre_key")
+  nombre     String
   orden      Int      @default(0)
   habilitada Boolean  @default(true)
+  entidadId  String   @map("entidad_id")
   createdAt  DateTime @default(now()) @map("created_at")
   updatedAt  DateTime @updatedAt @map("updated_at")
 
-  formas CobrosFormaPagoMetodo[]
+  entidad FinAnaCosFinaTerminalMarca @relation(fields: [entidadId], references: [id], onDelete: Cascade)
 
+  @@unique([entidadId, nombre], map: "cobros_metodos_entidad_nombre_key")
+  @@index([entidadId], map: "cobros_metodos_entidad_id_idx")
   @@map("cobros_metodos")
-}
-
-/** N:M forma de pago ↔ método. Vacío permitido. */
-model CobrosFormaPagoMetodo {
-  pagoId   String @map("pago_id")
-  metodoId String @map("metodo_id")
-
-  pago   FinAnaCosFinaPagoCat @relation(fields: [pagoId], references: [id], onDelete: Cascade)
-  metodo CobrosMetodo         @relation(fields: [metodoId], references: [id], onDelete: Restrict)
-
-  @@id([pagoId, metodoId], map: "cobros_forma_pago_metodos_pkey")
-  @@index([metodoId], map: "cobros_forma_pago_metodos_metodo_id_idx")
-  @@map("cobros_forma_pago_metodos")
 }
 
 /**

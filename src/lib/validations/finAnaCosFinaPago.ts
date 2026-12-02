@@ -10,9 +10,22 @@ const nombreCobrosMetodoSchema = z
 
 export const crearCobrosMetodoSchema = z.object({
   nombre: nombreCobrosMetodoSchema,
+  entidadId: prismaCuidOrUuidSchema,
+});
+
+export const editarCobrosMetodoSchema = z.object({
+  id: prismaCuidOrUuidSchema,
+  nombre: nombreCobrosMetodoSchema,
+  entidadId: prismaCuidOrUuidSchema,
+});
+
+export const eliminarCobrosMetodoSchema = z.object({
+  id: prismaCuidOrUuidSchema,
 });
 
 export type CrearCobrosMetodoInput = z.infer<typeof crearCobrosMetodoSchema>;
+export type EditarCobrosMetodoInput = z.infer<typeof editarCobrosMetodoSchema>;
+export type EliminarCobrosMetodoInput = z.infer<typeof eliminarCobrosMetodoSchema>;
 
 const nombreFinAnaCosFinaPagoSchema = z
   .string()
@@ -28,14 +41,6 @@ const entidadIdsFormaPagoSchema = z
         code: "custom",
         message: "Hay entidades duplicadas.",
       });
-    }
-  });
-
-const metodoIdsFormaPagoSchema = z
-  .array(prismaCuidOrUuidSchema)
-  .superRefine((ids, ctx) => {
-    if (new Set(ids).size !== ids.length) {
-      ctx.addIssue({ code: "custom", message: "Hay métodos duplicados." });
     }
   });
 
@@ -58,8 +63,6 @@ const parametrosFormaPagoSchema = {
   alias: z.boolean().default(false),
   /** `cobros_forma_pago.acepta_cuotas`. */
   aceptaCuotas: z.boolean().default(false),
-  /** `cobros_forma_pago_metodos`. Vacío permitido. */
-  metodoIds: metodoIdsFormaPagoSchema.default([]),
 };
 
 export const crearFinAnaCosFinaPagoSchema = z

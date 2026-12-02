@@ -8,6 +8,7 @@ import TablaFinAnaCosFina, { type FinAnaCosFinaFila } from "@/components/finanza
 import GestionarMarcasFinAnaCosFinaModal from "@/components/finanzas/GestionarMarcasFinAnaCosFinaModal";
 import GestionarPagosFinAnaCosFinaModal from "@/components/finanzas/GestionarPagosFinAnaCosFinaModal";
 import GestionarCuotasFinAnaCosFinaModal from "@/components/finanzas/GestionarCuotasFinAnaCosFinaModal";
+import GestionarMetodosFinAnaCosFinaModal from "@/components/finanzas/GestionarMetodosFinAnaCosFinaModal";
 import CalculoCxTotalFinAnaCosFinaModal from "@/components/finanzas/CalculoCxTotalFinAnaCosFinaModal";
 import FilterBar, {
   FILTER_INLINE_ACTION_SLOT_CLASS,
@@ -60,6 +61,7 @@ export default function FinAnaCosFinaPageClient({
   const [openGestionarMarcas, setOpenGestionarMarcas] = useState(false);
   const [openGestionarPagos, setOpenGestionarPagos] = useState(false);
   const [openGestionarCuotas, setOpenGestionarCuotas] = useState(false);
+  const [openGestionarMetodos, setOpenGestionarMetodos] = useState(false);
   const [openCalculoCxTotal, setOpenCalculoCxTotal] = useState(false);
 
   const filasState = useMemo(
@@ -139,6 +141,14 @@ export default function FinAnaCosFinaPageClient({
             >
               <Settings2 className="size-4 shrink-0" aria-hidden />
               Gestionar Entidades
+            </Button>
+            <Button
+              type="button"
+              onClick={() => setOpenGestionarMetodos(true)}
+              className="h-10 gap-2 px-4"
+            >
+              <Settings2 className="size-4 shrink-0" aria-hidden />
+              Gestionar Métodos
             </Button>
             <Button
               type="button"
@@ -306,6 +316,14 @@ export default function FinAnaCosFinaPageClient({
         open={openGestionarMarcas}
         onOpenChange={setOpenGestionarMarcas}
         marcasIniciales={marcas}
+        esEditor={esEditor}
+        onCatalogoChanged={handleCatalogoMarcasChanged}
+      />
+
+      <GestionarMetodosFinAnaCosFinaModal
+        open={openGestionarMetodos}
+        onOpenChange={setOpenGestionarMetodos}
+        entidadesIniciales={marcas}
         esEditor={esEditor}
         onCatalogoChanged={handleCatalogoMarcasChanged}
       />

@@ -16,7 +16,9 @@ import {
 import {
   crearCobrosMetodoSchema,
   crearFinAnaCosFinaPagoSchema,
+  editarCobrosMetodoSchema,
   editarFinAnaCosFinaPagoSchema,
+  eliminarCobrosMetodoSchema,
   eliminarFinAnaCosFinaPagoSchema,
 } from "@/lib/validations/finAnaCosFinaPago";
 import {
@@ -37,7 +39,9 @@ import {
 import {
   crearCobrosMetodo,
   crearFinAnaCosFinaPago,
+  editarCobrosMetodo,
   editarFinAnaCosFinaPago,
+  eliminarCobrosMetodo,
   eliminarFinAnaCosFinaPago,
   listarCobrosMetodos,
   listarFinAnaCosFinaPagos,
@@ -217,6 +221,32 @@ export async function crearCobrosMetodoAction(
   if (!res.success) return { ok: false, error: res.error };
   revalidateRutasAnalisisMc();
   return { ok: true, data: res.data };
+}
+
+export async function editarCobrosMetodoAction(
+  raw: unknown
+): Promise<ActionResult<CobrosMetodoItem>> {
+  const gate = await requireEditorFinanzas();
+  if (gate) return gate;
+  const parsed = editarCobrosMetodoSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, error: firstZodErrorMessage(parsed.error) };
+  const res = await editarCobrosMetodo(parsed.data);
+  if (!res.success) return { ok: false, error: res.error };
+  revalidateRutasAnalisisMc();
+  return { ok: true, data: res.data };
+}
+
+export async function eliminarCobrosMetodoAction(
+  raw: unknown
+): Promise<ActionResult<void>> {
+  const gate = await requireEditorFinanzas();
+  if (gate) return gate;
+  const parsed = eliminarCobrosMetodoSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, error: firstZodErrorMessage(parsed.error) };
+  const res = await eliminarCobrosMetodo(parsed.data.id);
+  if (!res.success) return { ok: false, error: res.error };
+  revalidateRutasAnalisisMc();
+  return { ok: true, data: undefined };
 }
 
 export async function crearFinAnaCosFinaPagoAction(

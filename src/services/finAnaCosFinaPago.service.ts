@@ -1,9 +1,9 @@
-import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { CobrosMetodoItem, FinAnaCosFinaPagoItem } from "@/lib/finAnaCosFinaPagos";
 import type {
   CrearCobrosMetodoInput,
   CrearFinAnaCosFinaPagoInput,
+  EditarCobrosMetodoInput,
   EditarFinAnaCosFinaPagoInput,
 } from "@/lib/validations/finAnaCosFinaPago";
 import { sincronizarMatrizFinAnaCosFina } from "@/services/finAnaCosFinaMatriz.service";
@@ -24,13 +24,6 @@ const pagoSelect = {
       entidad: { select: { nombre: true } },
     },
   },
-  metodos: {
-    orderBy: { metodo: { nombre: "asc" as const } },
-    select: {
-      metodoId: true,
-      metodo: { select: { nombre: true } },
-    },
-  },
 } as const;
 
 type PagoRowConEntidades = {
@@ -42,7 +35,6 @@ type PagoRowConEntidades = {
   alias: boolean;
   aceptaCuotas: boolean;
   entidades: { entidadId: string; entidad: { nombre: string } }[];
-  metodos: { metodoId: string; metodo: { nombre: string } }[];
 };
 
 function mapPago(row: PagoRowConEntidades): FinAnaCosFinaPagoItem {
@@ -58,22 +50,7 @@ function mapPago(row: PagoRowConEntidades): FinAnaCosFinaPagoItem {
     entidadIds: row.entidades.map((e) => e.entidadId),
     entidadNombres: row.entidades.map((e) => e.entidad.nombre.toUpperCase()),
     entidadAlias: row.entidades.map(() => ""),
-    metodoIds: row.metodos.map((m) => m.metodoId),
-    metodoNombres: row.metodos.map((m) => m.metodo.nombre.toUpperCase()),
   };
-}
-
-async function assertMetodos(
-  tx: Prisma.TransactionClient,
-  metodoIds: string[]
-): Promise<string | null> {
-  if (metodoIds.length === 0) return null;
-  const filas = await tx.cobrosMetodo.findMany({
-    where: { id: { in: metodoIds }, habilitada: true },
-    select: { id: true },
-  });
-  if (filas.length !== new Set(metodoIds).size) return "Hay un método que no existe.";
-  return null;
 }
 
 function normalizarNombrePago(nombre: string): string {
@@ -186,8 +163,6 @@ export async function crearFinAnaCosFinaPago(
 
   try {
     const pago = await prisma.$transaction(async (tx) => {
-      const metodosError = await assertMetodos(tx, input.metodoIds);
-      if (metodosError) throw new Error(metodosError);
       const created = await tx.finAnaCosFinaPagoCat.create({
         data: {
           nombre,
@@ -200,12 +175,6 @@ export async function crearFinAnaCosFinaPago(
               ? undefined
               : {
                   create: entidadIds.map((entidadId) => ({ entidadId })),
-                },
-          metodos:
-            input.metodoIds.length === 0
-              ? undefined
-              : {
-                  create: input.metodoIds.map((metodoId) => ({ metodoId })),
                 },
         },
         select: pagoSelect,
@@ -275,9 +244,6 @@ export async function editarFinAnaCosFinaPago(
         throw Object.assign(new Error("Forma de pago no encontrada."), { code: "P2025" });
       }
 
-      const metodosError = await assertMetodos(tx, input.metodoIds);
-      if (metodosError) throw new Error(metodosError);
-
       if (entidadIds.length === 0) {
         await tx.cobrosFormaPagoEntidad.deleteMany({ where: { pagoId: input.id } });
       } else {
@@ -290,13 +256,6 @@ export async function editarFinAnaCosFinaPago(
         await tx.cobrosFormaPagoEntidad.createMany({
           data: entidadIds.map((entidadId) => ({ pagoId: input.id, entidadId })),
           skipDuplicates: true,
-        });
-      }
-
-      await tx.cobrosFormaPagoMetodo.deleteMany({ where: { pagoId: input.id } });
-      if (input.metodoIds.length > 0) {
-        await tx.cobrosFormaPagoMetodo.createMany({
-          data: input.metodoIds.map((metodoId) => ({ pagoId: input.id, metodoId })),
         });
       }
 
@@ -371,28 +330,82 @@ export async function eliminarFinAnaCosFinaPago(
   }
 }
 
+const METODO_SELECT = {
+  id: true,
+  nombre: true,
+  entidadId: true,
+  entidad: { select: { nombre: true } },
+} as const;
+
+function mapMetodo(row: {
+  id: string;
+  nombre: string;
+  entidadId: string;
+  entidad: { nombre: string };
+}): CobrosMetodoItem {
+  return {
+    id: row.id,
+    nombre: row.nombre.toLocaleUpperCase("es-AR"),
+    entidadId: row.entidadId,
+    entidadNombre: row.entidad.nombre.toLocaleUpperCase("es-AR"),
+  };
+}
+
+async function entidadDeMetodo(entidadId: string): Promise<string | null> {
+  const entidad = await prisma.finAnaCosFinaTerminalMarca.findUnique({
+    where: { id: entidadId },
+    select: { id: true },
+  });
+  return entidad ? null : "La entidad no existe.";
+}
+
 export async function listarCobrosMetodos(): Promise<CobrosMetodoItem[]> {
   const rows = await prisma.cobrosMetodo.findMany({
     where: { habilitada: true },
-    orderBy: [{ orden: "asc" }, { nombre: "asc" }],
-    select: { id: true, nombre: true },
+    orderBy: [{ entidad: { nombre: "asc" } }, { nombre: "asc" }],
+    select: METODO_SELECT,
   });
-  return rows.map((row) => ({ id: row.id, nombre: row.nombre.toLocaleUpperCase("es-AR") }));
+  return rows.map(mapMetodo);
 }
 
 export async function crearCobrosMetodo(
   input: CrearCobrosMetodoInput
 ): Promise<ServiceResult<CobrosMetodoItem>> {
+  const entidadError = await entidadDeMetodo(input.entidadId);
+  if (entidadError) return { success: false, error: entidadError };
   try {
     const row = await prisma.cobrosMetodo.create({
-      data: { nombre: input.nombre },
-      select: { id: true, nombre: true },
+      data: { nombre: input.nombre, entidadId: input.entidadId },
+      select: METODO_SELECT,
     });
-    return {
-      success: true,
-      data: { id: row.id, nombre: row.nombre.toLocaleUpperCase("es-AR") },
-    };
+    return { success: true, data: mapMetodo(row) };
   } catch (error: unknown) {
     return { success: false, error: mapDbError(error, "No se pudo crear el método.") };
+  }
+}
+
+export async function editarCobrosMetodo(
+  input: EditarCobrosMetodoInput
+): Promise<ServiceResult<CobrosMetodoItem>> {
+  const entidadError = await entidadDeMetodo(input.entidadId);
+  if (entidadError) return { success: false, error: entidadError };
+  try {
+    const row = await prisma.cobrosMetodo.update({
+      where: { id: input.id },
+      data: { nombre: input.nombre, entidadId: input.entidadId },
+      select: METODO_SELECT,
+    });
+    return { success: true, data: mapMetodo(row) };
+  } catch (error: unknown) {
+    return { success: false, error: mapDbError(error, "No se pudo editar el método.") };
+  }
+}
+
+export async function eliminarCobrosMetodo(id: string): Promise<ServiceResult<void>> {
+  try {
+    await prisma.cobrosMetodo.delete({ where: { id } });
+    return { success: true, data: undefined };
+  } catch (error: unknown) {
+    return { success: false, error: mapDbError(error, "No se pudo eliminar el método.") };
   }
 }
