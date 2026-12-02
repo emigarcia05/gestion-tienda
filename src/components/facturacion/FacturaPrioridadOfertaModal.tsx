@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { Plus } from "lucide-react";
+import { ArrowDown, ArrowUp, Plus } from "lucide-react";
 import AppModal from "@/components/shared/AppModal";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -22,10 +22,18 @@ import {
   type FacturaLineaLocal,
 } from "@/lib/factura";
 import type { ProductoFacturaBusquedaItem } from "@/services/facturaProductos.service";
-import {
-  itemDesdeOpcionPrioridad,
-  opcionesPrioridadMejores,
-} from "@/components/facturacion/FacturaProductoBusquedaLista";
+import { itemDesdeOpcionPrioridad } from "@/components/facturacion/FacturaProductoBusquedaLista";
+
+function diferenciaPrecioPct(pxPropuesta: number, pxElegida: number): number | null {
+  if (!(pxElegida > 0) || !Number.isFinite(pxPropuesta) || !Number.isFinite(pxElegida)) return null;
+  return ((pxPropuesta - pxElegida) / pxElegida) * 100;
+}
+
+function fmtDiferenciaPct(valor: number): string {
+  const absoluto = Math.abs(valor);
+  const redondeado = Math.round(absoluto);
+  return `${redondeado.toLocaleString("es-AR")}%`;
+}
 
 interface Props {
   item: ProductoFacturaBusquedaItem | null;
@@ -45,8 +53,11 @@ export default function FacturaPrioridadOfertaModal({
 }: Props) {
   const continuarRef = useRef<HTMLButtonElement>(null);
   const abierto = item != null;
-  const opciones = item ? opcionesPrioridadMejores(item) : [];
+  const opciones = item?.prioridadVenta?.opciones ?? [];
   const categoriaNombre = item?.prioridadVenta?.categoriaNombre ?? "";
+  const pxElegida = item
+    ? pxConDescuento(item.pxLista, porcentajeDescuentoParaProductoBusqueda(item, descuento, lineas))
+    : 0;
 
   useEffect(() => {
     if (!abierto) return;
@@ -85,9 +96,9 @@ export default function FacturaPrioridadOfertaModal({
           <colgroup>
             <col style={{ width: "12%" }} />
             <col style={{ width: "14%" }} />
-            <col style={{ width: "38%" }} />
+            <col style={{ width: "36%" }} />
             <col style={{ width: "12%" }} />
-            <col style={{ width: "12%" }} />
+            <col style={{ width: "14%" }} />
             <col style={{ width: "6%" }} />
             <col style={{ width: "6%" }} />
           </colgroup>
@@ -97,7 +108,7 @@ export default function FacturaPrioridadOfertaModal({
               <TableHead className="text-center">RENTABILIDAD</TableHead>
               <TableHead className="text-center">DESCRIPCIÓN</TableHead>
               <TableHead className="text-center">PX LISTA</TableHead>
-              <TableHead className="text-center">PX C/ DESC.</TableHead>
+              <TableHead className="text-center">PX COMPARADO</TableHead>
               <TableHead className="text-center">STOCK</TableHead>
               <TableHead className="text-center">ACC.</TableHead>
             </TableRow>
@@ -109,9 +120,15 @@ export default function FacturaPrioridadOfertaModal({
                 opcion.pxLista,
                 porcentajeDescuentoParaProductoBusqueda(comoItem, descuento, lineas)
               );
+              const esActual = item != null && opcion.codTienda === item.codTienda;
+              const diferencia = esActual ? null : diferenciaPrecioPct(pxDesc, pxElegida);
+              const masBarata = diferencia != null && diferencia < 0;
+              const masCara = diferencia != null && diferencia > 0;
               return (
                 <TableRow key={`${opcion.orden}-${opcion.codTienda}`} className="hover:bg-transparent">
-                  <TableCell className="celda-datos font-bold">{`PRIORIDAD ${opcion.orden}`}</TableCell>
+                  <TableCell className="celda-datos font-bold">
+                    {esActual ? "OPCION ACTUAL" : `PRIORIDAD ${opcion.orden}`}
+                  </TableCell>
                   <TableCell className="celda-datos">{opcion.categoriaMc}</TableCell>
                   <TableCell className="celda-datos max-w-0">
                     <span className="block truncate" title={opcion.descripcion}>
@@ -119,7 +136,24 @@ export default function FacturaPrioridadOfertaModal({
                     </span>
                   </TableCell>
                   <TableCell className="celda-datos celda-numero">{`$${fmtPrecio(opcion.pxLista)}`}</TableCell>
-                  <TableCell className="celda-datos celda-numero">{`$${fmtPrecio(pxDesc)}`}</TableCell>
+                  <TableCell className="celda-datos">
+                    {diferencia == null ? null : (
+                      <span
+                        className="inline-flex items-center justify-center gap-1 tabular-nums"
+                        aria-label={
+                          masBarata
+                            ? `${fmtDiferenciaPct(diferencia)} más barato que la opción elegida`
+                            : masCara
+                              ? `${fmtDiferenciaPct(diferencia)} más caro que la opción elegida`
+                              : "Mismo precio que la opción elegida"
+                        }
+                      >
+                        {masBarata ? <ArrowUp className="size-3.5 shrink-0" aria-hidden /> : null}
+                        {masCara ? <ArrowDown className="size-3.5 shrink-0" aria-hidden /> : null}
+                        {fmtDiferenciaPct(diferencia)}
+                      </span>
+                    )}
+                  </TableCell>
                   <TableCell className="celda-datos celda-numero">{fmtCantidad(opcion.stock)}</TableCell>
                   <TableCell className="celda-datos text-center">
                     <Button

@@ -2,9 +2,9 @@
 
 Plan de recorrido. No es un agente: no va en la tabla de `docs/Agentes/README.md`.
 
-- Siguiente: 83
+- Siguiente: 88
 - Total de pasos: 194
-- Hechos: 82
+- Hechos: 87
 - Archivos en el plan: 973
 
 Cada paso queda en pendiente hasta ejecutarse. Al cerrar un paso: estado `hecho`, líneas revisadas (las de abajo, antes de borrar), líneas eliminadas, porcentaje y dudosos.
@@ -95,11 +95,11 @@ Una tanda junta pasos pendientes seguidos. `src/app`: hasta 2.500 líneas o 8 pa
 80. src/components/pedidos (6/7) — hecho — 1294 líneas revisadas, 280 eliminadas (21,64%). Dudosos: ninguno
 81. src/components/pedidos (7/7) — hecho — 523 líneas revisadas, 213 eliminadas (40,73%). Dudosos: ninguno
 82. src/components/precios-competencia (1/2) — hecho — 1420 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
-83. src/components/precios-competencia (2/2) — pendiente — 2 archivos, 351 líneas
-84. src/components/proveedores (1/8) — pendiente — 8 archivos, 1245 líneas
-85. src/components/proveedores (2/8) — pendiente — 1 archivos, 875 líneas
-86. src/components/proveedores (3/8) — pendiente — 2 archivos, 1239 líneas
-87. src/components/proveedores (4/8) — pendiente — 4 archivos, 1011 líneas
+83. src/components/precios-competencia (2/2) — hecho — 351 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+84. src/components/proveedores (1/8) — hecho — 0 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+85. src/components/proveedores (2/8) — hecho — 0 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+86. src/components/proveedores (3/8) — hecho — 1232 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+87. src/components/proveedores (4/8) — hecho — 1014 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
 88. src/components/proveedores (5/8) — pendiente — 6 archivos, 1313 líneas
 89. src/components/proveedores (6/8) — pendiente — 3 archivos, 1168 líneas
 90. src/components/proveedores (7/8) — pendiente — 5 archivos, 1004 líneas
@@ -1560,11 +1560,12 @@ Archivos:
 
 ### 83. src/components/precios-competencia (2/2)
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 351
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 0
+- Porcentaje: 0,00
+- Dudosos: ninguno
+- Nota: Los dos archivos miden 351, como el plan. El detalle de filas y asociar URLs usan `RelevamientoUltimoMensaje`. Px competencia abre `SincronizarCompetenciaModal`. Imports se usan. Los comentarios son notas de negocio.
 
 Archivos:
 
@@ -1573,11 +1574,12 @@ Archivos:
 
 ### 84. src/components/proveedores (1/8)
 
-- Estado: pendiente
-- Líneas revisadas: 1245
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 0
+- Líneas eliminadas: 0
+- Porcentaje: 0,00
+- Dudosos: ninguno
+- Nota: El plan contaba 1245. Los ocho archivos de `comparacion-categorias` ya no están; no se cuentan y no se tocó la guía. Solo los nombra este estado.
 
 Archivos:
 
@@ -1592,11 +1594,12 @@ Archivos:
 
 ### 85. src/components/proveedores (2/8)
 
-- Estado: pendiente
-- Líneas revisadas: 875
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 0
+- Líneas eliminadas: 0
+- Porcentaje: 0,00
+- Dudosos: ninguno
+- Nota: El plan contaba 875. `ComparacionCategoriasClient.tsx` ya no está; no se cuenta y no se tocó la guía. Solo lo nombra este estado.
 
 Archivos:
 
@@ -1604,11 +1607,12 @@ Archivos:
 
 ### 86. src/components/proveedores (3/8)
 
-- Estado: pendiente
-- Líneas revisadas: 1239
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1232
+- Líneas eliminadas: 0
+- Porcentaje: 0,00
+- Dudosos: ninguno
+- Nota: El plan contaba 1239; los dos archivos miden 1232. Lista de precios abre el modal de PDF y el control de cotización en dólares. Imports y helpers se usan. Los comentarios son notas de negocio.
 
 Archivos:
 
@@ -1617,11 +1621,12 @@ Archivos:
 
 ### 87. src/components/proveedores (4/8)
 
-- Estado: pendiente
-- Líneas revisadas: 1011
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1014
+- Líneas eliminadas: 0
+- Porcentaje: 0,00
+- Dudosos: ninguno
+- Nota: El plan contaba 1011; los cuatro archivos miden 1014. El panel de descuentos especiales abre su modal. Reglas de descuento abre el de lista. Lista de precios abre el alta de producto. La página de proveedores abre el alta de proveedor. Imports se usan. El comentario es una nota de negocio.
 
 Archivos:
 
