@@ -1,5 +1,5 @@
 /**
- * Bloque FORMAS DE PAGO del PDF de presupuesto, debajo de la tabla.
+ * Bloque FORMAS DE PAGO del PDF de presupuesto, debajo de la tabla, en grilla de 3 columnas.
  * Cada descuento con MOSTRAR EN PRESUPUESTO agrupa sus formas: el % va en la primera y las siguientes quedan debajo.
  */
 

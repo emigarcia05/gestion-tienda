@@ -108,10 +108,12 @@ export type EstadoCobroComprobantePdf =
   | { clase: "parcial"; pendiente: number; formasAceptadas: string }
   | { clase: "impago"; formasAceptadas: string };
 
-/** Bloque FORMAS DE PAGO, debajo de la tabla del presupuesto. */
+/** Bloque FORMAS DE PAGO, debajo de la tabla del presupuesto: grilla de 3 columnas. */
 const FORMAS_TITULO_H = 7;
 const FORMAS_FONT_TITULO = 7.8;
-const FORMAS_PASO = 4.2;
+const FORMAS_COLS = 3;
+const FORMAS_PAD_X = 1.8;
+const FORMAS_PAD_Y = 2;
 const FORMAS_TITULO_CONTACTO = "DATOS DE CONTACTO";
 
 type FilaCajaFormasPago = { pct: string; texto: string; centrada: boolean; inicio: boolean };
@@ -204,7 +206,69 @@ function cuotaDeLineaFormaPago(texto: string): number | null {
   return Number.isFinite(n) && n > 1 ? n : null;
 }
 
-/** FORMAS DE PAGO debajo de la tabla: % , medios y el importe sobre el total a precio de lista. */
+type LineaCeldaFormaPago = { texto: string; font: "bold" | "normal"; size: number };
+
+function pasoCeldaFormaPago(size: number): number {
+  return Math.max(3.15, size * 0.42);
+}
+
+function partirCeldaFormaPago(
+  doc: jsPDF,
+  texto: string,
+  font: "bold" | "normal",
+  size: number,
+  ancho: number
+): LineaCeldaFormaPago[] {
+  doc.setFont("VWText", font);
+  doc.setFontSize(size);
+  const partes = doc.splitTextToSize(texto, ancho) as string[];
+  const lineas = partes.length > 0 ? partes : [texto];
+  return lineas.map((parte) => ({ texto: parte, font, size }));
+}
+
+/** Una celda de la grilla: % + medios + importe, o las líneas sin descuento. */
+function lineasCeldaFormaPago(
+  doc: jsPDF,
+  grupo: GrupoCajaFormas,
+  totalLista: number,
+  ancho: number
+): LineaCeldaFormaPago[] {
+  const pct = pctGrupoCaja(grupo);
+  if (pct != null && pct > 0) {
+    const medios = grupo.textos.filter((texto) => texto.length > 0).join(" / ");
+    return [
+      { texto: `${pct}%`, font: "bold", size: 13 },
+      { texto: "Abonando con", font: "normal", size: 7.2 },
+      ...(medios ? partirCeldaFormaPago(doc, medios, "bold", 7.4, ancho) : []),
+      {
+        texto: pesosFormaPagoPdf(totalLista * (1 - pct / 100)),
+        font: "bold",
+        size: 11,
+      },
+    ];
+  }
+  const lineas: LineaCeldaFormaPago[] = [];
+  for (const texto of grupo.textos) {
+    if (!texto) continue;
+    const cuota = cuotaDeLineaFormaPago(texto);
+    const visible =
+      cuota == null || /\$\s*\d/.test(texto)
+        ? texto
+        : `${texto.trim()} de ${pesosFormaPagoPdf(totalLista / cuota)}`;
+    lineas.push(...partirCeldaFormaPago(doc, visible, "bold", 7.6, ancho));
+  }
+  return lineas;
+}
+
+function altoCeldaFormaPago(lineasCelda: readonly LineaCeldaFormaPago[]): number {
+  const altoTexto = lineasCelda.reduce((suma, linea) => suma + pasoCeldaFormaPago(linea.size), 0);
+  return Math.max(12, altoTexto + FORMAS_PAD_Y * 2);
+}
+
+/**
+ * FORMAS DE PAGO debajo de la tabla, en filas de 3 columnas.
+ * El total a precio de lista queda en el pie de la tabla.
+ */
 function dibujarBloqueFormasPago(
   doc: jsPDF,
   lineas: readonly LineaFormaPagoPdf[],
@@ -217,65 +281,79 @@ function dibujarBloqueFormasPago(
   const grupos = ordenarGruposCajaFormasPago(gruposCajaFormasPago(filas));
   if (grupos.length === 0) return y0;
 
-  let y = y0 + 4;
-  const centroX = MARGIN + contentWidth / 2;
-  const anchoTexto = contentWidth - 8;
-
-  function saltar(alto: number) {
-    if (y + alto <= yMax) return;
-    doc.addPage();
-    y = MARGIN;
-  }
-
-  function textoCentrado(texto: string, font: "bold" | "normal", size: number, paso = FORMAS_PASO) {
-    doc.setFont("VWText", font);
-    doc.setFontSize(size);
-    doc.setTextColor(INK.r, INK.g, INK.b);
-    const partes = doc.splitTextToSize(texto, anchoTexto) as string[];
-    const alto = Math.max(paso, partes.length * paso);
-    saltar(alto);
-    const cap = size * 0.352778 * 0.72;
-    partes.forEach((parte, indice) => {
-      doc.text(parte, centroX, y + cap + indice * paso, { align: "center" });
-    });
-    y += alto;
-  }
-
-  saltar(FORMAS_TITULO_H + 2);
-  dibujarCabezalPie(doc, y, contentWidth, "FORMAS DE PAGO");
-  y += FORMAS_TITULO_H + 3;
-  textoCentrado(`Total Px Lista ${pesosFormaPagoPdf(totalLista)}`, "bold", 11);
-  y += 2;
-
-  grupos.forEach((grupo, indice) => {
-    if (indice > 0) {
-      saltar(5);
-      y += 1.6;
-      doc.setDrawColor(PRIMARY.r, PRIMARY.g, PRIMARY.b);
-      doc.setLineWidth(0.35);
-      doc.line(MARGIN + 24, y, MARGIN + contentWidth - 24, y);
-      y += 3.2;
-    }
-    const pct = pctGrupoCaja(grupo);
-    if (pct != null && pct > 0) {
-      textoCentrado(`${pct}%`, "bold", 16, 6);
-      textoCentrado("Abonando con", "normal", 9);
-      const medios = grupo.textos.filter((texto) => texto.length > 0).join(" / ");
-      if (medios) textoCentrado(medios, "bold", 9);
-      y += 0.8;
-      textoCentrado(pesosFormaPagoPdf(totalLista * (1 - pct / 100)), "bold", 13, 5.4);
-      return;
-    }
-    for (const texto of grupo.textos) {
-      if (!texto) continue;
-      const cuota = cuotaDeLineaFormaPago(texto);
-      if (cuota == null || /\$\s*\d/.test(texto)) {
-        textoCentrado(texto, "bold", 10);
-        continue;
-      }
-      textoCentrado(`${texto.trim()} de ${pesosFormaPagoPdf(totalLista / cuota)}`, "bold", 10);
-    }
+  const colSlot = contentWidth / FORMAS_COLS;
+  const anchoTexto = Math.max(8, colSlot - FORMAS_PAD_X * 2);
+  const celdas = grupos.map((grupo) => {
+    const lineasCelda = lineasCeldaFormaPago(doc, grupo, totalLista, anchoTexto);
+    return { lineasCelda, alto: altoCeldaFormaPago(lineasCelda) };
   });
+
+  let y = y0 + 3;
+  let indice = 0;
+
+  function cerrarCaja(yTop: number, yBottom: number, cortes: readonly number[]) {
+    doc.setDrawColor(PRIMARY.r, PRIMARY.g, PRIMARY.b);
+    doc.setLineWidth(0.35);
+    doc.rect(MARGIN, yTop, contentWidth, yBottom - yTop);
+    doc.setLineWidth(0.2);
+    for (const corte of cortes) {
+      doc.line(MARGIN, corte, MARGIN + contentWidth, corte);
+    }
+    const yLineas = yTop + FORMAS_TITULO_H;
+    for (let columna = 1; columna < FORMAS_COLS; columna += 1) {
+      const x = MARGIN + columna * colSlot;
+      doc.line(x, yLineas, x, yBottom);
+    }
+  }
+
+  function dibujarCelda(
+    celda: { lineasCelda: readonly LineaCeldaFormaPago[] },
+    columna: number,
+    yFila: number,
+    altoFila: number
+  ) {
+    const altoTexto = celda.lineasCelda.reduce(
+      (suma, linea) => suma + pasoCeldaFormaPago(linea.size),
+      0
+    );
+    let cursor = yFila + (altoFila - altoTexto) / 2;
+    const centroX = MARGIN + columna * colSlot + colSlot / 2;
+    doc.setTextColor(INK.r, INK.g, INK.b);
+    for (const linea of celda.lineasCelda) {
+      const paso = pasoCeldaFormaPago(linea.size);
+      const cap = linea.size * 0.352778 * 0.72;
+      doc.setFont("VWText", linea.font);
+      doc.setFontSize(linea.size);
+      doc.text(linea.texto, centroX, cursor + cap, { align: "center" });
+      cursor += paso;
+    }
+  }
+
+  while (indice < celdas.length) {
+    const altoPrimera = celdas[indice]?.alto ?? 12;
+    if (y + FORMAS_TITULO_H + altoPrimera > yMax && y > MARGIN) {
+      doc.addPage();
+      y = MARGIN;
+    }
+    const yTop = y;
+    dibujarCabezalPie(doc, y, contentWidth, "FORMAS DE PAGO");
+    y += FORMAS_TITULO_H;
+    const cortes: number[] = [];
+    let filasEnCaja = 0;
+    while (indice < celdas.length) {
+      const fila = celdas.slice(indice, indice + FORMAS_COLS);
+      const altoFila = Math.max(...fila.map((celda) => celda.alto));
+      if (filasEnCaja > 0 && y + altoFila > yMax) break;
+      if (filasEnCaja > 0) cortes.push(y);
+      fila.forEach((celda, columna) => {
+        dibujarCelda(celda, columna, y, altoFila);
+      });
+      y += altoFila;
+      indice += fila.length;
+      filasEnCaja += 1;
+    }
+    cerrarCaja(yTop, y, cortes);
+  }
 
   doc.setDrawColor(0, 0, 0);
   doc.setLineWidth(0.2);
