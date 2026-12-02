@@ -91,7 +91,7 @@ export type FacturaComprobantePdfInput = {
    * Presupuesto y comprobante de venta. La reimpresión usa este texto.
    */
   formasPagoDescuento?: string | null;
-  /** Presupuesto: bloque de formas de pago bajo la tabla. */
+  /** Presupuesto: formas de pago debajo de la tabla de ítems. */
   formasPagoPresupuesto?: LineaFormaPagoPdf[] | null;
   /** Presupuesto con el interruptor apagado: no imprime formas de pago. */
   ocultarFormasPago?: boolean;
@@ -108,23 +108,10 @@ export type EstadoCobroComprobantePdf =
   | { clase: "parcial"; pendiente: number; formasAceptadas: string }
   | { clase: "impago"; formasAceptadas: string };
 
-/** Recuadro de formas de pago: pie de página, encima del contacto. */
-const FORMAS_PAD_X = 2;
+/** Bloque FORMAS DE PAGO, debajo de la tabla del presupuesto. */
 const FORMAS_TITULO_H = 7;
-const FORMAS_FILA_H = 4.25;
-const FORMAS_PAD_ABAJO = 1.25;
-const FORMAS_SEP = 1.2;
-/** Alto mínimo de un descuento con % para que quepan el número y «Desc.». */
-const FORMAS_PCT_MIN = 7.6;
 const FORMAS_FONT_TITULO = 7.8;
-/** Texto de cada forma de pago, con % o sin él. */
-const FORMAS_FONT_PCT = 8;
-/** El número del descuento: 50 % más que el texto de las formas. */
-const FORMAS_FONT_NUMERO = 12;
-const FORMAS_FONT_DESC = 5.5;
-const FORMAS_FONT_TEXTO_MIN = 3.25;
-const FORMAS_ETIQUETA_DESC = "Desc.";
-const FORMAS_COLS = 3;
+const FORMAS_PASO = 4.2;
 const FORMAS_TITULO_CONTACTO = "DATOS DE CONTACTO";
 
 type FilaCajaFormasPago = { pct: string; texto: string; centrada: boolean; inicio: boolean };
@@ -170,27 +157,12 @@ function gruposCajaFormasPago(filas: readonly FilaCajaFormasPago[]): GrupoCajaFo
   return grupos;
 }
 
-function maxOpcionesGrupo(grupos: readonly GrupoCajaFormas[]): number {
-  let maximo = 1;
-  for (const grupo of grupos) {
-    maximo = Math.max(maximo, Math.max(1, grupo.textos.length));
-  }
-  return maximo;
-}
-
-function altoBandaFormasPago(grupos: readonly GrupoCajaFormas[]): number {
-  const hayPct = grupos.some((grupo) => grupo.pct.length > 0);
-  return Math.max(hayPct ? FORMAS_PCT_MIN : FORMAS_FILA_H, maxOpcionesGrupo(grupos) * FORMAS_FILA_H);
-}
-
-type GrupoCajaUbicado = GrupoCajaFormas & { fila: number; columna: number; altoBanda: number };
-
 function pctGrupoCaja(grupo: GrupoCajaFormas): number | null {
   const n = Number.parseInt(grupo.pct, 10);
   return grupo.pct.length > 0 && Number.isFinite(n) ? n : null;
 }
 
-/** Mayor % primero, de izquierda a derecha. Sin % (sin descuento) al final. */
+/** Mayor % primero. Sin % (sin descuento) al final. */
 function ordenarGruposCajaFormasPago(grupos: readonly GrupoCajaFormas[]): GrupoCajaFormas[] {
   return grupos
     .map((grupo, indice) => ({ grupo, indice }))
@@ -206,52 +178,6 @@ function ordenarGruposCajaFormasPago(grupos: readonly GrupoCajaFormas[]): GrupoC
     .map((item) => item.grupo);
 }
 
-function ubicarGruposCajaFormasPago(filas: readonly FilaCajaFormasPago[]): GrupoCajaUbicado[] {
-  const grupos = ordenarGruposCajaFormasPago(gruposCajaFormasPago(filas));
-  const altoBanda = altoBandaFormasPago(grupos);
-  return grupos.map((grupo, indice) => ({
-    ...grupo,
-    fila: Math.floor(indice / FORMAS_COLS),
-    columna: indice % FORMAS_COLS,
-    altoBanda,
-  }));
-}
-
-function altoFilasCajaFormasPago(filas: readonly FilaCajaFormasPago[]): number {
-  const grupos = gruposCajaFormasPago(filas);
-  if (grupos.length === 0) return 0;
-  const filasGrilla = Math.ceil(grupos.length / FORMAS_COLS);
-  return filasGrilla * altoBandaFormasPago(grupos) + Math.max(0, filasGrilla - 1) * FORMAS_SEP;
-}
-
-/** Misma negrita y el mismo paso entre líneas para todas las formas de pago. */
-function ajustarFuenteLineasFormaPago(doc: jsPDF, textos: readonly string[], anchoMax: number): number {
-  doc.setFont("VWText", "bold");
-  let size = FORMAS_FONT_PCT;
-  doc.setFontSize(size);
-  while (size > FORMAS_FONT_TEXTO_MIN && textos.some((texto) => doc.getTextWidth(texto) > anchoMax)) {
-    size -= 0.25;
-    doc.setFontSize(size);
-  }
-  return size;
-}
-
-function dibujarTextosFormaPago(
-  doc: jsPDF,
-  textos: readonly string[],
-  x: number,
-  yPila: number,
-  size: number,
-  align: "left" | "center"
-): void {
-  const cap = size * 0.352778 * 0.72;
-  doc.setFont("VWText", "bold");
-  doc.setFontSize(size);
-  textos.forEach((texto, indice) => {
-    doc.text(texto, x, yPila + indice * FORMAS_FILA_H + FORMAS_FILA_H / 2 + cap / 2, { align });
-  });
-}
-
 function dibujarCabezalPie(doc: jsPDF, y: number, contentWidth: number, titulo: string): void {
   doc.setFillColor(PRIMARY.r, PRIMARY.g, PRIMARY.b);
   doc.rect(MARGIN, y, contentWidth, FORMAS_TITULO_H, "F");
@@ -262,113 +188,100 @@ function dibujarCabezalPie(doc: jsPDF, y: number, contentWidth: number, titulo: 
   doc.text(titulo, MARGIN + contentWidth / 2, y + FORMAS_TITULO_H / 2 + cap / 2, { align: "center" });
 }
 
-function altoBloqueFormasPago(lineas: readonly LineaFormaPagoPdf[], _paso: number): number {
-  const { filas } = filasCajaFormasPago(lineas);
-  if (filas.length === 0) return 0;
-  return FORMAS_TITULO_H + altoFilasCajaFormasPago(filas) + FORMAS_PAD_ABAJO;
+/** Entero sin decimales; si hay centavos, dos decimales. */
+function pesosFormaPagoPdf(n: number): string {
+  const redondo = Math.round(n * 100) / 100;
+  if (Math.abs(redondo - Math.round(redondo)) < 0.001) return `$${fmtPrecio(redondo)}`;
+  return `$${redondo.toLocaleString("es-AR", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
 }
 
+function cuotaDeLineaFormaPago(texto: string): number | null {
+  const match = /(\d+)\s*cuotas?\b/i.exec(texto);
+  const n = match ? Number.parseInt(match[1] ?? "", 10) : Number.NaN;
+  return Number.isFinite(n) && n > 1 ? n : null;
+}
+
+/** FORMAS DE PAGO debajo de la tabla: % , medios y el importe sobre el total a precio de lista. */
 function dibujarBloqueFormasPago(
   doc: jsPDF,
   lineas: readonly LineaFormaPagoPdf[],
   y0: number,
   contentWidth: number,
-  _font: number,
-  _paso: number,
-  sinBordeAbajo = false
+  totalLista: number,
+  yMax: number
 ): number {
-  const { titulo, filas } = filasCajaFormasPago(lineas);
-  if (filas.length === 0) return y0;
-  const boxY = y0;
-  const ubicadas = ubicarGruposCajaFormasPago(filas);
-  const altoFilas = altoFilasCajaFormasPago(filas);
-  const boxH = FORMAS_TITULO_H + altoFilas + FORMAS_PAD_ABAJO;
-  const boxRight = MARGIN + contentWidth;
-  const contenidoY = boxY + FORMAS_TITULO_H;
+  const { filas } = filasCajaFormasPago(lineas);
+  const grupos = ordenarGruposCajaFormasPago(gruposCajaFormasPago(filas));
+  if (grupos.length === 0) return y0;
 
-  dibujarCabezalPie(doc, boxY, contentWidth, titulo);
+  let y = y0 + 4;
+  const centroX = MARGIN + contentWidth / 2;
+  const anchoTexto = contentWidth - 8;
 
-  const colSlot = contentWidth / FORMAS_COLS;
-  const filasGrilla = Math.max(1, Math.ceil(ubicadas.length / FORMAS_COLS));
-  const altoBanda = ubicadas[0]?.altoBanda ?? FORMAS_FILA_H;
-
-  doc.setFont("VWText", "bold");
-  doc.setFontSize(FORMAS_FONT_NUMERO);
-  let anchoPct = doc.getTextWidth("100%");
-  for (const grupo of ubicadas) {
-    if (grupo.pct) anchoPct = Math.max(anchoPct, doc.getTextWidth(grupo.pct));
-  }
-  doc.setFontSize(FORMAS_FONT_DESC);
-  anchoPct = Math.max(anchoPct, doc.getTextWidth(FORMAS_ETIQUETA_DESC));
-
-  doc.setDrawColor(PRIMARY.r, PRIMARY.g, PRIMARY.b);
-  doc.setLineWidth(0.35);
-  doc.line(MARGIN, boxY, boxRight, boxY);
-  doc.line(MARGIN, boxY, MARGIN, boxY + boxH);
-  doc.line(boxRight, boxY, boxRight, boxY + boxH);
-  if (!sinBordeAbajo) doc.line(MARGIN, boxY + boxH, boxRight, boxY + boxH);
-
-  doc.setLineWidth(0.2);
-  for (let fila = 0; fila < filasGrilla; fila += 1) {
-    const yBanda = contenidoY + fila * (altoBanda + FORMAS_SEP);
-    if (fila > 0) doc.line(MARGIN, yBanda - FORMAS_SEP / 2, boxRight, yBanda - FORMAS_SEP / 2);
-    for (let columna = 1; columna < FORMAS_COLS; columna += 1) {
-      const x = MARGIN + columna * colSlot;
-      doc.line(x, yBanda, x, yBanda + altoBanda);
-    }
+  function saltar(alto: number) {
+    if (y + alto <= yMax) return;
+    doc.addPage();
+    y = MARGIN;
   }
 
-  const capNum = FORMAS_FONT_NUMERO * 0.352778 * 0.72;
-  const capDesc = FORMAS_FONT_DESC * 0.352778 * 0.72;
-  const saltoDesc = 0.5;
-  doc.setTextColor(INK.r, INK.g, INK.b);
-  for (const grupo of ubicadas) {
-    const yBanda = contenidoY + grupo.fila * (altoBanda + FORMAS_SEP);
-    const xCol = MARGIN + grupo.columna * colSlot;
-    if (grupo.centrada) {
-      const textos = grupo.textos.filter((texto) => texto.length > 0);
-      if (textos.length === 0) continue;
-      const maxTexto = Math.max(8, colSlot - FORMAS_PAD_X * 2);
-      const size = ajustarFuenteLineasFormaPago(doc, textos, maxTexto);
-      const altoPila = textos.length * FORMAS_FILA_H;
-      const yPila = yBanda + (altoBanda - altoPila) / 2;
-      dibujarTextosFormaPago(doc, textos, xCol + colSlot / 2, yPila, size, "center");
-      continue;
-    }
-    const cantidad = Math.max(1, grupo.textos.length);
-    const altoPila = cantidad * FORMAS_FILA_H;
-    const altoPar = capNum + saltoDesc + capDesc;
-    const altoBloque = Math.max(altoPila, altoPar);
-    const centro = yBanda + (altoBanda - altoBloque) / 2 + altoBloque / 2;
-    const yPila = centro - altoPila / 2;
-    const gap = 3;
-    const maxOpcion = Math.max(8, colSlot - FORMAS_PAD_X * 2 - anchoPct - gap);
-    const sizeTexto = ajustarFuenteLineasFormaPago(doc, grupo.textos, maxOpcion);
-    let anchoTexto = 0;
-    for (const texto of grupo.textos) {
-      anchoTexto = Math.max(anchoTexto, doc.getTextWidth(texto));
-    }
-    const anchoUsado = Math.min(anchoTexto, maxOpcion);
-    const anchoBloqueX = anchoPct + gap + anchoUsado;
-    const xBloque = xCol + Math.max(FORMAS_PAD_X, (colSlot - anchoBloqueX) / 2);
-    const xOpcion = xBloque + anchoPct + gap;
-    dibujarTextosFormaPago(doc, grupo.textos, xOpcion, yPila, sizeTexto, "left");
-    if (!grupo.pct) continue;
-    const baselinePct = centro - altoPar / 2 + capNum;
-    doc.setFont("VWText", "bold");
-    doc.setFontSize(FORMAS_FONT_NUMERO);
-    doc.text(grupo.pct, xBloque + anchoPct / 2, baselinePct, { align: "center" });
-    doc.setFontSize(FORMAS_FONT_DESC);
-    doc.text(FORMAS_ETIQUETA_DESC, xBloque + anchoPct / 2, baselinePct + saltoDesc + capDesc, {
-      align: "center",
+  function textoCentrado(texto: string, font: "bold" | "normal", size: number, paso = FORMAS_PASO) {
+    doc.setFont("VWText", font);
+    doc.setFontSize(size);
+    doc.setTextColor(INK.r, INK.g, INK.b);
+    const partes = doc.splitTextToSize(texto, anchoTexto) as string[];
+    const alto = Math.max(paso, partes.length * paso);
+    saltar(alto);
+    const cap = size * 0.352778 * 0.72;
+    partes.forEach((parte, indice) => {
+      doc.text(parte, centroX, y + cap + indice * paso, { align: "center" });
     });
+    y += alto;
   }
+
+  saltar(FORMAS_TITULO_H + 2);
+  dibujarCabezalPie(doc, y, contentWidth, "FORMAS DE PAGO");
+  y += FORMAS_TITULO_H + 3;
+  textoCentrado(`Total Px Lista ${pesosFormaPagoPdf(totalLista)}`, "bold", 11);
+  y += 2;
+
+  grupos.forEach((grupo, indice) => {
+    if (indice > 0) {
+      saltar(5);
+      y += 1.6;
+      doc.setDrawColor(PRIMARY.r, PRIMARY.g, PRIMARY.b);
+      doc.setLineWidth(0.35);
+      doc.line(MARGIN + 24, y, MARGIN + contentWidth - 24, y);
+      y += 3.2;
+    }
+    const pct = pctGrupoCaja(grupo);
+    if (pct != null && pct > 0) {
+      textoCentrado(`${pct}%`, "bold", 16, 6);
+      textoCentrado("Abonando con", "normal", 9);
+      const medios = grupo.textos.filter((texto) => texto.length > 0).join(" / ");
+      if (medios) textoCentrado(medios, "bold", 9);
+      y += 0.8;
+      textoCentrado(pesosFormaPagoPdf(totalLista * (1 - pct / 100)), "bold", 13, 5.4);
+      return;
+    }
+    for (const texto of grupo.textos) {
+      if (!texto) continue;
+      const cuota = cuotaDeLineaFormaPago(texto);
+      if (cuota == null || /\$\s*\d/.test(texto)) {
+        textoCentrado(texto, "bold", 10);
+        continue;
+      }
+      textoCentrado(`${texto.trim()} de ${pesosFormaPagoPdf(totalLista / cuota)}`, "bold", 10);
+    }
+  });
 
   doc.setDrawColor(0, 0, 0);
   doc.setLineWidth(0.2);
-  doc.setTextColor(INK.r, INK.g, INK.b);
   doc.setFont("helvetica", "normal");
-  return boxY + boxH;
+  doc.setTextColor(INK.r, INK.g, INK.b);
+  return y;
 }
 
 function textosEstadoCobro(estado: EstadoCobroComprobantePdf): {
@@ -569,12 +482,10 @@ export function generarPdfFacturaComprobante(
   const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
   registrarFuenteVwText(doc);
   const contentWidth = 210 - 2 * MARGIN;
-  const lineasFormasPie =
+  const lineasFormas =
     input.tipo === "presupuesto" && !input.ocultarFormasPago ? (input.formasPagoPresupuesto ?? []) : [];
-  const altoFormasPie = altoBloqueFormasPago(lineasFormasPie, 0);
-  const unirPies = altoFormasPie > 0 && Boolean(input.redes);
-  const altoContactoPie = input.redes ? PIE_CONTACTO_ALTO + (unirPies ? FORMAS_TITULO_H : 0) : 0;
-  const zonaPie = altoFormasPie + altoContactoPie;
+  const altoContactoPie = input.redes ? PIE_CONTACTO_ALTO : 0;
+  const zonaPie = altoContactoPie;
   const topeCuerpo = 297 - MARGIN - zonaPie - 2;
   let y = MARGIN;
 
@@ -704,6 +615,9 @@ export function generarPdfFacturaComprobante(
   const resumen = resumenTotalesFactura(input.lineas, input.descuento);
   const fiscal = input.fiscal ?? null;
   y = dibujarPieTotales(doc, input, resumen, y, contentWidth, col, topeCuerpo);
+  if (lineasFormas.length > 0) {
+    y = dibujarBloqueFormasPago(doc, lineasFormas, y, contentWidth, resumen.totalLista, topeCuerpo);
+  }
   if (fiscal?.discriminarIva) {
     const totalColCenterX =
       MARGIN + col.cod + col.desc + col.px + col.descPct + col.pxDesc + col.cant + col.total / 2;
@@ -713,15 +627,10 @@ export function generarPdfFacturaComprobante(
   if (fiscal?.qrDataUrl && input.cae?.trim()) {
     y = dibujarPieFiscal(doc, input, fiscal, y, contentWidth);
   }
-  if (zonaPie > 0) {
+  if (input.redes) {
     const bottom = 297 - MARGIN;
-    if (y + 2 + zonaPie > bottom) doc.addPage();
-    const contactoY = bottom - altoContactoPie;
-    if (altoFormasPie > 0) {
-      const formasY = altoContactoPie > 0 ? contactoY - altoFormasPie : bottom - altoFormasPie;
-      dibujarBloqueFormasPago(doc, lineasFormasPie, formasY, contentWidth, 0, 0, unirPies);
-    }
-    if (input.redes) dibujarPieRedes(doc, input.redes, y, contactoY, unirPies);
+    if (y + 2 + altoContactoPie > bottom) doc.addPage();
+    dibujarPieRedes(doc, input.redes, y, bottom - altoContactoPie, false);
   }
 
   const buf = doc.output("arraybuffer");
