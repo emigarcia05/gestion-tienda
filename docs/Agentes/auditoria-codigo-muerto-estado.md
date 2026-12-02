@@ -2,9 +2,9 @@
 
 Plan de recorrido. No es un agente: no va en la tabla de `docs/Agentes/README.md`.
 
-- Siguiente: 70
+- Siguiente: 72
 - Total de pasos: 194
-- Hechos: 69
+- Hechos: 71
 - Archivos en el plan: 973
 
 Cada paso queda en pendiente hasta ejecutarse. Al cerrar un paso: estado `hecho`, líneas revisadas (las de abajo, antes de borrar), líneas eliminadas, porcentaje y dudosos.
@@ -82,8 +82,8 @@ Una tanda junta pasos pendientes seguidos. `src/app`: hasta 2.500 líneas o 8 pa
 67. src/components/import — hecho — 146 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
 68. src/components/ingreso — hecho — 297 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
 69. src/components/marketing (1/4) — hecho — 1188 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
-70. src/components/marketing (2/4) — pendiente — 4 archivos, 1338 líneas
-71. src/components/marketing (3/4) — pendiente — 5 archivos, 1497 líneas
+70. src/components/marketing (2/4) — hecho — 1338 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+71. src/components/marketing (3/4) — hecho — 1497 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
 72. src/components/marketing (4/4) — pendiente — 5 archivos, 666 líneas
 73. src/components/pedido-a-fabrica (1/2) — pendiente — 3 archivos, 1256 líneas
 74. src/components/pedido-a-fabrica (2/2) — pendiente — 1 archivos, 515 líneas
@@ -1350,11 +1350,12 @@ Archivos:
 
 ### 70. src/components/marketing (2/4)
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 1338
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 0
+- Porcentaje: 0,00
+- Dudosos: ninguno
+- Nota: Los cuatro archivos miden 1338, como el plan. La página de calendario importa su cliente y abre el catálogo de nombres. La página de base multimedia importa su cliente y abre el modal de tipo de Drive. Imports y handlers se usan.
 
 Archivos:
 
@@ -1365,11 +1366,12 @@ Archivos:
 
 ### 71. src/components/marketing (3/4)
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 1497
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 0
+- Porcentaje: 0,00
+- Dudosos: ninguno
+- Nota: Los cinco archivos miden 1497, como el plan. Colores, ideas y objetivos entran desde sus páginas. El calendario usa la grilla. El modal de publicación usa el multi-select. Imports y helpers se usan. Los comentarios son notas de negocio.
 
 Archivos:
 

@@ -400,7 +400,6 @@ export default function FacturaCrearLineasBlock({
     if (opts?.desdeAvanzada) {
       setBusquedaAvanzadaOpen(false);
       setStockDesdeAvanzada(false);
-      setEspecialesDesdeAvanzada(false);
     }
     agregarItem(item, { mantenerBusqueda: opts?.mantenerBusqueda });
   }
@@ -414,7 +413,6 @@ export default function FacturaCrearLineasBlock({
     if (desdeAvanzada) {
       setBusquedaAvanzadaOpen(false);
       setStockDesdeAvanzada(false);
-      setEspecialesDesdeAvanzada(false);
     }
     agregarItem(
       { ...elegido, prioridadVenta: null },
