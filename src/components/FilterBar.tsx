@@ -39,9 +39,9 @@ export function FilterRowSelection({ children, className }: { children: React.Re
 }
 
 /**
- * Fila de filtros desplegables en grid uniforme (4, 5 o 6 columnas).
- * Default **5** (estándar de la app). Usar **`columnas={6}`** solo cuando la fila
- * tiene **exactamente 6** listas desplegables juntas (p. ej. Categorizacion).
+ * Fila de filtros desplegables en grid uniforme (4, 5, 6 o 7 columnas).
+ * Default **5** (estándar de la app). Usar **`columnas={6}`** o **`columnas={7}`**
+ * solo cuando la fila tiene exactamente esa cantidad de listas juntas.
  * Con 5 o menos: dejar el default o `columnas={4}` según el layout (sin cambios).
  */
 export function FilaFiltrosDesplegables({
@@ -50,7 +50,7 @@ export function FilaFiltrosDesplegables({
 }: {
   children: React.ReactNode;
   /** Cantidad de columnas del grid (por defecto 5). */
-  columnas?: 4 | 5 | 6;
+  columnas?: 4 | 5 | 6 | 7;
 }) {
   return (
     <div
@@ -58,7 +58,8 @@ export function FilaFiltrosDesplegables({
         "fila-filtros-desplegables grid w-full gap-3",
         columnas === 4 && "fila-filtros-4 grid-cols-4",
         columnas === 5 && "fila-filtros-5 grid-cols-5",
-        columnas === 6 && "fila-filtros-6 grid-cols-6"
+        columnas === 6 && "fila-filtros-6 grid-cols-6",
+        columnas === 7 && "fila-filtros-7 grid-cols-7"
       )}
     >
       {children}

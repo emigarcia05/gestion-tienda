@@ -21,19 +21,17 @@ import VerProductoTiendaModal from "@/components/tienda/VerProductoTiendaModal";
 import { eliminarProductoTiendaAction } from "@/actions/listaProductos";
 import { PERMISOS, puede, type Rol } from "@/lib/permisos";
 import type { ItemTiendaParaTabla } from "@/actions/tienda";
-import { costoCxProdMostrado } from "@/lib/cxPxTienda";
 import {
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
 } from "@/lib/ui-classes";
-import { fmtCelda, fmtPrecio } from "@/lib/format";
+import { fmtCelda } from "@/lib/format";
 
 /**
- * COD. · DESCRIPCIÓN · RUBRO · MARCA · LÍNEA · COLOR · PRESEN. · COSTO · ACCIONES.
- * DESCRIPCIÓN es 32 % (pedido 40 %) para dejar 8 % a ACCIONES.
+ * COD. · DESCRIPCIÓN · RUBRO · SUB-RUBRO · MARCA · LÍNEA · COLOR · PRESENTACIÓN · ACC.
  */
-const COL_WIDTHS = [5, 32, 10, 10, 10, 10, 7, 8, 8] as const;
+const COL_WIDTHS = [5, 28, 10, 10, 10, 10, 10, 9, 8] as const;
 const COL_COUNT = COL_WIDTHS.length;
 
 const MENSAJE_SIN_FILTRO =
@@ -96,12 +94,12 @@ export default function TablaTienda({
             <TableHead>COD.</TableHead>
             <TableHead>DESCRIPCIÓN</TableHead>
             <TableHead>RUBRO</TableHead>
+            <TableHead>SUB-RUBRO</TableHead>
             <TableHead>MARCA</TableHead>
             <TableHead>LÍNEA</TableHead>
             <TableHead>COLOR</TableHead>
-            <TableHead>PRESEN.</TableHead>
-            <TableHead className="text-center">COSTO</TableHead>
-            <TableHead className="text-center">ACCIONES</TableHead>
+            <TableHead>PRESENTACIÓN</TableHead>
+            <TableHead className="text-center">ACC.</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -118,13 +116,11 @@ export default function TablaTienda({
                   {item.descripcion}
                 </TableCell>
                 <TableCell className="celda-datos min-w-0 truncate">{fmtCelda(item.rubro)}</TableCell>
+                <TableCell className="celda-datos min-w-0 truncate">{fmtCelda(item.subRubro)}</TableCell>
                 <TableCell className="celda-datos min-w-0 truncate">{fmtCelda(item.marca)}</TableCell>
                 <TableCell className="celda-datos min-w-0 truncate">{fmtCelda(item.lineaNombre)}</TableCell>
                 <TableCell className="celda-datos min-w-0 truncate">{fmtCelda(item.color)}</TableCell>
                 <TableCell className="celda-datos min-w-0 truncate">{fmtCelda(item.presentacion)}</TableCell>
-                <TableCell className="celda-datos celda-numero tabular-nums text-center">
-                  ${fmtPrecio(costoCxProdMostrado(item.cxProd))}
-                </TableCell>
                 <TableCell className="celda-datos celda-datos--accion-relleno-fila">
                   <div className={TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS}>
                     <Button

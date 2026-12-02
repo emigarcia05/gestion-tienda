@@ -26,6 +26,7 @@ import { PERMISOS, puede, type Rol } from "@/lib/permisos";
 export type FiltrosListaProductosUrl = {
   q: string;
   rubro: string;
+  subRubro: string;
   marca: string;
   linea: string;
   color: string;
@@ -39,6 +40,7 @@ interface Props {
   totalPaginas: number;
   marcas: string[];
   rubros: string[];
+  subRubros: string[];
   lineas: string[];
   colores: string[];
   presentaciones: string[];
@@ -54,6 +56,7 @@ export default function ListaProductosPageClient({
   totalPaginas,
   marcas,
   rubros,
+  subRubros,
   lineas,
   colores,
   presentaciones,
@@ -143,12 +146,14 @@ export default function ListaProductosPageClient({
           <FiltrosTienda
             marcas={marcas}
             rubros={rubros}
+            subRubros={subRubros}
             lineas={lineas}
             colores={colores}
             presentaciones={presentaciones}
             qActual={filtros.q}
             marcaActual={filtros.marca}
             rubroActual={filtros.rubro}
+            subRubroActual={filtros.subRubro}
             lineaActual={filtros.linea}
             colorActual={filtros.color}
             presentacionActual={filtros.presentacion}

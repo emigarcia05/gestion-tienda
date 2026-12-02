@@ -8,7 +8,8 @@ import AppModal from "@/components/shared/AppModal";
 import LineaLecturaModal from "@/components/shared/LineaLecturaModal";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
-import { fmtCelda } from "@/lib/format";
+import { costoCxProdMostrado } from "@/lib/cxPxTienda";
+import { fmtCelda, fmtPrecio } from "@/lib/format";
 import {
   ordenarFilasVinculosTienda,
   type ProductoVinculoTienda,
@@ -92,6 +93,11 @@ export default function VerProductoTiendaModal({
             <LineaLecturaModal etiqueta="COLOR" valor={fmtCelda(item.color)} />
             <LineaLecturaModal etiqueta="TERMINACIÓN" valor={fmtCelda(item.terminacion)} />
             <LineaLecturaModal etiqueta="FAMILIA" valor={fmtCelda(item.familiaNombre)} />
+            <LineaLecturaModal
+              etiqueta="COSTO"
+              valor={`$${fmtPrecio(costoCxProdMostrado(item.cxProd))}`}
+              tabular
+            />
           </section>
           <section className="modal-seccion-formulario flex flex-col gap-2">
             <h3 className={TITULO_SECCION_CLASS}>ITEM VINCULADOS</h3>

@@ -25,12 +25,14 @@ const FOCUS_KEY = "filtros-tienda-focus";
 interface Props {
   marcas: string[];
   rubros: string[];
+  subRubros: string[];
   lineas: string[];
   colores: string[];
   presentaciones: string[];
   qActual: string;
   marcaActual: string;
   rubroActual: string;
+  subRubroActual: string;
   lineaActual: string;
   colorActual: string;
   presentacionActual: string;
@@ -40,12 +42,14 @@ interface Props {
 export default function FiltrosTienda({
   marcas,
   rubros,
+  subRubros,
   lineas,
   colores,
   presentaciones,
   qActual,
   marcaActual,
   rubroActual,
+  subRubroActual,
   lineaActual,
   colorActual,
   presentacionActual,
@@ -75,6 +79,7 @@ export default function FiltrosTienda({
     q?: string;
     marca?: string;
     rubro?: string;
+    subRubro?: string;
     linea?: string;
     color?: string;
     presentacion?: string;
@@ -84,6 +89,7 @@ export default function FiltrosTienda({
     const qVal = updates.q !== undefined ? updates.q : q;
     const marcaVal = updates.marca !== undefined ? updates.marca : marcaActual;
     const rubroVal = updates.rubro !== undefined ? updates.rubro : rubroActual;
+    const subRubroVal = updates.subRubro !== undefined ? updates.subRubro : subRubroActual;
     const lineaVal = updates.linea !== undefined ? updates.linea : lineaActual;
     const colorVal = updates.color !== undefined ? updates.color : colorActual;
     const presentacionVal =
@@ -91,6 +97,7 @@ export default function FiltrosTienda({
     const vincVal = updates.vinculado !== undefined ? updates.vinculado : vinculadoActual;
     if (qVal) p.set("q", qVal);
     if (rubroVal) p.set("rubro", rubroVal);
+    if (subRubroVal) p.set("subRubro", subRubroVal);
     if (marcaVal) p.set("marca", marcaVal);
     if (lineaVal) p.set("linea", lineaVal);
     if (colorVal) p.set("color", colorVal);
@@ -108,14 +115,22 @@ export default function FiltrosTienda({
   return (
     <FilterBar className="filtros-contenedor-tienda bg-card">
       <FilterRowSelection>
-        <FilaFiltrosDesplegables columnas={6}>
+        <FilaFiltrosDesplegables columnas={7}>
           <FiltroCatalogo
             id="filtro-tienda-rubro"
             placeholder="RUBRO"
             etiquetaSin="SIN RUBRO"
             value={rubroActual}
             opciones={rubros}
-            onChange={(value) => navigate({ rubro: value })}
+            onChange={(value) => navigate({ rubro: value, subRubro: "" })}
+          />
+          <FiltroCatalogo
+            id="filtro-tienda-sub-rubro"
+            placeholder="SUB-RUBRO"
+            etiquetaSin="SIN SUB-RUBRO"
+            value={subRubroActual}
+            opciones={subRubros}
+            onChange={(value) => navigate({ subRubro: value })}
           />
           <FiltroCatalogo
             id="filtro-tienda-marca"

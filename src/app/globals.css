@@ -608,18 +608,20 @@
     max-width: 100%;
     box-sizing: border-box;
   }
-  /* Fila de filtros desplegables: 4/5 (estándar) o 6 (solo si hay 6 selects juntos). */
+  /* Fila de filtros desplegables: 4/5 (estándar), 6 o 7 (solo si hay esa cantidad de selects juntos). */
   .fila-filtros-desplegables > div,
   .fila-filtros-4 > div,
   .fila-filtros-5 > div,
-  .fila-filtros-6 > div {
+  .fila-filtros-6 > div,
+  .fila-filtros-7 > div {
     min-width: 0;
     width: 100%;
   }
   .fila-filtros-desplegables [data-slot="select-trigger"].input-filtro-unificado,
   .fila-filtros-4 [data-slot="select-trigger"].input-filtro-unificado,
   .fila-filtros-5 [data-slot="select-trigger"].input-filtro-unificado,
-  .fila-filtros-6 [data-slot="select-trigger"].input-filtro-unificado {
+  .fila-filtros-6 [data-slot="select-trigger"].input-filtro-unificado,
+  .fila-filtros-7 [data-slot="select-trigger"].input-filtro-unificado {
     width: 100% !important;
     min-width: 0 !important;
     max-width: 100% !important;
@@ -628,7 +630,8 @@
   .fila-filtros-desplegables [data-slot="select-trigger"].input-filtro-unificado [data-slot="select-value"],
   .fila-filtros-4 [data-slot="select-trigger"].input-filtro-unificado [data-slot="select-value"],
   .fila-filtros-5 [data-slot="select-trigger"].input-filtro-unificado [data-slot="select-value"],
-  .fila-filtros-6 [data-slot="select-trigger"].input-filtro-unificado [data-slot="select-value"] {
+  .fila-filtros-6 [data-slot="select-trigger"].input-filtro-unificado [data-slot="select-value"],
+  .fila-filtros-7 [data-slot="select-trigger"].input-filtro-unificado [data-slot="select-value"] {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -1538,11 +1541,11 @@
   --tabla-row-bg: color-mix(in oklab, var(--primary) 20%, var(--card));
   background-color: color-mix(in oklab, var(--primary) 20%, var(--card));
 }
-/* PROD. CON ALTERNATIVAS: la opción elegida. Celeste suave, un poco más que la cebra (8 %). */
+/* PROD. CON ALTERNATIVAS: la opción elegida. Más marcado que el hover de fila (20 %). */
 .tabla-gestion-compacta tbody tr.fila-opcion-actual,
 .tabla-gestion-compacta tbody tr.fila-opcion-actual:hover {
-  --tabla-row-bg: color-mix(in oklab, var(--primary) 14%, var(--card));
-  background-color: color-mix(in oklab, var(--primary) 14%, var(--card));
+  --tabla-row-bg: color-mix(in oklab, var(--primary) 28%, var(--card));
+  background-color: color-mix(in oklab, var(--primary) 28%, var(--card));
 }
 .tabla-gestion-compacta tbody tr:hover td {
   color: var(--foreground) !important;

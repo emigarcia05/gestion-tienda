@@ -85,10 +85,10 @@ export default function FacturaPrioridadOfertaModal({
           <colgroup>
             <col style={{ width: "12%" }} />
             <col style={{ width: "14%" }} />
-            <col style={{ width: "36%" }} />
-            <col style={{ width: "12%" }} />
-            <col style={{ width: "14%" }} />
-            <col style={{ width: "6%" }} />
+            <col style={{ width: "41%" }} />
+            <col style={{ width: "10%" }} />
+            <col style={{ width: "10%" }} />
+            <col style={{ width: "7%" }} />
             <col style={{ width: "6%" }} />
           </colgroup>
           <TableHeader>
@@ -97,7 +97,7 @@ export default function FacturaPrioridadOfertaModal({
               <TableHead className="text-center">RENTABILIDAD</TableHead>
               <TableHead className="text-center">DESCRIPCIÓN</TableHead>
               <TableHead className="text-center">PX LISTA</TableHead>
-              <TableHead className="text-center">PX COMPARADO</TableHead>
+              <TableHead className="text-center">PX COMP.</TableHead>
               <TableHead className="text-center">STOCK</TableHead>
               <TableHead className="text-center">ACC.</TableHead>
             </TableRow>
@@ -109,7 +109,6 @@ export default function FacturaPrioridadOfertaModal({
               const diferencia = esActual ? null : diferenciaPrecioPct(opcion.pxLista, pxElegida);
               const masBarata = diferencia != null && diferencia < 0;
               const masCara = diferencia != null && diferencia > 0;
-              const tono = masBarata ? "text-primary" : masCara ? "text-destructive" : "";
               return (
                 <TableRow
                   key={`${opcion.orden}-${opcion.codTienda}`}
@@ -128,10 +127,7 @@ export default function FacturaPrioridadOfertaModal({
                   <TableCell className="celda-datos">
                     {diferencia == null ? null : (
                       <span
-                        className={cn(
-                          "inline-flex items-center justify-center gap-1 tabular-nums",
-                          tono,
-                        )}
+                        className="inline-flex items-center justify-center gap-1 tabular-nums"
                         aria-label={
                           masBarata
                             ? `${fmtDiferenciaPct(diferencia)} más barato que la opción elegida`
@@ -140,9 +136,13 @@ export default function FacturaPrioridadOfertaModal({
                               : "Mismo precio que la opción elegida"
                         }
                       >
-                        {masBarata ? <ArrowDown className="size-3.5 shrink-0" aria-hidden /> : null}
-                        {masCara ? <ArrowUp className="size-3.5 shrink-0" aria-hidden /> : null}
-                        {fmtDiferenciaPct(diferencia)}
+                        {masBarata ? (
+                          <ArrowDown className="size-3.5 shrink-0 text-primary" aria-hidden />
+                        ) : null}
+                        {masCara ? (
+                          <ArrowUp className="size-3.5 shrink-0 text-destructive" aria-hidden />
+                        ) : null}
+                        <span className="font-bold">{fmtDiferenciaPct(diferencia)}</span>
                       </span>
                     )}
                   </TableCell>
