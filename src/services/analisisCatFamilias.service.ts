@@ -1,5 +1,9 @@
 import { prisma } from "@/lib/prisma";
-import { encontrarIdListaGeneralPxListas } from "@/lib/pxListasPreciosCategoria";
+import {
+  encontrarIdListaGeneralPxListas,
+  resolverCategoriaMargenPxListas,
+} from "@/lib/pxListasPreciosCategoria";
+import { listarFinAnaMcCategorias } from "@/services/finAnaMcCategorias.service";
 
 const FAMILIA_CON_LISTA = { prodTiendas: { some: { habilitado: true } } } as const;
 
@@ -13,6 +17,8 @@ export type FamiliaPrioridadAnalisisCat = {
   orden: number;
   /** Promedio ponderado por litros (u otra unidad) de la lista 1 - GENERAL. `null` si no hay datos. */
   porcUtilidadPromedio: number | null;
+  /** Nombre de `fin_ana_mc_cat` para ese promedio. Vacío si no cae en un rango. */
+  categoriaMc: string;
 };
 
 export type MuestraPorcPresentacion = {
@@ -287,14 +293,21 @@ export async function listarFamiliasPrioridadAnalisisCat(
       marca: { select: { nombre: true } },
     },
   });
-  const porcs = await porcUtilidadPromedioPorFamilia(filas.map((fila) => fila.id));
-  return filas.map((fila, index) => ({
-    id: fila.id,
-    marcaNombre: fila.marca.nombre,
-    familiaNombre: fila.familiaNombre,
-    orden: fila.ordenPrioridad ?? index + 1,
-    porcUtilidadPromedio: porcs.get(fila.id) ?? null,
-  }));
+  const [porcs, categoriasMc] = await Promise.all([
+    porcUtilidadPromedioPorFamilia(filas.map((fila) => fila.id)),
+    listarFinAnaMcCategorias(),
+  ]);
+  return filas.map((fila, index) => {
+    const porcUtilidadPromedio = porcs.get(fila.id) ?? null;
+    return {
+      id: fila.id,
+      marcaNombre: fila.marca.nombre,
+      familiaNombre: fila.familiaNombre,
+      orden: fila.ordenPrioridad ?? index + 1,
+      porcUtilidadPromedio,
+      categoriaMc: resolverCategoriaMargenPxListas(porcUtilidadPromedio, categoriasMc),
+    };
+  });
 }
 
 async function porcUtilidadPromedioPorFamilia(

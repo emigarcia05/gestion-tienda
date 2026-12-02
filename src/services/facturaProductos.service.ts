@@ -3,8 +3,12 @@ import type { Prisma, TerminacionProdLista } from "@prisma/client";
 import { esRubroTintometrico } from "@/lib/codColorTintometrico";
 import { getProveedoresMercaderia } from "@/services/proveedor.service";
 import type { DescPromoEspecialFactura } from "@/lib/descPromo";
-import { encontrarIdListaGeneralPxListas } from "@/lib/pxListasPreciosCategoria";
+import {
+  encontrarIdListaGeneralPxListas,
+  resolverCategoriaMargenPxListas,
+} from "@/lib/pxListasPreciosCategoria";
 import { listarDescPromosEspecialesPorCodigos } from "@/services/descPromo.service";
+import { listarFinAnaMcCategorias } from "@/services/finAnaMcCategorias.service";
 import { mapPxVentaDeLista } from "@/services/prodTiendaPrecios.service";
 import {
   buildMapSaldoStockItemsSucursales,
@@ -23,6 +27,8 @@ export interface ProductoFacturaBusquedaItem {
   descripcion: string;
   /** Precio lista **1 - GENERAL**; `0` si no hay fila. */
   pxLista: number;
+  /** Nombre de `fin_ana_mc_cat` para el `porc_utilidad` publicado de **1 - GENERAL**. Vacío fuera de rango. */
+  categoriaMc: string;
   /**
    * Stock de la sucursal del usuario (si se informó `sucursalCodigo`);
    * si no, suma de stocks de todas las sucursales.
@@ -67,6 +73,8 @@ export interface ProductoFacturaOpcionPrioridad {
   idSubRubro: string | null;
   precioEditable: boolean;
   descEspeciales: DescPromoEspecialFactura[];
+  /** Nombre de `fin_ana_mc_cat` para el `porc_utilidad` publicado de **1 - GENERAL**. */
+  categoriaMc: string;
 }
 
 export interface ProductoFacturaPrioridadVenta {
@@ -114,6 +122,29 @@ type CandidatoPrioridadFactura = {
   precioEditable: boolean;
   rubroNombre: string | null;
 };
+
+async function mapCategoriaMcPublicada(
+  codigos: string[],
+  idLista: number | null,
+): Promise<Map<string, string>> {
+  const salida = new Map<string, string>();
+  if (codigos.length === 0 || idLista == null) return salida;
+  const [filas, categorias] = await Promise.all([
+    prisma.prodPropioListaPrecio.findMany({
+      where: { codTienda: { in: codigos }, idLista, porcUtilidad: { not: null } },
+      select: { codTienda: true, porcUtilidad: true },
+    }),
+    listarFinAnaMcCategorias(),
+  ]);
+  for (const fila of filas) {
+    if (fila.porcUtilidad == null) continue;
+    salida.set(
+      fila.codTienda,
+      resolverCategoriaMargenPxListas(Number(fila.porcUtilidad), categorias),
+    );
+  }
+  return salida;
+}
 
 function claveEquivalenciaFactura(fila: FilaEquivalencia): string {
   return `${fila.idColor ?? ""}\0${fila.idPresentacion ?? ""}\0${fila.terminacion ?? ""}`;
@@ -349,6 +380,7 @@ async function resolverPrioridadVentaPorCod(
 function armarOpcionPrioridad(
   candidato: CandidatoPrioridadFactura & { orden: number },
   pxPorCod: Map<string, number>,
+  categoriaMcPorCod: Map<string, string>,
   saldos: Map<string, number>,
   especialesPorCod: Map<string, DescPromoEspecialFactura[]>,
   sucursales: { id: string; codigo: string; nombre: string }[],
@@ -368,6 +400,7 @@ function armarOpcionPrioridad(
     codTienda: candidato.codTienda,
     descripcion: candidato.descripcion,
     pxLista: pxPorCod.get(candidato.codTienda) ?? 0,
+    categoriaMc: categoriaMcPorCod.get(candidato.codTienda) ?? "",
     stock,
     stockPorSucursal,
     tintometrico: esRubroTintometrico(candidato.rubroNombre)
@@ -480,10 +513,12 @@ export async function buscarProductosParaFactura(params: {
         ),
       ]),
     ];
-    const pxPorCod =
+    const [pxPorCod, categoriaMcPorCod] = await Promise.all([
       codigos.length > 0 && idListaGeneral != null
-        ? await mapPxVentaDeLista(codigos, idListaGeneral)
-        : new Map<string, number>();
+        ? mapPxVentaDeLista(codigos, idListaGeneral)
+        : Promise.resolve(new Map<string, number>()),
+      mapCategoriaMcPublicada(codigos, idListaGeneral),
+    ]);
 
     const [saldos, especialesPorCod] = await Promise.all([
       buildMapSaldoStockItemsSucursales(
@@ -517,6 +552,7 @@ export async function buscarProductosParaFactura(params: {
               armarOpcionPrioridad(
                 opcion,
                 pxPorCod,
+                categoriaMcPorCod,
                 saldos,
                 especialesPorCod,
                 sucursales,
@@ -530,6 +566,7 @@ export async function buscarProductosParaFactura(params: {
         codTienda: r.codTienda,
         descripcion: (r.descripcionTienda ?? "").trim(),
         pxLista: pxPorCod.get(r.codTienda) ?? 0,
+        categoriaMc: categoriaMcPorCod.get(r.codTienda) ?? "",
         stock,
         stockPorSucursal,
         tintometrico: esRubroTintometrico(r.rubroRelation?.nombre)
@@ -592,12 +629,13 @@ export async function obtenerProductoFacturaPorCodTienda(
       idListaGeneral == null ? new Map<string, number>() : await mapPxVentaDeLista([cod], idListaGeneral);
     const pxLista = pxPorCod.get(cod) ?? 0;
 
-    const [saldos, especialesPorCod] = await Promise.all([
+    const [saldos, especialesPorCod, categoriaMcPorCod] = await Promise.all([
       buildMapSaldoStockItemsSucursales(
         [cod],
         sucursales.map((s) => s.id)
       ),
       listarDescPromosEspecialesPorCodigos([cod]),
+      mapCategoriaMcPublicada([cod], idListaGeneral),
     ]);
     const stockPorSucursal: ProductoFacturaStockSucursal[] = sucursales.map((s) => ({
       codigo: s.codigo,
@@ -611,6 +649,7 @@ export async function obtenerProductoFacturaPorCodTienda(
         codTienda: row.codTienda,
         descripcion,
         pxLista,
+        categoriaMc: categoriaMcPorCod.get(cod) ?? "",
         stock: stockPorSucursal.reduce((acc, x) => acc + x.stock, 0),
         stockPorSucursal,
         tintometrico: esRubroTintometrico(row.rubroRelation?.nombre)

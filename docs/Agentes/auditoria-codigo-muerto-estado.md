@@ -2,9 +2,9 @@
 
 Plan de recorrido. No es un agente: no va en la tabla de `docs/Agentes/README.md`.
 
-- Siguiente: 59
+- Siguiente: 70
 - Total de pasos: 194
-- Hechos: 58
+- Hechos: 69
 - Archivos en el plan: 973
 
 Cada paso queda en pendiente hasta ejecutarse. Al cerrar un paso: estado `hecho`, líneas revisadas (las de abajo, antes de borrar), líneas eliminadas, porcentaje y dudosos.
@@ -71,17 +71,17 @@ Una tanda junta pasos pendientes seguidos. `src/app`: hasta 2.500 líneas o 8 pa
 56. src/components/finanzas (5/15) — hecho — 674 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
 57. src/components/finanzas (6/15) — hecho — 1455 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
 58. src/components/finanzas (7/15) — hecho — 1525 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
-59. src/components/finanzas (8/15) — pendiente — 3 archivos, 1492 líneas
-60. src/components/finanzas (9/15) — pendiente — 2 archivos, 1084 líneas
-61. src/components/finanzas (10/15) — pendiente — 3 archivos, 1288 líneas
-62. src/components/finanzas (11/15) — pendiente — 4 archivos, 1459 líneas
-63. src/components/finanzas (12/15) — pendiente — 4 archivos, 1309 líneas
-64. src/components/finanzas (13/15) — pendiente — 3 archivos, 1172 líneas
-65. src/components/finanzas (14/15) — pendiente — 5 archivos, 1266 líneas
-66. src/components/finanzas (15/15) — pendiente — 4 archivos, 965 líneas
-67. src/components/import — pendiente — 1 archivos, 146 líneas
-68. src/components/ingreso — pendiente — 1 archivos, 297 líneas
-69. src/components/marketing (1/4) — pendiente — 7 archivos, 1188 líneas
+59. src/components/finanzas (8/15) — hecho — 1586 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+60. src/components/finanzas (9/15) — hecho — 947 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+61. src/components/finanzas (10/15) — hecho — 1288 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+62. src/components/finanzas (11/15) — hecho — 1354 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+63. src/components/finanzas (12/15) — hecho — 1311 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+64. src/components/finanzas (13/15) — hecho — 1172 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+65. src/components/finanzas (14/15) — hecho — 1266 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+66. src/components/finanzas (15/15) — hecho — 713 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+67. src/components/import — hecho — 146 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+68. src/components/ingreso — hecho — 297 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+69. src/components/marketing (1/4) — hecho — 1188 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
 70. src/components/marketing (2/4) — pendiente — 4 archivos, 1338 líneas
 71. src/components/marketing (3/4) — pendiente — 5 archivos, 1497 líneas
 72. src/components/marketing (4/4) — pendiente — 5 archivos, 666 líneas
@@ -1181,11 +1181,12 @@ Archivos:
 
 ### 59. src/components/finanzas (8/15)
 
-- Estado: pendiente
-- Líneas revisadas: 1492
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1586
+- Líneas eliminadas: 0
+- Porcentaje: 0,00
+- Dudosos: ninguno
+- Nota: El plan contaba 1492; los tres archivos miden 1586. Cx Merc. Vend. entra desde su página. El catálogo de gastos y el modal de gasto eventual los abre FinanzasBalanceGastosPageClient. Imports, helpers y tipos se usan. Los comentarios son notas de negocio.
 
 Archivos:
 
@@ -1195,11 +1196,12 @@ Archivos:
 
 ### 60. src/components/finanzas (9/15)
 
-- Estado: pendiente
-- Líneas revisadas: 1084
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 947
+- Líneas eliminadas: 0
+- Porcentaje: 0,00
+- Dudosos: ninguno
+- Nota: El plan contaba 1084; los dos archivos miden 947. Margen de contribución abre el modal de categorías. Costos financieros abre el de cuotas. Imports, helpers de porcentaje y handlers se usan. Los comentarios son notas de negocio.
 
 Archivos:
 
@@ -1208,11 +1210,12 @@ Archivos:
 
 ### 61. src/components/finanzas (10/15)
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 1288
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 0
+- Porcentaje: 0,00
+- Dudosos: ninguno
+- Nota: Los tres archivos miden 1288, como el plan. Puntos de venta abre el modal global. Tesorería y costos financieros abren marcas; costos financieros abre pagos. Imports y handlers se usan. Los comentarios son notas de negocio.
 
 Archivos:
 
@@ -1222,11 +1225,12 @@ Archivos:
 
 ### 62. src/components/finanzas (11/15)
 
-- Estado: pendiente
-- Líneas revisadas: 1459
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1354
+- Líneas eliminadas: 0
+- Porcentaje: 0,00
+- Dudosos: ninguno
+- Nota: El plan contaba 1459; los cuatro archivos miden 1354. Tesorería abre el modal de tipo de caja. Control de comprobantes abre vencimientos de proveedor. Margen de contribución abre el gráfico y el modal de fórmulas. `SerieGraficoMcVsPorcUtilidad` se importa desde esa página. Imports y helpers se usan. Los comentarios son notas de negocio.
 
 Archivos:
 
@@ -1237,11 +1241,12 @@ Archivos:
 
 ### 63. src/components/finanzas (12/15)
 
-- Estado: pendiente
-- Líneas revisadas: 1309
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1311
+- Líneas eliminadas: 0
+- Porcentaje: 0,00
+- Dudosos: ninguno
+- Nota: El plan contaba 1309; los cuatro archivos miden 1311. Balance de gastos abre el modal de IVA y el de monto de pago. Tesorería abre nueva caja. Control de comprobantes abre el pago de cuenta corriente. Imports y handlers se usan. Los comentarios son notas de negocio.
 
 Archivos:
 
@@ -1252,11 +1257,12 @@ Archivos:
 
 ### 64. src/components/finanzas (13/15)
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 1172
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 0
+- Porcentaje: 0,00
+- Dudosos: ninguno
+- Nota: Los tres archivos miden 1172, como el plan. Tesorería abre el resumen de acreditación. Control de comprobantes usa la tabla y `ControlComprobanteRow`. Costos financieros usa la tabla y `FinAnaCosFinaFila`, que también importa el modal de edición. Imports y helpers se usan. El comentario es una nota de negocio.
 
 Archivos:
 
@@ -1266,11 +1272,12 @@ Archivos:
 
 ### 65. src/components/finanzas (14/15)
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 1266
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 0
+- Porcentaje: 0,00
+- Dudosos: ninguno
+- Nota: Los cinco archivos miden 1266, como el plan. Margen de contribución usa las dos tablas y `inputsMargenContribucionDesdeNumeros`. Flujo de fondos y vencimientos usan las tablas de flujo y `TituloSeccionDetalleDia`. Balance de gastos usa `TablaGastos`. Cx Merc. Vend. usa el resumen. Imports y helpers se usan. Los comentarios son notas de negocio.
 
 Archivos:
 
@@ -1282,11 +1289,12 @@ Archivos:
 
 ### 66. src/components/finanzas (15/15)
 
-- Estado: pendiente
-- Líneas revisadas: 965
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 713
+- Líneas eliminadas: 0
+- Porcentaje: 0,00
+- Dudosos: ninguno
+- Nota: El plan contaba 965. `VentasMensualesPageClient.tsx` ya no está; no se cuenta y no se tocó la guía. Los tres archivos presentes miden 713. Tesorería usa la tabla de cajas, `TesoreriaCajaFila` y el modal de transferencia. Vencimientos de gastos usa su tabla. Imports y helpers se usan. Los comentarios son notas de negocio.
 
 Archivos:
 
@@ -1297,11 +1305,12 @@ Archivos:
 
 ### 67. src/components/import
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 146
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 0
+- Porcentaje: 0,00
+- Dudosos: ninguno
+- Nota: El archivo mide 146, como el plan. El layout usa `ImportResultProvider` y el indicador de importación usa `useImportResult`. `ImportProgressResult` y `descargarResumenAumentos` se usan en el mismo archivo. Imports se usan.
 
 Archivos:
 
@@ -1309,11 +1318,12 @@ Archivos:
 
 ### 68. src/components/ingreso
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 297
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 0
+- Porcentaje: 0,00
+- Dudosos: ninguno
+- Nota: El archivo mide 297, como el plan. `/ingresar` importa el cliente. Los helpers de sucursal, contraseña y sesión se usan. El comentario es una nota.
 
 Archivos:
 
@@ -1321,11 +1331,12 @@ Archivos:
 
 ### 69. src/components/marketing (1/4)
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 1188
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 0
+- Porcentaje: 0,00
+- Dudosos: ninguno
+- Nota: Los siete archivos miden 1188, como el plan. Calendario, colores, ideas y base multimedia abren los modales. La publicación también abre el detalle de idea. Imports y handlers se usan. Los comentarios son notas de negocio.
 
 Archivos:
 

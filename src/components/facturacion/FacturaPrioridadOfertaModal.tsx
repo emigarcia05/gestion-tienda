@@ -83,8 +83,9 @@ export default function FacturaPrioridadOfertaModal({
         </p>
         <Table className="table-fixed" scrollX={false}>
           <colgroup>
+            <col style={{ width: "12%" }} />
             <col style={{ width: "14%" }} />
-            <col style={{ width: "50%" }} />
+            <col style={{ width: "38%" }} />
             <col style={{ width: "12%" }} />
             <col style={{ width: "12%" }} />
             <col style={{ width: "6%" }} />
@@ -93,6 +94,7 @@ export default function FacturaPrioridadOfertaModal({
           <TableHeader>
             <TableRow className="hover:bg-transparent">
               <TableHead className="text-center">PRIORIDAD</TableHead>
+              <TableHead className="text-center">CATEGORÍA M.C</TableHead>
               <TableHead className="text-center">DESCRIPCIÓN</TableHead>
               <TableHead className="text-center">PX LISTA</TableHead>
               <TableHead className="text-center">PX C/ DESC.</TableHead>
@@ -110,6 +112,7 @@ export default function FacturaPrioridadOfertaModal({
               return (
                 <TableRow key={`${opcion.orden}-${opcion.codTienda}`} className="hover:bg-transparent">
                   <TableCell className="celda-datos font-bold">{`PRIORIDAD ${opcion.orden}`}</TableCell>
+                  <TableCell className="celda-datos">{opcion.categoriaMc}</TableCell>
                   <TableCell className="celda-datos max-w-0">
                     <span className="block truncate" title={opcion.descripcion}>
                       {opcion.descripcion}

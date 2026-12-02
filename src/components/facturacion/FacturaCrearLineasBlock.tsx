@@ -13,7 +13,6 @@ import FacturaBusquedaAvanzadaModal from "@/components/facturacion/FacturaBusque
 import FacturaPxSugeridosModal from "@/components/facturacion/FacturaPxSugeridosModal";
 import FacturaDescuentoModal from "@/components/facturacion/FacturaDescuentoModal";
 import FacturaLineaComentarioModal from "@/components/facturacion/FacturaLineaComentarioModal";
-import FacturaDescEspecialesItemModal from "@/components/facturacion/FacturaDescEspecialesItemModal";
 import FacturaProductoBusquedaLista, {
   opcionesPrioridadMejores,
 } from "@/components/facturacion/FacturaProductoBusquedaLista";
@@ -165,8 +164,6 @@ export default function FacturaCrearLineasBlock({
   );
   const [stockModalItem, setStockModalItem] =
     useState<ProductoFacturaBusquedaItem | null>(null);
-  const [especialesModalItem, setEspecialesModalItem] =
-    useState<ProductoFacturaBusquedaItem | null>(null);
   const [busquedaAvanzadaOpen, setBusquedaAvanzadaOpen] = useState(false);
   const [pxSugeridosOpen, setPxSugeridosOpen] = useState(false);
   const [cargandoPxSugerido, setCargandoPxSugerido] = useState(false);
@@ -181,7 +178,6 @@ export default function FacturaCrearLineasBlock({
   const [prioridadDesdeAvanzada, setPrioridadDesdeAvanzada] = useState(false);
   const [prioridadMantenerBusqueda, setPrioridadMantenerBusqueda] = useState(false);
   const [stockDesdeAvanzada, setStockDesdeAvanzada] = useState(false);
-  const [especialesDesdeAvanzada, setEspecialesDesdeAvanzada] = useState(false);
   /** Cantidad de la línea cuando el modal de stock se abre desde el remito. */
   const [stockCantidadLinea, setStockCantidadLinea] = useState<number | null>(null);
   const [stockPorCod, setStockPorCod] = useState<
@@ -231,7 +227,6 @@ export default function FacturaCrearLineasBlock({
   const qTrim = q.trim();
   const puedeBuscar = qTrim.length >= FACTURA_BUSQUEDA_PRODUCTOS_MIN_CHARS;
   const stockModalOpen = stockModalItem != null;
-  const especialesModalOpen = especialesModalItem != null;
   const comentarioLinea =
     comentarioLineaKey == null
       ? null
@@ -287,7 +282,6 @@ export default function FacturaCrearLineasBlock({
     function onDocPointerDown(e: PointerEvent) {
       if (
         stockModalItem != null ||
-        especialesModalItem != null ||
         descuentoModalOpen ||
         comentarioModalOpen ||
         busquedaAvanzadaOpen ||
@@ -306,7 +300,6 @@ export default function FacturaCrearLineasBlock({
     return () => document.removeEventListener("pointerdown", onDocPointerDown);
   }, [
     stockModalItem,
-    especialesModalItem,
     descuentoModalOpen,
     comentarioModalOpen,
     busquedaAvanzadaOpen,
@@ -889,6 +882,7 @@ export default function FacturaCrearLineasBlock({
                                   idRubro: linea.idRubro,
                                   idSubRubro: linea.idSubRubro,
                                   precioEditable: linea.precioEditable,
+                                  categoriaMc: "",
                                   descEspeciales: [],
                                   prioridadVenta: null,
                                 });
@@ -1051,11 +1045,6 @@ export default function FacturaCrearLineasBlock({
                   setStockCantidadLinea(null);
                   setStockModalItem(item);
                 }}
-                onVerEspeciales={(item) => {
-                  setAbierto(false);
-                  setEspecialesDesdeAvanzada(false);
-                  setEspecialesModalItem(item);
-                }}
                 descuento={descuento}
                 lineas={lineas}
                 className="min-h-0 flex-1"
@@ -1079,16 +1068,12 @@ export default function FacturaCrearLineasBlock({
         open={
           busquedaAvanzadaOpen &&
           stockModalItem == null &&
-          especialesModalItem == null &&
           prioridadOferta == null
         }
         onOpenChange={(open) => {
-          if (!open && (stockDesdeAvanzada || especialesDesdeAvanzada || prioridadDesdeAvanzada)) return;
+          if (!open && (stockDesdeAvanzada || prioridadDesdeAvanzada)) return;
           setBusquedaAvanzadaOpen(open);
-          if (!open) {
-            setStockDesdeAvanzada(false);
-            setEspecialesDesdeAvanzada(false);
-          }
+          if (!open) setStockDesdeAvanzada(false);
         }}
         sucursalCodigo={sucursalUsuario}
         descuento={descuento}
@@ -1100,10 +1085,6 @@ export default function FacturaCrearLineasBlock({
           setStockDesdeAvanzada(true);
           setStockCantidadLinea(null);
           setStockModalItem(item);
-        }}
-        onVerEspeciales={(item) => {
-          setEspecialesDesdeAvanzada(true);
-          setEspecialesModalItem(item);
         }}
       />
 
@@ -1150,27 +1131,6 @@ export default function FacturaCrearLineasBlock({
         producto={stockModalItem}
         sucursalCodigo={sucursalUsuario}
         cantidadSolicitada={stockCantidadLinea}
-      />
-
-      <FacturaDescEspecialesItemModal
-        open={especialesModalOpen}
-        onOpenChange={(open) => {
-          if (!open) {
-            const volverAvanzada = especialesDesdeAvanzada;
-            setEspecialesModalItem(null);
-            setEspecialesDesdeAvanzada(false);
-            if (volverAvanzada) return;
-            const qActual = q.trim();
-            if (qActual.length >= FACTURA_BUSQUEDA_PRODUCTOS_MIN_CHARS) {
-              void fetchSugerencias(qActual);
-              setAbierto(true);
-            }
-            queueMicrotask(() => {
-              ref.current?.focus();
-            });
-          }
-        }}
-        producto={especialesModalItem}
       />
 
       <FacturaDescuentoModal

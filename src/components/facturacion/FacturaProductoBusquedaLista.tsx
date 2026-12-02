@@ -2,7 +2,6 @@
 
 import { Info } from "lucide-react";
 import { fmtPrecio } from "@/lib/format";
-import { itemTieneDescEspecial } from "@/lib/descPromo";
 import {
   porcentajeDescuentoParaProductoBusqueda,
   pxConDescuento,
@@ -21,7 +20,6 @@ import type {
   ProductoFacturaBusquedaItem,
   ProductoFacturaOpcionPrioridad,
 } from "@/services/facturaProductos.service";
-import FacturaProductoDescEspecialCelda from "@/components/facturacion/FacturaProductoDescEspecialCelda";
 import FacturaProductoStockCelda from "@/components/facturacion/FacturaProductoStockCelda";
 
 /** Equivalentes con prioridad estrictamente mejor que el ítem buscado. */
@@ -44,10 +42,10 @@ export function itemDesdeOpcionPrioridad(
 const FILA_BUSQUEDA_GRID_BASE =
   "grid w-full items-center justify-items-stretch gap-1.5 px-2";
 
-/** COD. | DESCRIPCIÓN | PX. LISTA | PX C/ DESC. | STOCK | DESC. ESPECIAL */
+/** COD. | DESCRIPCIÓN | PX. LISTA | PX C/ DESC. | STOCK | CATEGORÍA M.C */
 export const FILA_BUSQUEDA_PRODUCTOS_GRID = cn(
   FILA_BUSQUEDA_GRID_BASE,
-  "grid-cols-[5.5rem_minmax(0,1fr)_6.75rem_6.75rem_4rem_6.5rem]"
+  "grid-cols-[5.5rem_minmax(0,1fr)_6.75rem_6.75rem_4rem_8.5rem]"
 );
 
 interface FacturaProductoBusquedaListaProps {
@@ -57,7 +55,6 @@ interface FacturaProductoBusquedaListaProps {
   onActivar: (index: number) => void;
   onElegir: (item: ProductoFacturaBusquedaItem) => void;
   onVerStock: (item: ProductoFacturaBusquedaItem) => void;
-  onVerEspeciales: (item: ProductoFacturaBusquedaItem) => void;
   className?: string;
   /** Alto de fila. El typeahead en `main` crece a 2.5rem por `main button`; el modal (portal) hay que fijarlo. */
   filaClassName?: string;
@@ -65,7 +62,7 @@ interface FacturaProductoBusquedaListaProps {
   lineas?: readonly FacturaLineaLocal[];
 }
 
-/** Grilla COD. / DESCRIPCIÓN / PX. LISTA / PX C/ DESC. / STOCK / DESC. ESPECIAL. */
+/** Grilla COD. / DESCRIPCIÓN / PX. LISTA / PX C/ DESC. / STOCK / CATEGORÍA M.C. */
 export default function FacturaProductoBusquedaLista({
   items,
   sucursalCodigo,
@@ -73,7 +70,6 @@ export default function FacturaProductoBusquedaLista({
   onActivar,
   onElegir,
   onVerStock,
-  onVerEspeciales,
   className,
   filaClassName = "min-h-7 py-1 [--busqueda-fila-pad:0.25rem]",
   descuento = null,
@@ -92,7 +88,7 @@ export default function FacturaProductoBusquedaLista({
         <span className={TYPEAHEAD_LISTBOX_CELL_CLASS}>PX. LISTA</span>
         <span className={TYPEAHEAD_LISTBOX_CELL_CLASS}>PX C/ DESC.</span>
         <span className={TYPEAHEAD_LISTBOX_CELL_CLASS}>STOCK</span>
-        <span className={TYPEAHEAD_LISTBOX_CELL_CLASS}>DESC. ESPECIAL</span>
+        <span className={TYPEAHEAD_LISTBOX_CELL_CLASS}>CATEGORÍA M.C</span>
       </div>
       <ul className={cn(TYPEAHEAD_LISTBOX_UL_CLASS, "flex-none overflow-visible")}>
         {items.map((item, idx) => {
@@ -104,7 +100,6 @@ export default function FacturaProductoBusquedaLista({
           );
           const pxLista = item.pxLista;
           const pxDesc = pxConDescuento(pxLista, pct);
-          const esDescEspecial = itemTieneDescEspecial(item);
           const mejores = opcionesPrioridadMejores(item);
           return (
             <li key={item.codTienda} role="option" aria-selected={activo}>
@@ -174,14 +169,7 @@ export default function FacturaProductoBusquedaLista({
                   sucursalCodigo={sucursalCodigo}
                   onVerStock={onVerStock}
                 />
-                {esDescEspecial ? (
-                  <FacturaProductoDescEspecialCelda
-                    item={item}
-                    onVerEspeciales={onVerEspeciales}
-                  />
-                ) : (
-                  <span className={TYPEAHEAD_LISTBOX_CELL_CLASS} />
-                )}
+                <span className={TYPEAHEAD_LISTBOX_CELL_CLASS}>{item.categoriaMc}</span>
               </div>
             </li>
           );

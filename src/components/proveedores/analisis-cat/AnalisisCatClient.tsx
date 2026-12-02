@@ -617,20 +617,21 @@ export default function AnalisisCatClient({
                     <TableHead className="w-[14rem]">MARCA</TableHead>
                     <TableHead>FAMILIA</TableHead>
                     <TableHead className="w-[10rem] text-right">PORC. UTILIDAD</TableHead>
+                    <TableHead className="w-[10rem]">CATEGORÍA M.C</TableHead>
                     {puedeEditar ? <TableHead className="w-[7.5rem]" /> : null}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {comparacion == null ? (
                     <EmptyTableRow
-                      colSpan={puedeEditar ? 4 : 3}
+                      colSpan={puedeEditar ? 5 : 4}
                       message="Elegí una comparación para ver sus familias."
                     />
                   ) : cargandoFamilias ? (
-                    <EmptyTableRow colSpan={puedeEditar ? 4 : 3} message="Cargando familias…" />
+                    <EmptyTableRow colSpan={puedeEditar ? 5 : 4} message="Cargando familias…" />
                   ) : familias.length === 0 ? (
                     <EmptyTableRow
-                      colSpan={puedeEditar ? 4 : 3}
+                      colSpan={puedeEditar ? 5 : 4}
                       message="Sin familias. Usá + para agregar."
                     />
                   ) : (
@@ -643,6 +644,7 @@ export default function AnalisisCatClient({
                           <TableCell className="celda-datos text-right tabular-nums">
                             {fmtPorcUtilidad(familia.porcUtilidadPromedio)}
                           </TableCell>
+                          <TableCell className="celda-datos">{familia.categoriaMc}</TableCell>
                           {puedeEditar ? (
                             <TableCell className="celda-datos">
                               <div className="flex items-center justify-end gap-0.5">
