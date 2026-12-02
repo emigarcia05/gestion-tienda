@@ -2,9 +2,9 @@
 
 Plan de recorrido. No es un agente: no va en la tabla de `docs/Agentes/README.md`.
 
-- Siguiente: 81
+- Siguiente: 83
 - Total de pasos: 194
-- Hechos: 80
+- Hechos: 82
 - Archivos en el plan: 973
 
 Cada paso queda en pendiente hasta ejecutarse. Al cerrar un paso: estado `hecho`, líneas revisadas (las de abajo, antes de borrar), líneas eliminadas, porcentaje y dudosos.
@@ -93,8 +93,8 @@ Una tanda junta pasos pendientes seguidos. `src/app`: hasta 2.500 líneas o 8 pa
 78. src/components/pedidos (4/7) — hecho — 1425 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
 79. src/components/pedidos (5/7) — hecho — 1054 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
 80. src/components/pedidos (6/7) — hecho — 1294 líneas revisadas, 280 eliminadas (21,64%). Dudosos: ninguno
-81. src/components/pedidos (7/7) — pendiente — 2 archivos, 517 líneas
-82. src/components/precios-competencia (1/2) — pendiente — 8 archivos, 1420 líneas
+81. src/components/pedidos (7/7) — hecho — 523 líneas revisadas, 213 eliminadas (40,73%). Dudosos: ninguno
+82. src/components/precios-competencia (1/2) — hecho — 1420 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
 83. src/components/precios-competencia (2/2) — pendiente — 2 archivos, 351 líneas
 84. src/components/proveedores (1/8) — pendiente — 8 archivos, 1245 líneas
 85. src/components/proveedores (2/8) — pendiente — 1 archivos, 875 líneas
@@ -1526,11 +1526,12 @@ Archivos:
 
 ### 81. src/components/pedidos (7/7)
 
-- Estado: pendiente
-- Líneas revisadas: 517
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 523
+- Líneas eliminadas: 213
+- Porcentaje: 40,73
+- Dudosos: ninguno
+- Nota: El plan contaba 517; los dos archivos miden 523. Se borró `TablaReposicion.tsx` (213): nadie la importaba y la guía no la nombra. Pedir mercadería usa `TablaPedirMercaderia` y `FilaTintometricoPedir`. Imports de esa tabla se usan. Los comentarios que quedan son notas de negocio.
 
 Archivos:
 
@@ -1539,11 +1540,12 @@ Archivos:
 
 ### 82. src/components/precios-competencia (1/2)
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 1420
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 0
+- Porcentaje: 0,00
+- Dudosos: ninguno
+- Nota: Los ocho archivos miden 1420, como el plan. Px competencia abre el banner y gestionar competidores. La tabla abre asociar URLs, que abre agregar proveedor. Gestionar abre alta y configuración. Alta y configuración usan los campos de proveedor; la configuración usa el editor de reglas. `aplicarCambioProveedorCompetidor` se importa. Imports se usan. Los comentarios son notas de negocio.
 
 Archivos:
 

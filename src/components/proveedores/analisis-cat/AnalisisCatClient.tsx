@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import { ChevronDown, ChevronUp, Info, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
+import { Info, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
@@ -29,6 +29,7 @@ import ClassicFilteredTableLayout from "@/components/shared/ClassicFilteredTable
 import FiltroBusquedaInput from "@/components/shared/FiltroBusquedaInput";
 import ToolbarActionButton from "@/components/shared/ToolbarActionButton";
 import AgregarFamiliaAnalisisCatModal from "@/components/proveedores/analisis-cat/AgregarFamiliaAnalisisCatModal";
+import PrioridadEstrategicaAnalisisCatModal from "@/components/proveedores/analisis-cat/PrioridadEstrategicaAnalisisCatModal";
 import DetalleCalculoFamiliaAnalisisCatModal, {
   type InfoCalculoFamiliaAnalisisCat,
 } from "@/components/proveedores/analisis-cat/DetalleCalculoFamiliaAnalisisCatModal";
@@ -42,7 +43,7 @@ import {
   listarFamiliasPrioridadAnalisisCatAction,
   listarRubrosParaCombinacionAction,
   listarSubrubrosParaCombinacionAction,
-  moverFamiliaCalidadAction,
+  fijarPrioridadEstrategicaAction,
   quitarCombinacionAnalisisCatAction,
   quitarFamiliaCalidadAction,
 } from "@/actions/analisisCatFamilias";
@@ -70,7 +71,6 @@ import { toast } from "sonner";
 import type {
   CalidadAnalisisCat,
   CombinacionAnalisisCat,
-  DireccionPrioridadFamiliaAnalisis,
   FamiliaPrioridadAnalisisCat,
   RubroAnalisisCat,
   SubrubroAnalisisCat,
@@ -122,7 +122,8 @@ export default function AnalisisCatClient({
   const [cargandoFamilias, setCargandoFamilias] = useState(false);
   const [quitarPendingId, setQuitarPendingId] = useState<string | null>(null);
   const [quitarCombinacionPendingId, setQuitarCombinacionPendingId] = useState<string | null>(null);
-  const [moverPendingId, setMoverPendingId] = useState<string | null>(null);
+  const [prioridadEditando, setPrioridadEditando] = useState<FamiliaPrioridadAnalisisCat | null>(null);
+  const [guardandoPrioridad, setGuardandoPrioridad] = useState(false);
   const [modalCombinacion, setModalCombinacion] = useState(false);
   const [combinacionEditandoId, setCombinacionEditandoId] = useState<string | null>(null);
   const [guardandoCombinacion, setGuardandoCombinacion] = useState(false);
@@ -414,15 +415,19 @@ export default function AnalisisCatClient({
     await cargarFamilias(comparacion.rubro.id, comparacion.subrubro.id, comparacion.calidad.id);
   }
 
-  async function moverFamilia(id: string, direccion: DireccionPrioridadFamiliaAnalisis) {
-    if (!comparacion) return;
-    setMoverPendingId(id);
-    const res = await moverFamiliaCalidadAction({ familiaId: id, direccion });
-    setMoverPendingId(null);
+  async function guardarPrioridadEstrategica(prioridad: number | null) {
+    if (!comparacion || !prioridadEditando) return;
+    setGuardandoPrioridad(true);
+    const res = await fijarPrioridadEstrategicaAction({
+      familiaId: prioridadEditando.id,
+      prioridad,
+    });
+    setGuardandoPrioridad(false);
     if (!res.ok) {
       toast.error(res.error);
       return;
     }
+    setPrioridadEditando(null);
     await cargarFamilias(comparacion.rubro.id, comparacion.subrubro.id, comparacion.calidad.id);
   }
 
@@ -629,7 +634,7 @@ export default function AnalisisCatClient({
                     <TableHead className="w-[12rem] text-right">PORC. UTILIDAD</TableHead>
                     <TableHead className="w-[10rem]">CATEGORÍA M.C</TableHead>
                     <TableHead className="w-[12rem] text-right">M.C. PONDERADO</TableHead>
-                    {puedeEditar ? <TableHead className="w-[7.5rem]" /> : null}
+                    {puedeEditar ? <TableHead className="w-[5.5rem]" /> : null}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -647,7 +652,7 @@ export default function AnalisisCatClient({
                     />
                   ) : (
                     familias.map((familia) => {
-                      const ocupada = quitarPendingId != null || moverPendingId != null;
+                      const ocupada = quitarPendingId != null || guardandoPrioridad;
                       return (
                         <TableRow key={familia.id}>
                           <TableCell className="celda-datos">{familia.marcaNombre}</TableCell>
@@ -720,24 +725,16 @@ export default function AnalisisCatClient({
                                   variant="ghost"
                                   size="icon"
                                   className={cn(TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS, "!h-7 !w-7 !p-1")}
-                                  title="Subir"
-                                  aria-label={`Subir ${familia.familiaNombre}`}
-                                  disabled={ocupada || familia.orden <= 1}
-                                  onClick={() => void moverFamilia(familia.id, "subir")}
+                                  title={
+                                    familia.prioridadEstrategica == null
+                                      ? "Prioridad estratégica"
+                                      : `Prioridad estratégica ${familia.prioridadEstrategica}`
+                                  }
+                                  aria-label={`Editar la prioridad estratégica de ${familia.familiaNombre}`}
+                                  disabled={ocupada}
+                                  onClick={() => setPrioridadEditando(familia)}
                                 >
-                                  <ChevronUp className={TABLE_ROW_ACTION_ICON_CLASS} aria-hidden />
-                                </Button>
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  size="icon"
-                                  className={cn(TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS, "!h-7 !w-7 !p-1")}
-                                  title="Bajar"
-                                  aria-label={`Bajar ${familia.familiaNombre}`}
-                                  disabled={ocupada || familia.orden >= familias.length}
-                                  onClick={() => void moverFamilia(familia.id, "bajar")}
-                                >
-                                  <ChevronDown className={TABLE_ROW_ACTION_ICON_CLASS} aria-hidden />
+                                  <Pencil className={TABLE_ROW_ACTION_ICON_CLASS} aria-hidden />
                                 </Button>
                                 <Button
                                   type="button"
@@ -801,6 +798,16 @@ export default function AnalisisCatClient({
         cargando={cargandoDisponibles}
         pendingId={asignarPendingId}
         onElegir={(id) => void confirmarFamilia(id)}
+      />
+      <PrioridadEstrategicaAnalisisCatModal
+        open={prioridadEditando != null}
+        familiaNombre={prioridadEditando?.familiaNombre ?? ""}
+        valorInicial={prioridadEditando?.prioridadEstrategica ?? null}
+        pending={guardandoPrioridad}
+        onOpenChange={(abierto) => {
+          if (!abierto) setPrioridadEditando(null);
+        }}
+        onGuardar={(prioridad) => void guardarPrioridadEstrategica(prioridad)}
       />
       <DetalleCalculoFamiliaAnalisisCatModal
         info={infoCalculo}

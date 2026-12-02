@@ -16,6 +16,8 @@ export type FamiliaPrioridadAnalisisCat = {
   marcaNombre: string;
   familiaNombre: string;
   orden: number;
+  /** Número fijado a mano. `null` = la posición sale de M.C. PONDERADO. */
+  prioridadEstrategica: number | null;
   /** Promedio ponderado por litros (u otra unidad) de la lista 1 - GENERAL. `null` si no hay datos. */
   porcUtilidadPromedio: number | null;
   /** Nombre de `fin_ana_mc_cat` para ese promedio. Vacío si no cae en un rango. */
@@ -211,7 +213,58 @@ export type ItemFamiliaPresentacion = {
   descripcion: string;
 };
 
-export type DireccionPrioridadFamiliaAnalisis = "subir" | "bajar";
+type FamiliaOrdenable = {
+  id: string;
+  mcPonderado: number | null;
+  prioridadEstrategica: number | null;
+};
+
+function compararPorMcPonderado(a: FamiliaOrdenable, b: FamiliaOrdenable): number {
+  const ma = a.mcPonderado;
+  const mb = b.mcPonderado;
+  if (ma == null && mb == null) return a.id.localeCompare(b.id);
+  if (ma == null) return 1;
+  if (mb == null) return -1;
+  if (mb !== ma) return mb - ma;
+  return a.id.localeCompare(b.id);
+}
+
+/**
+ * Posición de oferta: 1 = primera.
+ * Quien tiene prioridad estratégica ocupa ese puesto. El resto llena los huecos
+ * de mayor a menor M.C. PONDERADO.
+ */
+export function ordenarPorMcYPrioridadEstrategica<T extends FamiliaOrdenable>(
+  filas: T[],
+): (T & { orden: number })[] {
+  const total = filas.length;
+  if (total === 0) return [];
+  const fijas = filas
+    .filter((fila) => fila.prioridadEstrategica != null && fila.prioridadEstrategica >= 1)
+    .sort(
+      (a, b) =>
+        (a.prioridadEstrategica ?? 0) - (b.prioridadEstrategica ?? 0) ||
+        compararPorMcPonderado(a, b),
+    );
+  const libres = filas
+    .filter((fila) => fila.prioridadEstrategica == null || fila.prioridadEstrategica < 1)
+    .sort(compararPorMcPonderado);
+  const puestos: (T | null)[] = Array.from({ length: total }, () => null);
+  for (const fila of fijas) {
+    let idx = Math.min(total, fila.prioridadEstrategica ?? 1) - 1;
+    while (idx < total && puestos[idx] != null) idx += 1;
+    if (idx >= total) idx = puestos.findIndex((puesto) => puesto == null);
+    puestos[idx] = fila;
+  }
+  let cursor = 0;
+  for (const fila of libres) {
+    while (puestos[cursor] != null) cursor += 1;
+    puestos[cursor] = fila;
+  }
+  return puestos
+    .filter((fila): fila is T => fila != null)
+    .map((fila, index) => ({ ...fila, orden: index + 1 }));
+}
 
 export type CombinacionAnalisisCat = {
   id: string;
@@ -427,14 +480,14 @@ export async function listarFamiliasPrioridadAnalisisCat(
     metricasUtilidadPorFamilia(filas.map((fila) => fila.id)),
     listarFinAnaMcCategorias(),
   ]);
-  return filas.map((fila, index) => {
+  const armadas = filas.map((fila) => {
     const metrica = metricas.get(fila.id);
     const porcUtilidadPromedio = metrica?.porcUtilidadPromedio ?? null;
     return {
       id: fila.id,
       marcaNombre: fila.marca.nombre,
       familiaNombre: fila.familiaNombre,
-      orden: fila.ordenPrioridad ?? index + 1,
+      prioridadEstrategica: fila.ordenPrioridad,
       porcUtilidadPromedio,
       categoriaMc: resolverCategoriaMargenPxListas(porcUtilidadPromedio, categoriasMc),
       mcPonderado: metrica?.mcPonderado ?? null,
@@ -442,6 +495,27 @@ export async function listarFamiliasPrioridadAnalisisCat(
       detalleMc: metrica?.detalleMc ?? null,
     };
   });
+  return ordenarPorMcYPrioridadEstrategica(armadas);
+}
+
+/** Orden de oferta de cada familia, calculado por grupo (una comparación). */
+export async function ordenEfectivoPorGrupo(
+  grupos: readonly { id: string; prioridadEstrategica: number | null }[][],
+): Promise<Map<string, number>> {
+  const ids = grupos.flatMap((grupo) => grupo.map((fila) => fila.id));
+  const metricas = await metricasUtilidadPorFamilia(ids);
+  const mapa = new Map<string, number>();
+  for (const grupo of grupos) {
+    const ordenadas = ordenarPorMcYPrioridadEstrategica(
+      grupo.map((fila) => ({
+        id: fila.id,
+        prioridadEstrategica: fila.prioridadEstrategica,
+        mcPonderado: metricas.get(fila.id)?.mcPonderado ?? null,
+      })),
+    );
+    for (const fila of ordenadas) mapa.set(fila.id, fila.orden);
+  }
+  return mapa;
 }
 
 async function metricasUtilidadPorFamilia(
@@ -602,36 +676,14 @@ export async function asignarFamiliaCalidadAnalisisCat(input: {
   });
   if (!calidad) return { ok: false, error: "La calidad no existe." };
 
-  const max = await prisma.prodFamilia.aggregate({
-    where: {
-      idRubro: input.rubroId,
-      idSubRubro: input.subrubroId,
-      idCalidad: input.calidadId,
-    },
-    _max: { ordenPrioridad: true },
-  });
   await prisma.prodFamilia.update({
     where: { id: familia.id },
     data: {
       idCalidad: input.calidadId,
-      ordenPrioridad: (max._max.ordenPrioridad ?? 0) + 1,
+      ordenPrioridad: null,
     },
   });
   return { ok: true };
-}
-
-async function recompactarOrden(rubroId: string, subrubroId: string, calidadId: string) {
-  const filas = await prisma.prodFamilia.findMany({
-    where: { idRubro: rubroId, idSubRubro: subrubroId, idCalidad: calidadId },
-    orderBy: [{ ordenPrioridad: "asc" }, { familiaNombre: "asc" }],
-    select: { id: true },
-  });
-  for (let i = 0; i < filas.length; i++) {
-    await prisma.prodFamilia.update({
-      where: { id: filas[i].id },
-      data: { ordenPrioridad: i + 1 },
-    });
-  }
 }
 
 export async function quitarFamiliaCalidadAnalisisCat(
@@ -644,47 +696,44 @@ export async function quitarFamiliaCalidadAnalisisCat(
   if (!familia?.idCalidad || !familia.idSubRubro) {
     return { ok: false, error: "La familia no está en una prioridad." };
   }
-  const { idRubro, idSubRubro, idCalidad } = familia;
   await prisma.prodFamilia.update({
     where: { id: familia.id },
     data: { idCalidad: null, ordenPrioridad: null },
   });
-  await recompactarOrden(idRubro, idSubRubro, idCalidad);
   return { ok: true };
 }
 
-export async function moverFamiliaCalidadAnalisisCat(
-  familiaId: string,
-  direccion: DireccionPrioridadFamiliaAnalisis,
-): Promise<{ ok: true } | { ok: false; error: string }> {
+export async function fijarPrioridadEstrategicaAnalisisCat(input: {
+  familiaId: string;
+  prioridad: number | null;
+}): Promise<{ ok: true } | { ok: false; error: string }> {
   const familia = await prisma.prodFamilia.findUnique({
-    where: { id: familiaId },
+    where: { id: input.familiaId },
     select: { id: true, idRubro: true, idSubRubro: true, idCalidad: true },
   });
   if (!familia?.idCalidad || !familia.idSubRubro) {
-    return { ok: false, error: "La familia no está en una prioridad." };
+    return { ok: false, error: "La familia no está en una comparación." };
   }
-  const lista = await prisma.prodFamilia.findMany({
-    where: {
-      idRubro: familia.idRubro,
-      idSubRubro: familia.idSubRubro,
-      idCalidad: familia.idCalidad,
-    },
-    orderBy: [{ ordenPrioridad: "asc" }, { familiaNombre: "asc" }],
-    select: { id: true, ordenPrioridad: true },
-  });
-  const idx = lista.findIndex((f) => f.id === familia.id);
-  const destino = direccion === "subir" ? idx - 1 : idx + 1;
-  if (idx < 0 || destino < 0 || destino >= lista.length) return { ok: true };
-  const actual = lista[idx];
-  const vecina = lista[destino];
+  if (input.prioridad != null) {
+    const hermanas = await prisma.prodFamilia.findMany({
+      where: {
+        idRubro: familia.idRubro,
+        idSubRubro: familia.idSubRubro,
+        idCalidad: familia.idCalidad,
+      },
+      select: { id: true, ordenPrioridad: true },
+    });
+    if (input.prioridad > hermanas.length) {
+      return { ok: false, error: "La prioridad no puede superar la cantidad de familias." };
+    }
+    const ocupada = hermanas.some(
+      (hermana) => hermana.id !== familia.id && hermana.ordenPrioridad === input.prioridad,
+    );
+    if (ocupada) return { ok: false, error: "Esa prioridad ya está fijada en otra familia." };
+  }
   await prisma.prodFamilia.update({
-    where: { id: actual.id },
-    data: { ordenPrioridad: vecina.ordenPrioridad },
-  });
-  await prisma.prodFamilia.update({
-    where: { id: vecina.id },
-    data: { ordenPrioridad: actual.ordenPrioridad },
+    where: { id: familia.id },
+    data: { ordenPrioridad: input.prioridad },
   });
   return { ok: true };
 }

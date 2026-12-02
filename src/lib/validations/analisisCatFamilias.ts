@@ -31,9 +31,9 @@ export const quitarFamiliaCalidadSchema = z.object({
   familiaId: catalogoIdSchema,
 });
 
-export const moverFamiliaCalidadSchema = z.object({
+export const fijarPrioridadEstrategicaSchema = z.object({
   familiaId: catalogoIdSchema,
-  direccion: z.enum(["subir", "bajar"]),
+  prioridad: z.number().int().min(1).max(999).nullable(),
 });
 
 export const presentacionesFamiliaSchema = z.object({

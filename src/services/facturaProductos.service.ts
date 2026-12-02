@@ -9,6 +9,7 @@ import {
 } from "@/lib/pxListasPreciosCategoria";
 import { listarDescPromosEspecialesPorCodigos } from "@/services/descPromo.service";
 import { listarFinAnaMcCategorias } from "@/services/finAnaMcCategorias.service";
+import { ordenEfectivoPorGrupo } from "@/services/analisisCatFamilias.service";
 import { mapPxVentaDeLista } from "@/services/prodTiendaPrecios.service";
 import {
   buildMapSaldoStockItemsSucursales,
@@ -54,7 +55,7 @@ export interface ProductoFacturaBusquedaItem {
   descEspeciales: DescPromoEspecialFactura[];
   /**
    * Equivalentes de la comparación de Análisis Cat. (mismo color, presentación y terminación),
-   * ordenados por `orden_prioridad` de la familia. `null` si no hay al menos dos opciones.
+   * ordenados por M.C. PONDERADO, con la prioridad estratégica como puesto fijo. `null` si no hay al menos dos opciones.
    */
   prioridadVenta: ProductoFacturaPrioridadVenta | null;
 }
@@ -185,7 +186,8 @@ function claveCombinacionFactura(idRubro: string, idSubRubro: string, idCalidad:
 /**
  * Para cada ítem buscado, los equivalentes de su comparación de Análisis Cat.
  * (mismo color, presentación y terminación; vacío coincide con vacío),
- * ordenados por `prod_familias.orden_prioridad`. Hace falta al menos otra opción.
+ * ordenados por M.C. PONDERADO, con la prioridad estratégica como puesto fijo.
+ * Hace falta al menos otra opción.
  */
 async function resolverPrioridadVentaPorCod(
   rows: FilaBusquedaPrioridad[]
@@ -200,7 +202,6 @@ async function resolverPrioridadVentaPorCod(
       id: { in: familiaIds },
       idCalidad: { not: null },
       idSubRubro: { not: null },
-      ordenPrioridad: { not: null },
     },
     select: {
       id: true,
@@ -249,7 +250,6 @@ async function resolverPrioridadVentaPorCod(
         idRubro: combo.idRubro,
         idSubRubro: combo.idSubRubro,
         idCalidad: combo.idCalidad,
-        ordenPrioridad: { not: null },
       })),
     },
     select: {
@@ -259,11 +259,24 @@ async function resolverPrioridadVentaPorCod(
       idCalidad: true,
       ordenPrioridad: true,
     },
-    orderBy: [{ ordenPrioridad: "asc" }],
   });
+  const familiasPorCombo = new Map<string, { id: string; prioridadEstrategica: number | null }[]>();
+  for (const familia of familias) {
+    if (!familia.idSubRubro || !familia.idCalidad) continue;
+    const combo = comboPorClave.get(
+      claveCombinacionFactura(familia.idRubro, familia.idSubRubro, familia.idCalidad),
+    );
+    if (!combo) continue;
+    const lista = familiasPorCombo.get(combo.id) ?? [];
+    lista.push({ id: familia.id, prioridadEstrategica: familia.ordenPrioridad });
+    familiasPorCombo.set(combo.id, lista);
+  }
+  const ordenPorFamilia = await ordenEfectivoPorGrupo([...familiasPorCombo.values()]);
   const porComparacion = new Map<string, FilaPrioridadFactura[]>();
   for (const familia of familias) {
-    if (familia.ordenPrioridad == null || !familia.idSubRubro || !familia.idCalidad) continue;
+    if (!familia.idSubRubro || !familia.idCalidad) continue;
+    const orden = ordenPorFamilia.get(familia.id);
+    if (orden == null) continue;
     const combo = comboPorClave.get(
       claveCombinacionFactura(familia.idRubro, familia.idSubRubro, familia.idCalidad),
     );
@@ -272,7 +285,7 @@ async function resolverPrioridadVentaPorCod(
     lista.push({
       combinacionId: combo.id,
       familiaId: familia.id,
-      orden: familia.ordenPrioridad,
+      orden,
       categoriaNombre: `${combo.rubro.nombre} · ${combo.subRubro.nombre} · ${combo.calidad.nombre}`,
     });
     porComparacion.set(combo.id, lista);

@@ -1592,7 +1592,7 @@ model ProdFamilia {
   idMarcaLinea  String?  @map("id_marca_linea")
   /// Calidad en Análisis Cat. `null` = todavía no entra en una prioridad.
   idCalidad     String?  @map("id_calidad")
-  /// Orden dentro de rubro + subrubro + calidad. 1 = primera. `null` si no tiene calidad.
+  /// Prioridad estratégica dentro de rubro + subrubro + calidad. `null` = el orden sale de M.C. PONDERADO. Un número fija la posición (1 = primera).
   ordenPrioridad Int?    @map("orden_prioridad")
   /// URL http(s) de la ficha técnica. Vacío = no hay enlace. No se guarda el PDF.
   fichaUrl       String? @map("ficha_url") @db.VarChar(2048)

@@ -12,7 +12,7 @@ import {
   familiasDisponiblesAnalisisCatSchema,
   familiasPrioridadAnalisisCatSchema,
   itemsFamiliaPresentacionSchema,
-  moverFamiliaCalidadSchema,
+  fijarPrioridadEstrategicaSchema,
   presentacionesFamiliaSchema,
   quitarCombinacionAnalisisCatSchema,
   quitarFamiliaCalidadSchema,
@@ -30,7 +30,7 @@ import {
   listarRubrosParaCombinacion,
   listarSubrubrosAnalisisCat,
   listarSubrubrosParaCombinacion,
-  moverFamiliaCalidadAnalisisCat,
+  fijarPrioridadEstrategicaAnalisisCat,
   quitarCombinacionAnalisisCat,
   quitarFamiliaCalidadAnalisisCat,
   type FamiliaPrioridadAnalisisCat,
@@ -176,11 +176,11 @@ export async function quitarFamiliaCalidadAction(raw: unknown): Promise<ActionRe
   return { ok: true, data: undefined };
 }
 
-export async function moverFamiliaCalidadAction(raw: unknown): Promise<ActionResult> {
+export async function fijarPrioridadEstrategicaAction(raw: unknown): Promise<ActionResult> {
   if (!(await puedeEditar())) return sinPermisoEditar();
-  const parsed = moverFamiliaCalidadSchema.safeParse(raw);
-  if (!parsed.success) return { ok: false, error: "No se pudo mover la familia." };
-  const res = await moverFamiliaCalidadAnalisisCat(parsed.data.familiaId, parsed.data.direccion);
+  const parsed = fijarPrioridadEstrategicaSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, error: "La prioridad no es válida." };
+  const res = await fijarPrioridadEstrategicaAnalisisCat(parsed.data);
   if (!res.ok) return res;
   revalidatePath(PATH);
   return { ok: true, data: undefined };
