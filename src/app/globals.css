@@ -1538,6 +1538,12 @@
   --tabla-row-bg: color-mix(in oklab, var(--primary) 20%, var(--card));
   background-color: color-mix(in oklab, var(--primary) 20%, var(--card));
 }
+/* PROD. CON ALTERNATIVAS: la opción elegida. Celeste suave, un poco más que la cebra (8 %). */
+.tabla-gestion-compacta tbody tr.fila-opcion-actual,
+.tabla-gestion-compacta tbody tr.fila-opcion-actual:hover {
+  --tabla-row-bg: color-mix(in oklab, var(--primary) 14%, var(--card));
+  background-color: color-mix(in oklab, var(--primary) 14%, var(--card));
+}
 .tabla-gestion-compacta tbody tr:hover td {
   color: var(--foreground) !important;
 }

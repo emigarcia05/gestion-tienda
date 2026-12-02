@@ -1088,8 +1088,6 @@ export default function FacturaCrearLineasBlock({
 
       <FacturaPrioridadOfertaModal
         item={prioridadOferta}
-        descuento={descuento}
-        lineas={lineas}
         onOpenChange={(open) => {
           if (open) return;
           const desdeAvanzada = prioridadDesdeAvanzada;
