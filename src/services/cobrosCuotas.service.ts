@@ -1,6 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { numeroDeTextoCuota, type CobrosCuotaItem } from "@/lib/cobrosCuotas";
+import type { CobrosCuotaItem } from "@/lib/cobrosCuotas";
 import type {
   CrearCobrosCuotaInput,
   EditarCobrosCuotaInput,
@@ -62,34 +62,11 @@ function compararCuotas(a: CobrosCuotaItem, b: CobrosCuotaItem): number {
 function mapDbError(error: unknown, fallback: string): string {
   if (error && typeof error === "object" && "code" in error) {
     const code = (error as { code?: string }).code;
-    if (code === "P2002") return "Ya existe una cuota con ese texto.";
+    if (code === "P2002") return "Ya existe una cuota con ese nombre.";
     if (code === "P2003") return "La forma de pago o la entidad no existen.";
     if (code === "P2025") return "Cuota no encontrada.";
   }
   return error instanceof Error ? error.message : fallback;
-}
-
-async function assertVinculos(
-  tx: Prisma.TransactionClient,
-  vinculos: { pagoId: string; entidadId: string }[]
-): Promise<string | null> {
-  const vistos = new Set<string>();
-  for (const vinculo of vinculos) {
-    const clave = `${vinculo.pagoId}:${vinculo.entidadId}`;
-    if (vistos.has(clave)) return "Hay un par forma de pago y entidad repetido.";
-    vistos.add(clave);
-    const pago = await tx.finAnaCosFinaPagoCat.findUnique({
-      where: { id: vinculo.pagoId },
-      select: { id: true },
-    });
-    if (!pago) return "Forma de pago no encontrada.";
-    const nexo = await tx.cobrosFormaPagoEntidad.findUnique({
-      where: { pagoId_entidadId: { pagoId: vinculo.pagoId, entidadId: vinculo.entidadId } },
-      select: { pagoId: true },
-    });
-    if (!nexo) return "La entidad no está vinculada a esa forma de pago.";
-  }
-  return null;
 }
 
 export async function listarCobrosCuotas(): Promise<CobrosCuotaItem[]> {
@@ -102,20 +79,11 @@ export async function crearCobrosCuota(
 ): Promise<ServiceResult<CobrosCuotaItem>> {
   try {
     const created = await prisma.$transaction(async (tx) => {
-      const parError = await assertVinculos(tx, input.vinculos);
-      if (parError) throw new Error(parError);
-      const numero = numeroDeTextoCuota(input.cuotas);
       const row = await tx.cobrosCuota.create({
         data: {
-          cuotas: input.cuotas,
-          numero,
-          habilitada: numero != null,
-          vinculos: {
-            create: input.vinculos.map((vinculo) => ({
-              pagoId: vinculo.pagoId,
-              entidadId: vinculo.entidadId,
-            })),
-          },
+          cuotas: input.nombre,
+          numero: input.cantCuotas,
+          habilitada: true,
         },
         select: CUOTA_SELECT,
       });
@@ -133,22 +101,12 @@ export async function editarCobrosCuota(
 ): Promise<ServiceResult<CobrosCuotaItem>> {
   try {
     const updated = await prisma.$transaction(async (tx) => {
-      const parError = await assertVinculos(tx, input.vinculos);
-      if (parError) throw new Error(parError);
-      await tx.cobrosCuotaVinculo.deleteMany({ where: { cuotaId: input.id } });
-      const numero = numeroDeTextoCuota(input.cuotas);
       const row = await tx.cobrosCuota.update({
         where: { id: input.id },
         data: {
-          cuotas: input.cuotas,
-          numero,
-          habilitada: numero != null,
-          vinculos: {
-            create: input.vinculos.map((vinculo) => ({
-              pagoId: vinculo.pagoId,
-              entidadId: vinculo.entidadId,
-            })),
-          },
+          cuotas: input.nombre,
+          numero: input.cantCuotas,
+          habilitada: true,
         },
         select: CUOTA_SELECT,
       });

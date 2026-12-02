@@ -9,23 +9,13 @@ import ModalMicroLabel from "@/components/shared/ModalMicroLabel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { SELECT_TRIGGER_FILTER_CLASS } from "@/components/FilterBar";
-import {
   crearCobrosCuotaAction,
   editarCobrosCuotaAction,
   eliminarCobrosCuotaAction,
   listarCobrosCuotasAction,
-  listarFinAnaCosFinaPagosAction,
 } from "@/actions/finAnaCosFina";
 import { matchByMultiTerm } from "@/lib/busqueda";
 import type { CobrosCuotaItem } from "@/lib/cobrosCuotas";
-import type { FinAnaCosFinaPagoItem } from "@/lib/finAnaCosFinaPagos";
 import { TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 
@@ -42,7 +32,11 @@ const LIST_ROW_ICON_BTN_CLASS = cn(
   "h-9 w-9 min-h-9 max-h-9"
 );
 
-const VACIO = "none";
+function cantCuotasValida(texto: string): number | null {
+  if (!/^\d+$/.test(texto)) return null;
+  const cant = Number.parseInt(texto, 10);
+  return Number.isFinite(cant) && cant >= 1 ? cant : null;
+}
 
 export default function GestionarCuotasFinAnaCosFinaModal({
   open,
@@ -52,19 +46,18 @@ export default function GestionarCuotasFinAnaCosFinaModal({
   onCatalogoChanged,
 }: Props) {
   const [items, setItems] = useState<CobrosCuotaItem[]>(cuotasIniciales);
-  const [pagos, setPagos] = useState<FinAnaCosFinaPagoItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [busqueda, setBusqueda] = useState("");
   const [formOpen, setFormOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<CobrosCuotaItem | null>(null);
-  const [formCuotas, setFormCuotas] = useState("");
-  const [formPares, setFormPares] = useState<{ pagoId: string; entidadId: string }[]>([
-    { pagoId: "", entidadId: "" },
-  ]);
+  const [formNombre, setFormNombre] = useState("");
+  const [formCant, setFormCant] = useState("");
   const [pending, setPending] = useState(false);
   const [borrarTarget, setBorrarTarget] = useState<CobrosCuotaItem | null>(null);
   const [borrando, setBorrando] = useState(false);
   const ignoreParentCloseRef = useRef(false);
+
+  const bloqueado = pending || borrando;
 
   function markNestedDialogClosing() {
     ignoreParentCloseRef.current = true;
@@ -76,22 +69,13 @@ export default function GestionarCuotasFinAnaCosFinaModal({
   const cargar = useCallback(async () => {
     setLoading(true);
     try {
-      const [resCuotas, resPagos] = await Promise.all([
-        listarCobrosCuotasAction(),
-        listarFinAnaCosFinaPagosAction(),
-      ]);
-      if (!resCuotas.ok) {
-        toast.error(resCuotas.error ?? "No se pudieron cargar las cuotas.");
+      const res = await listarCobrosCuotasAction();
+      if (!res.ok) {
+        toast.error(res.error ?? "No se pudieron cargar las cuotas.");
         setItems([]);
-      } else {
-        setItems(resCuotas.data);
+        return;
       }
-      if (!resPagos.ok) {
-        toast.error(resPagos.error ?? "No se pudieron cargar las formas de pago.");
-        setPagos([]);
-      } else {
-        setPagos(resPagos.data);
-      }
+      setItems(res.data);
     } finally {
       setLoading(false);
     }
@@ -103,8 +87,8 @@ export default function GestionarCuotasFinAnaCosFinaModal({
     setBusqueda("");
     setFormOpen(false);
     setEditingItem(null);
-    setFormCuotas("");
-    setFormPares([{ pagoId: "", entidadId: "" }]);
+    setFormNombre("");
+    setFormCant("");
     setBorrarTarget(null);
     void cargar();
     // Solo al abrir: no resetear en refresh de props.
@@ -115,17 +99,14 @@ export default function GestionarCuotasFinAnaCosFinaModal({
     const q = busqueda.trim();
     if (!q) return items;
     return items.filter((item) =>
-      matchByMultiTerm([
-        item.cuotas,
-        ...item.vinculos.flatMap((vinculo) => [vinculo.pagoNombre, vinculo.entidadNombre]),
-      ], q)
+      matchByMultiTerm([item.cuotas, item.numero == null ? "" : String(item.numero)], q)
     );
   }, [items, busqueda]);
 
   function resetForm() {
     setEditingItem(null);
-    setFormCuotas("");
-    setFormPares([{ pagoId: "", entidadId: "" }]);
+    setFormNombre("");
+    setFormCant("");
   }
 
   function abrirCrear() {
@@ -137,94 +118,27 @@ export default function GestionarCuotasFinAnaCosFinaModal({
   function abrirEditar(item: CobrosCuotaItem) {
     if (!esEditor || pending) return;
     setEditingItem(item);
-    setFormCuotas(item.cuotas);
-    setFormPares(
-      item.vinculos.length > 0
-        ? item.vinculos.map((vinculo) => ({
-            pagoId: vinculo.pagoId,
-            entidadId: vinculo.entidadId,
-          }))
-        : [{ pagoId: "", entidadId: "" }]
-    );
+    setFormNombre(item.cuotas);
+    setFormCant(item.numero != null && item.numero >= 1 ? String(item.numero) : "");
     setFormOpen(true);
   }
 
-  const formasOpciones = useMemo(() => {
-    const enUso = new Set(formPares.map((par) => par.pagoId).filter(Boolean));
-    return pagos
-      .filter((pago) => pago.entidadIds.length > 0 || enUso.has(pago.id))
-      .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
-  }, [pagos, formPares]);
-
-  function entidadesDe(pagoId: string, entidadId: string) {
-    const pago = pagos.find((item) => item.id === pagoId);
-    if (!pago) return [];
-    const lista = pago.entidadIds.map((id, idx) => ({
-      id,
-      nombre: pago.entidadNombres[idx] ?? "",
-    }));
-    if (entidadId && !lista.some((entidad) => entidad.id === entidadId)) {
-      const guardada = editingItem?.vinculos.find(
-        (vinculo) => vinculo.pagoId === pagoId && vinculo.entidadId === entidadId
-      );
-      if (guardada) lista.push({ id: guardada.entidadId, nombre: guardada.entidadNombre });
-    }
-    return lista;
-  }
-
-  function cambiarPagoPar(indice: number, nextId: string) {
-    const pagoId = nextId === VACIO ? "" : nextId;
-    setFormPares((prev) =>
-      prev.map((par, i) => {
-        if (i !== indice) return par;
-        const pago = pagos.find((item) => item.id === pagoId);
-        const entidadId = pago && pago.entidadIds.includes(par.entidadId) ? par.entidadId : "";
-        return { pagoId, entidadId };
-      })
-    );
-  }
-
-  function cambiarEntidadPar(indice: number, nextId: string) {
-    const entidadId = nextId === VACIO ? "" : nextId;
-    setFormPares((prev) => prev.map((par, i) => (i === indice ? { ...par, entidadId } : par)));
-  }
-
-  const formValido =
-    formCuotas.trim().length > 0 &&
-    formPares.length > 0 &&
-    formPares.every((par) => par.pagoId.length > 0 && par.entidadId.length > 0) &&
-    new Set(formPares.map((par) => `${par.pagoId}:${par.entidadId}`)).size === formPares.length;
+  const cant = cantCuotasValida(formCant);
+  const formValido = formNombre.trim().length > 0 && cant != null;
 
   async function handleGuardarForm() {
-    if (!esEditor || !formValido || pending) return;
+    if (!esEditor || !formValido || cant == null || pending) return;
     setPending(true);
-    const vinculos = formPares.map((par) => ({
-      pagoId: par.pagoId,
-      entidadId: par.entidadId,
-    }));
+    const payload = { nombre: formNombre, cantCuotas: cant };
     try {
-      if (editingItem) {
-        const res = await editarCobrosCuotaAction({
-          id: editingItem.id,
-          cuotas: formCuotas,
-          vinculos,
-        });
-        if (!res.ok) {
-          toast.error(res.error ?? "No se pudo guardar.");
-          return;
-        }
-        toast.success("Cuota actualizada.");
-      } else {
-        const res = await crearCobrosCuotaAction({
-          cuotas: formCuotas,
-          vinculos,
-        });
-        if (!res.ok) {
-          toast.error(res.error ?? "No se pudo crear la cuota.");
-          return;
-        }
-        toast.success("Cuota creada.");
+      const res = editingItem
+        ? await editarCobrosCuotaAction({ id: editingItem.id, ...payload })
+        : await crearCobrosCuotaAction(payload);
+      if (!res.ok) {
+        toast.error(res.error ?? "No se pudo guardar la cuota.");
+        return;
       }
+      toast.success(editingItem ? "Cuota actualizada." : "Cuota creada.");
       markNestedDialogClosing();
       setFormOpen(false);
       resetForm();
@@ -261,7 +175,7 @@ export default function GestionarCuotasFinAnaCosFinaModal({
         onOpenChange={(next) => {
           if (
             !next &&
-            (pending || borrando || formOpen || Boolean(borrarTarget) || ignoreParentCloseRef.current)
+            (bloqueado || formOpen || Boolean(borrarTarget) || ignoreParentCloseRef.current)
           ) {
             return;
           }
@@ -274,7 +188,7 @@ export default function GestionarCuotasFinAnaCosFinaModal({
           scrollBody
           hideBodyScrollbars
           actions={
-            <Button type="button" variant="outline" disabled={pending} onClick={() => onOpenChange(false)}>
+            <Button type="button" variant="outline" disabled={bloqueado} onClick={() => onOpenChange(false)}>
               Cerrar
             </Button>
           }
@@ -298,14 +212,13 @@ export default function GestionarCuotasFinAnaCosFinaModal({
                   size="icon"
                   className="h-10 w-10 shrink-0"
                   aria-label="Agregar cuota"
-                  disabled={pending}
+                  disabled={bloqueado}
                   onClick={abrirCrear}
                 >
                   <Plus className="h-5 w-5" />
                 </Button>
               ) : null}
             </div>
-
             <div className="min-h-[12rem]">
               {loading ? (
                 <p className="text-sm text-muted-foreground">Cargando...</p>
@@ -325,9 +238,7 @@ export default function GestionarCuotasFinAnaCosFinaModal({
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-left font-medium text-foreground">{item.cuotas}</p>
                         <p className="truncate text-xs text-muted-foreground">
-                          {item.vinculos
-                            .map((vinculo) => `${vinculo.pagoNombre} · ${vinculo.entidadNombre}`)
-                            .join(" · ")}
+                          {item.numero == null ? "" : `${item.numero} CUOTAS`}
                         </p>
                       </div>
                       {esEditor ? (
@@ -338,7 +249,7 @@ export default function GestionarCuotasFinAnaCosFinaModal({
                             size="icon"
                             className={LIST_ROW_ICON_BTN_CLASS}
                             aria-label={`Editar ${item.cuotas}`}
-                            disabled={pending}
+                            disabled={bloqueado}
                             onClick={() => abrirEditar(item)}
                           >
                             <Pencil className="h-4 w-4" />
@@ -349,7 +260,7 @@ export default function GestionarCuotasFinAnaCosFinaModal({
                             size="icon"
                             className={LIST_ROW_ICON_BTN_CLASS}
                             aria-label={`Eliminar ${item.cuotas}`}
-                            disabled={pending}
+                            disabled={bloqueado}
                             onClick={() => setBorrarTarget(item)}
                           >
                             <Trash2 className="h-4 w-4" />
@@ -376,7 +287,7 @@ export default function GestionarCuotasFinAnaCosFinaModal({
       >
         <AppModal
           title={editingItem ? "EDITAR CUOTA" : "NUEVA CUOTA"}
-          size="lg"
+          size="sm"
           actions={
             <div className="flex w-full justify-end gap-2">
               <Button
@@ -391,11 +302,7 @@ export default function GestionarCuotasFinAnaCosFinaModal({
               >
                 Cancelar
               </Button>
-              <Button
-                type="button"
-                disabled={pending || !formValido}
-                onClick={() => void handleGuardarForm()}
-              >
+              <Button type="button" disabled={pending || !formValido} onClick={() => void handleGuardarForm()}>
                 Guardar
               </Button>
             </div>
@@ -403,119 +310,25 @@ export default function GestionarCuotasFinAnaCosFinaModal({
         >
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-1">
-              <ModalMicroLabel>Cuotas</ModalMicroLabel>
+              <ModalMicroLabel>Nombre</ModalMicroLabel>
               <Input
-                value={formCuotas}
-                onChange={(e) => setFormCuotas(e.target.value.toLocaleUpperCase("es-AR"))}
-                placeholder="Ej. 06 CUOTAS SIN INTERES"
+                value={formNombre}
+                onChange={(e) => setFormNombre(e.target.value.toLocaleUpperCase("es-AR"))}
+                placeholder="NOMBRE (SE GUARDARÁ EN MAYÚSCULAS)"
                 disabled={pending}
+                autoFocus
               />
             </div>
-            <div className="flex flex-col gap-2">
-              <div className="flex items-center justify-between gap-2">
-                <ModalMicroLabel>Forma de pago y entidad</ModalMicroLabel>
-                <Button
-                  type="button"
-                  variant="default"
-                  size="icon"
-                  className="h-8 w-8"
-                  aria-label="Agregar forma de pago y entidad"
-                  disabled={pending || formasOpciones.length === 0}
-                  onClick={() =>
-                    setFormPares((prev) => [...prev, { pagoId: "", entidadId: "" }])
-                  }
-                >
-                  <Plus className="h-4 w-4" />
-                </Button>
-              </div>
-              {formasOpciones.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
-                  No hay formas de pago con entidades. Vinculalas en Gestionar Formas Pago.
-                </p>
-              ) : (
-                formPares.map((par, indice) => {
-                  const entidades = entidadesDe(par.pagoId, par.entidadId);
-                  return (
-                    <div key={indice} className="flex items-start gap-2">
-                      <div className="grid min-w-0 flex-1 grid-cols-2 gap-2">
-                        <Select
-                          value={par.pagoId || VACIO}
-                          onValueChange={(value) => cambiarPagoPar(indice, value)}
-                          disabled={pending}
-                        >
-                          <SelectTrigger
-                            className={cn(SELECT_TRIGGER_FILTER_CLASS, "w-full")}
-                            aria-label={`Forma de pago ${indice + 1}`}
-                          >
-                            <SelectValue placeholder="FORMA DE PAGO" />
-                          </SelectTrigger>
-                          <SelectContent
-                            position="popper"
-                            side="bottom"
-                            align="start"
-                            className="select-content-filtro"
-                          >
-                            <SelectItem value={VACIO}>FORMA DE PAGO</SelectItem>
-                            {formasOpciones.map((pago) => (
-                              <SelectItem key={pago.id} value={pago.id}>
-                                {pago.nombre}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        {!par.pagoId ? (
-                          <p className="self-center text-sm text-muted-foreground">
-                            Elegí la forma de pago.
-                          </p>
-                        ) : entidades.length === 0 ? (
-                          <p className="self-center text-sm text-muted-foreground">
-                            Sin entidades vinculadas.
-                          </p>
-                        ) : (
-                          <Select
-                            value={par.entidadId || VACIO}
-                            onValueChange={(value) => cambiarEntidadPar(indice, value)}
-                            disabled={pending}
-                          >
-                            <SelectTrigger
-                              className={cn(SELECT_TRIGGER_FILTER_CLASS, "w-full")}
-                              aria-label={`Entidad ${indice + 1}`}
-                            >
-                              <SelectValue placeholder="ENTIDAD" />
-                            </SelectTrigger>
-                            <SelectContent
-                              position="popper"
-                              side="bottom"
-                              align="start"
-                              className="select-content-filtro"
-                            >
-                              <SelectItem value={VACIO}>ENTIDAD</SelectItem>
-                              {entidades.map((entidad) => (
-                                <SelectItem key={entidad.id} value={entidad.id}>
-                                  {entidad.nombre}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        )}
-                      </div>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className={LIST_ROW_ICON_BTN_CLASS}
-                        aria-label={`Quitar vínculo ${indice + 1}`}
-                        disabled={pending || formPares.length === 1}
-                        onClick={() =>
-                          setFormPares((prev) => prev.filter((_, i) => i !== indice))
-                        }
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  );
-                })
-              )}
+            <div className="flex flex-col gap-1">
+              <ModalMicroLabel>Cant. cuotas</ModalMicroLabel>
+              <Input
+                value={formCant}
+                onChange={(e) => setFormCant(e.target.value.replace(/\D/g, "").slice(0, 4))}
+                inputMode="numeric"
+                placeholder="1"
+                disabled={pending}
+                aria-label="Cantidad de cuotas"
+              />
             </div>
           </div>
         </AppModal>
@@ -546,20 +359,14 @@ export default function GestionarCuotasFinAnaCosFinaModal({
               >
                 Cancelar
               </Button>
-              <Button
-                type="button"
-                variant="destructive"
-                disabled={borrando}
-                onClick={() => void confirmarBorrar()}
-              >
+              <Button type="button" variant="destructive" disabled={borrando} onClick={() => void confirmarBorrar()}>
                 Eliminar
               </Button>
             </div>
           }
         >
           <p className="text-sm text-muted-foreground">
-            ¿Eliminar{" "}
-            <span className="font-semibold text-foreground">{borrarTarget?.cuotas}</span>?
+            ¿Eliminar <span className="font-semibold text-foreground">{borrarTarget?.cuotas}</span>?
           </p>
         </AppModal>
       </Dialog>

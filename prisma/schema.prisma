@@ -2462,9 +2462,9 @@ model DescPromoFormaPago {
  */
 model CobrosCuota {
   id         String   @id @default(cuid())
-  /** Texto histórico. El número usable está en `numero`. */
+  /** Nombre de la cuota. Único. */
   cuotas     String   @unique(map: "cobros_cuotas_cuotas_key")
-  /** Entero ≥ 0 leído del texto. Null si el texto no tiene dígitos. */
+  /** Cantidad de cuotas. En el alta es un entero >= 1. */
   numero     Int?
   /** False cuando no se pudo leer un número: la fila queda para los cobros viejos. */
   habilitada Boolean  @default(true)
