@@ -61,7 +61,9 @@ function mapDbError(error: unknown, fallback: string): string {
   ) {
     const code = (error as { code: string }).code;
     if (code === "P2002") return "Ya existe un pago con ese nombre.";
-    if (code === "P2003") return "Hay entidades inválidas o asociadas.";
+    if (code === "P2003") {
+      return "No se puede guardar: hay cobros o descuentos que usan esta forma de pago.";
+    }
     if (code === "P2025") return "Forma de pago no encontrada.";
   }
   return error instanceof Error ? error.message : fallback;
@@ -197,6 +199,35 @@ export async function editarFinAnaCosFinaPago(
   if (!entidadesOk.success) return entidadesOk;
   const entidadIds = entidadesOk.data;
 
+  const actuales = await prisma.cobrosFormaPagoEntidad.findMany({
+    where: { pagoId: input.id },
+    select: { entidadId: true },
+  });
+  const quitadas = actuales
+    .map((row) => row.entidadId)
+    .filter((entidadId) => !entidadIds.includes(entidadId));
+  if (quitadas.length > 0) {
+    const usadas = await prisma.finAnaCosFina.findMany({
+      where: {
+        pagoId: input.id,
+        terminalId: { in: quitadas },
+        movimientosTesoreria: { some: {} },
+      },
+      select: { terminal: { select: { nombre: true } } },
+    });
+    const nombres: string[] = [];
+    for (const fila of usadas) {
+      const nombre = fila.terminal?.nombre.toLocaleUpperCase("es-AR");
+      if (nombre && !nombres.includes(nombre)) nombres.push(nombre);
+    }
+    if (nombres.length > 0) {
+      return {
+        success: false,
+        error: `No se puede quitar ${nombres.join(", ")}: hay cobros registrados con esa forma de pago.`,
+      };
+    }
+  }
+
   try {
     const updated = await prisma.$transaction(async (tx) => {
       const existing = await tx.finAnaCosFinaPagoCat.findUnique({
@@ -253,6 +284,32 @@ export async function eliminarFinAnaCosFinaPago(
       return {
         success: false,
         error: "Debe quedar al menos una forma de pago.",
+      };
+    }
+
+    const [cobros, descuentos, cxFin] = await Promise.all([
+      prisma.tesoreriaMovimiento.count({ where: { pagoId: id } }),
+      prisma.descPromoFormaPago.count({ where: { pagoId: id } }),
+      prisma.balCxFinanciero.count({ where: { pagoId: id } }),
+    ]);
+    const hayCobros = cobros > 0 || cxFin > 0;
+    if (hayCobros && descuentos > 0) {
+      return {
+        success: false,
+        error:
+          "No se puede eliminar: hay cobros registrados y descuentos que usan esta forma de pago.",
+      };
+    }
+    if (hayCobros) {
+      return {
+        success: false,
+        error: "No se puede eliminar: hay cobros registrados con esta forma de pago.",
+      };
+    }
+    if (descuentos > 0) {
+      return {
+        success: false,
+        error: "No se puede eliminar: hay descuentos que usan esta forma de pago.",
       };
     }
 

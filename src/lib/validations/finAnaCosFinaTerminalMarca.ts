@@ -9,11 +9,13 @@ const nombreMarcaSchema = z
 
 export const crearFinAnaCosFinaTerminalMarcaSchema = z.object({
   nombre: nombreMarcaSchema,
+  habilitada: z.boolean().default(true),
 });
 
 export const editarFinAnaCosFinaTerminalMarcaSchema = z.object({
   id: prismaCuidOrUuidSchema,
   nombre: nombreMarcaSchema,
+  habilitada: z.boolean(),
 });
 
 export const eliminarFinAnaCosFinaTerminalMarcaSchema = z.object({

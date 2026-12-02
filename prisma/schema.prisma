@@ -2218,11 +2218,13 @@ model ProdPedUltComp {
  * Catálogo unificado de entidades cobros/tesorería (`cobros_entidades`; `nombre` único en MAYÚSCULAS).
  */
 model FinAnaCosFinaTerminalMarca {
-  id        String   @id @default(cuid())
-  nombre    String   @unique(map: "cobros_entidades_nombre_key")
-  orden     Int      @default(0)
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  id         String   @id @default(cuid())
+  nombre     String   @unique(map: "cobros_entidades_nombre_key")
+  orden      Int      @default(0)
+  /** FALSE: la entidad sigue en el catálogo, pero queda marcada como no habilitada. */
+  habilitada Boolean  @default(true)
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
 
   cajas                CajaTesoreria[]
   filas                FinAnaCosFina[]
@@ -2296,7 +2298,8 @@ enum AlcanceDescPromo {
 }
 
 /**
- * Categoría de `cobro_desc_promo`. En pantalla: DESC. BASE / DESC. POR FECHA / DESC. POR STOCK.
+ * Duración de `cobro_desc_promo`. En pantalla: PERMANENTE / POR FECHA / POR STOCK.
+ * Los valores BASE / FECHA / STOCK se conservan: cambia el nombre de la columna y de la etiqueta.
  */
 enum DescPromoCategoria {
   /// Permanente o sin fin conocido.
@@ -2307,6 +2310,18 @@ enum DescPromoCategoria {
   STOCK
 
   @@map("desc_promo_categoria")
+}
+
+/** Tipo de `cobro_desc_promo`. En pantalla: DESCUENTO / CUOTAS SIN INTERÉS / DEVOLUCIÓN. */
+enum DescPromoTipo {
+  /// `desc` > 0. Baja el precio.
+  DESCUENTO
+  /// Solo formas de pago que tienen cuotas.
+  CUOTAS_SIN_INTERES
+  /// % de devolución (`desc`) con `monto_maximo`.
+  DEVOLUCION
+
+  @@map("desc_promo_tipo")
 }
 
 /** Cómo se cargó el costo nuevo del lote DESC. POR STOCK. */
@@ -2322,15 +2337,19 @@ enum DescPromoCostoTipo {
 /**
  * Una regla de descuento (%). Siempre 1+ formas `cobro_desc_segun_formas_pago`.
  * Alcance ITEMS → N `cobro_desc_promo_items`. Menor `prioridad` gana (1 = máxima). Secuencia 1…N sin huecos.
- * Categoría FECHA exige `fecha_desde` ≤ `fecha_hasta`; STOCK exige alcance ITEMS (CHECKs en SQL).
+ * Duración FECHA exige `fecha_desde` ≤ `fecha_hasta`; STOCK exige alcance ITEMS (CHECKs en SQL).
+ * `tipo_desc` DESCUENTO exige `desc` > 0; DEVOLUCION exige `desc` > 0 y `monto_maximo`.
  */
 model DescPromo {
   id         String             @id @default(cuid())
   alcance    AlcanceDescPromo
-  categoria  DescPromoCategoria @default(BASE)
+  duracion   DescPromoCategoria @default(BASE) @map("duracion")
+  tipoDesc   DescPromoTipo      @default(DESCUENTO) @map("tipo_desc")
   nombre     String
-  /** Porcentaje 0–100. Columna SQL `desc`. */
+  /** Porcentaje 0–100. Columna SQL `desc`. DESCUENTO y DEVOLUCION exigen > 0. */
   descuento  Int                @map("desc")
+  /** Tope en pesos de una DEVOLUCION. Null en los otros tipos. */
+  montoMaximo Int?              @map("monto_maximo")
   /** Si el presupuesto imprime el recuadro FORMAS DE PAGO y el cartel DESCUENTO VÁLIDO ABONANDO CON. El % del recuadro sale si `descuento` > 0. */
   enPresupuesto Boolean         @default(true) @map("info_en_presp")
   /** Entero único 1…N. 1 = máxima prioridad. */
@@ -2350,7 +2369,8 @@ model DescPromo {
   marca        Marca?     @relation(fields: [idMarca], references: [id], onDelete: Restrict)
   rubro        ProdRubro? @relation(fields: [idRubro], references: [id], onDelete: Restrict)
 
-  @@index([categoria], map: "cobro_desc_promo_categoria_idx")
+  @@index([duracion], map: "cobro_desc_promo_duracion_idx")
+  @@index([tipoDesc], map: "cobro_desc_promo_tipo_desc_idx")
   @@index([alcance], map: "cobro_desc_promo_alcance_idx")
   @@index([idMarca], map: "cobro_desc_promo_id_marca_idx")
   @@index([idRubro], map: "cobro_desc_promo_id_rubro_idx")

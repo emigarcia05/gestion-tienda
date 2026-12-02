@@ -50,12 +50,16 @@ import {
   ETIQUETA_ALCANCE_DESC_PROMO,
   ETIQUETA_CATEGORIA_DESC_PROMO,
   ETIQUETA_COSTO_TIPO_DESC_PROMO,
+  ETIQUETA_TIPO_DESC_PROMO,
+  TIPOS_DESC_PROMO,
   type AlcanceDescPromoValor,
   type CategoriaDescPromoValor,
   type CostoTipoDescPromoValor,
   type DescPromoFila,
+  type TipoDescPromoValor,
 } from "@/lib/descPromo";
 import { fmtCelda } from "@/lib/format";
+import { montoArNormalizedStringToCents } from "@/lib/montoArMask";
 import type { MarcaCatalogoItem, RubroCatalogoItem } from "@/lib/listaProductos";
 import { montoArCentsToDisplayWithCurrency } from "@/lib/montoArMask";
 import {
@@ -150,7 +154,7 @@ function lotesFormDesdeItem(
   item: DescPromoFila | null,
   duplicar: boolean
 ): Record<string, LoteForm> {
-  if (item == null || item.categoria !== "STOCK") return {};
+  if (item == null || item.duracion !== "STOCK") return {};
   const out: Record<string, LoteForm> = {};
   for (const prod of item.items) {
     const lote = prod.lote;
@@ -185,8 +189,12 @@ export default function CrearEditarDescPromoModal({
   onSuccess,
 }: Props) {
   const esAlta = item == null || duplicar;
-  const [categoria, setCategoria] = useState<CategoriaDescPromoValor>(
-    item?.categoria ?? "BASE"
+  const [duracion, setDuracion] = useState<CategoriaDescPromoValor>(
+    item?.duracion ?? "BASE"
+  );
+  const [tipoDesc, setTipoDesc] = useState<TipoDescPromoValor>(item?.tipoDesc ?? "DESCUENTO");
+  const [montoMaximoTexto, setMontoMaximoTexto] = useState(
+    item?.montoMaximo != null ? `${item.montoMaximo}.00` : ""
   );
   const [fechaDesde, setFechaDesde] = useState(item?.fechaDesdeIso ?? "");
   const [fechaHasta, setFechaHasta] = useState(item?.fechaHastaIso ?? "");
@@ -222,10 +230,13 @@ export default function CrearEditarDescPromoModal({
   const [idRubro, setIdRubro] = useState(item?.idRubro ?? "");
   const [saving, setSaving] = useState(false);
 
-  const opcionesPago = useMemo<FiltroMultiSelectOpcion[]>(
-    () => pagos.map((p) => ({ value: p.id, label: p.nombre })),
-    [pagos]
-  );
+  const opcionesPago = useMemo<FiltroMultiSelectOpcion[]>(() => {
+    const lista =
+      tipoDesc === "CUOTAS_SIN_INTERES"
+        ? pagos.filter((pago) => cuotasParaFormaPago(cuotas, pago.id).length > 0)
+        : pagos;
+    return lista.map((pago) => ({ value: pago.id, label: pago.nombre }));
+  }, [cuotas, pagos, tipoDesc]);
 
   const pagosConCuotas = useMemo(
     () =>
@@ -239,8 +250,10 @@ export default function CrearEditarDescPromoModal({
     [pagoIds, pagos, cuotas]
   );
 
-  const esStock = categoria === "STOCK";
-  const esFecha = categoria === "FECHA";
+  const esStock = duracion === "STOCK";
+  const esFecha = duracion === "FECHA";
+  const esDevolucion = tipoDesc === "DEVOLUCION";
+  const exigePorcentaje = tipoDesc === "DESCUENTO" || tipoDesc === "DEVOLUCION";
   const descuento = parseDescuento(descuentoTexto);
   const pideMarca = alcance === "MARCA" || alcance === "MARCA_RUBRO";
   const pideRubro = alcance === "RUBRO" || alcance === "MARCA_RUBRO";
@@ -316,10 +329,17 @@ export default function CrearEditarDescPromoModal({
     codTiendas.every(
       (cod) => cantidadLote(cod) != null && loteDe(cod).valorNorm.trim() !== ""
     );
+  const montoMaximo =
+    esDevolucion && montoMaximoTexto.trim() !== ""
+      ? Math.round((montoArNormalizedStringToCents(montoMaximoTexto) ?? 0) / 100)
+      : null;
+  const montoOk = !esDevolucion || (montoMaximo != null && montoMaximo > 0);
+  const porcentajeOk = descuento != null && (!exigePorcentaje || descuento > 0);
   const puedeGuardar =
     nombre.trim() !== "" &&
     vinculosOk &&
-    descuento != null &&
+    porcentajeOk &&
+    montoOk &&
     alcanceOk &&
     fechasOk &&
     lotesOk;
@@ -327,7 +347,7 @@ export default function CrearEditarDescPromoModal({
   function handleCategoriaChange(next: string) {
     if (!CATEGORIAS_DESC_PROMO.includes(next as CategoriaDescPromoValor)) return;
     const valor = next as CategoriaDescPromoValor;
-    setCategoria(valor);
+    setDuracion(valor);
     if (valor === "STOCK") {
       setAlcance("ITEMS");
       setIdMarca("");
@@ -346,8 +366,9 @@ export default function CrearEditarDescPromoModal({
 
   async function handleSubmit() {
     if (!puedeGuardar || saving || descuento == null) return;
+    const pagosValidos = new Set(opcionesPago.map((opcion) => opcion.value));
     setSaving(true);
-    const vinculosCobro = pagoIds.flatMap(
+    const vinculosCobro = pagoIds.filter((pagoId) => pagosValidos.has(pagoId)).flatMap(
       (pagoId): CrearDescPromoInput["vinculosCobro"] => {
         const opciones = cuotasParaFormaPago(cuotas, pagoId);
         if (opciones.length === 0) {
@@ -371,7 +392,9 @@ export default function CrearEditarDescPromoModal({
         })
       : [];
     const payload = {
-      categoria,
+      duracion,
+      tipoDesc,
+      montoMaximo: esDevolucion ? montoMaximo : null,
       fechaDesde: esFecha ? fechaDesde : null,
       fechaHasta: esFecha ? fechaHasta : null,
       lotes: lotesPayload,
@@ -440,22 +463,22 @@ export default function CrearEditarDescPromoModal({
       >
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-1">
-            <ModalMicroLabel>Categoría</ModalMicroLabel>
+            <ModalMicroLabel>Duración</ModalMicroLabel>
             <Select
-              value={categoria}
+              value={duracion}
               onValueChange={handleCategoriaChange}
               disabled={saving || tieneVendidas}
             >
               <SelectTrigger
                 className="w-full"
-                aria-label="Categoría"
+                aria-label="Duración"
                 title={
                   tieneVendidas
-                    ? "Ya tiene unidades vendidas: no se puede cambiar la categoría."
+                    ? "Ya tiene unidades vendidas: no se puede cambiar la duración."
                     : undefined
                 }
               >
-                <SelectValue placeholder="CATEGORÍA" />
+                <SelectValue placeholder="DURACIÓN" />
               </SelectTrigger>
               <SelectContent>
                 {CATEGORIAS_DESC_PROMO.map((valor) => (
@@ -506,16 +529,61 @@ export default function CrearEditarDescPromoModal({
             />
           </div>
           <div className="flex flex-col gap-1">
-            <ModalMicroLabel>Desc. (%)</ModalMicroLabel>
+            <ModalMicroLabel>Tipo</ModalMicroLabel>
+            <Select
+              value={tipoDesc}
+              onValueChange={(next) => {
+                if (!TIPOS_DESC_PROMO.includes(next as TipoDescPromoValor)) return;
+                const valor = next as TipoDescPromoValor;
+                setTipoDesc(valor);
+                if (valor !== "DEVOLUCION") setMontoMaximoTexto("");
+                if (valor === "CUOTAS_SIN_INTERES") {
+                  const validos = new Set(
+                    pagos
+                      .filter((pago) => cuotasParaFormaPago(cuotas, pago.id).length > 0)
+                      .map((pago) => pago.id)
+                  );
+                  setPagoIds((prev) => prev.filter((id) => validos.has(id)));
+                }
+              }}
+              disabled={saving}
+            >
+              <SelectTrigger className="w-full" aria-label="Tipo">
+                <SelectValue placeholder="TIPO" />
+              </SelectTrigger>
+              <SelectContent>
+                {TIPOS_DESC_PROMO.map((valor) => (
+                  <SelectItem key={valor} value={valor}>
+                    {ETIQUETA_TIPO_DESC_PROMO[valor]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="flex flex-col gap-1">
+            <ModalMicroLabel>{esDevolucion ? "% Devolución" : "Desc. (%)"}</ModalMicroLabel>
             <Input
               value={descuentoTexto}
               onChange={(e) => setDescuentoTexto(digitsDescuento(e.target.value))}
-              placeholder="0 A 100"
+              placeholder={exigePorcentaje ? "1 A 100" : "0 A 100"}
               inputMode="numeric"
               disabled={saving}
-              aria-label="Descuento"
+              aria-label={esDevolucion ? "Porcentaje de devolución" : "Descuento"}
             />
           </div>
+          {esDevolucion ? (
+            <div className="flex flex-col gap-1">
+              <ModalMicroLabel>Monto Máximo</ModalMicroLabel>
+              <MontoArInput
+                valueNormalized={montoMaximoTexto}
+                onValueNormalizedChange={setMontoMaximoTexto}
+                soloPesosEnteros
+                treatEmptyNormalizedAsBlank
+                disabled={saving}
+                aria-label="Monto máximo"
+              />
+            </div>
+          ) : null}
           <div className="flex flex-col gap-1">
             <ModalMicroLabel>Forma De Pago</ModalMicroLabel>
             <FiltroMultiSelect

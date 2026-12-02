@@ -58,7 +58,7 @@ function AlcanceLectura({ item }: { item: DescPromoFila }) {
   if (item.items.length === 0) {
     return <p className="text-sm text-muted-foreground">SIN PRODUCTOS.</p>;
   }
-  const esStock = item.categoria === "STOCK";
+  const esStock = item.duracion === "STOCK";
   return (
     <div className="contenedor-tabla-gestion min-h-0 max-h-[min(18rem,40vh)] overflow-auto rounded-md border border-primary">
       <Table variant="compact" className="tabla-gestion-compacta w-full">
@@ -138,9 +138,22 @@ export default function VerDescPromoModal({ open, onOpenChange, item }: Props) {
                 tabular
               />
               <LineaLecturaModal
-                etiqueta="TIPO DE DESC."
-                valor={fmtCelda(item.categoriaEtiqueta)}
+                etiqueta="DURACIÓN"
+                valor={fmtCelda(item.duracionEtiqueta)}
               />
+              <LineaLecturaModal
+                etiqueta="TIPO"
+                valor={fmtCelda(item.tipoDescEtiqueta)}
+              />
+              {item.tipoDesc === "DEVOLUCION" ? (
+                <LineaLecturaModal
+                  etiqueta="MONTO MÁXIMO"
+                  valor={fmtCelda(
+                    item.montoMaximo != null ? `$${item.montoMaximo.toLocaleString("es-AR")}` : ""
+                  )}
+                  tabular
+                />
+              ) : null}
               <LineaLecturaModal
                 etiqueta="FECHA"
                 valor={textoFechaFinDescPromo(item)}

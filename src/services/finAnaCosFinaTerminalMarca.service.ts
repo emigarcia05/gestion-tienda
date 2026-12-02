@@ -6,17 +6,19 @@ import type {
 } from "@/lib/validations/finAnaCosFinaTerminalMarca";
 import type { ServiceResult } from "@/types/service.types";
 
-const MARCA_SELECT = { id: true, nombre: true, orden: true } as const;
+const MARCA_SELECT = { id: true, nombre: true, orden: true, habilitada: true } as const;
 
 function mapMarca(row: {
   id: string;
   nombre: string;
   orden: number;
+  habilitada: boolean;
 }): FinAnaCosFinaTerminalMarcaItem {
   return {
     id: row.id,
     nombre: row.nombre.toUpperCase(),
     orden: row.orden,
+    habilitada: row.habilitada,
   };
 }
 
@@ -76,7 +78,7 @@ export async function crearFinAnaCosFinaTerminalMarca(
     const orden = (maxOrden._max.orden ?? -1) + 1;
 
     const marca = await prisma.finAnaCosFinaTerminalMarca.create({
-      data: { nombre, orden },
+      data: { nombre, orden, habilitada: input.habilitada },
       select: MARCA_SELECT,
     });
 
@@ -97,7 +99,7 @@ export async function editarFinAnaCosFinaTerminalMarca(
   try {
     const updated = await prisma.finAnaCosFinaTerminalMarca.update({
       where: { id: input.id },
-      data: { nombre },
+      data: { nombre, habilitada: input.habilitada },
       select: MARCA_SELECT,
     });
     return { success: true, data: mapMarca(updated) };

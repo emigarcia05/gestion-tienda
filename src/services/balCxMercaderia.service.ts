@@ -153,7 +153,7 @@ async function lotesConSaldoParaVenta(
            (i.cantidad - i.cantidad_consumida) AS saldo, i.costo_unitario
     FROM cobro_desc_promo_items i
     INNER JOIN cobro_desc_promo d ON d.id = i.promo_id
-    WHERE d.categoria = 'STOCK'
+    WHERE d.duracion = 'STOCK'
       AND i.cod_tienda IN (${Prisma.join([...codItems])})
       AND i.cantidad IS NOT NULL
       AND i.cantidad > i.cantidad_consumida

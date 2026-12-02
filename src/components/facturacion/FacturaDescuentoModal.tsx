@@ -239,7 +239,7 @@ export default function FacturaDescuentoModal({
   const promosTabla = useMemo(
     () =>
       promosFormaPago.filter(
-        (fila) => !esDescPromoEspecial(fila) || fila.categoria === "STOCK"
+        (fila) => !esDescPromoEspecial(fila) || fila.duracion === "STOCK"
       ),
     [promosFormaPago]
   );

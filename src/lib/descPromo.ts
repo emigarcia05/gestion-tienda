@@ -2,6 +2,7 @@ import type {
   AlcanceDescPromo,
   DescPromoCategoria,
   DescPromoCostoTipo,
+  DescPromoTipo,
 } from "@prisma/client";
 import { APP_ROUTES } from "./appRoutes";
 import { fmtCantidad } from "./cantidadUnDecimal";
@@ -13,9 +14,19 @@ export const CATEGORIAS_DESC_PROMO = ["BASE", "FECHA", "STOCK"] as const;
 export type CategoriaDescPromoValor = (typeof CATEGORIAS_DESC_PROMO)[number];
 
 export const ETIQUETA_CATEGORIA_DESC_PROMO: Record<CategoriaDescPromoValor, string> = {
-  BASE: "DESC. BASE",
-  FECHA: "DESC. POR FECHA",
-  STOCK: "DESC. POR STOCK",
+  BASE: "PERMANENTE",
+  FECHA: "POR FECHA",
+  STOCK: "POR STOCK",
+};
+
+export const TIPOS_DESC_PROMO = ["DESCUENTO", "CUOTAS_SIN_INTERES", "DEVOLUCION"] as const;
+
+export type TipoDescPromoValor = (typeof TIPOS_DESC_PROMO)[number];
+
+export const ETIQUETA_TIPO_DESC_PROMO: Record<TipoDescPromoValor, string> = {
+  DESCUENTO: "DESCUENTO",
+  CUOTAS_SIN_INTERES: "CUOTAS SIN INTERÉS",
+  DEVOLUCION: "DEVOLUCIÓN",
 };
 
 export const COSTO_TIPOS_DESC_PROMO = ["PORCENTAJE", "FIJO"] as const;
@@ -60,15 +71,15 @@ export type EstadoDescPromo =
 
 /** FECHA: vigente si `hoyIso` ∈ [desde, hasta] (inclusive). BASE siempre; STOCK por saldo. */
 export function estadoDescPromo(
-  fila: Pick<DescPromoFila, "categoria" | "fechaDesdeIso" | "fechaHastaIso" | "items">,
+  fila: Pick<DescPromoFila, "duracion" | "fechaDesdeIso" | "fechaHastaIso" | "items">,
   hoyIso: string
 ): EstadoDescPromo {
-  if (fila.categoria === "FECHA") {
+  if (fila.duracion === "FECHA") {
     if (fila.fechaDesdeIso && hoyIso < fila.fechaDesdeIso) return "PROGRAMADO";
     if (fila.fechaHastaIso && hoyIso > fila.fechaHastaIso) return "VENCIDO";
     return "VIGENTE";
   }
-  if (fila.categoria === "STOCK") {
+  if (fila.duracion === "STOCK") {
     return fila.items.some((i) => (i.lote?.saldo ?? 0) > 0) ? "CON_SALDO" : "AGOTADO";
   }
   return "VIGENTE";
@@ -76,7 +87,7 @@ export function estadoDescPromo(
 
 /** Texto de la columna ESTADO de la tabla Descuentos. */
 export function textoEstadoDescPromo(
-  fila: Pick<DescPromoFila, "categoria" | "fechaDesdeIso" | "fechaHastaIso" | "items">,
+  fila: Pick<DescPromoFila, "duracion" | "fechaDesdeIso" | "fechaHastaIso" | "items">,
   hoyIso: string
 ): string {
   const estado = estadoDescPromo(fila, hoyIso);
@@ -91,9 +102,9 @@ export function textoEstadoDescPromo(
 
 /** `dd/mm/aa AL dd/mm/aa` (solo categoría FECHA). */
 export function textoRangoFechasDescPromo(
-  fila: Pick<DescPromoFila, "categoria" | "fechaDesdeIso" | "fechaHastaIso">
+  fila: Pick<DescPromoFila, "duracion" | "fechaDesdeIso" | "fechaHastaIso">
 ): string {
-  if (fila.categoria !== "FECHA" || !fila.fechaDesdeIso || !fila.fechaHastaIso) {
+  if (fila.duracion !== "FECHA" || !fila.fechaDesdeIso || !fila.fechaHastaIso) {
     return "";
   }
   return `${formatIsoYmdDdMmYyArgentina(fila.fechaDesdeIso)} AL ${formatIsoYmdDdMmYyArgentina(fila.fechaHastaIso)}`;
@@ -101,19 +112,19 @@ export function textoRangoFechasDescPromo(
 
 /** Leyenda bajo el nombre en Factura · DESCUENTO; BASE no lleva. */
 export function textoVencimientoDescPromo(
-  fila: Pick<DescPromoFila, "categoria" | "fechaHastaIso">
+  fila: Pick<DescPromoFila, "duracion" | "fechaHastaIso">
 ): string {
-  if (fila.categoria === "STOCK") return "HASTA AGOTAR STOCK";
-  if (fila.categoria === "FECHA" && fila.fechaHastaIso) {
+  if (fila.duracion === "STOCK") return "HASTA AGOTAR STOCK";
+  if (fila.duracion === "FECHA" && fila.fechaHastaIso) {
     return `HASTA ${formatIsoYmdDdMmYyArgentina(fila.fechaHastaIso)}`;
   }
   return "";
 }
 
 export function textoFechaFinDescPromo(
-  fila: Pick<DescPromoFila, "categoria" | "fechaHastaIso">
+  fila: Pick<DescPromoFila, "duracion" | "fechaHastaIso">
 ): string {
-  if (fila.categoria !== "FECHA" || !fila.fechaHastaIso) return "SIN FECHA ESTABLECIDA";
+  if (fila.duracion !== "FECHA" || !fila.fechaHastaIso) return "SIN FECHA ESTABLECIDA";
   return formatIsoYmdDdMmYyArgentina(fila.fechaHastaIso);
 }
 
@@ -155,8 +166,12 @@ export type DescPromoFormaPagoRef = {
 
 export type DescPromoFila = {
   id: string;
-  categoria: DescPromoCategoria;
-  categoriaEtiqueta: string;
+  duracion: DescPromoCategoria;
+  duracionEtiqueta: string;
+  tipoDesc: DescPromoTipo;
+  tipoDescEtiqueta: string;
+  /** Pesos. Solo DEVOLUCIÓN. */
+  montoMaximo: number | null;
   /** `YYYY-MM-DD`; solo categoría FECHA. */
   fechaDesdeIso: string | null;
   fechaHastaIso: string | null;
@@ -313,10 +328,10 @@ export function descuentoPctPorPrioridad(
 
 /** DESC. POR STOCK: el ítem agotado se sigue mostrando pero ya no aplica. */
 export function itemDescPromoAplica(
-  fila: Pick<DescPromoFila, "categoria">,
+  fila: Pick<DescPromoFila, "duracion">,
   item: DescPromoItemRef
 ): boolean {
-  return fila.categoria !== "STOCK" || (item.lote?.saldo ?? 0) > 0;
+  return fila.duracion !== "STOCK" || (item.lote?.saldo ?? 0) > 0;
 }
 
 export function aCandidataFactura(fila: DescPromoFila): DescPromoCandidataFactura {

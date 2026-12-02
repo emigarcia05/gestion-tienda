@@ -7,6 +7,7 @@ import {
   costoNuevoLoteDescPromo,
   estadoDescPromo,
   ETIQUETA_CATEGORIA_DESC_PROMO,
+  ETIQUETA_TIPO_DESC_PROMO,
   etiquetaAlcanceDescPromo,
   etiquetaFormaPagoCuotaDescPromo,
   lineasEtiquetaCuotaDescPromo,
@@ -96,8 +97,11 @@ function mapLote(item: PromoItemRow): DescPromoLoteRef | null {
 function mapPromo(row: PromoRow): DescPromoFila {
   return {
     id: row.id,
-    categoria: row.categoria,
-    categoriaEtiqueta: ETIQUETA_CATEGORIA_DESC_PROMO[row.categoria],
+    duracion: row.duracion,
+    duracionEtiqueta: ETIQUETA_CATEGORIA_DESC_PROMO[row.duracion],
+    tipoDesc: row.tipoDesc,
+    tipoDescEtiqueta: ETIQUETA_TIPO_DESC_PROMO[row.tipoDesc],
+    montoMaximo: row.montoMaximo,
     fechaDesdeIso: row.fechaDesde ? isoYmdFromPrismaDateOnly(row.fechaDesde) : null,
     fechaHastaIso: row.fechaHasta ? isoYmdFromPrismaDateOnly(row.fechaHasta) : null,
     alcance: row.alcance,
@@ -125,7 +129,7 @@ function mapPromo(row: PromoRow): DescPromoFila {
       rubroNombre: item.producto.rubroRelation
         ? item.producto.rubroRelation.nombre.toLocaleUpperCase("es-AR")
         : null,
-      lote: row.categoria === "STOCK" ? mapLote(item) : null,
+      lote: row.duracion === "STOCK" ? mapLote(item) : null,
     })),
     formasPago: row.formasPago
       .map((fp) => ({
@@ -256,10 +260,13 @@ async function validarVinculos(
           };
         }
       }
-    } else if (filas.some((f) => f.cuotaId)) {
+    } else if (input.tipoDesc === "CUOTAS_SIN_INTERES" || filas.some((f) => f.cuotaId)) {
       return {
         success: false,
-        error: "Esa forma de pago no tiene CANT. CUOTAS.",
+        error:
+          input.tipoDesc === "CUOTAS_SIN_INTERES"
+            ? "CUOTAS SIN INTERÉS solo admite formas de pago con cuotas."
+            : "Esa forma de pago no tiene CANT. CUOTAS.",
       };
     }
   }
@@ -292,9 +299,11 @@ async function validarVinculos(
 
 function dataCabecera(input: CrearDescPromoInput) {
   const ejes = ejesSegunAlcance(input);
-  const conFechas = input.categoria === "FECHA";
+  const conFechas = input.duracion === "FECHA";
   return {
-    categoria: input.categoria,
+    duracion: input.duracion,
+    tipoDesc: input.tipoDesc,
+    montoMaximo: input.tipoDesc === "DEVOLUCION" ? (input.montoMaximo ?? null) : null,
     fechaDesde:
       conFechas && input.fechaDesde ? prismaDateOnlyFromIsoYmd(input.fechaDesde) : null,
     fechaHasta:
@@ -361,7 +370,7 @@ async function lotesPorCodigo(
   db: Prisma.TransactionClient | typeof prisma = prisma
 ): Promise<Map<string, DataLoteItem>> {
   const out = new Map<string, DataLoteItem>();
-  if (input.categoria !== "STOCK") return out;
+  if (input.duracion !== "STOCK") return out;
   const sinBase = input.lotes
     .filter((l) => {
       if (l.costoTipo !== "PORCENTAJE") return false;
@@ -420,8 +429,9 @@ function soloVigentesFactura(
   const hoy = hoyIsoArgentina();
   const out: DescPromoFila[] = [];
   for (const fila of filas) {
-    if (fila.categoria === "FECHA" && estadoDescPromo(fila, hoy) !== "VIGENTE") continue;
-    if (fila.categoria === "STOCK") {
+    if (fila.tipoDesc !== "DESCUENTO") continue;
+    if (fila.duracion === "FECHA" && estadoDescPromo(fila, hoy) !== "VIGENTE") continue;
+    if (fila.duracion === "STOCK") {
       const items = fila.items.filter((i) => (i.lote?.saldo ?? 0) > 0);
       if (items.length === 0) continue;
       out.push(conAgotados ? fila : { ...fila, items });
@@ -793,10 +803,10 @@ export async function editarDescPromo(
         const consumida = cantidadDesdePrisma(previo.cantidad_consumida);
         if (consumida <= 0) continue;
         const nombreItem = (previo.descripcion ?? previo.cod_tienda).toLocaleUpperCase("es-AR");
-        if (input.categoria !== "STOCK") {
+        if (input.duracion !== "STOCK") {
           return {
             success: false as const,
-            error: "Este DESC. POR STOCK ya tiene unidades vendidas: no se puede cambiar la categoría.",
+            error: "Este POR STOCK ya tiene unidades vendidas: no se puede cambiar la duración.",
           };
         }
         if (!nuevos.has(previo.cod_tienda)) {

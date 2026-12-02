@@ -107,13 +107,14 @@ export default function DescPromosPageClient({
 
   const itemsFiltrados = useMemo(() => {
     return items.filter((item) => {
-      if (filtroCategoria && item.categoria !== filtroCategoria) return false;
+      if (filtroCategoria && item.duracion !== filtroCategoria) return false;
       if (filtroAlcance && item.alcance !== filtroAlcance) return false;
       if (!qDebounced.trim()) return true;
       return matchByMultiTerm(
         [
           item.nombre,
-          item.categoriaEtiqueta,
+          item.duracionEtiqueta,
+          item.tipoDescEtiqueta,
           item.alcanceEtiqueta,
           textoDescuentosDescPromo(item),
           textoEstadoDescPromo(item, hoyIso),
@@ -144,7 +145,7 @@ export default function DescPromosPageClient({
     router.refresh();
   }
 
-  const colSpan = 9;
+  const colSpan = 10;
 
   return (
     <>
@@ -184,9 +185,9 @@ export default function DescPromosPageClient({
                   >
                     <SelectTrigger
                       className={SELECT_TRIGGER_FILTER_CLASS}
-                      aria-label="Categoría"
+                      aria-label="Duración"
                     >
-                      <SelectValue placeholder="CATEGORÍA" />
+                      <SelectValue placeholder="DURACIÓN" />
                     </SelectTrigger>
                     <SelectContent
                       className="select-content-filtro"
@@ -194,7 +195,7 @@ export default function DescPromosPageClient({
                       side="bottom"
                       align="start"
                     >
-                      <SelectItem value={CATEGORIA_TODAS}>CATEGORÍA</SelectItem>
+                      <SelectItem value={CATEGORIA_TODAS}>DURACIÓN</SelectItem>
                       {CATEGORIAS_DESC_PROMO.map((valor) => (
                         <SelectItem key={valor} value={valor}>
                           {ETIQUETA_CATEGORIA_DESC_PROMO[valor]}
@@ -257,12 +258,13 @@ export default function DescPromosPageClient({
           <Table variant="compact" className="tabla-gestion-compacta w-full">
             <colgroup>
               <col className="w-[6%]" />
-              <col className="w-[14%]" />
+              <col className="w-[12%]" />
+              <col className="w-[9%]" />
               <col className="w-[9%]" />
               <col className="w-[8%]" />
               <col className="w-[6%]" />
-              <col className="w-[10%]" />
-              <col className={esEditor ? "w-[23%]" : "w-[29%]"} />
+              <col className="w-[8%]" />
+              <col className={esEditor ? "w-[18%]" : "w-[24%]"} />
               <col className="w-[12%]" />
               <col className={esEditor ? "w-[12%]" : "w-[6%]"} />
             </colgroup>
@@ -270,7 +272,8 @@ export default function DescPromosPageClient({
               <TableRow>
                 <TableHead className="text-center">PRIORIDAD</TableHead>
                 <TableHead>NOMBRE</TableHead>
-                <TableHead className="text-center">CATEGORÍA</TableHead>
+                <TableHead className="text-center">DURACIÓN</TableHead>
+                <TableHead className="text-center">TIPO</TableHead>
                 <TableHead className="text-center">ALCANCE</TableHead>
                 <TableHead className="text-center">DESC.</TableHead>
                 <TableHead className="text-center">ESTADO</TableHead>
@@ -306,7 +309,10 @@ export default function DescPromosPageClient({
                         {item.nombre}
                       </TableCell>
                       <TableCell className="celda-datos text-center">
-                        {item.categoriaEtiqueta}
+                        {item.duracionEtiqueta}
+                      </TableCell>
+                      <TableCell className="celda-datos text-center">
+                        {item.tipoDescEtiqueta}
                       </TableCell>
                       <TableCell className="celda-datos text-center">
                         {item.alcanceEtiqueta}

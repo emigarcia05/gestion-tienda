@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Dialog } from "@/components/ui/dialog";
 import AppModal from "@/components/shared/AppModal";
 import ModalMicroLabel from "@/components/shared/ModalMicroLabel";
+import ModalSiNoChoice from "@/components/shared/ModalSiNoChoice";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -45,6 +46,7 @@ export default function GestionarMarcasFinAnaCosFinaModal({
   const [formOpen, setFormOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<FinAnaCosFinaTerminalMarcaItem | null>(null);
   const [formNombre, setFormNombre] = useState("");
+  const [formHabilitada, setFormHabilitada] = useState(true);
   const [pending, setPending] = useState(false);
   const [borrarTarget, setBorrarTarget] = useState<FinAnaCosFinaTerminalMarcaItem | null>(null);
   const [borrando, setBorrando] = useState(false);
@@ -79,6 +81,7 @@ export default function GestionarMarcasFinAnaCosFinaModal({
     setFormOpen(false);
     setEditingItem(null);
     setFormNombre("");
+    setFormHabilitada(true);
     setBorrarTarget(null);
     void cargar();
     // Solo al abrir: no resetear en refresh de props.
@@ -94,6 +97,7 @@ export default function GestionarMarcasFinAnaCosFinaModal({
   function resetForm() {
     setEditingItem(null);
     setFormNombre("");
+    setFormHabilitada(true);
   }
 
   function abrirCrear() {
@@ -106,6 +110,7 @@ export default function GestionarMarcasFinAnaCosFinaModal({
     if (!esEditor || pending) return;
     setEditingItem(item);
     setFormNombre(item.nombre);
+    setFormHabilitada(item.habilitada);
     setFormOpen(true);
   }
 
@@ -119,6 +124,7 @@ export default function GestionarMarcasFinAnaCosFinaModal({
         const res = await editarFinAnaCosFinaTerminalMarcaAction({
           id: editingItem.id,
           nombre: formNombre,
+          habilitada: formHabilitada,
         });
         if (!res.ok) {
           toast.error(res.error ?? "No se pudo guardar.");
@@ -126,7 +132,10 @@ export default function GestionarMarcasFinAnaCosFinaModal({
         }
         toast.success("Entidad actualizada.");
       } else {
-        const res = await crearFinAnaCosFinaTerminalMarcaAction({ nombre: formNombre });
+        const res = await crearFinAnaCosFinaTerminalMarcaAction({
+          nombre: formNombre,
+          habilitada: formHabilitada,
+        });
         if (!res.ok) {
           toast.error(res.error ?? "No se pudo crear la entidad.");
           return;
@@ -232,6 +241,9 @@ export default function GestionarMarcasFinAnaCosFinaModal({
                     >
                       <p className="min-w-0 flex-1 truncate text-left font-medium text-foreground">
                         {item.nombre}
+                        <span className="ml-2 text-xs font-semibold text-muted-foreground">
+                          {item.habilitada ? "TRUE" : "FALSE"}
+                        </span>
                       </p>
                       {esEditor ? (
                         <div className="ml-auto flex shrink-0 items-center justify-end gap-1.5">
@@ -312,6 +324,13 @@ export default function GestionarMarcasFinAnaCosFinaModal({
               placeholder="NOMBRE (SE GUARDARÁ EN MAYÚSCULAS)"
               disabled={pending}
               autoFocus
+            />
+            <ModalSiNoChoice
+              label="HABILITADA"
+              value={formHabilitada}
+              onChange={setFormHabilitada}
+              disabled={pending}
+              className="mt-3"
             />
           </div>
         </AppModal>
