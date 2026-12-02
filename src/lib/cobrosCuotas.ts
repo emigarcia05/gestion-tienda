@@ -10,8 +10,20 @@ export type CobrosCuotaItem = {
   id: string;
   /** Etiqueta libre (ej. `06 CUOTAS SIN INTERES`). */
   cuotas: string;
+  /** Primer entero del texto. Null si el texto no tiene dígitos. */
+  numero: number | null;
+  /** False si no hay número: la fila sigue para los cobros históricos. */
+  habilitada: boolean;
   vinculos: CobrosCuotaVinculoItem[];
 };
+
+/** Primer entero ≥ 0 del texto de la cuota. */
+export function numeroDeTextoCuota(texto: string): number | null {
+  const match = /(\d+)/.exec(texto);
+  if (!match?.[1]) return null;
+  const numero = Number.parseInt(match[1], 10);
+  return Number.isFinite(numero) && numero >= 0 ? numero : null;
+}
 
 /** Cuotas que incluyen el par seleccionado. Sin forma o sin entidad, no hay opciones. */
 export function cuotasParaFormaYEntidad(
@@ -20,8 +32,10 @@ export function cuotasParaFormaYEntidad(
   entidadId: string
 ): CobrosCuotaItem[] {
   if (!pagoId || !entidadId) return [];
-  return cuotas.filter((cuota) =>
-    cuota.vinculos.some((vinculo) => vinculo.pagoId === pagoId && vinculo.entidadId === entidadId)
+  return cuotas.filter(
+    (cuota) =>
+      cuota.habilitada &&
+      cuota.vinculos.some((vinculo) => vinculo.pagoId === pagoId && vinculo.entidadId === entidadId)
   );
 }
 
@@ -31,5 +45,7 @@ export function cuotasParaFormaPago(
   pagoId: string
 ): CobrosCuotaItem[] {
   if (!pagoId) return [];
-  return cuotas.filter((cuota) => cuota.vinculos.some((vinculo) => vinculo.pagoId === pagoId));
+  return cuotas.filter(
+    (cuota) => cuota.habilitada && cuota.vinculos.some((vinculo) => vinculo.pagoId === pagoId)
+  );
 }

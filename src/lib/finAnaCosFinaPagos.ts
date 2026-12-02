@@ -9,6 +9,12 @@ import {
   Smartphone,
 } from "lucide-react";
 
+/** Ítem del catálogo `cobros_metodos`. */
+export type CobrosMetodoItem = {
+  id: string;
+  nombre: string;
+};
+
 /** Ítem del catálogo `cobros_forma_pago` (con entidades N:M). */
 export type FinAnaCosFinaPagoItem = {
   id: string;
@@ -38,6 +44,12 @@ export type FinAnaCosFinaPagoItem = {
   fechaAcreditacionVariable: boolean;
   /** `cobros_forma_pago.alias`. */
   alias: boolean;
+  /** `cobros_forma_pago.acepta_cuotas`. Exige entidad y cuotas configuradas. */
+  aceptaCuotas: boolean;
+  /** IDs de `cobros_metodos` vinculados. Vacío = la forma no usa método. */
+  metodoIds: string[];
+  /** Nombres de los métodos, mismo orden que `metodoIds`. */
+  metodoNombres: string[];
   /**
    * Overlay de `cobros_vinc_cajas.es_cheque` al listar formas de una sucursal.
    * En el catálogo global queda false.

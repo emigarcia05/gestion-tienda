@@ -10,14 +10,16 @@ import ModalSiNoChoice from "@/components/shared/ModalSiNoChoice";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
+  crearCobrosMetodoAction,
   crearFinAnaCosFinaPagoAction,
   editarFinAnaCosFinaPagoAction,
   eliminarFinAnaCosFinaPagoAction,
+  listarCobrosMetodosAction,
   listarFinAnaCosFinaPagosAction,
   listarFinAnaCosFinaTerminalesMarcasAction,
 } from "@/actions/finAnaCosFina";
 import { matchByMultiTerm } from "@/lib/busqueda";
-import type { FinAnaCosFinaPagoItem } from "@/lib/finAnaCosFinaPagos";
+import type { CobrosMetodoItem, FinAnaCosFinaPagoItem } from "@/lib/finAnaCosFinaPagos";
 import type { FinAnaCosFinaTerminalMarcaItem } from "@/lib/finAnaCosFinaTerminalesMarcas";
 import { TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
@@ -55,6 +57,10 @@ export default function GestionarPagosFinAnaCosFinaModal({
   const [formNombre, setFormNombre] = useState("");
   const [formEntidadIds, setFormEntidadIds] = useState<string[]>([]);
   const [formAlias, setFormAlias] = useState(false);
+  const [formAceptaCuotas, setFormAceptaCuotas] = useState(false);
+  const [formMetodoIds, setFormMetodoIds] = useState<string[]>([]);
+  const [metodos, setMetodos] = useState<CobrosMetodoItem[]>([]);
+  const [metodoNuevo, setMetodoNuevo] = useState("");
   const [pending, setPending] = useState(false);
   const [borrarTarget, setBorrarTarget] = useState<FinAnaCosFinaPagoItem | null>(null);
   const [borrando, setBorrando] = useState(false);
@@ -72,9 +78,10 @@ export default function GestionarPagosFinAnaCosFinaModal({
   const cargar = useCallback(async () => {
     setLoading(true);
     try {
-      const [resPagos, resEntidades] = await Promise.all([
+      const [resPagos, resEntidades, resMetodos] = await Promise.all([
         listarFinAnaCosFinaPagosAction(),
         listarFinAnaCosFinaTerminalesMarcasAction(),
+        listarCobrosMetodosAction(),
       ]);
       if (!resPagos.ok) {
         toast.error(resPagos.error ?? "No se pudieron cargar las formas de pago.");
@@ -87,6 +94,12 @@ export default function GestionarPagosFinAnaCosFinaModal({
         setEntidades([]);
       } else {
         setEntidades(resEntidades.data);
+      }
+      if (!resMetodos.ok) {
+        toast.error(resMetodos.error ?? "No se pudieron cargar los métodos.");
+        setMetodos([]);
+      } else {
+        setMetodos(resMetodos.data);
       }
     } finally {
       setLoading(false);
@@ -103,6 +116,9 @@ export default function GestionarPagosFinAnaCosFinaModal({
     setFormNombre("");
     setFormEntidadIds([]);
     setFormAlias(false);
+    setFormAceptaCuotas(false);
+    setFormMetodoIds([]);
+    setMetodoNuevo("");
     setBorrarTarget(null);
     void cargar();
     // Solo al abrir: no resetear en refresh de props.
@@ -129,6 +145,9 @@ export default function GestionarPagosFinAnaCosFinaModal({
     setFormNombre("");
     setFormEntidadIds([]);
     setFormAlias(false);
+    setFormAceptaCuotas(false);
+    setFormMetodoIds([]);
+    setMetodoNuevo("");
   }
 
   function abrirCrear() {
@@ -143,10 +162,13 @@ export default function GestionarPagosFinAnaCosFinaModal({
     setFormNombre(item.nombre);
     setFormEntidadIds([...item.entidadIds]);
     setFormAlias(item.alias);
+    setFormAceptaCuotas(item.aceptaCuotas);
+    setFormMetodoIds([...item.metodoIds]);
     setFormOpen(true);
   }
 
-  const formValido = formNombre.trim().length > 0;
+  const pideEntidad = formAlias || formAceptaCuotas;
+  const formValido = formNombre.trim().length > 0 && (!pideEntidad || formEntidadIds.length > 0);
 
   async function handleGuardarForm() {
     if (!esEditor || !formValido || pending) return;
@@ -158,6 +180,8 @@ export default function GestionarPagosFinAnaCosFinaModal({
           nombre: formNombre,
           entidadIds: formEntidadIds,
           alias: formAlias,
+          aceptaCuotas: formAceptaCuotas,
+          metodoIds: formMetodoIds,
         });
         if (!res.ok) {
           toast.error(res.error ?? "No se pudo guardar.");
@@ -169,6 +193,8 @@ export default function GestionarPagosFinAnaCosFinaModal({
           nombre: formNombre,
           entidadIds: formEntidadIds,
           alias: formAlias,
+          aceptaCuotas: formAceptaCuotas,
+          metodoIds: formMetodoIds,
         });
         if (!res.ok) {
           toast.error(res.error ?? "No se pudo crear la forma de pago.");
@@ -181,6 +207,26 @@ export default function GestionarPagosFinAnaCosFinaModal({
       resetForm();
       await cargar();
       onCatalogoChanged?.();
+    } finally {
+      setPending(false);
+    }
+  }
+
+  async function agregarMetodo() {
+    const nombre = metodoNuevo.trim();
+    if (!esEditor || !nombre || pending) return;
+    setPending(true);
+    try {
+      const res = await crearCobrosMetodoAction({ nombre });
+      if (!res.ok) {
+        toast.error(res.error ?? "No se pudo crear el método.");
+        return;
+      }
+      setMetodos((prev) =>
+        [...prev, res.data].sort((a, b) => a.nombre.localeCompare(b.nombre, "es"))
+      );
+      setFormMetodoIds((prev) => (prev.includes(res.data.id) ? prev : [...prev, res.data.id]));
+      setMetodoNuevo("");
     } finally {
       setPending(false);
     }
@@ -259,7 +305,7 @@ export default function GestionarPagosFinAnaCosFinaModal({
 
             {esEditor ? (
               <p className="text-sm text-muted-foreground">
-                Las entidades son opcionales. Si no vinculás ninguna, la forma se usa sin entidad.
+                Alias y aceptar cuotas exigen al menos una entidad. Los métodos son opcionales.
                 Las cuotas se vinculan desde Gestionar Cuotas.
               </p>
             ) : null}
@@ -295,6 +341,10 @@ export default function GestionarPagosFinAnaCosFinaModal({
                           {pago.entidadNombres.length > 0
                             ? pago.entidadNombres.join(", ")
                             : "Sin entidades"}
+                          {pago.aceptaCuotas ? " · ACEPTA CUOTAS" : ""}
+                          {pago.metodoNombres.length > 0
+                            ? ` · ${pago.metodoNombres.join(", ")}`
+                            : ""}
                         </p>
                       </div>
                       {esEditor ? (
@@ -406,6 +456,50 @@ export default function GestionarPagosFinAnaCosFinaModal({
               onChange={setFormAlias}
               disabled={pending}
             />
+            <ModalSiNoChoice
+              label="ACEPTA CUOTAS"
+              value={formAceptaCuotas}
+              onChange={setFormAceptaCuotas}
+              disabled={pending}
+            />
+            <div className="flex flex-col gap-1">
+              <ModalMicroLabel>MÉTODOS</ModalMicroLabel>
+              {metodos.length === 0 ? (
+                <p className="text-sm text-muted-foreground">Todavía no hay métodos.</p>
+              ) : (
+                <FiltroMultiSelect
+                  opciones={metodos.map((metodo) => ({
+                    value: metodo.id,
+                    label: metodo.nombre,
+                  }))}
+                  selected={formMetodoIds}
+                  onChange={setFormMetodoIds}
+                  placeholder="SELECCIONAR MÉTODOS"
+                  ariaLabel="Seleccionar métodos"
+                  disabled={pending}
+                />
+              )}
+              {esEditor ? (
+                <div className="mt-2 flex items-center gap-2">
+                  <Input
+                    value={metodoNuevo}
+                    onChange={(e) => setMetodoNuevo(e.target.value.toLocaleUpperCase("es-AR"))}
+                    placeholder="NUEVO MÉTODO"
+                    disabled={pending}
+                    aria-label="Nombre del método nuevo"
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="shrink-0"
+                    disabled={pending || metodoNuevo.trim().length === 0}
+                    onClick={() => void agregarMetodo()}
+                  >
+                    Agregar
+                  </Button>
+                </div>
+              ) : null}
+            </div>
           </div>
         </AppModal>
       </Dialog>

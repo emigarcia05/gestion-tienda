@@ -2254,11 +2254,17 @@ model FinAnaCosFinaPagoCat {
    * Marca ALIAS de la forma de pago. Se edita en Crear / Editar Forma De Pago.
    */
   alias                     Boolean  @default(false) @map("alias")
+  /**
+   * Si true, la forma exige entidad y una lista de cuotas aceptadas.
+   * Se infiere de `cobros_cuota_vinculos` al migrar.
+   */
+  aceptaCuotas              Boolean  @default(false) @map("acepta_cuotas")
   createdAt                 DateTime @default(now()) @map("created_at")
   updatedAt                 DateTime @updatedAt @map("updated_at")
 
   filasCostos          FinAnaCosFina[]
   entidades            CobrosFormaPagoEntidad[]
+  metodos              CobrosFormaPagoMetodo[]
   cuotaVinculos        CobrosCuotaVinculo[]
   cobrosPorSucursal    CobrosPorSucursal[]
   movimientosTesoreria TesoreriaMovimiento[]
@@ -2455,10 +2461,15 @@ model DescPromoFormaPago {
  * El mismo texto es único: una cuota puede tener varios pares.
  */
 model CobrosCuota {
-  id        String   @id @default(cuid())
-  cuotas    String   @unique(map: "cobros_cuotas_cuotas_key")
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  id         String   @id @default(cuid())
+  /** Texto histórico. El número usable está en `numero`. */
+  cuotas     String   @unique(map: "cobros_cuotas_cuotas_key")
+  /** Entero ≥ 0 leído del texto. Null si el texto no tiene dígitos. */
+  numero     Int?
+  /** False cuando no se pudo leer un número: la fila queda para los cobros viejos. */
+  habilitada Boolean  @default(true)
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
 
   vinculos             CobrosCuotaVinculo[]
   filasCostos          FinAnaCosFina[]
@@ -2488,9 +2499,39 @@ model CobrosCuotaVinculo {
 }
 
 /**
+ * Catálogo de métodos de una forma de pago. Sin reglas propias.
+ * Una forma puede no elegir ninguno (`cobros_forma_pago_metodos`).
+ */
+model CobrosMetodo {
+  id         String   @id @default(cuid())
+  nombre     String   @unique(map: "cobros_metodos_nombre_key")
+  orden      Int      @default(0)
+  habilitada Boolean  @default(true)
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  formas CobrosFormaPagoMetodo[]
+
+  @@map("cobros_metodos")
+}
+
+/** N:M forma de pago ↔ método. Vacío permitido. */
+model CobrosFormaPagoMetodo {
+  pagoId   String @map("pago_id")
+  metodoId String @map("metodo_id")
+
+  pago   FinAnaCosFinaPagoCat @relation(fields: [pagoId], references: [id], onDelete: Cascade)
+  metodo CobrosMetodo         @relation(fields: [metodoId], references: [id], onDelete: Restrict)
+
+  @@id([pagoId, metodoId], map: "cobros_forma_pago_metodos_pkey")
+  @@index([metodoId], map: "cobros_forma_pago_metodos_metodo_id_idx")
+  @@map("cobros_forma_pago_metodos")
+}
+
+/**
  * Matriz entidad × forma de pago [× cuota] para costos financieros (`cobros_cx_fin`, ex `fin_ana_cos_fina`).
  * `terminal_id` null si la forma no tiene entidades (la columna ENTIDAD queda vacía).
- * Toda forma de pago acepta cuotas; el vínculo nace en `cobros_cuotas`.
+ * Las cuotas de una forma nacen en `cobros_cuota_vinculos` (`acepta_cuotas`).
  */
 model FinAnaCosFina {
   id               String                      @id @default(cuid())

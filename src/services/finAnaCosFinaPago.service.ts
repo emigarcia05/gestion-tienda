@@ -1,6 +1,8 @@
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import type { FinAnaCosFinaPagoItem } from "@/lib/finAnaCosFinaPagos";
+import type { CobrosMetodoItem, FinAnaCosFinaPagoItem } from "@/lib/finAnaCosFinaPagos";
 import type {
+  CrearCobrosMetodoInput,
   CrearFinAnaCosFinaPagoInput,
   EditarFinAnaCosFinaPagoInput,
 } from "@/lib/validations/finAnaCosFinaPago";
@@ -14,11 +16,19 @@ const pagoSelect = {
   enMargenContribucion: true,
   fechaAcreditacionVariable: true,
   alias: true,
+  aceptaCuotas: true,
   entidades: {
     orderBy: { entidad: { nombre: "asc" as const } },
     select: {
       entidadId: true,
       entidad: { select: { nombre: true } },
+    },
+  },
+  metodos: {
+    orderBy: { metodo: { nombre: "asc" as const } },
+    select: {
+      metodoId: true,
+      metodo: { select: { nombre: true } },
     },
   },
 } as const;
@@ -30,7 +40,9 @@ type PagoRowConEntidades = {
   enMargenContribucion: boolean;
   fechaAcreditacionVariable: boolean;
   alias: boolean;
+  aceptaCuotas: boolean;
   entidades: { entidadId: string; entidad: { nombre: string } }[];
+  metodos: { metodoId: string; metodo: { nombre: string } }[];
 };
 
 function mapPago(row: PagoRowConEntidades): FinAnaCosFinaPagoItem {
@@ -41,11 +53,27 @@ function mapPago(row: PagoRowConEntidades): FinAnaCosFinaPagoItem {
     enMargenContribucion: row.enMargenContribucion,
     fechaAcreditacionVariable: row.fechaAcreditacionVariable,
     alias: row.alias,
+    aceptaCuotas: row.aceptaCuotas,
     esCheque: false,
     entidadIds: row.entidades.map((e) => e.entidadId),
     entidadNombres: row.entidades.map((e) => e.entidad.nombre.toUpperCase()),
     entidadAlias: row.entidades.map(() => ""),
+    metodoIds: row.metodos.map((m) => m.metodoId),
+    metodoNombres: row.metodos.map((m) => m.metodo.nombre.toUpperCase()),
   };
+}
+
+async function assertMetodos(
+  tx: Prisma.TransactionClient,
+  metodoIds: string[]
+): Promise<string | null> {
+  if (metodoIds.length === 0) return null;
+  const filas = await tx.cobrosMetodo.findMany({
+    where: { id: { in: metodoIds }, habilitada: true },
+    select: { id: true },
+  });
+  if (filas.length !== new Set(metodoIds).size) return "Hay un método que no existe.";
+  return null;
 }
 
 function normalizarNombrePago(nombre: string): string {
@@ -60,7 +88,7 @@ function mapDbError(error: unknown, fallback: string): string {
     typeof (error as { code?: unknown }).code === "string"
   ) {
     const code = (error as { code: string }).code;
-    if (code === "P2002") return "Ya existe un pago con ese nombre.";
+    if (code === "P2002") return "Ya existe uno con ese nombre.";
     if (code === "P2003") {
       return "No se puede guardar: hay cobros o descuentos que usan esta forma de pago.";
     }
@@ -158,17 +186,26 @@ export async function crearFinAnaCosFinaPago(
 
   try {
     const pago = await prisma.$transaction(async (tx) => {
+      const metodosError = await assertMetodos(tx, input.metodoIds);
+      if (metodosError) throw new Error(metodosError);
       const created = await tx.finAnaCosFinaPagoCat.create({
         data: {
           nombre,
           enCostosFinancieros: true,
           enMargenContribucion: true,
           alias: input.alias,
+          aceptaCuotas: input.aceptaCuotas,
           entidades:
             entidadIds.length === 0
               ? undefined
               : {
                   create: entidadIds.map((entidadId) => ({ entidadId })),
+                },
+          metodos:
+            input.metodoIds.length === 0
+              ? undefined
+              : {
+                  create: input.metodoIds.map((metodoId) => ({ metodoId })),
                 },
         },
         select: pagoSelect,
@@ -238,6 +275,9 @@ export async function editarFinAnaCosFinaPago(
         throw Object.assign(new Error("Forma de pago no encontrada."), { code: "P2025" });
       }
 
+      const metodosError = await assertMetodos(tx, input.metodoIds);
+      if (metodosError) throw new Error(metodosError);
+
       if (entidadIds.length === 0) {
         await tx.cobrosFormaPagoEntidad.deleteMany({ where: { pagoId: input.id } });
       } else {
@@ -253,11 +293,19 @@ export async function editarFinAnaCosFinaPago(
         });
       }
 
+      await tx.cobrosFormaPagoMetodo.deleteMany({ where: { pagoId: input.id } });
+      if (input.metodoIds.length > 0) {
+        await tx.cobrosFormaPagoMetodo.createMany({
+          data: input.metodoIds.map((metodoId) => ({ pagoId: input.id, metodoId })),
+        });
+      }
+
       const row = await tx.finAnaCosFinaPagoCat.update({
         where: { id: input.id },
         data: {
           nombre,
           alias: input.alias,
+          aceptaCuotas: input.aceptaCuotas,
         },
         select: pagoSelect,
       });
@@ -320,5 +368,31 @@ export async function eliminarFinAnaCosFinaPago(
       success: false,
       error: mapDbError(error, "No se pudo eliminar la forma de pago."),
     };
+  }
+}
+
+export async function listarCobrosMetodos(): Promise<CobrosMetodoItem[]> {
+  const rows = await prisma.cobrosMetodo.findMany({
+    where: { habilitada: true },
+    orderBy: [{ orden: "asc" }, { nombre: "asc" }],
+    select: { id: true, nombre: true },
+  });
+  return rows.map((row) => ({ id: row.id, nombre: row.nombre.toLocaleUpperCase("es-AR") }));
+}
+
+export async function crearCobrosMetodo(
+  input: CrearCobrosMetodoInput
+): Promise<ServiceResult<CobrosMetodoItem>> {
+  try {
+    const row = await prisma.cobrosMetodo.create({
+      data: { nombre: input.nombre },
+      select: { id: true, nombre: true },
+    });
+    return {
+      success: true,
+      data: { id: row.id, nombre: row.nombre.toLocaleUpperCase("es-AR") },
+    };
+  } catch (error: unknown) {
+    return { success: false, error: mapDbError(error, "No se pudo crear el método.") };
   }
 }

@@ -1,6 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import type { CobrosCuotaItem } from "@/lib/cobrosCuotas";
+import { numeroDeTextoCuota, type CobrosCuotaItem } from "@/lib/cobrosCuotas";
 import type {
   CrearCobrosCuotaInput,
   EditarCobrosCuotaInput,
@@ -11,6 +11,8 @@ import type { ServiceResult } from "@/types/service.types";
 const CUOTA_SELECT = {
   id: true,
   cuotas: true,
+  numero: true,
+  habilitada: true,
   vinculos: {
     orderBy: [
       { pago: { nombre: "asc" as const } },
@@ -28,6 +30,8 @@ const CUOTA_SELECT = {
 type CuotaRow = {
   id: string;
   cuotas: string;
+  numero: number | null;
+  habilitada: boolean;
   vinculos: {
     pagoId: string;
     entidadId: string;
@@ -40,6 +44,8 @@ function mapCuota(row: CuotaRow): CobrosCuotaItem {
   return {
     id: row.id,
     cuotas: row.cuotas,
+    numero: row.numero,
+    habilitada: row.habilitada,
     vinculos: row.vinculos.map((vinculo) => ({
       pagoId: vinculo.pagoId,
       pagoNombre: vinculo.pago.nombre,
@@ -98,9 +104,12 @@ export async function crearCobrosCuota(
     const created = await prisma.$transaction(async (tx) => {
       const parError = await assertVinculos(tx, input.vinculos);
       if (parError) throw new Error(parError);
+      const numero = numeroDeTextoCuota(input.cuotas);
       const row = await tx.cobrosCuota.create({
         data: {
           cuotas: input.cuotas,
+          numero,
+          habilitada: numero != null,
           vinculos: {
             create: input.vinculos.map((vinculo) => ({
               pagoId: vinculo.pagoId,
@@ -127,10 +136,13 @@ export async function editarCobrosCuota(
       const parError = await assertVinculos(tx, input.vinculos);
       if (parError) throw new Error(parError);
       await tx.cobrosCuotaVinculo.deleteMany({ where: { cuotaId: input.id } });
+      const numero = numeroDeTextoCuota(input.cuotas);
       const row = await tx.cobrosCuota.update({
         where: { id: input.id },
         data: {
           cuotas: input.cuotas,
+          numero,
+          habilitada: numero != null,
           vinculos: {
             create: input.vinculos.map((vinculo) => ({
               pagoId: vinculo.pagoId,

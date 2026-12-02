@@ -5,7 +5,7 @@ import { requireEditorFinanzas, requireFinanzasLectura } from "@/lib/actionGates
 import { firstZodErrorMessage, fromServiceResult } from "@/lib/actionResult";
 import type { ActionResult } from "@/lib/types";
 import type { FinAnaCosFinaTerminalMarcaItem } from "@/lib/finAnaCosFinaTerminalesMarcas";
-import type { FinAnaCosFinaPagoItem } from "@/lib/finAnaCosFinaPagos";
+import type { CobrosMetodoItem, FinAnaCosFinaPagoItem } from "@/lib/finAnaCosFinaPagos";
 import type { CobrosCuotaItem } from "@/lib/cobrosCuotas";
 import { actualizarFinAnaCosFinaSchema } from "@/lib/validations/finAnaCosFina";
 import {
@@ -14,6 +14,7 @@ import {
   eliminarFinAnaCosFinaTerminalMarcaSchema,
 } from "@/lib/validations/finAnaCosFinaTerminalMarca";
 import {
+  crearCobrosMetodoSchema,
   crearFinAnaCosFinaPagoSchema,
   editarFinAnaCosFinaPagoSchema,
   eliminarFinAnaCosFinaPagoSchema,
@@ -34,9 +35,11 @@ import {
   listarFinAnaCosFinaTerminalesMarcas,
 } from "@/services/finAnaCosFinaTerminalMarca.service";
 import {
+  crearCobrosMetodo,
   crearFinAnaCosFinaPago,
   editarFinAnaCosFinaPago,
   eliminarFinAnaCosFinaPago,
+  listarCobrosMetodos,
   listarFinAnaCosFinaPagos,
 } from "@/services/finAnaCosFinaPago.service";
 import {
@@ -191,6 +194,29 @@ export async function listarFinAnaCosFinaPagosAction(): Promise<
   } catch {
     return { ok: false, error: "No se pudieron cargar las formas de pago." };
   }
+}
+
+export async function listarCobrosMetodosAction(): Promise<ActionResult<CobrosMetodoItem[]>> {
+  const gate = await requireFinanzasLectura();
+  if (gate) return gate;
+  try {
+    return { ok: true, data: await listarCobrosMetodos() };
+  } catch {
+    return { ok: false, error: "No se pudieron cargar los métodos." };
+  }
+}
+
+export async function crearCobrosMetodoAction(
+  raw: unknown
+): Promise<ActionResult<CobrosMetodoItem>> {
+  const gate = await requireEditorFinanzas();
+  if (gate) return gate;
+  const parsed = crearCobrosMetodoSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, error: firstZodErrorMessage(parsed.error) };
+  const res = await crearCobrosMetodo(parsed.data);
+  if (!res.success) return { ok: false, error: res.error };
+  revalidateRutasAnalisisMc();
+  return { ok: true, data: res.data };
 }
 
 export async function crearFinAnaCosFinaPagoAction(
