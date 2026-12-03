@@ -10,7 +10,7 @@ export type CobrosCuotaItem = {
   id: string;
   /** Etiqueta libre (ej. `06 CUOTAS SIN INTERES`). */
   cuotas: string;
-  /** Cantidad de cuotas (`cobros_cuotas.numero`). En el alta es un entero >= 1. */
+  /** Cantidad de cuotas (`cobros_cuotas.numero`). En el alta es un entero >= 0. */
   numero: number | null;
   /** False si no hay número: la fila sigue para los cobros históricos. */
   habilitada: boolean;

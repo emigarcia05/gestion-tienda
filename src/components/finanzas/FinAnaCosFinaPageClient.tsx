@@ -53,11 +53,10 @@ export default function FinAnaCosFinaPageClient({
   const router = useRouter();
   const pagosCostos = useMemo(() => filtrarPagosCostosFinancieros(pagos), [pagos]);
   const [filasOverrides, setFilasOverrides] = useState<Record<string, FinAnaCosFinaFila>>({});
-  const [filtroHabilitado, setFiltroHabilitado] = useState("");
   const [filtroPago, setFiltroPago] = useState("");
   const [filtroTerminalId, setFiltroTerminalId] = useState("");
   const [filtroCuotaId, setFiltroCuotaId] = useState("");
-  const [filtroImpCheque, setFiltroImpCheque] = useState("");
+  const [filtroMetodo, setFiltroMetodo] = useState("");
   const [openGestionarMarcas, setOpenGestionarMarcas] = useState(false);
   const [openGestionarPagos, setOpenGestionarPagos] = useState(false);
   const [openGestionarCuotas, setOpenGestionarCuotas] = useState(false);
@@ -69,27 +68,36 @@ export default function FinAnaCosFinaPageClient({
     [filas, filasOverrides]
   );
 
+  const metodosFiltro = useMemo(() => {
+    const nombres = new Set<string>();
+    for (const fila of filasState) {
+      for (const nombre of fila.metodoNombres) {
+        const limpio = nombre.trim();
+        if (limpio) nombres.add(limpio);
+      }
+    }
+    return [...nombres].sort((a, b) => a.localeCompare(b, "es"));
+  }, [filasState]);
+
   const filasFiltradas = useMemo(
     () =>
       filasState.filter((fila) => {
-        if (filtroHabilitado === "si" && !fila.habilitado) return false;
-        if (filtroHabilitado === "no" && fila.habilitado) return false;
         if (filtroPago && fila.pagoId !== filtroPago) return false;
         if (filtroTerminalId && fila.terminalId !== filtroTerminalId) return false;
         if (filtroCuotaId && fila.cuotaId !== filtroCuotaId) return false;
-        if (filtroImpCheque === "si" && !fila.impCheque) return false;
-        if (filtroImpCheque === "no" && fila.impCheque) return false;
+        if (filtroMetodo && !fila.metodoNombres.some((nombre) => nombre.trim() === filtroMetodo)) {
+          return false;
+        }
         return true;
       }),
-    [filasState, filtroHabilitado, filtroPago, filtroTerminalId, filtroCuotaId, filtroImpCheque]
+    [filasState, filtroPago, filtroTerminalId, filtroCuotaId, filtroMetodo]
   );
 
   function limpiarFiltros() {
-    setFiltroHabilitado("");
     setFiltroPago("");
     setFiltroTerminalId("");
     setFiltroCuotaId("");
-    setFiltroImpCheque("");
+    setFiltroMetodo("");
   }
 
   function handleFilaActualizada(fila: FinAnaCosFinaFila) {
@@ -132,7 +140,7 @@ export default function FinAnaCosFinaPageClient({
               className="h-10 gap-2 px-4"
             >
               <Settings2 className="size-4 shrink-0" aria-hidden />
-              Gestionar Formas Pago
+              Gestionar Formas De Pago
             </Button>
             <Button
               type="button"
@@ -144,19 +152,19 @@ export default function FinAnaCosFinaPageClient({
             </Button>
             <Button
               type="button"
-              onClick={() => setOpenGestionarMetodos(true)}
-              className="h-10 gap-2 px-4"
-            >
-              <Settings2 className="size-4 shrink-0" aria-hidden />
-              Gestionar Métodos
-            </Button>
-            <Button
-              type="button"
               onClick={() => setOpenGestionarCuotas(true)}
               className="h-10 gap-2 px-4"
             >
               <Settings2 className="size-4 shrink-0" aria-hidden />
               Gestionar Cuotas
+            </Button>
+            <Button
+              type="button"
+              onClick={() => setOpenGestionarMetodos(true)}
+              className="h-10 gap-2 px-4"
+            >
+              <Settings2 className="size-4 shrink-0" aria-hidden />
+              Gestionar Métodos
             </Button>
           </div>
         }
@@ -164,30 +172,7 @@ export default function FinAnaCosFinaPageClient({
           <FilterBar className="filtros-contenedor-tienda bg-card">
             <FilterRowSelection className="flex-nowrap">
               <div className="min-w-0 flex-1">
-                <FilaFiltrosDesplegables>
-                <FiltroIndividualContainer
-                  className={FILTER_SELECT_WRAPPER_CLASS}
-                  activo={filtroHabilitado === "si" || filtroHabilitado === "no"}
-                  onLimpiar={() => setFiltroHabilitado("")}
-                >
-                  <Select
-                    value={filtroHabilitado ?? ""}
-                    onValueChange={(value) => setFiltroHabilitado(value)}
-                  >
-                    <SelectTrigger className="input-filtro-unificado" aria-label="Habilitado">
-                      <SelectValue placeholder="HABILITADO" />
-                    </SelectTrigger>
-                    <SelectContent
-                      position="popper"
-                      side="bottom"
-                      align="start"
-                      className="select-content-filtro"
-                    >
-                      <SelectItem value="si">HABILITADO</SelectItem>
-                      <SelectItem value="no">NO HABILITADO</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </FiltroIndividualContainer>
+                <FilaFiltrosDesplegables columnas={4}>
                 <FiltroIndividualContainer
                   className={FILTER_SELECT_WRAPPER_CLASS}
                   activo={Boolean(filtroPago)}
@@ -195,7 +180,7 @@ export default function FinAnaCosFinaPageClient({
                 >
                   <Select value={filtroPago ?? ""} onValueChange={(value) => setFiltroPago(value)}>
                     <SelectTrigger className="input-filtro-unificado" aria-label="Forma de pago">
-                      <SelectValue placeholder="FORMA DE PAGO" />
+                      <SelectValue placeholder="FORMA PAGO" />
                     </SelectTrigger>
                     <SelectContent
                       position="popper"
@@ -265,15 +250,15 @@ export default function FinAnaCosFinaPageClient({
                 </FiltroIndividualContainer>
                 <FiltroIndividualContainer
                   className={FILTER_SELECT_WRAPPER_CLASS}
-                  activo={filtroImpCheque === "si" || filtroImpCheque === "no"}
-                  onLimpiar={() => setFiltroImpCheque("")}
+                  activo={Boolean(filtroMetodo)}
+                  onLimpiar={() => setFiltroMetodo("")}
                 >
                   <Select
-                    value={filtroImpCheque ?? ""}
-                    onValueChange={(value) => setFiltroImpCheque(value)}
+                    value={filtroMetodo ?? ""}
+                    onValueChange={(value) => setFiltroMetodo(value)}
                   >
-                    <SelectTrigger className="input-filtro-unificado" aria-label="Imp. cheque">
-                      <SelectValue placeholder="IMP. CHEQUE" />
+                    <SelectTrigger className="input-filtro-unificado" aria-label="Método">
+                      <SelectValue placeholder="MÉTODO" />
                     </SelectTrigger>
                     <SelectContent
                       position="popper"
@@ -281,8 +266,11 @@ export default function FinAnaCosFinaPageClient({
                       align="start"
                       className="select-content-filtro"
                     >
-                      <SelectItem value="si">SI</SelectItem>
-                      <SelectItem value="no">NO</SelectItem>
+                      {metodosFiltro.map((nombre) => (
+                        <SelectItem key={nombre} value={nombre}>
+                          {etiquetaFiltroMayusculas(nombre)}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </FiltroIndividualContainer>

@@ -1,8 +1,7 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { Check, Loader2, Pencil } from "lucide-react";
-import { toast } from "sonner";
+import { useState } from "react";
+import { Check, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -13,7 +12,6 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import EditarFinAnaCosFinaModal from "@/components/finanzas/EditarFinAnaCosFinaModal";
-import { actualizarFinAnaCosFinaAction } from "@/actions/finAnaCosFina";
 import {
   cxTotalConIvaFinAnaCosFina,
   cxTotalSinIvaFinAnaCosFina,
@@ -37,79 +35,6 @@ interface Props {
 
 const TH_COLUMNA_CLASS = "text-center leading-tight";
 
-function CeldaHabilitadoToggleVisual({ activo }: { activo: boolean }) {
-  return (
-    <span
-      className={cn(
-        "tabla-check-toggle tabla-check-toggle--alto-fila shrink-0 !bg-background",
-        activo && "[&_svg]:!text-[#0072bb]"
-      )}
-      role="img"
-      aria-hidden={!activo}
-    >
-      {activo ? <Check className={TABLE_ROW_ACTION_ICON_CLASS} aria-hidden /> : null}
-    </span>
-  );
-}
-
-function CeldaToggleHabilitado({
-  fila,
-  esEditor,
-  onFilaActualizada,
-}: {
-  fila: FinAnaCosFinaFila;
-  esEditor: boolean;
-  onFilaActualizada: (fila: FinAnaCosFinaFila) => void;
-}) {
-  const [saving, startTransition] = useTransition();
-  const activo = fila.habilitado;
-  const contextoFila = `${fila.terminalNombre} ${fila.pagoNombre}`;
-
-  if (!esEditor) {
-    return (
-      <div className="flex h-full w-full items-center justify-center">
-        <CeldaHabilitadoToggleVisual activo={activo} />
-      </div>
-    );
-  }
-
-  function handleToggle() {
-    const siguiente = !activo;
-    startTransition(async () => {
-      const res = await actualizarFinAnaCosFinaAction({
-        id: fila.id,
-        campos: { habilitado: siguiente },
-      });
-      if (res.ok) {
-        onFilaActualizada(res.data);
-      } else {
-        toast.error(res.error);
-      }
-    });
-  }
-
-  return (
-    <div className="flex h-full w-full items-center justify-center gap-1">
-      {saving && <Loader2 className="h-3 w-3 shrink-0 animate-spin text-muted-foreground" />}
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        onClick={handleToggle}
-        disabled={saving}
-        className={cn(
-          "tabla-check-toggle tabla-check-toggle--alto-fila shrink-0 !bg-background",
-          activo && "[&_svg]:!text-[#0072bb]"
-        )}
-        aria-pressed={activo}
-        aria-label={`Habilitar ${contextoFila}`}
-      >
-        {activo ? <Check className={TABLE_ROW_ACTION_ICON_CLASS} aria-hidden /> : null}
-      </Button>
-    </div>
-  );
-}
-
 function CeldaPorcentajeLectura({ valor, etiqueta }: { valor: number; etiqueta: string }) {
   return (
     <span className="block w-full text-center text-xs tabular-nums" aria-label={etiqueta}>
@@ -128,11 +53,10 @@ export default function TablaFinAnaCosFina({ filas, esEditor, onFilaActualizada 
           <Table variant="compact">
             <TableHeader>
               <TableRow>
-                <TableHead className={cn("w-[6%]", TH_COLUMNA_CLASS)}>HAB.</TableHead>
-                <TableHead className={cn("w-[16%]", TH_COLUMNA_CLASS)}>FORMA PAGO</TableHead>
-                <TableHead className={cn("w-[14%]", TH_COLUMNA_CLASS)}>ENTIDAD</TableHead>
-                <TableHead className={cn("w-[10%]", TH_COLUMNA_CLASS)}>CUOTAS</TableHead>
-                <TableHead className={cn("w-[14%]", TH_COLUMNA_CLASS)}>MÉTODO</TableHead>
+                <TableHead className={cn("w-[18%]", TH_COLUMNA_CLASS)}>FORMA PAGO</TableHead>
+                <TableHead className={cn("w-[15%]", TH_COLUMNA_CLASS)}>ENTIDAD</TableHead>
+                <TableHead className={cn("w-[12%]", TH_COLUMNA_CLASS)}>CUOTAS</TableHead>
+                <TableHead className={cn("w-[16%]", TH_COLUMNA_CLASS)}>MÉTODO</TableHead>
                 <TableHead className={cn("w-[10%]", TH_COLUMNA_CLASS)}>IMP. CHEQUE</TableHead>
                 <TableHead className={cn("w-[11%]", TH_COLUMNA_CLASS)}>
                   CX TOTAL
@@ -152,13 +76,6 @@ export default function TablaFinAnaCosFina({ filas, esEditor, onFilaActualizada 
             <TableBody>
               {filas.map((fila) => (
                 <TableRow key={fila.id}>
-                  <TableCell className="celda-datos celda-datos--accion-relleno-fila">
-                    <CeldaToggleHabilitado
-                      fila={fila}
-                      esEditor={esEditor}
-                      onFilaActualizada={onFilaActualizada}
-                    />
-                  </TableCell>
                   <TableCell className="celda-datos text-center text-xs">
                     {fila.pagoNombre}
                   </TableCell>

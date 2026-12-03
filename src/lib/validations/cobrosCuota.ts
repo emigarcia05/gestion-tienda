@@ -10,11 +10,11 @@ const nombreCuotaSchema = z
   .transform((value) => value.replace(/\s+/g, " ").toLocaleUpperCase("es-AR"))
   .refine((value) => value.length > 0, "Ingresá un nombre.");
 
-/** `cobros_cuotas.numero`. Entero >= 1. */
+/** `cobros_cuotas.numero`. Entero >= 0. */
 const cantCuotasSchema = z.coerce
   .number()
   .int("La cantidad tiene que ser un entero.")
-  .min(1, "La cantidad tiene que ser 1 o más.");
+  .min(0, "La cantidad tiene que ser 0 o más.");
 
 export const crearCobrosCuotaSchema = z.object({
   nombre: nombreCuotaSchema,

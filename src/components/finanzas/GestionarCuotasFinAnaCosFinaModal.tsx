@@ -35,7 +35,7 @@ const LIST_ROW_ICON_BTN_CLASS = cn(
 function cantCuotasValida(texto: string): number | null {
   if (!/^\d+$/.test(texto)) return null;
   const cant = Number.parseInt(texto, 10);
-  return Number.isFinite(cant) && cant >= 1 ? cant : null;
+  return Number.isFinite(cant) && cant >= 0 ? cant : null;
 }
 
 export default function GestionarCuotasFinAnaCosFinaModal({
@@ -119,7 +119,7 @@ export default function GestionarCuotasFinAnaCosFinaModal({
     if (!esEditor || pending) return;
     setEditingItem(item);
     setFormNombre(item.cuotas);
-    setFormCant(item.numero != null && item.numero >= 1 ? String(item.numero) : "");
+    setFormCant(item.numero != null && item.numero >= 0 ? String(item.numero) : "");
     setFormOpen(true);
   }
 
@@ -325,7 +325,7 @@ export default function GestionarCuotasFinAnaCosFinaModal({
                 value={formCant}
                 onChange={(e) => setFormCant(e.target.value.replace(/\D/g, "").slice(0, 4))}
                 inputMode="numeric"
-                placeholder="1"
+                placeholder="0"
                 disabled={pending}
                 aria-label="Cantidad de cuotas"
               />

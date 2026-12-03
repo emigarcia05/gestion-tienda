@@ -3,7 +3,10 @@ import { prisma } from "@/lib/prisma";
 import type { ActualizarFinAnaCosFinaInput } from "@/lib/validations/finAnaCosFina";
 import { ensureFinAnaCosFinaTerminalesMarcasSeed } from "@/services/finAnaCosFinaTerminalMarca.service";
 import { ensureFinAnaCosFinaPagosSeed } from "@/services/finAnaCosFinaPago.service";
-import { sincronizarMatrizFinAnaCosFina } from "@/services/finAnaCosFinaMatriz.service";
+import {
+  claveMatrizFinAnaCosFina,
+  sincronizarMatrizFinAnaCosFina,
+} from "@/services/finAnaCosFinaMatriz.service";
 
 export type FinAnaCosFinaItem = {
   id: string;
@@ -97,13 +100,11 @@ function sortItems(items: FinAnaCosFinaItem[]): FinAnaCosFinaItem[] {
   });
 }
 
-/** Sincroniza la matriz con vínculos N:M forma×entidad y cuotas por par. */
-export async function ensureFinAnaCosFinaSeed(): Promise<void> {
+/** Sincroniza la matriz y devuelve las claves de la combinación vigente. */
+export async function ensureFinAnaCosFinaSeed(): Promise<Set<string>> {
   await ensureFinAnaCosFinaTerminalesMarcasSeed();
   await ensureFinAnaCosFinaPagosSeed();
-  await prisma.$transaction(async (tx) => {
-    await sincronizarMatrizFinAnaCosFina(tx);
-  });
+  return prisma.$transaction((tx) => sincronizarMatrizFinAnaCosFina(tx));
 }
 
 async function metodosAceptadosPorClave(): Promise<Map<string, string[]>> {
@@ -128,14 +129,20 @@ async function metodosAceptadosPorClave(): Promise<Map<string, string[]>> {
 }
 
 export async function listarFinAnaCosFina(): Promise<FinAnaCosFinaItem[]> {
-  await ensureFinAnaCosFinaSeed();
+  const vigentes = await ensureFinAnaCosFinaSeed();
   const [rows, metodosPorClave] = await Promise.all([
     prisma.finAnaCosFina.findMany({
       include: FIN_ANA_COS_FINA_INCLUDE,
     }),
     metodosAceptadosPorClave(),
   ]);
-  return sortItems(rows.map((row) => mapRow(row, metodosPorClave)));
+  return sortItems(
+    rows
+      .filter((row) =>
+        vigentes.has(claveMatrizFinAnaCosFina(row.terminalId, row.pagoId, row.cuotaId))
+      )
+      .map((row) => mapRow(row, metodosPorClave))
+  );
 }
 
 export async function actualizarFinAnaCosFina(

@@ -43,7 +43,7 @@ const entidadIdsFormaPagoSchema = z
   });
 
 const cuotaFormaPagoSchema = z.object({
-  numero: z.number().int().min(1).max(99),
+  numero: z.number().int().min(0).max(99),
   metodoIds: z.array(prismaCuidOrUuidSchema).min(1, "Elegí al menos un método en la cuota."),
 });
 

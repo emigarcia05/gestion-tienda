@@ -8,17 +8,24 @@ function claveMatriz(
   return `${terminalId ?? ""}:${pagoId}:${cuotaId ?? ""}`;
 }
 
+export function claveMatrizFinAnaCosFina(
+  terminalId: string | null,
+  pagoId: string,
+  cuotaId: string | null
+): string {
+  return claveMatriz(terminalId, pagoId, cuotaId);
+}
+
 type DbClient = Prisma.TransactionClient;
 
+type DeseadoMatriz = { terminalId: string | null; pagoId: string; cuotaId: string | null };
+
 /**
- * Sincroniza `cobros_cx_fin` con el N:M forma×entidad y el catálogo `cobros_cuotas`.
- * - Si el par forma+entidad tiene cuotas: una fila por cuota.
- * - Si no: una fila con `cuota_id` null.
- * - Forma sin entidades: una fila con `terminal_id` null (entidad vacía en la grilla).
- * - Una fila con cobros no se borra: queda `habilitado` false para no usarla en cobros nuevos.
+ * Combinación vigente: forma en costos × entidad (o sin entidad) × cuota del vínculo actual.
+ * Una forma sin entidades aporta una fila con entidad vacía.
  */
-export async function sincronizarMatrizFinAnaCosFina(tx: DbClient): Promise<void> {
-  const [vinculos, pagosSinEntidad, cuotas, existentes] = await Promise.all([
+export async function deseadosMatrizFinAnaCosFina(tx: DbClient): Promise<DeseadoMatriz[]> {
+  const [vinculos, pagosSinEntidad, cuotas] = await Promise.all([
     tx.cobrosFormaPagoEntidad.findMany({
       where: { pago: { enCostosFinancieros: true } },
       select: {
@@ -33,19 +40,6 @@ export async function sincronizarMatrizFinAnaCosFina(tx: DbClient): Promise<void
     tx.cobrosCuotaVinculo.findMany({
       select: { cuotaId: true, pagoId: true, entidadId: true },
     }),
-    tx.finAnaCosFina.findMany({
-      select: {
-        id: true,
-        terminalId: true,
-        pagoId: true,
-        cuotaId: true,
-        habilitado: true,
-        impCheque: true,
-        diasAcreditacion: true,
-        arancel: true,
-        costoFinanciero: true,
-      },
-    }),
   ]);
 
   const cuotasPorPar = new Map<string, string[]>();
@@ -56,8 +50,7 @@ export async function sincronizarMatrizFinAnaCosFina(tx: DbClient): Promise<void
     cuotasPorPar.set(key, cur);
   }
 
-  type Deseado = { terminalId: string | null; pagoId: string; cuotaId: string | null };
-  const deseados: Deseado[] = [];
+  const deseados: DeseadoMatriz[] = [];
   for (const pago of pagosSinEntidad) {
     deseados.push({
       terminalId: null,
@@ -84,6 +77,33 @@ export async function sincronizarMatrizFinAnaCosFina(tx: DbClient): Promise<void
       });
     }
   }
+  return deseados;
+}
+
+/**
+ * Sincroniza `cobros_cx_fin` con la combinación vigente.
+ * - Si el par forma+entidad tiene cuotas: una fila por cuota.
+ * - Si no: una fila con `cuota_id` null.
+ * - Forma sin entidades: una fila con `terminal_id` null (entidad vacía en la grilla).
+ * - La combinación que deja de estar vigente no se borra: queda `habilitado` false.
+ */
+export async function sincronizarMatrizFinAnaCosFina(tx: DbClient): Promise<Set<string>> {
+  const [deseados, existentes] = await Promise.all([
+    deseadosMatrizFinAnaCosFina(tx),
+    tx.finAnaCosFina.findMany({
+      select: {
+        id: true,
+        terminalId: true,
+        pagoId: true,
+        cuotaId: true,
+        habilitado: true,
+        impCheque: true,
+        diasAcreditacion: true,
+        arancel: true,
+        costoFinanciero: true,
+      },
+    }),
+  ]);
 
   const existentesPorClave = new Map(
     existentes.map((row) => [claveMatriz(row.terminalId, row.pagoId, row.cuotaId), row])
@@ -120,25 +140,13 @@ export async function sincronizarMatrizFinAnaCosFina(tx: DbClient): Promise<void
   );
   const huerfanosIds = existentes
     .filter((row) => !deseadoSet.has(claveMatriz(row.terminalId, row.pagoId, row.cuotaId)))
+    .filter((row) => row.habilitado)
     .map((row) => row.id);
-  if (huerfanosIds.length === 0) return;
+  if (huerfanosIds.length === 0) return deseadoSet;
 
-  const conCobros = await tx.tesoreriaMovimiento.findMany({
-    where: { cxFinId: { in: huerfanosIds } },
-    select: { cxFinId: true },
-    distinct: ["cxFinId"],
+  await tx.finAnaCosFina.updateMany({
+    where: { id: { in: huerfanosIds } },
+    data: { habilitado: false },
   });
-  const protegidos = new Set(
-    conCobros.flatMap((row) => (row.cxFinId ? [row.cxFinId] : []))
-  );
-  const borrables = huerfanosIds.filter((id) => !protegidos.has(id));
-  if (borrables.length > 0) {
-    await tx.finAnaCosFina.deleteMany({ where: { id: { in: borrables } } });
-  }
-  if (protegidos.size > 0) {
-    await tx.finAnaCosFina.updateMany({
-      where: { id: { in: [...protegidos] } },
-      data: { habilitado: false },
-    });
-  }
+  return deseadoSet;
 }

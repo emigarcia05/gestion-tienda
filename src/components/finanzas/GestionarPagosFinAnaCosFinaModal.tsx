@@ -56,7 +56,7 @@ function nuevaFilaCuota(cant = "", metodoIds: string[] = []): FilaCuotaForma {
 function cantCuotasValida(texto: string): number | null {
   if (!/^\d+$/.test(texto)) return null;
   const cant = Number.parseInt(texto, 10);
-  return Number.isFinite(cant) && cant >= 1 && cant <= 99 ? cant : null;
+  return Number.isFinite(cant) && cant >= 0 && cant <= 99 ? cant : null;
 }
 
 export default function GestionarPagosFinAnaCosFinaModal({

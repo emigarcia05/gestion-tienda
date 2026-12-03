@@ -58,7 +58,7 @@ function cuotasConfigDesdeVinculos(
   const porNumero = new Map<number, Set<string>>();
   for (const vinculo of vinculos) {
     const numero = vinculo.cuota.numero;
-    if (!vinculo.cuota.habilitada || numero == null || numero < 1) continue;
+    if (!vinculo.cuota.habilitada || numero == null || numero < 0) continue;
     const ids = porNumero.get(numero) ?? new Set<string>();
     for (const metodo of vinculo.metodos) ids.add(metodo.metodoId);
     porNumero.set(numero, ids);
