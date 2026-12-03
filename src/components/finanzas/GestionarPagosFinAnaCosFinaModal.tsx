@@ -10,14 +10,23 @@ import ModalSiNoChoice from "@/components/shared/ModalSiNoChoice";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   crearFinAnaCosFinaPagoAction,
   editarFinAnaCosFinaPagoAction,
   eliminarFinAnaCosFinaPagoAction,
+  listarCobrosCuotasAction,
   listarCobrosMetodosAction,
   listarFinAnaCosFinaPagosAction,
   listarFinAnaCosFinaTerminalesMarcasAction,
 } from "@/actions/finAnaCosFina";
 import { matchByMultiTerm } from "@/lib/busqueda";
+import type { CobrosCuotaItem } from "@/lib/cobrosCuotas";
 import type { CobrosMetodoItem, FinAnaCosFinaPagoItem } from "@/lib/finAnaCosFinaPagos";
 import type { FinAnaCosFinaTerminalMarcaItem } from "@/lib/finAnaCosFinaTerminalesMarcas";
 import { TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS } from "@/lib/ui-classes";
@@ -42,21 +51,15 @@ const MAX_CUOTAS_FORMA = 24;
 
 type FilaCuotaForma = {
   key: string;
-  cant: string;
+  cuotaId: string;
   metodoIds: string[];
 };
 
 let filaCuotaSeq = 0;
 
-function nuevaFilaCuota(cant = "", metodoIds: string[] = []): FilaCuotaForma {
+function nuevaFilaCuota(cuotaId = "", metodoIds: string[] = []): FilaCuotaForma {
   filaCuotaSeq += 1;
-  return { key: `cuota-${filaCuotaSeq}`, cant, metodoIds };
-}
-
-function cantCuotasValida(texto: string): number | null {
-  if (!/^\d+$/.test(texto)) return null;
-  const cant = Number.parseInt(texto, 10);
-  return Number.isFinite(cant) && cant >= 0 && cant <= 99 ? cant : null;
+  return { key: `cuota-${filaCuotaSeq}`, cuotaId, metodoIds };
 }
 
 export default function GestionarPagosFinAnaCosFinaModal({
@@ -71,6 +74,7 @@ export default function GestionarPagosFinAnaCosFinaModal({
   const [entidades, setEntidades] =
     useState<FinAnaCosFinaTerminalMarcaItem[]>(entidadesIniciales);
   const [metodos, setMetodos] = useState<CobrosMetodoItem[]>([]);
+  const [cuotasCatalogo, setCuotasCatalogo] = useState<CobrosCuotaItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [busqueda, setBusqueda] = useState("");
   const [formOpen, setFormOpen] = useState(false);
@@ -97,10 +101,11 @@ export default function GestionarPagosFinAnaCosFinaModal({
   const cargar = useCallback(async () => {
     setLoading(true);
     try {
-      const [resPagos, resEntidades, resMetodos] = await Promise.all([
+      const [resPagos, resEntidades, resMetodos, resCuotas] = await Promise.all([
         listarFinAnaCosFinaPagosAction(),
         listarFinAnaCosFinaTerminalesMarcasAction(),
         listarCobrosMetodosAction(),
+        listarCobrosCuotasAction(),
       ]);
       if (!resPagos.ok) {
         toast.error(resPagos.error ?? "No se pudieron cargar las formas de pago.");
@@ -119,6 +124,12 @@ export default function GestionarPagosFinAnaCosFinaModal({
         setMetodos([]);
       } else {
         setMetodos(resMetodos.data);
+      }
+      if (!resCuotas.ok) {
+        toast.error(resCuotas.error ?? "No se pudieron cargar las cuotas.");
+        setCuotasCatalogo([]);
+      } else {
+        setCuotasCatalogo(resCuotas.data);
       }
     } finally {
       setLoading(false);
@@ -181,7 +192,7 @@ export default function GestionarPagosFinAnaCosFinaModal({
     setFormAlias(item.alias);
     setFormAceptaCuotas(item.aceptaCuotas);
     setFormCuotas(
-      (item.cuotasConfig ?? []).map((cuota) => nuevaFilaCuota(String(cuota.numero), cuota.metodoIds))
+      (item.cuotasConfig ?? []).map((cuota) => nuevaFilaCuota(cuota.cuotaId, cuota.metodoIds))
     );
     setFormOpen(true);
   }
@@ -194,16 +205,29 @@ export default function GestionarPagosFinAnaCosFinaModal({
         .map((metodo) => ({ value: metodo.id, label: metodo.nombre })),
     [metodos]
   );
+  const opcionesCuota = useMemo(() => {
+    const elegidas = new Set(formCuotas.map((fila) => fila.cuotaId).filter((id) => id.length > 0));
+    return cuotasCatalogo
+      .filter((cuota) => cuota.habilitada || elegidas.has(cuota.id))
+      .sort(
+        (a, b) =>
+          (a.numero ?? 0) - (b.numero ?? 0) || a.cuotas.localeCompare(b.cuotas, "es")
+      );
+  }, [cuotasCatalogo, formCuotas]);
+  const idsCuotaPermitidos = useMemo(
+    () => new Set(opcionesCuota.map((cuota) => cuota.id)),
+    [opcionesCuota]
+  );
   const idsMetodosPermitidos = useMemo(
     () => new Set(metodos.map((metodo) => metodo.id)),
     [metodos]
   );
-  const numerosCuota = formCuotas.map((fila) => cantCuotasValida(fila.cant));
+  const cuotasElegidas = formCuotas.map((fila) => fila.cuotaId);
   const cuotasValidas =
     !formAceptaCuotas ||
     (formCuotas.length > 0 &&
-      numerosCuota.every((numero) => numero != null) &&
-      new Set(numerosCuota).size === numerosCuota.length &&
+      cuotasElegidas.every((id) => idsCuotaPermitidos.has(id)) &&
+      new Set(cuotasElegidas).size === cuotasElegidas.length &&
       formCuotas.every(
         (fila) =>
           fila.metodoIds.length > 0 && fila.metodoIds.every((id) => idsMetodosPermitidos.has(id))
@@ -211,12 +235,11 @@ export default function GestionarPagosFinAnaCosFinaModal({
   const formValido =
     formNombre.trim().length > 0 && (!pideEntidad || formEntidadIds.length > 0) && cuotasValidas;
 
-  function cuotasPayload(): { numero: number; metodoIds: string[] }[] {
+  function cuotasPayload(): { cuotaId: string; metodoIds: string[] }[] {
     if (!formAceptaCuotas) return [];
     return formCuotas.flatMap((fila) => {
-      const numero = cantCuotasValida(fila.cant);
-      if (numero == null) return [];
-      return [{ numero, metodoIds: fila.metodoIds }];
+      if (!fila.cuotaId) return [];
+      return [{ cuotaId: fila.cuotaId, metodoIds: fila.metodoIds }];
     });
   }
 
@@ -501,35 +524,53 @@ export default function GestionarPagosFinAnaCosFinaModal({
             {formAceptaCuotas ? (
               <div className="flex flex-col gap-2">
                 <ModalMicroLabel>Cuotas</ModalMicroLabel>
-                {opcionesMetodos.length === 0 ? (
+                {opcionesCuota.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">
+                    No hay cuotas. Cargalas en Gestionar Cuotas.
+                  </p>
+                ) : opcionesMetodos.length === 0 ? (
                   <p className="text-sm text-muted-foreground">
                     No hay métodos. Cargalos en Gestionar Métodos.
                   </p>
                 ) : (
                   <>
                   {formCuotas.map((fila) => {
-                    const cant = cantCuotasValida(fila.cant);
+                    const ocupadas = new Set(
+                      formCuotas
+                        .filter((otra) => otra.key !== fila.key && otra.cuotaId)
+                        .map((otra) => otra.cuotaId)
+                    );
                     return (
                       <div key={fila.key} className="flex items-center gap-2">
-                        <Input
-                          value={fila.cant}
-                          inputMode="numeric"
-                          placeholder="1"
+                        <Select
+                          value={fila.cuotaId || undefined}
                           disabled={pending}
-                          aria-label="Cantidad de cuotas"
-                          className="w-16 shrink-0 text-center"
-                          onChange={(event) => {
-                            const digitos = event.target.value.replace(/\D/g, "").slice(0, 2);
+                          onValueChange={(cuotaId) =>
                             setFormCuotas((prev) =>
                               prev.map((actual) =>
-                                actual.key === fila.key ? { ...actual, cant: digitos } : actual
+                                actual.key === fila.key ? { ...actual, cuotaId } : actual
                               )
-                            );
-                          }}
-                        />
-                        <span className="w-16 shrink-0 text-xs font-semibold uppercase text-foreground">
-                          {cant === 1 ? "Cuota" : "Cuotas"}
-                        </span>
+                            )
+                          }
+                        >
+                          <SelectTrigger className="h-9 w-52 shrink-0" aria-label="Cuota">
+                            <SelectValue placeholder="CUOTAS" />
+                          </SelectTrigger>
+                          <SelectContent
+                            position="popper"
+                            side="bottom"
+                            align="start"
+                            className="select-content-filtro"
+                          >
+                            {opcionesCuota
+                              .filter((cuota) => !ocupadas.has(cuota.id))
+                              .map((cuota) => (
+                                <SelectItem key={cuota.id} value={cuota.id}>
+                                  {cuota.cuotas}
+                                </SelectItem>
+                              ))}
+                          </SelectContent>
+                        </Select>
                         <div className="min-w-0 flex-1">
                           <FiltroMultiSelect
                             opciones={opcionesMetodos}

@@ -31,7 +31,7 @@ const pagoSelect = {
   },
   cuotaVinculos: {
     select: {
-      cuota: { select: { numero: true, habilitada: true } },
+      cuota: { select: { id: true, cuotas: true, numero: true, habilitada: true } },
       metodos: { select: { metodoId: true } },
     },
   },
@@ -47,7 +47,7 @@ type PagoRowConEntidades = {
   aceptaCuotas: boolean;
   entidades: { entidadId: string; entidad: { nombre: string } }[];
   cuotaVinculos: {
-    cuota: { numero: number | null; habilitada: boolean };
+    cuota: { id: string; cuotas: string; numero: number | null; habilitada: boolean };
     metodos: { metodoId: string }[];
   }[];
 };
@@ -55,17 +55,27 @@ type PagoRowConEntidades = {
 function cuotasConfigDesdeVinculos(
   vinculos: PagoRowConEntidades["cuotaVinculos"]
 ): CuotaFormaPagoConfig[] {
-  const porNumero = new Map<number, Set<string>>();
+  const porId = new Map<string, { cuotas: string; numero: number | null; metodos: Set<string> }>();
   for (const vinculo of vinculos) {
-    const numero = vinculo.cuota.numero;
-    if (!vinculo.cuota.habilitada || numero == null || numero < 0) continue;
-    const ids = porNumero.get(numero) ?? new Set<string>();
-    for (const metodo of vinculo.metodos) ids.add(metodo.metodoId);
-    porNumero.set(numero, ids);
+    if (!vinculo.cuota.habilitada) continue;
+    const actual = porId.get(vinculo.cuota.id) ?? {
+      cuotas: vinculo.cuota.cuotas,
+      numero: vinculo.cuota.numero,
+      metodos: new Set<string>(),
+    };
+    for (const metodo of vinculo.metodos) actual.metodos.add(metodo.metodoId);
+    porId.set(vinculo.cuota.id, actual);
   }
-  return [...porNumero.entries()]
-    .sort((a, b) => a[0] - b[0])
-    .map(([numero, ids]) => ({ numero, metodoIds: [...ids] }));
+  return [...porId.entries()]
+    .sort(
+      (a, b) =>
+        (a[1].numero ?? 0) - (b[1].numero ?? 0) || a[1].cuotas.localeCompare(b[1].cuotas, "es")
+    )
+    .map(([cuotaId, dato]) => ({
+      cuotaId,
+      cuotas: dato.cuotas.toLocaleUpperCase("es-AR"),
+      metodoIds: [...dato.metodos],
+    }));
 }
 
 function mapPago(row: PagoRowConEntidades): FinAnaCosFinaPagoItem {
@@ -149,49 +159,9 @@ async function resolverEntidadIdsExistentes(
   return { success: true, data: unique };
 }
 
-function etiquetaCantidadCuotas(numero: number): string {
-  return numero === 1 ? "1 CUOTA" : `${numero} CUOTAS`;
-}
-
-async function idCuotaPorNumero(
-  tx: Prisma.TransactionClient,
-  numero: number,
-  pagoId: string
-): Promise<string> {
-  const candidatas = await tx.cobrosCuota.findMany({
-    where: { numero, habilitada: true },
-    select: {
-      id: true,
-      cuotas: true,
-      vinculos: { where: { pagoId }, select: { pagoId: true }, take: 1 },
-    },
-    orderBy: { cuotas: "asc" },
-  });
-  const propia = candidatas.find((cuota) => cuota.vinculos.length > 0);
-  if (propia) return propia.id;
-  const etiqueta = etiquetaCantidadCuotas(numero);
-  const canonica = candidatas.find((cuota) => cuota.cuotas === etiqueta);
-  if (canonica) return canonica.id;
-  if (candidatas[0]) return candidatas[0].id;
-
-  const porNombre = await tx.cobrosCuota.findUnique({
-    where: { cuotas: etiqueta },
-    select: { id: true, numero: true, habilitada: true },
-  });
-  if (porNombre) {
-    if (porNombre.numero === numero && porNombre.habilitada) return porNombre.id;
-    throw new Error(`Ya existe una cuota llamada ${etiqueta} con otra cantidad.`);
-  }
-  const creada = await tx.cobrosCuota.create({
-    data: { cuotas: etiqueta, numero, habilitada: true },
-    select: { id: true },
-  });
-  return creada.id;
-}
-
 /**
  * Reescribe las cuotas de la forma. Sin `aceptaCuotas`, borra los vínculos.
- * Cada cantidad se repite en todas las entidades elegidas, con los mismos métodos.
+ * Cada cuota de `cobros_cuotas` se repite en todas las entidades elegidas, con los mismos métodos.
  */
 async function sincronizarCuotasFormaPago(
   tx: Prisma.TransactionClient,
@@ -199,7 +169,7 @@ async function sincronizarCuotasFormaPago(
   input: {
     aceptaCuotas: boolean;
     entidadIds: string[];
-    cuotas: { numero: number; metodoIds: string[] }[];
+    cuotas: { cuotaId: string; metodoIds: string[] }[];
   }
 ): Promise<void> {
   if (!input.aceptaCuotas || input.cuotas.length === 0 || input.entidadIds.length === 0) {
@@ -215,13 +185,20 @@ async function sincronizarCuotasFormaPago(
   if (metodos.length !== metodoIds.length) {
     throw new Error("Hay métodos inválidos.");
   }
+  const cuotaIds = [...new Set(input.cuotas.map((cuota) => cuota.cuotaId))];
+  const cuotas = await tx.cobrosCuota.findMany({
+    where: { id: { in: cuotaIds }, habilitada: true },
+    select: { id: true },
+  });
+  if (cuotas.length !== cuotaIds.length) {
+    throw new Error("Hay cuotas inválidas.");
+  }
 
   const deseados: { cuotaId: string; entidadId: string; metodoIds: string[] }[] = [];
   for (const cuota of input.cuotas) {
-    const cuotaId = await idCuotaPorNumero(tx, cuota.numero, pagoId);
     const ids = [...new Set(cuota.metodoIds)];
     for (const entidadId of input.entidadIds) {
-      deseados.push({ cuotaId, entidadId, metodoIds: ids });
+      deseados.push({ cuotaId: cuota.cuotaId, entidadId, metodoIds: ids });
     }
   }
 

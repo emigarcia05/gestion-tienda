@@ -15,9 +15,11 @@ export type CobrosMetodoItem = {
   nombre: string;
 };
 
-/** Cantidad de cuotas de una forma y los métodos del catálogo que esa cantidad acepta. */
+/** Cuota de `cobros_cuotas` elegida en una forma y los métodos que acepta. */
 export type CuotaFormaPagoConfig = {
-  numero: number;
+  cuotaId: string;
+  /** Texto de `cobros_cuotas.cuotas`. */
+  cuotas: string;
   metodoIds: string[];
 };
 
@@ -53,7 +55,7 @@ export type FinAnaCosFinaPagoItem = {
   /** `cobros_forma_pago.acepta_cuotas`. Exige entidad y cuotas configuradas. */
   aceptaCuotas: boolean;
   /**
-   * Cuotas de esta forma: cantidad y métodos aceptados.
+   * Cuotas de esta forma: la fila de `cobros_cuotas` y los métodos aceptados.
    * El listado por sucursal no lo trae.
    */
   cuotasConfig?: CuotaFormaPagoConfig[];

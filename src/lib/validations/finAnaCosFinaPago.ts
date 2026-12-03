@@ -43,7 +43,7 @@ const entidadIdsFormaPagoSchema = z
   });
 
 const cuotaFormaPagoSchema = z.object({
-  numero: z.number().int().min(0).max(99),
+  cuotaId: prismaCuidOrUuidSchema,
   metodoIds: z.array(prismaCuidOrUuidSchema).min(1, "Elegí al menos un método en la cuota."),
 });
 
@@ -52,7 +52,7 @@ function exigirEntidadYCuotas(
     alias: boolean;
     aceptaCuotas: boolean;
     entidadIds: string[];
-    cuotas: { numero: number; metodoIds: string[] }[];
+    cuotas: { cuotaId: string; metodoIds: string[] }[];
   },
   ctx: z.RefinementCtx
 ): void {
@@ -71,16 +71,16 @@ function exigirEntidadYCuotas(
     });
     return;
   }
-  const cantidades = new Set<number>();
+  const elegidas = new Set<string>();
   data.cuotas.forEach((cuota, index) => {
-    if (cantidades.has(cuota.numero)) {
+    if (elegidas.has(cuota.cuotaId)) {
       ctx.addIssue({
         code: "custom",
-        message: "Hay dos cuotas con la misma cantidad.",
-        path: ["cuotas", index, "numero"],
+        message: "Hay dos filas con la misma cuota.",
+        path: ["cuotas", index, "cuotaId"],
       });
     }
-    cantidades.add(cuota.numero);
+    elegidas.add(cuota.cuotaId);
     if (new Set(cuota.metodoIds).size !== cuota.metodoIds.length) {
       ctx.addIssue({
         code: "custom",
