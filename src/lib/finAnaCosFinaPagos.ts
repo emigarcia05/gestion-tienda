@@ -54,7 +54,7 @@ export type FinAnaCosFinaPagoItem = {
   alias: boolean;
   /** `cobros_forma_pago.acepta_cuotas`. Exige entidad y cuotas configuradas. */
   aceptaCuotas: boolean;
-  /** `cobros_forma_pago.habilitada`. FALSE no se ofrece al registrar un pago. */
+  /** `cobros_forma_pago.habilitada`. FALSE no se ofrece al registrar un pago ni en la grilla de Cx Financiero. */
   habilitada: boolean;
   /**
    * Cuotas de esta forma: la fila de `cobros_cuotas` y los métodos aceptados.

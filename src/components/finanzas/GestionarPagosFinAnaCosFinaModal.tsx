@@ -415,11 +415,6 @@ export default function GestionarPagosFinAnaCosFinaModal({
                           <span className="ml-2 text-xs font-semibold text-muted-foreground">
                             {pago.habilitada ? "HABILITADA" : "DESHABILITADA"}
                           </span>
-                          {pago.entidadNombres.length === 0 ? (
-                            <span className="ml-2 text-xs font-normal text-muted-foreground">
-                              · SIN ENTIDAD
-                            </span>
-                          ) : null}
                         </p>
                         <p className="truncate text-xs text-muted-foreground">
                           {pago.entidadNombres.length > 0

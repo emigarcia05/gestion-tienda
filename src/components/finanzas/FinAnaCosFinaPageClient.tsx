@@ -51,7 +51,14 @@ export default function FinAnaCosFinaPageClient({
   esEditor,
 }: Props) {
   const router = useRouter();
-  const pagosCostos = useMemo(() => filtrarPagosCostosFinancieros(pagos), [pagos]);
+  const pagosHabilitadosIds = useMemo(
+    () => new Set(pagos.filter((pago) => pago.habilitada).map((pago) => pago.id)),
+    [pagos]
+  );
+  const pagosCostos = useMemo(
+    () => filtrarPagosCostosFinancieros(pagos).filter((pago) => pago.habilitada),
+    [pagos]
+  );
   const [filasOverrides, setFilasOverrides] = useState<Record<string, FinAnaCosFinaFila>>({});
   const [filtroPago, setFiltroPago] = useState("");
   const [filtroTerminalId, setFiltroTerminalId] = useState("");
@@ -64,8 +71,11 @@ export default function FinAnaCosFinaPageClient({
   const [openCalculoCxTotal, setOpenCalculoCxTotal] = useState(false);
 
   const filasState = useMemo(
-    () => filas.map((fila) => filasOverrides[fila.id] ?? fila),
-    [filas, filasOverrides]
+    () =>
+      filas
+        .filter((fila) => pagosHabilitadosIds.has(fila.pagoId))
+        .map((fila) => filasOverrides[fila.id] ?? fila),
+    [filas, filasOverrides, pagosHabilitadosIds]
   );
 
   const metodosFiltro = useMemo(() => {
