@@ -70,7 +70,6 @@ export default function CrearEditarCobroModal({
   const [titularId, setTitularId] = useState("");
   const [esCheque, setEsCheque] = useState(false);
   const [alias, setAlias] = useState("");
-  const [observacion, setObservacion] = useState("");
   const [saving, setSaving] = useState(false);
   const router = useRouter();
 
@@ -90,7 +89,6 @@ export default function CrearEditarCobroModal({
       setTitularId(fila.titularId ?? "");
       setEsCheque(fila.esCheque);
       setAlias(fila.alias ?? "");
-      setObservacion(fila.observacion);
       return;
     }
     setPagoId("");
@@ -102,7 +100,6 @@ export default function CrearEditarCobroModal({
     setTitularId("");
     setEsCheque(false);
     setAlias("");
-    setObservacion("");
   }, [open, esEditar, fila]);
 
   const entidadesDisponibles = useMemo(() => {
@@ -167,7 +164,6 @@ export default function CrearEditarCobroModal({
             titularId: seguimientoFiscal ? titularId : null,
             esCheque,
             alias: pagoUsaAlias ? alias : "",
-            observacion,
           })
         : await crearCobroPorSucursalAction({
             pagoId,
@@ -179,7 +175,6 @@ export default function CrearEditarCobroModal({
             titularId: seguimientoFiscal ? titularId : null,
             esCheque,
             alias: pagoUsaAlias ? alias : "",
-            observacion,
           });
       if (!res.ok) {
         toast.error(res.error ?? "No se pudo guardar el cobro.");
@@ -410,23 +405,6 @@ export default function CrearEditarCobroModal({
               </div>
             ) : null}
           </section>
-
-          <div className="flex flex-col gap-1.5">
-            <ModalMicroLabel>OBSERVACIÓN</ModalMicroLabel>
-            <textarea
-              value={observacion}
-              onChange={(e) => setObservacion(e.target.value)}
-              disabled={saving}
-              rows={3}
-              maxLength={2000}
-              placeholder="Texto libre…"
-              aria-label="Observación"
-              className={cn(
-                "min-h-[4.5rem] w-full resize-y rounded-md border border-input bg-background px-3 py-2 text-sm",
-                "placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              )}
-            />
-          </div>
         </div>
       </AppModal>
     </Dialog>

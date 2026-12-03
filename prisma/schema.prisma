@@ -2640,10 +2640,6 @@ model CobrosPorSucursal {
    * ALIAS del cobro. Obligatorio si la forma de pago tiene `alias = true`; si no, null.
    */
   alias         String?                     @map("alias") @db.Text
-  /**
-   * Texto libre de la fila.
-   */
-  observacion   String                      @default("") @map("observacion") @db.Text
   createdAt     DateTime                    @default(now()) @map("created_at")
   updatedAt     DateTime                    @updatedAt @map("updated_at")
 

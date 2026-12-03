@@ -293,9 +293,6 @@ export default function CobrosPorSucursalPageClient({
                   <TableHead className={cn("min-w-[8rem]", TH_CLASS)}>
                     SEGUIMIENTO FISCAL
                   </TableHead>
-                  <TableHead className={cn("min-w-[14rem]", TH_CLASS)}>
-                    OBSERVACIÓN
-                  </TableHead>
                   {esEditor ? (
                     <TableHead className={cn("min-w-[6rem]", TH_CLASS)}>ACCIONES</TableHead>
                   ) : null}
@@ -305,7 +302,7 @@ export default function CobrosPorSucursalPageClient({
                 {filasFiltradas.length === 0 ? (
                   <TableRow>
                     <TableCell
-                      colSpan={6 + (esEditor ? 1 : 0)}
+                      colSpan={5 + (esEditor ? 1 : 0)}
                       className="celda-datos text-center text-muted-foreground"
                     >
                       {filas.length === 0
@@ -335,12 +332,6 @@ export default function CobrosPorSucursalPageClient({
                             {fila.titularNombre}
                           </span>
                         ) : null}
-                      </TableCell>
-                      <TableCell
-                        className="celda-datos text-left text-xs"
-                        title={fila.observacion || undefined}
-                      >
-                        {fila.observacion.trim().length > 0 ? fila.observacion : "—"}
                       </TableCell>
                       {esEditor ? (
                         <TableCell className="celda-datos celda-datos--accion-relleno-fila">

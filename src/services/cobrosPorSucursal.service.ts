@@ -82,7 +82,6 @@ export type CobrosPorSucursalFila = {
   esCheque: boolean;
   /** `cobros_vinc_cajas.alias`; null si la forma de pago no usa alias. */
   alias: string | null;
-  observacion: string;
 };
 
 export type CobrosPorSucursalVista = {
@@ -125,10 +124,6 @@ function etiquetaCajaLista(row: {
     textoEtiqueta(row.titular),
   ].filter((parte): parte is string => parte != null);
   return partes.join(" - ");
-}
-
-function normalizarObservacion(raw: string): string {
-  return raw.trim();
 }
 
 async function resolverTitular(
@@ -305,7 +300,6 @@ export async function listarVistaCobrosPorSucursal(): Promise<CobrosPorSucursalV
           titular: { select: { nombre: true } },
           esCheque: true,
           alias: true,
-          observacion: true,
           sucursal: { select: { nombre: true } },
           cajaDestino: {
             select: {
@@ -364,7 +358,6 @@ export async function listarVistaCobrosPorSucursal(): Promise<CobrosPorSucursalV
       titularNombre: d.titular ? d.titular.nombre.toLocaleUpperCase("es-AR") : "",
       esCheque: d.esCheque,
       alias: d.alias,
-      observacion: d.observacion,
     }))
     .sort(sortFilas);
 
@@ -408,8 +401,6 @@ export async function crearCobroPorSucursal(
   input: CrearCobroPorSucursalInput
 ): Promise<ServiceResult<CobrosPorSucursalFila>> {
   try {
-    const observacion = normalizarObservacion(input.observacion);
-
     const pago = await prisma.finAnaCosFinaPagoCat.findUnique({
       where: { id: input.pagoId },
       select: { id: true, nombre: true, alias: true, habilitada: true },
@@ -484,7 +475,6 @@ export async function crearCobroPorSucursal(
         titularId: titular?.id ?? null,
         esCheque: input.esCheque,
         alias,
-        observacion,
       },
       select: { id: true },
     });
@@ -507,7 +497,6 @@ export async function crearCobroPorSucursal(
         titularNombre: titular?.nombre ?? "",
         esCheque: input.esCheque,
         alias,
-        observacion,
       },
     };
   } catch (error: unknown) {
@@ -522,8 +511,6 @@ export async function actualizarCobroPorSucursal(
   input: ActualizarCobroPorSucursalInput
 ): Promise<ServiceResult<CobrosPorSucursalFila>> {
   try {
-    const observacion = normalizarObservacion(input.observacion);
-
     const existente = await prisma.cobrosPorSucursal.findUnique({
       where: { id: input.id },
       select: {
@@ -573,7 +560,6 @@ export async function actualizarCobroPorSucursal(
         titularId: titular?.id ?? null,
         esCheque: input.esCheque,
         alias,
-        observacion,
       },
     });
 
@@ -597,7 +583,6 @@ export async function actualizarCobroPorSucursal(
         titularNombre: titular?.nombre ?? "",
         esCheque: input.esCheque,
         alias,
-        observacion,
       },
     };
   } catch (error: unknown) {

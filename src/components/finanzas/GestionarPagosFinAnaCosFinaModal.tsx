@@ -622,8 +622,9 @@ export default function GestionarPagosFinAnaCosFinaModal({
                         </div>
                         <Button
                           type="button"
-                          variant="outline"
+                          variant="ghost"
                           size="icon"
+                          className={cn(LIST_ROW_ICON_BTN_CLASS, "shrink-0")}
                           aria-label="Quitar cuota"
                           disabled={pending}
                           onClick={() =>

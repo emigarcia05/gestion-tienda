@@ -16,7 +16,6 @@ export const crearCobroPorSucursalSchema = z.object({
   esCheque: z.boolean().default(false),
   /** `cobros_vinc_cajas.alias`: el servicio lo exige si la forma tiene `alias`; si no, guarda null. */
   alias: z.string().max(100).default(""),
-  observacion: z.string().max(2000).default(""),
 });
 
 export type CrearCobroPorSucursalInput = z.infer<typeof crearCobroPorSucursalSchema>;
@@ -29,7 +28,6 @@ export const actualizarCobroPorSucursalSchema = z.object({
   titularId: prismaCuidOrUuidSchema.nullable().default(null),
   esCheque: z.boolean().default(false),
   alias: z.string().max(100).default(""),
-  observacion: z.string().max(2000).default(""),
 });
 
 export type ActualizarCobroPorSucursalInput = z.infer<
