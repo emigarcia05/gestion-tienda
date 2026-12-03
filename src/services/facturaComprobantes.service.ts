@@ -1156,6 +1156,7 @@ export async function convertirComprobanteNoFiscalEnFiscal(input: {
         entidadNombre: c.entidadNombre,
         alias: aliasPorId.get(c.id) ?? "",
         cuotaEtiqueta: c.cuotaEtiqueta,
+        metodoNombre: c.metodoNombre ?? "",
         montoCents: c.montoCents,
       }));
 
@@ -2494,6 +2495,7 @@ export async function registrarCobroComprobanteVta(
             entidadNombre: input.entidadNombre,
             alias: input.alias,
             cuotaEtiqueta: input.cuotaEtiqueta,
+            metodoNombre: input.metodoNombre,
             montoCents: input.montoCents,
           },
         ],
@@ -2569,6 +2571,7 @@ export async function registrarCobroComprobanteVta(
           entidadNombre: input.entidadNombre,
           alias: input.alias,
           cuotaEtiqueta: input.cuotaEtiqueta,
+          metodoNombre: input.metodoNombre,
           montoCents: input.montoCents,
         },
       ],
@@ -2643,6 +2646,7 @@ export async function registrarPagoCuentaCorriente(
           entidadNombre: input.entidadNombre,
           alias: input.alias,
           cuotaEtiqueta: input.cuotaEtiqueta,
+          metodoNombre: input.metodoNombre,
           montoCents: input.montoCents,
         },
       ],
@@ -2663,6 +2667,7 @@ export async function registrarPagoCuentaCorriente(
           pagoNombre: input.pagoNombre,
           entidadNombre: input.entidadNombre,
           cuotaEtiqueta: input.cuotaEtiqueta,
+          metodoNombre: input.metodoNombre,
           montoCents: input.montoCents,
         },
       });
@@ -2910,6 +2915,7 @@ export async function asignarClienteCobroComoCobro(
               pagoId: anticipo.pagoId,
               entidadId: anticipo.entidadId,
               cuotaId: anticipo.cuotaId,
+              metodoId: anticipo.metodoId,
               cxFinId: anticipo.cxFinId,
               sucursalId: anticipo.sucursalId,
               personalId: anticipo.personalId,

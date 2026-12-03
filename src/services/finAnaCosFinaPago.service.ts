@@ -33,7 +33,12 @@ const pagoSelect = {
   cuotaVinculos: {
     select: {
       cuota: { select: { id: true, cuotas: true, numero: true, habilitada: true } },
-      metodos: { select: { metodoId: true } },
+      metodos: {
+        select: {
+          metodoId: true,
+          metodo: { select: { nombre: true, habilitada: true } },
+        },
+      },
     },
   },
 } as const;
@@ -50,22 +55,31 @@ type PagoRowConEntidades = {
   entidades: { entidadId: string; entidad: { nombre: string } }[];
   cuotaVinculos: {
     cuota: { id: string; cuotas: string; numero: number | null; habilitada: boolean };
-    metodos: { metodoId: string }[];
+    metodos: { metodoId: string; metodo: { nombre: string; habilitada: boolean } }[];
   }[];
 };
 
 function cuotasConfigDesdeVinculos(
   vinculos: PagoRowConEntidades["cuotaVinculos"]
 ): CuotaFormaPagoConfig[] {
-  const porId = new Map<string, { cuotas: string; numero: number | null; metodos: Set<string> }>();
+  const porId = new Map<
+    string,
+    { cuotas: string; numero: number | null; metodos: Map<string, string> }
+  >();
   for (const vinculo of vinculos) {
     if (!vinculo.cuota.habilitada) continue;
     const actual = porId.get(vinculo.cuota.id) ?? {
       cuotas: vinculo.cuota.cuotas,
       numero: vinculo.cuota.numero,
-      metodos: new Set<string>(),
+      metodos: new Map<string, string>(),
     };
-    for (const metodo of vinculo.metodos) actual.metodos.add(metodo.metodoId);
+    for (const metodo of vinculo.metodos) {
+      if (!metodo.metodo.habilitada) continue;
+      actual.metodos.set(
+        metodo.metodoId,
+        metodo.metodo.nombre.toLocaleUpperCase("es-AR")
+      );
+    }
     porId.set(vinculo.cuota.id, actual);
   }
   return [...porId.entries()]
@@ -73,11 +87,17 @@ function cuotasConfigDesdeVinculos(
       (a, b) =>
         (a[1].numero ?? 0) - (b[1].numero ?? 0) || a[1].cuotas.localeCompare(b[1].cuotas, "es")
     )
-    .map(([cuotaId, dato]) => ({
-      cuotaId,
-      cuotas: dato.cuotas.toLocaleUpperCase("es-AR"),
-      metodoIds: [...dato.metodos],
-    }));
+    .map(([cuotaId, dato]) => {
+      const metodos = [...dato.metodos.entries()]
+        .map(([id, nombre]) => ({ id, nombre }))
+        .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+      return {
+        cuotaId,
+        cuotas: dato.cuotas.toLocaleUpperCase("es-AR"),
+        metodoIds: metodos.map((metodo) => metodo.id),
+        metodos,
+      };
+    });
 }
 
 function mapPago(row: PagoRowConEntidades): FinAnaCosFinaPagoItem {

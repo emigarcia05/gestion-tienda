@@ -1116,6 +1116,8 @@ export type CobroSnapshotParaTesoreria = {
   /** Si viene, el vínculo es forma × entidad × sucursal × alias. */
   alias?: string;
   cuotaEtiqueta: string | null;
+  /** Nombre del método. Vacío si la cuota no lo pide. */
+  metodoNombre?: string;
   /** Si la forma tiene acreditación variable, este día es `fecha_acreditacion`. */
   fechaAcreditacionIso?: string;
   montoCents: number;
@@ -1135,6 +1137,7 @@ export type MovimientoCobroFacturaData = {
   pagoId: string;
   entidadId: string | null;
   cuotaId: string | null;
+  metodoId: string | null;
   cxFinId: string | null;
   sucursalId: string;
   personalId: number;
@@ -1300,6 +1303,42 @@ export async function prepararMovimientosCobroDesdeSnapshots(
       }
     }
 
+    let metodoId: string | null = null;
+    if (cuotaId && entidadId) {
+      const metodos = await db.cobrosCuotaVinculoMetodo.findMany({
+        where: {
+          pagoId: pago.id,
+          entidadId,
+          cuotaId,
+          metodo: { habilitada: true },
+        },
+        select: { metodoId: true, metodo: { select: { nombre: true } } },
+      });
+      const metodoNombre = cobro.metodoNombre
+        ? normalizarTextoCobro(cobro.metodoNombre)
+        : "";
+      if (metodos.length > 1 && !metodoNombre) {
+        return {
+          success: false,
+          error: `Seleccioná un método para «${pagoNombre}».`,
+        };
+      }
+      if (metodoNombre) {
+        const match = metodos.find(
+          (metodo) => normalizarTextoCobro(metodo.metodo.nombre) === metodoNombre
+        );
+        if (!match) {
+          return {
+            success: false,
+            error: `Método «${metodoNombre}» inválido para «${pagoNombre}».`,
+          };
+        }
+        metodoId = match.metodoId;
+      } else if (metodos.length === 1) {
+        metodoId = metodos[0]?.metodoId ?? null;
+      }
+    }
+
     const aliasCobro = cobro.alias?.trim() ?? "";
     const vinculoCaja = await db.cobrosPorSucursal.findFirst({
       where: {
@@ -1390,6 +1429,7 @@ export async function prepararMovimientosCobroDesdeSnapshots(
       pagoId: pago.id,
       entidadId,
       cuotaId,
+      metodoId,
       cxFinId: costos[0]?.id ?? null,
       sucursalId: sucursal.id,
       personalId: args.personalId,

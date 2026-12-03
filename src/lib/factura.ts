@@ -805,6 +805,7 @@ export type FacturaComprobanteCobroItem = {
   pagoNombre: string;
   entidadNombre: string;
   cuotaEtiqueta: string | null;
+  metodoNombre?: string | null;
   montoCents: number;
   esCuentaCorriente: boolean;
   plazoDias: number | null;
@@ -834,6 +835,8 @@ export function lineasFormaPagoCobro(item: FacturaComprobanteCobroItem): {
   const extras: string[] = [];
   const cuota = item.cuotaEtiqueta?.trim() ?? "";
   if (cuota) extras.push(cuota);
+  const metodo = item.metodoNombre?.trim() ?? "";
+  if (metodo) extras.push(metodo);
   if (item.esCuentaCorriente && item.plazoDias != null) {
     extras.push(`${item.plazoDias} DÍAS`);
   }

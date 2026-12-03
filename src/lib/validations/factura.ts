@@ -210,6 +210,8 @@ const cobroFacturaEmitirSchema = z
     /** Alias del vínculo cuando la forma tiene varios para la misma entidad. */
     alias: z.string().trim().max(100).optional(),
     cuotaEtiqueta: z.string().trim().max(100).nullable(),
+    /** Nombre del método (`cobros_metodos`). Vacío si no hace falta elegirlo. */
+    metodoNombre: z.string().trim().max(100).optional().default(""),
     /** Día de acreditación elegido a mano (`fechaAcreditacionVariable`). */
     fechaAcreditacionIso: isoYmdSchema.optional(),
     montoCents: montoPesoEnteroCentsSchema("Ingresá un monto a cobrar."),

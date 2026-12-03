@@ -771,12 +771,15 @@ function detalleCobroLedger(cobro: {
   pagoNombre: string;
   entidadNombre: string;
   cuotaEtiqueta: string | null;
+  metodoNombre?: string | null;
 }): string {
   const entidad = cobro.entidadNombre.trim();
   const detalle = entidad
     ? `${cobro.pagoNombre} - ${entidad}`
     : cobro.pagoNombre;
-  return [detalle, cobro.cuotaEtiqueta?.trim()].filter(Boolean).join(" · ");
+  return [detalle, cobro.cuotaEtiqueta?.trim(), cobro.metodoNombre?.trim()]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 function tipoMovimientoDesdeTipoComprobante(
@@ -980,6 +983,7 @@ export async function obtenerCuentaCorrienteCliente(
           pagoNombre: true,
           entidadNombre: true,
           cuotaEtiqueta: true,
+          metodoNombre: true,
           montoCents: true,
           createdAt: true,
           imputaciones: {

@@ -879,6 +879,12 @@ model TesoreriaMovimiento {
   cuotaId              String?                      @map("cuota_id")
   cuota                CobrosCuota?                 @relation(fields: [cuotaId], references: [id], onDelete: Restrict)
   /**
+   * Método elegido al cobrar (`cobros_metodos`). Null si la cuota no nombra métodos
+   * o el cobro es anterior a este dato.
+   */
+  metodoId             String?                      @map("metodo_id")
+  metodo               CobrosMetodo?                @relation(fields: [metodoId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  /**
    * Fila de `cobros_cx_fin` de esa forma × entidad × cuota. Null si no hay fila.
    */
   cxFinId              String?                      @map("cx_fin_id")
@@ -945,6 +951,7 @@ model TesoreriaMovimiento {
   @@index([pagoId], map: "tesoreria_movimientos_pago_idx")
   @@index([entidadId], map: "tesoreria_movimientos_entidad_idx")
   @@index([cuotaId], map: "tesoreria_movimientos_cuota_idx")
+  @@index([metodoId], map: "tesoreria_movimientos_metodo_idx")
   @@index([cxFinId], map: "tesoreria_movimientos_cx_fin_idx")
   @@index([transferenciaGrupoId], map: "tesoreria_movimientos_transferencia_grupo_idx")
   @@index([cajaContraparteId], map: "tesoreria_movimientos_caja_contraparte_idx")
@@ -2562,7 +2569,8 @@ model CobrosMetodo {
   createdAt  DateTime @default(now()) @map("created_at")
   updatedAt  DateTime @updatedAt @map("updated_at")
 
-  cuotaVinculos CobrosCuotaVinculoMetodo[]
+  cuotaVinculos        CobrosCuotaVinculoMetodo[]
+  movimientosTesoreria TesoreriaMovimiento[]
 
   @@map("cobros_metodos")
 }
@@ -3326,6 +3334,8 @@ model ClienteCobro {
   pagoNombre    String   @map("pago_nombre")
   entidadNombre String   @default("") @map("entidad_nombre")
   cuotaEtiqueta String?  @map("cuota_etiqueta")
+  /** Nombre del método elegido. Null si la cuota no lo pide. */
+  metodoNombre  String?  @map("metodo_nombre")
   montoCents    Int      @map("monto_cents")
   createdAt     DateTime @default(now()) @map("created_at")
 

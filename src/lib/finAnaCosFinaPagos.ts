@@ -21,6 +21,8 @@ export type CuotaFormaPagoConfig = {
   /** Texto de `cobros_cuotas.cuotas`. */
   cuotas: string;
   metodoIds: string[];
+  /** Métodos habilitados de esa cuota, con nombre. */
+  metodos: { id: string; nombre: string }[];
 };
 
 /** Ítem del catálogo `cobros_forma_pago` (con entidades N:M). */

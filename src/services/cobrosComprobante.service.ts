@@ -15,6 +15,7 @@ export type CobroComprobanteFila = {
   pagoNombre: string;
   entidadNombre: string;
   cuotaEtiqueta: string | null;
+  metodoNombre: string | null;
   montoCents: number;
   esCuentaCorriente: boolean;
   plazoDias: number | null;
@@ -78,6 +79,7 @@ const COBRO_FILA_SELECT = {
   pago: { select: { nombre: true } },
   entidad: { select: { nombre: true } },
   cuota: { select: { cuotas: true } },
+  metodo: { select: { nombre: true } },
   personal: { select: { nombrePersonal: true } },
   notaCredito: {
     select: { ptoVenta: true, cbteNro: true },
@@ -107,6 +109,7 @@ function mapCobroFila(row: CobroFilaRow, idx: number): CobroComprobanteFila {
     pagoNombre,
     entidadNombre,
     cuotaEtiqueta: row.cuota?.cuotas ?? null,
+    metodoNombre: row.metodo?.nombre.toLocaleUpperCase("es-AR") ?? null,
     montoCents: row.monto * 100,
     esCuentaCorriente: false,
     plazoDias: null,

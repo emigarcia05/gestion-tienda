@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import {
   listarCatalogoCobroFacturaAction,
@@ -8,19 +8,12 @@ import {
   registrarPagoCuentaCorrienteAction,
 } from "@/actions/factura";
 import { leerUsuarioSesion } from "@/lib/usuarioSesion";
-import { SELECT_TRIGGER_FILTER_CLASS } from "@/components/FilterBar";
+import SelectorPasosFormaPagoCobro from "@/components/facturacion/SelectorPasosFormaPagoCobro";
 import AppModal from "@/components/shared/AppModal";
 import ModalMicroLabel from "@/components/shared/ModalMicroLabel";
 import MontoArInput from "@/components/shared/MontoArInput";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import {
   EmptyTableRow,
   Table,
@@ -30,7 +23,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { cuotasParaFormaYEntidad, type CobrosCuotaItem } from "@/lib/cobrosCuotas";
+import type { CobrosCuotaItem } from "@/lib/cobrosCuotas";
 import {
   esCobroNotaCreditoNombre,
   imputarPagoFifoVentas,
@@ -40,19 +33,18 @@ import {
 import { formatIsoYmdDdMmYyyyArgentina } from "@/lib/fechaArgentina";
 import { fmtCelda, fmtPrecio } from "@/lib/format";
 import {
-  cobroMuestraAlias,
-  idSiOpcionEntidadUnica,
   opcionEntidadCobroPorId,
-  opcionesEntidadCobro,
-  iconoFormaPagoDesdeNombre,
   type FinAnaCosFinaPagoItem,
 } from "@/lib/finAnaCosFinaPagos";
+import {
+  elegirOpcionFormaPago,
+  errorSeleccionFormaPago,
+  nombreMetodoCobro,
+  SELECCION_FORMA_PAGO_VACIA,
+  type PasoFormaPagoId,
+  type SeleccionPasosFormaPago,
+} from "@/lib/pasosFormaPagoCobro";
 import { montoArNormalizedStringToCents } from "@/lib/montoArMask";
-import { cn } from "@/lib/utils";
-
-const VACIO = "none";
-const BOTON_FORMA_PAGO_CLASS =
-  "h-16 w-[6.5rem] shrink-0 flex-col gap-1 whitespace-normal border border-primary px-2 py-1.5";
 
 type Props = {
   open: boolean;
@@ -75,6 +67,8 @@ export default function FacturaPagoCuentaCorrienteModal({
   const [pagoId, setPagoId] = useState("");
   const [entidadId, setEntidadId] = useState("");
   const [cuotaId, setCuotaId] = useState("");
+  const [metodoId, setMetodoId] = useState("");
+  const [pasoSelector, setPasoSelector] = useState<PasoFormaPagoId>("forma");
   const [montoNorm, setMontoNorm] = useState("");
 
   const pagosForma = useMemo(
@@ -85,12 +79,6 @@ export default function FacturaPagoCuentaCorrienteModal({
     () => pagosForma.find((p) => p.id === pagoId) ?? null,
     [pagosForma, pagoId]
   );
-  const entidadRealId = pagoSel
-    ? (opcionEntidadCobroPorId(pagoSel, entidadId)?.entidadId ?? "")
-    : "";
-  const muestraCuotas =
-    cuotasParaFormaYEntidad(cuotas, pagoId, entidadRealId).length > 0;
-  const muestraEntidad = (pagoSel?.entidadIds.length ?? 0) > 0;
   const montoCents = montoArNormalizedStringToCents(montoNorm);
   const montoPesos = montoCents / 100;
   const totalPendiente = totalSaldoVentasPendientes(ventas);
@@ -108,6 +96,8 @@ export default function FacturaPagoCuentaCorrienteModal({
       setPagoId("");
       setEntidadId("");
       setCuotaId("");
+      setMetodoId("");
+      setPasoSelector("forma");
       setMontoNorm("");
     });
     const sucursalCodigo = leerUsuarioSesion()?.sucursalPorDefecto;
@@ -139,32 +129,48 @@ export default function FacturaPagoCuentaCorrienteModal({
       }
       setPagos(catRes.data.pagos);
       setCuotas(catRes.data.cuotas);
+      const lista = catRes.data.pagos.filter((pago) => !esCobroNotaCreditoNombre(pago.nombre));
+      const unico = lista.length === 1 ? lista[0] : null;
+      if (unico) {
+        const resultado = elegirOpcionFormaPago(
+          lista,
+          catRes.data.cuotas,
+          SELECCION_FORMA_PAGO_VACIA,
+          "forma",
+          unico.id
+        );
+        setPagoId(resultado.seleccion.pagoId);
+        setEntidadId(resultado.seleccion.opcionEntidadId);
+        setCuotaId(resultado.seleccion.cuotaId);
+        setMetodoId(resultado.seleccion.metodoId);
+        setPasoSelector(resultado.paso);
+      }
     });
     return () => {
       cancelled = true;
     };
   }, [open, clienteId]);
 
-  function handlePagoChange(nextId: string) {
-    if (nextId === pagoId) return;
-    setPagoId(nextId);
-    const next = pagosForma.find((p) => p.id === nextId);
-    setEntidadId(idSiOpcionEntidadUnica(next));
-    setCuotaId("");
-  }
+  const onSeleccionCobro = useCallback(
+    (sel: SeleccionPasosFormaPago, paso: PasoFormaPagoId) => {
+      setPagoId(sel.pagoId);
+      setEntidadId(sel.opcionEntidadId);
+      setCuotaId(sel.cuotaId);
+      setMetodoId(sel.metodoId);
+      setPasoSelector(paso);
+    },
+    []
+  );
 
   async function confirmar() {
     if (!clienteId) return;
-    if (!pagoSel) {
-      toast.error("Seleccioná una forma de pago.");
-      return;
-    }
-    if ((pagoSel.entidadIds.length > 0) && !entidadId) {
-      toast.error(cobroMuestraAlias(pagoSel) ? "Seleccioná un alias." : "Seleccioná una entidad.");
-      return;
-    }
-    if (muestraCuotas && !cuotaId) {
-      toast.error("Seleccioná las cuotas.");
+    const errorSeleccion = errorSeleccionFormaPago(
+      pagoSel,
+      { pagoId, opcionEntidadId: entidadId, cuotaId, metodoId },
+      cuotas
+    );
+    if (errorSeleccion || !pagoSel) {
+      toast.error(errorSeleccion ?? "Seleccioná una forma de pago.");
       return;
     }
     if (montoCents <= 0) {
@@ -187,6 +193,7 @@ export default function FacturaPagoCuentaCorrienteModal({
       entidadNombre,
       alias: opcion?.alias ?? "",
       cuotaEtiqueta: cuota?.cuotas ?? null,
+      metodoNombre: nombreMetodoCobro(pagoSel, cuotaId, metodoId),
       montoCents,
       personalId: usuario.idPersonal,
       sucursalCodigo: usuario.sucursalPorDefecto,
@@ -232,104 +239,21 @@ export default function FacturaPagoCuentaCorrienteModal({
                 No hay formas de pago cargadas.
               </p>
             ) : (
-              <div
-                role="radiogroup"
-                aria-label="Forma de pago"
-                className="flex flex-wrap justify-center gap-2"
-              >
-                {pagosForma.map((pago) => {
-                  const Icono = iconoFormaPagoDesdeNombre(pago.nombre);
-                  const seleccionado = pago.id === pagoId;
-                  return (
-                    <Button
-                      key={pago.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={seleccionado}
-                      variant={seleccionado ? "default" : "outline"}
-                      disabled={guardando}
-                      className={BOTON_FORMA_PAGO_CLASS}
-                      onClick={() => handlePagoChange(pago.id)}
-                    >
-                      <Icono className="size-5 shrink-0" aria-hidden />
-                      <span className="line-clamp-2 text-center text-[0.65rem] font-semibold uppercase leading-tight tracking-wide">
-                        {pago.nombre}
-                      </span>
-                    </Button>
-                  );
-                })}
-              </div>
+              <SelectorPasosFormaPagoCobro
+                pagos={pagosForma}
+                cuotas={cuotas}
+                paso={pasoSelector}
+                seleccion={{
+                  pagoId,
+                  opcionEntidadId: entidadId,
+                  cuotaId,
+                  metodoId,
+                }}
+                onChange={onSeleccionCobro}
+                disabled={guardando}
+              />
             )}
             <div className="flex items-end justify-center gap-2">
-              {muestraEntidad ? (
-                <label className="flex min-w-0 flex-1 flex-col gap-1">
-                  <ModalMicroLabel>
-                    {cobroMuestraAlias(pagoSel) ? "ALIAS" : "ENTIDAD"}
-                  </ModalMicroLabel>
-                  <Select
-                    value={
-                      cobroMuestraAlias(pagoSel) ? entidadId || undefined : entidadId || VACIO
-                    }
-                    onValueChange={(value) => {
-                      setEntidadId(value === VACIO ? "" : value);
-                      setCuotaId("");
-                    }}
-                    disabled={guardando || !pagoSel}
-                  >
-                    <SelectTrigger className={cn(SELECT_TRIGGER_FILTER_CLASS, "w-full")}>
-                      <SelectValue
-                        placeholder={cobroMuestraAlias(pagoSel) ? "ALIAS" : "ENTIDAD"}
-                      />
-                    </SelectTrigger>
-                    <SelectContent
-                      position="popper"
-                      side="bottom"
-                      align="start"
-                      className="select-content-filtro"
-                    >
-                      {cobroMuestraAlias(pagoSel) ? null : (
-                        <SelectItem value={VACIO}>ENTIDAD</SelectItem>
-                      )}
-                      {pagoSel
-                        ? opcionesEntidadCobro(pagoSel).map((opcion) => (
-                            <SelectItem key={opcion.id} value={opcion.id}>
-                              {opcion.etiqueta}
-                            </SelectItem>
-                          ))
-                        : null}
-                    </SelectContent>
-                  </Select>
-                </label>
-              ) : null}
-              {muestraCuotas ? (
-                <label className="flex min-w-0 flex-1 flex-col gap-1">
-                  <ModalMicroLabel>CUOTAS</ModalMicroLabel>
-                  <Select
-                    value={cuotaId || VACIO}
-                    onValueChange={(value) =>
-                      setCuotaId(value === VACIO ? "" : value)
-                    }
-                    disabled={guardando}
-                  >
-                    <SelectTrigger className={cn(SELECT_TRIGGER_FILTER_CLASS, "w-full")}>
-                      <SelectValue placeholder="CUOTAS" />
-                    </SelectTrigger>
-                    <SelectContent
-                      position="popper"
-                      side="bottom"
-                      align="start"
-                      className="select-content-filtro"
-                    >
-                      <SelectItem value={VACIO}>CUOTAS</SelectItem>
-                      {cuotasParaFormaYEntidad(cuotas, pagoId, entidadRealId).map((cuota) => (
-                        <SelectItem key={cuota.id} value={cuota.id}>
-                          {cuota.cuotas}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </label>
-              ) : null}
               <label className="flex w-[8.5rem] shrink-0 flex-col gap-1">
                 <ModalMicroLabel>MONTO</ModalMicroLabel>
                 <MontoArInput
