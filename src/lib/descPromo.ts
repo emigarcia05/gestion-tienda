@@ -267,29 +267,17 @@ export function etiquetaFormaPagoCuotaDescPromo(fp: DescPromoFormaPagoRef): stri
 
 export function textoVinculosDescPromo(fila: DescPromoFila): string {
   const formas = fila.formasPago.map(etiquetaFormaPagoCuotaDescPromo).join(" · ");
-  if (fila.alcance === "ITEMS") {
-    const items = fila.items
-      .map((item) => item.descripcion || item.codTienda)
-      .join(" · ");
-    return [formas, items].filter(Boolean).join(" · ");
-  }
-  const cond = etiquetaAlcanceCondicion(fila);
-  return [formas, cond].filter(Boolean).join(" · ");
+  return [formas, etiquetaAlcanceCondicion(fila)].filter(Boolean).join(" · ");
 }
 
 export function textoDescuentosDescPromo(fila: DescPromoFila): string {
   return `${fila.descuento} %`;
 }
 
-function etiquetaUnaConfigDescPromo(
-  alcance: AlcanceDescPromo,
-  cfg: DescPromoConfigRef
-): string {
-  if (alcance === "MARCA") return cfg.marcaNombre || "MARCA";
-  if (alcance === "RUBRO") return cfg.rubroNombre || "RUBRO";
-  const rubro = cfg.rubroNombre || "RUBRO";
-  const marca = cfg.marcaNombre || "MARCA";
-  return `${rubro} · ${marca}`;
+function etiquetaUnaConfigDescPromo(cfg: DescPromoConfigRef): string {
+  if (cfg.rubroNombre && cfg.marcaNombre) return `${cfg.rubroNombre} · ${cfg.marcaNombre}`;
+  if (cfg.rubroNombre) return cfg.rubroNombre;
+  return cfg.marcaNombre || "MARCA";
 }
 
 export function etiquetaAlcanceCondicion(fila: {
@@ -300,14 +288,15 @@ export function etiquetaAlcanceCondicion(fila: {
 }): string {
   let base: string;
   const configs = fila.configs ?? [];
-  if (fila.alcance === "TODOS") base = "TODOS LOS ÍTEMS";
-  else if (fila.alcance === "ITEMS") {
-    const n = fila.items?.length ?? 0;
-    base = n === 1 ? "1 ÍTEM" : `${n} ÍTEMS`;
-  } else if (configs.length === 0) {
-    base = etiquetaAlcanceDescPromo(fila.alcance);
+  const nItems = fila.items?.length ?? 0;
+  const textoItems = nItems === 0 ? "" : nItems === 1 ? "1 ÍTEM" : `${nItems} ÍTEMS`;
+  const textoConfigs =
+    configs.length === 0 ? "" : configs.map((cfg) => etiquetaUnaConfigDescPromo(cfg)).join(" / ");
+  if (fila.alcance === "TODOS" && !textoConfigs && !textoItems) base = "TODOS LOS ÍTEMS";
+  else if (textoConfigs || textoItems) {
+    base = [textoConfigs, textoItems].filter(Boolean).join(" · ");
   } else {
-    base = configs.map((cfg) => etiquetaUnaConfigDescPromo(fila.alcance, cfg)).join(" / ");
+    base = etiquetaAlcanceDescPromo(fila.alcance);
   }
   if (!fila.modoAlcance) return base;
   return `${etiquetaModoAlcanceDescPromo(fila.modoAlcance)} · ${base}`;
@@ -326,20 +315,12 @@ function criterioDescPromoContieneItem(
   item: DescPromoItemMatch
 ): boolean {
   if (promo.alcance === "TODOS") return true;
-  if (promo.alcance === "ITEMS") return promo.codTiendas.includes(item.codTienda);
+  if (promo.codTiendas.includes(item.codTienda)) return true;
   return promo.configs.some((cfg) => {
-    if (promo.alcance === "MARCA") {
-      return cfg.idMarca != null && cfg.idMarca === item.idMarca;
-    }
-    if (promo.alcance === "RUBRO") {
-      return cfg.idRubro != null && cfg.idRubro === item.idRubro;
-    }
-    return (
-      cfg.idMarca != null &&
-      cfg.idRubro != null &&
-      cfg.idMarca === item.idMarca &&
-      cfg.idRubro === item.idRubro
-    );
+    if (cfg.idMarca == null && cfg.idRubro == null) return false;
+    if (cfg.idMarca != null && cfg.idMarca !== item.idMarca) return false;
+    if (cfg.idRubro != null && cfg.idRubro !== item.idRubro) return false;
+    return true;
   });
 }
 
@@ -578,18 +559,16 @@ export function gruposPorPctDescPromo(
 
 export function claveAlcanceGrupoDescPromo(fila: DescPromoFila): string {
   const modo = fila.modoAlcance;
-  if (fila.alcance === "ITEMS") {
-    return `${modo}:ITEMS:${fila.items
-      .map((item) => item.codTienda)
-      .slice()
-      .sort()
-      .join(",")}`;
-  }
   const ejes = fila.configs
     .map((cfg) => `${cfg.idMarca ?? ""}:${cfg.idRubro ?? ""}`)
     .sort()
     .join(",");
-  return `${modo}:${fila.alcance}:${ejes}`;
+  const items = fila.items
+    .map((item) => item.codTienda)
+    .slice()
+    .sort()
+    .join(",");
+  return `${modo}:${ejes}|${items}`;
 }
 
 export type GrupoDescPromoPorAlcance = {
@@ -640,9 +619,9 @@ export function ordenarPromosPorDescFactura(
 
 /** Ítems que entran por lista. EXCLUYE deja esos códigos afuera, así que no es un desc. especial del ítem. */
 export function esDescPromoEspecial(
-  promo: Pick<DescPromoFila, "alcance" | "modoAlcance">
+  promo: Pick<DescPromoFila, "modoAlcance" | "configs" | "items">
 ): boolean {
-  return promo.modoAlcance === "INCLUYE" && promo.alcance === "ITEMS";
+  return promo.modoAlcance === "INCLUYE" && promo.configs.length === 0 && promo.items.length > 0;
 }
 
 export type ItemDescPromoEspecialFactura = {

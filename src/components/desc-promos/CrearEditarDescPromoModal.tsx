@@ -43,11 +43,9 @@ import {
 } from "@/lib/cantidadUnDecimal";
 import { cuotasParaFormaPago, type CobrosCuotaItem } from "@/lib/cobrosCuotas";
 import {
-  ALCANCES_DESC_PROMO,
   CATEGORIAS_DESC_PROMO,
   costoNuevoLoteDescPromo,
   COSTO_TIPOS_DESC_PROMO,
-  ETIQUETA_ALCANCE_DESC_PROMO,
   ETIQUETA_CATEGORIA_DESC_PROMO,
   ETIQUETA_COSTO_TIPO_DESC_PROMO,
   ETIQUETA_MODO_ALCANCE_DESC_PROMO,
@@ -182,8 +180,10 @@ function nuevaFilaConfig(): FilaConfigForm {
   return { key: crypto.randomUUID(), idMarca: "", idRubro: "" };
 }
 
+const MARCA_TODO_EL_RUBRO = "none";
+
 function configsDesdeItem(item: DescPromoFila | null | undefined): FilaConfigForm[] {
-  if (item == null || item.alcance === "TODOS" || item.alcance === "ITEMS" || item.configs.length === 0) {
+  if (item == null || item.configs.length === 0) {
     return [nuevaFilaConfig()];
   }
   return item.configs.map((cfg) => ({
@@ -226,9 +226,6 @@ export default function CrearEditarDescPromoModal({
   const [costosActuales, setCostosActuales] = useState<Record<string, number>>({});
   const [modoAlcance, setModoAlcance] = useState<ModoAlcanceDescPromoValor>(
     item?.modoAlcance ?? "INCLUYE"
-  );
-  const [alcance, setAlcance] = useState<AlcanceDescPromoValor | "">(() =>
-    item != null && item.alcance !== "TODOS" ? item.alcance : ""
   );
   const [configs, setConfigs] = useState<FilaConfigForm[]>(() => configsDesdeItem(item));
   const [nombre, setNombre] = useState(item?.nombre ?? "");
@@ -281,9 +278,7 @@ export default function CrearEditarDescPromoModal({
   const esDevolucion = tipoDesc === "DEVOLUCION";
   const exigePorcentaje = tipoDesc === "DESCUENTO" || tipoDesc === "DEVOLUCION";
   const descuento = parseDescuento(descuentoTexto);
-  const pideMarca = alcance === "MARCA" || alcance === "MARCA_RUBRO";
-  const pideRubro = alcance === "RUBRO" || alcance === "MARCA_RUBRO";
-  const pideItems = alcance === "ITEMS";
+  const muestraRubroMarca = !esStock;
   const codTiendas = itemsElegidos.map((i) => i.codTienda);
   const tieneVendidas = Object.values(lotes).some((l) => l.consumida > 0);
 
@@ -344,28 +339,15 @@ export default function CrearEditarDescPromoModal({
     pagosConCuotas.every(
       (row) => (cuotaIdsPorPago[row.pagoId]?.length ?? 0) > 0
     );
-  const clavesConfig = configs
-    .map((cfg) => {
-      if (alcance === "MARCA") return cfg.idMarca || null;
-      if (alcance === "RUBRO") return cfg.idRubro || null;
-      if (alcance === "MARCA_RUBRO" && cfg.idMarca && cfg.idRubro) {
-        return `${cfg.idRubro}:${cfg.idMarca}`;
-      }
-      return null;
-    })
-    .filter((clave): clave is string => clave != null);
+  const configsConRubro = configs.filter((cfg) => cfg.idRubro !== "");
+  const hayMarcaSinRubro = configs.some((cfg) => cfg.idRubro === "" && cfg.idMarca !== "");
+  const clavesConfig = configsConRubro.map((cfg) => `${cfg.idRubro}:${cfg.idMarca}`);
   const configsSinRepetir = new Set(clavesConfig).size === clavesConfig.length;
-  const configsCompletas = configs.every((cfg) => {
-    if (alcance === "MARCA") return cfg.idMarca !== "";
-    if (alcance === "RUBRO") return cfg.idRubro !== "";
-    if (alcance === "MARCA_RUBRO") return cfg.idMarca !== "" && cfg.idRubro !== "";
-    return true;
-  });
-  const alcanceOk =
-    alcance !== "" &&
-    (pideItems
-      ? codTiendas.length > 0
-      : configs.length > 0 && configsCompletas && configsSinRepetir);
+  const alcanceOk = esStock
+    ? codTiendas.length > 0
+    : (configsConRubro.length > 0 || codTiendas.length > 0) &&
+      !hayMarcaSinRubro &&
+      configsSinRepetir;
   const fechasOk =
     !esFecha || (fechaDesde !== "" && fechaHasta !== "" && fechaDesde <= fechaHasta);
   const lotesOk =
@@ -394,28 +376,21 @@ export default function CrearEditarDescPromoModal({
     setDuracion(valor);
     if (valor === "STOCK") {
       setModoAlcance("INCLUYE");
-      setAlcance("ITEMS");
       setConfigs([nuevaFilaConfig()]);
     }
+  }
+
+  function alcanceEnviado(): AlcanceDescPromoValor {
+    if (esStock || configsConRubro.length === 0) return "ITEMS";
+    if (codTiendas.length === 0 && configsConRubro.every((cfg) => cfg.idMarca === "")) {
+      return "RUBRO";
+    }
+    return "MARCA_RUBRO";
   }
 
   function handleModoAlcanceChange(next: string) {
     if (!MODOS_ALCANCE_DESC_PROMO.includes(next as ModoAlcanceDescPromoValor)) return;
     setModoAlcance(next as ModoAlcanceDescPromoValor);
-  }
-
-  function handleAlcanceChange(next: string) {
-    if (!ALCANCES_DESC_PROMO.includes(next as AlcanceDescPromoValor)) return;
-    const valor = next as AlcanceDescPromoValor;
-    setAlcance(valor);
-    if (valor !== "ITEMS") setItemsElegidos([]);
-    setConfigs((prev) =>
-      prev.map((cfg) => ({
-        ...cfg,
-        idMarca: valor === "MARCA" || valor === "MARCA_RUBRO" ? cfg.idMarca : "",
-        idRubro: valor === "RUBRO" || valor === "MARCA_RUBRO" ? cfg.idRubro : "",
-      }))
-    );
   }
 
   async function handleSubmit() {
@@ -453,19 +428,19 @@ export default function CrearEditarDescPromoModal({
       fechaHasta: esFecha ? fechaHasta : null,
       lotes: lotesPayload,
       modoAlcance,
-      alcance,
+      alcance: alcanceEnviado(),
       nombre: nombre.trim(),
       descuento,
       enPresupuesto,
       lineasPdf: lineasPdf.map((linea) => linea.trim()).filter((linea) => linea.length > 0),
       lineasValidaDesc: lineasValidaDesc.map((linea) => linea.trim()).filter((linea) => linea.length > 0),
-      configs: pideItems
+      configs: esStock
         ? []
-        : configs.map((cfg) => ({
-            idMarca: pideMarca ? cfg.idMarca : null,
-            idRubro: pideRubro ? cfg.idRubro : null,
+        : configsConRubro.map((cfg) => ({
+            idMarca: cfg.idMarca || null,
+            idRubro: cfg.idRubro,
           })),
-      codTiendas: pideItems ? codTiendas : [],
+      codTiendas,
       vinculosCobro,
     };
     const res =
@@ -522,6 +497,17 @@ export default function CrearEditarDescPromoModal({
       >
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-1">
+            <ModalMicroLabel>Nombre</ModalMicroLabel>
+            <Input
+              value={nombre}
+              onChange={(e) => setNombre(e.target.value)}
+              placeholder="NOMBRE"
+              disabled={saving}
+              aria-label="Nombre"
+              className="uppercase"
+            />
+          </div>
+          <div className="flex flex-col gap-1">
             <ModalMicroLabel>Duración</ModalMicroLabel>
             <Select
               value={duracion}
@@ -547,45 +533,6 @@ export default function CrearEditarDescPromoModal({
                 ))}
               </SelectContent>
             </Select>
-          </div>
-          {esFecha ? (
-            <div className="grid grid-cols-2 gap-4">
-              <label className="flex flex-col gap-1">
-                <ModalMicroLabel>Fecha Desde</ModalMicroLabel>
-                <input
-                  type="date"
-                  value={fechaDesde}
-                  max={fechaHasta || undefined}
-                  onChange={(e) => setFechaDesde(e.target.value)}
-                  disabled={saving}
-                  className="input-filtro-unificado"
-                  aria-label="Fecha desde"
-                />
-              </label>
-              <label className="flex flex-col gap-1">
-                <ModalMicroLabel>Fecha Hasta</ModalMicroLabel>
-                <input
-                  type="date"
-                  value={fechaHasta}
-                  min={fechaDesde || undefined}
-                  onChange={(e) => setFechaHasta(e.target.value)}
-                  disabled={saving}
-                  className="input-filtro-unificado"
-                  aria-label="Fecha hasta"
-                />
-              </label>
-            </div>
-          ) : null}
-          <div className="flex flex-col gap-1">
-            <ModalMicroLabel>Nombre</ModalMicroLabel>
-            <Input
-              value={nombre}
-              onChange={(e) => setNombre(e.target.value)}
-              placeholder="NOMBRE"
-              disabled={saving}
-              aria-label="Nombre"
-              className="uppercase"
-            />
           </div>
           <div className="flex flex-col gap-1">
             <ModalMicroLabel>Tipo</ModalMicroLabel>
@@ -619,6 +566,34 @@ export default function CrearEditarDescPromoModal({
               </SelectContent>
             </Select>
           </div>
+          {esFecha ? (
+            <div className="grid grid-cols-2 gap-4">
+              <label className="flex flex-col gap-1">
+                <ModalMicroLabel>Fecha Desde</ModalMicroLabel>
+                <input
+                  type="date"
+                  value={fechaDesde}
+                  max={fechaHasta || undefined}
+                  onChange={(e) => setFechaDesde(e.target.value)}
+                  disabled={saving}
+                  className="input-filtro-unificado"
+                  aria-label="Fecha desde"
+                />
+              </label>
+              <label className="flex flex-col gap-1">
+                <ModalMicroLabel>Fecha Hasta</ModalMicroLabel>
+                <input
+                  type="date"
+                  value={fechaHasta}
+                  min={fechaDesde || undefined}
+                  onChange={(e) => setFechaHasta(e.target.value)}
+                  disabled={saving}
+                  className="input-filtro-unificado"
+                  aria-label="Fecha hasta"
+                />
+              </label>
+            </div>
+          ) : null}
           <div className="flex flex-col gap-1">
             <ModalMicroLabel>{esDevolucion ? "% Devolución" : "Desc. (%)"}</ModalMicroLabel>
             <Input
@@ -770,7 +745,9 @@ export default function CrearEditarDescPromoModal({
               Nueva Línea
             </Button>
           </section>
-          <div className="flex flex-col gap-1">
+          <section className="flex flex-col gap-3 rounded-md border border-primary p-3">
+            <p className="text-sm font-semibold uppercase tracking-wide text-foreground">ALCANCE</p>
+            <div className="flex flex-col gap-1">
             <ModalMicroLabel>Alcance</ModalMicroLabel>
             <Select
               value={modoAlcance}
@@ -789,83 +766,64 @@ export default function CrearEditarDescPromoModal({
               </SelectContent>
             </Select>
           </div>
-          <div className="flex flex-col gap-1">
-            <ModalMicroLabel>Según</ModalMicroLabel>
-            <Select
-              value={alcance || undefined}
-              onValueChange={handleAlcanceChange}
-              disabled={saving || esStock}
-            >
-              <SelectTrigger className="w-full" aria-label="Según">
-                <SelectValue placeholder="SEGÚN" />
-              </SelectTrigger>
-              <SelectContent>
-                {ALCANCES_DESC_PROMO.map((valor) => (
-                  <SelectItem key={valor} value={valor}>
-                    {ETIQUETA_ALCANCE_DESC_PROMO[valor]}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <p className="text-sm text-muted-foreground">
-              {modoAlcance === "EXCLUYE"
-                ? "Estos ítems no forman parte del descuento."
-                : "Estos ítems forman parte del descuento."}
-            </p>
-          </div>
-          {pideMarca || pideRubro ? (
+          {muestraRubroMarca ? (
             <div className="flex flex-col gap-2">
-              <ModalMicroLabel>Configuraciones</ModalMicroLabel>
+              <ModalMicroLabel>Rubro y marca</ModalMicroLabel>
+              <p className="text-sm text-muted-foreground">
+                Si la marca queda vacía, entra todo el rubro. Los ítems de abajo se suman.
+              </p>
               {configs.map((cfg, indice) => (
                 <div key={cfg.key} className="flex items-center gap-2">
-                  {pideRubro ? (
-                    <Select
-                      value={cfg.idRubro || undefined}
-                      onValueChange={(idRubro) =>
-                        setConfigs((prev) =>
-                          prev.map((actual) =>
-                            actual.key === cfg.key ? { ...actual, idRubro } : actual
-                          )
+                  <Select
+                    value={cfg.idRubro || undefined}
+                    onValueChange={(idRubro) =>
+                      setConfigs((prev) =>
+                        prev.map((actual) =>
+                          actual.key === cfg.key ? { ...actual, idRubro } : actual
                         )
-                      }
-                      disabled={saving}
-                    >
-                      <SelectTrigger className="min-w-0 flex-1" aria-label={`Rubro ${indice + 1}`}>
-                        <SelectValue placeholder="RUBRO" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {rubros.map((rubro) => (
-                          <SelectItem key={rubro.id} value={rubro.id}>
-                            {rubro.nombre}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  ) : null}
-                  {pideMarca ? (
-                    <Select
-                      value={cfg.idMarca || undefined}
-                      onValueChange={(idMarca) =>
-                        setConfigs((prev) =>
-                          prev.map((actual) =>
-                            actual.key === cfg.key ? { ...actual, idMarca } : actual
-                          )
+                      )
+                    }
+                    disabled={saving}
+                  >
+                    <SelectTrigger className="min-w-0 flex-1" aria-label={`Rubro ${indice + 1}`}>
+                      <SelectValue placeholder="RUBRO" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {rubros.map((rubro) => (
+                        <SelectItem key={rubro.id} value={rubro.id}>
+                          {rubro.nombre}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <Select
+                    value={cfg.idMarca || MARCA_TODO_EL_RUBRO}
+                    onValueChange={(idMarca) =>
+                      setConfigs((prev) =>
+                        prev.map((actual) =>
+                          actual.key === cfg.key
+                            ? {
+                                ...actual,
+                                idMarca: idMarca === MARCA_TODO_EL_RUBRO ? "" : idMarca,
+                              }
+                            : actual
                         )
-                      }
-                      disabled={saving}
-                    >
-                      <SelectTrigger className="min-w-0 flex-1" aria-label={`Marca ${indice + 1}`}>
-                        <SelectValue placeholder="MARCA" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {marcas.map((marca) => (
-                          <SelectItem key={marca.id} value={marca.id}>
-                            {marca.nombre}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  ) : null}
+                      )
+                    }
+                    disabled={saving || cfg.idRubro === ""}
+                  >
+                    <SelectTrigger className="min-w-0 flex-1" aria-label={`Marca ${indice + 1}`}>
+                      <SelectValue placeholder="MARCA" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={MARCA_TODO_EL_RUBRO}>TODO EL RUBRO</SelectItem>
+                      {marcas.map((marca) => (
+                        <SelectItem key={marca.id} value={marca.id}>
+                          {marca.nombre}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <Button
                     type="button"
                     variant="outline"
@@ -883,6 +841,9 @@ export default function CrearEditarDescPromoModal({
               {configsSinRepetir ? null : (
                 <p className="text-sm text-destructive">Hay configuraciones repetidas.</p>
               )}
+              {hayMarcaSinRubro ? (
+                <p className="text-sm text-destructive">Elegí el rubro. La marca puede quedar vacía.</p>
+              ) : null}
               <Button
                 type="button"
                 variant="outline"
@@ -895,7 +856,7 @@ export default function CrearEditarDescPromoModal({
               </Button>
             </div>
           ) : null}
-          {pideItems ? (
+          {(
             <div className="flex flex-col gap-2">
               <div className="flex items-center justify-between gap-2">
                 <ModalMicroLabel>
@@ -1118,7 +1079,8 @@ export default function CrearEditarDescPromoModal({
                 </Table>
               </div>
             </div>
-          ) : null}
+          )}
+          </section>
         </div>
       </AppModal>
     </Dialog>

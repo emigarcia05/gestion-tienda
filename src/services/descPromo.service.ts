@@ -8,7 +8,7 @@ import {
   estadoDescPromo,
   ETIQUETA_CATEGORIA_DESC_PROMO,
   ETIQUETA_TIPO_DESC_PROMO,
-  etiquetaAlcanceCompleta,
+  etiquetaAlcanceCondicion,
   etiquetaFormaPagoCuotaDescPromo,
   lineasEtiquetaCuotaDescPromo,
   snapshotCobroDescPromo,
@@ -102,6 +102,25 @@ function mapLote(item: PromoItemRow): DescPromoLoteRef | null {
 }
 
 function mapPromo(row: PromoRow): DescPromoFila {
+  const configs = row.configs.map((cfg) => ({
+    idMarca: cfg.idMarca,
+    marcaNombre: cfg.marca ? cfg.marca.nombre.toLocaleUpperCase("es-AR") : null,
+    idRubro: cfg.idRubro,
+    rubroNombre: cfg.rubro ? cfg.rubro.nombre.toLocaleUpperCase("es-AR") : null,
+  }));
+  const items = row.items.map((item) => ({
+    codTienda: item.codTienda,
+    descripcion: (item.producto.descripcionTienda ?? "").toLocaleUpperCase("es-AR"),
+    idMarca: item.producto.idMarca,
+    marcaNombre: item.producto.marcaRelation
+      ? item.producto.marcaRelation.nombre.toLocaleUpperCase("es-AR")
+      : null,
+    idRubro: item.producto.idRubro,
+    rubroNombre: item.producto.rubroRelation
+      ? item.producto.rubroRelation.nombre.toLocaleUpperCase("es-AR")
+      : null,
+    lote: row.duracion === "STOCK" ? mapLote(item) : null,
+  }));
   return {
     id: row.id,
     duracion: row.duracion,
@@ -113,30 +132,18 @@ function mapPromo(row: PromoRow): DescPromoFila {
     fechaHastaIso: row.fechaHasta ? isoYmdFromPrismaDateOnly(row.fechaHasta) : null,
     modoAlcance: row.modoAlcance,
     alcance: row.alcance,
-    alcanceEtiqueta: etiquetaAlcanceCompleta(row.modoAlcance, row.alcance),
+    alcanceEtiqueta: etiquetaAlcanceCondicion({
+      modoAlcance: row.modoAlcance,
+      alcance: row.alcance,
+      configs,
+      items,
+    }),
     nombre: row.nombre,
     descuento: row.descuento,
     enPresupuesto: row.enPresupuesto,
     prioridad: row.prioridad,
-    configs: row.configs.map((cfg) => ({
-      idMarca: cfg.idMarca,
-      marcaNombre: cfg.marca ? cfg.marca.nombre.toLocaleUpperCase("es-AR") : null,
-      idRubro: cfg.idRubro,
-      rubroNombre: cfg.rubro ? cfg.rubro.nombre.toLocaleUpperCase("es-AR") : null,
-    })),
-    items: row.items.map((item) => ({
-      codTienda: item.codTienda,
-      descripcion: (item.producto.descripcionTienda ?? "").toLocaleUpperCase("es-AR"),
-      idMarca: item.producto.idMarca,
-      marcaNombre: item.producto.marcaRelation
-        ? item.producto.marcaRelation.nombre.toLocaleUpperCase("es-AR")
-        : null,
-      idRubro: item.producto.idRubro,
-      rubroNombre: item.producto.rubroRelation
-        ? item.producto.rubroRelation.nombre.toLocaleUpperCase("es-AR")
-        : null,
-      lote: row.duracion === "STOCK" ? mapLote(item) : null,
-    })),
+    configs,
+    items,
     formasPago: row.formasPago
       .map((fp) => ({
         pagoId: fp.pagoId,
@@ -165,16 +172,18 @@ function normalizarNombre(nombre: string): string {
 }
 
 function codTiendasSegunAlcance(input: CrearDescPromoInput): string[] {
-  return input.alcance === "ITEMS" ? input.codTiendas : [];
+  return input.codTiendas;
 }
 
 function dataConfigs(input: CrearDescPromoInput) {
-  if (input.alcance === "ITEMS") return [];
-  return input.configs.map((cfg, orden) => ({
-    orden,
-    idMarca: input.alcance === "RUBRO" ? null : (cfg.idMarca ?? null),
-    idRubro: input.alcance === "MARCA" ? null : (cfg.idRubro ?? null),
-  }));
+  if (input.duracion === "STOCK") return [];
+  return input.configs
+    .filter((cfg) => cfg.idRubro)
+    .map((cfg, orden) => ({
+      orden,
+      idMarca: cfg.idMarca ?? null,
+      idRubro: cfg.idRubro ?? null,
+    }));
 }
 
 function mapDbError(error: unknown, fallback: string): string {

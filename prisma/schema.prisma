@@ -2442,7 +2442,7 @@ model DescPromoLineaValidaDesc {
 }
 
 /**
- * N:M `cobro_desc_promo` (alcance ITEMS) ↔ `prod_lista`.
+ * N:M `cobro_desc_promo` ↔ `prod_lista`. Convive con las filas de rubro y marca.
  * Categoría STOCK: lote del ítem (CHECK `cobro_desc_promo_items_lote_chk`: todo null o todo cargado).
  * Saldo = `cantidad` − `cantidad_consumida`; lo mueve `balCxMercaderia.service` en la tx de stock.
  */

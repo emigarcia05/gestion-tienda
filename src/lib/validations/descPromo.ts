@@ -159,10 +159,16 @@ function refineCategoria(
     }
     return;
   }
-  if (data.modoAlcance !== "INCLUYE" || data.alcance !== "ITEMS") {
+  if (data.modoAlcance !== "INCLUYE" || data.codTiendas.length === 0) {
     ctx.addIssue({
       code: "custom",
-      message: "POR STOCK solo admite alcance INCLUYE e ítems.",
+      message: "POR STOCK solo admite inclusión de ítems.",
+    });
+  }
+  if (data.configs.some((cfg) => cfg.idRubro || cfg.idMarca)) {
+    ctx.addIssue({
+      code: "custom",
+      message: "POR STOCK no lleva rubro ni marca.",
     });
   }
   const codLotes = data.lotes.map((l) => l.codTienda);
@@ -231,59 +237,31 @@ function refineAlcance(
     });
   }
 
-  const configs = data.configs.map((cfg) => ({
-    idMarca: cfg.idMarca ?? null,
-    idRubro: cfg.idRubro ?? null,
-  }));
+  if (data.duracion === "STOCK") return;
 
-  if (data.alcance === "ITEMS") {
-    if (data.codTiendas.length === 0) {
-      ctx.addIssue({ code: "custom", message: "Elegí al menos un producto." });
-    }
-    if (configs.length > 0) {
-      ctx.addIssue({
-        code: "custom",
-        message: "El alcance ÍTEMS no lleva marca ni rubro.",
-      });
-    }
-    return;
-  }
+  const configs = data.configs
+    .map((cfg) => ({
+      idMarca: cfg.idMarca ?? null,
+      idRubro: cfg.idRubro ?? null,
+    }))
+    .filter((cfg) => cfg.idMarca != null || cfg.idRubro != null);
 
-  if (data.codTiendas.length > 0) {
+  if (configs.length === 0 && data.codTiendas.length === 0) {
     ctx.addIssue({
       code: "custom",
-      message: "Ese alcance no lleva productos puntuales.",
+      message: "Elegí un rubro o un ítem.",
     });
-  }
-  if (configs.length === 0) {
-    ctx.addIssue({ code: "custom", message: "Elegí al menos una configuración." });
     return;
   }
-
-  const claves = configs.map((cfg) => `${cfg.idMarca ?? ""}:${cfg.idRubro ?? ""}`);
+  if (configs.some((cfg) => cfg.idRubro == null)) {
+    ctx.addIssue({
+      code: "custom",
+      message: "Elegí el rubro. La marca puede quedar vacía.",
+    });
+  }
+  const claves = configs.map((cfg) => `${cfg.idRubro ?? ""}:${cfg.idMarca ?? ""}`);
   if (new Set(claves).size !== claves.length) {
     ctx.addIssue({ code: "custom", message: "Hay configuraciones repetidas." });
-  }
-
-  if (data.alcance === "MARCA") {
-    if (configs.some((cfg) => cfg.idMarca == null || cfg.idRubro != null)) {
-      ctx.addIssue({ code: "custom", message: "Elegí una marca en cada fila." });
-    }
-    return;
-  }
-
-  if (data.alcance === "RUBRO") {
-    if (configs.some((cfg) => cfg.idRubro == null || cfg.idMarca != null)) {
-      ctx.addIssue({ code: "custom", message: "Elegí un rubro en cada fila." });
-    }
-    return;
-  }
-
-  if (configs.some((cfg) => cfg.idMarca == null || cfg.idRubro == null)) {
-    ctx.addIssue({
-      code: "custom",
-      message: "Elegí un rubro y una marca en cada fila.",
-    });
   }
 }
 

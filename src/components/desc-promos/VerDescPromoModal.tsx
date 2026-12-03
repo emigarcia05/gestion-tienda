@@ -16,7 +16,6 @@ import {
 import { fmtCantidad } from "@/lib/cantidadUnDecimal";
 import {
   claveFormaPagoCuotaDescPromo,
-  etiquetaAlcanceDescPromo,
   etiquetaFormaPagoCuotaDescPromo,
   etiquetaModoAlcanceDescPromo,
   textoDescuentosDescPromo,
@@ -37,56 +36,33 @@ function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) 
   );
 }
 
-/** MARCA / RUBRO: solo sus nombres; ÍTEMS: tabla (con lote si es DESC. POR STOCK). */
+function textoConfigDescPromo(cfg: DescPromoFila["configs"][number]): string {
+  if (cfg.rubroNombre && cfg.marcaNombre) return `${cfg.rubroNombre} · ${cfg.marcaNombre}`;
+  if (cfg.rubroNombre) return cfg.rubroNombre;
+  return cfg.marcaNombre || "";
+}
+
+/** Rubro y marca (la marca vacía es todo el rubro) e ítems sueltos, juntos. */
 function AlcanceLectura({ item }: { item: DescPromoFila }) {
-  const cabecera = (
+  const esStock = item.duracion === "STOCK";
+  return (
     <>
       <LineaLecturaModal
         etiqueta="ALCANCE"
         valor={etiquetaModoAlcanceDescPromo(item.modoAlcance)}
       />
-      <LineaLecturaModal etiqueta="SEGÚN" valor={etiquetaAlcanceDescPromo(item.alcance)} />
-    </>
-  );
-  if (item.alcance === "TODOS") return cabecera;
-  if (item.alcance !== "ITEMS") {
-    return (
-      <>
-        {cabecera}
-        {item.configs.map((cfg, indice) => (
-          <LineaLecturaModal
-            key={`${cfg.idRubro ?? ""}-${cfg.idMarca ?? ""}-${indice}`}
-            etiqueta={
-              item.alcance === "MARCA"
-                ? `MARCA (${indice + 1})`
-                : item.alcance === "RUBRO"
-                  ? `RUBRO (${indice + 1})`
-                  : `CONFIGURACIÓN (${indice + 1})`
-            }
-            valor={fmtCelda(
-              item.alcance === "MARCA"
-                ? cfg.marcaNombre
-                : item.alcance === "RUBRO"
-                  ? cfg.rubroNombre
-                  : `${cfg.rubroNombre ?? ""} · ${cfg.marcaNombre ?? ""}`
-            )}
-          />
-        ))}
-      </>
-    );
-  }
-  if (item.items.length === 0) {
-    return (
-      <>
-        {cabecera}
-        <p className="text-sm text-muted-foreground">SIN PRODUCTOS.</p>
-      </>
-    );
-  }
-  const esStock = item.duracion === "STOCK";
-  return (
-    <>
-      {cabecera}
+      {item.configs.map((cfg, indice) => (
+        <LineaLecturaModal
+          key={`${cfg.idRubro ?? ""}-${cfg.idMarca ?? ""}-${indice}`}
+          etiqueta={`RUBRO Y MARCA (${indice + 1})`}
+          valor={fmtCelda(textoConfigDescPromo(cfg))}
+        />
+      ))}
+      {item.items.length === 0 ? (
+        item.configs.length === 0 ? (
+          <p className="text-sm text-muted-foreground">SIN PRODUCTOS.</p>
+        ) : null
+      ) : (
       <div className="contenedor-tabla-gestion min-h-0 max-h-[min(18rem,40vh)] overflow-auto rounded-md border border-primary">
       <Table variant="compact" className="tabla-gestion-compacta w-full">
         {esStock ? (
@@ -133,6 +109,7 @@ function AlcanceLectura({ item }: { item: DescPromoFila }) {
         </TableBody>
       </Table>
     </div>
+      )}
     </>
   );
 }
