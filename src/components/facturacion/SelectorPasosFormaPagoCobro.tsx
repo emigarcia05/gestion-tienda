@@ -21,6 +21,8 @@ import {
 
 const BOTON_FORMA_PAGO_CLASS =
   "h-16 w-[6.5rem] shrink-0 flex-col gap-1 whitespace-normal border border-primary px-2 py-1.5";
+const BOTON_VOLVER_CLASS =
+  "h-16 w-full flex-col gap-1 whitespace-normal border border-primary px-2 py-1.5";
 
 const ETIQUETA_PASO: Record<PasoFormaPagoId, string> = {
   forma: "Forma de pago",
@@ -72,6 +74,7 @@ export default function SelectorPasosFormaPagoCobro({
           ? seleccion.cuotaId
           : seleccion.metodoId;
   const volverDeshabilitado = disabled || (paso === "forma" && !seleccion.pagoId && !onVolverRaiz);
+  const elegidoTexto = textoElegido(pago, cuotas, entidadId, seleccion, filtrarCuotas);
 
   function elegir(opcionId: string) {
     if (disabled) return;
@@ -99,46 +102,90 @@ export default function SelectorPasosFormaPagoCobro({
   if (pagos.length === 0) return null;
 
   return (
-    <div
-      role="radiogroup"
-      aria-label={etiqueta}
-      className="flex flex-wrap justify-center gap-2"
-    >
-      <Button
-        type="button"
-        variant="outline"
-        className={BOTON_FORMA_PAGO_CLASS}
-        disabled={volverDeshabilitado}
-        onClick={volver}
+    <div className="flex w-full flex-col gap-2">
+      {elegidoTexto ? (
+        <p
+          aria-live="polite"
+          className="text-center text-sm font-semibold uppercase tracking-wide text-foreground"
+        >
+          {elegidoTexto}
+        </p>
+      ) : null}
+      <div className="flex w-full items-center gap-2">
+      <div
+        role="radiogroup"
+        aria-label={etiqueta}
+        className="flex min-w-0 flex-1 flex-wrap items-center justify-center gap-2"
       >
-        <ArrowLeft className="size-5 shrink-0" aria-hidden />
-        <span className="line-clamp-2 text-center text-[0.65rem] font-semibold uppercase leading-tight tracking-wide">
-          Volver
-        </span>
-      </Button>
-      {opciones.map((opcion) => {
-        const Icono = iconoFormaPagoDesdeNombre(opcion.etiqueta);
-        const activo = opcion.id === elegido;
-        return (
-          <Button
-            key={opcion.id}
-            type="button"
-            role="radio"
-            aria-checked={activo}
-            variant={activo ? "default" : "outline"}
-            disabled={disabled}
-            className={BOTON_FORMA_PAGO_CLASS}
-            onClick={() => elegir(opcion.id)}
-          >
-            <Icono className="size-5 shrink-0" aria-hidden />
-            <span className="line-clamp-2 text-center text-[0.65rem] font-semibold uppercase leading-tight tracking-wide">
-              {opcion.etiqueta}
-            </span>
-          </Button>
-        );
-      })}
+        {opciones.map((opcion) => {
+          const Icono = iconoFormaPagoDesdeNombre(opcion.etiqueta);
+          const activo = opcion.id === elegido;
+          return (
+            <Button
+              key={opcion.id}
+              type="button"
+              role="radio"
+              aria-checked={activo}
+              variant={activo ? "default" : "outline"}
+              disabled={disabled}
+              className={BOTON_FORMA_PAGO_CLASS}
+              onClick={() => elegir(opcion.id)}
+            >
+              <Icono className="size-5 shrink-0" aria-hidden />
+              <span className="line-clamp-2 text-center text-[0.65rem] font-semibold uppercase leading-tight tracking-wide">
+                {opcion.etiqueta}
+              </span>
+            </Button>
+          );
+        })}
+      </div>
+      <div className="flex w-1/5 shrink-0 justify-end">
+        <Button
+          type="button"
+          variant="outline"
+          className={BOTON_VOLVER_CLASS}
+          disabled={volverDeshabilitado}
+          onClick={volver}
+        >
+          <ArrowLeft className="size-5 shrink-0" aria-hidden />
+          <span className="line-clamp-2 text-center text-[0.65rem] font-semibold uppercase leading-tight tracking-wide">
+            Volver
+          </span>
+        </Button>
+      </div>
+    </div>
     </div>
   );
+}
+
+function textoElegido(
+  pago: FinAnaCosFinaPagoItem | null,
+  cuotas: readonly CobrosCuotaItem[],
+  entidadId: string,
+  seleccion: SeleccionPasosFormaPago,
+  filtrar?: FiltrarCuotasCobro
+): string {
+  if (!pago) return "";
+  const partes = [pago.nombre];
+  const opcionesEntidad = opcionesEntidadCobro(pago);
+  if (seleccion.opcionEntidadId && opcionesEntidad.length > 1) {
+    const opcion = opcionesEntidad.find((item) => item.id === seleccion.opcionEntidadId);
+    const texto = pago.alias ? opcion?.etiqueta : opcion?.entidadNombre;
+    if (texto) partes.push(texto);
+  }
+  if (seleccion.cuotaId) {
+    const cuota = cuotasVisiblesCobro(pago, entidadId, cuotas, filtrar).find(
+      (item) => item.id === seleccion.cuotaId
+    );
+    if (cuota) partes.push(cuota.cuotas);
+  }
+  if (seleccion.metodoId) {
+    const metodo = metodosDeCuotaCobro(pago, seleccion.cuotaId).find(
+      (item) => item.id === seleccion.metodoId
+    );
+    if (metodo) partes.push(metodo.nombre);
+  }
+  return partes.join(" · ");
 }
 
 function opcionesDelPaso(
