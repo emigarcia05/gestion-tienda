@@ -2259,6 +2259,8 @@ model FinAnaCosFinaPagoCat {
    * Se infiere de `cobros_cuota_vinculos` al migrar.
    */
   aceptaCuotas              Boolean  @default(false) @map("acepta_cuotas")
+  /** FALSE: sigue en el catálogo, pero no se ofrece al registrar un pago. */
+  habilitada                Boolean  @default(true)
   createdAt                 DateTime @default(now()) @map("created_at")
   updatedAt                 DateTime @updatedAt @map("updated_at")
 

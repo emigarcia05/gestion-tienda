@@ -247,7 +247,9 @@ export default function CrearEditarCobroModal({
                 <SelectValue placeholder="Seleccionar forma de pago" />
               </SelectTrigger>
               <SelectContent>
-                {pagos.map((pago) => (
+                {pagos
+                  .filter((pago) => pago.habilitada || pago.id === pagoId)
+                  .map((pago) => (
                   <SelectItem key={pago.id} value={pago.id}>
                     {pago.nombre}
                   </SelectItem>

@@ -39,6 +39,7 @@ import {
 import {
   crearCobrosMetodo,
   crearFinAnaCosFinaPago,
+  deshabilitarFinAnaCosFinaPago,
   editarCobrosMetodo,
   editarFinAnaCosFinaPago,
   eliminarCobrosMetodo,
@@ -281,6 +282,26 @@ export async function editarFinAnaCosFinaPagoAction(
   }
 
   const res = await editarFinAnaCosFinaPago(parsed.data);
+  if (!res.success) {
+    return { ok: false, error: res.error };
+  }
+
+  revalidateRutasAnalisisMc();
+  return { ok: true, data: res.data };
+}
+
+export async function deshabilitarFinAnaCosFinaPagoAction(
+  raw: unknown
+): Promise<ActionResult<FinAnaCosFinaPagoItem>> {
+  const gate = await requireEditorFinanzas();
+  if (gate) return gate;
+
+  const parsed = eliminarFinAnaCosFinaPagoSchema.safeParse(raw);
+  if (!parsed.success) {
+    return { ok: false, error: firstZodErrorMessage(parsed.error) };
+  }
+
+  const res = await deshabilitarFinAnaCosFinaPago(parsed.data.id);
   if (!res.success) {
     return { ok: false, error: res.error };
   }

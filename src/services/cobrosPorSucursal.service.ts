@@ -40,6 +40,8 @@ export type CobrosPorSucursalPagoCatalogo = CobrosPorSucursalCatalogoItem & {
   fechaAcreditacionVariable: boolean;
   /** `cobros_forma_pago.alias`: el cobro exige ALIAS. */
   alias: boolean;
+  /** FALSE no se ofrece en un cobro nuevo. */
+  habilitada: boolean;
 };
 
 /** Opción del Select TITULAR (seguimiento fiscal): titular de `tesoreria_titulares`. */
@@ -319,7 +321,13 @@ export async function listarVistaCobrosPorSucursal(): Promise<CobrosPorSucursalV
       }),
       prisma.finAnaCosFinaPagoCat.findMany({
         orderBy: [{ nombre: "asc" }],
-        select: { id: true, nombre: true, fechaAcreditacionVariable: true, alias: true },
+        select: {
+          id: true,
+          nombre: true,
+          fechaAcreditacionVariable: true,
+          alias: true,
+          habilitada: true,
+        },
       }),
       prisma.finAnaCosFinaTerminalMarca.findMany({
         orderBy: [{ nombre: "asc" }],
@@ -381,6 +389,7 @@ export async function listarVistaCobrosPorSucursal(): Promise<CobrosPorSucursalV
       nombre: p.nombre.toLocaleUpperCase("es-AR"),
       fechaAcreditacionVariable: p.fechaAcreditacionVariable,
       alias: p.alias,
+      habilitada: p.habilitada,
     })),
     entidades: entidadesRows.map((e) => ({
       id: e.id,
@@ -403,10 +412,13 @@ export async function crearCobroPorSucursal(
 
     const pago = await prisma.finAnaCosFinaPagoCat.findUnique({
       where: { id: input.pagoId },
-      select: { id: true, nombre: true, alias: true },
+      select: { id: true, nombre: true, alias: true, habilitada: true },
     });
     if (!pago) {
       return { success: false, error: "Forma de pago inválida." };
+    }
+    if (!pago.habilitada) {
+      return { success: false, error: "Esa forma de pago está deshabilitada." };
     }
     const aliasRes = resolverAlias(pago.alias, input.alias);
     if (!aliasRes.success) return aliasRes;
@@ -671,7 +683,7 @@ export async function listarPagosCobroHabilitadosSucursal(
   }
 
   return pagos.flatMap((pago) => {
-    if (!pagosConFila.has(pago.id)) return [];
+    if (!pago.habilitada || !pagosConFila.has(pago.id)) return [];
     const esCheque = chequePorPago.get(pago.id) === true;
     const permitidas = entidadesPorPago.get(pago.id);
     if (!permitidas || permitidas.size === 0) {

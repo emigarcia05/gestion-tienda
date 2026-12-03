@@ -205,9 +205,12 @@ async function resolverDatosCobro(
 
   const pago = await prisma.finAnaCosFinaPagoCat.findUnique({
     where: { id: input.pagoId },
-    select: { id: true },
+    select: { id: true, habilitada: true },
   });
   if (!pago) return { success: false, error: "Forma de pago inválida." };
+  if (!pago.habilitada) {
+    return { success: false, error: "Esa forma de pago está deshabilitada." };
+  }
 
   const vinculosEntidad = await prisma.cobrosFormaPagoEntidad.findMany({
     where: { pagoId: input.pagoId },

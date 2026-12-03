@@ -22,6 +22,7 @@ const pagoSelect = {
   fechaAcreditacionVariable: true,
   alias: true,
   aceptaCuotas: true,
+  habilitada: true,
   entidades: {
     orderBy: { entidad: { nombre: "asc" as const } },
     select: {
@@ -45,6 +46,7 @@ type PagoRowConEntidades = {
   fechaAcreditacionVariable: boolean;
   alias: boolean;
   aceptaCuotas: boolean;
+  habilitada: boolean;
   entidades: { entidadId: string; entidad: { nombre: string } }[];
   cuotaVinculos: {
     cuota: { id: string; cuotas: string; numero: number | null; habilitada: boolean };
@@ -87,6 +89,7 @@ function mapPago(row: PagoRowConEntidades): FinAnaCosFinaPagoItem {
     fechaAcreditacionVariable: row.fechaAcreditacionVariable,
     alias: row.alias,
     aceptaCuotas: row.aceptaCuotas,
+    habilitada: row.habilitada,
     cuotasConfig: cuotasConfigDesdeVinculos(row.cuotaVinculos),
     esCheque: false,
     entidadIds: row.entidades.map((e) => e.entidadId),
@@ -211,16 +214,17 @@ async function sincronizarCuotasFormaPago(
       entidadId: fila.entidadId,
     })),
   });
-  await tx.cobrosCuotaVinculoMetodo.createMany({
-    data: deseados.flatMap((fila) =>
-      fila.metodoIds.map((metodoId) => ({
-        cuotaId: fila.cuotaId,
-        pagoId,
-        entidadId: fila.entidadId,
-        metodoId,
-      }))
-    ),
-  });
+  const metodosFilas = deseados.flatMap((fila) =>
+    fila.metodoIds.map((metodoId) => ({
+      cuotaId: fila.cuotaId,
+      pagoId,
+      entidadId: fila.entidadId,
+      metodoId,
+    }))
+  );
+  if (metodosFilas.length > 0) {
+    await tx.cobrosCuotaVinculoMetodo.createMany({ data: metodosFilas });
+  }
 }
 
 export async function ensureFinAnaCosFinaPagosSeed(): Promise<void> {
@@ -276,6 +280,7 @@ export async function crearFinAnaCosFinaPago(
           enMargenContribucion: true,
           alias: input.alias,
           aceptaCuotas: input.aceptaCuotas,
+          habilitada: input.habilitada,
           entidades:
             entidadIds.length === 0
               ? undefined
@@ -364,6 +369,7 @@ export async function editarFinAnaCosFinaPago(
           nombre,
           alias: input.alias,
           aceptaCuotas: input.aceptaCuotas,
+          habilitada: input.habilitada,
         },
       });
 
@@ -384,6 +390,24 @@ export async function editarFinAnaCosFinaPago(
     return {
       success: false,
       error: mapDbError(error, "No se pudo editar la forma de pago."),
+    };
+  }
+}
+
+export async function deshabilitarFinAnaCosFinaPago(
+  id: string
+): Promise<ServiceResult<FinAnaCosFinaPagoItem>> {
+  try {
+    const updated = await prisma.finAnaCosFinaPagoCat.update({
+      where: { id },
+      data: { habilitada: false },
+      select: pagoSelect,
+    });
+    return { success: true, data: mapPago(updated) };
+  } catch (error: unknown) {
+    return {
+      success: false,
+      error: mapDbError(error, "No se pudo deshabilitar la forma de pago."),
     };
   }
 }

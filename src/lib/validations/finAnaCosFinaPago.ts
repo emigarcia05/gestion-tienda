@@ -44,7 +44,8 @@ const entidadIdsFormaPagoSchema = z
 
 const cuotaFormaPagoSchema = z.object({
   cuotaId: prismaCuidOrUuidSchema,
-  metodoIds: z.array(prismaCuidOrUuidSchema).min(1, "Elegí al menos un método en la cuota."),
+  /** Vacío: hay un solo método y no se nombra. */
+  metodoIds: z.array(prismaCuidOrUuidSchema).default([]),
 });
 
 function exigirEntidadYCuotas(
@@ -98,6 +99,8 @@ const parametrosFormaPagoSchema = {
   alias: z.boolean().default(false),
   /** `cobros_forma_pago.acepta_cuotas`. */
   aceptaCuotas: z.boolean().default(false),
+  /** `cobros_forma_pago.habilitada`. */
+  habilitada: z.boolean().default(true),
   /** Vacío si `aceptaCuotas` es false. */
   cuotas: z.array(cuotaFormaPagoSchema).max(24).default([]),
 };

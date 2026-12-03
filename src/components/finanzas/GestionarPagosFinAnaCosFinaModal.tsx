@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/select";
 import {
   crearFinAnaCosFinaPagoAction,
+  deshabilitarFinAnaCosFinaPagoAction,
   editarFinAnaCosFinaPagoAction,
   eliminarFinAnaCosFinaPagoAction,
   listarCobrosCuotasAction,
@@ -83,6 +84,7 @@ export default function GestionarPagosFinAnaCosFinaModal({
   const [formEntidadIds, setFormEntidadIds] = useState<string[]>([]);
   const [formAlias, setFormAlias] = useState(false);
   const [formAceptaCuotas, setFormAceptaCuotas] = useState(false);
+  const [formHabilitada, setFormHabilitada] = useState(true);
   const [formCuotas, setFormCuotas] = useState<FilaCuotaForma[]>([]);
   const [pending, setPending] = useState(false);
   const [borrarTarget, setBorrarTarget] = useState<FinAnaCosFinaPagoItem | null>(null);
@@ -175,6 +177,7 @@ export default function GestionarPagosFinAnaCosFinaModal({
     setFormEntidadIds([]);
     setFormAlias(false);
     setFormAceptaCuotas(false);
+    setFormHabilitada(true);
     setFormCuotas([]);
   }
 
@@ -191,6 +194,7 @@ export default function GestionarPagosFinAnaCosFinaModal({
     setFormEntidadIds([...item.entidadIds]);
     setFormAlias(item.alias);
     setFormAceptaCuotas(item.aceptaCuotas);
+    setFormHabilitada(item.habilitada);
     setFormCuotas(
       (item.cuotasConfig ?? []).map((cuota) => nuevaFilaCuota(cuota.cuotaId, cuota.metodoIds))
     );
@@ -228,9 +232,8 @@ export default function GestionarPagosFinAnaCosFinaModal({
     (formCuotas.length > 0 &&
       cuotasElegidas.every((id) => idsCuotaPermitidos.has(id)) &&
       new Set(cuotasElegidas).size === cuotasElegidas.length &&
-      formCuotas.every(
-        (fila) =>
-          fila.metodoIds.length > 0 && fila.metodoIds.every((id) => idsMetodosPermitidos.has(id))
+      formCuotas.every((fila) =>
+        fila.metodoIds.every((id) => idsMetodosPermitidos.has(id))
       ));
   const formValido =
     formNombre.trim().length > 0 && (!pideEntidad || formEntidadIds.length > 0) && cuotasValidas;
@@ -258,6 +261,7 @@ export default function GestionarPagosFinAnaCosFinaModal({
           entidadIds: pideEntidad ? formEntidadIds : [],
           alias: formAlias,
           aceptaCuotas: formAceptaCuotas,
+          habilitada: formHabilitada,
           cuotas: cuotasPayload(),
         });
         if (!res.ok) {
@@ -271,6 +275,7 @@ export default function GestionarPagosFinAnaCosFinaModal({
           entidadIds: pideEntidad ? formEntidadIds : [],
           alias: formAlias,
           aceptaCuotas: formAceptaCuotas,
+          habilitada: formHabilitada,
           cuotas: cuotasPayload(),
         });
         if (!res.ok) {
@@ -286,6 +291,25 @@ export default function GestionarPagosFinAnaCosFinaModal({
       onCatalogoChanged?.();
     } finally {
       setPending(false);
+    }
+  }
+
+  async function confirmarDeshabilitar() {
+    if (!borrarTarget || borrando || !borrarTarget.habilitada) return;
+    setBorrando(true);
+    try {
+      const res = await deshabilitarFinAnaCosFinaPagoAction({ id: borrarTarget.id });
+      if (!res.ok) {
+        toast.error(res.error ?? "No se pudo deshabilitar.");
+        return;
+      }
+      toast.success("Forma de pago deshabilitada.");
+      markNestedDialogClosing();
+      setBorrarTarget(null);
+      await cargar();
+      onCatalogoChanged?.();
+    } finally {
+      setBorrando(false);
     }
   }
 
@@ -388,6 +412,9 @@ export default function GestionarPagosFinAnaCosFinaModal({
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-left font-medium text-foreground">
                           {pago.nombre}
+                          <span className="ml-2 text-xs font-semibold text-muted-foreground">
+                            {pago.habilitada ? "HABILITADA" : "DESHABILITADA"}
+                          </span>
                           {pago.entidadNombres.length === 0 ? (
                             <span className="ml-2 text-xs font-normal text-muted-foreground">
                               · SIN ENTIDAD
@@ -484,6 +511,12 @@ export default function GestionarPagosFinAnaCosFinaModal({
                 autoFocus
               />
             </div>
+            <ModalSiNoChoice
+              label="HABILITADA"
+              value={formHabilitada}
+              onChange={setFormHabilitada}
+              disabled={pending}
+            />
             <ModalSiNoChoice
               label="ALIAS"
               value={formAlias}
@@ -647,6 +680,14 @@ export default function GestionarPagosFinAnaCosFinaModal({
               </Button>
               <Button
                 type="button"
+                variant="outline"
+                disabled={borrando || borrarTarget?.habilitada === false}
+                onClick={() => void confirmarDeshabilitar()}
+              >
+                Deshabilitar
+              </Button>
+              <Button
+                type="button"
                 variant="destructive"
                 disabled={borrando}
                 onClick={() => void confirmarBorrar()}
@@ -658,9 +699,9 @@ export default function GestionarPagosFinAnaCosFinaModal({
         >
           <p className="text-sm text-muted-foreground">
             ¿Eliminar la forma de pago{" "}
-            <span className="font-semibold text-foreground">{borrarTarget?.nombre}</span>? Se borrarán
-            también sus filas de costos financieros y descuentos asociados. Esta acción no se puede
-            deshacer.
+            <span className="font-semibold text-foreground">{borrarTarget?.nombre}</span>? Si ya tiene
+            cobros o descuentos, no se puede borrar. Deshabilitarla la deja en el catálogo y no aparece
+            al registrar un pago.
           </p>
         </AppModal>
       </Dialog>

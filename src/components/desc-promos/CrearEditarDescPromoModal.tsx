@@ -74,6 +74,8 @@ import type { CrearDescPromoInput } from "@/lib/validations/descPromo";
 export type DescPromoOpcionPago = {
   id: string;
   nombre: string;
+  /** FALSE no se ofrece en un descuento nuevo. */
+  habilitada?: boolean;
 };
 
 export type DescPromoOpcionProductoUi = {
@@ -254,12 +256,15 @@ export default function CrearEditarDescPromoModal({
   const [saving, setSaving] = useState(false);
 
   const opcionesPago = useMemo<FiltroMultiSelectOpcion[]>(() => {
+    const vigentes = pagos.filter(
+      (pago) => pago.habilitada !== false || pagoIds.includes(pago.id)
+    );
     const lista =
       tipoDesc === "CUOTAS_SIN_INTERES"
-        ? pagos.filter((pago) => cuotasParaFormaPago(cuotas, pago.id).length > 0)
-        : pagos;
+        ? vigentes.filter((pago) => cuotasParaFormaPago(cuotas, pago.id).length > 0)
+        : vigentes;
     return lista.map((pago) => ({ value: pago.id, label: pago.nombre }));
-  }, [cuotas, pagos, tipoDesc]);
+  }, [cuotas, pagoIds, pagos, tipoDesc]);
 
   const pagosConCuotas = useMemo(
     () =>

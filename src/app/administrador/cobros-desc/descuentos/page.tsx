@@ -35,6 +35,7 @@ export default async function DescPromosDescuentosPage() {
   const pagos = pagosCat.map((pago) => ({
     id: pago.id,
     nombre: pago.nombre,
+    habilitada: pago.habilitada,
   }));
 
   return (
