@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   ALCANCES_DESC_PROMO,
   CATEGORIAS_DESC_PROMO,
+  MODOS_ALCANCE_DESC_PROMO,
   COSTO_TIPOS_DESC_PROMO,
   TIPOS_DESC_PROMO,
 } from "@/lib/descPromo";
@@ -73,6 +74,7 @@ const camposDescPromoSchema = z.object({
   fechaDesde: fechaDescPromoSchema,
   fechaHasta: fechaDescPromoSchema,
   lotes: z.array(loteDescPromoSchema).default([]),
+  modoAlcance: z.enum(MODOS_ALCANCE_DESC_PROMO),
   alcance: z.enum(ALCANCES_DESC_PROMO),
   nombre: nombreDescPromoSchema,
   descuento: descuentoDescPromoSchema,
@@ -95,8 +97,14 @@ const camposDescPromoSchema = z.object({
         .max(120, "Cada línea tiene hasta 120 caracteres.")
     )
     .max(30, "Hay demasiadas líneas."),
-  idMarca: prismaIdOptionalNullableSchema,
-  idRubro: prismaIdOptionalNullableSchema,
+  configs: z
+    .array(
+      z.object({
+        idMarca: prismaIdOptionalNullableSchema,
+        idRubro: prismaIdOptionalNullableSchema,
+      })
+    )
+    .max(24, "Hay demasiadas configuraciones."),
   codTiendas: z
     .array(listaPreciosCodTiendaSchema)
     .superRefine(idsUnicos("Hay productos duplicados.")),
@@ -151,10 +159,10 @@ function refineCategoria(
     }
     return;
   }
-  if (data.alcance !== "ITEMS") {
+  if (data.modoAlcance !== "INCLUYE" || data.alcance !== "ITEMS") {
     ctx.addIssue({
       code: "custom",
-      message: "POR STOCK solo admite alcance ÍTEMS.",
+      message: "POR STOCK solo admite alcance INCLUYE e ítems.",
     });
   }
   const codLotes = data.lotes.map((l) => l.codTienda);
@@ -223,86 +231,58 @@ function refineAlcance(
     });
   }
 
-  const marca = data.idMarca ?? null;
-  const rubro = data.idRubro ?? null;
+  const configs = data.configs.map((cfg) => ({
+    idMarca: cfg.idMarca ?? null,
+    idRubro: cfg.idRubro ?? null,
+  }));
 
-  if (data.alcance === "TODOS") {
-    if (marca || rubro) {
-      ctx.addIssue({
-        code: "custom",
-        message: "TODOS LOS ÍTEMS no lleva marca ni rubro.",
-      });
+  if (data.alcance === "ITEMS") {
+    if (data.codTiendas.length === 0) {
+      ctx.addIssue({ code: "custom", message: "Elegí al menos un producto." });
     }
-    if (data.codTiendas.length > 0) {
+    if (configs.length > 0) {
       ctx.addIssue({
         code: "custom",
-        message: "TODOS LOS ÍTEMS no lleva productos puntuales.",
+        message: "El alcance ÍTEMS no lleva marca ni rubro.",
       });
     }
     return;
   }
 
+  if (data.codTiendas.length > 0) {
+    ctx.addIssue({
+      code: "custom",
+      message: "Ese alcance no lleva productos puntuales.",
+    });
+  }
+  if (configs.length === 0) {
+    ctx.addIssue({ code: "custom", message: "Elegí al menos una configuración." });
+    return;
+  }
+
+  const claves = configs.map((cfg) => `${cfg.idMarca ?? ""}:${cfg.idRubro ?? ""}`);
+  if (new Set(claves).size !== claves.length) {
+    ctx.addIssue({ code: "custom", message: "Hay configuraciones repetidas." });
+  }
+
   if (data.alcance === "MARCA") {
-    if (!marca) {
-      ctx.addIssue({ code: "custom", message: "Elegí una marca." });
-    }
-    if (rubro) {
-      ctx.addIssue({
-        code: "custom",
-        message: "El alcance MARCA no lleva rubro.",
-      });
-    }
-    if (data.codTiendas.length > 0) {
-      ctx.addIssue({
-        code: "custom",
-        message: "El alcance MARCA no lleva productos puntuales.",
-      });
+    if (configs.some((cfg) => cfg.idMarca == null || cfg.idRubro != null)) {
+      ctx.addIssue({ code: "custom", message: "Elegí una marca en cada fila." });
     }
     return;
   }
 
   if (data.alcance === "RUBRO") {
-    if (!rubro) {
-      ctx.addIssue({ code: "custom", message: "Elegí un rubro." });
-    }
-    if (marca) {
-      ctx.addIssue({
-        code: "custom",
-        message: "El alcance RUBRO no lleva marca.",
-      });
-    }
-    if (data.codTiendas.length > 0) {
-      ctx.addIssue({
-        code: "custom",
-        message: "El alcance RUBRO no lleva productos puntuales.",
-      });
+    if (configs.some((cfg) => cfg.idRubro == null || cfg.idMarca != null)) {
+      ctx.addIssue({ code: "custom", message: "Elegí un rubro en cada fila." });
     }
     return;
   }
 
-  if (data.alcance === "MARCA_RUBRO") {
-    if (!marca) {
-      ctx.addIssue({ code: "custom", message: "Elegí una marca." });
-    }
-    if (!rubro) {
-      ctx.addIssue({ code: "custom", message: "Elegí un rubro." });
-    }
-    if (data.codTiendas.length > 0) {
-      ctx.addIssue({
-        code: "custom",
-        message: "El alcance MARCA Y RUBRO no lleva productos puntuales.",
-      });
-    }
-    return;
-  }
-
-  if (data.codTiendas.length === 0) {
-    ctx.addIssue({ code: "custom", message: "Elegí al menos un producto." });
-  }
-  if (marca || rubro) {
+  if (configs.some((cfg) => cfg.idMarca == null || cfg.idRubro == null)) {
     ctx.addIssue({
       code: "custom",
-      message: "El alcance ÍTEMS no lleva marca ni rubro.",
+      message: "Elegí un rubro y una marca en cada fila.",
     });
   }
 }

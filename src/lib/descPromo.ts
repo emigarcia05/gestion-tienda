@@ -128,22 +128,26 @@ export function textoFechaFinDescPromo(
   return formatIsoYmdDdMmYyArgentina(fila.fechaHastaIso);
 }
 
-export const ALCANCES_DESC_PROMO = [
-  "TODOS",
-  "MARCA",
-  "RUBRO",
-  "MARCA_RUBRO",
-  "ITEMS",
-] as const;
+/** Criterio del alcance. `TODOS` no se ofrece: queda solo en filas viejas. */
+export const ALCANCES_DESC_PROMO = ["MARCA", "RUBRO", "MARCA_RUBRO", "ITEMS"] as const;
 
 export type AlcanceDescPromoValor = (typeof ALCANCES_DESC_PROMO)[number];
 
 export const ETIQUETA_ALCANCE_DESC_PROMO: Record<AlcanceDescPromoValor, string> = {
-  TODOS: "TODOS LOS ÍTEMS",
   MARCA: "MARCA",
   RUBRO: "RUBRO",
   MARCA_RUBRO: "MARCA Y RUBRO",
   ITEMS: "ÍTEMS",
+};
+
+/** INCLUYE: el criterio entra. EXCLUYE: el criterio queda afuera. */
+export const MODOS_ALCANCE_DESC_PROMO = ["INCLUYE", "EXCLUYE"] as const;
+
+export type ModoAlcanceDescPromoValor = (typeof MODOS_ALCANCE_DESC_PROMO)[number];
+
+export const ETIQUETA_MODO_ALCANCE_DESC_PROMO: Record<ModoAlcanceDescPromoValor, string> = {
+  INCLUYE: "INCLUYE",
+  EXCLUYE: "EXCLUYE",
 };
 
 export type DescPromoItemRef = {
@@ -164,6 +168,14 @@ export type DescPromoFormaPagoRef = {
   cuotaEtiqueta: string | null;
 };
 
+/** Una marca, un rubro o un par rubro · marca del mismo descuento. */
+export type DescPromoConfigRef = {
+  idMarca: string | null;
+  marcaNombre: string | null;
+  idRubro: string | null;
+  rubroNombre: string | null;
+};
+
 export type DescPromoFila = {
   id: string;
   duracion: DescPromoCategoria;
@@ -175,17 +187,18 @@ export type DescPromoFila = {
   /** `YYYY-MM-DD`; solo categoría FECHA. */
   fechaDesdeIso: string | null;
   fechaHastaIso: string | null;
+  /** INCLUYE toma el criterio; EXCLUYE lo deja afuera. */
+  modoAlcance: ModoAlcanceDescPromoValor;
   alcance: AlcanceDescPromo;
+  /** Modo y criterio, por ejemplo `EXCLUYE · MARCA`. */
   alcanceEtiqueta: string;
   nombre: string;
   descuento: number;
   /** Imprime el recuadro FORMAS DE PAGO y el cartel DESCUENTO VÁLIDO ABONANDO CON. */
   enPresupuesto: boolean;
   prioridad: number;
-  idMarca: string | null;
-  marcaNombre: string | null;
-  idRubro: string | null;
-  rubroNombre: string | null;
+  /** Varias filas del mismo criterio. Vacío en ÍTEMS y en TODOS viejo. */
+  configs: DescPromoConfigRef[];
   items: DescPromoItemRef[];
   formasPago: DescPromoFormaPagoRef[];
   /** Renglones de FORMA DE PAGO EN PRESUPUESTO, en el orden del recuadro. */
@@ -203,9 +216,9 @@ export type DescPromoItemMatch = {
 export type DescPromoCandidataFactura = {
   id: string;
   prioridad: number;
+  modoAlcance: ModoAlcanceDescPromoValor;
   alcance: AlcanceDescPromo;
-  idMarca: string | null;
-  idRubro: string | null;
+  configs: { idMarca: string | null; idRubro: string | null }[];
   codTiendas: string[];
   descuento: number;
 };
@@ -226,7 +239,19 @@ export function itemTieneDescEspecial(item: {
 }
 
 export function etiquetaAlcanceDescPromo(alcance: AlcanceDescPromo): string {
+  if (alcance === "TODOS") return "TODOS LOS ÍTEMS";
   return ETIQUETA_ALCANCE_DESC_PROMO[alcance];
+}
+
+export function etiquetaModoAlcanceDescPromo(modo: ModoAlcanceDescPromoValor): string {
+  return ETIQUETA_MODO_ALCANCE_DESC_PROMO[modo];
+}
+
+export function etiquetaAlcanceCompleta(
+  modo: ModoAlcanceDescPromoValor,
+  alcance: AlcanceDescPromo
+): string {
+  return `${etiquetaModoAlcanceDescPromo(modo)} · ${etiquetaAlcanceDescPromo(alcance)}`;
 }
 
 export function claveFormaPagoCuotaDescPromo(
@@ -256,26 +281,36 @@ export function textoDescuentosDescPromo(fila: DescPromoFila): string {
   return `${fila.descuento} %`;
 }
 
+function etiquetaUnaConfigDescPromo(
+  alcance: AlcanceDescPromo,
+  cfg: DescPromoConfigRef
+): string {
+  if (alcance === "MARCA") return cfg.marcaNombre || "MARCA";
+  if (alcance === "RUBRO") return cfg.rubroNombre || "RUBRO";
+  const rubro = cfg.rubroNombre || "RUBRO";
+  const marca = cfg.marcaNombre || "MARCA";
+  return `${rubro} · ${marca}`;
+}
+
 export function etiquetaAlcanceCondicion(fila: {
+  modoAlcance?: ModoAlcanceDescPromoValor;
   alcance: AlcanceDescPromo;
-  marcaNombre?: string | null;
-  rubroNombre?: string | null;
+  configs?: readonly DescPromoConfigRef[];
   items?: DescPromoItemRef[];
 }): string {
-  if (fila.alcance === "TODOS") return ETIQUETA_ALCANCE_DESC_PROMO.TODOS;
-  if (fila.alcance === "MARCA") {
-    return fila.marcaNombre || ETIQUETA_ALCANCE_DESC_PROMO.MARCA;
+  let base: string;
+  const configs = fila.configs ?? [];
+  if (fila.alcance === "TODOS") base = "TODOS LOS ÍTEMS";
+  else if (fila.alcance === "ITEMS") {
+    const n = fila.items?.length ?? 0;
+    base = n === 1 ? "1 ÍTEM" : `${n} ÍTEMS`;
+  } else if (configs.length === 0) {
+    base = etiquetaAlcanceDescPromo(fila.alcance);
+  } else {
+    base = configs.map((cfg) => etiquetaUnaConfigDescPromo(fila.alcance, cfg)).join(" / ");
   }
-  if (fila.alcance === "RUBRO") {
-    return fila.rubroNombre || ETIQUETA_ALCANCE_DESC_PROMO.RUBRO;
-  }
-  if (fila.alcance === "MARCA_RUBRO") {
-    const marca = fila.marcaNombre || "MARCA";
-    const rubro = fila.rubroNombre || "RUBRO";
-    return `${marca} · ${rubro}`;
-  }
-  const n = fila.items?.length ?? 0;
-  return n === 1 ? "1 ÍTEM" : `${n} ÍTEMS`;
+  if (!fila.modoAlcance) return base;
+  return `${etiquetaModoAlcanceDescPromo(fila.modoAlcance)} · ${base}`;
 }
 
 export function etiquetaReglaDescPromoFactura(fila: DescPromoFila): string {
@@ -286,29 +321,42 @@ export function tituloPctDescPromoFactura(fila: DescPromoFila): string {
   return `DESC. ${fila.descuento}%`;
 }
 
-export function alcanceDescPromoMatcheaItem(
-  promo: Pick<
-    DescPromoCandidataFactura,
-    "alcance" | "idMarca" | "idRubro" | "codTiendas"
-  >,
+function criterioDescPromoContieneItem(
+  promo: Pick<DescPromoCandidataFactura, "alcance" | "configs" | "codTiendas">,
   item: DescPromoItemMatch
 ): boolean {
   if (promo.alcance === "TODOS") return true;
-  if (promo.alcance === "MARCA") {
-    return promo.idMarca != null && promo.idMarca === item.idMarca;
-  }
-  if (promo.alcance === "RUBRO") {
-    return promo.idRubro != null && promo.idRubro === item.idRubro;
-  }
-  if (promo.alcance === "MARCA_RUBRO") {
+  if (promo.alcance === "ITEMS") return promo.codTiendas.includes(item.codTienda);
+  return promo.configs.some((cfg) => {
+    if (promo.alcance === "MARCA") {
+      return cfg.idMarca != null && cfg.idMarca === item.idMarca;
+    }
+    if (promo.alcance === "RUBRO") {
+      return cfg.idRubro != null && cfg.idRubro === item.idRubro;
+    }
     return (
-      promo.idMarca != null &&
-      promo.idRubro != null &&
-      promo.idMarca === item.idMarca &&
-      promo.idRubro === item.idRubro
+      cfg.idMarca != null &&
+      cfg.idRubro != null &&
+      cfg.idMarca === item.idMarca &&
+      cfg.idRubro === item.idRubro
     );
-  }
-  return promo.codTiendas.includes(item.codTienda);
+  });
+}
+
+/**
+ * INCLUYE: el ítem entra si cumple el criterio.
+ * EXCLUYE: el ítem entra si no cumple el criterio.
+ * `TODOS` (filas viejas) entra a todos cuando el modo es INCLUYE.
+ */
+export function alcanceDescPromoMatcheaItem(
+  promo: Pick<
+    DescPromoCandidataFactura,
+    "modoAlcance" | "alcance" | "configs" | "codTiendas"
+  >,
+  item: DescPromoItemMatch
+): boolean {
+  const adentro = criterioDescPromoContieneItem(promo, item);
+  return promo.modoAlcance === "EXCLUYE" ? !adentro : adentro;
 }
 
 /** Entre las reglas que matchean el ítem, gana la de menor `prioridad` (1 = máxima). Sin match = 0 %. */
@@ -338,9 +386,12 @@ export function aCandidataFactura(fila: DescPromoFila): DescPromoCandidataFactur
   return {
     id: fila.id,
     prioridad: fila.prioridad,
+    modoAlcance: fila.modoAlcance,
     alcance: fila.alcance,
-    idMarca: fila.idMarca,
-    idRubro: fila.idRubro,
+    configs: fila.configs.map((cfg) => ({
+      idMarca: cfg.idMarca,
+      idRubro: cfg.idRubro,
+    })),
     codTiendas: fila.items
       .filter((i) => itemDescPromoAplica(fila, i))
       .map((i) => i.codTienda),
@@ -526,14 +577,19 @@ export function gruposPorPctDescPromo(
 }
 
 export function claveAlcanceGrupoDescPromo(fila: DescPromoFila): string {
+  const modo = fila.modoAlcance;
   if (fila.alcance === "ITEMS") {
-    return `ITEMS:${fila.items
+    return `${modo}:ITEMS:${fila.items
       .map((item) => item.codTienda)
       .slice()
       .sort()
       .join(",")}`;
   }
-  return `${fila.alcance}:${fila.idMarca ?? ""}:${fila.idRubro ?? ""}`;
+  const ejes = fila.configs
+    .map((cfg) => `${cfg.idMarca ?? ""}:${cfg.idRubro ?? ""}`)
+    .sort()
+    .join(",");
+  return `${modo}:${fila.alcance}:${ejes}`;
 }
 
 export type GrupoDescPromoPorAlcance = {
@@ -582,8 +638,11 @@ export function ordenarPromosPorDescFactura(
   );
 }
 
-export function esDescPromoEspecial(promo: Pick<DescPromoFila, "alcance">): boolean {
-  return promo.alcance === "ITEMS";
+/** Ítems que entran por lista. EXCLUYE deja esos códigos afuera, así que no es un desc. especial del ítem. */
+export function esDescPromoEspecial(
+  promo: Pick<DescPromoFila, "alcance" | "modoAlcance">
+): boolean {
+  return promo.modoAlcance === "INCLUYE" && promo.alcance === "ITEMS";
 }
 
 export type ItemDescPromoEspecialFactura = {

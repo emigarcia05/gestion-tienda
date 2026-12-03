@@ -53,23 +53,26 @@ export default function TablaFinAnaCosFina({ filas, esEditor, onFilaActualizada 
           <Table variant="compact">
             <TableHeader>
               <TableRow>
-                <TableHead className={cn("w-[18%]", TH_COLUMNA_CLASS)}>FORMA PAGO</TableHead>
-                <TableHead className={cn("w-[15%]", TH_COLUMNA_CLASS)}>ENTIDAD</TableHead>
-                <TableHead className={cn("w-[12%]", TH_COLUMNA_CLASS)}>CUOTAS</TableHead>
-                <TableHead className={cn("w-[16%]", TH_COLUMNA_CLASS)}>MÉTODO</TableHead>
-                <TableHead className={cn("w-[10%]", TH_COLUMNA_CLASS)}>IMP. CHEQUE</TableHead>
-                <TableHead className={cn("w-[11%]", TH_COLUMNA_CLASS)}>
+                <TableHead className={cn("w-[14%]", TH_COLUMNA_CLASS)}>FORMA PAGO</TableHead>
+                <TableHead className={cn("w-[11%]", TH_COLUMNA_CLASS)}>ENTIDAD</TableHead>
+                <TableHead className={cn("w-[10%]", TH_COLUMNA_CLASS)}>CUOTAS</TableHead>
+                <TableHead className={cn("w-[13%]", TH_COLUMNA_CLASS)}>MÉTODO</TableHead>
+                <TableHead className={cn("w-[7%]", TH_COLUMNA_CLASS)}>IMP. CHEQUE</TableHead>
+                <TableHead className={cn("w-[8%]", TH_COLUMNA_CLASS)}>DÍAS ACRED.</TableHead>
+                <TableHead className={cn("w-[8%]", TH_COLUMNA_CLASS)}>ARANCEL</TableHead>
+                <TableHead className={cn("w-[8%]", TH_COLUMNA_CLASS)}>CX FIN.</TableHead>
+                <TableHead className={cn("w-[8%]", TH_COLUMNA_CLASS)}>
                   CX TOTAL
                   <br />
                   S/ IVA
                 </TableHead>
-                <TableHead className={cn("w-[11%]", TH_COLUMNA_CLASS)}>
+                <TableHead className={cn("w-[8%]", TH_COLUMNA_CLASS)}>
                   CX TOTAL
                   <br />
                   C/ IVA
                 </TableHead>
                 {esEditor ? (
-                  <TableHead className={cn("w-[8%]", TH_COLUMNA_CLASS)}>ACC</TableHead>
+                  <TableHead className={cn("w-[5%]", TH_COLUMNA_CLASS)}>ACC</TableHead>
                 ) : null}
               </TableRow>
             </TableHeader>
@@ -97,6 +100,21 @@ export default function TablaFinAnaCosFina({ filas, esEditor, onFilaActualizada 
                         />
                       ) : null}
                     </div>
+                  </TableCell>
+                  <TableCell className="celda-datos text-center text-xs tabular-nums">
+                    {fmtCelda(fila.diasAcreditacion)}
+                  </TableCell>
+                  <TableCell className="celda-datos">
+                    <CeldaPorcentajeLectura
+                      valor={fila.arancel}
+                      etiqueta={`Arancel ${fila.terminalNombre} ${fila.pagoNombre}`}
+                    />
+                  </TableCell>
+                  <TableCell className="celda-datos">
+                    <CeldaPorcentajeLectura
+                      valor={fila.costoFinanciero}
+                      etiqueta={`Cx. financiero ${fila.terminalNombre} ${fila.pagoNombre}`}
+                    />
                   </TableCell>
                   <TableCell className="celda-datos">
                     <CeldaPorcentajeLectura

@@ -42,10 +42,10 @@ import {
 import { moverPrioridadDescPromoAction } from "@/actions/descPromo";
 import { matchByMultiTerm } from "@/lib/busqueda";
 import {
-  ALCANCES_DESC_PROMO,
   CATEGORIAS_DESC_PROMO,
-  ETIQUETA_ALCANCE_DESC_PROMO,
   ETIQUETA_CATEGORIA_DESC_PROMO,
+  ETIQUETA_MODO_ALCANCE_DESC_PROMO,
+  MODOS_ALCANCE_DESC_PROMO,
   textoDescuentosDescPromo,
   textoEstadoDescPromo,
   textoVinculosDescPromo,
@@ -108,7 +108,7 @@ export default function DescPromosPageClient({
   const itemsFiltrados = useMemo(() => {
     return items.filter((item) => {
       if (filtroCategoria && item.duracion !== filtroCategoria) return false;
-      if (filtroAlcance && item.alcance !== filtroAlcance) return false;
+      if (filtroAlcance && item.modoAlcance !== filtroAlcance) return false;
       if (!qDebounced.trim()) return true;
       return matchByMultiTerm(
         [
@@ -228,9 +228,9 @@ export default function DescPromosPageClient({
                       align="start"
                     >
                       <SelectItem value={ALCANCE_TODOS}>ALCANCE</SelectItem>
-                      {ALCANCES_DESC_PROMO.map((valor) => (
+                      {MODOS_ALCANCE_DESC_PROMO.map((valor) => (
                         <SelectItem key={valor} value={valor}>
-                          {ETIQUETA_ALCANCE_DESC_PROMO[valor]}
+                          {ETIQUETA_MODO_ALCANCE_DESC_PROMO[valor]}
                         </SelectItem>
                       ))}
                     </SelectContent>

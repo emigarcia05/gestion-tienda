@@ -8,7 +8,7 @@ import {
   estadoDescPromo,
   ETIQUETA_CATEGORIA_DESC_PROMO,
   ETIQUETA_TIPO_DESC_PROMO,
-  etiquetaAlcanceDescPromo,
+  etiquetaAlcanceCompleta,
   etiquetaFormaPagoCuotaDescPromo,
   lineasEtiquetaCuotaDescPromo,
   snapshotCobroDescPromo,
@@ -66,8 +66,15 @@ const promoInclude = Prisma.validator<Prisma.DescPromoInclude>()({
   },
   lineasPdf: { orderBy: { orden: "asc" }, select: { texto: true } },
   lineasValidaDesc: { orderBy: { orden: "asc" }, select: { texto: true } },
-  marca: { select: { nombre: true } },
-  rubro: { select: { nombre: true } },
+  configs: {
+    orderBy: { orden: "asc" },
+    select: {
+      idMarca: true,
+      idRubro: true,
+      marca: { select: { nombre: true } },
+      rubro: { select: { nombre: true } },
+    },
+  },
 });
 
 type PromoRow = Prisma.DescPromoGetPayload<{ include: typeof promoInclude }>;
@@ -104,20 +111,19 @@ function mapPromo(row: PromoRow): DescPromoFila {
     montoMaximo: row.montoMaximo,
     fechaDesdeIso: row.fechaDesde ? isoYmdFromPrismaDateOnly(row.fechaDesde) : null,
     fechaHastaIso: row.fechaHasta ? isoYmdFromPrismaDateOnly(row.fechaHasta) : null,
+    modoAlcance: row.modoAlcance,
     alcance: row.alcance,
-    alcanceEtiqueta: etiquetaAlcanceDescPromo(row.alcance),
+    alcanceEtiqueta: etiquetaAlcanceCompleta(row.modoAlcance, row.alcance),
     nombre: row.nombre,
     descuento: row.descuento,
     enPresupuesto: row.enPresupuesto,
     prioridad: row.prioridad,
-    idMarca: row.idMarca,
-    marcaNombre: row.marca
-      ? row.marca.nombre.toLocaleUpperCase("es-AR")
-      : null,
-    idRubro: row.idRubro,
-    rubroNombre: row.rubro
-      ? row.rubro.nombre.toLocaleUpperCase("es-AR")
-      : null,
+    configs: row.configs.map((cfg) => ({
+      idMarca: cfg.idMarca,
+      marcaNombre: cfg.marca ? cfg.marca.nombre.toLocaleUpperCase("es-AR") : null,
+      idRubro: cfg.idRubro,
+      rubroNombre: cfg.rubro ? cfg.rubro.nombre.toLocaleUpperCase("es-AR") : null,
+    })),
     items: row.items.map((item) => ({
       codTienda: item.codTienda,
       descripcion: (item.producto.descripcionTienda ?? "").toLocaleUpperCase("es-AR"),
@@ -158,28 +164,17 @@ function normalizarNombre(nombre: string): string {
   return nombre.trim().replace(/\s+/g, " ").toLocaleUpperCase("es-AR");
 }
 
-function ejesSegunAlcance(input: CrearDescPromoInput): {
-  idMarca: string | null;
-  idRubro: string | null;
-  codTiendas: string[];
-} {
-  if (input.alcance === "MARCA") {
-    return { idMarca: input.idMarca ?? null, idRubro: null, codTiendas: [] };
-  }
-  if (input.alcance === "RUBRO") {
-    return { idMarca: null, idRubro: input.idRubro ?? null, codTiendas: [] };
-  }
-  if (input.alcance === "MARCA_RUBRO") {
-    return {
-      idMarca: input.idMarca ?? null,
-      idRubro: input.idRubro ?? null,
-      codTiendas: [],
-    };
-  }
-  if (input.alcance === "ITEMS") {
-    return { idMarca: null, idRubro: null, codTiendas: input.codTiendas };
-  }
-  return { idMarca: null, idRubro: null, codTiendas: [] };
+function codTiendasSegunAlcance(input: CrearDescPromoInput): string[] {
+  return input.alcance === "ITEMS" ? input.codTiendas : [];
+}
+
+function dataConfigs(input: CrearDescPromoInput) {
+  if (input.alcance === "ITEMS") return [];
+  return input.configs.map((cfg, orden) => ({
+    orden,
+    idMarca: input.alcance === "RUBRO" ? null : (cfg.idMarca ?? null),
+    idRubro: input.alcance === "MARCA" ? null : (cfg.idRubro ?? null),
+  }));
 }
 
 function mapDbError(error: unknown, fallback: string): string {
@@ -271,34 +266,34 @@ async function validarVinculos(
     }
   }
 
-  const ejes = ejesSegunAlcance(input);
-  if (ejes.codTiendas.length > 0) {
+  const codTiendas = codTiendasSegunAlcance(input);
+  if (codTiendas.length > 0) {
     const n = await prisma.prodPropio.count({
-      where: { codTienda: { in: ejes.codTiendas } },
+      where: { codTienda: { in: codTiendas } },
     });
-    if (n !== ejes.codTiendas.length) {
+    if (n !== codTiendas.length) {
       return { success: false, error: "Hay productos que ya no existen." };
     }
   }
-  if (ejes.idMarca) {
-    const marca = await prisma.marca.findUnique({
-      where: { id: ejes.idMarca },
-      select: { id: true },
-    });
-    if (!marca) return { success: false, error: "La marca ya no existe." };
+  const configs = dataConfigs(input);
+  const marcas = [
+    ...new Set(configs.map((cfg) => cfg.idMarca).filter((id): id is string => id != null)),
+  ];
+  if (marcas.length > 0) {
+    const n = await prisma.marca.count({ where: { id: { in: marcas } } });
+    if (n !== marcas.length) return { success: false, error: "Hay marcas que ya no existen." };
   }
-  if (ejes.idRubro) {
-    const rubro = await prisma.prodRubro.findUnique({
-      where: { id: ejes.idRubro },
-      select: { id: true },
-    });
-    if (!rubro) return { success: false, error: "El rubro ya no existe." };
+  const rubros = [
+    ...new Set(configs.map((cfg) => cfg.idRubro).filter((id): id is string => id != null)),
+  ];
+  if (rubros.length > 0) {
+    const n = await prisma.prodRubro.count({ where: { id: { in: rubros } } });
+    if (n !== rubros.length) return { success: false, error: "Hay rubros que ya no existen." };
   }
   return { success: true, data: undefined };
 }
 
 function dataCabecera(input: CrearDescPromoInput) {
-  const ejes = ejesSegunAlcance(input);
   const conFechas = input.duracion === "FECHA";
   return {
     duracion: input.duracion,
@@ -308,11 +303,10 @@ function dataCabecera(input: CrearDescPromoInput) {
       conFechas && input.fechaDesde ? prismaDateOnlyFromIsoYmd(input.fechaDesde) : null,
     fechaHasta:
       conFechas && input.fechaHasta ? prismaDateOnlyFromIsoYmd(input.fechaHasta) : null,
+    modoAlcance: input.modoAlcance,
     alcance: input.alcance,
     descuento: input.descuento,
     enPresupuesto: input.enPresupuesto,
-    idMarca: ejes.idMarca,
-    idRubro: ejes.idRubro,
   };
 }
 
@@ -513,6 +507,7 @@ export async function listarDescPromosEspecialesPorCodigos(
   try {
     const rows = await prisma.descPromo.findMany({
       where: {
+        modoAlcance: "INCLUYE",
         alcance: "ITEMS",
         items: { some: { codTienda: { in: unicos } } },
       },
@@ -722,11 +717,12 @@ export async function crearDescPromo(
         prioridad,
         ...dataCabecera(input),
         items: {
-          create: ejesSegunAlcance(input).codTiendas.map((codTienda) => ({
+          create: codTiendasSegunAlcance(input).map((codTienda) => ({
             codTienda,
             ...(lotes.get(codTienda) ?? LOTE_VACIO),
           })),
         },
+        configs: { create: dataConfigs(input) },
         formasPago: { create: dataFormasPago(input) },
         lineasPdf: { create: dataLineasPdf(input) },
         lineasValidaDesc: { create: dataLineasValidaDesc(input) },
@@ -796,7 +792,7 @@ export async function editarDescPromo(
         WHERE i.promo_id = ${input.id}
         FOR UPDATE OF i
       `;
-      const codTiendas = ejesSegunAlcance(input).codTiendas;
+      const codTiendas = codTiendasSegunAlcance(input);
       const nuevos = new Set(codTiendas);
       const cantidadNueva = new Map(input.lotes.map((l) => [l.codTienda, l.cantidad]));
       for (const previo of previosRows) {
@@ -843,6 +839,13 @@ export async function editarDescPromo(
           where: { promoId_codTienda: { promoId: input.id, codTienda } },
           create: { promoId: input.id, codTienda, ...lote },
           update: lote,
+        });
+      }
+      await tx.descPromoConfig.deleteMany({ where: { promoId: input.id } });
+      const configs = dataConfigs(input);
+      if (configs.length > 0) {
+        await tx.descPromoConfig.createMany({
+          data: configs.map((cfg) => ({ ...cfg, promoId: input.id })),
         });
       }
       await tx.descPromoFormaPago.deleteMany({ where: { promoId: input.id } });
