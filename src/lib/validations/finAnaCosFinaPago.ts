@@ -10,13 +10,11 @@ const nombreCobrosMetodoSchema = z
 
 export const crearCobrosMetodoSchema = z.object({
   nombre: nombreCobrosMetodoSchema,
-  entidadId: prismaCuidOrUuidSchema,
 });
 
 export const editarCobrosMetodoSchema = z.object({
   id: prismaCuidOrUuidSchema,
   nombre: nombreCobrosMetodoSchema,
-  entidadId: prismaCuidOrUuidSchema,
 });
 
 export const eliminarCobrosMetodoSchema = z.object({
@@ -44,8 +42,18 @@ const entidadIdsFormaPagoSchema = z
     }
   });
 
-function exigirEntidadSiAliasOCuotas(
-  data: { alias: boolean; aceptaCuotas: boolean; entidadIds: string[] },
+const cuotaFormaPagoSchema = z.object({
+  numero: z.number().int().min(1).max(99),
+  metodoIds: z.array(prismaCuidOrUuidSchema).min(1, "Elegí al menos un método en la cuota."),
+});
+
+function exigirEntidadYCuotas(
+  data: {
+    alias: boolean;
+    aceptaCuotas: boolean;
+    entidadIds: string[];
+    cuotas: { numero: number; metodoIds: string[] }[];
+  },
   ctx: z.RefinementCtx
 ): void {
   if ((data.alias || data.aceptaCuotas) && data.entidadIds.length === 0) {
@@ -54,6 +62,33 @@ function exigirEntidadSiAliasOCuotas(
       message: "Si la forma tiene alias o acepta cuotas, elegí al menos una entidad.",
     });
   }
+  if (!data.aceptaCuotas) return;
+  if (data.cuotas.length === 0) {
+    ctx.addIssue({
+      code: "custom",
+      message: "Si acepta cuotas, configurá al menos una.",
+      path: ["cuotas"],
+    });
+    return;
+  }
+  const cantidades = new Set<number>();
+  data.cuotas.forEach((cuota, index) => {
+    if (cantidades.has(cuota.numero)) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Hay dos cuotas con la misma cantidad.",
+        path: ["cuotas", index, "numero"],
+      });
+    }
+    cantidades.add(cuota.numero);
+    if (new Set(cuota.metodoIds).size !== cuota.metodoIds.length) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Hay métodos duplicados en la cuota.",
+        path: ["cuotas", index, "metodoIds"],
+      });
+    }
+  });
 }
 
 const parametrosFormaPagoSchema = {
@@ -63,18 +98,20 @@ const parametrosFormaPagoSchema = {
   alias: z.boolean().default(false),
   /** `cobros_forma_pago.acepta_cuotas`. */
   aceptaCuotas: z.boolean().default(false),
+  /** Vacío si `aceptaCuotas` es false. */
+  cuotas: z.array(cuotaFormaPagoSchema).max(24).default([]),
 };
 
 export const crearFinAnaCosFinaPagoSchema = z
   .object(parametrosFormaPagoSchema)
-  .superRefine(exigirEntidadSiAliasOCuotas);
+  .superRefine(exigirEntidadYCuotas);
 
 export const editarFinAnaCosFinaPagoSchema = z
   .object({
     id: prismaCuidOrUuidSchema,
     ...parametrosFormaPagoSchema,
   })
-  .superRefine(exigirEntidadSiAliasOCuotas);
+  .superRefine(exigirEntidadYCuotas);
 
 export const eliminarFinAnaCosFinaPagoSchema = z.object({
   id: prismaCuidOrUuidSchema,

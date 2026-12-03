@@ -9,12 +9,16 @@ import {
   Smartphone,
 } from "lucide-react";
 
-/** Ítem de `cobros_metodos`. Pertenece a una entidad. */
+/** Ítem de `cobros_metodos`. Catálogo global: solo el nombre. */
 export type CobrosMetodoItem = {
   id: string;
   nombre: string;
-  entidadId: string;
-  entidadNombre: string;
+};
+
+/** Cantidad de cuotas de una forma y los métodos del catálogo que esa cantidad acepta. */
+export type CuotaFormaPagoConfig = {
+  numero: number;
+  metodoIds: string[];
 };
 
 /** Ítem del catálogo `cobros_forma_pago` (con entidades N:M). */
@@ -48,6 +52,11 @@ export type FinAnaCosFinaPagoItem = {
   alias: boolean;
   /** `cobros_forma_pago.acepta_cuotas`. Exige entidad y cuotas configuradas. */
   aceptaCuotas: boolean;
+  /**
+   * Cuotas de esta forma: cantidad y métodos aceptados.
+   * El listado por sucursal no lo trae.
+   */
+  cuotasConfig?: CuotaFormaPagoConfig[];
   /**
    * Overlay de `cobros_vinc_cajas.es_cheque` al listar formas de una sucursal.
    * En el catálogo global queda false.

@@ -332,7 +332,6 @@ export default function FinAnaCosFinaPageClient({
       <GestionarMetodosFinAnaCosFinaModal
         open={openGestionarMetodos}
         onOpenChange={setOpenGestionarMetodos}
-        entidadesIniciales={marcas}
         esEditor={esEditor}
         onCatalogoChanged={handleCatalogoMarcasChanged}
       />

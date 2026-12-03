@@ -2230,7 +2230,6 @@ model FinAnaCosFinaTerminalMarca {
   filas                FinAnaCosFina[]
   formasPago           CobrosFormaPagoEntidad[]
   cuotaVinculos        CobrosCuotaVinculo[]
-  metodos              CobrosMetodo[]
   cobrosPorSucursal    CobrosPorSucursal[]
   movimientosTesoreria TesoreriaMovimiento[]
   cxFinanciero         BalCxFinanciero[]
@@ -2491,6 +2490,7 @@ model CobrosCuotaVinculo {
   cuota   CobrosCuota                @relation(fields: [cuotaId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   pago    FinAnaCosFinaPagoCat       @relation(fields: [pagoId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   entidad FinAnaCosFinaTerminalMarca @relation(fields: [entidadId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  metodos CobrosCuotaVinculoMetodo[]
 
   @@id([cuotaId, pagoId, entidadId], map: "cobros_cuota_vinculos_pkey")
   @@index([pagoId], map: "cobros_cuota_vinculos_pago_id_idx")
@@ -2499,21 +2499,36 @@ model CobrosCuotaVinculo {
 }
 
 /**
- * Método de una entidad (`cobros_entidades`). Una entidad tiene muchos; el nombre es único dentro de esa entidad.
+ * Métodos de la entidad aceptados en una cuota de una forma de pago.
+ * El método tiene que ser de esa misma entidad.
+ */
+model CobrosCuotaVinculoMetodo {
+  cuotaId   String @map("cuota_id")
+  pagoId    String @map("pago_id")
+  entidadId String @map("entidad_id")
+  metodoId  String @map("metodo_id")
+
+  vinculo CobrosCuotaVinculo @relation(fields: [cuotaId, pagoId, entidadId], references: [cuotaId, pagoId, entidadId], onDelete: Cascade, onUpdate: Cascade)
+  metodo  CobrosMetodo       @relation(fields: [metodoId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@id([cuotaId, pagoId, entidadId, metodoId], map: "cobros_cuota_vinculo_metodos_pkey")
+  @@index([metodoId], map: "cobros_cuota_vinculo_metodos_metodo_id_idx")
+  @@map("cobros_cuota_vinculo_metodos")
+}
+
+/**
+ * Catálogo global de métodos de cobro. El nombre es único. No pertenece a una entidad.
  */
 model CobrosMetodo {
   id         String   @id @default(cuid())
-  nombre     String
+  nombre     String   @unique(map: "cobros_metodos_nombre_key")
   orden      Int      @default(0)
   habilitada Boolean  @default(true)
-  entidadId  String   @map("entidad_id")
   createdAt  DateTime @default(now()) @map("created_at")
   updatedAt  DateTime @updatedAt @map("updated_at")
 
-  entidad FinAnaCosFinaTerminalMarca @relation(fields: [entidadId], references: [id], onDelete: Cascade)
+  cuotaVinculos CobrosCuotaVinculoMetodo[]
 
-  @@unique([entidadId, nombre], map: "cobros_metodos_entidad_nombre_key")
-  @@index([entidadId], map: "cobros_metodos_entidad_id_idx")
   @@map("cobros_metodos")
 }
 

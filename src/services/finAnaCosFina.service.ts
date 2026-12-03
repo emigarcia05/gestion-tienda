@@ -17,7 +17,7 @@ export type FinAnaCosFinaItem = {
   cuotaId: string | null;
   /** Etiqueta del catálogo `cobros_cuotas.cuotas`; null si el par todavía no tiene cuota. */
   cuotas: string | null;
-  /** Nombres de `cobros_metodos` de la entidad de la fila. */
+  /** Métodos aceptados en esta cuota (`cobros_cuota_vinculo_metodos`). Vacío si la fila no tiene cuota. */
   metodoNombres: string[];
   diasAcreditacion: number | null;
   arancel: number;
@@ -33,11 +33,6 @@ const FIN_ANA_COS_FINA_INCLUDE = {
     select: {
       nombre: true,
       orden: true,
-      metodos: {
-        where: { habilitada: true },
-        orderBy: { nombre: "asc" as const },
-        select: { nombre: true },
-      },
     },
   },
   pago: { select: { nombre: true } },
@@ -54,12 +49,23 @@ type FinAnaCosFinaRow = {
   diasAcreditacion: number | null;
   arancel: Prisma.Decimal;
   costoFinanciero: Prisma.Decimal;
-  terminal: { nombre: string; orden: number; metodos: { nombre: string }[] } | null;
+  terminal: { nombre: string; orden: number } | null;
   pago: { nombre: string };
   cuota: { cuotas: string } | null;
 };
 
-function mapRow(row: FinAnaCosFinaRow): FinAnaCosFinaItem {
+function claveMetodosCuota(
+  entidadId: string | null,
+  pagoId: string,
+  cuotaId: string | null
+): string {
+  return `${entidadId ?? ""}:${pagoId}:${cuotaId ?? ""}`;
+}
+
+function mapRow(
+  row: FinAnaCosFinaRow,
+  metodosPorClave: ReadonlyMap<string, string[]>
+): FinAnaCosFinaItem {
   return {
     id: row.id,
     habilitado: row.habilitado,
@@ -71,7 +77,8 @@ function mapRow(row: FinAnaCosFinaRow): FinAnaCosFinaItem {
     pagoNombre: row.pago.nombre.toUpperCase(),
     cuotaId: row.cuotaId,
     cuotas: row.cuota?.cuotas ?? null,
-    metodoNombres: (row.terminal?.metodos ?? []).map((metodo) => metodo.nombre.toLocaleUpperCase("es-AR")),
+    metodoNombres:
+      metodosPorClave.get(claveMetodosCuota(row.terminalId, row.pagoId, row.cuotaId)) ?? [],
     diasAcreditacion: row.diasAcreditacion,
     arancel: decimalToNumber(row.arancel),
     costoFinanciero: decimalToNumber(row.costoFinanciero),
@@ -99,12 +106,36 @@ export async function ensureFinAnaCosFinaSeed(): Promise<void> {
   });
 }
 
+async function metodosAceptadosPorClave(): Promise<Map<string, string[]>> {
+  const links = await prisma.cobrosCuotaVinculoMetodo.findMany({
+    where: { metodo: { habilitada: true } },
+    select: {
+      cuotaId: true,
+      pagoId: true,
+      entidadId: true,
+      metodo: { select: { nombre: true } },
+    },
+    orderBy: { metodo: { nombre: "asc" } },
+  });
+  const map = new Map<string, string[]>();
+  for (const link of links) {
+    const clave = claveMetodosCuota(link.entidadId, link.pagoId, link.cuotaId);
+    const lista = map.get(clave) ?? [];
+    lista.push(link.metodo.nombre.toLocaleUpperCase("es-AR"));
+    map.set(clave, lista);
+  }
+  return map;
+}
+
 export async function listarFinAnaCosFina(): Promise<FinAnaCosFinaItem[]> {
   await ensureFinAnaCosFinaSeed();
-  const rows = await prisma.finAnaCosFina.findMany({
-    include: FIN_ANA_COS_FINA_INCLUDE,
-  });
-  return sortItems(rows.map(mapRow));
+  const [rows, metodosPorClave] = await Promise.all([
+    prisma.finAnaCosFina.findMany({
+      include: FIN_ANA_COS_FINA_INCLUDE,
+    }),
+    metodosAceptadosPorClave(),
+  ]);
+  return sortItems(rows.map((row) => mapRow(row, metodosPorClave)));
 }
 
 export async function actualizarFinAnaCosFina(
@@ -134,6 +165,7 @@ export async function actualizarFinAnaCosFina(
     data,
     include: FIN_ANA_COS_FINA_INCLUDE,
   });
+  const metodosPorClave = await metodosAceptadosPorClave();
 
-  return mapRow(updated);
+  return mapRow(updated, metodosPorClave);
 }

@@ -13,11 +13,12 @@ import {
   crearFinAnaCosFinaPagoAction,
   editarFinAnaCosFinaPagoAction,
   eliminarFinAnaCosFinaPagoAction,
+  listarCobrosMetodosAction,
   listarFinAnaCosFinaPagosAction,
   listarFinAnaCosFinaTerminalesMarcasAction,
 } from "@/actions/finAnaCosFina";
 import { matchByMultiTerm } from "@/lib/busqueda";
-import type { FinAnaCosFinaPagoItem } from "@/lib/finAnaCosFinaPagos";
+import type { CobrosMetodoItem, FinAnaCosFinaPagoItem } from "@/lib/finAnaCosFinaPagos";
 import type { FinAnaCosFinaTerminalMarcaItem } from "@/lib/finAnaCosFinaTerminalesMarcas";
 import { TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
@@ -37,6 +38,27 @@ const LIST_ROW_ICON_BTN_CLASS = cn(
   "h-9 w-9 min-h-9 max-h-9"
 );
 
+const MAX_CUOTAS_FORMA = 24;
+
+type FilaCuotaForma = {
+  key: string;
+  cant: string;
+  metodoIds: string[];
+};
+
+let filaCuotaSeq = 0;
+
+function nuevaFilaCuota(cant = "", metodoIds: string[] = []): FilaCuotaForma {
+  filaCuotaSeq += 1;
+  return { key: `cuota-${filaCuotaSeq}`, cant, metodoIds };
+}
+
+function cantCuotasValida(texto: string): number | null {
+  if (!/^\d+$/.test(texto)) return null;
+  const cant = Number.parseInt(texto, 10);
+  return Number.isFinite(cant) && cant >= 1 && cant <= 99 ? cant : null;
+}
+
 export default function GestionarPagosFinAnaCosFinaModal({
   open,
   onOpenChange,
@@ -48,6 +70,7 @@ export default function GestionarPagosFinAnaCosFinaModal({
   const [items, setItems] = useState<FinAnaCosFinaPagoItem[]>(pagosIniciales);
   const [entidades, setEntidades] =
     useState<FinAnaCosFinaTerminalMarcaItem[]>(entidadesIniciales);
+  const [metodos, setMetodos] = useState<CobrosMetodoItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [busqueda, setBusqueda] = useState("");
   const [formOpen, setFormOpen] = useState(false);
@@ -56,6 +79,7 @@ export default function GestionarPagosFinAnaCosFinaModal({
   const [formEntidadIds, setFormEntidadIds] = useState<string[]>([]);
   const [formAlias, setFormAlias] = useState(false);
   const [formAceptaCuotas, setFormAceptaCuotas] = useState(false);
+  const [formCuotas, setFormCuotas] = useState<FilaCuotaForma[]>([]);
   const [pending, setPending] = useState(false);
   const [borrarTarget, setBorrarTarget] = useState<FinAnaCosFinaPagoItem | null>(null);
   const [borrando, setBorrando] = useState(false);
@@ -73,9 +97,10 @@ export default function GestionarPagosFinAnaCosFinaModal({
   const cargar = useCallback(async () => {
     setLoading(true);
     try {
-      const [resPagos, resEntidades] = await Promise.all([
+      const [resPagos, resEntidades, resMetodos] = await Promise.all([
         listarFinAnaCosFinaPagosAction(),
         listarFinAnaCosFinaTerminalesMarcasAction(),
+        listarCobrosMetodosAction(),
       ]);
       if (!resPagos.ok) {
         toast.error(resPagos.error ?? "No se pudieron cargar las formas de pago.");
@@ -88,6 +113,12 @@ export default function GestionarPagosFinAnaCosFinaModal({
         setEntidades([]);
       } else {
         setEntidades(resEntidades.data);
+      }
+      if (!resMetodos.ok) {
+        toast.error(resMetodos.error ?? "No se pudieron cargar los métodos.");
+        setMetodos([]);
+      } else {
+        setMetodos(resMetodos.data);
       }
     } finally {
       setLoading(false);
@@ -105,6 +136,7 @@ export default function GestionarPagosFinAnaCosFinaModal({
     setFormEntidadIds([]);
     setFormAlias(false);
     setFormAceptaCuotas(false);
+    setFormCuotas([]);
     setBorrarTarget(null);
     void cargar();
     // Solo al abrir: no resetear en refresh de props.
@@ -132,6 +164,7 @@ export default function GestionarPagosFinAnaCosFinaModal({
     setFormEntidadIds([]);
     setFormAlias(false);
     setFormAceptaCuotas(false);
+    setFormCuotas([]);
   }
 
   function abrirCrear() {
@@ -147,11 +180,49 @@ export default function GestionarPagosFinAnaCosFinaModal({
     setFormEntidadIds([...item.entidadIds]);
     setFormAlias(item.alias);
     setFormAceptaCuotas(item.aceptaCuotas);
+    setFormCuotas(
+      (item.cuotasConfig ?? []).map((cuota) => nuevaFilaCuota(String(cuota.numero), cuota.metodoIds))
+    );
     setFormOpen(true);
   }
 
   const pideEntidad = formAlias || formAceptaCuotas;
-  const formValido = formNombre.trim().length > 0 && (!pideEntidad || formEntidadIds.length > 0);
+  const opcionesMetodos = useMemo(
+    () =>
+      [...metodos]
+        .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"))
+        .map((metodo) => ({ value: metodo.id, label: metodo.nombre })),
+    [metodos]
+  );
+  const idsMetodosPermitidos = useMemo(
+    () => new Set(metodos.map((metodo) => metodo.id)),
+    [metodos]
+  );
+  const numerosCuota = formCuotas.map((fila) => cantCuotasValida(fila.cant));
+  const cuotasValidas =
+    !formAceptaCuotas ||
+    (formCuotas.length > 0 &&
+      numerosCuota.every((numero) => numero != null) &&
+      new Set(numerosCuota).size === numerosCuota.length &&
+      formCuotas.every(
+        (fila) =>
+          fila.metodoIds.length > 0 && fila.metodoIds.every((id) => idsMetodosPermitidos.has(id))
+      ));
+  const formValido =
+    formNombre.trim().length > 0 && (!pideEntidad || formEntidadIds.length > 0) && cuotasValidas;
+
+  function cuotasPayload(): { numero: number; metodoIds: string[] }[] {
+    if (!formAceptaCuotas) return [];
+    return formCuotas.flatMap((fila) => {
+      const numero = cantCuotasValida(fila.cant);
+      if (numero == null) return [];
+      return [{ numero, metodoIds: fila.metodoIds }];
+    });
+  }
+
+  function cambiarEntidades(ids: string[]) {
+    setFormEntidadIds(ids);
+  }
 
   async function handleGuardarForm() {
     if (!esEditor || !formValido || pending) return;
@@ -161,9 +232,10 @@ export default function GestionarPagosFinAnaCosFinaModal({
         const res = await editarFinAnaCosFinaPagoAction({
           id: editingItem.id,
           nombre: formNombre,
-          entidadIds: formEntidadIds,
+          entidadIds: pideEntidad ? formEntidadIds : [],
           alias: formAlias,
           aceptaCuotas: formAceptaCuotas,
+          cuotas: cuotasPayload(),
         });
         if (!res.ok) {
           toast.error(res.error ?? "No se pudo guardar.");
@@ -173,9 +245,10 @@ export default function GestionarPagosFinAnaCosFinaModal({
       } else {
         const res = await crearFinAnaCosFinaPagoAction({
           nombre: formNombre,
-          entidadIds: formEntidadIds,
+          entidadIds: pideEntidad ? formEntidadIds : [],
           alias: formAlias,
           aceptaCuotas: formAceptaCuotas,
+          cuotas: cuotasPayload(),
         });
         if (!res.ok) {
           toast.error(res.error ?? "No se pudo crear la forma de pago.");
@@ -351,7 +424,7 @@ export default function GestionarPagosFinAnaCosFinaModal({
       >
         <AppModal
           title={editingItem ? "EDITAR FORMA DE PAGO" : "NUEVA FORMA DE PAGO"}
-          size="md"
+          size="lg"
           scrollBody
           actions={
             <div className="flex w-full justify-end gap-2">
@@ -388,26 +461,6 @@ export default function GestionarPagosFinAnaCosFinaModal({
                 autoFocus
               />
             </div>
-            <div className="flex flex-col gap-1">
-              <ModalMicroLabel>SELECCIONAR ENTIDADES</ModalMicroLabel>
-              {entidades.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
-                  No hay entidades. Creá una desde Gestionar Entidades.
-                </p>
-              ) : (
-                <FiltroMultiSelect
-                  opciones={entidades.map((entidad) => ({
-                    value: entidad.id,
-                    label: entidad.nombre,
-                  }))}
-                  selected={formEntidadIds}
-                  onChange={setFormEntidadIds}
-                  placeholder="SELECCIONAR ENTIDADES"
-                  ariaLabel="Seleccionar entidades"
-                  disabled={pending}
-                />
-              )}
-            </div>
             <ModalSiNoChoice
               label="ALIAS"
               value={formAlias}
@@ -417,9 +470,111 @@ export default function GestionarPagosFinAnaCosFinaModal({
             <ModalSiNoChoice
               label="ACEPTA CUOTAS"
               value={formAceptaCuotas}
-              onChange={setFormAceptaCuotas}
+              onChange={(value) => {
+                setFormAceptaCuotas(value);
+                if (value && formCuotas.length === 0) setFormCuotas([nuevaFilaCuota()]);
+              }}
               disabled={pending}
             />
+            {pideEntidad ? (
+              <div className="flex flex-col gap-1">
+                <ModalMicroLabel>Entidad</ModalMicroLabel>
+                {entidades.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">
+                    No hay entidades. Cargá una desde Gestionar Entidades.
+                  </p>
+                ) : (
+                  <FiltroMultiSelect
+                    opciones={entidades.map((entidad) => ({
+                      value: entidad.id,
+                      label: entidad.nombre,
+                    }))}
+                    selected={formEntidadIds}
+                    onChange={cambiarEntidades}
+                    placeholder="SELECCIONAR ENTIDADES"
+                    ariaLabel="Seleccionar entidades"
+                    disabled={pending}
+                  />
+                )}
+              </div>
+            ) : null}
+            {formAceptaCuotas ? (
+              <div className="flex flex-col gap-2">
+                <ModalMicroLabel>Cuotas</ModalMicroLabel>
+                {opcionesMetodos.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">
+                    No hay métodos. Cargalos en Gestionar Métodos.
+                  </p>
+                ) : (
+                  <>
+                  {formCuotas.map((fila) => {
+                    const cant = cantCuotasValida(fila.cant);
+                    return (
+                      <div key={fila.key} className="flex items-center gap-2">
+                        <Input
+                          value={fila.cant}
+                          inputMode="numeric"
+                          placeholder="1"
+                          disabled={pending}
+                          aria-label="Cantidad de cuotas"
+                          className="w-16 shrink-0 text-center"
+                          onChange={(event) => {
+                            const digitos = event.target.value.replace(/\D/g, "").slice(0, 2);
+                            setFormCuotas((prev) =>
+                              prev.map((actual) =>
+                                actual.key === fila.key ? { ...actual, cant: digitos } : actual
+                              )
+                            );
+                          }}
+                        />
+                        <span className="w-16 shrink-0 text-xs font-semibold uppercase text-foreground">
+                          {cant === 1 ? "Cuota" : "Cuotas"}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <FiltroMultiSelect
+                            opciones={opcionesMetodos}
+                            selected={fila.metodoIds}
+                            onChange={(metodoIds) =>
+                              setFormCuotas((prev) =>
+                                prev.map((actual) =>
+                                  actual.key === fila.key ? { ...actual, metodoIds } : actual
+                                )
+                              )
+                            }
+                            placeholder="MÉTODOS"
+                            ariaLabel="Métodos aceptados en la cuota"
+                            disabled={pending}
+                          />
+                        </div>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="icon"
+                          aria-label="Quitar cuota"
+                          disabled={pending}
+                          onClick={() =>
+                            setFormCuotas((prev) => prev.filter((actual) => actual.key !== fila.key))
+                          }
+                        >
+                          <Trash2 className="h-4 w-4" aria-hidden />
+                        </Button>
+                      </div>
+                    );
+                  })}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="self-start"
+                    disabled={pending || formCuotas.length >= MAX_CUOTAS_FORMA}
+                    onClick={() => setFormCuotas((prev) => [...prev, nuevaFilaCuota()])}
+                  >
+                    <Plus aria-hidden />
+                    Nueva Cuota
+                  </Button>
+                  </>
+                )}
+              </div>
+            ) : null}
           </div>
         </AppModal>
       </Dialog>
