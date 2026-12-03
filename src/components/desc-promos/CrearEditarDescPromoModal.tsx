@@ -419,7 +419,7 @@ export default function CrearEditarDescPromoModal({
   }
 
   async function handleSubmit() {
-    if (!puedeGuardar || saving || descuento == null || alcance === "") return;
+    if (!puedeGuardar || saving || descuento == null) return;
     const pagosValidos = new Set(opcionesPago.map((opcion) => opcion.value));
     setSaving(true);
     const vinculosCobro = pagoIds.filter((pagoId) => pagosValidos.has(pagoId)).flatMap(
@@ -459,13 +459,12 @@ export default function CrearEditarDescPromoModal({
       enPresupuesto,
       lineasPdf: lineasPdf.map((linea) => linea.trim()).filter((linea) => linea.length > 0),
       lineasValidaDesc: lineasValidaDesc.map((linea) => linea.trim()).filter((linea) => linea.length > 0),
-      configs:
-        pideItems || alcance === ""
-          ? []
-          : configs.map((cfg) => ({
-              idMarca: pideMarca ? cfg.idMarca : null,
-              idRubro: pideRubro ? cfg.idRubro : null,
-            })),
+      configs: pideItems
+        ? []
+        : configs.map((cfg) => ({
+            idMarca: pideMarca ? cfg.idMarca : null,
+            idRubro: pideRubro ? cfg.idRubro : null,
+          })),
       codTiendas: pideItems ? codTiendas : [],
       vinculosCobro,
     };
