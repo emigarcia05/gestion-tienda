@@ -123,6 +123,8 @@ export type OpcionEntidadCobro = {
   etiqueta: string;
   /** Alias o entidad, sin la etiqueta PRIORITARIO. */
   etiquetaBase: string;
+  /** Alias del titular al que más le falta cobrar. El botón lo muestra sobre el borde. */
+  prioritario: boolean;
 };
 
 /** Opciones del select de cobro. Cada alias es una opción. El PRIORITARIO queda primero. */
@@ -143,14 +145,17 @@ export function opcionesEntidadCobro(pago: FinAnaCosFinaPagoItem): OpcionEntidad
     };
   });
   opciones.sort((a, b) => Number(b.prioritario) - Number(a.prioritario) || a.indice - b.indice);
-  return opciones.map(({ id, entidadId, entidadNombre, alias, etiqueta, etiquetaBase }) => ({
-    id,
-    entidadId,
-    entidadNombre,
-    alias,
-    etiqueta,
-    etiquetaBase,
-  }));
+  return opciones.map(
+    ({ id, entidadId, entidadNombre, alias, etiqueta, etiquetaBase, prioritario }) => ({
+      id,
+      entidadId,
+      entidadNombre,
+      alias,
+      etiqueta,
+      etiquetaBase,
+      prioritario,
+    })
+  );
 }
 
 export function opcionEntidadCobroPorId(

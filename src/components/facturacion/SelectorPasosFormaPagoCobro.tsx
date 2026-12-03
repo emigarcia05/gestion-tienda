@@ -2,6 +2,7 @@
 
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import type { CobrosCuotaItem } from "@/lib/cobrosCuotas";
 import {
   iconoFormaPagoDesdeNombre,
@@ -21,8 +22,6 @@ import {
 
 const BOTON_FORMA_PAGO_CLASS =
   "h-16 w-[6.5rem] shrink-0 flex-col gap-1 whitespace-normal border border-primary px-2 py-1.5";
-const BOTON_VOLVER_CLASS =
-  "h-16 w-full flex-col gap-1 whitespace-normal border border-primary px-2 py-1.5";
 
 const ETIQUETA_PASO: Record<PasoFormaPagoId, string> = {
   forma: "Forma de pago",
@@ -35,6 +34,7 @@ const ETIQUETA_PASO: Record<PasoFormaPagoId, string> = {
 type OpcionPaso = {
   id: string;
   etiqueta: string;
+  prioritario?: boolean;
 };
 
 interface Props {
@@ -74,6 +74,7 @@ export default function SelectorPasosFormaPagoCobro({
           ? seleccion.cuotaId
           : seleccion.metodoId;
   const volverDeshabilitado = disabled || (paso === "forma" && !seleccion.pagoId && !onVolverRaiz);
+  const hayPrioritario = opciones.some((opcion) => opcion.prioritario);
   const elegidoTexto = textoElegido(pago, cuotas, entidadId, seleccion, filtrarCuotas);
 
   function elegir(opcionId: string) {
@@ -115,27 +116,36 @@ export default function SelectorPasosFormaPagoCobro({
       <div
         role="radiogroup"
         aria-label={etiqueta}
-        className="flex min-w-0 flex-1 flex-wrap items-center justify-center gap-2"
+        className={cn(
+          "flex min-w-0 flex-1 flex-wrap items-center justify-center gap-2",
+          hayPrioritario && "pt-3"
+        )}
       >
         {opciones.map((opcion) => {
           const Icono = iconoFormaPagoDesdeNombre(opcion.etiqueta);
           const activo = opcion.id === elegido;
           return (
-            <Button
-              key={opcion.id}
-              type="button"
-              role="radio"
-              aria-checked={activo}
-              variant={activo ? "default" : "outline"}
-              disabled={disabled}
-              className={BOTON_FORMA_PAGO_CLASS}
-              onClick={() => elegir(opcion.id)}
-            >
-              <Icono className="size-5 shrink-0" aria-hidden />
-              <span className="line-clamp-2 text-center text-[0.65rem] font-semibold uppercase leading-tight tracking-wide">
-                {opcion.etiqueta}
-              </span>
-            </Button>
+            <div key={opcion.id} className="relative">
+              {opcion.prioritario ? (
+                <span className="pointer-events-none absolute left-1/2 top-0 z-10 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap bg-background px-1 text-[0.55rem] font-semibold uppercase leading-none tracking-wide text-primary">
+                  Prioritario
+                </span>
+              ) : null}
+              <Button
+                type="button"
+                role="radio"
+                aria-checked={activo}
+                variant={activo ? "default" : "outline"}
+                disabled={disabled}
+                className={BOTON_FORMA_PAGO_CLASS}
+                onClick={() => elegir(opcion.id)}
+              >
+                <Icono className="size-5 shrink-0" aria-hidden />
+                <span className="line-clamp-2 text-center text-[0.65rem] font-semibold uppercase leading-tight tracking-wide">
+                  {opcion.etiqueta}
+                </span>
+              </Button>
+            </div>
           );
         })}
       </div>
@@ -143,7 +153,7 @@ export default function SelectorPasosFormaPagoCobro({
         <Button
           type="button"
           variant="outline"
-          className={BOTON_VOLVER_CLASS}
+          className={BOTON_FORMA_PAGO_CLASS}
           disabled={volverDeshabilitado}
           onClick={volver}
         >
@@ -170,7 +180,7 @@ function textoElegido(
   const opcionesEntidad = opcionesEntidadCobro(pago);
   if (seleccion.opcionEntidadId && opcionesEntidad.length > 1) {
     const opcion = opcionesEntidad.find((item) => item.id === seleccion.opcionEntidadId);
-    const texto = pago.alias ? opcion?.etiqueta : opcion?.entidadNombre;
+    const texto = pago.alias ? opcion?.etiquetaBase : opcion?.entidadNombre;
     if (texto) partes.push(texto);
   }
   if (seleccion.cuotaId) {
@@ -204,7 +214,8 @@ function opcionesDelPaso(
   if (paso === "alias" || paso === "entidad") {
     return opcionesEntidadCobro(pago).map((opcion) => ({
       id: opcion.id,
-      etiqueta: paso === "alias" ? opcion.etiqueta : opcion.entidadNombre,
+      etiqueta: paso === "alias" ? opcion.etiquetaBase : opcion.entidadNombre,
+      prioritario: paso === "alias" && opcion.prioritario,
     }));
   }
   if (paso === "cuota") {

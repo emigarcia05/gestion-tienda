@@ -129,6 +129,13 @@ export default function FacturaComprobanteCobrosModal({
       filtrarCuotasCatalogoPorDescPromo(lista, id, esNotaCredito ? null : descuento),
     [descuento, esNotaCredito]
   );
+  const seleccionCobroCompleta =
+    errorSeleccionFormaPago(
+      pagoSel,
+      { pagoId, opcionEntidadId: entidadId, cuotaId, metodoId },
+      cuotas,
+      filtrarCuotasCobro
+    ) === null;
   const historialNc = useMemo(() => {
     const asign = (vistaNc?.asignaciones ?? []).map((fila) => ({
       kind: "asig" as const,
@@ -590,7 +597,7 @@ export default function FacturaComprobanteCobrosModal({
                   <Button
                     type="button"
                     className="h-9 shrink-0 gap-2"
-                    disabled={guardando}
+                    disabled={guardando || !seleccionCobroCompleta}
                     onClick={() => void persistirCobro()}
                   >
                     <Plus className="size-4 shrink-0" aria-hidden />
@@ -727,7 +734,7 @@ export default function FacturaComprobanteCobrosModal({
                   <Button
                     type="button"
                     className="h-9 shrink-0 gap-2"
-                    disabled={guardando}
+                    disabled={guardando || !seleccionCobroCompleta}
                     onClick={() => void persistirCobro()}
                   >
                     <Plus className="size-4 shrink-0" aria-hidden />

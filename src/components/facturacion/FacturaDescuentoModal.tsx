@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { Eye } from "lucide-react";
+import { ArrowLeft, Eye } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -28,7 +28,6 @@ import {
   etiquetaAlcanceCondicion,
   etiquetaFormaPagoCuotaDescPromo,
   filtrarPromosDescPromoFactura,
-  lineasEtiquetaCuotaDescPromo,
   mediosPagoUnicosDescPromo,
   ordenarPromosPorDescFactura,
   snapshotCobroDescPromo,
@@ -64,8 +63,6 @@ const VISTA_BTN_CLASS =
   "h-10 min-w-0 flex-1 rounded-none border-0 shadow-none";
 const BOTON_FORMA_PAGO_CLASS =
   "h-16 w-[6.5rem] shrink-0 flex-col gap-1 whitespace-normal border border-primary px-2 py-1.5";
-const BOTON_CUOTA_CLASS =
-  "h-12 w-[5.25rem] shrink-0 flex-col gap-0.5 whitespace-normal border border-primary px-1 py-1";
 function CeldaAccionesPromo({
   etiqueta,
   onVer,
@@ -109,6 +106,109 @@ function CeldaAccionesPromo({
 
 function clavePromo(promoId: string): string {
   return `promo:${promoId}`;
+}
+
+function SelectorFormaPagoDescuento({
+  paso,
+  pagos,
+  cuotas,
+  pagoId,
+  onElegirForma,
+  onElegirCuota,
+  onVolver,
+}: {
+  paso: "forma" | "cuota";
+  pagos: readonly { pagoId: string; nombre: string }[];
+  cuotas: readonly DescPromoFormaPagoRef[];
+  pagoId: string;
+  onElegirForma: (pagoId: string) => void;
+  onElegirCuota: (cuotaId: string) => void;
+  onVolver: () => void;
+}) {
+  const pago = pagos.find((item) => item.pagoId === pagoId) ?? null;
+  const enCuotas = paso === "cuota";
+  const etiqueta = enCuotas ? "Cuotas" : "Forma de pago";
+
+  if (pagos.length === 0) {
+    return (
+      <p className="text-center text-sm text-muted-foreground">
+        No hay formas de pago en los descuentos.
+      </p>
+    );
+  }
+
+  return (
+    <div className="flex w-full flex-col gap-2">
+      {enCuotas && pago ? (
+        <p className="text-center text-sm font-semibold uppercase tracking-wide text-foreground">
+          {pago.nombre}
+        </p>
+      ) : null}
+      <div className="flex w-full items-center gap-2">
+        <div
+          role="radiogroup"
+          aria-label={etiqueta}
+          className="flex min-w-0 flex-1 flex-wrap items-center justify-center gap-2"
+        >
+          {enCuotas
+            ? cuotas.map((cuota) => {
+                const texto = cuota.cuotaEtiqueta ?? "";
+                const Icono = iconoFormaPagoDesdeNombre(texto);
+                return (
+                  <Button
+                    key={cuota.cuotaId ?? texto}
+                    type="button"
+                    role="radio"
+                    aria-checked={false}
+                    variant="outline"
+                    className={BOTON_FORMA_PAGO_CLASS}
+                    onClick={() => onElegirCuota(cuota.cuotaId ?? "")}
+                  >
+                    <Icono className="size-5 shrink-0" aria-hidden />
+                    <span className="line-clamp-2 text-center text-[0.65rem] font-semibold uppercase leading-tight tracking-wide">
+                      {texto}
+                    </span>
+                  </Button>
+                );
+              })
+            : pagos.map((item) => {
+                const Icono = iconoFormaPagoDesdeNombre(item.nombre);
+                const activo = item.pagoId === pagoId;
+                return (
+                  <Button
+                    key={item.pagoId}
+                    type="button"
+                    role="radio"
+                    aria-checked={activo}
+                    variant={activo ? "default" : "outline"}
+                    className={BOTON_FORMA_PAGO_CLASS}
+                    onClick={() => onElegirForma(item.pagoId)}
+                  >
+                    <Icono className="size-5 shrink-0" aria-hidden />
+                    <span className="line-clamp-2 text-center text-[0.65rem] font-semibold uppercase leading-tight tracking-wide">
+                      {item.nombre}
+                    </span>
+                  </Button>
+                );
+              })}
+        </div>
+        <div className="flex w-1/5 shrink-0 justify-end">
+          <Button
+            type="button"
+            variant="outline"
+            className={BOTON_FORMA_PAGO_CLASS}
+            disabled={!enCuotas}
+            onClick={onVolver}
+          >
+            <ArrowLeft className="size-5 shrink-0" aria-hidden />
+            <span className="line-clamp-2 text-center text-[0.65rem] font-semibold uppercase leading-tight tracking-wide">
+              Volver
+            </span>
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 interface Props {
@@ -228,6 +328,7 @@ export default function FacturaDescuentoModal({
       ? descuentoActual.promoCuotaIdSeleccionado ?? ""
       : ""
   );
+  const [pasoForma, setPasoForma] = useState<"forma" | "cuota">("forma");
   const descuentoAlAbrirRef = useRef(descuentoActual);
   const cierreConfirmadoRef = useRef(false);
 
@@ -271,19 +372,40 @@ export default function FacturaDescuentoModal({
       setSeleccion(SELECCION_PERSONALIZADO);
       return;
     }
+    setPasoForma("forma");
     if (seleccion === SELECCION_PERSONALIZADO) {
       setSeleccion("");
     }
   }
 
-  function seleccionarMedioPago(pagoId: string) {
-    setVista("descuentos");
-    setFiltroPago(pagoId);
-    setFiltroCuota("");
+  function aplicarYCerrar(pagoId: string, cuotaId?: string) {
+    aplicarMedioPago(pagoId, cuotaId);
+    cierreConfirmadoRef.current = true;
+    onOpenChange(false);
   }
 
-  function seleccionarCuota(cuotaId: string) {
-    setFiltroCuota((actual) => (actual === cuotaId ? "" : cuotaId));
+  function elegirForma(pagoId: string) {
+    const cuotas = cuotasDeMedioPagoDescPromo(promosTabla, pagoId);
+    if (cuotas.length > 1) {
+      setVista("descuentos");
+      setFiltroPago(pagoId);
+      setFiltroCuota("");
+      setPasoForma("cuota");
+      return;
+    }
+    const unica = cuotas.length === 1 ? (cuotas[0].cuotaId ?? undefined) : undefined;
+    aplicarYCerrar(pagoId, unica);
+  }
+
+  function elegirCuota(cuotaId: string) {
+    if (!filtroPago || !cuotaId) return;
+    aplicarYCerrar(filtroPago, cuotaId);
+  }
+
+  function volverForma() {
+    if (pasoForma !== "cuota") return;
+    setPasoForma("forma");
+    setFiltroCuota("");
   }
 
   function aplicarMedioPago(pagoId: string, cuotaId?: string) {
@@ -317,13 +439,6 @@ export default function FacturaDescuentoModal({
       promoCuotaIdSeleccionado: elegida?.cuotaId ?? cuotaId ?? null,
       ...snapshotCobroDescPromo(formas),
     });
-  }
-
-  function handleAplicarFormaPago() {
-    if (!filtroPago) return;
-    aplicarMedioPago(filtroPago, filtroCuota || undefined);
-    cierreConfirmadoRef.current = true;
-    onOpenChange(false);
   }
 
   function handleCancelar() {
@@ -483,82 +598,15 @@ export default function FacturaDescuentoModal({
           </div>
 
           {esVistaPersonalizada ? null : (
-          <div className="grid shrink-0 grid-cols-[minmax(0,9fr)_minmax(0,1fr)] items-stretch gap-2">
-            <div className="flex min-w-0 flex-col gap-2">
-          <div
-            role="radiogroup"
-            aria-label="Forma de pago"
-            className="flex flex-wrap justify-center gap-2"
-          >
-            {opcionesPago.length === 0 ? (
-              <p className="text-center text-sm text-muted-foreground">
-                No hay formas de pago en los descuentos.
-              </p>
-            ) : (
-              opcionesPago.map((pago) => {
-                const Icono = iconoFormaPagoDesdeNombre(pago.nombre);
-                const seleccionado = pago.pagoId === filtroPago;
-                return (
-                  <Button
-                    key={pago.pagoId}
-                    type="button"
-                    role="radio"
-                    aria-checked={seleccionado}
-                    variant={seleccionado ? "default" : "outline"}
-                    className={BOTON_FORMA_PAGO_CLASS}
-                    onClick={() => seleccionarMedioPago(pago.pagoId)}
-                  >
-                    <Icono className="size-5 shrink-0" aria-hidden />
-                    <span className="line-clamp-2 text-center text-[0.65rem] font-semibold uppercase leading-tight tracking-wide">
-                      {pago.nombre}
-                    </span>
-                  </Button>
-                );
-              })
-            )}
-          </div>
-          <div
-            role={opcionesCuota.length > 0 ? "radiogroup" : undefined}
-            aria-label={opcionesCuota.length > 0 ? "Cuotas" : undefined}
-            aria-hidden={opcionesCuota.length === 0}
-            className="flex min-h-12 flex-wrap justify-center gap-2"
-          >
-            {opcionesCuota.map((cuota) => {
-              const lineas = lineasEtiquetaCuotaDescPromo(cuota.cuotaEtiqueta);
-              const seleccionado = cuota.cuotaId === filtroCuota;
-              const etiqueta = cuota.cuotaEtiqueta ?? "";
-              return (
-                <Button
-                  key={cuota.cuotaId ?? etiqueta}
-                  type="button"
-                  role="radio"
-                  aria-checked={seleccionado}
-                  variant={seleccionado ? "default" : "outline"}
-                  className={BOTON_CUOTA_CLASS}
-                  onClick={() => seleccionarCuota(cuota.cuotaId ?? "")}
-                >
-                  <span className="text-center text-sm font-semibold tabular-nums leading-none">
-                    {lineas.linea1}
-                  </span>
-                  {lineas.linea2 ? (
-                    <span className="line-clamp-1 text-center text-[0.6rem] font-semibold uppercase leading-tight tracking-wide">
-                      {lineas.linea2}
-                    </span>
-                  ) : null}
-                </Button>
-              );
-            })}
-          </div>
-            </div>
-            <Button
-              type="button"
-              className="h-full min-h-0 w-full px-1 whitespace-normal"
-              disabled={!filtroPago}
-              onClick={handleAplicarFormaPago}
-            >
-              Aplicar
-            </Button>
-          </div>
+            <SelectorFormaPagoDescuento
+              paso={pasoForma}
+              pagos={opcionesPago}
+              cuotas={opcionesCuota}
+              pagoId={filtroPago}
+              onElegirForma={elegirForma}
+              onElegirCuota={elegirCuota}
+              onVolver={volverForma}
+            />
           )}
           {esVistaPersonalizada ? (
             <div className="flex min-h-0 flex-1 flex-col gap-4">

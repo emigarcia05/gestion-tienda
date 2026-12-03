@@ -210,6 +210,13 @@ export default function FacturaGenerarComprobanteModal({
     (lista, id) => filtrarCuotasCatalogoPorDescPromo(lista, id, comprobante?.descuento ?? null),
     [comprobante?.descuento]
   );
+  const seleccionCobroCompleta =
+    errorSeleccionFormaPago(
+      pagoSel,
+      { pagoId, opcionEntidadId: entidadId, cuotaId, metodoId },
+      cuotas,
+      filtrarCuotasCobro
+    ) === null;
   const fechaAcreditacionIso = useMemo(
     () => parseDdMmYyyyToIsoYmdArgentina(fechaAcreditacionDdMmYyyy),
     [fechaAcreditacionDdMmYyyy]
@@ -610,7 +617,7 @@ export default function FacturaGenerarComprobanteModal({
                   <Button
                     type="button"
                     className="h-9 shrink-0 gap-2"
-                    disabled={ocupado}
+                    disabled={ocupado || !seleccionCobroCompleta}
                     onClick={agregarCobro}
                   >
                     <Plus className="size-4 shrink-0" aria-hidden />
