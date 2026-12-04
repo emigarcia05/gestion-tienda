@@ -206,7 +206,21 @@ function cuotaDeLineaFormaPago(texto: string): number | null {
   return Number.isFinite(n) && n > 1 ? n : null;
 }
 
-type LineaCeldaFormaPago = { texto: string; font: "bold" | "normal"; size: number };
+type TrazoCeldaFormaPago = { texto: string; font: "bold" | "normal"; size: number };
+
+type LineaCeldaFormaPago = { trazos: readonly TrazoCeldaFormaPago[] };
+
+function sizeLineaCeldaFormaPago(linea: LineaCeldaFormaPago): number {
+  return linea.trazos.reduce((max, trazo) => Math.max(max, trazo.size), 0);
+}
+
+function lineaCeldaFormaPago(
+  texto: string,
+  font: "bold" | "normal",
+  size: number
+): LineaCeldaFormaPago {
+  return { trazos: [{ texto, font, size }] };
+}
 
 function pasoCeldaFormaPago(size: number): number {
   return Math.max(3.15, size * 0.42);
@@ -223,10 +237,10 @@ function partirCeldaFormaPago(
   doc.setFontSize(size);
   const partes = doc.splitTextToSize(texto, ancho) as string[];
   const lineas = partes.length > 0 ? partes : [texto];
-  return lineas.map((parte) => ({ texto: parte, font, size }));
+  return lineas.map((parte) => lineaCeldaFormaPago(parte, font, size));
 }
 
-/** Una celda de la grilla: % + medios + importe, o las líneas sin descuento. */
+/** Una celda: DESCUENTO (% + medios + importe) o CUOTAS SIN INTERÉS. */
 function lineasCeldaFormaPago(
   doc: jsPDF,
   grupo: GrupoCajaFormas,
@@ -234,35 +248,84 @@ function lineasCeldaFormaPago(
   ancho: number
 ): LineaCeldaFormaPago[] {
   const pct = pctGrupoCaja(grupo);
-  if (pct != null && pct > 0) {
+  if (pct != null) {
     const medios = grupo.textos.filter((texto) => texto.length > 0).join(" / ");
     return [
-      { texto: `${pct}%`, font: "bold", size: 13 },
-      { texto: "Abonando con", font: "normal", size: 7.2 },
+      lineaCeldaFormaPago(`${pct}%`, "bold", 13),
+      lineaCeldaFormaPago("Abonando con", "normal", 7.2),
       ...(medios ? partirCeldaFormaPago(doc, medios, "bold", 7.4, ancho) : []),
-      {
-        texto: pesosFormaPagoPdf(totalLista * (1 - pct / 100)),
-        font: "bold",
-        size: 11,
-      },
+      lineaCeldaFormaPago(pesosFormaPagoPdf(totalLista * (1 - pct / 100)), "bold", 11),
     ];
   }
-  const lineas: LineaCeldaFormaPago[] = [];
+  const lineas: LineaCeldaFormaPago[] = [
+    ...partirCeldaFormaPago(doc, "CUOTAS SIN INTERÉS", "bold", 11, ancho),
+  ];
   for (const texto of grupo.textos) {
     if (!texto) continue;
     const cuota = cuotaDeLineaFormaPago(texto);
-    const visible =
-      cuota == null || /\$\s*\d/.test(texto)
-        ? texto
-        : `${texto.trim()} de ${pesosFormaPagoPdf(totalLista / cuota)}`;
-    lineas.push(...partirCeldaFormaPago(doc, visible, "bold", 7.6, ancho));
+    if (cuota == null) {
+      lineas.push(...partirCeldaFormaPago(doc, texto, "bold", 8, ancho));
+      continue;
+    }
+    const detalle = `${cuota === 1 ? "Cuota" : "Cuotas"} de ${pesosFormaPagoPdf(totalLista / cuota)}`;
+    const numero = String(cuota);
+    doc.setFont("VWText", "bold");
+    doc.setFontSize(13);
+    const anchoNumero = doc.getTextWidth(numero);
+    let sizeDetalle = 8;
+    while (sizeDetalle > 6.4) {
+      doc.setFontSize(sizeDetalle);
+      if (anchoNumero + 1.3 + doc.getTextWidth(detalle) <= ancho) break;
+      sizeDetalle -= 0.3;
+    }
+    lineas.push({
+      trazos: [
+        { texto: numero, font: "bold", size: 13 },
+        { texto: detalle, font: "bold", size: sizeDetalle },
+      ],
+    });
   }
   return lineas;
 }
 
 function altoCeldaFormaPago(lineasCelda: readonly LineaCeldaFormaPago[]): number {
-  const altoTexto = lineasCelda.reduce((suma, linea) => suma + pasoCeldaFormaPago(linea.size), 0);
+  const altoTexto = lineasCelda.reduce(
+    (suma, linea) => suma + pasoCeldaFormaPago(sizeLineaCeldaFormaPago(linea)),
+    0
+  );
   return Math.max(12, altoTexto + FORMAS_PAD_Y * 2);
+}
+
+/** Un trazo se centra. Varios trazos comparten la línea y la base, con el número más grande. */
+function dibujarLineaCeldaFormaPago(
+  doc: jsPDF,
+  linea: LineaCeldaFormaPago,
+  centroX: number,
+  yTexto: number
+): void {
+  const trazos = linea.trazos;
+  const primero = trazos[0];
+  if (!primero) return;
+  if (trazos.length === 1) {
+    doc.setFont("VWText", primero.font);
+    doc.setFontSize(primero.size);
+    doc.text(primero.texto, centroX, yTexto, { align: "center" });
+    return;
+  }
+  const gap = 1.3;
+  const anchos = trazos.map((trazo) => {
+    doc.setFont("VWText", trazo.font);
+    doc.setFontSize(trazo.size);
+    return doc.getTextWidth(trazo.texto);
+  });
+  const total = anchos.reduce((suma, ancho) => suma + ancho, 0) + gap * (trazos.length - 1);
+  let x = centroX - total / 2;
+  trazos.forEach((trazo, indice) => {
+    doc.setFont("VWText", trazo.font);
+    doc.setFontSize(trazo.size);
+    doc.text(trazo.texto, x, yTexto);
+    x += (anchos[indice] ?? 0) + gap;
+  });
 }
 
 /**
@@ -313,18 +376,17 @@ function dibujarBloqueFormasPago(
     altoFila: number
   ) {
     const altoTexto = celda.lineasCelda.reduce(
-      (suma, linea) => suma + pasoCeldaFormaPago(linea.size),
+      (suma, linea) => suma + pasoCeldaFormaPago(sizeLineaCeldaFormaPago(linea)),
       0
     );
     let cursor = yFila + (altoFila - altoTexto) / 2;
     const centroX = MARGIN + columna * colSlot + colSlot / 2;
     doc.setTextColor(INK.r, INK.g, INK.b);
     for (const linea of celda.lineasCelda) {
-      const paso = pasoCeldaFormaPago(linea.size);
-      const cap = linea.size * 0.352778 * 0.72;
-      doc.setFont("VWText", linea.font);
-      doc.setFontSize(linea.size);
-      doc.text(linea.texto, centroX, cursor + cap, { align: "center" });
+      const size = sizeLineaCeldaFormaPago(linea);
+      const paso = pasoCeldaFormaPago(size);
+      const yTexto = cursor + size * 0.352778 * 0.72;
+      dibujarLineaCeldaFormaPago(doc, linea, centroX, yTexto);
       cursor += paso;
     }
   }

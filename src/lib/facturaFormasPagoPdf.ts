@@ -1,6 +1,7 @@
 /**
  * Bloque FORMAS DE PAGO del PDF de presupuesto, debajo de la tabla, en grilla de 3 columnas.
- * Cada descuento con MOSTRAR EN PRESUPUESTO agrupa sus formas: el % va en la primera y las siguientes quedan debajo.
+ * DESCUENTO agrupa por %: el % va en la primera línea y las formas quedan debajo.
+ * CUOTAS SIN INTERÉS va en su propia celda, sin %.
  */
 
 export type LineaFormaPagoPdf =
@@ -16,7 +17,7 @@ const TITULO_TODAS = "FORMAS DE PAGO";
 export type FilaFormaPagoPresupuestoPdf = {
   descuento: number;
   formas: readonly string[];
-  /** FALSE cuando el descuento es 0: cada línea va en su fila, en negrita y centrada en la columna. */
+  /** FALSE en CUOTAS SIN INTERÉS: la celda usa esa plantilla, no la del %. */
   incluyeDescuento: boolean;
 };
 
