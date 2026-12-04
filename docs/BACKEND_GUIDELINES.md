@@ -32,6 +32,7 @@ Stack: **Next.js 16 App Router**, **Prisma 7**, **Zod v4**, **iron-session**. Zo
 | Facturación | **§3.16** |
 | WhatsApp prueba (texto por el número de Meta) | **§3.17** + nota **Alta WhatsApp** |
 | Consulta Técnica (fichas de pintura) | **§3.18** |
+| Mercado Pago Point (prueba, una cuenta) | **§3.19** |
 | Cliente OpenAI (`OPENIA_`, sugerencia y consulta) | `docs/OPENIA.md` + **§3.17** o **§3.18** |
 | Prohibido reintroducir | **§5** |
 | IA Diseño / scraper / CSV | `docs/AGENTEIA_GUIDELINES.md` |
@@ -668,6 +669,34 @@ El instructivo es el mismo para cualquier ítem (`resumirHojaFabricante`). Si la
 La memoria es `consulta_tecnica_fichas` (`ConsultaTecnicaFicha`). La tabla `consulta_tecnica_fichas_item` se reemplazó en la migración `20261124190000_consulta_tecnica_fichas_compartidas`. La clave es `FLIA {id}` de `prod_familias` (§3.3): los SKU de la misma familia comparten la hoja (otro tamaño, color o terminación). Sin familia, la clave es `ITEM {cod_tienda}`. `prod_lista` no se fusiona: cada SKU conserva precio y stock. La escribe el agente. Durante 30 días se reusa. Si la lectura falla y ya había una fila, se muestra la anterior. `buscarItemsConsultaTecnicaAction` lista hasta 15 ítems habilitados de `prod_lista` cuya descripción contiene todas las palabras (mínimo 3). `RECOMENDAR` y `MANUAL` están en el CHECK y en el menú; todavía no arman un hilo.
 
 La ficha por marca y rubro sigue en `consulta_tecnica_recomendaciones` (`ConsultaTecnicaRecomendacion`, migración `20261124120000_consulta_tecnica_recomendaciones`): unique marca + rubro, FK `Restrict` a `prod_marcas` y `prod_rubros`, `uso` / `dilucion` / `aplicacion` / `rendimiento`, CHECK de al menos un texto, `activo`. Alta y baja: `requireEditorConsultaTecnica`. Esta pantalla no la edita. La sugerencia de WhatsApp no la lee. No es `prod_rendimientos` ni `whatsapp_ia_contexto`. Servicio `consultaTecnica.service.ts`.
+
+---
+
+### 3.19 Mercado Pago Point (prueba)
+
+Una sola cuenta de la empresa. Cada sucursal cobra con su terminal Point; el `terminal_id` no se persiste (no hay tabla). La entidad `MERCADOPAGO` (`cobros_entidades`, `clfinacosfintermmp00001`) es el catálogo de costo financiero. No es el Access Token, ni un `collector_id`, ni el id de la terminal.
+
+Cliente HTTP en `src/lib/mercadopago/` (`server-only`, `fetch`, sin Prisma y sin UI). El servicio `mercadoPagoPoint.service.ts` arma la order y valida con `mercadoPagoPoint.ts`. No hay Action ni pantalla: todavía no hay call site. No escribe `tesoreria_movimientos`.
+
+Webhook `POST /api/mercadopago/webhook` (Route Handler, sin sesión; `/api` queda fuera del middleware). Lo llama Mercado Pago. No hay Action duplicada. Guía de Point leída el 4 dic 2026: evento **Order (Mercado Pago)**. Con credenciales de prueba, el webhook se configura en la **cuenta de prueba**, pestaña **Modo productivo** de esa cuenta (no es el Access Token de producción del vendedor). La URL tiene que ser HTTPS. Guardar genera `MERCADOPAGO_WEBHOOK_SECRET` (vacío en `.env.example`). No se loguea ni vuelve al cliente.
+
+Firma: header `x-signature` (`ts` y `v1`) con HMAC-SHA256 hex del manifest `id:<data.id en minúsculas>;request-id:<x-request-id>;ts:<ts>;`. `data.id` sale del query, no del body. Si falta un valor, esa parte no entra en el mensaje. Firma inválida → **401** y no se persiste. Firma válida → `GET /v1/orders/{id}` y **200**. La guía también acepta **201** y espera la respuesta en 22 segundos; si no llega, reintenta cada 15 minutos. El body del aviso no define el estado ni escribe `tesoreria_movimientos`. `POST /v1/orders/{order_id}/events` (simular `processed`, respuesta **204**) no se llama hasta que esa URL esté guardada.
+
+Referencia leída el 4 dic 2026 (Argentina, Point, Orders):
+
+| Llamada | Método y path | Éxito |
+|---------|---------------|--------|
+| Listar terminales | `GET /terminals/v1/list?limit=50&offset=0` | 200. Solo dispositivos `NEWLAND_N950` y `PAX_A910`. `pos_id` puede venir numérico. |
+| Crear order | `POST /v1/orders` con `type: point` y header `X-Idempotency-Key` (UUID por intento) | 201 |
+| Consultar order | `GET /v1/orders/{order_id}` | 200. Órdenes de menos de 3 meses. |
+
+Host `https://api.mercadopago.com`. `Authorization: Bearer` con `MERCADOPAGO_ACCESS_TOKEN`, vacío en `.env.example`. Es la credencial de **prueba**. Producción no está. El token no se loguea, no vuelve en `ServiceResult` y no se escribe en esta guía. Un prefijo del token no distingue el ambiente.
+
+El monto de la app es un entero en pesos y sale como string con dos decimales (`1500` → `1500.00`). En la prueba del 4 dic 2026 la API rechazó `10.00` con `property_value`: `transactions.payments[0].amount` tiene que ser mayor o igual a `15.00`. Tope de esta prueba: 99.999.999. `external_reference`: 1–64 caracteres, letras, números, guion y guion bajo; lo manda quien llama. No es el número impreso del comprobante.
+
+`config.payment_method.default_type`: `debit_card`, `credit_card` o `qr` (QR solo en PDV). Las cuotas solo van con `credit_card`. Sin `cuotas`, no se envía `default_installments` y el cliente elige en la terminal. Con 1 cuota se envía `default_installments: 1` y no `installments_cost`. Con más de 1 hace falta `installments_cost` `seller` o `buyer`. El QR no lleva cuotas ni filtro de tarjeta: esa order solo acepta pago por QR. El tope de 6 cuotas sin interés se configura en la cuenta de Mercado Pago, no en la order. El link (`type: online`, `checkout_url`) no está en este cliente. El descuento de `cobro_desc_promo` no se lee acá: quien llame ya trae el medio y las cuotas.
+
+Errores traducidos, sin el cuerpo crudo: `missing_installments_cost`, `invalid_installments_cost_config`, `invalid_payment_method_for_installments`, 401/403, 400 y 404. La respuesta que vuelve al servicio no incluye tarjeta, `user_id` ni `integration_data`.
 
 ---
 
