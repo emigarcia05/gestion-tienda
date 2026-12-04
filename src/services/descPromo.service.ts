@@ -12,6 +12,7 @@ import {
   etiquetaFormaPagoCuotaDescPromo,
   lineasEtiquetaCuotaDescPromo,
   snapshotCobroDescPromo,
+  type CuotaCatalogoDescPromo,
   type DescPromoEspecialFactura,
   type DescPromoFila,
   type DescPromoFormaPagoRef,
@@ -692,6 +693,34 @@ export async function listarDescuentosMensajePresupuesto(): Promise<DescuentoMen
       cuotas,
     };
   });
+}
+
+export async function listarCuotasCatalogoDescPromo(): Promise<CuotaCatalogoDescPromo[]> {
+  const rows = await prisma.cobrosCuotaVinculo.findMany({
+    where: { cuota: { habilitada: true } },
+    select: {
+      pagoId: true,
+      cuotaId: true,
+      cuota: { select: { cuotas: true, numero: true } },
+    },
+  });
+  const vistos = new Map<string, CuotaCatalogoDescPromo>();
+  for (const row of rows) {
+    const clave = `${row.pagoId}:${row.cuotaId}`;
+    if (vistos.has(clave)) continue;
+    vistos.set(clave, {
+      pagoId: row.pagoId,
+      cuotaId: row.cuotaId,
+      cuotas: row.cuota.cuotas.toLocaleUpperCase("es-AR"),
+      numero: row.cuota.numero,
+    });
+  }
+  return [...vistos.values()].sort(
+    (a, b) =>
+      a.pagoId.localeCompare(b.pagoId) ||
+      (a.numero ?? 0) - (b.numero ?? 0) ||
+      a.cuotas.localeCompare(b.cuotas, "es")
+  );
 }
 
 export async function listarDescPromosPorFormaPago(): Promise<DescPromoFila[]> {

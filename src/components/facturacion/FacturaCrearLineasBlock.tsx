@@ -3,7 +3,10 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { ListChecks, Loader2, MessageSquare, Percent, Search, Store, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { listarDescPromosFormaPagoFacturaAction } from "@/actions/descPromo";
+import {
+  listarCuotasCatalogoDescPromoAction,
+  listarDescPromosFormaPagoFacturaAction,
+} from "@/actions/descPromo";
 import {
   buscarProductosFacturaAction,
   listarStockSucursalesFacturaAction,
@@ -49,7 +52,7 @@ import {
   type FacturaDescuentoEstado,
   type FacturaLineaLocal,
 } from "@/lib/factura";
-import type { DescPromoFila } from "@/lib/descPromo";
+import type { CuotaCatalogoDescPromo, DescPromoFila } from "@/lib/descPromo";
 import {
   CANTIDAD_UN_DECIMAL_MAX,
   esBorradorCantidadUnDecimal,
@@ -158,6 +161,7 @@ export default function FacturaCrearLineasBlock({
   );
   const [descuentoModalOpen, setDescuentoModalOpen] = useState(false);
   const [promosFormaPago, setPromosFormaPago] = useState<DescPromoFila[]>([]);
+  const [cuotasCatalogoDesc, setCuotasCatalogoDesc] = useState<CuotaCatalogoDescPromo[]>([]);
   const [promosFormaPagoCargadas, setPromosFormaPagoCargadas] = useState(false);
   const [comentarioLineaKey, setComentarioLineaKey] = useState<string | null>(
     null
@@ -575,13 +579,17 @@ export default function FacturaCrearLineasBlock({
 
   async function abrirDescuentoModal() {
     if (!promosFormaPagoCargadas) {
-      const res = await listarDescPromosFormaPagoFacturaAction();
+      const [res, cuotasRes] = await Promise.all([
+        listarDescPromosFormaPagoFacturaAction(),
+        listarCuotasCatalogoDescPromoAction(),
+      ]);
       if (res.ok) {
         setPromosFormaPago(res.data);
       } else {
         toast.error(res.error);
         setPromosFormaPago([]);
       }
+      setCuotasCatalogoDesc(cuotasRes.ok ? cuotasRes.data : []);
       setPromosFormaPagoCargadas(true);
     }
     setDescuentoModalOpen(true);
@@ -1136,6 +1144,7 @@ export default function FacturaCrearLineasBlock({
         totalLista={resumen.totalLista}
         descuentoActual={descuento}
         promosFormaPago={promosFormaPago}
+        cuotasCatalogo={cuotasCatalogoDesc}
         onAplicar={aplicarDescuentoDesdeModal}
       />
 

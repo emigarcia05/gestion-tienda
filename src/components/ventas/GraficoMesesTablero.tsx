@@ -454,37 +454,37 @@ function BarrasGrupos({ grupos }: { grupos: GrupoBarrasGrafico[] }) {
           <div className="flex min-h-0 w-full flex-1 items-stretch gap-0.5">
             {grupo.barras.map((barra) => {
               const altoVendido = altoDe(barra.monto);
-              const altoProyectado =
+        const altoProyectado =
                 barra.proyectado == null || barra.proyectado <= 0
                   ? null
                   : altoDe(barra.proyectado);
-              const montoEtiqueta =
+        const montoEtiqueta =
                 barra.proyectado != null && barra.proyectado > 0 ? barra.proyectado : barra.monto;
-              const etiqueta = montoEtiqueta > 0 ? etiquetaMillones(montoEtiqueta) : null;
-              const altoEtiqueta = altoProyectado ?? altoVendido;
+        const etiqueta = montoEtiqueta > 0 ? etiquetaMillones(montoEtiqueta) : null;
+        const altoEtiqueta = altoProyectado ?? altoVendido;
               const columna = (
                 <div className="relative h-full min-w-0 flex-1" title={barra.titulo}>
-                  {etiqueta != null && altoEtiqueta > 0 ? (
-                    <span
-                      className="absolute left-1/2 -translate-x-1/2 -translate-y-full whitespace-nowrap pb-0.5 text-[10px] font-semibold leading-none tabular-nums"
-                      style={{ bottom: `${altoEtiqueta}%` }}
-                    >
-                      {etiqueta}
-                    </span>
-                  ) : null}
-                  {altoVendido > 0 ? (
-                    <div
+              {etiqueta != null && altoEtiqueta > 0 ? (
+                <span
+                  className="absolute left-1/2 -translate-x-1/2 -translate-y-full whitespace-nowrap pb-0.5 text-[10px] font-semibold leading-none tabular-nums"
+                  style={{ bottom: `${altoEtiqueta}%` }}
+                >
+                  {etiqueta}
+                </span>
+              ) : null}
+              {altoVendido > 0 ? (
+                <div
                       className="absolute inset-x-0 bottom-0 rounded-sm"
                       style={{ height: `${altoVendido}%`, backgroundColor: barra.color }}
-                    />
-                  ) : null}
-                  {altoProyectado != null ? (
-                    <div
-                      className="absolute inset-x-0 bottom-0 border-x-2 border-t-2 border-dotted border-foreground"
-                      style={{ height: `${altoProyectado}%` }}
-                    />
-                  ) : null}
-                </div>
+                />
+              ) : null}
+              {altoProyectado != null ? (
+                <div
+                  className="absolute inset-x-0 bottom-0 border-x-2 border-t-2 border-dotted border-foreground"
+                  style={{ height: `${altoProyectado}%` }}
+                />
+              ) : null}
+            </div>
               );
               if (barra.tooltip == null) return <Fragment key={barra.key}>{columna}</Fragment>;
               return (
@@ -598,23 +598,23 @@ export default function GraficoMesesTablero({
           </Select>
           {modo === "semana" || modo === "mes" ? (
             <Select value={vista} onValueChange={setVistaId}>
-              <SelectTrigger
-                size="sm"
-                className="tablero-grafico-filtro w-fit min-w-0"
-                aria-label="Filtrar gráfico por sucursal"
-              >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent searchable={false} className="select-content-filtro" position="popper" side="bottom" align="start">
+          <SelectTrigger
+            size="sm"
+            className="tablero-grafico-filtro w-fit min-w-0"
+            aria-label="Filtrar gráfico por sucursal"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent searchable={false} className="select-content-filtro" position="popper" side="bottom" align="start">
                 <SelectItem value={VISTA_GLOBAL}>GLOBAL</SelectItem>
                 <SelectItem value={VISTA_COMPARATIVO}>COMPARATIVO</SelectItem>
                 {(modo === "semana" ? seriesSemana : sucursales).map((item) => (
-                  <SelectItem key={item.id} value={item.id}>
-                    {item.etiqueta}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              <SelectItem key={item.id} value={item.id}>
+                {item.etiqueta}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
           ) : null}
         </div>
         {modo === "dia" ? (
@@ -670,8 +670,8 @@ export default function GraficoMesesTablero({
             <LeyendaProyectado />
           </div>
         ) : (
-          <div className="flex items-center justify-end gap-3">
-            <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide">
+        <div className="flex items-center justify-end gap-3">
+          <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide">
               <span
                 className="h-2.5 w-2.5 rounded-sm"
                 style={{
@@ -682,10 +682,10 @@ export default function GraficoMesesTablero({
                 }}
                 aria-hidden
               />
-              Vendido
-            </span>
+            Vendido
+          </span>
             <LeyendaProyectado />
-          </div>
+        </div>
         )}
       </div>
       {modo === "dia" ? (

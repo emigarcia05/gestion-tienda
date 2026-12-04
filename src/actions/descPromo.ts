@@ -7,7 +7,11 @@ import {
   requireFacturacionLectura,
 } from "@/lib/actionGates";
 import { firstZodErrorMessage, fromServiceResult } from "@/lib/actionResult";
-import { DESC_PROMOS_PATH, type DescPromoFila } from "@/lib/descPromo";
+import {
+  DESC_PROMOS_PATH,
+  type CuotaCatalogoDescPromo,
+  type DescPromoFila,
+} from "@/lib/descPromo";
 import type { ActionResult } from "@/lib/types";
 import {
   costosVigentesDescPromoSchema,
@@ -22,6 +26,7 @@ import {
   editarDescPromo,
   eliminarDescPromo,
   listarDescPromos,
+  listarCuotasCatalogoDescPromo,
   listarDescPromosPorFormaPago,
   listarDescuentosMensajePresupuesto,
   listarFormasPagoPresupuesto,
@@ -76,6 +81,19 @@ export async function listarDescuentosMensajePresupuestoAction(): Promise<
   } catch (e) {
     console.error("[listarDescuentosMensajePresupuestoAction]", e);
     return { ok: false, error: "No se pudieron listar los descuentos del presupuesto." };
+  }
+}
+
+export async function listarCuotasCatalogoDescPromoAction(): Promise<
+  ActionResult<CuotaCatalogoDescPromo[]>
+> {
+  const gate = await requireFacturacionLectura();
+  if (gate) return gate;
+  try {
+    return { ok: true, data: await listarCuotasCatalogoDescPromo() };
+  } catch (e) {
+    console.error("[listarCuotasCatalogoDescPromoAction]", e);
+    return { ok: false, error: "No se pudieron listar las cuotas de las formas de pago." };
   }
 }
 

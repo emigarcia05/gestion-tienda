@@ -23,8 +23,9 @@ import {
   aCandidataFactura,
   claveFormaPagoCuotaDescPromo,
   formasPagoUnicasDescPromo,
-  cuotasDeMedioPagoDescPromo,
+  cuotasParaElegirDescPromo,
   esDescPromoEspecial,
+  firmaDescCuota,
   etiquetaAlcanceCondicion,
   etiquetaFormaPagoCuotaDescPromo,
   filtrarPromosDescPromoFactura,
@@ -33,6 +34,7 @@ import {
   snapshotCobroDescPromo,
   textoDescuentosDescPromo,
   textoVencimientoDescPromo,
+  type CuotaCatalogoDescPromo,
   type DescPromoFila,
   type DescPromoFormaPagoRef,
 } from "@/lib/descPromo";
@@ -119,7 +121,7 @@ function SelectorFormaPagoDescuento({
 }: {
   paso: "forma" | "cuota";
   pagos: readonly { pagoId: string; nombre: string }[];
-  cuotas: readonly DescPromoFormaPagoRef[];
+  cuotas: readonly { cuotaId: string; cuotas: string }[];
   pagoId: string;
   onElegirForma: (pagoId: string) => void;
   onElegirCuota: (cuotaId: string) => void;
@@ -152,17 +154,17 @@ function SelectorFormaPagoDescuento({
         >
           {enCuotas
             ? cuotas.map((cuota) => {
-                const texto = cuota.cuotaEtiqueta ?? "";
+                const texto = cuota.cuotas;
                 const Icono = iconoFormaPagoDesdeNombre(texto);
                 return (
                   <Button
-                    key={cuota.cuotaId ?? texto}
+                    key={cuota.cuotaId}
                     type="button"
                     role="radio"
                     aria-checked={false}
                     variant="outline"
                     className={BOTON_FORMA_PAGO_CLASS}
-                    onClick={() => onElegirCuota(cuota.cuotaId ?? "")}
+                    onClick={() => onElegirCuota(cuota.cuotaId)}
                   >
                     <Icono className="size-5 shrink-0" aria-hidden />
                     <span className="line-clamp-2 text-center text-[0.65rem] font-semibold uppercase leading-tight tracking-wide">
@@ -217,6 +219,7 @@ interface Props {
   totalLista: number;
   descuentoActual: FacturaDescuentoEstado | null;
   promosFormaPago: DescPromoFila[];
+  cuotasCatalogo?: readonly CuotaCatalogoDescPromo[];
   onAplicar: (descuento: FacturaDescuentoEstado | null) => void;
 }
 
@@ -307,6 +310,7 @@ export default function FacturaDescuentoModal({
   totalLista,
   descuentoActual,
   promosFormaPago,
+  cuotasCatalogo = [],
   onAplicar,
 }: Props) {
   const inicial = estadoInicial(totalLista, descuentoActual);
@@ -349,8 +353,8 @@ export default function FacturaDescuentoModal({
     [promosTabla]
   );
   const opcionesCuota = useMemo(
-    () => cuotasDeMedioPagoDescPromo(promosTabla, filtroPago),
-    [promosTabla, filtroPago]
+    () => cuotasParaElegirDescPromo(promosTabla, cuotasCatalogo, filtroPago),
+    [promosTabla, cuotasCatalogo, filtroPago]
   );
   const promosFiltradas = useMemo(
     () =>
@@ -379,21 +383,23 @@ export default function FacturaDescuentoModal({
   }
 
   function aplicarYCerrar(pagoId: string, cuotaId?: string) {
-    aplicarMedioPago(pagoId, cuotaId);
+    const aplicado = aplicarMedioPago(pagoId, cuotaId);
+    if (!aplicado) onAplicar(null);
     cierreConfirmadoRef.current = true;
     onOpenChange(false);
   }
 
   function elegirForma(pagoId: string) {
-    const cuotas = cuotasDeMedioPagoDescPromo(promosTabla, pagoId);
-    if (cuotas.length > 1) {
+    const cuotas = cuotasParaElegirDescPromo(promosTabla, cuotasCatalogo, pagoId);
+    const firmas = new Set(cuotas.map((cuota) => firmaDescCuota(promosFormaPago, pagoId, cuota.cuotaId)));
+    if (cuotas.length > 1 && firmas.size > 1) {
       setVista("descuentos");
       setFiltroPago(pagoId);
       setFiltroCuota("");
       setPasoForma("cuota");
       return;
     }
-    const unica = cuotas.length === 1 ? (cuotas[0].cuotaId ?? undefined) : undefined;
+    const unica = cuotas.length === 1 ? cuotas[0].cuotaId : undefined;
     aplicarYCerrar(pagoId, unica);
   }
 
@@ -408,7 +414,7 @@ export default function FacturaDescuentoModal({
     setFiltroCuota("");
   }
 
-  function aplicarMedioPago(pagoId: string, cuotaId?: string) {
+  function aplicarMedioPago(pagoId: string, cuotaId?: string): boolean {
     setVista("descuentos");
     setFiltroPago(pagoId);
     setFiltroCuota(cuotaId ?? "");
@@ -422,7 +428,7 @@ export default function FacturaDescuentoModal({
       pagoId,
       cuotaId
     );
-    if (filas.length === 0 && especiales.length === 0) return;
+    if (filas.length === 0 && especiales.length === 0) return false;
     const formas = formasPagoUnicasDescPromo(filas.length > 0 ? filas : especiales);
     const elegida = cuotaId
       ? formas.find((fp) => fp.pagoId === pagoId && fp.cuotaId === cuotaId)
@@ -439,6 +445,7 @@ export default function FacturaDescuentoModal({
       promoCuotaIdSeleccionado: elegida?.cuotaId ?? cuotaId ?? null,
       ...snapshotCobroDescPromo(formas),
     });
+    return true;
   }
 
   function handleCancelar() {

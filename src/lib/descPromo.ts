@@ -168,6 +168,14 @@ export type DescPromoFormaPagoRef = {
   cuotaEtiqueta: string | null;
 };
 
+/** Cuota habilitada de una forma de pago (`cobros_cuota_vinculos`). */
+export type CuotaCatalogoDescPromo = {
+  pagoId: string;
+  cuotaId: string;
+  cuotas: string;
+  numero: number | null;
+};
+
 /** Una marca, un rubro o un par rubro · marca del mismo descuento. */
 export type DescPromoConfigRef = {
   idMarca: string | null;
@@ -497,6 +505,47 @@ export function cuotasDeMedioPagoDescPromo(
   });
 }
 
+/** Cuotas del catálogo de la forma, más las que solo aparecen en una promo. */
+export function cuotasParaElegirDescPromo(
+  filas: readonly DescPromoFila[],
+  catalogo: readonly CuotaCatalogoDescPromo[],
+  pagoId: string
+): { cuotaId: string; cuotas: string }[] {
+  if (!pagoId) return [];
+  const mapa = new Map<string, { cuotaId: string; cuotas: string; numero: number }>();
+  for (const cuota of catalogo) {
+    if (cuota.pagoId !== pagoId) continue;
+    mapa.set(cuota.cuotaId, {
+      cuotaId: cuota.cuotaId,
+      cuotas: cuota.cuotas,
+      numero: cuota.numero ?? 0,
+    });
+  }
+  for (const cuota of cuotasDeMedioPagoDescPromo(filas, pagoId)) {
+    if (!cuota.cuotaId || mapa.has(cuota.cuotaId)) continue;
+    mapa.set(cuota.cuotaId, {
+      cuotaId: cuota.cuotaId,
+      cuotas: cuota.cuotaEtiqueta ?? "",
+      numero: 1000,
+    });
+  }
+  return [...mapa.values()]
+    .sort((a, b) => a.numero - b.numero || a.cuotas.localeCompare(b.cuotas, "es"))
+    .map(({ cuotaId, cuotas }) => ({ cuotaId, cuotas }));
+}
+
+/** Promos que aplican a esa forma y cuota. Vacío si la cuota no tiene descuento. */
+export function firmaDescCuota(
+  filas: readonly DescPromoFila[],
+  pagoId: string,
+  cuotaId: string
+): string {
+  return filtrarPromosDescPromoFactura(filas, pagoId, cuotaId)
+    .map((fila) => fila.id)
+    .sort()
+    .join("|");
+}
+
 export function columnasFormaPagoDescPromo(
   filas: readonly DescPromoFila[]
 ): DescPromoFormaPagoColumna[] {
@@ -683,7 +732,7 @@ export function filtrarPromosDescPromoFactura(
     fila.formasPago.some((fp) => {
       if (fp.pagoId !== pagoId) return false;
       if (!cuotaId) return true;
-      return fp.cuotaId === cuotaId;
+      return fp.cuotaId === cuotaId || fp.cuotaId == null;
     })
   );
 }
