@@ -114,6 +114,8 @@ const FORMAS_FONT_TITULO = 7.8;
 const FORMAS_COLS = 3;
 const FORMAS_PAD_X = 1.8;
 const FORMAS_PAD_Y = 2;
+/** Aire entre el borde superior de la celda y el título. */
+const FORMAS_MARGEN_TITULO = 4;
 const FORMAS_TITULO_CONTACTO = "DATOS DE CONTACTO";
 
 type FilaCajaFormasPago = { pct: string; texto: string; centrada: boolean; inicio: boolean };
@@ -333,7 +335,7 @@ function bandasFilaFormasPago(fila: readonly CeldaFormasPago[]): BandasCeldaForm
     titulo: bandaTitulo,
     medios: bandaMedios,
     pie: bandaPie,
-    alto: bandaTitulo + bandaMedios + bandaPie + FORMAS_PAD_Y,
+    alto: bandaTitulo + bandaMedios + bandaPie + FORMAS_MARGEN_TITULO + FORMAS_PAD_Y / 2,
   };
 }
 
@@ -427,11 +429,11 @@ function dibujarBloqueFormasPago(
 
   function dibujarCelda(celda: CeldaFormasPago, columna: number, yFila: number, bandas: BandasCeldaFormaPago) {
     const centroX = MARGIN + columna * colSlot + colSlot / 2;
-    const yTitulo = yFila + FORMAS_PAD_Y / 2;
+    const yTitulo = yFila + FORMAS_MARGEN_TITULO;
     dibujarLineasCelda(celda.titulo, centroX, yTitulo, bandas.titulo, "inicio");
     const ySeccion = yTitulo + bandas.titulo;
     if (celda.pie.length > 0) {
-      dibujarLineasCelda(celda.cuerpo, centroX, ySeccion, bandas.medios, "inicio");
+      dibujarLineasCelda(celda.cuerpo, centroX, ySeccion, bandas.medios, "centro");
       dibujarLineasCelda(celda.pie, centroX, ySeccion + bandas.medios, bandas.pie, "centro");
       return;
     }
