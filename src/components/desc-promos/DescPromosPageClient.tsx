@@ -45,9 +45,10 @@ import {
   CATEGORIAS_DESC_PROMO,
   ETIQUETA_CATEGORIA_DESC_PROMO,
   ETIQUETA_MODO_ALCANCE_DESC_PROMO,
+  ETIQUETA_TIPO_DESC_PROMO,
   MODOS_ALCANCE_DESC_PROMO,
+  TIPOS_DESC_PROMO,
   textoDescuentosDescPromo,
-  textoEstadoDescPromo,
   textoVinculosDescPromo,
   type DescPromoFila,
 } from "@/lib/descPromo";
@@ -63,6 +64,8 @@ import {
 
 const ALCANCE_TODOS = "todos";
 const CATEGORIA_TODAS = "todas";
+const TIPO_TODOS = "todos";
+const MUESTRA_TODAS = "todas";
 
 interface Props {
   items: DescPromoFila[];
@@ -71,8 +74,6 @@ interface Props {
   cuotas: CobrosCuotaItem[];
   rubros: RubroCatalogoItem[];
   marcas: MarcaCatalogoItem[];
-  /** `YYYY-MM-DD` Argentina (ESTADO de DESC. POR FECHA). */
-  hoyIso: string;
   esEditor: boolean;
 }
 
@@ -83,7 +84,6 @@ export default function DescPromosPageClient({
   cuotas,
   rubros,
   marcas,
-  hoyIso,
   esEditor,
 }: Props) {
   const router = useRouter();
@@ -96,6 +96,8 @@ export default function DescPromosPageClient({
     });
   const [filtroAlcance, setFiltroAlcance] = useState("");
   const [filtroCategoria, setFiltroCategoria] = useState("");
+  const [filtroTipo, setFiltroTipo] = useState("");
+  const [filtroMuestra, setFiltroMuestra] = useState("");
   const [itemEditar, setItemEditar] = useState<DescPromoFila | null>(null);
   const [itemDuplicar, setItemDuplicar] = useState<DescPromoFila | null>(null);
   const [itemVer, setItemVer] = useState<DescPromoFila | null>(null);
@@ -108,7 +110,10 @@ export default function DescPromosPageClient({
   const itemsFiltrados = useMemo(() => {
     return items.filter((item) => {
       if (filtroCategoria && item.duracion !== filtroCategoria) return false;
+      if (filtroTipo && item.tipoDesc !== filtroTipo) return false;
       if (filtroAlcance && item.modoAlcance !== filtroAlcance) return false;
+      if (filtroMuestra === "si" && !item.enPresupuesto) return false;
+      if (filtroMuestra === "no" && item.enPresupuesto) return false;
       if (!qDebounced.trim()) return true;
       return matchByMultiTerm(
         [
@@ -116,21 +121,23 @@ export default function DescPromosPageClient({
           item.duracionEtiqueta,
           item.tipoDescEtiqueta,
           item.alcanceEtiqueta,
+          item.enPresupuesto ? "TRUE" : "FALSE",
           textoDescuentosDescPromo(item),
-          textoEstadoDescPromo(item, hoyIso),
           textoVinculosDescPromo(item),
           String(item.prioridad),
         ],
         qDebounced
       );
     });
-  }, [items, filtroCategoria, filtroAlcance, qDebounced, hoyIso]);
+  }, [items, filtroCategoria, filtroTipo, filtroAlcance, filtroMuestra, qDebounced]);
 
   function limpiarFiltros() {
     setQ("");
     setQDebounced("");
     setFiltroAlcance("");
     setFiltroCategoria("");
+    setFiltroTipo("");
+    setFiltroMuestra("");
   }
 
   async function mover(item: DescPromoFila, direccion: "up" | "down") {
@@ -145,7 +152,7 @@ export default function DescPromosPageClient({
     router.refresh();
   }
 
-  const colSpan = 10;
+  const colSpan = 9;
 
   return (
     <>
@@ -171,7 +178,7 @@ export default function DescPromosPageClient({
         filters={
           <FilterBar className="filtros-contenedor-tienda bg-card">
             <FilterRowSelection>
-              <FilaFiltrosDesplegables columnas={5}>
+              <FilaFiltrosDesplegables columnas={4}>
                 <FiltroIndividualContainer
                   className={FILTER_SELECT_WRAPPER_CLASS}
                   activo={Boolean(filtroCategoria)}
@@ -199,6 +206,33 @@ export default function DescPromosPageClient({
                       {CATEGORIAS_DESC_PROMO.map((valor) => (
                         <SelectItem key={valor} value={valor}>
                           {ETIQUETA_CATEGORIA_DESC_PROMO[valor]}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </FiltroIndividualContainer>
+                <FiltroIndividualContainer
+                  className={FILTER_SELECT_WRAPPER_CLASS}
+                  activo={Boolean(filtroTipo)}
+                  onLimpiar={() => setFiltroTipo("")}
+                >
+                  <Select
+                    value={filtroTipo || TIPO_TODOS}
+                    onValueChange={(v) => setFiltroTipo(v === TIPO_TODOS ? "" : v)}
+                  >
+                    <SelectTrigger className={SELECT_TRIGGER_FILTER_CLASS} aria-label="Tipo">
+                      <SelectValue placeholder="TIPO" />
+                    </SelectTrigger>
+                    <SelectContent
+                      className="select-content-filtro"
+                      position="popper"
+                      side="bottom"
+                      align="start"
+                    >
+                      <SelectItem value={TIPO_TODOS}>TIPO</SelectItem>
+                      {TIPOS_DESC_PROMO.map((valor) => (
+                        <SelectItem key={valor} value={valor}>
+                          {ETIQUETA_TIPO_DESC_PROMO[valor]}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -236,13 +270,40 @@ export default function DescPromosPageClient({
                     </SelectContent>
                   </Select>
                 </FiltroIndividualContainer>
+                <FiltroIndividualContainer
+                  className={FILTER_SELECT_WRAPPER_CLASS}
+                  activo={Boolean(filtroMuestra)}
+                  onLimpiar={() => setFiltroMuestra("")}
+                >
+                  <Select
+                    value={filtroMuestra || MUESTRA_TODAS}
+                    onValueChange={(v) => setFiltroMuestra(v === MUESTRA_TODAS ? "" : v)}
+                  >
+                    <SelectTrigger
+                      className={SELECT_TRIGGER_FILTER_CLASS}
+                      aria-label="Muestra en presupuestos"
+                    >
+                      <SelectValue placeholder="MUESTRA PRESP." />
+                    </SelectTrigger>
+                    <SelectContent
+                      className="select-content-filtro"
+                      position="popper"
+                      side="bottom"
+                      align="start"
+                    >
+                      <SelectItem value={MUESTRA_TODAS}>MUESTRA PRESP.</SelectItem>
+                      <SelectItem value="si">TRUE</SelectItem>
+                      <SelectItem value="no">FALSE</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </FiltroIndividualContainer>
               </FilaFiltrosDesplegables>
             </FilterRowSelection>
             <div className="flex items-center gap-3">
               <FilterRowSearch className="flex-1">
                 <FiltroBusquedaInput
                   id="filtro-desc-promos-busqueda"
-                  placeholder="BUSCAR POR NOMBRE, CATEGORÍA, ALCANCE, DESC., ESTADO O VÍNCULOS..."
+                  placeholder="BUSCAR POR NOMBRE, DURACIÓN, TIPO, ALCANCE, DESC. O VÍNCULOS..."
                   value={q}
                   onChange={handleQChange}
                   isDebouncing={isDebouncing}
@@ -258,12 +319,11 @@ export default function DescPromosPageClient({
           <Table variant="compact" className="tabla-gestion-compacta w-full">
             <colgroup>
               <col className="w-[6%]" />
-              <col className="w-[12%]" />
+              <col className="w-[20%]" />
               <col className="w-[9%]" />
               <col className="w-[9%]" />
               <col className="w-[8%]" />
               <col className="w-[6%]" />
-              <col className="w-[8%]" />
               <col className={esEditor ? "w-[18%]" : "w-[24%]"} />
               <col className="w-[12%]" />
               <col className={esEditor ? "w-[12%]" : "w-[6%]"} />
@@ -276,7 +336,6 @@ export default function DescPromosPageClient({
                 <TableHead className="text-center">TIPO</TableHead>
                 <TableHead className="text-center">ALCANCE</TableHead>
                 <TableHead className="text-center">DESC.</TableHead>
-                <TableHead className="text-center">ESTADO</TableHead>
                 <TableHead>VÍNCULOS</TableHead>
                 <TableHead className="text-center">SE MUESTRA EN PRESUPUESTOS</TableHead>
                 <TableHead className="tabla-bloque-secundario-head-divider text-center">
@@ -298,7 +357,6 @@ export default function DescPromosPageClient({
                 itemsFiltrados.map((item) => {
                   const vinculos = textoVinculosDescPromo(item);
                   const descuentos = textoDescuentosDescPromo(item);
-                  const estado = textoEstadoDescPromo(item, hoyIso);
                   const bloqueado = moviendoId != null;
                   return (
                     <TableRow key={item.id}>
@@ -322,12 +380,6 @@ export default function DescPromosPageClient({
                         title={descuentos}
                       >
                         {fmtCelda(descuentos)}
-                      </TableCell>
-                      <TableCell
-                        className="celda-datos truncate text-center tabular-nums"
-                        title={estado}
-                      >
-                        {fmtCelda(estado)}
                       </TableCell>
                       <TableCell className="celda-datos truncate" title={vinculos}>
                         {fmtCelda(vinculos)}

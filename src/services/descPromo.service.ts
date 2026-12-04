@@ -5,7 +5,6 @@ import { prisma } from "@/lib/prisma";
 import { cantidadDesdePrisma, fmtCantidad } from "@/lib/cantidadUnDecimal";
 import {
   costoNuevoLoteDescPromo,
-  estadoDescPromo,
   ETIQUETA_CATEGORIA_DESC_PROMO,
   ETIQUETA_TIPO_DESC_PROMO,
   etiquetaAlcanceCondicion,
@@ -19,11 +18,7 @@ import {
   type DescPromoLoteRef,
 } from "@/lib/descPromo";
 import type { FacturaDescuentoEstado } from "@/lib/factura";
-import {
-  dateToIsoYmdArgentina,
-  isoYmdFromPrismaDateOnly,
-  prismaDateOnlyFromIsoYmd,
-} from "@/lib/fechaArgentina";
+import { isoYmdFromPrismaDateOnly, prismaDateOnlyFromIsoYmd } from "@/lib/fechaArgentina";
 import type {
   CrearDescPromoInput,
   EditarDescPromoInput,
@@ -417,12 +412,9 @@ export async function costosVigentesDescPromo(
   }
 }
 
-function hoyIsoArgentina(): string {
-  return dateToIsoYmdArgentina(new Date());
-}
-
 /**
- * Factura: FECHA solo dentro del rango; STOCK solo si algún ítem tiene saldo > 0
+ * Factura: el descuento que existe aplica. POR FECHA no se apaga por el calendario:
+ * si deja de servir, se borra. STOCK solo si algún ítem tiene saldo > 0
  * (la venta puede superar el saldo: se respeta el desc. para toda la línea).
  * `conAgotados`: deja los ítems con saldo 0 para mostrarlos (no aplican: `aCandidataFactura`).
  */
@@ -430,11 +422,9 @@ function soloVigentesFactura(
   filas: DescPromoFila[],
   { conAgotados }: { conAgotados: boolean }
 ): DescPromoFila[] {
-  const hoy = hoyIsoArgentina();
   const out: DescPromoFila[] = [];
   for (const fila of filas) {
     if (fila.tipoDesc !== "DESCUENTO") continue;
-    if (fila.duracion === "FECHA" && estadoDescPromo(fila, hoy) !== "VIGENTE") continue;
     if (fila.duracion === "STOCK") {
       const items = fila.items.filter((i) => (i.lote?.saldo ?? 0) > 0);
       if (items.length === 0) continue;

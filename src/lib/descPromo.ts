@@ -5,7 +5,6 @@ import type {
   DescPromoTipo,
 } from "@prisma/client";
 import { APP_ROUTES } from "./appRoutes";
-import { fmtCantidad } from "./cantidadUnDecimal";
 import { formatIsoYmdDdMmYyArgentina } from "./fechaArgentina";
 export const DESC_PROMOS_PATH = APP_ROUTES.administrador.cobrosDesc.descuentos;
 
@@ -60,54 +59,6 @@ export function costoNuevoLoteDescPromo(
   const bruto =
     costoTipo === "FIJO" ? costoValor : costoBase * (1 - costoValor / 100);
   return Math.round(Math.max(0, bruto) * 10_000) / 10_000;
-}
-
-export type EstadoDescPromo =
-  | "VIGENTE"
-  | "PROGRAMADO"
-  | "VENCIDO"
-  | "CON_SALDO"
-  | "AGOTADO";
-
-/** FECHA: vigente si `hoyIso` ∈ [desde, hasta] (inclusive). BASE siempre; STOCK por saldo. */
-export function estadoDescPromo(
-  fila: Pick<DescPromoFila, "duracion" | "fechaDesdeIso" | "fechaHastaIso" | "items">,
-  hoyIso: string
-): EstadoDescPromo {
-  if (fila.duracion === "FECHA") {
-    if (fila.fechaDesdeIso && hoyIso < fila.fechaDesdeIso) return "PROGRAMADO";
-    if (fila.fechaHastaIso && hoyIso > fila.fechaHastaIso) return "VENCIDO";
-    return "VIGENTE";
-  }
-  if (fila.duracion === "STOCK") {
-    return fila.items.some((i) => (i.lote?.saldo ?? 0) > 0) ? "CON_SALDO" : "AGOTADO";
-  }
-  return "VIGENTE";
-}
-
-/** Texto de la columna ESTADO de la tabla Descuentos. */
-export function textoEstadoDescPromo(
-  fila: Pick<DescPromoFila, "duracion" | "fechaDesdeIso" | "fechaHastaIso" | "items">,
-  hoyIso: string
-): string {
-  const estado = estadoDescPromo(fila, hoyIso);
-  if (estado === "CON_SALDO") {
-    const saldo = fila.items.reduce((s, i) => s + (i.lote?.saldo ?? 0), 0);
-    const total = fila.items.reduce((s, i) => s + (i.lote?.cantidad ?? 0), 0);
-    return `SALDO ${fmtCantidad(saldo)} / ${fmtCantidad(total)}`;
-  }
-  const rango = textoRangoFechasDescPromo(fila);
-  return rango ? `${estado} · ${rango}` : estado;
-}
-
-/** `dd/mm/aa AL dd/mm/aa` (solo categoría FECHA). */
-export function textoRangoFechasDescPromo(
-  fila: Pick<DescPromoFila, "duracion" | "fechaDesdeIso" | "fechaHastaIso">
-): string {
-  if (fila.duracion !== "FECHA" || !fila.fechaDesdeIso || !fila.fechaHastaIso) {
-    return "";
-  }
-  return `${formatIsoYmdDdMmYyArgentina(fila.fechaDesdeIso)} AL ${formatIsoYmdDdMmYyArgentina(fila.fechaHastaIso)}`;
 }
 
 /** Leyenda bajo el nombre en Factura · DESCUENTO; BASE no lleva. */
