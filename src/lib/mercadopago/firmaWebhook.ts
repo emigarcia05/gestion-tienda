@@ -21,8 +21,8 @@ function valorFirma(header: string, clave: "ts" | "v1"): string | null {
 }
 
 /**
- * Manifest de la guía de Point: `id` en minúsculas, `request-id` y `ts`.
- * Si falta un valor, esa parte no entra en el mensaje.
+ * Manifest `id:<data.id>;request-id:<x-request-id>;ts:<ts>;`.
+ * `data.id` entra tal cual llega. Si falta un valor, esa parte no entra.
  */
 export function manifestWebhookPoint(input: {
   dataId: string | null;
@@ -33,7 +33,7 @@ export function manifestWebhookPoint(input: {
   const id = input.dataId?.trim();
   const requestId = input.requestId?.trim();
   const ts = input.ts?.trim();
-  if (id) partes.push(`id:${id.toLowerCase()};`);
+  if (id) partes.push(`id:${id};`);
   if (requestId) partes.push(`request-id:${requestId};`);
   if (ts) partes.push(`ts:${ts};`);
   return partes.join("");
@@ -50,11 +50,16 @@ export function firmaWebhookPointValida(input: {
   const ts = valorFirma(input.xSignature, "ts");
   const v1 = valorFirma(input.xSignature, "v1");
   if (!v1 || !/^[0-9a-f]{64}$/i.test(v1)) return false;
-  const mensaje = manifestWebhookPoint({
-    dataId: input.dataId,
-    requestId: input.xRequestId,
-    ts,
+  const recibido = v1.toLowerCase();
+  const id = input.dataId?.trim() ?? "";
+  const ids = id && id !== id.toLowerCase() ? [id, id.toLowerCase()] : [id];
+  return ids.some((dataId) => {
+    const mensaje = manifestWebhookPoint({
+      dataId: dataId || null,
+      requestId: input.xRequestId,
+      ts,
+    });
+    const esperado = createHmac("sha256", input.secret).update(mensaje, "utf8").digest("hex");
+    return iguales(esperado, recibido);
   });
-  const esperado = createHmac("sha256", input.secret).update(mensaje, "utf8").digest("hex");
-  return iguales(esperado, v1.toLowerCase());
 }

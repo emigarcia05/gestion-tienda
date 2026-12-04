@@ -23,7 +23,11 @@ export async function POST(request: Request) {
     secret: cfg.secret,
   });
   if (!valida) {
-    console.error("[mercadopago][webhook] firma");
+    console.error("[mercadopago][webhook] firma", {
+      tieneFirma: Boolean(request.headers.get("x-signature")),
+      tieneRequestId: Boolean(request.headers.get("x-request-id")),
+      tieneDataId: Boolean(dataId?.trim()),
+    });
     return new NextResponse(null, { status: 401 });
   }
 
