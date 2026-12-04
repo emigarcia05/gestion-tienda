@@ -240,31 +240,38 @@ function partirCeldaFormaPago(
   return lineas.map((parte) => lineaCeldaFormaPago(parte, font, size));
 }
 
-/** Una celda: DESCUENTO (% + medios + importe) o CUOTAS SIN INTERÉS. */
-function lineasCeldaFormaPago(
+type CeldaFormasPago = {
+  titulo: LineaCeldaFormaPago[];
+  /** Formas de pago, o las líneas de cuotas. */
+  cuerpo: LineaCeldaFormaPago[];
+  /** Total con descuento. Vacío en CUOTAS SIN INTERÉS. */
+  pie: LineaCeldaFormaPago[];
+};
+
+const FORMAS_TITULO_SIZE = 11;
+
+/** Una celda: título, y debajo formas de pago + total, o las cuotas. */
+function armarCeldaFormaPago(
   doc: jsPDF,
   grupo: GrupoCajaFormas,
   totalLista: number,
   ancho: number
-): LineaCeldaFormaPago[] {
+): CeldaFormasPago {
   const pct = pctGrupoCaja(grupo);
   if (pct != null) {
     const medios = grupo.textos.filter((texto) => texto.length > 0).join(" / ");
-    return [
-      lineaCeldaFormaPago(`${pct}%`, "bold", 13),
-      lineaCeldaFormaPago("Abonando con", "normal", 7.2),
-      ...(medios ? partirCeldaFormaPago(doc, medios, "bold", 7.4, ancho) : []),
-      lineaCeldaFormaPago(pesosFormaPagoPdf(totalLista * (1 - pct / 100)), "bold", 11),
-    ];
+    return {
+      titulo: partirCeldaFormaPago(doc, `${pct}% Descuento`, "bold", FORMAS_TITULO_SIZE, ancho),
+      cuerpo: medios ? partirCeldaFormaPago(doc, medios, "bold", 7.4, ancho) : [],
+      pie: [lineaCeldaFormaPago(pesosFormaPagoPdf(totalLista * (1 - pct / 100)), "bold", 11)],
+    };
   }
-  const lineas: LineaCeldaFormaPago[] = [
-    ...partirCeldaFormaPago(doc, "CUOTAS SIN INTERÉS", "bold", 11, ancho),
-  ];
+  const cuerpo: LineaCeldaFormaPago[] = [];
   for (const texto of grupo.textos) {
     if (!texto) continue;
     const cuota = cuotaDeLineaFormaPago(texto);
     if (cuota == null) {
-      lineas.push(...partirCeldaFormaPago(doc, texto, "bold", 8, ancho));
+      cuerpo.push(...partirCeldaFormaPago(doc, texto, "bold", 8, ancho));
       continue;
     }
     const detalle = `${cuota === 1 ? "Cuota" : "Cuotas"} de ${pesosFormaPagoPdf(totalLista / cuota)}`;
@@ -278,22 +285,56 @@ function lineasCeldaFormaPago(
       if (anchoNumero + 1.3 + doc.getTextWidth(detalle) <= ancho) break;
       sizeDetalle -= 0.3;
     }
-    lineas.push({
+    cuerpo.push({
       trazos: [
         { texto: numero, font: "bold", size: 13 },
         { texto: detalle, font: "bold", size: sizeDetalle },
       ],
     });
   }
-  return lineas;
+  return {
+    titulo: partirCeldaFormaPago(doc, "Cuotas Sin Interés", "bold", FORMAS_TITULO_SIZE, ancho),
+    cuerpo,
+    pie: [],
+  };
 }
 
-function altoCeldaFormaPago(lineasCelda: readonly LineaCeldaFormaPago[]): number {
-  const altoTexto = lineasCelda.reduce(
-    (suma, linea) => suma + pasoCeldaFormaPago(sizeLineaCeldaFormaPago(linea)),
-    0
-  );
-  return Math.max(12, altoTexto + FORMAS_PAD_Y * 2);
+function altoLineasCeldaFormaPago(lineas: readonly LineaCeldaFormaPago[]): number {
+  return lineas.reduce((suma, linea) => suma + pasoCeldaFormaPago(sizeLineaCeldaFormaPago(linea)), 0);
+}
+
+type BandasCeldaFormaPago = { titulo: number; medios: number; pie: number; alto: number };
+
+/** La fila comparte la altura de cada banda para que los títulos, las formas y los totales coincidan. */
+function bandasFilaFormasPago(fila: readonly CeldaFormasPago[]): BandasCeldaFormaPago {
+  const altoTitulo = Math.max(...fila.map((celda) => altoLineasCeldaFormaPago(celda.titulo)), 4);
+  const descuentos = fila.filter((celda) => celda.pie.length > 0);
+  const cuotas = fila.filter((celda) => celda.pie.length === 0);
+  const altoMedios =
+    descuentos.length > 0 ? Math.max(...descuentos.map((celda) => altoLineasCeldaFormaPago(celda.cuerpo))) : 0;
+  const altoPie =
+    descuentos.length > 0 ? Math.max(...descuentos.map((celda) => altoLineasCeldaFormaPago(celda.pie))) : 0;
+  const altoCuotas =
+    cuotas.length > 0 ? Math.max(...cuotas.map((celda) => altoLineasCeldaFormaPago(celda.cuerpo))) : 0;
+  let medios = altoMedios;
+  let pie = altoPie;
+  if (medios + pie < altoCuotas) {
+    if (descuentos.length === 0) {
+      medios = altoCuotas;
+      pie = 0;
+    } else {
+      medios = altoCuotas - pie;
+    }
+  }
+  const bandaTitulo = altoTitulo + 1.4;
+  const bandaMedios = medios + (medios > 0 ? 1.6 : 0);
+  const bandaPie = pie + (pie > 0 ? 1.2 : 0);
+  return {
+    titulo: bandaTitulo,
+    medios: bandaMedios,
+    pie: bandaPie,
+    alto: bandaTitulo + bandaMedios + bandaPie + FORMAS_PAD_Y,
+  };
 }
 
 /** Un trazo se centra. Varios trazos comparten la línea y la base, con el número más grande. */
@@ -346,10 +387,7 @@ function dibujarBloqueFormasPago(
 
   const colSlot = contentWidth / FORMAS_COLS;
   const anchoTexto = Math.max(8, colSlot - FORMAS_PAD_X * 2);
-  const celdas = grupos.map((grupo) => {
-    const lineasCelda = lineasCeldaFormaPago(doc, grupo, totalLista, anchoTexto);
-    return { lineasCelda, alto: altoCeldaFormaPago(lineasCelda) };
-  });
+  const celdas = grupos.map((grupo) => armarCeldaFormaPago(doc, grupo, totalLista, anchoTexto));
 
   let y = y0 + 3;
   let indice = 0;
@@ -369,31 +407,41 @@ function dibujarBloqueFormasPago(
     }
   }
 
-  function dibujarCelda(
-    celda: { lineasCelda: readonly LineaCeldaFormaPago[] },
-    columna: number,
-    yFila: number,
-    altoFila: number
+  function dibujarLineasCelda(
+    lineas: readonly LineaCeldaFormaPago[],
+    centroX: number,
+    yTop: number,
+    altoBanda: number,
+    alinear: "inicio" | "centro"
   ) {
-    const altoTexto = celda.lineasCelda.reduce(
-      (suma, linea) => suma + pasoCeldaFormaPago(sizeLineaCeldaFormaPago(linea)),
-      0
-    );
-    let cursor = yFila + (altoFila - altoTexto) / 2;
-    const centroX = MARGIN + columna * colSlot + colSlot / 2;
+    const alto = altoLineasCeldaFormaPago(lineas);
+    let cursor = alinear === "centro" ? yTop + Math.max(0, (altoBanda - alto) / 2) : yTop;
     doc.setTextColor(INK.r, INK.g, INK.b);
-    for (const linea of celda.lineasCelda) {
+    for (const linea of lineas) {
       const size = sizeLineaCeldaFormaPago(linea);
       const paso = pasoCeldaFormaPago(size);
-      const yTexto = cursor + size * 0.352778 * 0.72;
-      dibujarLineaCeldaFormaPago(doc, linea, centroX, yTexto);
+      dibujarLineaCeldaFormaPago(doc, linea, centroX, cursor + size * 0.352778 * 0.72);
       cursor += paso;
     }
   }
 
+  function dibujarCelda(celda: CeldaFormasPago, columna: number, yFila: number, bandas: BandasCeldaFormaPago) {
+    const centroX = MARGIN + columna * colSlot + colSlot / 2;
+    const yTitulo = yFila + FORMAS_PAD_Y / 2;
+    dibujarLineasCelda(celda.titulo, centroX, yTitulo, bandas.titulo, "inicio");
+    const ySeccion = yTitulo + bandas.titulo;
+    if (celda.pie.length > 0) {
+      dibujarLineasCelda(celda.cuerpo, centroX, ySeccion, bandas.medios, "inicio");
+      dibujarLineasCelda(celda.pie, centroX, ySeccion + bandas.medios, bandas.pie, "centro");
+      return;
+    }
+    dibujarLineasCelda(celda.cuerpo, centroX, ySeccion, bandas.medios + bandas.pie, "centro");
+  }
+
   while (indice < celdas.length) {
-    const altoPrimera = celdas[indice]?.alto ?? 12;
-    if (y + FORMAS_TITULO_H + altoPrimera > yMax && y > MARGIN) {
+    const filaInicial = celdas.slice(indice, indice + FORMAS_COLS);
+    const altoInicial = bandasFilaFormasPago(filaInicial).alto;
+    if (y + FORMAS_TITULO_H + altoInicial > yMax && y > MARGIN) {
       doc.addPage();
       y = MARGIN;
     }
@@ -404,13 +452,13 @@ function dibujarBloqueFormasPago(
     let filasEnCaja = 0;
     while (indice < celdas.length) {
       const fila = celdas.slice(indice, indice + FORMAS_COLS);
-      const altoFila = Math.max(...fila.map((celda) => celda.alto));
-      if (filasEnCaja > 0 && y + altoFila > yMax) break;
+      const bandas = bandasFilaFormasPago(fila);
+      if (filasEnCaja > 0 && y + bandas.alto > yMax) break;
       if (filasEnCaja > 0) cortes.push(y);
       fila.forEach((celda, columna) => {
-        dibujarCelda(celda, columna, y, altoFila);
+        dibujarCelda(celda, columna, y, bandas);
       });
-      y += altoFila;
+      y += bandas.alto;
       indice += fila.length;
       filasEnCaja += 1;
     }
