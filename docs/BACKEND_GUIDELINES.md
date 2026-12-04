@@ -680,7 +680,7 @@ Cliente HTTP en `src/lib/mercadopago/` (`server-only`, `fetch`, sin Prisma y sin
 
 Webhook `POST /api/mercadopago/webhook` (Route Handler, sin sesión; `/api` queda fuera del middleware). Lo llama Mercado Pago. No hay Action duplicada. Guía de Point leída el 4 dic 2026: evento **Order (Mercado Pago)**. Con credenciales de prueba, el webhook se configura en la **cuenta de prueba**, pestaña **Modo productivo** de esa cuenta (no es el Access Token de producción del vendedor). La URL tiene que ser HTTPS. Guardar genera `MERCADOPAGO_WEBHOOK_SECRET` (vacío en `.env.example`). No se loguea ni vuelve al cliente.
 
-Firma: header `x-signature` (`ts` y `v1`) con HMAC-SHA256 hex del manifest `id:<data.id>;request-id:<x-request-id>;ts:<ts>;`. `data.id` sale del query, no del body, y se prueba tal cual llega y también en minúsculas: la guía de Point pide minúsculas, pero el SDK oficial (PR node `#439`, jun 2026) constató que Mercado Pago firma el id con el caso original (`ORD…`). Si falta un valor, esa parte no entra en el mensaje. Firma inválida → **401** y no se persiste. Firma válida → `GET /v1/orders/{id}` y **200**. La guía también acepta **201** y espera la respuesta en 22 segundos; si no llega, reintenta cada 15 minutos. El body del aviso no define el estado ni escribe `tesoreria_movimientos`. `POST /v1/orders/{order_id}/events` (simular `processed`, respuesta **204**) no se llama hasta que esa URL esté guardada.
+Firma: header `x-signature` (`ts` y `v1`) con HMAC-SHA256 hex del manifest `id:<data.id>;request-id:<x-request-id>;ts:<ts>;`. `data.id` sale del query, no del body, y se prueba tal cual llega y también en minúsculas: la guía de Point pide minúsculas, pero el SDK oficial (PR node `#439`, jun 2026) constató que Mercado Pago firma el id con el caso original (`ORD…`). Si falta un valor, esa parte no entra en el mensaje. Firma inválida → **401** y no se persiste. Firma válida → `GET /v1/orders/{id}` y **200**. La guía también acepta **201** y espera la respuesta en 22 segundos; si no llega, reintenta cada 15 minutos. El body del aviso no define el estado ni escribe `tesoreria_movimientos`. `POST /v1/orders/{order_id}/events` (simular `processed`, respuesta **204**) ya se usó una vez en la prueba del 4 dic 2026, antes de que la URL existiera en Vercel: ese aviso no figura en el historial.
 
 Referencia leída el 4 dic 2026 (Argentina, Point, Orders):
 
@@ -697,6 +697,36 @@ El monto de la app es un entero en pesos y sale como string con dos decimales (`
 `config.payment_method.default_type`: `debit_card`, `credit_card` o `qr` (QR solo en PDV). Las cuotas solo van con `credit_card`. Sin `cuotas`, no se envía `default_installments` y el cliente elige en la terminal. Con 1 cuota se envía `default_installments: 1` y no `installments_cost`. Con más de 1 hace falta `installments_cost` `seller` o `buyer`. El QR no lleva cuotas ni filtro de tarjeta: esa order solo acepta pago por QR. El tope de 6 cuotas sin interés se configura en la cuenta de Mercado Pago, no en la order. El link (`type: online`, `checkout_url`) no está en este cliente. El descuento de `cobro_desc_promo` no se lee acá: quien llame ya trae el medio y las cuotas.
 
 Errores traducidos, sin el cuerpo crudo: `missing_installments_cost`, `invalid_installments_cost_config`, `invalid_payment_method_for_installments`, 401/403, 400 y 404. La respuesta que vuelve al servicio no incluye tarjeta, `user_id` ni `integration_data`.
+
+**Corte del 4 dic 2026.** Prueba cerrada con credenciales de prueba. Producción no está activada: el botón **Activar credenciales** de Credenciales de producción habilita cobros reales y no se toca. La pestaña **Modo productivo** del formulario de webhooks es solo el nombre del formulario de la cuenta de prueba.
+
+Decisiones ya tomadas, para no volver a preguntarlas:
+
+- Una cuenta de la empresa. Una terminal Point física por sucursal. El `terminal_id` no se guarda.
+- Tres cobros previstos: tarjeta en la terminal, QR en esa misma terminal (no el producto Código QR) y link. El link (`type: online`, `checkout_url`) no está hecho.
+- El descuento ya está en el total de la venta. No se manda `discounts.payment_methods`.
+- 25 %: el cajero elige débito o crédito antes de crear la order. Las cuotas del crédito salen de la promo ya cargada (`cobro_desc_promo` / `cobro_desc_segun_formas_pago`), no de un número fijo. Este servicio no lee la promo: quien llame trae el medio y las cuotas.
+- 20 %: crédito en 1 cuota.
+- Sin descuento: el cliente elige en la terminal, hasta 6 cuotas sin interés. Point no tiene `max_installments`. Ese tope es de la cuenta. `default_installments` salta la pantalla de cuotas; no es un máximo. Omitirlo es lo que deja elegir al cliente.
+- El QR de la terminal no filtra tarjeta ni cuotas.
+- Un pago aprobado no escribe `tesoreria_movimientos`.
+
+App en Tus integraciones: **TiendaColor Gestion**, id `7417931504785808`, integración Point. No es una credencial. El simulador muestra otro `application_id` (`5967836426938747`), monto `100000` y fecha `2021-11-01`: es la plantilla del panel, no esta app ni el estado del pago.
+
+URL guardada como **URL para prueba**: `https://tienda-gestion.vercel.app/api/mercadopago/webhook`. Vercel despliega `main`. Evento pedido: **Order (Mercado Pago)**. También quedó marcado **Vinculación de aplicaciones**; si se edita la config, alcanza Order. Claves en `.env` local y en Vercel Production, con los nombres de `.env.example` y sin valor en el repo: `MERCADOPAGO_ACCESS_TOKEN` (Access Token de **Pruebas**) y `MERCADOPAGO_WEBHOOK_SECRET` (clave secreta de Webhooks). No hay variable de Public Key. No usar `NEXT_PUBLIC_`.
+
+Pruebas de ese día, token de prueba, sin tesorería:
+
+- `GET /terminals/v1/list` → 200, total 0. La cuenta de prueba no lista la terminal física. La virtual, si no hay dispositivo, es `NEWLAND_N950__SBX0000001` y no aparece en el listado. Con token de prueba no se cobra en una terminal física.
+- Order de `10.00` → 400, el monto tiene que ser `>= 15.00`.
+- Order de `15.00`, `credit_card`, terminal virtual → 201. La que quedó para el aviso es `ORDTST01M91BX86MDDXC1NWJXQQYH8RK`. El `POST /events` respondió 204 y el GET posterior, `processed` / `accredited`. Ese POST fue antes del deploy, así que el historial de Webhooks seguía en 0 %.
+- Abrir la URL en el navegador → **405** (solo hay POST). Un POST sin firma, ya en `main`, → **401**: la ruta está viva y el secret está cargado.
+- El primer **Simular notificación** devolvió **401** porque el manifest pasaba el id `ORD…` a minúsculas. Quedó en el commit `mp2`: se prueba el id como llega y también en minúsculas.
+- El segundo simulador, mismo Data ID y evento Order, respondió **200**. La firma coincidió y el GET de la orden salió bien. No se escribió un cobro.
+
+En la PC donde se hizo la prueba, `fetch` de Node a `api.mercadopago.com` falla con `UNABLE_TO_VERIFY_LEAF_SIGNATURE` (proxy o antivirus). `curl.exe` de Windows sí verifica el certificado. No poner `NODE_TLS_REJECT_UNAUTHORIZED=0`. En otra PC puede no pasar.
+
+Sigue sin hacerse: pantalla y Action, link, traducir la promo a la order, guardar el `terminal_id` por sucursal, escribir tesorería al aprobar, credencial de producción, Public Key y SDK oficial.
 
 ---
 
