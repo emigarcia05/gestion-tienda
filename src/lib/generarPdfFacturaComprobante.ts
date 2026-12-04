@@ -192,14 +192,11 @@ function dibujarCabezalPie(doc: jsPDF, y: number, contentWidth: number, titulo: 
   doc.text(titulo, MARGIN + contentWidth / 2, y + FORMAS_TITULO_H / 2 + cap / 2, { align: "center" });
 }
 
-/** Entero sin decimales; si hay centavos, dos decimales. */
+/** Peso entero. Si quedan centavos, el peso de arriba. */
 function pesosFormaPagoPdf(n: number): string {
-  const redondo = Math.round(n * 100) / 100;
-  if (Math.abs(redondo - Math.round(redondo)) < 0.001) return `$${fmtPrecio(redondo)}`;
-  return `$${redondo.toLocaleString("es-AR", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
+  const centavos = Math.round(n * 100) / 100;
+  const entero = Math.ceil(centavos - 1e-6);
+  return `$${fmtPrecio(entero)}`;
 }
 
 function cuotaDeLineaFormaPago(texto: string): number | null {
