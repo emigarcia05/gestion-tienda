@@ -624,20 +624,52 @@ export async function textoFormasPagoHabilitadasPorDescuento(
   return textos.join(" | ");
 }
 
-/** Recuadro del presupuesto: líneas de FORMA DE PAGO EN PRESUPUESTO, agrupadas por %. */
+function etiquetaOpcionPagoPresupuesto(forma: {
+  pago: { nombre: string };
+  cuota: { cuotas: string; numero: number | null } | null;
+}): string {
+  const cuota = forma.cuota?.cuotas.trim() ?? "";
+  if (cuota) return cuota.toLocaleUpperCase("es-AR");
+  return forma.pago.nombre.trim().toLocaleUpperCase("es-AR");
+}
+
+/**
+ * Grilla del presupuesto: todas las formas de DESCUENTO y CUOTAS SIN INTERÉS.
+ * Si el descuento tiene líneas de presupuesto, usa esas; si no, el nombre de la forma o la cuota.
+ * No depende del descuento aplicado al comprobante ni de `info_en_presp`.
+ */
 export async function listarFormasPagoPresupuesto(): Promise<FilaFormaPagoPresupuestoPdf[]> {
   const rows = await prisma.descPromo.findMany({
-    where: { enPresupuesto: true, lineasPdf: { some: {} } },
+    where: {
+      tipoDesc: { in: ["DESCUENTO", "CUOTAS_SIN_INTERES"] },
+      OR: [{ lineasPdf: { some: {} } }, { formasPago: { some: {} } }],
+    },
     orderBy: { prioridad: "asc" },
     select: {
       descuento: true,
       lineasPdf: { orderBy: { orden: "asc" }, select: { texto: true } },
+      formasPago: {
+        select: {
+          pago: { select: { nombre: true } },
+          cuota: { select: { cuotas: true, numero: true } },
+        },
+      },
     },
   });
   const grupos: { descuento: number; formas: string[]; incluyeDescuento: boolean }[] = [];
   const indice = new Map<number, number>();
   for (const row of rows) {
-    const formas = row.lineasPdf.map((linea) => linea.texto.trim()).filter((texto) => texto.length > 0);
+    const escritas = row.lineasPdf.map((linea) => linea.texto.trim()).filter((texto) => texto.length > 0);
+    const derivadas = [...row.formasPago]
+      .sort(
+        (a, b) =>
+          (a.cuota?.numero ?? -1) - (b.cuota?.numero ?? -1) ||
+          etiquetaOpcionPagoPresupuesto(a).localeCompare(etiquetaOpcionPagoPresupuesto(b), "es")
+      )
+      .map(etiquetaOpcionPagoPresupuesto);
+    const formas = [...new Set((escritas.length > 0 ? escritas : derivadas).map((texto) => texto.trim()))].filter(
+      (texto) => texto.length > 0
+    );
     if (formas.length === 0) continue;
     if (row.descuento <= 0) {
       grupos.push({ descuento: row.descuento, formas, incluyeDescuento: false });

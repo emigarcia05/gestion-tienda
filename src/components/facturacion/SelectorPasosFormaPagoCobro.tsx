@@ -104,14 +104,15 @@ export default function SelectorPasosFormaPagoCobro({
 
   return (
     <div className="flex w-full flex-col gap-2">
-      {elegidoTexto ? (
-        <p
-          aria-live="polite"
-          className="text-center text-sm font-semibold uppercase tracking-wide text-foreground"
-        >
-          {elegidoTexto}
-        </p>
-      ) : null}
+      <p
+        aria-live="polite"
+        className={cn(
+          "text-center text-sm font-semibold uppercase tracking-wide text-foreground",
+          !elegidoTexto && "invisible"
+        )}
+      >
+        {elegidoTexto || "\u00A0"}
+      </p>
       <div className="flex w-full items-center gap-2">
       <div
         role="radiogroup"

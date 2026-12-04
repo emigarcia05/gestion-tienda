@@ -141,11 +141,15 @@ function SelectorFormaPagoDescuento({
 
   return (
     <div className="flex w-full flex-col gap-2">
-      {enCuotas && pago ? (
-        <p className="text-center text-sm font-semibold uppercase tracking-wide text-foreground">
-          {pago.nombre}
-        </p>
-      ) : null}
+      <p
+        aria-live="polite"
+        className={cn(
+          "text-center text-sm font-semibold uppercase tracking-wide text-foreground",
+          !(enCuotas && pago) && "invisible"
+        )}
+      >
+        {enCuotas && pago ? pago.nombre : "\u00A0"}
+      </p>
       <div className="flex w-full items-center gap-2">
         <div
           role="radiogroup"
