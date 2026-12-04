@@ -16,7 +16,7 @@ import {
 } from "@/lib/vinculosTiendaUi";
 
 const TITULO_SECCION_CLASS =
-  "text-center text-xs font-bold uppercase tracking-wide text-foreground";
+  "text-center text-sm font-semibold uppercase tracking-wide text-foreground";
 
 function etiquetaVinculo(producto: ProductoVinculoTienda): string {
   const proveedor = (producto.proveedor.nombre || producto.proveedor.prefijo)

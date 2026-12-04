@@ -17,7 +17,7 @@ import { valoresReposicionVendedor } from "@/lib/reposicionCorp";
 import { normalizarReposicionFormaPedido } from "@/lib/validations/reposicion";
 import type { PedidoUrgenteItem } from "@/services/listaPrecios.service";
 
-const TITULO_SECCION_CLASS = "text-center text-xs font-bold uppercase tracking-wide text-foreground";
+const TITULO_SECCION_CLASS = "text-center text-sm font-semibold uppercase tracking-wide text-foreground";
 /** Ancho fijo de la columna CANT. A PEDIR (input + − / + apilados). */
 const ANCHO_CANT_URGENTE_CLASS = "w-44";
 

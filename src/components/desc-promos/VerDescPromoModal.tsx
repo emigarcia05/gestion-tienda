@@ -23,14 +23,12 @@ import {
   type DescPromoFila,
 } from "@/lib/descPromo";
 import { fmtCelda } from "@/lib/format";
-
-const TITULO_SECCION_CLASS =
-  "text-center text-xs font-bold uppercase tracking-wide text-foreground";
+import { MODAL_SECCION_TITULO_CLASS } from "@/lib/ui-classes";
 
 function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
     <section className="modal-seccion-formulario flex flex-col gap-2">
-      <h3 className={TITULO_SECCION_CLASS}>{titulo}</h3>
+      <h3 className={MODAL_SECCION_TITULO_CLASS}>{titulo}</h3>
       {children}
     </section>
   );
@@ -178,12 +176,12 @@ export default function VerDescPromoModal({ open, onOpenChange, item }: Props) {
                 ))
               )}
             </Seccion>
-            <Seccion titulo="EN PRESUPUESTO">
+            <Seccion titulo="TEXTO EN COMPROBANTES">
               <LineaLecturaModal
                 etiqueta="SE MUESTRA EN PRESUPUESTOS"
                 valor={item.enPresupuesto ? "TRUE" : "FALSE"}
               />
-              <p className={TITULO_SECCION_CLASS}>FORMA DE PAGO EN PRESUPUESTO</p>
+              <p className={MODAL_SECCION_TITULO_CLASS}>FORMA DE PAGO EN PRESUPUESTO</p>
               {item.lineasPdf.length === 0 ? (
                 <p className="text-sm text-muted-foreground">SIN LÍNEAS.</p>
               ) : (
@@ -195,7 +193,7 @@ export default function VerDescPromoModal({ open, onOpenChange, item }: Props) {
                   />
                 ))
               )}
-              <p className={TITULO_SECCION_CLASS}>DESCUENTO VÁLIDO ABONANDO CON</p>
+              <p className={MODAL_SECCION_TITULO_CLASS}>DESCUENTO VÁLIDO ABONANDO CON</p>
               {item.lineasValidaDesc.length === 0 ? (
                 <p className="text-sm text-muted-foreground">SIN LÍNEAS.</p>
               ) : (

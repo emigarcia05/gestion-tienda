@@ -19,11 +19,10 @@ No existe `src/lib/whatsapp/` ni un servicio que llame a `graph.facebook.com`. C
 Lo que ya existe no es la Cloud API:
 - `sucursales.whatsapp` — teléfono del local. El PDF del comprobante, el QR `wa.me` y la pantalla USU. & SUC. · Sucursales lo leen como TELÉFONO. No es un phone number ID de Meta. No guardes ahí el id de Graph ni un token.
 - `proveedores.whatsapp` — teléfono del proveedor (internacional, sin +), para el pedido de mercadería. Es un destinatario o un enlace, no el emisor de la Cloud API.
-- `mensajeWhatsappPresupuesto` (`src/lib/mensajeWhatsappPresupuesto.ts`) — arma el texto del presupuesto (total y descuentos con SE MUESTRA EN PRESUPUESTOS). La UI lo copia al portapapeles. Copiar no envía nada.
 - §5 de BACKEND: la fila «Pool `pg` suelto, WhatsApp API → Prisma; sin WhatsApp» describe el estado vigente. No vuelvas a `src/lib/db.ts`. Un cliente oficial nuevo, cuando se apruebe, actualiza esa fila y abre el § de dominio. Hasta ese cierre, la fila sigue diciendo que no hay integración.
 
 QUÉ YA HACE EL SISTEMA
-- Muestra el teléfono de la sucursal y abre WhatsApp del lado del usuario (`wa.me`, QR, copiar mensaje).
+- Muestra el teléfono de la sucursal y abre WhatsApp del lado del usuario (`wa.me`, QR).
 - No crea una cuenta de WhatsApp Business, no pide plantillas, no manda `POST /messages` y no recibe webhooks.
 - Cada local tiene su propio `sucursales.whatsapp`. El emisor de un mensaje de esa sucursal es el phone number ID de ese local, no un número único de la empresa, salvo pedido explícito.
 
@@ -36,7 +35,7 @@ Piezas que la doc de Meta ya nombra. Volvé a leerlas si la tarea toca ese punto
 - Overview: https://developers.facebook.com/documentation/business-messaging/whatsapp/overview
 - Envío: `POST /<WHATSAPP_BUSINESS_PHONE_NUMBER_ID>/messages` con `messaging_product: "whatsapp"`. El `to` lleva `+` y código de país. Sin `+`, Meta antepone el código del país del número emisor y el mensaje puede ir a otro teléfono. La respuesta de aceptación no es la entrega: el estado llega por el webhook `messages`.
 - Números del negocio: https://developers.facebook.com/docs/whatsapp/cloud-api/phone-numbers — listado `GET /<WABA_ID>/phone_numbers`. Para enviar, el estado del número tiene que ser connected. El id de Graph y el teléfono que ve el cliente son datos distintos.
-- Plantillas: https://developers.facebook.com/docs/whatsapp/message-templates/guidelines/ — solo se envía una plantilla con estado APPROVED. Categorías de la doc: marketing, utility y authentication. La revisión de Meta puede recategorizar. El texto de `mensajeWhatsappPresupuesto` incluye descuentos y formas de pago: no lo mandes como texto libre fuera de la ventana, y no des por sentado que va a quedar como utility.
+- Plantillas: https://developers.facebook.com/docs/whatsapp/message-templates/guidelines/ — solo se envía una plantilla con estado APPROVED. Categorías de la doc: marketing, utility y authentication. La revisión de Meta puede recategorizar. Un texto con descuentos y formas de pago no se manda como texto libre fuera de la ventana, y no des por sentado que va a quedar como utility.
 - Ventana de atención: 24 horas desde que el usuario escribe o llama. Dentro, se puede responder con mensaje de sesión (texto, imagen, etc.). Fuera, solo plantilla. Opt-in: solo se escribe a quien aceptó recibir mensajes de este negocio.
 - Webhooks: verificación `hub.challenge` y eventos firmados. Permisos de la doc: `whatsapp_business_messaging` (mensajes) y `whatsapp_business_management` (el resto). Campo mínimo para enviar y recibir: `messages`.
 - Precios: la página oficial de pricing. No copies un monto de un blog ni de un BSP.

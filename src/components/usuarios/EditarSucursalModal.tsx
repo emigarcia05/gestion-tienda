@@ -26,7 +26,7 @@ interface Props {
 }
 
 const SECCION_TITULO_CLASS =
-  "text-center text-xs font-bold uppercase tracking-wide text-foreground";
+  "text-center text-sm font-semibold uppercase tracking-wide text-foreground";
 
 const BLOQUES: { clave: keyof HorarioSucursal; etiqueta: string }[] = [
   { clave: "lunVie", etiqueta: "LUN A VIE" },

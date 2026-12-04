@@ -343,7 +343,7 @@ export default function CrearEditarClienteModal({
         >
           <div className="flex flex-col gap-5">
             <section className={cn("modal-seccion-formulario")}>
-              <p className="text-center text-xs font-bold uppercase tracking-wide text-foreground">
+              <p className="text-center text-sm font-semibold uppercase tracking-wide text-foreground">
                 CREAR CON CUIT
               </p>
               <div className="grid grid-cols-2 gap-3">
@@ -418,7 +418,7 @@ export default function CrearEditarClienteModal({
             </section>
 
             <section className={cn("modal-seccion-formulario")}>
-              <p className="text-center text-xs font-bold uppercase tracking-wide text-foreground">
+              <p className="text-center text-sm font-semibold uppercase tracking-wide text-foreground">
                 DATOS CONTACTO
               </p>
               <label className="flex flex-col gap-1">
@@ -466,7 +466,7 @@ export default function CrearEditarClienteModal({
 
             {esPintorFijo == null ? (
               <section className={cn("modal-seccion-formulario")}>
-                <p className="text-center text-xs font-bold uppercase tracking-wide text-foreground">
+                <p className="text-center text-sm font-semibold uppercase tracking-wide text-foreground">
                   TIPO CLIENTE
                 </p>
                 <ModalSiNoChoice
@@ -558,7 +558,7 @@ export default function CrearEditarClienteModal({
             ) : null}
 
             <section className={cn("modal-seccion-formulario")}>
-              <p className="text-center text-xs font-bold uppercase tracking-wide text-foreground">
+              <p className="text-center text-sm font-semibold uppercase tracking-wide text-foreground">
                 CUENTA CORRIENTE
               </p>
               <div className="grid grid-cols-2 gap-3">
@@ -592,7 +592,7 @@ export default function CrearEditarClienteModal({
 
             {muestraDirecciones ? (
               <section className={cn("modal-seccion-formulario")}>
-                <p className="text-center text-xs font-bold uppercase tracking-wide text-foreground">
+                <p className="text-center text-sm font-semibold uppercase tracking-wide text-foreground">
                   PROYECTOS
                 </p>
                 {direccionesLocal.length > 0 ? (

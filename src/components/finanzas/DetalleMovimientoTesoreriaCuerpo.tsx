@@ -22,7 +22,7 @@ function costoFinancieroTexto(valor: number | null): string {
 }
 
 const TITULO_SECCION_CLASS =
-  "text-center text-xs font-bold uppercase tracking-wide text-foreground";
+  "text-center text-sm font-semibold uppercase tracking-wide text-foreground";
 
 export default function DetalleMovimientoTesoreriaCuerpo({
   fila,

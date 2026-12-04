@@ -40,7 +40,7 @@ const OPCIONES_TRANSFERENCIA: { value: AccionTransferencia; lineas: [string, str
   { value: "proveedor", lineas: ["Pedir", "a proveedor"] },
 ];
 
-const SECCION_TITULO_CLASS = "text-center text-xs font-bold uppercase tracking-wide text-foreground";
+const SECCION_TITULO_CLASS = "text-center text-sm font-semibold uppercase tracking-wide text-foreground";
 /** Botón de opción en dos renglones (control segmentado de TRANSFERENCIAS y botón de COMPRAS). */
 const OPCION_BTN_CLASS =
   "h-auto min-h-10 flex-col gap-0 whitespace-normal rounded-none px-2 py-1 text-xs font-semibold uppercase leading-tight shadow-none";

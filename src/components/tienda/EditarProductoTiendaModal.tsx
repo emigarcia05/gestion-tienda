@@ -25,7 +25,7 @@ import { editarProductoTiendaAction } from "@/actions/listaProductos";
 import type { ItemTiendaParaTabla } from "@/actions/tienda";
 import { useCatalogosProductoTienda } from "@/lib/hooks/useCatalogosProductoTienda";
 
-const SECCION_TITULO_CLASS = "text-center text-xs font-bold uppercase tracking-wide text-foreground";
+const SECCION_TITULO_CLASS = "text-center text-sm font-semibold uppercase tracking-wide text-foreground";
 
 /** Montar con `key={item.codItem}`: el estado inicial sale del ítem. */
 export default function EditarProductoTiendaModal({

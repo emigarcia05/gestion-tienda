@@ -26,7 +26,7 @@ import type {
   ProveedorCoefTintometrico,
 } from "@/services/tintometrico.service";
 
-const TITULO_SECCION_CLASS = "text-center text-xs font-bold uppercase tracking-wide text-foreground";
+const TITULO_SECCION_CLASS = "text-center text-sm font-semibold uppercase tracking-wide text-foreground";
 const CAMPO_CLASS = "flex min-w-0 flex-col gap-1";
 const VALOR_CALCULADO_CLASS =
   "flex h-10 items-center justify-center rounded-md border border-border bg-background px-3 text-sm tabular-nums text-foreground";

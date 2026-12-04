@@ -48,7 +48,7 @@ import {
 import type { CrearProductoTiendaItemInput } from "@/lib/validations/listaProductos";
 import { cn } from "@/lib/utils";
 
-const SECCION_TITULO_CLASS = "text-center text-xs font-bold uppercase tracking-wide text-foreground";
+const SECCION_TITULO_CLASS = "text-center text-sm font-semibold uppercase tracking-wide text-foreground";
 
 interface Props {
   open: boolean;

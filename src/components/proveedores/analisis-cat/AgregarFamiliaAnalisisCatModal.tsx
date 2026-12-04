@@ -49,7 +49,7 @@ export default function AgregarFamiliaAnalisisCatModal({
         }
       >
         <div className="flex min-h-0 flex-1 flex-col">
-          <p className="px-1 pb-2 text-center text-xs font-bold uppercase tracking-wide text-foreground">
+          <p className="px-1 pb-2 text-center text-sm font-semibold uppercase tracking-wide text-foreground">
             {tituloComparacion}
           </p>
           {open ? (

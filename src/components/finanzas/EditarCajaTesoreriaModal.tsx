@@ -338,7 +338,7 @@ export default function EditarCajaTesoreriaModal({
             ) : null}
 
             <section className="modal-seccion-formulario">
-              <p className="text-center text-xs font-bold uppercase tracking-wide text-foreground">
+              <p className="text-center text-sm font-semibold uppercase tracking-wide text-foreground">
                 CHEQUES
               </p>
               <ModalSiNoChoice

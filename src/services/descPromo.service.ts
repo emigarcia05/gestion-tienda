@@ -1,6 +1,5 @@
 import { Prisma } from "@prisma/client";
 import type { FilaFormaPagoPresupuestoPdf } from "@/lib/facturaFormasPagoPdf";
-import type { DescuentoMensajePresupuesto } from "@/lib/mensajeWhatsappPresupuesto";
 import { prisma } from "@/lib/prisma";
 import { cantidadDesdePrisma, fmtCantidad } from "@/lib/cantidadUnDecimal";
 import {
@@ -9,7 +8,6 @@ import {
   ETIQUETA_TIPO_DESC_PROMO,
   etiquetaAlcanceCondicion,
   etiquetaFormaPagoCuotaDescPromo,
-  lineasEtiquetaCuotaDescPromo,
   snapshotCobroDescPromo,
   type CuotaCatalogoDescPromo,
   type DescPromoEspecialFactura,
@@ -625,7 +623,8 @@ function etiquetaOpcionPagoPresupuesto(forma: {
 
 /**
  * Grilla del presupuesto: todas las formas de DESCUENTO y CUOTAS SIN INTERÉS.
- * Si el descuento tiene líneas de presupuesto, usa esas; si no, el nombre de la forma o la cuota.
+ * Si algún descuento del mismo % tiene líneas de presupuesto, la celda usa solo esas.
+ * Si ninguno las tiene, usa el nombre de la forma o la cuota.
  * No depende del descuento aplicado al comprobante ni de `info_en_presp`.
  * La plantilla la define el tipo: DESCUENTO lleva el %; CUOTAS SIN INTERÉS se junta en una sola celda.
  */
@@ -648,7 +647,12 @@ export async function listarFormasPagoPresupuesto(): Promise<FilaFormaPagoPresup
       },
     },
   });
-  const grupos: { descuento: number; formas: string[]; incluyeDescuento: boolean }[] = [];
+  const grupos: {
+    descuento: number;
+    formas: string[];
+    escritas: string[];
+    incluyeDescuento: boolean;
+  }[] = [];
   const indice = new Map<number, number>();
   let indiceCuotas: number | null = null;
   for (const row of rows) {
@@ -659,33 +663,38 @@ export async function listarFormasPagoPresupuesto(): Promise<FilaFormaPagoPresup
           (a.cuota?.numero ?? -1) - (b.cuota?.numero ?? -1) ||
           etiquetaOpcionPagoPresupuesto(a).localeCompare(etiquetaOpcionPagoPresupuesto(b), "es")
       )
-      .map(etiquetaOpcionPagoPresupuesto);
-    const formas = [...new Set((escritas.length > 0 ? escritas : derivadas).map((texto) => texto.trim()))].filter(
-      (texto) => texto.length > 0
-    );
-    if (formas.length === 0) continue;
+      .map(etiquetaOpcionPagoPresupuesto)
+      .map((texto) => texto.trim())
+      .filter((texto) => texto.length > 0);
+    if (escritas.length === 0 && derivadas.length === 0) continue;
+    const textos = escritas.length > 0 ? escritas : derivadas;
+    const destinoEscritas = escritas.length > 0;
     if (row.tipoDesc === "CUOTAS_SIN_INTERES") {
       if (indiceCuotas == null) {
         indiceCuotas = grupos.length;
-        grupos.push({ descuento: 0, formas, incluyeDescuento: false });
-      } else {
-        const previas = new Set(grupos[indiceCuotas].formas);
-        for (const forma of formas) {
-          if (!previas.has(forma)) grupos[indiceCuotas].formas.push(forma);
-        }
+        grupos.push({ descuento: 0, formas: [], escritas: [], incluyeDescuento: false });
       }
+      const grupo = grupos[indiceCuotas];
+      if (grupo) agregarTextosPresupuesto(destinoEscritas ? grupo.escritas : grupo.formas, textos);
       continue;
     }
     const actual = indice.get(row.descuento);
     if (actual == null) {
       indice.set(row.descuento, grupos.length);
-      grupos.push({ descuento: row.descuento, formas, incluyeDescuento: true });
+      const grupo = { descuento: row.descuento, formas: [], escritas: [], incluyeDescuento: true };
+      agregarTextosPresupuesto(destinoEscritas ? grupo.escritas : grupo.formas, textos);
+      grupos.push(grupo);
       continue;
     }
-    grupos[actual].formas.push(...formas);
+    const grupo = grupos[actual];
+    if (!grupo) continue;
+    agregarTextosPresupuesto(destinoEscritas ? grupo.escritas : grupo.formas, textos);
+  }
+  for (const grupo of grupos) {
+    if (grupo.escritas.length > 0) grupo.formas = grupo.escritas;
   }
   if (indiceCuotas != null) {
-    grupos[indiceCuotas].formas.sort(
+    grupos[indiceCuotas]?.formas.sort(
       (a, b) => numeroCuotaEtiquetaPresupuesto(a) - numeroCuotaEtiquetaPresupuesto(b)
     );
   }
@@ -693,50 +702,27 @@ export async function listarFormasPagoPresupuesto(): Promise<FilaFormaPagoPresup
     if (a.incluyeDescuento !== b.incluyeDescuento) return a.incluyeDescuento ? -1 : 1;
     return b.descuento - a.descuento;
   });
-  return grupos;
+  return grupos.map(({ descuento, formas, incluyeDescuento }) => ({
+    descuento,
+    formas,
+    incluyeDescuento,
+  }));
+}
+
+function agregarTextosPresupuesto(destino: string[], textos: readonly string[]) {
+  const previas = new Set(destino.map((texto) => texto.toLocaleUpperCase("es-AR")));
+  for (const texto of textos) {
+    const clave = texto.toLocaleUpperCase("es-AR");
+    if (previas.has(clave)) continue;
+    previas.add(clave);
+    destino.push(texto);
+  }
 }
 
 function numeroCuotaEtiquetaPresupuesto(texto: string): number {
   const match = /(\d+)\s*cuotas?\b/i.exec(texto);
   const n = match ? Number.parseInt(match[1] ?? "", 10) : Number.NaN;
   return Number.isFinite(n) ? n : 1000;
-}
-
-function cuotaNumericaMensaje(etiqueta: string | null): number | null {
-  const n = Number.parseInt(lineasEtiquetaCuotaDescPromo(etiqueta).linea1, 10);
-  return Number.isFinite(n) && n > 1 ? n : null;
-}
-
-/** Descuentos con SE MUESTRA EN PRESUPUESTOS, para el mensaje de WhatsApp. */
-export async function listarDescuentosMensajePresupuesto(): Promise<DescuentoMensajePresupuesto[]> {
-  const rows = await prisma.descPromo.findMany({
-    where: { enPresupuesto: true },
-    orderBy: [{ descuento: "desc" }, { prioridad: "asc" }],
-    select: {
-      descuento: true,
-      lineasPdf: { orderBy: { orden: "asc" }, select: { texto: true } },
-      lineasValidaDesc: { orderBy: { orden: "asc" }, select: { texto: true } },
-      formasPago: { select: { cuota: { select: { cuotas: true } } } },
-    },
-  });
-  return rows.map((row) => {
-    const cuotas: number[] = [];
-    if (row.descuento <= 0) {
-      const vistos = new Set<number>();
-      for (const forma of row.formasPago) {
-        const cuota = cuotaNumericaMensaje(forma.cuota?.cuotas ?? null);
-        if (cuota == null || vistos.has(cuota)) continue;
-        vistos.add(cuota);
-        cuotas.push(cuota);
-      }
-    }
-    return {
-      descuento: row.descuento,
-      abonandoCon: row.lineasValidaDesc.map((linea) => linea.texto.trim()).filter((texto) => texto.length > 0),
-      lineasFormaPago: row.lineasPdf.map((linea) => linea.texto.trim()).filter((texto) => texto.length > 0),
-      cuotas,
-    };
-  });
 }
 
 export async function listarCuotasCatalogoDescPromo(): Promise<CuotaCatalogoDescPromo[]> {

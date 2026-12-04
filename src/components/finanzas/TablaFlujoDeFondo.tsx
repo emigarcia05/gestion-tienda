@@ -250,7 +250,7 @@ export function TablaFlujoDeFondoDetalleDia({
 }
 
 const TITULO_SECCION_MODAL =
-  "shrink-0 text-center text-xs font-bold uppercase tracking-wide text-foreground";
+  "shrink-0 text-center text-sm font-semibold uppercase tracking-wide text-foreground";
 
 export function TituloSeccionDetalleDia({ children }: { children: string }) {
   return <h3 className={TITULO_SECCION_MODAL}>{children}</h3>;

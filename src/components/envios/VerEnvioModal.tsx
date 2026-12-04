@@ -19,7 +19,7 @@ import { formatIsoYmdDdMmYyyyArgentina } from "@/lib/fechaArgentina";
 import { fmtCelda } from "@/lib/format";
 
 const TITULO_SECCION_CLASS =
-  "text-center text-xs font-bold uppercase tracking-wide text-foreground";
+  "text-center text-sm font-semibold uppercase tracking-wide text-foreground";
 const LINK_CLASS = "text-primary underline underline-offset-2";
 const LINEA_DOBLE_CLASS = "flex flex-wrap gap-x-8 gap-y-2";
 

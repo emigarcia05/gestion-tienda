@@ -9,6 +9,7 @@ import FiltroMultiSelect, {
   type FiltroMultiSelectOpcion,
 } from "@/components/shared/FiltroMultiSelect";
 import ModalMicroLabel from "@/components/shared/ModalMicroLabel";
+import { MODAL_SECCION_TITULO_CLASS } from "@/lib/ui-classes";
 import ModalSiNoChoice from "@/components/shared/ModalSiNoChoice";
 import MontoArInput from "@/components/shared/MontoArInput";
 import PorcentajeCentInput from "@/components/shared/PorcentajeCentInput";
@@ -501,6 +502,8 @@ export default function CrearEditarDescPromoModal({
         }
       >
         <div className="flex flex-col gap-4">
+          <section className="flex flex-col gap-3 rounded-md border border-primary p-3">
+            <p className={MODAL_SECCION_TITULO_CLASS}>DATOS PRINCIPALES</p>
           <div className="flex flex-col gap-1">
             <ModalMicroLabel>Nombre</ModalMicroLabel>
             <Input
@@ -668,8 +671,9 @@ export default function CrearEditarDescPromoModal({
               />
             </div>
           ))}
+          </section>
           <section className="flex flex-col gap-3 rounded-md border border-primary p-3">
-            <p className="text-sm font-semibold uppercase tracking-wide text-foreground">EN PRESUPUESTO</p>
+            <p className={MODAL_SECCION_TITULO_CLASS}>TEXTO EN COMPROBANTES</p>
             <ModalSiNoChoice
               className="w-full"
               label="SE MUESTRA EN PRESUPUESTOS"
@@ -677,7 +681,7 @@ export default function CrearEditarDescPromoModal({
               onChange={setEnPresupuesto}
               disabled={saving}
             />
-            <p className="text-sm font-semibold uppercase tracking-wide text-foreground">FORMA DE PAGO EN PRESUPUESTO</p>
+            <p className={MODAL_SECCION_TITULO_CLASS}>FORMA DE PAGO EN PRESUPUESTO</p>
             {lineasPdf.map((linea, indice) => (
               <div key={indice} className="flex items-center gap-2">
                 <Input
@@ -711,9 +715,7 @@ export default function CrearEditarDescPromoModal({
               <Plus aria-hidden />
               Nueva Línea
             </Button>
-            <p className="text-sm font-semibold uppercase tracking-wide text-foreground">
-              DESCUENTO VÁLIDO ABONANDO CON
-            </p>
+            <p className={MODAL_SECCION_TITULO_CLASS}>DESCUENTO VÁLIDO ABONANDO CON</p>
             {lineasValidaDesc.map((linea, indice) => (
               <div key={indice} className="flex items-center gap-2">
                 <Input
@@ -751,7 +753,7 @@ export default function CrearEditarDescPromoModal({
             </Button>
           </section>
           <section className="flex flex-col gap-3 rounded-md border border-primary p-3">
-            <p className="text-sm font-semibold uppercase tracking-wide text-foreground">ALCANCE</p>
+            <p className={MODAL_SECCION_TITULO_CLASS}>ALCANCE</p>
             <div className="flex flex-col gap-1">
             <ModalMicroLabel>Alcance</ModalMicroLabel>
             <Select

@@ -175,6 +175,10 @@ export const BALANCE_MODAL_HISTORIAL_RUBRO_TITLE =
 export const MODAL_MICRO_LABEL_CLASS =
   "modal-micro-label modal-field-label text-[0.65rem] font-semibold uppercase tracking-[0.06em] text-foreground";
 
+/** Título de una sección dentro de un modal. Centrado. */
+export const MODAL_SECCION_TITULO_CLASS =
+  "text-center text-sm font-semibold uppercase tracking-wide text-foreground";
+
 /** Fila de configuración TRUE/FALSE (SÍ/NO) en modal: etiqueta + `Switch`. Ver `ModalSiNoChoice`. Contorno = campo (`border-input` / `--primary`). */
 export const MODAL_BOOLEAN_SWITCH_ROW_CLASS =
   "flex items-center justify-between gap-3 rounded-md border border-input px-3 py-2";
