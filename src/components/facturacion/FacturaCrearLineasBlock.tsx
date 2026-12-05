@@ -568,8 +568,10 @@ export default function FacturaCrearLineasBlock({
       setDescuento(next);
       return;
     }
+    const manual =
+      next?.fuente === "porcentaje" || next?.fuente === "total_fac";
     const saliendoDePromo = descuento?.fuente === "promo_forma_pago";
-    if (next?.fuente === "total_fac" || saliendoDePromo) {
+    if (manual || saliendoDePromo) {
       setLineas((prev) =>
         prev.map((l) => ({ ...l, descuentoPctEspecial: null }))
       );

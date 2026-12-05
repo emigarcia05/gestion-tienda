@@ -555,8 +555,8 @@ export default function FacturaDescuentoModal({
         }
         if (!cierreConfirmadoRef.current) {
           onAplicar(descuentoAlAbrirRef.current);
+          cierreConfirmadoRef.current = true;
         }
-        cierreConfirmadoRef.current = false;
         onOpenChange(false);
       }}
     >

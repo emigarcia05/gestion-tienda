@@ -286,7 +286,7 @@ export default function FacturaCrearPageClient({
   });
   const [loadingClientes, setLoadingClientes] = useState(false);
   const [editarCliente, setEditarCliente] = useState<ClienteListaItem | null>(null);
-  const [pintoresEditarCliente, setPintoresEditarCliente] = useState<ClienteItem[] | null>(null);
+  const [pintoresCatalogo, setPintoresCatalogo] = useState<ClienteItem[] | null>(null);
   const [clientesAbierto, setClientesAbierto] = useState(false);
   const [clienteHighlight, setClienteHighlight] = useState(0);
 
@@ -391,17 +391,27 @@ export default function FacturaCrearPageClient({
     setClienteHighlight(0);
   }
 
-  function abrirEditarCliente(item: ClienteListaItem) {
-    setClientesAbierto(false);
-    setEditarCliente(item);
-    if (pintoresEditarCliente != null) return;
+  function cargarPintores(forzar = false) {
+    if (!forzar && pintoresCatalogo != null) return;
     void listarPintoresFacturaAction().then((res) => {
       if (!res.ok) {
         toast.error(res.error);
         return;
       }
-      setPintoresEditarCliente(res.data);
+      setPintoresCatalogo(res.data);
     });
+  }
+
+  function abrirCrearCliente() {
+    setCrearProyectoOpen(false);
+    setCrearClienteOpen(true);
+    cargarPintores();
+  }
+
+  function abrirEditarCliente(item: ClienteListaItem) {
+    setClientesAbierto(false);
+    setEditarCliente(item);
+    cargarPintores();
   }
 
   async function aplicarClienteEditado(id: string) {
@@ -420,7 +430,7 @@ export default function FacturaCrearPageClient({
   const claseActual = claseDesdeFacturaTipo(tipo);
   const fiscalActual = condicionFiscalDesdeFacturaTipo(tipo);
   const mostrarFiscal = claseActual !== "presupuesto";
-  const mostrarProyecto = clienteProyectos.length > 1;
+  const mostrarProyecto = clienteProyectos.length >= 1;
   const proyectoElegido =
     clienteProyectos.find((p) => p.id === proyectoId) ?? null;
 
@@ -435,7 +445,7 @@ export default function FacturaCrearPageClient({
       clienteCondicionIva:
         fiscal && cond ? etiquetaCondicionIvaArca(cond.descripcion) : null,
       proyectoNombre:
-        mostrarProyecto && proyectoElegido
+        clienteProyectos.length > 1 && proyectoElegido
           ? etiquetaNombreProyecto(proyectoElegido)
           : null,
     };
@@ -714,6 +724,8 @@ export default function FacturaCrearPageClient({
         open={crearClienteOpen}
         onOpenChange={setCrearClienteOpen}
         modo="crear"
+        pintores={pintoresCatalogo ?? []}
+        onCatalogoChanged={() => cargarPintores(true)}
         onSuccess={(creado) => {
           aplicarClienteSeleccionado(creado);
           void aplicarClienteEditado(creado.id);
@@ -726,10 +738,11 @@ export default function FacturaCrearPageClient({
         }}
         modo="editar"
         item={editarCliente}
-        pintores={pintoresEditarCliente ?? []}
+        pintores={pintoresCatalogo ?? []}
         direcciones={editarCliente?.proyectos ?? []}
         onSuccess={(actualizado) => void aplicarClienteEditado(actualizado.id)}
         onCatalogoChanged={() => {
+          cargarPintores(true);
           if (editarCliente) void aplicarClienteEditado(editarCliente.id);
         }}
       />
@@ -971,8 +984,7 @@ export default function FacturaCrearPageClient({
                   size="icon-lg"
                   className="filtro-individual-clear-btn"
                   onClick={() => {
-                    setCrearProyectoOpen(false);
-                    setCrearClienteOpen(true);
+                    abrirCrearCliente();
                   }}
                   aria-label="Crear cliente"
                   title="Crear cliente"
