@@ -42,3 +42,9 @@ Cuando pidan la lista o un prompt para copiar:
 | # | Nombre | Para qué | Archivo |
 |---|--------|----------|---------|
 | 3.1 | AUDITOR CÓDIGO MUERTO | Recorre el código por tandas, borra solo el código muerto comprobado y espera confirmación antes de la tanda siguiente | [auditor-codigo-muerto.md](./auditor-codigo-muerto.md) |
+
+## 4. Agentes especialistas en negocios
+
+| # | Nombre | Para qué | Archivo |
+|---|--------|----------|---------|
+| 4.1 | CONTADOR EXPERTO | Responde consultas de normativa contable argentina y audita el sistema para sugerir mejoras. No modifica el código | [contador-experto.md](./contador-experto.md) |

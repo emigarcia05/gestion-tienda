@@ -47,9 +47,11 @@ import BalanceMensualDetalleVentasModal from "@/components/finanzas/BalanceMensu
 import BalanceMensualGastoHistoricoModal from "@/components/finanzas/BalanceMensualGastoHistoricoModal";
 import type { BalanceGastoMensualFila } from "@/services/finBalGastoMensualBalance.service";
 import {
+  conFilasIvaIibbEnDetalle,
   listarGastosDescripcionCostoMensual,
   type BalanceMensualColumnaDetalle,
 } from "@/lib/balanceMensualDetalle";
+import type { ComposicionImpuestosBalanceMensual } from "@/lib/balanceMensualLibros";
 import { dateToIsoYmdArgentina } from "@/lib/fechaArgentina";
 import {
   cargarFilasBalanceMensualPeriodoAction,
@@ -424,6 +426,7 @@ interface Props {
   filas: BalanceGastoMensualFila[];
   sucursalesGeneranBalance: { id: string; nombre: string }[];
   ventasPorSucursalNombre: Record<string, number>;
+  composicionImpuestos: ComposicionImpuestosBalanceMensual;
 }
 
 type DetalleRubrosModalCtx = {
@@ -440,6 +443,7 @@ export default function FinanzasBalanceMensualPageClient({
   filas,
   sucursalesGeneranBalance,
   ventasPorSucursalNombre,
+  composicionImpuestos,
 }: Props) {
   const router = useRouter();
   const pathname = usePathname();
@@ -471,6 +475,8 @@ export default function FinanzasBalanceMensualPageClient({
     useState<HistoricoDetalleCostosOrigen | null>(null);
   const [filasParaModalesDetalle, setFilasParaModalesDetalle] =
     useState<BalanceGastoMensualFila[] | null>(null);
+  const [composicionDetalle, setComposicionDetalle] =
+    useState<ComposicionImpuestosBalanceMensual | null>(null);
   const [ventasDetalle, setVentasDetalle] = useState<Record<string, number> | null>(null);
   const [detalleModalesMesAnio, setDetalleModalesMesAnio] = useState<{
     mes: number;
@@ -482,15 +488,19 @@ export default function FinanzasBalanceMensualPageClient({
 
   const filasEfectivasDetalle = filasParaModalesDetalle ?? filas;
   const ventasEfectivasDetalle = ventasDetalle ?? ventasPorSucursalNombre;
+  const composicionEfectiva = composicionDetalle ?? composicionImpuestos;
 
   const gastosDescripcion = useMemo(() => {
     if (!detalleRubrosCtx) return [];
-    return listarGastosDescripcionCostoMensual(
-      filasEfectivasDetalle,
-      sucursalesGeneranBalance,
-      detalleRubrosCtx.columna,
+    return conFilasIvaIibbEnDetalle(
+      listarGastosDescripcionCostoMensual(
+        filasEfectivasDetalle,
+        sucursalesGeneranBalance,
+        detalleRubrosCtx.columna,
+        detalleRubrosCtx.tipo,
+        ventasEfectivasDetalle,
+      ),
       detalleRubrosCtx.tipo,
-      ventasEfectivasDetalle,
     );
   }, [
     detalleRubrosCtx,
@@ -529,6 +539,7 @@ export default function FinanzasBalanceMensualPageClient({
     setDetalleRubrosCtx(null);
     setFilasParaModalesDetalle(null);
     setVentasDetalle(null);
+    setComposicionDetalle(null);
     setDetalleModalesMesAnio(null);
   }, []);
 
@@ -637,7 +648,7 @@ export default function FinanzasBalanceMensualPageClient({
       toast.error(res.error);
       return;
     }
-    const { filas: filasB, ventasPorSucursalNombre } = res.data;
+    const { filas: filasB, ventasPorSucursalNombre, composicion } = res.data;
     const resumenB = resumenBalanceMensualDesdeFilas(
       filasB,
       ventasPorSucursalNombre,
@@ -655,7 +666,8 @@ export default function FinanzasBalanceMensualPageClient({
     setDetalleRubrosDesdeHistoricoGrilla(true);
     if (filaId === "cv" || filaId === "cf") {
       setFilasParaModalesDetalle(filasB);
-    setVentasDetalle(ventasPorSucursalNombre);
+      setVentasDetalle(ventasPorSucursalNombre);
+      setComposicionDetalle(composicion);
       setDetalleRubrosCtx({
         tipo: filaId === "cv" ? "variables" : "fijos",
         columna,
@@ -806,6 +818,7 @@ export default function FinanzasBalanceMensualPageClient({
         tipo={detalleRubrosCtx?.tipo ?? "variables"}
         ventasCelda={detalleRubrosCtx?.ventasCelda ?? 0}
         gastos={gastosDescripcion}
+        composicion={composicionEfectiva}
         onVolver={volverDesdeDetalleRubros}
         onAbrirHistorico={({ gastoFinalId }) => {
           setHistoricoGastoFinalId(gastoFinalId);

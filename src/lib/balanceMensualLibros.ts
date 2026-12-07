@@ -31,11 +31,51 @@ const GASTOS_CATALOGO_REEMPLAZADOS = new Set(
   ["IVA", "IIBB", "MERCADERÍA", "COSTOS FIN. COBRO"].map(normalizarNombreGasto)
 );
 
-/** IVA o IIBB del libro (nombres `IVA` / `IIBB`, sin tildes). En el balance van siempre sin sucursal y se reparten según las ventas. */
-export function esImpuestoIvaIibbBalance(gastoNombre: string): boolean {
+/** IVA o IIBB del libro (`IVA` / `IIBB`). `null` si el gasto es otro. */
+export function claveImpuestoBalance(gastoNombre: string): "iva" | "iibb" | null {
   const n = normalizarNombreGasto(gastoNombre);
-  return n === "IVA" || n === "IIBB";
+  if (n === "IVA") return "iva";
+  if (n === "IIBB") return "iibb";
+  return null;
 }
+
+/** IVA o IIBB del libro. En el balance van siempre sin sucursal y se reparten según las ventas. */
+export function esImpuestoIvaIibbBalance(gastoNombre: string): boolean {
+  return claveImpuestoBalance(gastoNombre) !== null;
+}
+
+/**
+ * Composición del mes para el detalle de la fila. No se suma al resultado:
+ * el costo que entra a la grilla sigue siendo el de `ivaTotalSinSucursal` / IIBB.
+ */
+export interface ComposicionIvaBalanceMensual {
+  /** Σ débito de `bal_iva` del mes. */
+  debito: number;
+  /** Σ crédito de `bal_iva` del mes. */
+  credito: number;
+  /** débito − crédito del mes. */
+  neto: number;
+  /** Neto redondeado a pesos si es > 0; si no, 0. Es el costo que entra a la grilla. */
+  costoGrilla: number;
+  /** Σ débito − Σ crédito del libro hasta el fin de este mes. No es el costo del mes. */
+  saldoAcumulado: number;
+}
+
+export interface ComposicionIibbBalanceMensual {
+  /** Σ débito del mes, redondeado como la fila de la grilla. Es lo que se reparte. */
+  debito: number;
+}
+
+export interface ComposicionImpuestosBalanceMensual {
+  iva: ComposicionIvaBalanceMensual;
+  iibb: ComposicionIibbBalanceMensual;
+}
+
+export const LEYENDA_SALDO_ACUMULADO_NO_ES_COSTO_BALANCE =
+  "El saldo acumulado no es el costo del mes.";
+
+export const LEYENDA_REPARTO_IMPUESTOS_BALANCE =
+  "Costo de la empresa, repartido según las ventas del mes, no según la letra del comprobante de la sucursal.";
 
 /** `true` si el gasto de catálogo (tipo variable) ya no se carga ni suma al Balance mensual. */
 export function esGastoReemplazadoPorLibro(tipoGastoNombre: string, gastoNombre: string): boolean {

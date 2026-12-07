@@ -5,7 +5,10 @@ import { resumenBalanceMensualDesdeFilas } from "@/lib/balanceMensual";
 import { mesAnioQuerySchema } from "@/lib/validations/finBalGastoMensualBalance";
 import { PERMISOS, puede } from "@/lib/permisos";
 import { getRol } from "@/lib/sesion";
-import { listarFilasBalanceMensual } from "@/services/balanceMensualLibros.service";
+import {
+  composicionImpuestosBalanceMensual,
+  listarFilasBalanceMensual,
+} from "@/services/balanceMensualLibros.service";
 import { mesAnioCalendarioArgentina } from "@/services/finBalGastoMensualBalance.service";
 import {
   listarSucursalesGeneraBalance,
@@ -58,9 +61,10 @@ export default async function BalanceMensualPage({ searchParams }: Props) {
   }
 
   const { mes, anio } = parsed.data;
-  const [filas, sucursalesBalance] = await Promise.all([
+  const [filas, sucursalesBalance, composicionImpuestos] = await Promise.all([
     listarFilasBalanceMensual(mes, anio),
     listarSucursalesGeneraBalance(),
+    composicionImpuestosBalanceMensual(mes, anio),
   ]);
   const ventasPorSucursalNombre = await ventasPorSucursalNombreMes(mes, anio, sucursalesBalance);
   const resumen = resumenBalanceMensualDesdeFilas(filas, ventasPorSucursalNombre, sucursalesBalance);
@@ -73,6 +77,7 @@ export default async function BalanceMensualPage({ searchParams }: Props) {
       filas={filas}
       sucursalesGeneranBalance={sucursalesBalance}
       ventasPorSucursalNombre={ventasPorSucursalNombre}
+      composicionImpuestos={composicionImpuestos}
     />
   );
 }

@@ -12,6 +12,7 @@ import {
   LIBROS_BALANCE_MENSUAL,
   SUCURSAL_REPARTO_LIBROS,
   TIPO_GASTO_LIBROS_BALANCE,
+  type ComposicionImpuestosBalanceMensual,
   type LibroBalanceMensual,
 } from "@/lib/balanceMensualLibros";
 import {
@@ -82,6 +83,79 @@ async function ivaTotalSinSucursal(fecha: { gte: Date; lt: Date }): Promise<Mont
   const out: MontosPorSucursal = new Map();
   if (total > 0) out.set(null, total);
   return out;
+}
+
+/**
+ * Mismas filas que `ivaTotalSinSucursal`. `total` se acumula igual que esa función
+ * (cada fila: débito − crédito) para que el costo de la grilla coincida.
+ */
+async function sumasIvaMes(
+  fecha: { gte: Date; lt: Date },
+): Promise<{ debito: number; credito: number; total: number }> {
+  const rows = await prisma.balIva.findMany({
+    where: { fecha },
+    select: { debito: true, credito: true },
+  });
+  let debito = 0;
+  let credito = 0;
+  let total = 0;
+  for (const r of rows) {
+    const d = Number(r.debito);
+    const c = Number(r.credito);
+    debito += d;
+    credito += c;
+    total += d - c;
+  }
+  return { debito, credito, total };
+}
+
+/** Saldo del libro hasta el fin del mes (`fecha` anterior al mes siguiente). No es el costo del mes. */
+async function saldoAcumuladoIvaHasta(finExclusivo: Date): Promise<number> {
+  const sumas = await prisma.balIva.aggregate({
+    where: { fecha: { lt: finExclusivo } },
+    _sum: { debito: true, credito: true },
+  });
+  return Number(sumas._sum.debito ?? 0) - Number(sumas._sum.credito ?? 0);
+}
+
+/** Σ débito de `bal_iibb` del mes. El redondeo que entra a la grilla lo hace el llamador. */
+async function debitoIibbMes(fecha: { gte: Date; lt: Date }): Promise<number> {
+  const rows = await prisma.balIibb.findMany({
+    where: { fecha },
+    select: { debito: true },
+  });
+  let total = 0;
+  for (const r of rows) total += Number(r.debito);
+  return total;
+}
+
+/**
+ * Composición de IVA e IIBB del mes para el detalle de la fila.
+ * No reemplaza a `ivaTotalSinSucursal` ni a `iibbTotalSinSucursal`: el costo de la grilla sigue ahí.
+ */
+export async function composicionImpuestosBalanceMensual(
+  mes: number,
+  anio: number,
+): Promise<ComposicionImpuestosBalanceMensual> {
+  const fecha = rangoMes(mes, anio);
+  const [ivaMes, saldoAcumulado, debitoIibb] = await Promise.all([
+    sumasIvaMes(fecha),
+    saldoAcumuladoIvaHasta(fecha.lt),
+    debitoIibbMes(fecha),
+  ]);
+  const debitoIibbRedondeado = Math.round(debitoIibb);
+  return {
+    iva: {
+      debito: ivaMes.debito,
+      credito: ivaMes.credito,
+      neto: ivaMes.total,
+      costoGrilla: ivaMes.total > 0 ? Math.round(ivaMes.total) : 0,
+      saldoAcumulado,
+    },
+    iibb: {
+      debito: debitoIibbRedondeado === 0 ? 0 : debitoIibbRedondeado,
+    },
+  };
 }
 
 /** IIBB del mes. El total se reparte según las ventas, sin la sucursal de la venta ni la del ajuste. */

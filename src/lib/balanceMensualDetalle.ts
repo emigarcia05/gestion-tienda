@@ -4,7 +4,11 @@ import {
   repartoIgualEnteros,
   repartoProporcionalEnteros,
 } from "@/lib/balanceMensual";
-import { esImpuestoIvaIibbBalance } from "@/lib/balanceMensualLibros";
+import {
+  claveImpuestoBalance,
+  esImpuestoIvaIibbBalance,
+  LIBROS_BALANCE_MENSUAL,
+} from "@/lib/balanceMensualLibros";
 import { esSucursalCorporativo } from "@/lib/sucursalCorporativo";
 
 /** Clave sintética para la fila de reparto de lo que no tiene sucursal (pool). */
@@ -703,6 +707,33 @@ export function listarGastosDescripcionCostoMensual(
  * `gastoFinalId` de la línea con mayor monto (entre las que tienen id) dentro del rubro,
  * para abrir evolución mensual desde el modal por rubro.
  */
+const FILAS_IMPUESTO_DETALLE = [LIBROS_BALANCE_MENSUAL.iva, LIBROS_BALANCE_MENSUAL.iibb] as const;
+
+/**
+ * En costos variables, IVA e IIBB quedan en el detalle aunque el costo del mes sea 0
+ * (monto 0: la grilla no los suma). Si la fila ya está, no se duplica.
+ */
+export function conFilasIvaIibbEnDetalle(
+  gastos: BalanceMensualGastoDescripcion[],
+  tipo: "variables" | "fijos",
+): BalanceMensualGastoDescripcion[] {
+  if (tipo !== "variables") return gastos;
+  const out = [...gastos];
+  for (const def of FILAS_IMPUESTO_DETALLE) {
+    const clave = claveImpuestoBalance(def.gasto);
+    if (clave !== null && out.some((g) => claveImpuestoBalance(g.gastoNombre) === clave)) continue;
+    out.push({
+      clave: `impuesto-composicion:${def.gasto}`,
+      gastoNombre: def.gasto,
+      rubroNombre: def.rubro,
+      monto: 0,
+      gastoFinalId: "",
+      tieneHistorialDisponible: false,
+    });
+  }
+  return out;
+}
+
 export function resolverGastoFinalIdHistorialRubro(
   filas: BalanceGastoMensualFila[],
   columna: BalanceMensualColumnaDetalle,

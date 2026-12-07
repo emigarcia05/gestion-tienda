@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { revalidatePedidoUrgenteTrasCambioIvaSaldo } from "@/lib/revalidatePedidoUrgenteTrasCambioIvaSaldo";
 import { requireCargarGastoEventual, requireEditorFinanzas, requireFinanzasLectura } from "@/lib/actionGates";
+import type { ComposicionImpuestosBalanceMensual } from "@/lib/balanceMensualLibros";
 import type { ActionResult } from "@/lib/types";
 import {
   cargarImputacionesMesParamsSchema,
@@ -34,7 +35,10 @@ import {
   type PendienteDiscriminaIvaCargaMesItem,
 } from "@/services/finBalGastoMensualBalance.service";
 import { listarSerieHistorialFilaBalanceMensual } from "@/services/balanceMensualHistorialFila.service";
-import { listarFilasBalanceMensual } from "@/services/balanceMensualLibros.service";
+import {
+  composicionImpuestosBalanceMensual,
+  listarFilasBalanceMensual,
+} from "@/services/balanceMensualLibros.service";
 import {
   listarDetalleVentasPorRubroBalance,
   listarSucursalesGeneraBalance,
@@ -269,6 +273,7 @@ export async function cargarFilasBalanceMensualPeriodoAction(
   ActionResult<{
     filas: BalanceGastoMensualFila[];
     ventasPorSucursalNombre: Record<string, number>;
+    composicion: ComposicionImpuestosBalanceMensual;
   }>
 > {
   const gate = await requireFinanzasLectura();
@@ -279,12 +284,13 @@ export async function cargarFilasBalanceMensualPeriodoAction(
 
   const { mes, anio } = parsed.data;
   try {
-    const [filas, sucursales] = await Promise.all([
+    const [filas, sucursales, composicion] = await Promise.all([
       listarFilasBalanceMensual(mes, anio),
       listarSucursalesGeneraBalance(),
+      composicionImpuestosBalanceMensual(mes, anio),
     ]);
     const ventasPorSucursalNombre = await ventasPorSucursalNombreMes(mes, anio, sucursales);
-    return { ok: true, data: { filas, ventasPorSucursalNombre } };
+    return { ok: true, data: { filas, ventasPorSucursalNombre, composicion } };
   } catch (e: unknown) {
     const msg =
       e instanceof Error ? e.message : "No se pudo cargar el balance del período seleccionado.";
