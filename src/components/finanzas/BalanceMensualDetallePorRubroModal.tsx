@@ -24,6 +24,7 @@ import { cn } from "@/lib/utils";
 import type { BalanceMensualGastoDescripcion } from "@/lib/balanceMensualDetalle";
 import {
   claveImpuestoBalance,
+  LEYENDA_CREDITO_IVA_LIBRO_NO_ES_COSTO,
   LEYENDA_REPARTO_IMPUESTOS_BALANCE,
   LEYENDA_SALDO_ACUMULADO_NO_ES_COSTO_BALANCE,
   type ComposicionImpuestosBalanceMensual,
@@ -35,7 +36,8 @@ const CELL_MIN = "min-w-0";
 
 function fmtMonto(n: number) {
   if (n === 0) return "—";
-  return `$${fmtPrecio(n)}`;
+  const texto = `$${fmtPrecio(Math.abs(n))}`;
+  return n < 0 ? `-${texto}` : texto;
 }
 
 /** En la composición el 0 es el costo del mes: se lee `$0`, no un vacío. */
@@ -55,10 +57,8 @@ function filasComposicionImpuesto(
   }
   const iva = composicion.iva;
   return [
-    { concepto: "Débito del mes", monto: iva.debito },
-    { concepto: "Crédito del mes", monto: iva.credito },
-    { concepto: "Neto (débito − crédito)", monto: iva.neto },
-    { concepto: "Costo del mes", monto: iva.costoGrilla },
+    { concepto: "Costo del mes (débito de ventas)", monto: iva.costoGrilla },
+    { concepto: "Crédito del mes (libro)", monto: iva.credito },
     { concepto: "Saldo acumulado", monto: iva.saldoAcumulado },
   ];
 }
@@ -145,7 +145,11 @@ export default function BalanceMensualDetallePorRubroModal({
           {impuesto ? (
             <div className="shrink-0 space-y-1 text-xs text-muted-foreground">
               {(impuesto === "iva"
-                ? [LEYENDA_SALDO_ACUMULADO_NO_ES_COSTO_BALANCE, LEYENDA_REPARTO_IMPUESTOS_BALANCE]
+                ? [
+                    LEYENDA_CREDITO_IVA_LIBRO_NO_ES_COSTO,
+                    LEYENDA_SALDO_ACUMULADO_NO_ES_COSTO_BALANCE,
+                    LEYENDA_REPARTO_IMPUESTOS_BALANCE,
+                  ]
                 : [LEYENDA_REPARTO_IMPUESTOS_BALANCE]
               ).map((texto) => (
                 <p key={texto}>{texto}</p>

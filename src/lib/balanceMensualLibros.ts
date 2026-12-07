@@ -49,13 +49,11 @@ export function esImpuestoIvaIibbBalance(gastoNombre: string): boolean {
  * el costo que entra a la grilla sigue siendo el de `ivaTotalSinSucursal` / IIBB.
  */
 export interface ComposicionIvaBalanceMensual {
-  /** Σ débito de `bal_iva` del mes. */
+  /** Σ `debito` de `bal_iva` del mes con `origen = VENTA`. Puede ser negativo. */
   debito: number;
-  /** Σ crédito de `bal_iva` del mes. */
+  /** Σ crédito de `bal_iva` del mes (libro). No entra al costo. */
   credito: number;
-  /** débito − crédito del mes. */
-  neto: number;
-  /** Neto redondeado a pesos si es > 0; si no, 0. Es el costo que entra a la grilla. */
+  /** `debito` redondeado al peso, también si es negativo. Es el costo de la grilla. */
   costoGrilla: number;
   /** Σ débito − Σ crédito del libro hasta el fin de este mes. No es el costo del mes. */
   saldoAcumulado: number;
@@ -73,6 +71,9 @@ export interface ComposicionImpuestosBalanceMensual {
 
 export const LEYENDA_SALDO_ACUMULADO_NO_ES_COSTO_BALANCE =
   "El saldo acumulado no es el costo del mes.";
+
+export const LEYENDA_CREDITO_IVA_LIBRO_NO_ES_COSTO =
+  "El crédito del mes es un dato del libro y no forma parte del costo.";
 
 export const LEYENDA_REPARTO_IMPUESTOS_BALANCE =
   "Costo de la empresa, repartido según las ventas del mes, no según la letra del comprobante de la sucursal.";

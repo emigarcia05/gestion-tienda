@@ -1,10 +1,11 @@
 /**
  * Balance mensual · Costos Variables que salen de libros (no de Gastos): `bal_cx_mercaderia`,
- * `bal_cx_financiero`, `bal_iva` (posición del mes, nunca negativa, total sin sucursal) y `bal_iibb`
- * (total sin sucursal).
+ * `bal_cx_financiero`, `bal_iva` (débito de ventas del mes, con signo, total sin sucursal) y
+ * `bal_iibb` (total sin sucursal).
  * Se devuelven como filas sintéticas `BalanceGastoMensualFila` (tipo GASTO VARIABLE, sin
  * `gastoFinalId`) para que el resumen, el reparto por sucursal y los modales de detalle las
  * traten igual que una imputación. Los gastos manuales que reemplazan se excluyen.
+ * Un gasto con `discriminaIva` entra por el neto (el monto cargado no se modifica).
  */
 import { prisma } from "@/lib/prisma";
 import {
@@ -21,6 +22,7 @@ import {
   type BalanceGastoMensualFila,
 } from "@/services/finBalGastoMensualBalance.service";
 import { esSucursalCorporativo } from "@/lib/sucursalCorporativo";
+import { ivaCreditoDesdeTotalConIva21 } from "@/lib/ivaDesdeTotalBruto21";
 
 /** Importe por `sucursales.id`; `null` = sin sucursal (se reparte en partes iguales). */
 type MontosPorSucursal = Map<string | null, number>;
@@ -68,45 +70,42 @@ async function cxFinancieroPorSucursal(fecha: { gte: Date; lt: Date }): Promise<
   return out;
 }
 
+/** Σ `debito` de `bal_iva` del mes con `origen = VENTA`. La NC fiscal ya está en negativo. */
+async function debitoIvaVentasMes(fecha: { gte: Date; lt: Date }): Promise<number> {
+  const sumas = await prisma.balIva.aggregate({
+    where: { fecha, origen: "VENTA" },
+    _sum: { debito: true },
+  });
+  return Number(sumas._sum.debito ?? 0);
+}
+
 /**
- * IVA a pagar del mes (Σ débito − Σ crédito de las filas de ese mes).
- * Si el total del mes da ≤ 0 (saldo a favor) no suma nada.
+ * IVA del mes que entra al balance: débito de las ventas (con signo).
+ * El crédito de compras, gastos, costo financiero y los ajustes no entran.
  * El balance no usa la sucursal del movimiento: el total se reparte según las ventas del mes.
  */
 async function ivaTotalSinSucursal(fecha: { gte: Date; lt: Date }): Promise<MontosPorSucursal> {
-  const rows = await prisma.balIva.findMany({
-    where: { fecha },
-    select: { debito: true, credito: true },
-  });
-  let total = 0;
-  for (const r of rows) total += Number(r.debito) - Number(r.credito);
+  const total = await debitoIvaVentasMes(fecha);
   const out: MontosPorSucursal = new Map();
-  if (total > 0) out.set(null, total);
+  if (total !== 0) out.set(null, total);
   return out;
 }
 
 /**
- * Mismas filas que `ivaTotalSinSucursal`. `total` se acumula igual que esa función
- * (cada fila: débito − crédito) para que el costo de la grilla coincida.
+ * `debito` es el mismo total que `ivaTotalSinSucursal`.
+ * `credito` es el del libro en el mes: se muestra en el detalle y no es el costo.
  */
 async function sumasIvaMes(
   fecha: { gte: Date; lt: Date },
-): Promise<{ debito: number; credito: number; total: number }> {
-  const rows = await prisma.balIva.findMany({
-    where: { fecha },
-    select: { debito: true, credito: true },
-  });
-  let debito = 0;
-  let credito = 0;
-  let total = 0;
-  for (const r of rows) {
-    const d = Number(r.debito);
-    const c = Number(r.credito);
-    debito += d;
-    credito += c;
-    total += d - c;
-  }
-  return { debito, credito, total };
+): Promise<{ debito: number; credito: number }> {
+  const [debito, creditos] = await Promise.all([
+    debitoIvaVentasMes(fecha),
+    prisma.balIva.aggregate({
+      where: { fecha },
+      _sum: { credito: true },
+    }),
+  ]);
+  return { debito, credito: Number(creditos._sum.credito ?? 0) };
 }
 
 /** Saldo del libro hasta el fin del mes (`fecha` anterior al mes siguiente). No es el costo del mes. */
@@ -148,8 +147,7 @@ export async function composicionImpuestosBalanceMensual(
     iva: {
       debito: ivaMes.debito,
       credito: ivaMes.credito,
-      neto: ivaMes.total,
-      costoGrilla: ivaMes.total > 0 ? Math.round(ivaMes.total) : 0,
+      costoGrilla: Math.round(ivaMes.debito),
       saldoAcumulado,
     },
     iibb: {
@@ -242,6 +240,16 @@ export async function listarFilasLibrosBalanceMensual(
 }
 
 /**
+ * Importe que el gasto suma al Balance mensual. `bal_gasto_mensual.monto` no se toca:
+ * pagado, vencido y la pantalla Gastos siguen con el monto cargado.
+ * Con IVA discriminado, baja el crédito del 21 % incluido. Ese crédito no se resta otra vez en IVA.
+ */
+function montoGastoEnBalanceMensual(fila: BalanceGastoMensualFila): number {
+  if (!fila.discriminaIva) return fila.monto;
+  return fila.monto - ivaCreditoDesdeTotalConIva21(fila.monto);
+}
+
+/**
  * Filas del Balance mensual de un mes: imputaciones de Gastos (sin las que reemplaza un libro:
  * `esGastoReemplazadoPorLibro`) + filas de libros.
  */
@@ -254,7 +262,12 @@ export async function listarFilasBalanceMensual(
     listarFilasLibrosBalanceMensual(mes, anio),
   ]);
   return [
-    ...imputaciones.filter((f) => !esGastoReemplazadoPorLibro(f.tipoGastoNombre, f.gastoNombre)),
+    ...imputaciones
+      .filter((f) => !esGastoReemplazadoPorLibro(f.tipoGastoNombre, f.gastoNombre))
+      .map((f) => {
+        const monto = montoGastoEnBalanceMensual(f);
+        return monto === f.monto ? f : { ...f, monto };
+      }),
     ...libros,
   ];
 }

@@ -586,10 +586,34 @@ export interface BalanceMensualGastoDescripcion {
 }
 
 /**
+ * Parte `total` según pesos con signo. Si todos son positivos, el mismo reparto de la grilla.
+ * Un costo negativo (IVA o IIBB) se queda en su fila y las partes siguen sumando `total`.
+ */
+function repartoPartesDetalle(total: number, pesos: number[]): number[] {
+  if (pesos.every((p) => p > 0)) return repartoProporcionalEnteros(total, pesos);
+  const n = pesos.length;
+  if (n === 0) return [];
+  if (total === 0) return Array(n).fill(0);
+  const suma = pesos.reduce((acc, p) => acc + p, 0);
+  if (suma === 0) return repartoProporcionalEnteros(total, pesos);
+  const out = pesos.map((p) => Math.round((total * p) / suma));
+  const diff = total - out.reduce((acc, x) => acc + x, 0);
+  if (diff !== 0) {
+    let idx = 0;
+    for (let i = 1; i < n; i++) {
+      if (Math.abs(pesos[i] ?? 0) > Math.abs(pesos[idx] ?? 0)) idx = i;
+    }
+    out[idx] = (out[idx] ?? 0) + diff;
+  }
+  return out;
+}
+
+/**
  * Gastos de la columna (global o sucursal) para costos variables o fijos.
  * En sucursal, lo que no tiene sucursal entra con la misma parte que la columna:
  * IVA e IIBB según las ventas; el resto, en partes iguales.
  * El historial usa el `gastoFinalId` de la línea de mayor monto del grupo.
+ * IVA e IIBB negativos se muestran: son costo, no se aplanan a cero.
  */
 export function listarGastosDescripcionCostoMensual(
   filas: BalanceGastoMensualFila[],
@@ -627,7 +651,7 @@ export function listarGastosDescripcionCostoMensual(
   >();
 
   function sumar(f: BalanceGastoMensualFila, monto: number) {
-    if (monto <= 0) return;
+    if (monto === 0) return;
     const rubroNombre = f.rubroNombre.trim() || "Sin rubro";
     const clave = `${rubroNombre}\u0000${f.gastoNombre}`;
     const cur = mapa.get(clave) ?? {
@@ -651,7 +675,8 @@ export function listarGastosDescripcionCostoMensual(
 
   for (const f of filas) {
     const m = montoTipo(f, tipo);
-    if (m <= 0) continue;
+    if (m === 0) continue;
+    if (m < 0 && !esImpuestoIvaIibbBalance(f.gastoNombre)) continue;
     if (columna.ambito === "global") {
       sumar(f, m);
       continue;
@@ -673,7 +698,7 @@ export function listarGastosDescripcionCostoMensual(
     objetivo: number,
   ) {
     if (grupo.length === 0 || objetivo === 0) return;
-    const partes = repartoProporcionalEnteros(
+    const partes = repartoPartesDetalle(
       objetivo,
       grupo.map((g) => g.monto),
     );
@@ -687,7 +712,7 @@ export function listarGastosDescripcionCostoMensual(
 
   const out: BalanceMensualGastoDescripcion[] = [];
   for (const [clave, g] of mapa) {
-    if (g.monto <= 0) continue;
+    if (g.monto === 0) continue;
     out.push({
       clave,
       gastoNombre: g.gastoNombre,
