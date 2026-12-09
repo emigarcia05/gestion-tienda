@@ -9,7 +9,7 @@ Plan de recorrido. No es un agente: no va en la tabla de `docs/Agentes/README.md
 
 Cada paso queda en pendiente hasta ejecutarse. Al cerrar un paso: estado `hecho`, líneas revisadas (las de abajo, antes de borrar), líneas eliminadas, porcentaje y dudosos.
 
-Una tanda junta pasos pendientes seguidos. `src/app`: hasta 2.500 líneas o 8 pasos. `src/components`, `src/actions`, `src/services`, `src/lib` y `scripts`: hasta 1.500 líneas o 2 pasos. Un archivo de más de 1.500 líneas va solo. No mezclar `src/app` con el resto. No abrir un paso si al sumarlo se pasa el tope. El cierre suma la tanda; el estado sigue por paso.
+Una tanda junta pasos pendientes seguidos hasta la capacidad de `docs/Agentes/auditor-codigo-muerto.md` (no achicarla). `src/app`: 8.000 líneas o 60 archivos. `src/components`: 6.000 líneas o 40 archivos, y 40 exports a comprobar con grep. `src/actions`, `src/services` y `src/lib` (con `src/hooks` y `src/types`): 4.000 líneas o 25 archivos, y 40 exports. `scripts`: 4.000 líneas o 30 archivos, y 40 exports. Un archivo de más de 2.500 líneas va solo. No mezclar zonas. No abrir un paso si al sumarlo se pasa el tope. El cierre suma la tanda; el estado sigue por paso. Los pasos ya armados no se reagrupan.
 
 ## Índice
 

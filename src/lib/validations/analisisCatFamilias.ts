@@ -45,9 +45,12 @@ export const filtrosItemCompraAnalisisCatSchema = z.object({
 
 export const asignarItemCompraAnalisisCatSchema = familiasPrioridadAnalisisCatSchema.extend({
   codExt: codExtProveedorSchema,
+  presentacionId: catalogoIdSchema,
 });
 
-export const quitarItemCompraAnalisisCatSchema = asignarItemCompraAnalisisCatSchema;
+export const quitarItemCompraAnalisisCatSchema = familiasPrioridadAnalisisCatSchema.extend({
+  codExt: codExtProveedorSchema,
+});
 
 export const fijarPrioridadEstrategicaSchema = z.object({
   familiaId: catalogoIdSchema,

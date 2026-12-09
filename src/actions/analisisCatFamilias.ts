@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getRol } from "@/lib/sesion";
 import { PERMISOS, puede } from "@/lib/permisos";
+import { APP_ROUTES } from "@/lib/appRoutes";
 import { GP_ROUTES } from "@/lib/gestionProductosRoutes";
 import type { ActionResult } from "@/lib/types";
 import {
@@ -167,7 +168,7 @@ export async function listarItemsCompraAnalisisCatAction(
   return { ok: true, data };
 }
 
-const PATH_COMPRA = "/administrador/proveedores/analisis-cat-compra";
+const PATH_COMPRA = APP_ROUTES.administrador.proveedores.analisisCatCompra;
 
 export async function buscarItemsProveedorAnalisisCatAction(
   raw: unknown,

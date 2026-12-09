@@ -5,6 +5,7 @@ import { PERMISOS, puede } from "@/lib/permisos";
 import {
   listarCalidadesAnalisisCat,
   listarCombinacionesAnalisisCat,
+  listarPresentacionesAnalisisCatCompra,
 } from "@/services/analisisCatFamilias.service";
 import AnalisisCatClient from "@/components/proveedores/analisis-cat/AnalisisCatClient";
 
@@ -16,9 +17,10 @@ export default async function ComparacionCompraPage() {
     redirect(GP_ROUTES.ayudaVendedor.pxVenta.pxVtaSugerido);
   }
 
-  const [combinaciones, calidades] = await Promise.all([
+  const [combinaciones, calidades, presentaciones] = await Promise.all([
     listarCombinacionesAnalisisCat(),
     listarCalidadesAnalisisCat(),
+    listarPresentacionesAnalisisCatCompra(),
   ]);
 
   return (
@@ -26,6 +28,7 @@ export default async function ComparacionCompraPage() {
       <AnalisisCatClient
         combinaciones={combinaciones}
         calidades={calidades}
+        presentaciones={presentaciones}
         rol={rol}
         modo="compra"
       />

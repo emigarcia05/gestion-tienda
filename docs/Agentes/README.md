@@ -41,7 +41,7 @@ Cuando pidan la lista o un prompt para copiar:
 
 | # | Nombre | Para qué | Archivo |
 |---|--------|----------|---------|
-| 3.1 | AUDITOR CÓDIGO MUERTO | Recorre el código por tandas, borra solo el código muerto comprobado y espera confirmación antes de la tanda siguiente | [auditor-codigo-muerto.md](./auditor-codigo-muerto.md) |
+| 3.1 | AUDITOR CÓDIGO MUERTO | Recorre el código en tandas del máximo tamaño que sigue siendo comprobable, borra solo el código muerto comprobado y espera confirmación antes de la tanda siguiente | [auditor-codigo-muerto.md](./auditor-codigo-muerto.md) |
 
 ## 4. Agentes especialistas en negocios
 

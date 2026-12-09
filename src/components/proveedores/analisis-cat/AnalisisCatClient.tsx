@@ -77,6 +77,7 @@ import type {
   CombinacionAnalisisCat,
   FamiliaPrioridadAnalisisCat,
   ItemCompraAnalisisCat,
+  PresentacionAnalisisCat,
   RubroAnalisisCat,
   SubrubroAnalisisCat,
 } from "@/services/analisisCatFamilias.service";
@@ -84,12 +85,35 @@ import type {
 interface Props {
   combinaciones: CombinacionAnalisisCat[];
   calidades: CalidadAnalisisCat[];
+  /** Catálogo de `prod_presentaciones`. Solo lo usa Comp. Para Compra. */
+  presentaciones?: PresentacionAnalisisCat[];
   rol: Rol;
   /** Venta compara margen. Compra compara costo y proveedor, sobre las mismas categorías. */
   modo?: "venta" | "compra";
 }
 
 const FILTRO_TODOS = "todos";
+/** Sin presentación elegida: no se mezclan precios de tamaños distintos. */
+const PRESENTACION_NINGUNA = "ninguna";
+/** Ítems anteriores que no tienen `presentacion_id`. No se puede agregar ahí. */
+const PRESENTACION_SIN = "sin";
+
+function filtrarItemsCompraPorPresentacion(
+  items: ItemCompraAnalisisCat[],
+  presentacionId: string,
+): ItemCompraAnalisisCat[] {
+  if (presentacionId === PRESENTACION_SIN) return items.filter((item) => item.presentacionId == null);
+  if (presentacionId === PRESENTACION_NINGUNA) return [];
+  return items.filter((item) => item.presentacionId === presentacionId);
+}
+
+function presentacionInicial(items: ItemCompraAnalisisCat[]): string {
+  const referencia = items.find((item) => item.costo != null) ?? items[0];
+  if (!referencia) return PRESENTACION_NINGUNA;
+  if (referencia.presentacionId) return referencia.presentacionId;
+  if (items.some((item) => item.presentacionId == null)) return PRESENTACION_SIN;
+  return PRESENTACION_NINGUNA;
+}
 
 function distintosPorId<T extends { id: string; nombre: string }>(items: T[]): T[] {
   const vistos = new Set<string>();
@@ -135,6 +159,7 @@ function fmtDifCxPct(costo: number, base: number): { texto: string; sentido: "me
 export default function AnalisisCatClient({
   combinaciones: combinacionesIniciales,
   calidades,
+  presentaciones = [],
   rol,
   modo = "venta",
 }: Props) {
@@ -144,6 +169,7 @@ export default function AnalisisCatClient({
   const [comparacionId, setComparacionId] = useState<string | null>(null);
   const [familias, setFamilias] = useState<FamiliaPrioridadAnalisisCat[]>([]);
   const [itemsCompra, setItemsCompra] = useState<ItemCompraAnalisisCat[]>([]);
+  const [presentacionCompraId, setPresentacionCompraId] = useState(PRESENTACION_NINGUNA);
   const [baseCompraId, setBaseCompraId] = useState<string | null>(null);
   const [infoCalculo, setInfoCalculo] = useState<InfoCalculoFamiliaAnalisisCat | null>(null);
   const [cargandoFamilias, setCargandoFamilias] = useState(false);
@@ -177,10 +203,17 @@ export default function AnalisisCatClient({
   });
 
   const comparacion = combinaciones.find((fila) => fila.id === comparacionId) ?? null;
-  const idBaseCompra = itemsCompra.some((item) => item.id === baseCompraId && item.costo != null)
+  const itemsVisibles = useMemo(
+    () => (esCompra ? filtrarItemsCompraPorPresentacion(itemsCompra, presentacionCompraId) : []),
+    [esCompra, itemsCompra, presentacionCompraId],
+  );
+  const hayItemsSinPresentacion = itemsCompra.some((item) => item.presentacionId == null);
+  const presentacionParaAgregar =
+    presentacionCompraId !== PRESENTACION_NINGUNA && presentacionCompraId !== PRESENTACION_SIN;
+  const idBaseCompra = itemsVisibles.some((item) => item.id === baseCompraId && item.costo != null)
     ? baseCompraId
-    : (itemsCompra.find((item) => item.costo != null)?.id ?? null);
-  const costoBaseCompra = itemsCompra.find((item) => item.id === idBaseCompra)?.costo ?? null;
+    : (itemsVisibles.find((item) => item.costo != null)?.id ?? null);
+  const costoBaseCompra = itemsVisibles.find((item) => item.id === idBaseCompra)?.costo ?? null;
   const opcionesRubro = useMemo(
     () => distintosPorId(combinaciones.map((fila) => fila.rubro)),
     [combinaciones],
@@ -258,7 +291,12 @@ export default function AnalisisCatClient({
     }
   }
 
-  const cargarFamilias = useCallback(async (rubro: string, subrubro: string, calidad: string) => {
+  const cargarFamilias = useCallback(async (
+    rubro: string,
+    subrubro: string,
+    calidad: string,
+    elegirPresentacion = false,
+  ) => {
     setCargandoFamilias(true);
     if (esCompra) {
       const res = await listarItemsCompraAnalisisCatAction({
@@ -270,10 +308,22 @@ export default function AnalisisCatClient({
       if (!res.ok) {
         toast.error(res.error);
         setItemsCompra([]);
+        if (elegirPresentacion) setPresentacionCompraId(PRESENTACION_NINGUNA);
+        setBaseCompraId(null);
         return;
       }
+      let presentacion = elegirPresentacion ? presentacionInicial(res.data) : presentacionCompraId;
+      if (
+        presentacion === PRESENTACION_SIN &&
+        !res.data.some((item) => item.presentacionId == null)
+      ) {
+        presentacion = presentacionInicial(res.data);
+      }
+      if (presentacion !== presentacionCompraId) setPresentacionCompraId(presentacion);
       setItemsCompra(res.data);
-      setBaseCompraId(res.data.find((item) => item.costo != null)?.id ?? null);
+      setBaseCompraId(
+        filtrarItemsCompraPorPresentacion(res.data, presentacion).find((item) => item.costo != null)?.id ?? null,
+      );
       return;
     }
     const res = await listarFamiliasPrioridadAnalisisCatAction({
@@ -288,11 +338,18 @@ export default function AnalisisCatClient({
       return;
     }
     setFamilias(res.data);
-  }, [esCompra]);
+  }, [esCompra, presentacionCompraId]);
+
+  function elegirPresentacionCompra(id: string) {
+    setPresentacionCompraId(id);
+    setBaseCompraId(
+      filtrarItemsCompraPorPresentacion(itemsCompra, id).find((item) => item.costo != null)?.id ?? null,
+    );
+  }
 
   function elegirComparacion(fila: CombinacionAnalisisCat) {
     setComparacionId(fila.id);
-    void cargarFamilias(fila.rubro.id, fila.subrubro.id, fila.calidad.id);
+    void cargarFamilias(fila.rubro.id, fila.subrubro.id, fila.calidad.id, true);
   }
 
   async function abrirCombinacion() {
@@ -414,6 +471,7 @@ export default function AnalisisCatClient({
       setComparacionId(null);
       setFamilias([]);
       setItemsCompra([]);
+      setPresentacionCompraId(PRESENTACION_NINGUNA);
       setBaseCompraId(null);
     }
   }
@@ -421,6 +479,7 @@ export default function AnalisisCatClient({
   async function abrirAgregar() {
     if (!comparacion) return;
     if (esCompra) {
+      if (!presentacionParaAgregar) return;
       setModalItemCompra(true);
       return;
     }
@@ -470,13 +529,14 @@ export default function AnalisisCatClient({
   }
 
   async function confirmarItemCompra(codExt: string) {
-    if (!comparacion) return;
+    if (!comparacion || !presentacionParaAgregar) return;
     setAsignarPendingId(codExt);
     const res = await asignarItemCompraAnalisisCatAction({
       rubroId: comparacion.rubro.id,
       subrubroId: comparacion.subrubro.id,
       calidadId: comparacion.calidad.id,
       codExt,
+      presentacionId: presentacionCompraId,
     });
     setAsignarPendingId(null);
     if (!res.ok) {
@@ -703,8 +763,15 @@ export default function AnalisisCatClient({
                     variant="ghost"
                     size="icon"
                     className={CATALOGO_FINDER_COLUMN_NOVO_BUTTON_COMPACT_CLASS}
-                    title={esCompra ? "Nuevo ítem" : "Nueva Familia"}
+                    title={
+                      esCompra && !presentacionParaAgregar
+                        ? "Elegí una presentación"
+                        : esCompra
+                          ? "Nuevo ítem"
+                          : "Nueva Familia"
+                    }
                     aria-label={esCompra ? "Nuevo ítem" : "Nueva Familia"}
+                    disabled={esCompra && !presentacionParaAgregar}
                     onClick={() => void abrirAgregar()}
                   >
                     <Plus className={TABLE_ROW_ACTION_ICON_CLASS} aria-hidden />
@@ -714,6 +781,41 @@ export default function AnalisisCatClient({
                 )}
               </div>
             </header>
+            {esCompra ? (
+              <div className="shrink-0 border-b border-border px-3 py-2">
+                <div className="max-w-xs">
+                  <FiltroIndividualContainer
+                    activo={presentacionCompraId !== PRESENTACION_NINGUNA}
+                    onLimpiar={() => elegirPresentacionCompra(PRESENTACION_NINGUNA)}
+                  >
+                    <Select
+                      value={presentacionCompraId}
+                      onValueChange={elegirPresentacionCompra}
+                      disabled={!comparacion || cargandoFamilias}
+                    >
+                      <SelectTrigger
+                        id="analisis-cat-compra-presentacion"
+                        className={SELECT_TRIGGER_FILTER_CLASS}
+                        aria-label="PRESENTACIÓN"
+                      >
+                        <SelectValue placeholder="PRESENTACIÓN" />
+                      </SelectTrigger>
+                      <SelectContent position="popper" side="bottom" align="start" className="select-content-filtro">
+                        <SelectItem value={PRESENTACION_NINGUNA}>PRESENTACIÓN</SelectItem>
+                        {presentaciones.map((opcion) => (
+                          <SelectItem key={opcion.id} value={opcion.id}>
+                            {opcion.texto}
+                          </SelectItem>
+                        ))}
+                        {hayItemsSinPresentacion ? (
+                          <SelectItem value={PRESENTACION_SIN}>SIN PRESENTACIÓN</SelectItem>
+                        ) : null}
+                      </SelectContent>
+                    </Select>
+                  </FiltroIndividualContainer>
+                </div>
+              </div>
+            ) : null}
             <div className="contenedor-tabla-gestion min-h-0 flex-1">
               <Table variant="compact" scrollX={false} className="tabla-gestion-compacta">
                 <TableHeader>
@@ -755,17 +857,24 @@ export default function AnalisisCatClient({
                       colSpan={esCompra ? (puedeEditar ? 7 : 6) : puedeEditar ? 6 : 5}
                       message={esCompra ? "Cargando ítems…" : "Cargando familias…"}
                     />
-                  ) : (esCompra ? itemsCompra : familias).length === 0 ? (
+                  ) : esCompra && presentacionCompraId === PRESENTACION_NINGUNA ? (
+                    <EmptyTableRow
+                      colSpan={puedeEditar ? 7 : 6}
+                      message="Elegí una presentación para comparar precios."
+                    />
+                  ) : (esCompra ? itemsVisibles : familias).length === 0 ? (
                     <EmptyTableRow
                       colSpan={esCompra ? (puedeEditar ? 7 : 6) : puedeEditar ? 6 : 5}
                       message={
                         esCompra
-                          ? "Sin ítems. Usá + para agregar."
+                          ? presentacionCompraId === PRESENTACION_SIN
+                            ? "Sin ítems sin presentación."
+                            : "Sin ítems en esta presentación. Usá + para agregar."
                           : "Sin familias. Usá + para agregar."
                       }
                     />
                   ) : esCompra ? (
-                    itemsCompra.map((item) => {
+                    itemsVisibles.map((item) => {
                       const esBase = item.id === idBaseCompra;
                       const diferencia =
                         item.costo != null && costoBaseCompra != null && costoBaseCompra > 0

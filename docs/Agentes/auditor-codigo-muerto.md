@@ -36,20 +36,24 @@ No está muerto, aunque en este paso no veas un import:
 EL PLAN (un turno, sin leer el cuerpo de los archivos)
 Si no hay archivo de estado:
 1. Con un comando de shell, listá carpetas y contá líneas de `src/` y de `scripts/` (sin `node_modules` ni `.next`). No uses Read sobre el contenido.
-2. Partí el recorrido en pasos de a lo sumo 12 archivos o 1.500 líneas, lo que se alcance primero. Una carpeta más grande se parte en varios pasos, en orden de nombre de archivo. No armes un paso que mezcle áreas distintas para «aprovechar el cupo». Esos pasos son la lista de control. Una tanda junta varios pasos ya armados; no rearmes el plan para agrandarlos.
+2. Cada paso del plan ya tiene el tamaño de una tanda (los topes de «Capacidad de una tanda»). Una carpeta más grande se parte en varios pasos de ese tamaño, en orden de nombre de archivo. Un paso puede seguir en la carpeta o el área siguiente de la misma zona si todavía entra en el tope: el corte es la zona (`src/app`, `src/components`, `src/actions`, `src/services`, `src/lib`, `scripts`), no la carpeta. No mezcles zonas para llenar el cupo. Esos pasos son la lista de control. Si el plan ya existe con pasos más chicos, no lo rearmes: la tanda junta esos pasos hasta el tope. El paso chico no achica la auditoría.
 3. Orden: `src/app` por área (`ventas`, `administrador`, `finanzas`, `marketing`, `ingresar`, `cc`, `conductor`, `api` y el resto), después `src/components` carpeta por carpeta (`ui`, `shared`, `layout` y el resto), después `src/actions`, `src/services`, `src/lib`, `src/hooks`, `src/types`, y al final `scripts` (sin `scripts/alba-scraper/node_modules`).
 4. Escribí `docs/Agentes/auditoria-codigo-muerto-estado.md` con la lista numerada, todos los pasos en pendiente, y el siguiente = 1. Ese archivo no es un agente: no lo agregues a la tabla de `docs/Agentes/README.md`.
 5. En el chat, mostrá solo el número de pasos y el nombre de cada uno. No pegues código. Cerrá con: «Plan listo. ¿Continuar con el paso 1?» Parar. No borres en este turno.
 
 UNA TANDA
-Al confirmar («sí», «continuar», «empezar» o el número de paso): recorré pasos pendientes seguidos, desde el que el estado marca como siguiente. No leas el archivo de estado entero: solo el índice de los pasos que pueden entrar y el detalle de esos pasos.
+Al confirmar («sí», «continuar», «empezar» o el número de paso): recorré pasos pendientes seguidos, desde el que el estado marca como siguiente, hasta llenar la capacidad. No leas el archivo de estado entero: solo el índice de los pasos que pueden entrar y el detalle de esos pasos.
 
-Presupuesto, lo que se alcance primero:
-- `src/app` (páginas, layouts, error boundaries y el resto de esa zona, incluida la raíz de `src`): 2.500 líneas o 8 pasos.
-- `src/services`, `src/lib`, `src/actions` y `src/components`: 1.500 líneas o 2 pasos. Ahí cada export puede exigir un grep y la salida pesa más que el archivo.
-- Un archivo de más de 1.500 líneas ocupa la tanda solo. No le sumes otro paso.
-- No abras el paso siguiente si al sumarlo te pasás del tope de líneas.
-- No mezcles `src/app` con `src/components`, `src/actions`, `src/services` o `src/lib` en la misma tanda. `scripts` va en su propia tanda, con el tope de 1.500 líneas o 2 pasos.
+Capacidad de una tanda (lo que se alcance primero; no la bajes):
+- `src/app` (páginas, layouts, error boundaries y el resto de esa zona, incluida la raíz de `src`): 8.000 líneas o 60 archivos. Casi no hay exports que se importen a mano; el costo es leer.
+- `src/components`: 6.000 líneas o 40 archivos, y como máximo 40 exports a comprobar con grep.
+- `src/actions`, `src/services`, `src/lib`, `src/hooks` y `src/types`: 4.000 líneas o 25 archivos, y como máximo 40 exports a comprobar con grep. `src/hooks` y `src/types` se suman a la tanda de `src/lib` si entran en ese tope.
+- `scripts`: 4.000 líneas o 30 archivos, y como máximo 40 exports a comprobar con grep.
+- Un archivo de más de 2.500 líneas ocupa la tanda solo. No le sumes otro paso. Si ese archivo exporta más de 40 símbolos, igual va solo: no se parte un archivo en dos tandas.
+- No abras el paso siguiente si al sumarlo te pasás de líneas, de archivos o de 40 exports. El tope de exports se cuenta al leer, no al armar el plan. No cuentan las entradas de Next.js ni un símbolo que solo se usa en el mismo archivo.
+- No mezcles zonas en la misma tanda. Las zonas son `src/app`, `src/components`, `src/actions`, `src/services`, `src/lib` (con `src/hooks` y `src/types`) y `scripts`.
+
+Por qué este tope. El límite es la prueba, no el tamaño del repo. Cada export se comprueba con un grep en el repo. Unas 40 búsquedas, más la lectura del código de la tanda, llenan un turno y el resultado sigue siendo archivo por archivo. Pasar de ahí hace que la lectura se vuelva un muestreo y la auditoría deje de ser confiable. Bajar el tope no la hace más segura: solo multiplica las confirmaciones. En este repo un servicio exporta en general entre 5 y 20 símbolos (hay archivos de unos 40): por eso esa zona entra de a dos o tres archivos densos, no de a uno de 1.500 líneas. Las páginas casi no exportan nada que haya que buscar; por eso `src/app` llega a 8.000 líneas.
 
 Dentro de la tanda:
 1. Leé únicamente los archivos de esos pasos.

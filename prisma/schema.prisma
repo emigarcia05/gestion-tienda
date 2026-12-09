@@ -303,18 +303,23 @@ model AnalisisCatCombinacion {
   @@map("prod_comp")
 }
 
-/** Ítem suelto de `proveedores_prod_lista` comparado en Comp. Para Compra. No es una familia. */
+/** Ítem suelto de `proveedores_prod_lista` comparado en Comp. Para Compra. No es una familia.
+ *  El precio se compara dentro de una presentación de `prod_presentaciones`. Un ítem, una presentación.
+ */
 model AnalisisCatItemCompra {
-  id            String   @id @default(cuid())
-  combinacionId String   @map("combinacion_id")
-  codExt        String   @map("cod_ext")
-  createdAt     DateTime @default(now()) @map("created_at")
+  id             String   @id @default(cuid())
+  combinacionId  String   @map("combinacion_id")
+  codExt         String   @map("cod_ext")
+  presentacionId String?  @map("presentacion_id")
+  createdAt      DateTime @default(now()) @map("created_at")
 
-  combinacion AnalisisCatCombinacion @relation(fields: [combinacionId], references: [id], onDelete: Cascade)
-  item        ListaPrecioProveedor   @relation(fields: [codExt], references: [codExt], onDelete: Cascade)
+  combinacion  AnalisisCatCombinacion @relation(fields: [combinacionId], references: [id], onDelete: Cascade)
+  item         ListaPrecioProveedor   @relation(fields: [codExt], references: [codExt], onDelete: Cascade)
+  presentacion ProdPresentacion?      @relation(fields: [presentacionId], references: [id], onDelete: Restrict)
 
   @@unique([combinacionId, codExt], map: "prod_analisis_cat_item_compra_ux")
   @@index([codExt], map: "prod_analisis_cat_item_compra_cod_ext_idx")
+  @@index([presentacionId], map: "prod_comp_compra_item_presentacion_idx")
   @@map("prod_comp_compra_item")
 }
 
@@ -1311,6 +1316,7 @@ model ProdPresentacion {
   unidadMedida      ProdPresentacionUnidad  @relation("PresentacionUnidadMedida", fields: [unidadMedidaId], references: [id], onDelete: Restrict)
   conversionAUnidad ProdPresentacionUnidad? @relation("PresentacionConversionUnidad", fields: [conversionAUnidadId], references: [id], onDelete: Restrict)
   prodTiendas       ProdPropio[]
+  itemsCompraAnalisis AnalisisCatItemCompra[]
 
   @@index([unidadMedidaId])
   @@index([conversionAUnidadId])

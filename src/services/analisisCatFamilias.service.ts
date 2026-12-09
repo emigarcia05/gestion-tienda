@@ -499,7 +499,7 @@ export async function listarFamiliasPrioridadAnalisisCat(
   return ordenarPorMcYPrioridadEstrategica(armadas);
 }
 
-export type ItemCompraAnalisisCat = {
+export type ItemProveedorDisponibleAnalisisCat = {
   /** `proveedores_prod_lista.cod_ext`. */
   id: string;
   proveedor: string;
@@ -509,7 +509,14 @@ export type ItemCompraAnalisisCat = {
   costo: number | null;
 };
 
-export type ItemProveedorDisponibleAnalisisCat = ItemCompraAnalisisCat;
+/** Ítem ya asignado a la comparación. El precio se compara dentro de `presentacionId`. */
+export type ItemCompraAnalisisCat = ItemProveedorDisponibleAnalisisCat & {
+  /** `prod_presentaciones.id`. `null` = ítem anterior sin presentación. */
+  presentacionId: string | null;
+  presentacionTexto: string;
+};
+
+export type PresentacionAnalisisCat = { id: string; texto: string };
 
 function costoListaProveedor(valor: unknown): number | null {
   if (valor == null) return null;
@@ -524,7 +531,7 @@ function filaItemProveedor(item: {
   marca: string | null;
   pxCompraFinalSinIva: unknown;
   proveedor: { nombre: string };
-}): ItemCompraAnalisisCat {
+}): ItemProveedorDisponibleAnalisisCat {
   return {
     id: item.codExt,
     proveedor: item.proveedor.nombre,
@@ -542,6 +549,15 @@ const SELECT_ITEM_PROVEEDOR = {
   proveedor: { select: { nombre: true } },
 } as const;
 
+/** Catálogo de `prod_presentaciones`, de menor volumen a mayor. Solo Comp. Para Compra. */
+export async function listarPresentacionesAnalisisCatCompra(): Promise<PresentacionAnalisisCat[]> {
+  const filas = await prisma.prodPresentacion.findMany({
+    orderBy: [{ presentacionNumerica: "asc" }, { texto: "asc" }],
+    select: { id: true, texto: true },
+  });
+  return filas.map((fila) => ({ id: fila.id, texto: fila.texto }));
+}
+
 /** Ítems sueltos de `proveedores_prod_lista` asignados a la comparación, del costo más bajo al más alto. */
 export async function listarItemsCompraAnalisisCat(
   rubroId: string,
@@ -550,10 +566,18 @@ export async function listarItemsCompraAnalisisCat(
 ): Promise<ItemCompraAnalisisCat[]> {
   const filas = await prisma.analisisCatItemCompra.findMany({
     where: { combinacion: { idRubro: rubroId, idSubRubro: subrubroId, idCalidad: calidadId } },
-    select: { item: { select: SELECT_ITEM_PROVEEDOR } },
+    select: {
+      presentacionId: true,
+      presentacion: { select: { texto: true } },
+      item: { select: SELECT_ITEM_PROVEEDOR },
+    },
   });
   return filas
-    .map((fila) => filaItemProveedor(fila.item))
+    .map((fila) => ({
+      ...filaItemProveedor(fila.item),
+      presentacionId: fila.presentacionId,
+      presentacionTexto: fila.presentacion?.texto ?? "",
+    }))
     .sort((a, b) => {
       if (a.costo == null && b.costo == null) return a.descripcion.localeCompare(b.descripcion, "es");
       if (a.costo == null) return 1;
@@ -636,12 +660,18 @@ export async function asignarItemCompraAnalisisCat(input: {
   subrubroId: string;
   calidadId: string;
   codExt: string;
+  presentacionId: string;
 }): Promise<{ ok: true } | { ok: false; error: string }> {
   const combinacion = await prisma.analisisCatCombinacion.findFirst({
     where: { idRubro: input.rubroId, idSubRubro: input.subrubroId, idCalidad: input.calidadId },
     select: { id: true },
   });
   if (!combinacion) return { ok: false, error: "La comparación no existe." };
+  const presentacion = await prisma.prodPresentacion.findUnique({
+    where: { id: input.presentacionId },
+    select: { id: true },
+  });
+  if (!presentacion) return { ok: false, error: "La presentación no existe." };
   const item = await prisma.listaPrecioProveedor.findFirst({
     where: { codExt: input.codExt, habilitado: true },
     select: { codExt: true },
@@ -653,7 +683,11 @@ export async function asignarItemCompraAnalisisCat(input: {
   });
   if (ya) return { ok: false, error: "Ese ítem ya está en la comparación." };
   await prisma.analisisCatItemCompra.create({
-    data: { combinacionId: combinacion.id, codExt: item.codExt },
+    data: {
+      combinacionId: combinacion.id,
+      codExt: item.codExt,
+      presentacionId: presentacion.id,
+    },
   });
   return { ok: true };
 }
