@@ -295,11 +295,27 @@ model AnalisisCatCombinacion {
   rubro    ProdRubro    @relation(fields: [idRubro], references: [id], onDelete: Restrict)
   subRubro ProdSubRubro @relation(fields: [idSubRubro], references: [id], onDelete: Restrict)
   calidad  ProdCalidad  @relation(fields: [idCalidad], references: [id], onDelete: Restrict)
+  itemsCompra AnalisisCatItemCompra[]
 
   @@unique([idRubro, idSubRubro, idCalidad], map: "prod_analisis_cat_combinacion_ux")
   @@index([idRubro], map: "prod_analisis_cat_combinacion_rubro_idx")
   @@index([idSubRubro], map: "prod_analisis_cat_combinacion_subrubro_idx")
   @@map("prod_analisis_cat_combinacion")
+}
+
+/** Ítem suelto de `proveedores_prod_lista` comparado en Comp. Para Compra. No es una familia. */
+model AnalisisCatItemCompra {
+  id            String   @id @default(cuid())
+  combinacionId String   @map("combinacion_id")
+  codExt        String   @map("cod_ext")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  combinacion AnalisisCatCombinacion @relation(fields: [combinacionId], references: [id], onDelete: Cascade)
+  item        ListaPrecioProveedor   @relation(fields: [codExt], references: [codExt], onDelete: Cascade)
+
+  @@unique([combinacionId, codExt], map: "prod_analisis_cat_item_compra_ux")
+  @@index([codExt], map: "prod_analisis_cat_item_compra_cod_ext_idx")
+  @@map("prod_analisis_cat_item_compra")
 }
 
 /**
@@ -1454,6 +1470,7 @@ model ListaPrecioProveedor {
    * Ítems tienda que usan esta fila como costo lista en Cx/Px Tienda.
    */
   costoListaEnTiendas ProdPropio[]                         @relation("CostoListaEnTienda")
+  analisisCatItems    AnalisisCatItemCompra[]
 
   @@unique([idProveedor, codProdProveedor], map: "proveedores_prod_lista_id_proveedor_cod_prod_prov_key")
   @@index([idPrecioRex], map: "proveedores_prod_lista_id_precio_rex_idx")

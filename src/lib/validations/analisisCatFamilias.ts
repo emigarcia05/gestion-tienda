@@ -31,6 +31,18 @@ export const quitarFamiliaCalidadSchema = z.object({
   familiaId: catalogoIdSchema,
 });
 
+const codExtProveedorSchema = z.string().trim().min(1).max(160);
+
+export const buscarItemsCompraAnalisisCatSchema = familiasPrioridadAnalisisCatSchema.extend({
+  q: z.string().trim().min(2).max(80),
+});
+
+export const asignarItemCompraAnalisisCatSchema = familiasPrioridadAnalisisCatSchema.extend({
+  codExt: codExtProveedorSchema,
+});
+
+export const quitarItemCompraAnalisisCatSchema = asignarItemCompraAnalisisCatSchema;
+
 export const fijarPrioridadEstrategicaSchema = z.object({
   familiaId: catalogoIdSchema,
   prioridad: z.number().int().min(1).max(999).nullable(),

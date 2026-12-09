@@ -10,6 +10,9 @@ import {
   crearCombinacionAnalisisCatSchema,
   editarCombinacionAnalisisCatSchema,
   familiasDisponiblesAnalisisCatSchema,
+  buscarItemsCompraAnalisisCatSchema,
+  asignarItemCompraAnalisisCatSchema,
+  quitarItemCompraAnalisisCatSchema,
   familiasPrioridadAnalisisCatSchema,
   itemsFamiliaPresentacionSchema,
   fijarPrioridadEstrategicaSchema,
@@ -25,6 +28,9 @@ import {
   listarCombinacionesAnalisisCat,
   listarFamiliasDisponiblesAnalisisCat,
   listarFamiliasPrioridadAnalisisCat,
+  buscarItemsProveedorAnalisisCat,
+  asignarItemCompraAnalisisCat,
+  quitarItemCompraAnalisisCat,
   listarItemsCompraAnalisisCat,
   listarItemsFamiliaPresentacion,
   listarPresentacionesFamiliaAnalisisCat,
@@ -36,6 +42,7 @@ import {
   quitarFamiliaCalidadAnalisisCat,
   type FamiliaPrioridadAnalisisCat,
   type ItemCompraAnalisisCat,
+  type ItemProveedorDisponibleAnalisisCat,
   type ItemFamiliaPresentacion,
   type CombinacionAnalisisCat,
   type PresentacionFamiliaAnalisisCat,
@@ -155,6 +162,43 @@ export async function listarItemsCompraAnalisisCatAction(
     parsed.data.calidadId,
   );
   return { ok: true, data };
+}
+
+const PATH_COMPRA = "/administrador/proveedores/analisis-cat-compra";
+
+export async function buscarItemsProveedorAnalisisCatAction(
+  raw: unknown,
+): Promise<ActionResult<ItemProveedorDisponibleAnalisisCat[]>> {
+  if (!(await puedeEditar())) return sinPermisoEditar();
+  const parsed = buscarItemsCompraAnalisisCatSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, error: "La búsqueda no es válida." };
+  const data = await buscarItemsProveedorAnalisisCat(
+    parsed.data.rubroId,
+    parsed.data.subrubroId,
+    parsed.data.calidadId,
+    parsed.data.q,
+  );
+  return { ok: true, data };
+}
+
+export async function asignarItemCompraAnalisisCatAction(raw: unknown): Promise<ActionResult> {
+  if (!(await puedeEditar())) return sinPermisoEditar();
+  const parsed = asignarItemCompraAnalisisCatSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, error: "No se pudo agregar el ítem." };
+  const res = await asignarItemCompraAnalisisCat(parsed.data);
+  if (!res.ok) return res;
+  revalidatePath(PATH_COMPRA);
+  return { ok: true, data: undefined };
+}
+
+export async function quitarItemCompraAnalisisCatAction(raw: unknown): Promise<ActionResult> {
+  if (!(await puedeEditar())) return sinPermisoEditar();
+  const parsed = quitarItemCompraAnalisisCatSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, error: "No se pudo quitar el ítem." };
+  const res = await quitarItemCompraAnalisisCat(parsed.data);
+  if (!res.ok) return res;
+  revalidatePath(PATH_COMPRA);
+  return { ok: true, data: undefined };
 }
 
 export async function listarFamiliasDisponiblesAnalisisCatAction(

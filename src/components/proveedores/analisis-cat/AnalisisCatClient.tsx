@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import { Info, Loader2, Pencil, Plus, Trash2, Check } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, Info, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
@@ -29,6 +29,7 @@ import ClassicFilteredTableLayout from "@/components/shared/ClassicFilteredTable
 import FiltroBusquedaInput from "@/components/shared/FiltroBusquedaInput";
 import ToolbarActionButton from "@/components/shared/ToolbarActionButton";
 import AgregarFamiliaAnalisisCatModal from "@/components/proveedores/analisis-cat/AgregarFamiliaAnalisisCatModal";
+import AgregarItemCompraAnalisisCatModal from "@/components/proveedores/analisis-cat/AgregarItemCompraAnalisisCatModal";
 import PrioridadEstrategicaAnalisisCatModal from "@/components/proveedores/analisis-cat/PrioridadEstrategicaAnalisisCatModal";
 import DetalleCalculoFamiliaAnalisisCatModal, {
   type InfoCalculoFamiliaAnalisisCat,
@@ -36,6 +37,8 @@ import DetalleCalculoFamiliaAnalisisCatModal, {
 import NuevaCombinacionAnalisisCatModal from "@/components/proveedores/analisis-cat/NuevaCombinacionAnalisisCatModal";
 import {
   asignarFamiliaCalidadAction,
+  asignarItemCompraAnalisisCatAction,
+  quitarItemCompraAnalisisCatAction,
   crearCombinacionAnalisisCatAction,
   editarCombinacionAnalisisCatAction,
   listarCombinacionesAnalisisCatAction,
@@ -121,14 +124,12 @@ function fmtCostoCompra(valor: number | null): string {
   })}`;
 }
 
-function fmtDifCx(valor: number): string {
-  const abs = Math.abs(valor).toLocaleString("es-AR", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-  if (valor > 0) return `+$${abs}`;
-  if (valor < 0) return `-$${abs}`;
-  return `$${abs}`;
+function fmtDifCxPct(costo: number, base: number): { texto: string; sentido: "menos" | "mas" | "igual" } {
+  const pct = Math.round(((costo - base) / base) * 100);
+  return {
+    texto: `${Math.abs(pct).toLocaleString("es-AR")}%`,
+    sentido: pct < 0 ? "menos" : pct > 0 ? "mas" : "igual",
+  };
 }
 
 export default function AnalisisCatClient({
@@ -161,6 +162,7 @@ export default function AnalisisCatClient({
   const [cargandoRubrosCombo, setCargandoRubrosCombo] = useState(false);
   const [cargandoSubrubrosCombo, setCargandoSubrubrosCombo] = useState(false);
   const [modalFamilia, setModalFamilia] = useState(false);
+  const [modalItemCompra, setModalItemCompra] = useState(false);
   const [disponibles, setDisponibles] = useState<{ id: string; familiaNombre: string }[]>([]);
   const [cargandoDisponibles, setCargandoDisponibles] = useState(false);
   const [asignarPendingId, setAsignarPendingId] = useState<string | null>(null);
@@ -175,8 +177,10 @@ export default function AnalisisCatClient({
   });
 
   const comparacion = combinaciones.find((fila) => fila.id === comparacionId) ?? null;
-  const costoBaseCompra =
-    itemsCompra.find((item) => item.id === baseCompraId)?.costo ?? itemsCompra[0]?.costo ?? null;
+  const idBaseCompra = itemsCompra.some((item) => item.id === baseCompraId && item.costo != null)
+    ? baseCompraId
+    : (itemsCompra.find((item) => item.costo != null)?.id ?? null);
+  const costoBaseCompra = itemsCompra.find((item) => item.id === idBaseCompra)?.costo ?? null;
   const opcionesRubro = useMemo(
     () => distintosPorId(combinaciones.map((fila) => fila.rubro)),
     [combinaciones],
@@ -269,7 +273,7 @@ export default function AnalisisCatClient({
         return;
       }
       setItemsCompra(res.data);
-      setBaseCompraId(res.data[0]?.id ?? null);
+      setBaseCompraId(res.data.find((item) => item.costo != null)?.id ?? null);
       return;
     }
     const res = await listarFamiliasPrioridadAnalisisCatAction({
@@ -416,6 +420,10 @@ export default function AnalisisCatClient({
 
   async function abrirAgregar() {
     if (!comparacion) return;
+    if (esCompra) {
+      setModalItemCompra(true);
+      return;
+    }
     setModalFamilia(true);
     setCargandoDisponibles(true);
     const res = await listarFamiliasDisponiblesAnalisisCatAction({
@@ -453,6 +461,41 @@ export default function AnalisisCatClient({
     if (!comparacion) return;
     setQuitarPendingId(id);
     const res = await quitarFamiliaCalidadAction({ familiaId: id });
+    setQuitarPendingId(null);
+    if (!res.ok) {
+      toast.error(res.error);
+      return;
+    }
+    await cargarFamilias(comparacion.rubro.id, comparacion.subrubro.id, comparacion.calidad.id);
+  }
+
+  async function confirmarItemCompra(codExt: string) {
+    if (!comparacion) return;
+    setAsignarPendingId(codExt);
+    const res = await asignarItemCompraAnalisisCatAction({
+      rubroId: comparacion.rubro.id,
+      subrubroId: comparacion.subrubro.id,
+      calidadId: comparacion.calidad.id,
+      codExt,
+    });
+    setAsignarPendingId(null);
+    if (!res.ok) {
+      toast.error(res.error);
+      return;
+    }
+    setModalItemCompra(false);
+    await cargarFamilias(comparacion.rubro.id, comparacion.subrubro.id, comparacion.calidad.id);
+  }
+
+  async function quitarItemCompra(codExt: string) {
+    if (!comparacion) return;
+    setQuitarPendingId(codExt);
+    const res = await quitarItemCompraAnalisisCatAction({
+      rubroId: comparacion.rubro.id,
+      subrubroId: comparacion.subrubro.id,
+      calidadId: comparacion.calidad.id,
+      codExt,
+    });
     setQuitarPendingId(null);
     if (!res.ok) {
       toast.error(res.error);
@@ -660,8 +703,8 @@ export default function AnalisisCatClient({
                     variant="ghost"
                     size="icon"
                     className={CATALOGO_FINDER_COLUMN_NOVO_BUTTON_COMPACT_CLASS}
-                    title="Nueva Familia"
-                    aria-label="Nueva Familia"
+                    title={esCompra ? "Nuevo ítem" : "Nueva Familia"}
+                    aria-label={esCompra ? "Nuevo ítem" : "Nueva Familia"}
                     onClick={() => void abrirAgregar()}
                   >
                     <Plus className={TABLE_ROW_ACTION_ICON_CLASS} aria-hidden />
@@ -683,6 +726,7 @@ export default function AnalisisCatClient({
                         <TableHead>DESCRIPCION</TableHead>
                         <TableHead className="w-[8rem] text-right">CX</TableHead>
                         <TableHead className="w-[8rem] text-right">DIF. CX</TableHead>
+                        {puedeEditar ? <TableHead className="w-[3.5rem]" /> : null}
                       </>
                     ) : (
                       <>
@@ -699,7 +743,7 @@ export default function AnalisisCatClient({
                 <TableBody>
                   {comparacion == null ? (
                     <EmptyTableRow
-                      colSpan={esCompra ? 6 : puedeEditar ? 6 : 5}
+                      colSpan={esCompra ? (puedeEditar ? 7 : 6) : puedeEditar ? 6 : 5}
                       message={
                         esCompra
                           ? "Elegí una comparación para ver sus ítems."
@@ -708,22 +752,26 @@ export default function AnalisisCatClient({
                     />
                   ) : cargandoFamilias ? (
                     <EmptyTableRow
-                      colSpan={esCompra ? 6 : puedeEditar ? 6 : 5}
+                      colSpan={esCompra ? (puedeEditar ? 7 : 6) : puedeEditar ? 6 : 5}
                       message={esCompra ? "Cargando ítems…" : "Cargando familias…"}
                     />
                   ) : (esCompra ? itemsCompra : familias).length === 0 ? (
                     <EmptyTableRow
-                      colSpan={esCompra ? 6 : puedeEditar ? 6 : 5}
+                      colSpan={esCompra ? (puedeEditar ? 7 : 6) : puedeEditar ? 6 : 5}
                       message={
                         esCompra
-                          ? "Sin ítems con costo. Usá + para agregar una familia."
+                          ? "Sin ítems. Usá + para agregar."
                           : "Sin familias. Usá + para agregar."
                       }
                     />
                   ) : esCompra ? (
                     itemsCompra.map((item) => {
-                      const esBase = item.id === (baseCompraId ?? itemsCompra[0]?.id);
-                      const diferencia = costoBaseCompra == null ? 0 : item.costo - costoBaseCompra;
+                      const esBase = item.id === idBaseCompra;
+                      const diferencia =
+                        item.costo != null && costoBaseCompra != null && costoBaseCompra > 0
+                          ? fmtDifCxPct(item.costo, costoBaseCompra)
+                          : null;
+                      const ocupada = quitarPendingId != null || asignarPendingId != null;
                       return (
                         <TableRow key={item.id}>
                           <TableCell className="celda-datos text-center">
@@ -732,6 +780,7 @@ export default function AnalisisCatClient({
                               role="radio"
                               aria-checked={esBase}
                               className="selector-cuadro"
+                              disabled={item.costo == null}
                               title={esBase ? "Costo base" : "Usar como costo base"}
                               aria-label={
                                 esBase
@@ -750,8 +799,49 @@ export default function AnalisisCatClient({
                             {fmtCostoCompra(item.costo)}
                           </TableCell>
                           <TableCell className="celda-datos text-right tabular-nums">
-                            {fmtDifCx(diferencia)}
+                            {diferencia == null ? null : (
+                              <span
+                                className="inline-flex items-center justify-end gap-1"
+                                aria-label={
+                                  diferencia.sentido === "menos"
+                                    ? `${diferencia.texto} más barato que el costo base`
+                                    : diferencia.sentido === "mas"
+                                      ? `${diferencia.texto} más caro que el costo base`
+                                      : "Mismo costo que la base"
+                                }
+                              >
+                                {diferencia.sentido === "menos" ? (
+                                  <ArrowDown className="size-3.5 shrink-0 text-primary" aria-hidden />
+                                ) : null}
+                                {diferencia.sentido === "mas" ? (
+                                  <ArrowUp className="size-3.5 shrink-0 text-destructive" aria-hidden />
+                                ) : null}
+                                <span>{diferencia.texto}</span>
+                              </span>
+                            )}
                           </TableCell>
+                          {puedeEditar ? (
+                            <TableCell className="celda-datos">
+                              <div className="flex items-center justify-end">
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="icon"
+                                  className={cn(TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS, "!h-7 !w-7 !p-1")}
+                                  title="Quitar"
+                                  aria-label={`Quitar ${item.descripcion || item.id}`}
+                                  disabled={ocupada}
+                                  onClick={() => void quitarItemCompra(item.id)}
+                                >
+                                  {quitarPendingId === item.id ? (
+                                    <Loader2 className={cn(TABLE_ROW_ACTION_ICON_CLASS, "animate-spin")} aria-hidden />
+                                  ) : (
+                                    <Trash2 className={TABLE_ROW_ACTION_ICON_CLASS} aria-hidden />
+                                  )}
+                                </Button>
+                              </div>
+                            </TableCell>
+                          ) : null}
                         </TableRow>
                       );
                     })
@@ -903,6 +993,17 @@ export default function AnalisisCatClient({
         cargando={cargandoDisponibles}
         pendingId={asignarPendingId}
         onElegir={(id) => void confirmarFamilia(id)}
+      />
+      <AgregarItemCompraAnalisisCatModal
+        open={modalItemCompra}
+        onOpenChange={setModalItemCompra}
+        rubroId={comparacion?.rubro.id ?? ""}
+        subrubroId={comparacion?.subrubro.id ?? ""}
+        calidadId={comparacion?.calidad.id ?? ""}
+        rubroNombre={comparacion?.rubro.nombre ?? ""}
+        subrubroNombre={comparacion?.subrubro.nombre ?? ""}
+        pendingId={asignarPendingId}
+        onElegir={(codExt) => void confirmarItemCompra(codExt)}
       />
       <PrioridadEstrategicaAnalisisCatModal
         open={prioridadEditando != null}

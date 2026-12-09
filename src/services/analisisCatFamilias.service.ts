@@ -5,7 +5,6 @@ import {
 } from "@/lib/pxListasPreciosCategoria";
 import { listarFinAnaMcCategorias } from "@/services/finAnaMcCategorias.service";
 import { mapPxVentaDeLista } from "@/services/prodTiendaPrecios.service";
-import { resolverCostoCompraTienda } from "@/services/costoListaTienda.service";
 
 const FAMILIA_CON_LISTA = { prodTiendas: { some: { habilitado: true } } } as const;
 
@@ -500,80 +499,141 @@ export async function listarFamiliasPrioridadAnalisisCat(
 }
 
 export type ItemCompraAnalisisCat = {
-  /** `prod_lista.cod_tienda`. */
+  /** `proveedores_prod_lista.cod_ext`. */
   id: string;
   proveedor: string;
   marca: string;
   descripcion: string;
-  /** Costo de compra resuelto. Siempre > 0. */
-  costo: number;
+  /** `px_compra_final_sin_iva`. `null` si no hay costo. */
+  costo: number | null;
 };
 
-/** Ítems de las familias de la comparación, del costo más bajo al más alto. */
+export type ItemProveedorDisponibleAnalisisCat = ItemCompraAnalisisCat;
+
+function costoListaProveedor(valor: unknown): number | null {
+  if (valor == null) return null;
+  const numero = Number(valor);
+  if (!Number.isFinite(numero) || numero <= 0) return null;
+  return numero;
+}
+
+function filaItemProveedor(item: {
+  codExt: string;
+  descripcionProveedor: string;
+  marca: string | null;
+  pxCompraFinalSinIva: unknown;
+  proveedor: { nombre: string };
+}): ItemCompraAnalisisCat {
+  return {
+    id: item.codExt,
+    proveedor: item.proveedor.nombre,
+    marca: item.marca?.trim() ?? "",
+    descripcion: item.descripcionProveedor.trim(),
+    costo: costoListaProveedor(item.pxCompraFinalSinIva),
+  };
+}
+
+const SELECT_ITEM_PROVEEDOR = {
+  codExt: true,
+  descripcionProveedor: true,
+  marca: true,
+  pxCompraFinalSinIva: true,
+  proveedor: { select: { nombre: true } },
+} as const;
+
+/** Ítems sueltos de `proveedores_prod_lista` asignados a la comparación, del costo más bajo al más alto. */
 export async function listarItemsCompraAnalisisCat(
   rubroId: string,
   subrubroId: string,
   calidadId: string,
 ): Promise<ItemCompraAnalisisCat[]> {
-  const familias = await prisma.prodFamilia.findMany({
+  const filas = await prisma.analisisCatItemCompra.findMany({
+    where: { combinacion: { idRubro: rubroId, idSubRubro: subrubroId, idCalidad: calidadId } },
+    select: { item: { select: SELECT_ITEM_PROVEEDOR } },
+  });
+  return filas
+    .map((fila) => filaItemProveedor(fila.item))
+    .sort((a, b) => {
+      if (a.costo == null && b.costo == null) return a.descripcion.localeCompare(b.descripcion, "es");
+      if (a.costo == null) return 1;
+      if (b.costo == null) return -1;
+      return a.costo - b.costo || a.descripcion.localeCompare(b.descripcion, "es");
+    });
+}
+
+/** Busca ítems habilitados de la lista de proveedores que todavía no están en la comparación. */
+export async function buscarItemsProveedorAnalisisCat(
+  rubroId: string,
+  subrubroId: string,
+  calidadId: string,
+  q: string,
+): Promise<ItemProveedorDisponibleAnalisisCat[]> {
+  const texto = q.trim();
+  if (texto.length < 2) return [];
+  const asignados = await prisma.analisisCatItemCompra.findMany({
+    where: { combinacion: { idRubro: rubroId, idSubRubro: subrubroId, idCalidad: calidadId } },
+    select: { codExt: true },
+  });
+  const filas = await prisma.listaPrecioProveedor.findMany({
     where: {
-      idRubro: rubroId,
-      idSubRubro: subrubroId,
-      idCalidad: calidadId,
-      ...FAMILIA_CON_LISTA,
+      habilitado: true,
+      codExt: { notIn: asignados.map((fila) => fila.codExt) },
+      OR: [
+        { descripcionProveedor: { contains: texto, mode: "insensitive" } },
+        { marca: { contains: texto, mode: "insensitive" } },
+        { codProdProveedor: { contains: texto, mode: "insensitive" } },
+        { proveedor: { nombre: { contains: texto, mode: "insensitive" } } },
+      ],
     },
+    orderBy: { descripcionProveedor: "asc" },
+    take: 40,
+    select: SELECT_ITEM_PROVEEDOR,
+  });
+  return filas.map(filaItemProveedor);
+}
+
+export async function asignarItemCompraAnalisisCat(input: {
+  rubroId: string;
+  subrubroId: string;
+  calidadId: string;
+  codExt: string;
+}): Promise<{ ok: true } | { ok: false; error: string }> {
+  const combinacion = await prisma.analisisCatCombinacion.findFirst({
+    where: { idRubro: input.rubroId, idSubRubro: input.subrubroId, idCalidad: input.calidadId },
     select: { id: true },
   });
-  const ids = familias.map((fila) => fila.id);
-  if (ids.length === 0) return [];
-  const items = await prisma.prodPropio.findMany({
-    where: { familiaId: { in: ids }, habilitado: true },
-    select: {
-      codTienda: true,
-      descripcionTienda: true,
-      costoManual: true,
-      esProductoCompuesto: true,
-      marcaRelation: { select: { nombre: true } },
-      familia: { select: { marca: { select: { nombre: true } } } },
-      costoListaProveedor: {
-        select: {
-          pxCompraFinalSinIva: true,
-          habilitado: true,
-          proveedor: { select: { nombre: true } },
-        },
-      },
-      componentes: {
-        select: {
-          cantidad: true,
-          componente: {
-            select: {
-              costoManual: true,
-              costoListaProveedor: { select: { pxCompraFinalSinIva: true, habilitado: true } },
-            },
-          },
-        },
-      },
-    },
+  if (!combinacion) return { ok: false, error: "La comparación no existe." };
+  const item = await prisma.listaPrecioProveedor.findFirst({
+    where: { codExt: input.codExt, habilitado: true },
+    select: { codExt: true },
   });
-  const filas: ItemCompraAnalisisCat[] = [];
-  for (const item of items) {
-    const costo = resolverCostoCompraTienda(item);
-    if (!(costo > 0)) continue;
-    const proveedor = item.esProductoCompuesto
-      ? "COMPUESTO"
-      : (item.costoListaProveedor?.proveedor.nombre ?? "SIN PROVEEDOR");
-    filas.push({
-      id: item.codTienda,
-      proveedor,
-      marca: item.marcaRelation?.nombre ?? item.familia?.marca.nombre ?? "",
-      descripcion: item.descripcionTienda?.trim() ?? "",
-      costo,
-    });
-  }
-  filas.sort(
-    (a, b) => a.costo - b.costo || a.descripcion.localeCompare(b.descripcion, "es") || a.id.localeCompare(b.id),
-  );
-  return filas;
+  if (!item) return { ok: false, error: "El ítem no está en la lista de proveedores." };
+  const ya = await prisma.analisisCatItemCompra.findFirst({
+    where: { combinacionId: combinacion.id, codExt: item.codExt },
+    select: { id: true },
+  });
+  if (ya) return { ok: false, error: "Ese ítem ya está en la comparación." };
+  await prisma.analisisCatItemCompra.create({
+    data: { combinacionId: combinacion.id, codExt: item.codExt },
+  });
+  return { ok: true };
+}
+
+export async function quitarItemCompraAnalisisCat(input: {
+  rubroId: string;
+  subrubroId: string;
+  calidadId: string;
+  codExt: string;
+}): Promise<{ ok: true } | { ok: false; error: string }> {
+  const combinacion = await prisma.analisisCatCombinacion.findFirst({
+    where: { idRubro: input.rubroId, idSubRubro: input.subrubroId, idCalidad: input.calidadId },
+    select: { id: true },
+  });
+  if (!combinacion) return { ok: false, error: "La comparación no existe." };
+  await prisma.analisisCatItemCompra.deleteMany({
+    where: { combinacionId: combinacion.id, codExt: input.codExt },
+  });
+  return { ok: true };
 }
 
 /** Orden de oferta de cada familia, calculado por grupo (una comparación). */
