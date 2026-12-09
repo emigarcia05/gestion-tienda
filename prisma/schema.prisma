@@ -300,7 +300,7 @@ model AnalisisCatCombinacion {
   @@unique([idRubro, idSubRubro, idCalidad], map: "prod_analisis_cat_combinacion_ux")
   @@index([idRubro], map: "prod_analisis_cat_combinacion_rubro_idx")
   @@index([idSubRubro], map: "prod_analisis_cat_combinacion_subrubro_idx")
-  @@map("prod_analisis_cat_combinacion")
+  @@map("prod_comp")
 }
 
 /** Ítem suelto de `proveedores_prod_lista` comparado en Comp. Para Compra. No es una familia. */
@@ -315,7 +315,7 @@ model AnalisisCatItemCompra {
 
   @@unique([combinacionId, codExt], map: "prod_analisis_cat_item_compra_ux")
   @@index([codExt], map: "prod_analisis_cat_item_compra_cod_ext_idx")
-  @@map("prod_analisis_cat_item_compra")
+  @@map("prod_comp_compra_item")
 }
 
 /**
