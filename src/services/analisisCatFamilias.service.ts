@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { filtroTexto } from "@/lib/busqueda";
 import {
   encontrarIdListaGeneralPxListas,
   resolverCategoriaMargenPxListas,
@@ -620,14 +621,7 @@ export async function buscarItemsProveedorAnalisisCat(
       ...(proveedorId ? { idProveedor: proveedorId } : {}),
       ...(marcaTexto ? { marca: { equals: marcaTexto, mode: "insensitive" } } : {}),
       ...(texto.length >= 2
-        ? {
-            OR: [
-              { descripcionProveedor: { contains: texto, mode: "insensitive" } },
-              { marca: { contains: texto, mode: "insensitive" } },
-              { codProdProveedor: { contains: texto, mode: "insensitive" } },
-              { proveedor: { nombre: { contains: texto, mode: "insensitive" } } },
-            ],
-          }
+        ? filtroTexto(texto, ["descripcionProveedor", "marca", "codProdProveedor", "codExt"])
         : {}),
     },
     orderBy: { descripcionProveedor: "asc" },
