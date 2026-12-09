@@ -533,7 +533,7 @@ export async function listarItemsCompraAnalisisCat(
       descripcionTienda: true,
       costoManual: true,
       esProductoCompuesto: true,
-      marca: { select: { nombre: true } },
+      marcaRelation: { select: { nombre: true } },
       familia: { select: { marca: { select: { nombre: true } } } },
       costoListaProveedor: {
         select: {
@@ -565,7 +565,7 @@ export async function listarItemsCompraAnalisisCat(
     filas.push({
       id: item.codTienda,
       proveedor,
-      marca: item.marca?.nombre ?? item.familia?.marca.nombre ?? "",
+      marca: item.marcaRelation?.nombre ?? item.familia?.marca.nombre ?? "",
       descripcion: item.descripcionTienda?.trim() ?? "",
       costo,
     });
