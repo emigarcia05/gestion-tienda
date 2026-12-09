@@ -10,6 +10,7 @@ import {
   crearCombinacionAnalisisCatSchema,
   editarCombinacionAnalisisCatSchema,
   familiasDisponiblesAnalisisCatSchema,
+  filtrosItemCompraAnalisisCatSchema,
   buscarItemsCompraAnalisisCatSchema,
   asignarItemCompraAnalisisCatSchema,
   quitarItemCompraAnalisisCatSchema,
@@ -28,6 +29,7 @@ import {
   listarCombinacionesAnalisisCat,
   listarFamiliasDisponiblesAnalisisCat,
   listarFamiliasPrioridadAnalisisCat,
+  listarFiltrosItemCompraAnalisisCat,
   buscarItemsProveedorAnalisisCat,
   asignarItemCompraAnalisisCat,
   quitarItemCompraAnalisisCat,
@@ -42,6 +44,7 @@ import {
   quitarFamiliaCalidadAnalisisCat,
   type FamiliaPrioridadAnalisisCat,
   type ItemCompraAnalisisCat,
+  type FiltrosItemCompraAnalisisCat,
   type ItemProveedorDisponibleAnalisisCat,
   type ItemFamiliaPresentacion,
   type CombinacionAnalisisCat,
@@ -177,7 +180,19 @@ export async function buscarItemsProveedorAnalisisCatAction(
     parsed.data.subrubroId,
     parsed.data.calidadId,
     parsed.data.q,
+    parsed.data.proveedorId,
+    parsed.data.marca,
   );
+  return { ok: true, data };
+}
+
+export async function listarFiltrosItemCompraAnalisisCatAction(
+  raw: unknown,
+): Promise<ActionResult<FiltrosItemCompraAnalisisCat>> {
+  if (!(await puedeEditar())) return sinPermisoEditar();
+  const parsed = filtrosItemCompraAnalisisCatSchema.safeParse(raw ?? {});
+  if (!parsed.success) return { ok: false, error: "El filtro no es válido." };
+  const data = await listarFiltrosItemCompraAnalisisCat(parsed.data.proveedorId);
   return { ok: true, data };
 }
 

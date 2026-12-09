@@ -561,15 +561,54 @@ export async function listarItemsCompraAnalisisCat(
     });
 }
 
-/** Busca ítems habilitados de la lista de proveedores que todavía no están en la comparación. */
+export type FiltrosItemCompraAnalisisCat = {
+  proveedores: { id: string; nombre: string }[];
+  marcas: string[];
+};
+
+/** Proveedores con ítems habilitados y las marcas de texto de esa lista. */
+export async function listarFiltrosItemCompraAnalisisCat(
+  proveedorId?: string,
+): Promise<FiltrosItemCompraAnalisisCat> {
+  const [proveedores, marcasFilas] = await Promise.all([
+    prisma.proveedor.findMany({
+      where: { listaPrecios: { some: { habilitado: true } } },
+      orderBy: { nombre: "asc" },
+      select: { id: true, nombre: true },
+    }),
+    prisma.listaPrecioProveedor.findMany({
+      where: {
+        habilitado: true,
+        marca: { not: null },
+        ...(proveedorId ? { idProveedor: proveedorId } : {}),
+      },
+      distinct: ["marca"],
+      orderBy: { marca: "asc" },
+      select: { marca: true },
+    }),
+  ]);
+  const marcas: string[] = [];
+  const vistas = new Set<string>();
+  for (const fila of marcasFilas) {
+    const nombre = fila.marca?.trim() ?? "";
+    const clave = nombre.toLocaleLowerCase("es");
+    if (!nombre || vistas.has(clave)) continue;
+    vistas.add(clave);
+    marcas.push(nombre);
+  }
+  return { proveedores, marcas };
+}
 export async function buscarItemsProveedorAnalisisCat(
   rubroId: string,
   subrubroId: string,
   calidadId: string,
   q: string,
+  proveedorId?: string,
+  marca?: string,
 ): Promise<ItemProveedorDisponibleAnalisisCat[]> {
   const texto = q.trim();
-  if (texto.length < 2) return [];
+  const marcaTexto = marca?.trim() ?? "";
+  if (texto.length < 2 && !proveedorId && !marcaTexto) return [];
   const asignados = await prisma.analisisCatItemCompra.findMany({
     where: { combinacion: { idRubro: rubroId, idSubRubro: subrubroId, idCalidad: calidadId } },
     select: { codExt: true },
@@ -578,12 +617,18 @@ export async function buscarItemsProveedorAnalisisCat(
     where: {
       habilitado: true,
       codExt: { notIn: asignados.map((fila) => fila.codExt) },
-      OR: [
-        { descripcionProveedor: { contains: texto, mode: "insensitive" } },
-        { marca: { contains: texto, mode: "insensitive" } },
-        { codProdProveedor: { contains: texto, mode: "insensitive" } },
-        { proveedor: { nombre: { contains: texto, mode: "insensitive" } } },
-      ],
+      ...(proveedorId ? { idProveedor: proveedorId } : {}),
+      ...(marcaTexto ? { marca: { equals: marcaTexto, mode: "insensitive" } } : {}),
+      ...(texto.length >= 2
+        ? {
+            OR: [
+              { descripcionProveedor: { contains: texto, mode: "insensitive" } },
+              { marca: { contains: texto, mode: "insensitive" } },
+              { codProdProveedor: { contains: texto, mode: "insensitive" } },
+              { proveedor: { nombre: { contains: texto, mode: "insensitive" } } },
+            ],
+          }
+        : {}),
     },
     orderBy: { descripcionProveedor: "asc" },
     take: 40,

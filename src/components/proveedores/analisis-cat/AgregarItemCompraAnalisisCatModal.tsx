@@ -1,15 +1,31 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog } from "@/components/ui/dialog";
 import AppModal from "@/components/shared/AppModal";
 import FiltroBusquedaInput from "@/components/shared/FiltroBusquedaInput";
 import { Button } from "@/components/ui/button";
-import { buscarItemsProveedorAnalisisCatAction } from "@/actions/analisisCatFamilias";
+import {
+  FiltroIndividualContainer,
+  SELECT_TRIGGER_FILTER_CLASS,
+} from "@/components/FilterBar";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  buscarItemsProveedorAnalisisCatAction,
+  listarFiltrosItemCompraAnalisisCatAction,
+} from "@/actions/analisisCatFamilias";
 import { useFiltrosConBusqueda } from "@/lib/hooks/useFiltrosConBusqueda";
 import type { ItemProveedorDisponibleAnalisisCat } from "@/services/analisisCatFamilias.service";
+
+const FILTRO_TODOS = "todos";
 
 interface Props {
   open: boolean;
@@ -83,17 +99,51 @@ function ListaItems({
   const [items, setItems] = useState<ItemProveedorDisponibleAnalisisCat[]>([]);
   const [cargando, setCargando] = useState(false);
   const [consulto, setConsulto] = useState(false);
+  const [proveedores, setProveedores] = useState<{ id: string; nombre: string }[]>([]);
+  const [marcas, setMarcas] = useState<string[]>([]);
+  const [proveedorId, setProveedorId] = useState(FILTRO_TODOS);
+  const [marca, setMarca] = useState(FILTRO_TODOS);
+  const seq = useRef(0);
 
-  async function buscar(texto: string) {
+  useEffect(() => {
+    let vivo = true;
+    const id = proveedorId === FILTRO_TODOS ? undefined : proveedorId;
+    void listarFiltrosItemCompraAnalisisCatAction(id ? { proveedorId: id } : {}).then((res) => {
+      if (!vivo) return;
+      if (!res.ok) {
+        toast.error(res.error);
+        return;
+      }
+      setProveedores(res.data.proveedores);
+      setMarcas(res.data.marcas);
+    });
+    return () => {
+      vivo = false;
+    };
+  }, [proveedorId]);
+
+  async function buscar(texto: string, prov: string, marcaSel: string) {
     const q = texto.trim();
-    if (q.length < 2) {
+    const hayFiltro = prov !== FILTRO_TODOS || marcaSel !== FILTRO_TODOS;
+    if (q.length < 2 && !hayFiltro) {
+      seq.current += 1;
       setItems([]);
       setConsulto(false);
+      setCargando(false);
       return;
     }
+    const actual = ++seq.current;
     setCargando(true);
     setConsulto(true);
-    const res = await buscarItemsProveedorAnalisisCatAction({ rubroId, subrubroId, calidadId, q });
+    const res = await buscarItemsProveedorAnalisisCatAction({
+      rubroId,
+      subrubroId,
+      calidadId,
+      q,
+      ...(prov !== FILTRO_TODOS ? { proveedorId: prov } : {}),
+      ...(marcaSel !== FILTRO_TODOS ? { marca: marcaSel } : {}),
+    });
+    if (seq.current !== actual) return;
     setCargando(false);
     if (!res.ok) {
       toast.error(res.error);
@@ -107,12 +157,63 @@ function ListaItems({
     qActual: "",
     debounceMs: 300,
     onDebouncedSearch: (valor) => {
-      void buscar(valor);
+      void buscar(valor, proveedorId, marca);
     },
   });
 
+  function elegirProveedor(id: string) {
+    setProveedorId(id);
+    setMarca(FILTRO_TODOS);
+    void buscar(q, id, FILTRO_TODOS);
+  }
+
+  function elegirMarca(valor: string) {
+    setMarca(valor);
+    void buscar(q, proveedorId, valor);
+  }
+
   return (
     <>
+      <div className="shrink-0 pb-2">
+        <div className="grid w-full grid-cols-2 gap-3">
+          <FiltroIndividualContainer
+            activo={proveedorId !== FILTRO_TODOS}
+            onLimpiar={() => elegirProveedor(FILTRO_TODOS)}
+          >
+            <Select value={proveedorId} onValueChange={elegirProveedor}>
+              <SelectTrigger id="analisis-cat-item-proveedor" className={SELECT_TRIGGER_FILTER_CLASS} aria-label="PROVEEDOR">
+                <SelectValue placeholder="PROVEEDOR" />
+              </SelectTrigger>
+              <SelectContent position="popper" side="bottom" align="start" className="select-content-filtro">
+                <SelectItem value={FILTRO_TODOS}>TODOS</SelectItem>
+                {proveedores.map((proveedor) => (
+                  <SelectItem key={proveedor.id} value={proveedor.id}>
+                    {proveedor.nombre}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </FiltroIndividualContainer>
+          <FiltroIndividualContainer
+            activo={marca !== FILTRO_TODOS}
+            onLimpiar={() => elegirMarca(FILTRO_TODOS)}
+          >
+            <Select value={marca} onValueChange={elegirMarca}>
+              <SelectTrigger id="analisis-cat-item-marca" className={SELECT_TRIGGER_FILTER_CLASS} aria-label="MARCA">
+                <SelectValue placeholder="MARCA" />
+              </SelectTrigger>
+              <SelectContent position="popper" side="bottom" align="start" className="select-content-filtro">
+                <SelectItem value={FILTRO_TODOS}>TODOS</SelectItem>
+                {marcas.map((nombre) => (
+                  <SelectItem key={nombre} value={nombre}>
+                    {nombre}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </FiltroIndividualContainer>
+        </div>
+      </div>
       <div className="shrink-0 pb-2">
         <FiltroBusquedaInput
           id="analisis-cat-buscar-item-compra"
@@ -131,7 +232,7 @@ function ListaItems({
           </p>
         ) : !consulto ? (
           <p className="px-1 py-4 text-sm text-muted-foreground">
-            Escribí al menos 2 letras de la descripción, la marca o el proveedor.
+            Elegí proveedor o marca, o escribí al menos 2 letras.
           </p>
         ) : items.length === 0 ? (
           <p className="px-1 py-4 text-sm text-muted-foreground">Ningún ítem coincide.</p>
