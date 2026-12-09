@@ -52,6 +52,7 @@ export const APP_ROUTES = {
       pxListas: `${ADMINISTRADOR}/productos/px-listas`,
       pxCompetencia: `${ADMINISTRADOR}/productos/px-competencia`,
       analisisCat: `${ADMINISTRADOR}/productos/analisis-cat`,
+      analisisCatCompra: `${ADMINISTRADOR}/productos/analisis-cat-compra`,
       /** Fuera del sidenav: Cx. compra / comparación de proveedores. */
       cxCompra: `${ADMINISTRADOR}/productos/cx-compra`,
     },

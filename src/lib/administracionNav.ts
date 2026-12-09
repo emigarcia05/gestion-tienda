@@ -190,9 +190,16 @@ const productosScreens: AdmScreenDef[] = [
   },
   {
     id: "categorias",
-    label: "Análisis Cat.",
+    label: "Comp. Para Vta.",
     href: A.productos.analisisCat,
     icon: "folder-tree",
+    permiso: PERMISOS.comparacionCategorias.acceso,
+  },
+  {
+    id: "categorias-compra",
+    label: "Comp. Para Compra",
+    href: A.productos.analisisCatCompra,
+    icon: "scale",
     permiso: PERMISOS.comparacionCategorias.acceso,
   },
 ];

@@ -41,6 +41,7 @@ import {
   listarCombinacionesAnalisisCatAction,
   listarFamiliasDisponiblesAnalisisCatAction,
   listarFamiliasPrioridadAnalisisCatAction,
+  listarFamiliasCompraAnalisisCatAction,
   listarRubrosParaCombinacionAction,
   listarSubrubrosParaCombinacionAction,
   fijarPrioridadEstrategicaAction,
@@ -72,6 +73,7 @@ import type {
   CalidadAnalisisCat,
   CombinacionAnalisisCat,
   FamiliaPrioridadAnalisisCat,
+  FamiliaCompraAnalisisCat,
   RubroAnalisisCat,
   SubrubroAnalisisCat,
 } from "@/services/analisisCatFamilias.service";
@@ -80,6 +82,8 @@ interface Props {
   combinaciones: CombinacionAnalisisCat[];
   calidades: CalidadAnalisisCat[];
   rol: Rol;
+  /** Venta compara margen. Compra compara costo y proveedor, sobre las mismas categorías. */
+  modo?: "venta" | "compra";
 }
 
 const FILTRO_TODOS = "todos";
@@ -109,15 +113,26 @@ function fmtMcPonderado(valor: number | null): string {
   return `$${fmtPrecio(valor)}`;
 }
 
+function fmtCostoCompra(valor: number | null): string {
+  if (valor == null || Number.isNaN(valor)) return "";
+  return `$${valor.toLocaleString("es-AR", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+}
+
 export default function AnalisisCatClient({
   combinaciones: combinacionesIniciales,
   calidades,
   rol,
+  modo = "venta",
 }: Props) {
+  const esCompra = modo === "compra";
   const puedeEditar = puede(rol, PERMISOS.comparacionCategorias.editar);
   const [combinaciones, setCombinaciones] = useState(combinacionesIniciales);
   const [comparacionId, setComparacionId] = useState<string | null>(null);
   const [familias, setFamilias] = useState<FamiliaPrioridadAnalisisCat[]>([]);
+  const [familiasCompra, setFamiliasCompra] = useState<FamiliaCompraAnalisisCat[]>([]);
   const [infoCalculo, setInfoCalculo] = useState<InfoCalculoFamiliaAnalisisCat | null>(null);
   const [cargandoFamilias, setCargandoFamilias] = useState(false);
   const [quitarPendingId, setQuitarPendingId] = useState<string | null>(null);
@@ -228,6 +243,21 @@ export default function AnalisisCatClient({
 
   const cargarFamilias = useCallback(async (rubro: string, subrubro: string, calidad: string) => {
     setCargandoFamilias(true);
+    if (esCompra) {
+      const res = await listarFamiliasCompraAnalisisCatAction({
+        rubroId: rubro,
+        subrubroId: subrubro,
+        calidadId: calidad,
+      });
+      setCargandoFamilias(false);
+      if (!res.ok) {
+        toast.error(res.error);
+        setFamiliasCompra([]);
+        return;
+      }
+      setFamiliasCompra(res.data);
+      return;
+    }
     const res = await listarFamiliasPrioridadAnalisisCatAction({
       rubroId: rubro,
       subrubroId: subrubro,
@@ -240,7 +270,7 @@ export default function AnalisisCatClient({
       return;
     }
     setFamilias(res.data);
-  }, []);
+  }, [esCompra]);
 
   function elegirComparacion(fila: CombinacionAnalisisCat) {
     setComparacionId(fila.id);
@@ -365,6 +395,7 @@ export default function AnalisisCatClient({
     if (comparacionId === id) {
       setComparacionId(null);
       setFamilias([]);
+      setFamiliasCompra([]);
     }
   }
 
@@ -436,8 +467,8 @@ export default function AnalisisCatClient({
   return (
     <>
       <ClassicFilteredTableLayout
-        title="Productos"
-        subtitle="Análisis Cat."
+        title={esCompra ? "Proveedores" : "Productos"}
+        subtitle={esCompra ? "Comp. Para Compra" : "Comp. Para Vta."}
         contentWidth={COMP_CATEGORIAS_CONTENT_WIDTH}
         contentClassName={COMP_CATEGORIAS_PAGE_CONTENT_CLASS}
         actions={
@@ -631,25 +662,73 @@ export default function AnalisisCatClient({
                   <TableRow className="hover:bg-transparent">
                     <TableHead className="w-[14rem]">MARCA</TableHead>
                     <TableHead>FAMILIA</TableHead>
-                    <TableHead className="w-[12rem] text-right">PORC. UTILIDAD</TableHead>
-                    <TableHead className="w-[10rem]">CATEGORÍA M.C</TableHead>
-                    <TableHead className="w-[12rem] text-right">M.C. PONDERADO</TableHead>
+                    {esCompra ? (
+                      <>
+                        <TableHead className="w-[12rem] text-right">COSTO COMPRA</TableHead>
+                        <TableHead className="w-[14rem]">PROVEEDOR</TableHead>
+                      </>
+                    ) : (
+                      <>
+                        <TableHead className="w-[12rem] text-right">PORC. UTILIDAD</TableHead>
+                        <TableHead className="w-[10rem]">CATEGORÍA M.C</TableHead>
+                        <TableHead className="w-[12rem] text-right">M.C. PONDERADO</TableHead>
+                      </>
+                    )}
                     {puedeEditar ? <TableHead className="w-[5.5rem]" /> : null}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {comparacion == null ? (
                     <EmptyTableRow
-                      colSpan={puedeEditar ? 6 : 5}
+                      colSpan={esCompra ? (puedeEditar ? 5 : 4) : puedeEditar ? 6 : 5}
                       message="Elegí una comparación para ver sus familias."
                     />
                   ) : cargandoFamilias ? (
-                    <EmptyTableRow colSpan={puedeEditar ? 6 : 5} message="Cargando familias…" />
-                  ) : familias.length === 0 ? (
                     <EmptyTableRow
-                      colSpan={puedeEditar ? 6 : 5}
+                      colSpan={esCompra ? (puedeEditar ? 5 : 4) : puedeEditar ? 6 : 5}
+                      message="Cargando familias…"
+                    />
+                  ) : (esCompra ? familiasCompra : familias).length === 0 ? (
+                    <EmptyTableRow
+                      colSpan={esCompra ? (puedeEditar ? 5 : 4) : puedeEditar ? 6 : 5}
                       message="Sin familias. Usá + para agregar."
                     />
+                  ) : esCompra ? (
+                    familiasCompra.map((familia) => {
+                      const ocupada = quitarPendingId != null;
+                      return (
+                        <TableRow key={familia.id}>
+                          <TableCell className="celda-datos">{familia.marcaNombre}</TableCell>
+                          <TableCell className="celda-datos">{familia.familiaNombre}</TableCell>
+                          <TableCell className="celda-datos text-right tabular-nums">
+                            {fmtCostoCompra(familia.costoCompra)}
+                          </TableCell>
+                          <TableCell className="celda-datos">{familia.proveedor}</TableCell>
+                          {puedeEditar ? (
+                            <TableCell className="celda-datos">
+                              <div className="flex items-center justify-end">
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="icon"
+                                  className={cn(TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS, "!h-7 !w-7 !p-1")}
+                                  title="Quitar"
+                                  aria-label={`Quitar ${familia.familiaNombre}`}
+                                  disabled={ocupada}
+                                  onClick={() => void quitarFamilia(familia.id)}
+                                >
+                                  {quitarPendingId === familia.id ? (
+                                    <Loader2 className={cn(TABLE_ROW_ACTION_ICON_CLASS, "animate-spin")} aria-hidden />
+                                  ) : (
+                                    <Trash2 className={TABLE_ROW_ACTION_ICON_CLASS} aria-hidden />
+                                  )}
+                                </Button>
+                              </div>
+                            </TableCell>
+                          ) : null}
+                        </TableRow>
+                      );
+                    })
                   ) : (
                     familias.map((familia) => {
                       const ocupada = quitarPendingId != null || guardandoPrioridad;

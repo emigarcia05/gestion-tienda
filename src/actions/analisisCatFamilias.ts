@@ -25,6 +25,7 @@ import {
   listarCombinacionesAnalisisCat,
   listarFamiliasDisponiblesAnalisisCat,
   listarFamiliasPrioridadAnalisisCat,
+  listarFamiliasCompraAnalisisCat,
   listarItemsFamiliaPresentacion,
   listarPresentacionesFamiliaAnalisisCat,
   listarRubrosParaCombinacion,
@@ -34,6 +35,7 @@ import {
   quitarCombinacionAnalisisCat,
   quitarFamiliaCalidadAnalisisCat,
   type FamiliaPrioridadAnalisisCat,
+  type FamiliaCompraAnalisisCat,
   type ItemFamiliaPresentacion,
   type CombinacionAnalisisCat,
   type PresentacionFamiliaAnalisisCat,
@@ -44,7 +46,7 @@ import {
 const PATH = GP_ROUTES.analisisPrecios.compCategorias.comparacion;
 
 function sinPermiso(): ActionResult<never> {
-  return { ok: false, error: "No tenés permiso para ver Análisis Cat." };
+  return { ok: false, error: "No tenés permiso para ver esta comparación." };
 }
 
 function sinPermisoEditar(): ActionResult<never> {
@@ -134,6 +136,20 @@ export async function listarFamiliasPrioridadAnalisisCatAction(
   const parsed = familiasPrioridadAnalisisCatSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, error: "La selección no es válida." };
   const data = await listarFamiliasPrioridadAnalisisCat(
+    parsed.data.rubroId,
+    parsed.data.subrubroId,
+    parsed.data.calidadId,
+  );
+  return { ok: true, data };
+}
+
+export async function listarFamiliasCompraAnalisisCatAction(
+  raw: unknown,
+): Promise<ActionResult<FamiliaCompraAnalisisCat[]>> {
+  if (!(await puedeVer())) return sinPermiso();
+  const parsed = familiasPrioridadAnalisisCatSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, error: "La selección no es válida." };
+  const data = await listarFamiliasCompraAnalisisCat(
     parsed.data.rubroId,
     parsed.data.subrubroId,
     parsed.data.calidadId,

@@ -5,6 +5,7 @@ import {
 } from "@/lib/pxListasPreciosCategoria";
 import { listarFinAnaMcCategorias } from "@/services/finAnaMcCategorias.service";
 import { mapPxVentaDeLista } from "@/services/prodTiendaPrecios.service";
+import { resolverCostoCompraTienda } from "@/services/costoListaTienda.service";
 
 const FAMILIA_CON_LISTA = { prodTiendas: { some: { habilitado: true } } } as const;
 
@@ -496,6 +497,166 @@ export async function listarFamiliasPrioridadAnalisisCat(
     };
   });
   return ordenarPorMcYPrioridadEstrategica(armadas);
+}
+
+export type FamiliaCompraAnalisisCat = {
+  id: string;
+  marcaNombre: string;
+  familiaNombre: string;
+  /** Costo de compra ponderado por el volumen de la presentación. `null` si no hay costo. */
+  costoCompra: number | null;
+  /** Proveedores del costo elegido. Varios se separan con ` / `. */
+  proveedor: string;
+};
+
+type MuestraCostoCompra = {
+  unidadMedidaId: string;
+  presentacionId: string;
+  volumen: number;
+  costo: number;
+  proveedor: string;
+};
+
+/** Misma regla que el % de utilidad: la unidad de mayor volumen y, dentro, el promedio pesado por presentación. */
+function resumenCostoCompraFamilia(muestras: readonly MuestraCostoCompra[]): {
+  costo: number | null;
+  proveedor: string;
+} {
+  const porUnidad = new Map<
+    string,
+    Map<string, { volumen: number; costos: number[]; proveedores: string[] }>
+  >();
+  for (const muestra of muestras) {
+    if (!(muestra.volumen > 0) || !(muestra.costo > 0)) continue;
+    let grupos = porUnidad.get(muestra.unidadMedidaId);
+    if (!grupos) {
+      grupos = new Map();
+      porUnidad.set(muestra.unidadMedidaId, grupos);
+    }
+    const grupo = grupos.get(muestra.presentacionId) ?? {
+      volumen: muestra.volumen,
+      costos: [],
+      proveedores: [],
+    };
+    grupo.volumen = muestra.volumen;
+    grupo.costos.push(muestra.costo);
+    if (muestra.proveedor) grupo.proveedores.push(muestra.proveedor);
+    grupos.set(muestra.presentacionId, grupo);
+  }
+  let elegidos: Map<string, { volumen: number; costos: number[]; proveedores: string[] }> | null = null;
+  let mayorVolumen = 0;
+  for (const grupos of porUnidad.values()) {
+    let volumen = 0;
+    for (const grupo of grupos.values()) volumen += grupo.volumen;
+    if (volumen > mayorVolumen) {
+      mayorVolumen = volumen;
+      elegidos = grupos;
+    }
+  }
+  if (!elegidos || mayorVolumen <= 0) return { costo: null, proveedor: "" };
+  let suma = 0;
+  let peso = 0;
+  const nombres = new Set<string>();
+  for (const grupo of elegidos.values()) {
+    if (grupo.costos.length === 0) continue;
+    const promedio = grupo.costos.reduce((acc, valor) => acc + valor, 0) / grupo.costos.length;
+    suma += promedio * grupo.volumen;
+    peso += grupo.volumen;
+    for (const nombre of grupo.proveedores) nombres.add(nombre);
+  }
+  return {
+    costo: peso > 0 ? suma / peso : null,
+    proveedor: [...nombres].sort((a, b) => a.localeCompare(b, "es")).join(" / "),
+  };
+}
+
+/** Familias de la misma comparación, ordenadas por costo de compra de menor a mayor. */
+export async function listarFamiliasCompraAnalisisCat(
+  rubroId: string,
+  subrubroId: string,
+  calidadId: string,
+): Promise<FamiliaCompraAnalisisCat[]> {
+  const filas = await prisma.prodFamilia.findMany({
+    where: {
+      idRubro: rubroId,
+      idSubRubro: subrubroId,
+      idCalidad: calidadId,
+      ...FAMILIA_CON_LISTA,
+    },
+    orderBy: { familiaNombre: "asc" },
+    select: { id: true, familiaNombre: true, marca: { select: { nombre: true } } },
+  });
+  const ids = filas.map((fila) => fila.id);
+  const items =
+    ids.length === 0
+      ? []
+      : await prisma.prodPropio.findMany({
+          where: { familiaId: { in: ids }, habilitado: true, idPresentacion: { not: null } },
+          select: {
+            familiaId: true,
+            costoManual: true,
+            esProductoCompuesto: true,
+            presentacion: {
+              select: { id: true, unidadMedidaId: true, presentacionNumerica: true },
+            },
+            costoListaProveedor: {
+              select: {
+                pxCompraFinalSinIva: true,
+                habilitado: true,
+                proveedor: { select: { nombre: true } },
+              },
+            },
+            componentes: {
+              select: {
+                cantidad: true,
+                componente: {
+                  select: {
+                    costoManual: true,
+                    costoListaProveedor: { select: { pxCompraFinalSinIva: true, habilitado: true } },
+                  },
+                },
+              },
+            },
+          },
+        });
+  const muestras = new Map<string, MuestraCostoCompra[]>();
+  for (const item of items) {
+    const presentacion = item.presentacion;
+    if (!item.familiaId || !presentacion) continue;
+    const costo = resolverCostoCompraTienda(item);
+    if (!(costo > 0)) continue;
+    const proveedor = item.esProductoCompuesto
+      ? "COMPUESTO"
+      : (item.costoListaProveedor?.proveedor.nombre ?? "SIN PROVEEDOR");
+    const lista = muestras.get(item.familiaId) ?? [];
+    lista.push({
+      unidadMedidaId: presentacion.unidadMedidaId,
+      presentacionId: presentacion.id,
+      volumen: Number(presentacion.presentacionNumerica),
+      costo,
+      proveedor,
+    });
+    muestras.set(item.familiaId, lista);
+  }
+  return filas
+    .map((fila) => {
+      const resumen = resumenCostoCompraFamilia(muestras.get(fila.id) ?? []);
+      return {
+        id: fila.id,
+        marcaNombre: fila.marca.nombre,
+        familiaNombre: fila.familiaNombre,
+        costoCompra: resumen.costo,
+        proveedor: resumen.proveedor,
+      };
+    })
+    .sort((a, b) => {
+      if (a.costoCompra == null && b.costoCompra == null) {
+        return a.familiaNombre.localeCompare(b.familiaNombre, "es");
+      }
+      if (a.costoCompra == null) return 1;
+      if (b.costoCompra == null) return -1;
+      return a.costoCompra - b.costoCompra || a.familiaNombre.localeCompare(b.familiaNombre, "es");
+    });
 }
 
 /** Orden de oferta de cada familia, calculado por grupo (una comparación). */

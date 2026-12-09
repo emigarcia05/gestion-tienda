@@ -54,7 +54,7 @@ export interface ProductoFacturaBusquedaItem {
   /** Promos de alcance ITEMS (DESC. ESPECIAL) de este código. */
   descEspeciales: DescPromoEspecialFactura[];
   /**
-   * Equivalentes de la comparación de Análisis Cat. (mismo color, presentación y terminación),
+   * Equivalentes de la comparación de Prioridad Vta (mismo color, presentación y terminación),
    * ordenados por M.C. PONDERADO, con la prioridad estratégica como puesto fijo. `null` si no hay al menos dos opciones.
    */
   prioridadVenta: ProductoFacturaPrioridadVenta | null;
@@ -79,7 +79,7 @@ export interface ProductoFacturaOpcionPrioridad {
 }
 
 export interface ProductoFacturaPrioridadVenta {
-  /** Comparación de Análisis Cat.: rubro · subrubro · calidad. */
+  /** Comparación de Prioridad Vta: rubro · subrubro · calidad. */
   categoriaNombre: string;
   opciones: ProductoFacturaOpcionPrioridad[];
 }
@@ -184,7 +184,7 @@ function claveCombinacionFactura(idRubro: string, idSubRubro: string, idCalidad:
 }
 
 /**
- * Para cada ítem buscado, los equivalentes de su comparación de Análisis Cat.
+ * Para cada ítem buscado, los equivalentes de su comparación de Prioridad Vta
  * (mismo color, presentación y terminación; vacío coincide con vacío),
  * ordenados por M.C. PONDERADO, con la prioridad estratégica como puesto fijo.
  * Hace falta al menos otra opción.
