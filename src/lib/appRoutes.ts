@@ -52,7 +52,6 @@ export const APP_ROUTES = {
       pxListas: `${ADMINISTRADOR}/productos/px-listas`,
       pxCompetencia: `${ADMINISTRADOR}/productos/px-competencia`,
       analisisCat: `${ADMINISTRADOR}/productos/analisis-cat`,
-      analisisCatCompra: `${ADMINISTRADOR}/productos/analisis-cat-compra`,
       /** Fuera del sidenav: Cx. compra / comparación de proveedores. */
       cxCompra: `${ADMINISTRADOR}/productos/cx-compra`,
     },
@@ -69,6 +68,7 @@ export const APP_ROUTES = {
       listaProdProv: `${ADMINISTRADOR}/proveedores/lista-prod-prov`,
       reglasDescuentos: `${ADMINISTRADOR}/proveedores/lista-prod-prov/reglas-descuentos`,
       proveedores: `${ADMINISTRADOR}/proveedores/proveedores`,
+      analisisCatCompra: `${ADMINISTRADOR}/proveedores/analisis-cat-compra`,
     },
     pedidosAFabrica: {
       pedidoReposicion: `${ADMINISTRADOR}/pedidos-a-fabrica/pedido-reposicion`,
@@ -255,6 +255,7 @@ export const LEGACY_ROUTE_REDIRECTS: readonly (readonly [string, string])[] = [
   ["/gestion-productos/proveedores/comparacion-categorias/categorias", R.administrador.productos.analisisCat],
   ["/proveedores/comparacion-categorias", R.administrador.productos.analisisCat],
   ["/proveedores/comparacion-categorias/categorias", R.administrador.productos.analisisCat],
+  ["/administrador/productos/analisis-cat-compra", R.administrador.proveedores.analisisCatCompra],
   ["/gestion-productos/analisis-precios/cx-y-px-tienda/cx-compra", R.administrador.productos.cxCompra],
   ["/gestion-productos/tienda/comp-proveedores", R.administrador.productos.cxCompra],
   ["/gestion-productos/tienda", R.administrador.productos.cxCompra],

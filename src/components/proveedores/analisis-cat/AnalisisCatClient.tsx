@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import { Info, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
+import { Info, Loader2, Pencil, Plus, Trash2, Check } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
@@ -41,7 +41,7 @@ import {
   listarCombinacionesAnalisisCatAction,
   listarFamiliasDisponiblesAnalisisCatAction,
   listarFamiliasPrioridadAnalisisCatAction,
-  listarFamiliasCompraAnalisisCatAction,
+  listarItemsCompraAnalisisCatAction,
   listarRubrosParaCombinacionAction,
   listarSubrubrosParaCombinacionAction,
   fijarPrioridadEstrategicaAction,
@@ -73,7 +73,7 @@ import type {
   CalidadAnalisisCat,
   CombinacionAnalisisCat,
   FamiliaPrioridadAnalisisCat,
-  FamiliaCompraAnalisisCat,
+  ItemCompraAnalisisCat,
   RubroAnalisisCat,
   SubrubroAnalisisCat,
 } from "@/services/analisisCatFamilias.service";
@@ -121,6 +121,16 @@ function fmtCostoCompra(valor: number | null): string {
   })}`;
 }
 
+function fmtDifCx(valor: number): string {
+  const abs = Math.abs(valor).toLocaleString("es-AR", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  if (valor > 0) return `+$${abs}`;
+  if (valor < 0) return `-$${abs}`;
+  return `$${abs}`;
+}
+
 export default function AnalisisCatClient({
   combinaciones: combinacionesIniciales,
   calidades,
@@ -132,7 +142,8 @@ export default function AnalisisCatClient({
   const [combinaciones, setCombinaciones] = useState(combinacionesIniciales);
   const [comparacionId, setComparacionId] = useState<string | null>(null);
   const [familias, setFamilias] = useState<FamiliaPrioridadAnalisisCat[]>([]);
-  const [familiasCompra, setFamiliasCompra] = useState<FamiliaCompraAnalisisCat[]>([]);
+  const [itemsCompra, setItemsCompra] = useState<ItemCompraAnalisisCat[]>([]);
+  const [baseCompraId, setBaseCompraId] = useState<string | null>(null);
   const [infoCalculo, setInfoCalculo] = useState<InfoCalculoFamiliaAnalisisCat | null>(null);
   const [cargandoFamilias, setCargandoFamilias] = useState(false);
   const [quitarPendingId, setQuitarPendingId] = useState<string | null>(null);
@@ -164,6 +175,8 @@ export default function AnalisisCatClient({
   });
 
   const comparacion = combinaciones.find((fila) => fila.id === comparacionId) ?? null;
+  const costoBaseCompra =
+    itemsCompra.find((item) => item.id === baseCompraId)?.costo ?? itemsCompra[0]?.costo ?? null;
   const opcionesRubro = useMemo(
     () => distintosPorId(combinaciones.map((fila) => fila.rubro)),
     [combinaciones],
@@ -244,7 +257,7 @@ export default function AnalisisCatClient({
   const cargarFamilias = useCallback(async (rubro: string, subrubro: string, calidad: string) => {
     setCargandoFamilias(true);
     if (esCompra) {
-      const res = await listarFamiliasCompraAnalisisCatAction({
+      const res = await listarItemsCompraAnalisisCatAction({
         rubroId: rubro,
         subrubroId: subrubro,
         calidadId: calidad,
@@ -252,10 +265,11 @@ export default function AnalisisCatClient({
       setCargandoFamilias(false);
       if (!res.ok) {
         toast.error(res.error);
-        setFamiliasCompra([]);
+        setItemsCompra([]);
         return;
       }
-      setFamiliasCompra(res.data);
+      setItemsCompra(res.data);
+      setBaseCompraId(res.data[0]?.id ?? null);
       return;
     }
     const res = await listarFamiliasPrioridadAnalisisCatAction({
@@ -395,7 +409,8 @@ export default function AnalisisCatClient({
     if (comparacionId === id) {
       setComparacionId(null);
       setFamilias([]);
-      setFamiliasCompra([]);
+      setItemsCompra([]);
+      setBaseCompraId(null);
     }
   }
 
@@ -637,7 +652,7 @@ export default function AnalisisCatClient({
           <Card className={cn("gap-0 py-0", ANALISIS_CAT_PANEL_CLASS)}>
             <header className={CATALOGO_FINDER_COLUMN_HEADER_COMPACT_CLASS}>
               <span className="min-w-0" aria-hidden />
-              <h2 className={CATALOGO_FINDER_COLUMN_HEADER_TITLE_CLASS}>FAMILIAS</h2>
+              <h2 className={CATALOGO_FINDER_COLUMN_HEADER_TITLE_CLASS}>{esCompra ? "ITEMS" : "FAMILIAS"}</h2>
               <div className="flex min-w-0 items-center justify-end">
                 {puedeEditar && comparacion && !cargandoFamilias ? (
                   <Button
@@ -660,72 +675,83 @@ export default function AnalisisCatClient({
               <Table variant="compact" scrollX={false} className="tabla-gestion-compacta">
                 <TableHeader>
                   <TableRow className="hover:bg-transparent">
-                    <TableHead className="w-[14rem]">MARCA</TableHead>
-                    <TableHead>FAMILIA</TableHead>
                     {esCompra ? (
                       <>
-                        <TableHead className="w-[12rem] text-right">COSTO COMPRA</TableHead>
-                        <TableHead className="w-[14rem]">PROVEEDOR</TableHead>
+                        <TableHead className="w-[5.5rem] text-center">SELECCION</TableHead>
+                        <TableHead className="w-[12rem]">PROVEEDOR</TableHead>
+                        <TableHead className="w-[10rem]">MARCA</TableHead>
+                        <TableHead>DESCRIPCION</TableHead>
+                        <TableHead className="w-[8rem] text-right">CX</TableHead>
+                        <TableHead className="w-[8rem] text-right">DIF. CX</TableHead>
                       </>
                     ) : (
                       <>
+                        <TableHead className="w-[14rem]">MARCA</TableHead>
+                        <TableHead>FAMILIA</TableHead>
                         <TableHead className="w-[12rem] text-right">PORC. UTILIDAD</TableHead>
                         <TableHead className="w-[10rem]">CATEGORÍA M.C</TableHead>
                         <TableHead className="w-[12rem] text-right">M.C. PONDERADO</TableHead>
+                        {puedeEditar ? <TableHead className="w-[5.5rem]" /> : null}
                       </>
                     )}
-                    {puedeEditar ? <TableHead className="w-[5.5rem]" /> : null}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {comparacion == null ? (
                     <EmptyTableRow
-                      colSpan={esCompra ? (puedeEditar ? 5 : 4) : puedeEditar ? 6 : 5}
-                      message="Elegí una comparación para ver sus familias."
+                      colSpan={esCompra ? 6 : puedeEditar ? 6 : 5}
+                      message={
+                        esCompra
+                          ? "Elegí una comparación para ver sus ítems."
+                          : "Elegí una comparación para ver sus familias."
+                      }
                     />
                   ) : cargandoFamilias ? (
                     <EmptyTableRow
-                      colSpan={esCompra ? (puedeEditar ? 5 : 4) : puedeEditar ? 6 : 5}
-                      message="Cargando familias…"
+                      colSpan={esCompra ? 6 : puedeEditar ? 6 : 5}
+                      message={esCompra ? "Cargando ítems…" : "Cargando familias…"}
                     />
-                  ) : (esCompra ? familiasCompra : familias).length === 0 ? (
+                  ) : (esCompra ? itemsCompra : familias).length === 0 ? (
                     <EmptyTableRow
-                      colSpan={esCompra ? (puedeEditar ? 5 : 4) : puedeEditar ? 6 : 5}
-                      message="Sin familias. Usá + para agregar."
+                      colSpan={esCompra ? 6 : puedeEditar ? 6 : 5}
+                      message={
+                        esCompra
+                          ? "Sin ítems con costo. Usá + para agregar una familia."
+                          : "Sin familias. Usá + para agregar."
+                      }
                     />
                   ) : esCompra ? (
-                    familiasCompra.map((familia) => {
-                      const ocupada = quitarPendingId != null;
+                    itemsCompra.map((item) => {
+                      const esBase = item.id === (baseCompraId ?? itemsCompra[0]?.id);
+                      const diferencia = costoBaseCompra == null ? 0 : item.costo - costoBaseCompra;
                       return (
-                        <TableRow key={familia.id}>
-                          <TableCell className="celda-datos">{familia.marcaNombre}</TableCell>
-                          <TableCell className="celda-datos">{familia.familiaNombre}</TableCell>
-                          <TableCell className="celda-datos text-right tabular-nums">
-                            {fmtCostoCompra(familia.costoCompra)}
+                        <TableRow key={item.id}>
+                          <TableCell className="celda-datos text-center">
+                            <button
+                              type="button"
+                              role="radio"
+                              aria-checked={esBase}
+                              className="selector-cuadro"
+                              title={esBase ? "Costo base" : "Usar como costo base"}
+                              aria-label={
+                                esBase
+                                  ? `${item.descripcion || item.id} es el costo base`
+                                  : `Usar ${item.descripcion || item.id} como costo base`
+                              }
+                              onClick={() => setBaseCompraId(item.id)}
+                            >
+                              {esBase ? <Check className="h-3 w-3 text-primary" aria-hidden /> : null}
+                            </button>
                           </TableCell>
-                          <TableCell className="celda-datos">{familia.proveedor}</TableCell>
-                          {puedeEditar ? (
-                            <TableCell className="celda-datos">
-                              <div className="flex items-center justify-end">
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  size="icon"
-                                  className={cn(TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS, "!h-7 !w-7 !p-1")}
-                                  title="Quitar"
-                                  aria-label={`Quitar ${familia.familiaNombre}`}
-                                  disabled={ocupada}
-                                  onClick={() => void quitarFamilia(familia.id)}
-                                >
-                                  {quitarPendingId === familia.id ? (
-                                    <Loader2 className={cn(TABLE_ROW_ACTION_ICON_CLASS, "animate-spin")} aria-hidden />
-                                  ) : (
-                                    <Trash2 className={TABLE_ROW_ACTION_ICON_CLASS} aria-hidden />
-                                  )}
-                                </Button>
-                              </div>
-                            </TableCell>
-                          ) : null}
+                          <TableCell className="celda-datos">{item.proveedor}</TableCell>
+                          <TableCell className="celda-datos">{item.marca}</TableCell>
+                          <TableCell className="celda-datos">{item.descripcion}</TableCell>
+                          <TableCell className="celda-datos text-right tabular-nums">
+                            {fmtCostoCompra(item.costo)}
+                          </TableCell>
+                          <TableCell className="celda-datos text-right tabular-nums">
+                            {fmtDifCx(diferencia)}
+                          </TableCell>
                         </TableRow>
                       );
                     })

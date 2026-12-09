@@ -25,7 +25,7 @@ import {
   listarCombinacionesAnalisisCat,
   listarFamiliasDisponiblesAnalisisCat,
   listarFamiliasPrioridadAnalisisCat,
-  listarFamiliasCompraAnalisisCat,
+  listarItemsCompraAnalisisCat,
   listarItemsFamiliaPresentacion,
   listarPresentacionesFamiliaAnalisisCat,
   listarRubrosParaCombinacion,
@@ -35,7 +35,7 @@ import {
   quitarCombinacionAnalisisCat,
   quitarFamiliaCalidadAnalisisCat,
   type FamiliaPrioridadAnalisisCat,
-  type FamiliaCompraAnalisisCat,
+  type ItemCompraAnalisisCat,
   type ItemFamiliaPresentacion,
   type CombinacionAnalisisCat,
   type PresentacionFamiliaAnalisisCat,
@@ -143,13 +143,13 @@ export async function listarFamiliasPrioridadAnalisisCatAction(
   return { ok: true, data };
 }
 
-export async function listarFamiliasCompraAnalisisCatAction(
+export async function listarItemsCompraAnalisisCatAction(
   raw: unknown,
-): Promise<ActionResult<FamiliaCompraAnalisisCat[]>> {
+): Promise<ActionResult<ItemCompraAnalisisCat[]>> {
   if (!(await puedeVer())) return sinPermiso();
   const parsed = familiasPrioridadAnalisisCatSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, error: "La selección no es válida." };
-  const data = await listarFamiliasCompraAnalisisCat(
+  const data = await listarItemsCompraAnalisisCat(
     parsed.data.rubroId,
     parsed.data.subrubroId,
     parsed.data.calidadId,

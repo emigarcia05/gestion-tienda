@@ -195,13 +195,6 @@ const productosScreens: AdmScreenDef[] = [
     icon: "folder-tree",
     permiso: PERMISOS.comparacionCategorias.acceso,
   },
-  {
-    id: "categorias-compra",
-    label: "Comp. Para Compra",
-    href: A.productos.analisisCatCompra,
-    icon: "scale",
-    permiso: PERMISOS.comparacionCategorias.acceso,
-  },
 ];
 
 const cobrosDescScreens: AdmScreenDef[] = [
@@ -263,6 +256,13 @@ const proveedoresScreens: AdmScreenDef[] = [
     href: A.proveedores.proveedores,
     icon: "list",
     permiso: PERMISOS.proveedores.lista,
+  },
+  {
+    id: "categorias-compra",
+    label: "Comp. Para Compra",
+    href: A.proveedores.analisisCatCompra,
+    icon: "scale",
+    permiso: PERMISOS.comparacionCategorias.acceso,
   },
 ];
 
