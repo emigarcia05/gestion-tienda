@@ -181,13 +181,25 @@ export async function getPxCompetenciaPageDataFromDb(params: {
   return { items, total, totalPaginas, marcas, rubros, competencias };
 }
 
-/** Productos de Px Competencia para el pie de Comp. Para Compra. No se persiste la elección. */
+/** Producto de Px Competencia × competidor con precio. La elección no se guarda. */
 export type ReferenciaPxCompetenciaCompra = {
+  /** `codTienda` + competidor. */
   id: string;
+  competenciaId: string;
+  /** `proveedores.prefijo` del competidor, en mayúsculas. Vacío si no tiene. */
+  prefijoCompetidor: string;
+  /** Nombre del competidor. Sirve de etiqueta del filtro cuando no hay prefijo. */
+  nombreCompetidor: string;
   descripcion: string;
-  /** Precio de lista principal, con IVA. `0` si no hay precio. */
+  /** Precio de lista principal de la tienda, con IVA. `0` si no hay precio. */
   pxLista: number;
 };
+
+function prefijoCompetidorVisible(prefijo3: string): string {
+  const texto = prefijo3.trim();
+  if (!texto || texto === "—") return "";
+  return texto;
+}
 
 export async function listarReferenciasPxCompetenciaCompra(): Promise<ReferenciaPxCompetenciaCompra[]> {
   const rows = await prisma.prodPropio.findMany({
@@ -196,9 +208,33 @@ export async function listarReferenciasPxCompetenciaCompra(): Promise<Referencia
     select: { codTienda: true, descripcionTienda: true },
   });
   const pxMap = await buildMapPrecioListaPrincipal(rows.map((fila) => fila.codTienda));
-  return rows.map((fila) => ({
-    id: fila.codTienda,
-    descripcion: fila.descripcionTienda?.trim() || fila.codTienda,
-    pxLista: pxMap.get(fila.codTienda) ?? 0,
-  }));
+  const { items } = await buildPxCompetenciaItemsDesdeFilas(
+    rows.map((fila) => ({
+      codTienda: fila.codTienda,
+      descripcion: fila.descripcionTienda?.trim() || fila.codTienda,
+      costoCompra: 0,
+      pxListaTienda: pxMap.get(fila.codTienda) ?? 0,
+    })),
+  );
+  const salida: ReferenciaPxCompetenciaCompra[] = [];
+  for (const item of items) {
+    for (const competidor of item.competidoresPrecioDetalle) {
+      salida.push({
+        id: `${item.codItem}:${competidor.competenciaId}`,
+        competenciaId: competidor.competenciaId,
+        prefijoCompetidor: prefijoCompetidorVisible(competidor.prefijo3),
+        nombreCompetidor: competidor.nombre,
+        descripcion: item.descripcion,
+        pxLista: item.pxListaTienda,
+      });
+    }
+  }
+  salida.sort(
+    (a, b) =>
+      (a.prefijoCompetidor || a.nombreCompetidor).localeCompare(
+        b.prefijoCompetidor || b.nombreCompetidor,
+        "es",
+      ) || a.descripcion.localeCompare(b.descripcion, "es"),
+  );
+  return salida;
 }

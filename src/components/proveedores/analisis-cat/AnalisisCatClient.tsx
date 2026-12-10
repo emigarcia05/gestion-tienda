@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, Check, Info, ListTree, Loader2, Minus, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, Info, ListTree, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,7 +16,6 @@ import {
   TableBody,
   TableCell,
   TableHead,
-  TableFooter,
   TableHeader,
   TableRow,
   EmptyTableRow,
@@ -28,6 +27,7 @@ import {
 } from "@/components/FilterBar";
 import ClassicFilteredTableLayout from "@/components/shared/ClassicFilteredTableLayout";
 import FiltroBusquedaInput from "@/components/shared/FiltroBusquedaInput";
+import { BotoneraStepperVertical } from "@/components/shared/EnteroStepperInput";
 import ToolbarActionButton from "@/components/shared/ToolbarActionButton";
 import AgregarFamiliaAnalisisCatModal from "@/components/proveedores/analisis-cat/AgregarFamiliaAnalisisCatModal";
 import AgregarItemCompraAnalisisCatModal from "@/components/proveedores/analisis-cat/AgregarItemCompraAnalisisCatModal";
@@ -55,7 +55,8 @@ import {
 import { matchByMultiTerm } from "@/lib/busqueda";
 import { fmtPrecio } from "@/lib/format";
 import {
-  ANALISIS_CAT_PANEL_CLASS,
+  ANALISIS_CAT_PANEL_ABAJO_CLASS,
+  ANALISIS_CAT_PANEL_ARRIBA_CLASS,
   ANALISIS_CAT_STACK_CLASS,
   COMP_CATEGORIAS_CONTENT_WIDTH,
   COMP_CATEGORIAS_PAGE_CONTENT_CLASS,
@@ -97,7 +98,7 @@ interface Props {
   presentaciones?: PresentacionAnalisisCat[];
   /** Presentaciones elegidas de cada comparación. Solo Comp. Para Compra. */
   presentacionesPorCombinacion?: PresentacionCompraDeCombinacion[];
-    /** Productos de Px Competencia. La elección del pie no se guarda. */
+    /** Productos de Px Competencia × competidor. La elección no se guarda. */
   referenciasPxCompetencia?: ReferenciaPxCompetenciaCompra[];
   /** Rangos de `fin_ana_mc_cat` para CATEGORÍA M.C. Solo Comp. Para Compra. */
   categoriasMc?: FinAnaMcCategoriaItem[];
@@ -658,6 +659,11 @@ export default function AnalisisCatClient({
   const columnasItems = esCompra ? (puedeEditar ? 10 : 9) : puedeEditar ? 6 : 5;
   const referenciaPx = referenciasPxCompetencia.find((item) => item.id === referenciaPxId) ?? null;
   const pxListaReferencia = referenciaPx && referenciaPx.pxLista > 0 ? referenciaPx.pxLista : null;
+  const etiquetaReferenciaPx = referenciaPx
+    ? referenciaPx.prefijoCompetidor.trim()
+      ? `${referenciaPx.prefijoCompetidor.trim()} | ${referenciaPx.descripcion}`
+      : referenciaPx.descripcion
+    : "";
 
   function cambiarDifPxItem(id: string, delta: number) {
     setDifPxPorItem((previo) => {
@@ -686,7 +692,7 @@ export default function AnalisisCatClient({
         }
       >
         <div className={ANALISIS_CAT_STACK_CLASS}>
-          <Card className={cn("gap-0 py-0", ANALISIS_CAT_PANEL_CLASS)}>
+          <Card className={cn("gap-0 py-0", ANALISIS_CAT_PANEL_ARRIBA_CLASS)}>
             <header className={CATALOGO_FINDER_COLUMN_HEADER_COMPACT_CLASS}>
               <span className="min-w-0" aria-hidden />
               <h2 className={CATALOGO_FINDER_COLUMN_HEADER_TITLE_CLASS}>COMPARACIONES</h2>
@@ -760,14 +766,6 @@ export default function AnalisisCatClient({
             </div>
             <div className="contenedor-tabla-gestion min-h-0 flex-1">
               <Table variant="compact" scrollX={false} className="tabla-gestion-compacta">
-                <TableHeader>
-                  <TableRow className="hover:bg-transparent">
-                    <TableHead>RUBRO</TableHead>
-                    <TableHead>SUBRUBRO</TableHead>
-                    <TableHead>CALIDAD</TableHead>
-                    {puedeEditar ? <TableHead className={esCompra ? "w-32" : "w-24"} /> : null}
-                  </TableRow>
-                </TableHeader>
                 <TableBody>
                   {combinaciones.length === 0 ? (
                     <EmptyTableRow
@@ -899,9 +897,35 @@ export default function AnalisisCatClient({
             </div>
           </Card>
 
-          <Card className={cn("gap-0 py-0", ANALISIS_CAT_PANEL_CLASS)}>
+          <Card className={cn("gap-0 py-0", ANALISIS_CAT_PANEL_ABAJO_CLASS)}>
             <header className={CATALOGO_FINDER_COLUMN_HEADER_COMPACT_CLASS}>
-              <span className="min-w-0" aria-hidden />
+              <div className="flex min-w-0 items-center gap-2">
+                {esCompra ? (
+                  <>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className={CATALOGO_FINDER_COLUMN_NOVO_BUTTON_COMPACT_CLASS}
+                      title="Px Competencia"
+                      aria-label="Ver ítems de Px Competencia"
+                      onClick={() => setModalPxCompetencia(true)}
+                    >
+                      <Plus className={TABLE_ROW_ACTION_ICON_CLASS} aria-hidden />
+                    </Button>
+                    {etiquetaReferenciaPx ? (
+                      <span
+                        className="truncate text-xs font-normal leading-none text-primary-foreground"
+                        title={etiquetaReferenciaPx}
+                      >
+                        {etiquetaReferenciaPx}
+                      </span>
+                    ) : null}
+                  </>
+                ) : (
+                  <span className="min-w-0" aria-hidden />
+                )}
+              </div>
               <h2 className={CATALOGO_FINDER_COLUMN_HEADER_TITLE_CLASS}>{esCompra ? "ITEMS" : "FAMILIAS"}</h2>
               <div className="flex min-w-0 items-center justify-end">
                 {puedeEditar && comparacion && !cargandoFamilias ? (
@@ -928,13 +952,7 @@ export default function AnalisisCatClient({
                 )}
               </div>
             </header>
-            <div
-              className={cn(
-                "contenedor-tabla-gestion min-h-0 flex-1",
-                esCompra && "contenedor-tabla-gestion--pie-fijo",
-              )}
-            >
-              <div className={esCompra ? "contenedor-tabla-gestion--pie-fijo-scroll" : "contents"}>
+            <div className="contenedor-tabla-gestion min-h-0 flex-1">
               <Table variant="compact" scrollX={false} className="tabla-gestion-compacta">
                 {esCompra ? (
                   <colgroup>
@@ -1083,27 +1101,17 @@ export default function AnalisisCatClient({
                             )}
                           </TableCell>
                           <TableCell className="celda-datos">
-                            <span className="tabla-head-paso-controles">
-                              <button
-                                type="button"
-                                className="tabla-head-paso-btn"
-                                aria-label={`Bajar DIF. PX de ${item.descripcion || item.id}`}
-                                disabled={difPxItem <= DIF_PX_MIN}
-                                onClick={() => cambiarDifPxItem(item.id, -DIF_PX_PASO)}
-                              >
-                                <Minus className="size-3" aria-hidden />
-                              </button>
+                            <div className="factura-cant-stepper">
                               <span className="tabular-nums">{fmtDifPx(difPxItem)}</span>
-                              <button
-                                type="button"
-                                className="tabla-head-paso-btn"
-                                aria-label={`Subir DIF. PX de ${item.descripcion || item.id}`}
-                                disabled={difPxItem >= DIF_PX_MAX}
-                                onClick={() => cambiarDifPxItem(item.id, DIF_PX_PASO)}
-                              >
-                                <Plus className="size-3" aria-hidden />
-                              </button>
-                            </span>
+                              <BotoneraStepperVertical
+                                onAumentar={() => cambiarDifPxItem(item.id, DIF_PX_PASO)}
+                                onDisminuir={() => cambiarDifPxItem(item.id, -DIF_PX_PASO)}
+                                disabledAumentar={difPxItem >= DIF_PX_MAX}
+                                disabledDisminuir={difPxItem <= DIF_PX_MIN}
+                                ariaAumentar={`Subir DIF. PX de ${item.descripcion || item.id}`}
+                                ariaDisminuir={`Bajar DIF. PX de ${item.descripcion || item.id}`}
+                              />
+                            </div>
                           </TableCell>
                           <TableCell className="celda-datos text-right tabular-nums">
                             {fmtPorcUtilidad(utilidad)}
@@ -1247,32 +1255,6 @@ export default function AnalisisCatClient({
                   )}
                 </TableBody>
               </Table>
-              </div>
-              {esCompra ? (
-                <div className="contenedor-tabla-gestion--pie-fijo-pie">
-                  <Table variant="compact" scrollX={false} className="tabla-gestion-compacta">
-                    <TableFooter>
-                      <TableRow className="hover:bg-transparent">
-                        <TableCell colSpan={columnasItems} className="whitespace-normal text-sidebar-foreground">
-                          <div className="flex items-center justify-end px-2">
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon"
-                              className={CATALOGO_FINDER_COLUMN_NOVO_BUTTON_COMPACT_CLASS}
-                              title="Px Competencia"
-                              aria-label="Ver ítems de Px Competencia"
-                              onClick={() => setModalPxCompetencia(true)}
-                            >
-                              <Plus className={TABLE_ROW_ACTION_ICON_CLASS} aria-hidden />
-                            </Button>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    </TableFooter>
-                  </Table>
-                </div>
-              ) : null}
             </div>
           </Card>
         </div>

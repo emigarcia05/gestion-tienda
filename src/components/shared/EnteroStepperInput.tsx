@@ -41,6 +41,8 @@ export function BotoneraStepperVertical({
   onAumentar,
   onDisminuir,
   disabled = false,
+  disabledAumentar = false,
+  disabledDisminuir = false,
   ariaAumentar,
   ariaDisminuir,
   tabIndex,
@@ -50,6 +52,10 @@ export function BotoneraStepperVertical({
   onAumentar: () => void;
   onDisminuir: () => void;
   disabled?: boolean;
+  /** Frena solo el +. `disabled` sigue frenando los dos. */
+  disabledAumentar?: boolean;
+  /** Frena solo el −. `disabled` sigue frenando los dos. */
+  disabledDisminuir?: boolean;
   ariaAumentar: string;
   ariaDisminuir: string;
   tabIndex?: number;
@@ -70,7 +76,7 @@ export function BotoneraStepperVertical({
         variant="ghost"
         className={cn(STEPPER_BTN_APILADO_CLASS, enFila && "h-[1.75rem] w-7 flex-none")}
         aria-label={ariaAumentar}
-        disabled={disabled}
+        disabled={disabled || disabledAumentar}
         tabIndex={tabIndex}
         onMouseDown={(e) => e.preventDefault()}
         onClick={onAumentar}
@@ -82,7 +88,7 @@ export function BotoneraStepperVertical({
         variant="ghost"
         className={cn(STEPPER_BTN_APILADO_CLASS, enFila && "h-[1.75rem] w-7 flex-none")}
         aria-label={ariaDisminuir}
-        disabled={disabled}
+        disabled={disabled || disabledDisminuir}
         tabIndex={tabIndex}
         onMouseDown={(e) => e.preventDefault()}
         onClick={onDisminuir}
