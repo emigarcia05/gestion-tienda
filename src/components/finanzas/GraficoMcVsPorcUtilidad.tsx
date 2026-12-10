@@ -1,9 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useState } from "react";
-import { Check } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { TABLE_ROW_ACTION_ICON_CLASS } from "@/lib/ui-classes";
+import { useId, useMemo } from "react";
 import { cn } from "@/lib/utils";
 import {
   MC_GRAFICO_PORC_UTILIDAD_MAX,
@@ -39,12 +36,6 @@ const VIEW_W = 720;
 const VIEW_H = 220;
 /** Debajo de etiqueta + % de Cat. M.C. (evita que la punteada cruce el texto). */
 const CAT_LINEA_Y_INICIO = PAD.top + 32;
-
-/** Mismo lado que `tabla-row-btn-filled-brand` en fila compacta (`2rem − 0.75rem` → `size-5`). */
-const CHECK_CAT_CLASS = cn(
-  "tabla-check-toggle !size-5 shrink-0 rounded-[2px] border border-[#0072bb] bg-card p-0",
-  "text-[#0072bb] hover:bg-card hover:text-[#0072bb]"
-);
 
 function fmtPct(n: number): string {
   return `${Math.round(n).toLocaleString("es-AR")}%`;
@@ -137,20 +128,12 @@ export default function GraficoMcVsPorcUtilidad({
   className,
 }: Props) {
   const gradId = useId().replace(/:/g, "");
-  const [mostrarCategoriasMc, setMostrarCategoriasMc] = useState(false);
-  const categoriasDisponibles = categoriasMc.length > 0;
-  const etiquetaEjeY = "M.C. PONDERADO";
   const categoriasOrdenadas = useMemo(
     () => [...categoriasMc].sort((a, b) => a.desdePct - b.desdePct),
     [categoriasMc]
   );
 
-  useEffect(() => {
-    if (!categoriasDisponibles) {
-      queueMicrotask(() => setMostrarCategoriasMc(false));
-    }
-  }, [categoriasDisponibles]);
-
+  const etiquetaEjeY = "M.C. PONDERADO";
   const tituloGrafico = `RELACIÓN "PORC. UTILIDAD / ${etiquetaEjeY}"`;
 
   const {
@@ -251,7 +234,7 @@ export default function GraficoMcVsPorcUtilidad({
         visible: boolean;
       }[] = [];
 
-      if (mostrarCategoriasMc && categoriasOrdenadas.length > 0) {
+      if (categoriasOrdenadas.length > 0) {
         for (const cat of categoriasOrdenadas) {
           const desdeClamped = Math.min(xMax, Math.max(xMin, cat.desdePct));
           const hastaClamped = Math.min(xMax, Math.max(xMin, cat.hastaPct));
@@ -283,7 +266,6 @@ export default function GraficoMcVsPorcUtilidad({
     }, [
       series,
       porcUtilidadMarca,
-      mostrarCategoriasMc,
       categoriasOrdenadas,
     ]);
 
@@ -296,36 +278,6 @@ export default function GraficoMcVsPorcUtilidad({
     >
       <div className="flex min-h-[14rem] flex-1">
         <div className="relative min-w-0 flex-1 px-2 py-1" key={revisionFiltros}>
-          {categoriasDisponibles && categoriasOrdenadas.length > 0 ? (
-            <div className="absolute right-3 top-2 z-10">
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                onClick={() => setMostrarCategoriasMc((prev) => !prev)}
-                className={cn(
-                  CHECK_CAT_CLASS,
-                  mostrarCategoriasMc &&
-                    "!bg-[#0072bb] hover:!bg-[#0072bb] border-[#0072bb] [&_svg]:!text-white"
-                )}
-                aria-pressed={mostrarCategoriasMc}
-                aria-label={
-                  mostrarCategoriasMc
-                    ? "Ocultar categorías según PORC. UTILIDAD"
-                    : "Mostrar categorías según PORC. UTILIDAD"
-                }
-                title={
-                  mostrarCategoriasMc
-                    ? "Ocultar Cat. M.C."
-                    : "Mostrar Cat. M.C."
-                }
-              >
-                {mostrarCategoriasMc ? (
-                  <Check className={TABLE_ROW_ACTION_ICON_CLASS} aria-hidden />
-                ) : null}
-              </Button>
-            </div>
-          ) : null}
           {series.length === 0 ? (
             <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
               {mensajeSinSeries}

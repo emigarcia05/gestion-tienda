@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { ChevronDown, ChevronRight, Minus, Plus } from "lucide-react";
+import { useMemo } from "react";
+import { BotoneraStepperVertical } from "@/components/shared/EnteroStepperInput";
 import {
   EmptyTableRow,
   Table,
@@ -34,8 +34,10 @@ import { cn } from "@/lib/utils";
 const PASO_DESCUENTO = 5;
 
 interface Props {
-  /** Todas las combinaciones habilitadas (no dependen de los filtros FORMA / ENTIDAD / CUOTAS). */
+  /** Filas visibles. Sin filtro de forma, son todas las habilitadas. */
   columnas: ColumnaMargenContribucion[];
+  /** Universo del PROM. de M.C. ponderado: no cambia al filtrar la vista. */
+  columnasParaPromedio: ColumnaMargenContribucion[];
   descuentoPctPorColumna: Record<string, number>;
   onDescuentoColumnaChange: (columnaId: string, descuentoPct: number) => void;
   porcUtilidadPct: number | null;
@@ -84,14 +86,16 @@ function CeldaPar({
   conIva,
   sinIva,
   escala = "ratio",
+  className,
 }: {
   conIva: number | null;
   sinIva: number | null;
   escala?: "ratio" | "base100";
+  className?: string;
 }) {
   return (
     <TableCell
-      className="celda-datos celda-numero px-2 py-1 font-bold tabular-nums"
+      className={cn("celda-datos celda-numero px-2 py-1 tabular-nums", className)}
       title={ETIQUETA_PAR_ESCENARIOS_MC}
     >
       {fmtParEscenariosMargenContribucion(conIva, sinIva, escala)}
@@ -99,30 +103,13 @@ function CeldaPar({
   );
 }
 
-function BotonGrupo({
-  abierto,
-  etiqueta,
-  onToggle,
-}: {
-  abierto: boolean;
-  etiqueta: string;
-  onToggle: () => void;
-}) {
-  const Icono = abierto ? ChevronDown : ChevronRight;
-  return (
-    <button type="button" className="tabla-mc-grupo-btn" aria-expanded={abierto} onClick={onToggle}>
-      <span>{etiqueta}</span>
-      <Icono className="size-3 shrink-0" aria-hidden />
-    </button>
-  );
-}
-
 /**
- * Grilla de Margen Contribución que acompaña al gráfico: una fila por forma de pago.
- * COSTOS y M.C. (BRUTO Y NETO) se abren en subcolumnas. El descuento es por fila.
+ * Grilla fija de Margen Contribución: una fila por forma de pago.
+ * El descuento es por fila. El PROM. de M.C. ponderado usa todas las formas.
  */
 export default function TablaFinAnaMcResumenFormasPago({
   columnas,
+  columnasParaPromedio,
   descuentoPctPorColumna,
   onDescuentoColumnaChange,
   porcUtilidadPct,
@@ -131,12 +118,9 @@ export default function TablaFinAnaMcResumenFormasPago({
   participacionConIvaPct,
   participacionSinIvaPct,
 }: Props) {
-  const [costosAbiertos, setCostosAbiertos] = useState(false);
-  const [margenAbierto, setMargenAbierto] = useState(false);
-
-  const filas = useMemo(
-    () =>
-      columnas
+  const calculo = useMemo(() => {
+    function filasDe(lista: ColumnaMargenContribucion[]) {
+      return lista
         .map((columna) => {
           const descuentoPct = descuentoPctPorColumna[columna.id] ?? 0;
           const base = {
@@ -161,25 +145,27 @@ export default function TablaFinAnaMcResumenFormasPago({
           );
           return { columna, descuentoPct, conIva, sinIva, ponderado };
         })
-        .sort(
-          (a, b) =>
-            compararDesc(a.conIva.mcNeto, b.conIva.mcNeto) ||
-            compararDesc(a.sinIva.mcNeto, b.sinIva.mcNeto)
-        ),
-    [
-      columnas,
-      descuentoPctPorColumna,
-      porcUtilidadPct,
-      pxLista,
-      formulaParams,
-      participacionConIvaPct,
-      participacionSinIvaPct,
-    ]
-  );
+        .sort((a, b) => compararDesc(a.ponderado, b.ponderado));
+    }
 
-  const promPonderado = mcFinalPromedioPct(filas.map((fila) => fila.ponderado));
-  const columnasDatos =
-    3 + (costosAbiertos ? 3 : 1) + (margenAbierto ? 2 : 1);
+    const todas = filasDe(columnasParaPromedio);
+    const visibles = new Set(columnas.map((columna) => columna.id));
+    return {
+      filas: todas.filter((fila) => visibles.has(fila.columna.id)),
+      promPonderado: mcFinalPromedioPct(todas.map((fila) => fila.ponderado)),
+    };
+  }, [
+    columnas,
+    columnasParaPromedio,
+    descuentoPctPorColumna,
+    porcUtilidadPct,
+    pxLista,
+    formulaParams,
+    participacionConIvaPct,
+    participacionSinIvaPct,
+  ]);
+
+  const { filas, promPonderado } = calculo;
 
   function cambiarDescuento(id: string, actual: number, delta: number) {
     const siguiente = Math.min(
@@ -196,83 +182,47 @@ export default function TablaFinAnaMcResumenFormasPago({
         <colgroup>
           <col />
           <col className="w-[7.5rem]" />
-          {costosAbiertos ? (
-            <>
-              <col className="w-[7rem]" />
-              <col className="w-[7rem]" />
-              <col className="w-[7rem]" />
-            </>
-          ) : (
-            <col className="w-[8rem]" />
-          )}
-          {margenAbierto ? (
-            <>
-              <col className="w-[8rem]" />
-              <col className="w-[8rem]" />
-            </>
-          ) : (
-            <col className="w-[9rem]" />
-          )}
-          <col className="w-[9rem]" />
+          <col className="w-[8rem]" />
+          <col className="w-[8rem]" />
+          <col className="w-[8rem]" />
+          <col className="w-[7rem]" />
+          <col className="w-[7.5rem]" />
+          <col className="w-[7.5rem]" />
         </colgroup>
         <TableHeader>
           <TableRow>
-            <TableHead rowSpan={2}>FORMA DE PAGO</TableHead>
-            <TableHead rowSpan={2}>DESC.</TableHead>
-            <TableHead colSpan={costosAbiertos ? 3 : 1}>
-              <BotonGrupo
-                abierto={costosAbiertos}
-                etiqueta="COSTOS"
-                onToggle={() => setCostosAbiertos((abierto) => !abierto)}
-              />
+            <TableHead rowSpan={2} className="font-bold">
+              FORMA DE PAGO
             </TableHead>
-            <TableHead colSpan={margenAbierto ? 2 : 1} title={ETIQUETA_PAR_ESCENARIOS_MC}>
-              <BotonGrupo
-                abierto={margenAbierto}
-                etiqueta="M.C. (BRUTO Y NETO)"
-                onToggle={() => setMargenAbierto((abierto) => !abierto)}
-              />
+            <TableHead rowSpan={2} className="font-bold">
+              DESC.
             </TableHead>
-            <TableHead rowSpan={2}>
-              <span className="block">M.C. PONDERADO</span>
+            <TableHead colSpan={3} className="tabla-bloque-secundario-head">
+              MARGEN DE CONTRIBUCIÓN
+            </TableHead>
+            <TableHead colSpan={3} className="tabla-bloque-secundario-head-divider">
+              COSTOS
+            </TableHead>
+          </TableRow>
+          <TableRow className="tabla-thead-segunda-fila">
+            <TableHead className="font-bold" title={`PROM. ${fmtPctHastaUnDecimalMargenContribucion(promPonderado)}`}>
+              <span className="block">M.C POND.</span>
               <span className={LINEA_CABEZAL_SECUNDARIA_MC}>
                 {`PROM. ${fmtPctHastaUnDecimalMargenContribucion(promPonderado)}`}
               </span>
             </TableHead>
-          </TableRow>
-          <TableRow className="tabla-thead-segunda-fila">
-            {costosAbiertos ? (
-              <>
-                <TableHead>IMPUESTOS</TableHead>
-                <TableHead>CX MERCADERÍA</TableHead>
-                <TableHead>CX FINANCIERO</TableHead>
-              </>
-            ) : (
-              <TableHead>
-                <span className={LINEA_CABEZAL_SECUNDARIA_MC}>{ETIQUETA_PAR_ESCENARIOS_MC}</span>
-              </TableHead>
-            )}
-            {margenAbierto ? (
-              <>
-                <TableHead title={ETIQUETA_PAR_ESCENARIOS_MC}>
-                  <span className="block">M.C.</span>
-                  <span className={LINEA_CABEZAL_SECUNDARIA_MC}>{ETIQUETA_PAR_ESCENARIOS_MC}</span>
-                </TableHead>
-                <TableHead title={ETIQUETA_PAR_ESCENARIOS_MC}>
-                  <span className="block">M.C. NETO</span>
-                  <span className={LINEA_CABEZAL_SECUNDARIA_MC}>{ETIQUETA_PAR_ESCENARIOS_MC}</span>
-                </TableHead>
-              </>
-            ) : (
-              <TableHead>
-                <span className={LINEA_CABEZAL_SECUNDARIA_MC}>BRUTO | NETO</span>
-              </TableHead>
-            )}
+            <TableHead title={ETIQUETA_PAR_ESCENARIOS_MC}>M.C NETO</TableHead>
+            <TableHead title={ETIQUETA_PAR_ESCENARIOS_MC}>M.C BRUTO</TableHead>
+            <TableHead className="tabla-bloque-secundario-head-divider" title={ETIQUETA_PAR_ESCENARIOS_MC}>
+              IMP.
+            </TableHead>
+            <TableHead title={ETIQUETA_PAR_ESCENARIOS_MC}>CX. MERC.</TableHead>
+            <TableHead title={ETIQUETA_PAR_ESCENARIOS_MC}>CX. FINAN.</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {filas.length === 0 ? (
-            <EmptyTableRow colSpan={columnasDatos} message="Sin formas de pago habilitadas" />
+            <EmptyTableRow colSpan={8} message="Sin formas de pago habilitadas" />
           ) : (
             filas.map(({ columna, descuentoPct, conIva, sinIva, ponderado }) => (
               <TableRow key={columna.id} className="tabla-fila-altura-auto">
@@ -289,7 +239,7 @@ export default function TablaFinAnaMcResumenFormasPago({
                           {columna.cuotaEtiqueta}
                         </span>
                       ) : null}
-                      <span className="block truncate font-semibold">{columna.formaNombre}</span>
+                      <span className="block truncate font-bold">{columna.formaNombre}</span>
                       {columna.entidadNombre ? (
                         <span className={cn(LINEA_CABEZAL_SECUNDARIA_MC, "text-muted-foreground")}>
                           {columna.entidadNombre}
@@ -299,58 +249,34 @@ export default function TablaFinAnaMcResumenFormasPago({
                   </div>
                 </TableCell>
                 <TableCell className="celda-datos">
-                  <span className="tabla-head-paso-controles">
-                    <button
-                      type="button"
-                      className="tabla-head-paso-btn"
-                      aria-label={`Bajar descuento de ${columna.etiqueta}`}
-                      disabled={descuentoPct <= FIN_ANA_MC_DESCUENTO_MIN}
-                      onClick={() => cambiarDescuento(columna.id, descuentoPct, -PASO_DESCUENTO)}
-                    >
-                      <Minus className="size-3" aria-hidden />
-                    </button>
-                    <span className="tabular-nums">{fmtDescuento(descuentoPct)}</span>
-                    <button
-                      type="button"
-                      className="tabla-head-paso-btn"
-                      aria-label={`Subir descuento de ${columna.etiqueta}`}
-                      disabled={descuentoPct >= FIN_ANA_MC_DESCUENTO_MAX}
-                      onClick={() => cambiarDescuento(columna.id, descuentoPct, PASO_DESCUENTO)}
-                    >
-                      <Plus className="size-3" aria-hidden />
-                    </button>
-                  </span>
+                  <div className="factura-cant-stepper">
+                    <span className="font-bold tabular-nums">{fmtDescuento(descuentoPct)}</span>
+                    <BotoneraStepperVertical
+                      onAumentar={() =>
+                        cambiarDescuento(columna.id, descuentoPct, PASO_DESCUENTO)
+                      }
+                      onDisminuir={() =>
+                        cambiarDescuento(columna.id, descuentoPct, -PASO_DESCUENTO)
+                      }
+                      disabledAumentar={descuentoPct >= FIN_ANA_MC_DESCUENTO_MAX}
+                      disabledDisminuir={descuentoPct <= FIN_ANA_MC_DESCUENTO_MIN}
+                      ariaAumentar={`Subir descuento de ${columna.etiqueta}`}
+                      ariaDisminuir={`Bajar descuento de ${columna.etiqueta}`}
+                    />
+                  </div>
                 </TableCell>
-                {costosAbiertos ? (
-                  <>
-                    <CeldaPar conIva={conIva.impuestos} sinIva={sinIva.impuestos} />
-                    <CeldaPar conIva={conIva.cxMercaderia} sinIva={sinIva.cxMercaderia} />
-                    <CeldaPar conIva={conIva.cxFin} sinIva={sinIva.cxFin} />
-                  </>
-                ) : (
-                  <CeldaPar conIva={conIva.costos} sinIva={sinIva.costos} />
-                )}
-                {margenAbierto ? (
-                  <>
-                    <CeldaPar conIva={conIva.mc} sinIva={sinIva.mc} />
-                    <CeldaPar conIva={conIva.mcNeto} sinIva={sinIva.mcNeto} escala="base100" />
-                  </>
-                ) : (
-                  <TableCell
-                    className="celda-datos px-2 py-1 leading-tight font-bold tabular-nums"
-                    title={ETIQUETA_PAR_ESCENARIOS_MC}
-                  >
-                    <span className="block">
-                      {fmtParEscenariosMargenContribucion(conIva.mc, sinIva.mc)}
-                    </span>
-                    <span className={cn(LINEA_CABEZAL_SECUNDARIA_MC, "text-muted-foreground")}>
-                      {fmtParEscenariosMargenContribucion(conIva.mcNeto, sinIva.mcNeto, "base100")}
-                    </span>
-                  </TableCell>
-                )}
                 <TableCell className="celda-datos celda-numero px-2 py-1 font-bold tabular-nums">
                   {fmtPctHastaUnDecimalMargenContribucion(ponderado)}
                 </TableCell>
+                <CeldaPar conIva={conIva.mcNeto} sinIva={sinIva.mcNeto} escala="base100" />
+                <CeldaPar conIva={conIva.mc} sinIva={sinIva.mc} />
+                <CeldaPar
+                  conIva={conIva.impuestos}
+                  sinIva={sinIva.impuestos}
+                  className="tabla-bloque-secundario-cell-divider"
+                />
+                <CeldaPar conIva={conIva.cxMercaderia} sinIva={sinIva.cxMercaderia} />
+                <CeldaPar conIva={conIva.cxFin} sinIva={sinIva.cxFin} />
               </TableRow>
             ))
           )}
