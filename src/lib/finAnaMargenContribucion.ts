@@ -770,6 +770,70 @@ export function mcPctEnPorcUtilidadMargenContribucion(params: {
   );
 }
 
+/** M.C. ponderado (mezcla con IVA / sin IVA) en un PORC. UTILIDAD. */
+export function mcPonderadoEnPorcUtilidadMargenContribucion(params: {
+  pxLista: number;
+  descuentoPct: number;
+  porcUtilidadPct: number;
+  cxFinPctConIva: number;
+  cxFinPctSinIva: number;
+  formulas: ParametrosFormulaMargenContribucion;
+  participacionConIvaPct: number;
+  participacionSinIvaPct: number;
+}): number | null {
+  const mcDe = (
+    tipoComprobante: TipoComprobanteVentaMargenContribucion,
+    cxFinPct: number
+  ) => {
+    const calculados = calcularValoresMargenContribucion({
+      pxLista: params.pxLista,
+      descuentoPct: params.descuentoPct,
+      porcUtilidadPct: params.porcUtilidadPct,
+      tipoComprobante,
+      formulas: params.formulas,
+    });
+    return mcMargenContribucionPorFormaPago(calculados, cxFinPct);
+  };
+  return mcMezclaVentasPct(
+    mcDe("FACTURA_A", params.cxFinPctConIva),
+    mcDe("FACTURA_C", params.cxFinPctSinIva),
+    params.participacionConIvaPct,
+    params.participacionSinIvaPct
+  );
+}
+
+/** Serie del gráfico: PORC. UTILIDAD en X, M.C. ponderado en Y. */
+export function serieMcPonderadoVsPorcUtilidadMargenContribucion(params: {
+  pxLista: number;
+  descuentoPct: number;
+  cxFinPctConIva: number;
+  cxFinPctSinIva: number;
+  formulas: ParametrosFormulaMargenContribucion;
+  participacionConIvaPct: number;
+  participacionSinIvaPct: number;
+  porcMin?: number;
+  porcMax?: number;
+  step?: number;
+}): PuntoMcVsPorcUtilidad[] {
+  const porcMin = params.porcMin ?? MC_GRAFICO_PORC_UTILIDAD_MIN;
+  const porcMax = params.porcMax ?? MC_GRAFICO_PORC_UTILIDAD_MAX;
+  const step = params.step ?? MC_GRAFICO_PORC_UTILIDAD_STEP;
+  const puntos: PuntoMcVsPorcUtilidad[] = [];
+
+  for (let porc = porcMin; porc <= porcMax + 1e-9; porc += step) {
+    const porcUtilidadPct = Math.round(porc * 100) / 100;
+    puntos.push({
+      porcUtilidadPct,
+      mcPct: mcPonderadoEnPorcUtilidadMargenContribucion({
+        ...params,
+        porcUtilidadPct,
+      }),
+    });
+  }
+
+  return puntos;
+}
+
 /** Colores de series del gráfico (tokens de marca / mezclas). */
 export const COLORES_SERIE_GRAFICO_MC = [
   "var(--primary)",

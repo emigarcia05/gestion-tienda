@@ -7,9 +7,7 @@ import ClassicFilteredTableLayout from "@/components/shared/ClassicFilteredTable
 import ToolbarActionButton from "@/components/shared/ToolbarActionButton";
 import FiltroMultiSelect from "@/components/shared/FiltroMultiSelect";
 import PorcentajeEnteroMaskInput from "@/components/shared/PorcentajeEnteroMaskInput";
-import TablaFinAnaMargenContribucion, {
-  inputsMargenContribucionDesdeNumeros,
-} from "@/components/finanzas/TablaFinAnaMargenContribucion";
+import { inputsMargenContribucionDesdeNumeros } from "@/components/finanzas/TablaFinAnaMargenContribucion";
 import TablaFinAnaMcResumenFormasPago from "@/components/finanzas/TablaFinAnaMcResumenFormasPago";
 import GraficoMcVsPorcUtilidad, {
   type SerieGraficoMcVsPorcUtilidad,
@@ -26,13 +24,10 @@ import FilterBar, {
 } from "@/components/FilterBar";
 import { cn } from "@/lib/utils";
 import {
-  mcPctEnPorcUtilidadMargenContribucion,
+  mcPonderadoEnPorcUtilidadMargenContribucion,
   MC_GRAFICO_PORC_UTILIDAD_MAX,
   MC_GRAFICO_PORC_UTILIDAD_MIN,
-  METRICA_GRAFICO_MC_INICIAL,
-  serieMcVsPorcUtilidadMargenContribucion,
-  type MetricaGraficoMcMargenContribucion,
-  type TipoComprobanteVentaMargenContribucion,
+  serieMcPonderadoVsPorcUtilidadMargenContribucion,
 } from "@/lib/finAnaMargenContribucion";
 import {
   columnasMargenContribucion,
@@ -41,7 +36,6 @@ import {
   opcionesEntidadColumnasMargenContribucion,
   opcionesFormaPagoColumnasMargenContribucion,
   todasLasColumnasMargenContribucion,
-  type ColumnaMargenContribucion,
 } from "@/lib/finAnaMcColumnas";
 import {
   resolverParametrosFormulaMargenContribucion,
@@ -109,13 +103,9 @@ export default function FinAnaMargenContribucionPageClient({
   const [porcUtilidadPct, setPorcUtilidadPct] = useState<number | null>(null);
   const [participacionConIvaPct, setParticipacionConIvaPct] = useState(50);
   const participacionSinIvaPct = 100 - participacionConIvaPct;
-  const [escenarioGrafico, setEscenarioGrafico] =
-    useState<TipoComprobanteVentaMargenContribucion>("FACTURA_A");
   const [pagoIds, setPagoIds] = useState<string[]>([]);
   const [entidadIds, setEntidadIds] = useState<string[]>([]);
   const [cuotasSel, setCuotasSel] = useState<string[]>([]);
-  const [metricaGrafico, setMetricaGrafico] =
-    useState<MetricaGraficoMcMargenContribucion>(METRICA_GRAFICO_MC_INICIAL);
 
   const filasHabilitadas = useMemo(
     () => filasHabilitadasColumnasMargenContribucion(filasCostosFinancieros),
@@ -184,49 +174,41 @@ export default function FinAnaMargenContribucionPageClient({
       porcUtilidadPct >= MC_GRAFICO_PORC_UTILIDAD_MIN &&
       porcUtilidadPct <= MC_GRAFICO_PORC_UTILIDAD_MAX;
 
-    function baseColumna(
-      columna: ColumnaMargenContribucion,
-      metrica: MetricaGraficoMcMargenContribucion
-    ) {
-      return {
+    const series: SerieGraficoMcVsPorcUtilidad[] = columnas.map((columna) => {
+      const base = {
         pxLista: formulaParams.pxListaCIva,
         descuentoPct: inputs.descuentoPctPorColumna[columna.id] ?? 0,
-        cxFinPct: columna.cxFinPctPorTipo[escenarioGrafico],
-        tipoComprobante: escenarioGrafico,
+        cxFinPctConIva: columna.cxFinPctPorTipo.FACTURA_A,
+        cxFinPctSinIva: columna.cxFinPctPorTipo.FACTURA_C,
         formulas: formulaParams,
-        metrica,
+        participacionConIvaPct,
+        participacionSinIvaPct,
       };
-    }
-
-    function seriesDe(
-      metrica: MetricaGraficoMcMargenContribucion,
-      conMarca: boolean
-    ): SerieGraficoMcVsPorcUtilidad[] {
-      return columnas.map((columna) => {
-        const base = baseColumna(columna, metrica);
-        return {
-          id: columna.id,
-          etiqueta: columna.etiqueta,
-          color: columna.color,
-          puntos: serieMcVsPorcUtilidadMargenContribucion(base),
-          valorMarca:
-            conMarca && marcaEnRango
-              ? mcPctEnPorcUtilidadMargenContribucion({ ...base, porcUtilidadPct })
-              : null,
-        };
-      });
-    }
+      return {
+        id: columna.id,
+        etiqueta: columna.etiqueta,
+        color: columna.color,
+        puntos: serieMcPonderadoVsPorcUtilidadMargenContribucion(base),
+        valorMarca:
+          marcaEnRango && porcUtilidadPct != null
+            ? mcPonderadoEnPorcUtilidadMargenContribucion({
+                ...base,
+                porcUtilidadPct,
+              })
+            : null,
+      };
+    });
 
     return {
-      series: seriesDe(metricaGrafico, true),
+      series,
       porcUtilidadMarca: marcaEnRango ? porcUtilidadPct : null,
       revisionFiltros: [
-        escenarioGrafico,
+        String(participacionConIvaPct),
         porcUtilidadPct == null ? "SIN_PORC" : String(porcUtilidadPct),
         columnas
           .map(
             (columna) =>
-              `${columna.id}:${columna.cxFinPctPorTipo[escenarioGrafico]}:${inputs.descuentoPctPorColumna[columna.id] ?? 0}`
+              `${columna.id}:${columna.cxFinPctPorTipo.FACTURA_A}:${columna.cxFinPctPorTipo.FACTURA_C}:${inputs.descuentoPctPorColumna[columna.id] ?? 0}`
           )
           .join("|"),
       ].join("::"),
@@ -235,8 +217,8 @@ export default function FinAnaMargenContribucionPageClient({
     columnas,
     inputs.descuentoPctPorColumna,
     formulaParams,
-    escenarioGrafico,
-    metricaGrafico,
+    participacionConIvaPct,
+    participacionSinIvaPct,
     porcUtilidadPct,
   ]);
 
@@ -245,7 +227,6 @@ export default function FinAnaMargenContribucionPageClient({
     setPagoIds([]);
     setEntidadIds([]);
     setCuotasSel([]);
-    setMetricaGrafico(METRICA_GRAFICO_MC_INICIAL);
   }
 
   function cambiarDescuentoColumna(columnaId: string, descuentoPct: number) {
@@ -371,67 +352,53 @@ export default function FinAnaMargenContribucionPageClient({
         }
         filtersAriaLabel="Configuración de margen contribución"
       >
-        <div className="flex min-h-0 flex-1 gap-3">
-          <div className="flex min-h-0 w-1/4 min-w-0 flex-col">
+        <div className="flex min-h-0 flex-1 flex-col gap-3">
+          <div className="flex min-h-0 flex-1 flex-col">
             <TablaFinAnaMcResumenFormasPago
               columnas={todasLasColumnas}
               descuentoPctPorColumna={inputs.descuentoPctPorColumna}
+              onDescuentoColumnaChange={cambiarDescuentoColumna}
               porcUtilidadPct={porcUtilidadPct}
               pxLista={formulaParams.pxListaCIva}
               formulaParams={formulaParams}
+              participacionConIvaPct={participacionConIvaPct}
+              participacionSinIvaPct={participacionSinIvaPct}
             />
           </div>
-          <div className="flex min-h-0 w-3/4 min-w-0 flex-col">
-            <div className="flex h-1/2 min-h-0 flex-col gap-2">
-              <div className="flex shrink-0 items-center justify-end gap-3">
-                <span className="text-xs font-semibold tracking-tight text-muted-foreground">
-                  VTAS CON IVA
-                </span>
-                <PorcentajeEnteroMaskInput
-                  value={participacionConIvaPct}
-                  min={0}
-                  max={100}
-                  onValueChange={setParticipacionConIvaPct}
-                  aria-label="Participación de ventas con IVA"
-                  title="Parte de las ventas con IVA. Sin IVA es el complemento a 100."
-                  className="input-filtro-unificado h-8 w-24 rounded-md border border-primary bg-transparent"
-                  inputClassName="text-sm font-semibold"
-                />
-                <span className="text-xs font-semibold tracking-tight text-muted-foreground">
-                  VTAS SIN IVA
-                </span>
-                <PorcentajeEnteroMaskInput
-                  value={participacionSinIvaPct}
-                  min={0}
-                  max={100}
-                  onValueChange={(next) => setParticipacionConIvaPct(100 - next)}
-                  aria-label="Participación de ventas sin IVA"
-                  title="Parte de las ventas sin IVA. Con IVA es el complemento a 100."
-                  className="input-filtro-unificado h-8 w-24 rounded-md border border-primary bg-transparent"
-                  inputClassName="text-sm font-semibold"
-                />
-              </div>
-              <div className="flex min-h-0 flex-1 flex-col">
-                <TablaFinAnaMargenContribucion
-                  columnas={columnas}
-                  inputs={inputs}
-                  onDescuentoColumnaChange={cambiarDescuentoColumna}
-                  porcUtilidadPct={porcUtilidadPct}
-                  participacionConIvaPct={participacionConIvaPct}
-                  participacionSinIvaPct={participacionSinIvaPct}
-                  formulaParams={formulaParams}
-                />
-              </div>
+          <div className="flex h-1/2 min-h-0 flex-col gap-2">
+            <div className="flex shrink-0 items-center justify-end gap-3">
+              <span className="text-xs font-semibold tracking-tight text-muted-foreground">
+                VTAS CON IVA
+              </span>
+              <PorcentajeEnteroMaskInput
+                value={participacionConIvaPct}
+                min={0}
+                max={100}
+                onValueChange={setParticipacionConIvaPct}
+                aria-label="Participación de ventas con IVA"
+                title="Parte de las ventas con IVA. Sin IVA es el complemento a 100."
+                className="input-filtro-unificado h-8 w-24 rounded-md border border-primary bg-transparent"
+                inputClassName="text-sm font-semibold"
+              />
+              <span className="text-xs font-semibold tracking-tight text-muted-foreground">
+                VTAS SIN IVA
+              </span>
+              <PorcentajeEnteroMaskInput
+                value={participacionSinIvaPct}
+                min={0}
+                max={100}
+                onValueChange={(next) => setParticipacionConIvaPct(100 - next)}
+                aria-label="Participación de ventas sin IVA"
+                title="Parte de las ventas sin IVA. Con IVA es el complemento a 100."
+                className="input-filtro-unificado h-8 w-24 rounded-md border border-primary bg-transparent"
+                inputClassName="text-sm font-semibold"
+              />
             </div>
-            <div className="flex h-1/2 min-h-0 flex-col pt-3">
+            <div className="flex min-h-0 flex-1 flex-col">
               <GraficoMcVsPorcUtilidad
                 series={graficoMc.series}
                 porcUtilidadMarca={graficoMc.porcUtilidadMarca}
                 revisionFiltros={graficoMc.revisionFiltros}
-                metrica={metricaGrafico}
-                onMetricaChange={setMetricaGrafico}
-                escenario={escenarioGrafico}
-                onEscenarioChange={setEscenarioGrafico}
                 categoriasMc={categoriasMc}
                 className="min-h-0 flex-1"
               />

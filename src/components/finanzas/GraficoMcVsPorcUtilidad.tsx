@@ -3,25 +3,12 @@
 import { useEffect, useId, useMemo, useState } from "react";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { TABLE_ROW_ACTION_ICON_CLASS } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 import {
-  ETIQUETA_METRICA_GRAFICO_MC,
-  etiquetaEscenarioIvaMargenContribucion,
-  FIN_ANA_MC_METRICAS_GRAFICO,
-  FIN_ANA_MC_TIPOS_COMPROBANTE,
   MC_GRAFICO_PORC_UTILIDAD_MAX,
   MC_GRAFICO_PORC_UTILIDAD_MIN,
-  type MetricaGraficoMcMargenContribucion,
   type PuntoMcVsPorcUtilidad,
-  type TipoComprobanteVentaMargenContribucion,
 } from "@/lib/finAnaMargenContribucion";
 import type { FinAnaMcCategoriaItem } from "@/lib/finAnaMcCategorias";
 
@@ -38,13 +25,8 @@ interface Props {
   series: SerieGraficoMcVsPorcUtilidad[];
   /** PORC. UTILIDAD actual del filtro; si null, no se dibuja la marca vertical. */
   porcUtilidadMarca: number | null;
-  /** Cambia con escenario / PORC. UTILIDAD / columnas / CX / descuentos. */
+  /** Cambia con PORC. UTILIDAD / columnas / CX / descuentos / participación. */
   revisionFiltros: string;
-  metrica: MetricaGraficoMcMargenContribucion;
-  onMetricaChange: (metrica: MetricaGraficoMcMargenContribucion) => void;
-  /** Escenario graficado: FACTURA A = CON IVA, FACTURA C = SIN IVA. */
-  escenario: TipoComprobanteVentaMargenContribucion;
-  onEscenarioChange: (escenario: TipoComprobanteVentaMargenContribucion) => void;
   /** Texto cuando no hay series (sin formas elegidas). */
   mensajeSinSeries?: string;
   /** Rangos de Cat. M.C. sobre el eje PORC. UTILIDAD (lista 1 - GENERAL). */
@@ -150,10 +132,6 @@ export default function GraficoMcVsPorcUtilidad({
   series,
   porcUtilidadMarca,
   revisionFiltros,
-  metrica,
-  onMetricaChange,
-  escenario,
-  onEscenarioChange,
   mensajeSinSeries = "Seleccioná al menos una forma de pago",
   categoriasMc = [],
   className,
@@ -161,7 +139,7 @@ export default function GraficoMcVsPorcUtilidad({
   const gradId = useId().replace(/:/g, "");
   const [mostrarCategoriasMc, setMostrarCategoriasMc] = useState(false);
   const categoriasDisponibles = categoriasMc.length > 0;
-  const etiquetaEjeY = ETIQUETA_METRICA_GRAFICO_MC[metrica];
+  const etiquetaEjeY = "M.C. PONDERADO";
   const categoriasOrdenadas = useMemo(
     () => [...categoriasMc].sort((a, b) => a.desdePct - b.desdePct),
     [categoriasMc]
@@ -317,61 +295,6 @@ export default function GraficoMcVsPorcUtilidad({
       )}
     >
       <div className="flex min-h-[14rem] flex-1">
-        <div className="flex w-44 shrink-0 flex-col gap-2 border-r border-border p-2">
-          <Select
-            value={metrica}
-            onValueChange={(value) =>
-              onMetricaChange(value as MetricaGraficoMcMargenContribucion)
-            }
-          >
-            <SelectTrigger
-              className="input-filtro-unificado h-10 w-full shrink-0 text-xs font-semibold"
-              aria-label="Métrica del gráfico"
-            >
-              <SelectValue placeholder="MÉTRICA" />
-            </SelectTrigger>
-            <SelectContent
-              position="popper"
-              side="bottom"
-              align="start"
-              className="select-content-filtro"
-            >
-              {FIN_ANA_MC_METRICAS_GRAFICO.map((opcion) => (
-                <SelectItem key={opcion} value={opcion}>
-                  {ETIQUETA_METRICA_GRAFICO_MC[opcion]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          <Select
-            value={escenario}
-            onValueChange={(value) =>
-              onEscenarioChange(value as TipoComprobanteVentaMargenContribucion)
-            }
-          >
-            <SelectTrigger
-              className="input-filtro-unificado h-10 w-full shrink-0 text-xs font-semibold"
-              aria-label="Escenario del gráfico"
-            >
-              <SelectValue placeholder="ESCENARIO" />
-            </SelectTrigger>
-            <SelectContent
-              position="popper"
-              side="bottom"
-              align="start"
-              className="select-content-filtro"
-            >
-              {FIN_ANA_MC_TIPOS_COMPROBANTE.map((opcion) => (
-                <SelectItem key={opcion} value={opcion}>
-                  {etiquetaEscenarioIvaMargenContribucion(opcion)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-        </div>
-
         <div className="relative min-w-0 flex-1 px-2 py-1" key={revisionFiltros}>
           {categoriasDisponibles && categoriasOrdenadas.length > 0 ? (
             <div className="absolute right-3 top-2 z-10">
