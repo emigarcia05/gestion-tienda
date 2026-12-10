@@ -1411,6 +1411,18 @@ model BalIva {
 }
 
 /**
+ * Rango objetivo de la relación de Balance IVA. Una sola fila (`id = 1`).
+ * Mínimo y máximo en porcentaje entero, de −100 a 100, mínimo ≤ máximo.
+ */
+model BalIvaRelacionObjetivo {
+  id        Int @id @default(1)
+  minimoPct Int @map("minimo_pct")
+  maximoPct Int @map("maximo_pct")
+
+  @@map("bal_iva_relacion_objetivo")
+}
+
+/**
  * Origen de una fila de Balance IIBB: VENTA usa `comprobante_vta_id`; AJUSTE (manual) ninguna FK
  * (CHECK `bal_iibb_origen_chk`).
  */

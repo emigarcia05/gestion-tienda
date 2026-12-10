@@ -4,10 +4,14 @@
  */
 import { Prisma, type OrigenBalIva } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { relacionIvaCreditoSobreDebitoPct } from "@/lib/balIva";
+import { relacionIvaPct, type RangoRelacionObjetivoIva } from "@/lib/balIva";
 import { etiquetaMesEstPorProd } from "@/lib/estPorProdPeriodo";
 import { isoYmdFromPrismaDateOnly, prismaDateOnlyFromIsoYmd } from "@/lib/fechaArgentina";
-import { balIvaParamsSchema, type CrearAjusteBalIvaInput } from "@/lib/validations/balIva";
+import {
+  balIvaParamsSchema,
+  type CrearAjusteBalIvaInput,
+  type GuardarRelacionObjetivoBalIvaInput,
+} from "@/lib/validations/balIva";
 import type { ServiceResult } from "@/types/service.types";
 import { rangoFechaPeriodoCx } from "@/services/balCxMercaderia.service";
 import { mesAnioCalendarioArgentina } from "@/services/finBalGastoMensualBalance.service";
@@ -252,7 +256,7 @@ export interface FilaSaldoMensualBalIva {
   credito: number;
   /** Débito − crédito de ese mes. */
   saldo: number;
-  /** Crédito / débito, en porcentaje entero. `null` si el débito del mes es 0. */
+  /** (débito / crédito − 1), en porcentaje entero. `null` si el crédito del mes es 0. */
   relacionPct: number | null;
   /** Saldo arrastrado al cierre del mes (incluye los meses anteriores). */
   saldoAcumulado: number;
@@ -291,7 +295,7 @@ export async function listarSaldosMensualesBalIva(): Promise<FilaSaldoMensualBal
       debito: sumas.debito,
       credito: sumas.credito,
       saldo,
-      relacionPct: relacionIvaCreditoSobreDebitoPct(sumas.credito, sumas.debito),
+      relacionPct: relacionIvaPct(sumas.debito, sumas.credito),
       saldoAcumulado,
     });
   }
@@ -334,6 +338,34 @@ export async function eliminarAjusteBalIva(id: string): Promise<ServiceResult<vo
   const { count } = await prisma.balIva.deleteMany({ where: { id, origen: "AJUSTE" } });
   if (count === 0) return { success: false, error: "El ajuste no existe o ya se borró." };
   return { success: true, data: undefined };
+}
+
+const ID_RELACION_OBJETIVO_BAL_IVA = 1;
+
+/** El rango guardado, o `null` si todavía no se cargó. */
+export async function leerRelacionObjetivoBalIva(): Promise<RangoRelacionObjetivoIva | null> {
+  const row = await prisma.balIvaRelacionObjetivo.findUnique({
+    where: { id: ID_RELACION_OBJETIVO_BAL_IVA },
+    select: { minimoPct: true, maximoPct: true },
+  });
+  return row;
+}
+
+/** Reemplaza el único rango objetivo. */
+export async function guardarRelacionObjetivoBalIva(
+  input: GuardarRelacionObjetivoBalIvaInput
+): Promise<ServiceResult<RangoRelacionObjetivoIva>> {
+  const row = await prisma.balIvaRelacionObjetivo.upsert({
+    where: { id: ID_RELACION_OBJETIVO_BAL_IVA },
+    create: {
+      id: ID_RELACION_OBJETIVO_BAL_IVA,
+      minimoPct: input.minimoPct,
+      maximoPct: input.maximoPct,
+    },
+    update: { minimoPct: input.minimoPct, maximoPct: input.maximoPct },
+    select: { minimoPct: true, maximoPct: true },
+  });
+  return { success: true, data: row };
 }
 
 /** Huella de cambios del libro (altas, ediciones y bajas) para el polling de pedidos. */

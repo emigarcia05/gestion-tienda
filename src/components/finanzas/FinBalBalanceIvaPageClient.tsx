@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Banknote, List, Scale, Trash2 } from "lucide-react";
+import { Banknote, List, Scale, Target, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { eliminarAjusteBalIvaAction } from "@/actions/balIva";
 import FilterBar, {
@@ -17,6 +17,7 @@ import FilterBar, {
 import ClassicFilteredTableLayout from "@/components/shared/ClassicFilteredTableLayout";
 import FacturaComprobanteDetalleModal from "@/components/facturacion/FacturaComprobanteDetalleModal";
 import CeldaVerComprobante from "@/components/finanzas/CeldaVerComprobante";
+import RelacionObjetivoBalIvaModal from "@/components/finanzas/RelacionObjetivoBalIvaModal";
 import ToolbarActionButton from "@/components/shared/ToolbarActionButton";
 import PedidoHistoriaLecturaModal from "@/components/pedidos/PedidoHistoriaLecturaModal";
 import AppModal from "@/components/shared/AppModal";
@@ -41,7 +42,13 @@ import {
   EmptyTableRow,
 } from "@/components/ui/table";
 import { APP_ROUTES } from "@/lib/appRoutes";
-import { relacionIvaCreditoSobreDebitoPct } from "@/lib/balIva";
+import {
+  estadoObjetivoRelacionIva,
+  ETIQUETA_OBJETIVO_RELACION_IVA,
+  relacionIvaPct,
+  type EstadoObjetivoRelacionIva,
+  type RangoRelacionObjetivoIva,
+} from "@/lib/balIva";
 import { fmtCx, hrefCxMercVend } from "@/lib/balCxMercVend";
 import { etiquetaMesEstPorProd } from "@/lib/estPorProdPeriodo";
 import { formatIsoYmdDdMmYyyyArgentina } from "@/lib/fechaArgentina";
@@ -49,6 +56,8 @@ import {
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  TEXT_SUCCESS_CLASS,
+  TEXT_WARNING_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 import type {
@@ -86,6 +95,7 @@ function ColgroupBalanceIva() {
 interface Props {
   data: BalanceIvaData;
   saldosMensuales: FilaSaldoMensualBalIva[];
+  relacionObjetivo: RangoRelacionObjetivoIva | null;
   esEditor: boolean;
 }
 
@@ -116,17 +126,32 @@ function etiquetaTotal(mes: number | null, anio: number | null): string {
 function ColgroupSaldosIva() {
   return (
     <colgroup>
-      <col className="w-[22%]" />
+      <col className="w-[18%]" />
+      <col className="w-[14%]" />
       <col className="w-[12%]" />
-      <col className="w-[16.5%]" />
-      <col className="w-[16.5%]" />
-      <col className="w-[16.5%]" />
-      <col className="w-[16.5%]" />
+      <col className="w-[14%]" />
+      <col className="w-[14%]" />
+      <col className="w-[14%]" />
+      <col className="w-[14%]" />
     </colgroup>
   );
 }
 
-export default function FinBalBalanceIvaPageClient({ data, saldosMensuales, esEditor }: Props) {
+function claseObjetivo(estado: EstadoObjetivoRelacionIva | null) {
+  return cn(
+    "celda-datos font-medium",
+    estado === "cumplido" && TEXT_SUCCESS_CLASS,
+    estado === "fact_mas" && TEXT_WARNING_CLASS,
+    estado === "fact_menos" && "text-destructive"
+  );
+}
+
+export default function FinBalBalanceIvaPageClient({
+  data,
+  saldosMensuales,
+  relacionObjetivo,
+  esEditor,
+}: Props) {
   const router = useRouter();
   const { filas, filtros } = data;
   const saldosVisibles = saldosMensuales.filter((fila) => {
@@ -145,16 +170,15 @@ export default function FinBalBalanceIvaPageClient({ data, saldosMensuales, esEd
     },
     { debito: 0, credito: 0, saldo: 0 }
   );
-  const relacionTotalesSaldos = relacionIvaCreditoSobreDebitoPct(
-    totalesSaldos.credito,
-    totalesSaldos.debito
-  );
+  const relacionTotalesSaldos = relacionIvaPct(totalesSaldos.debito, totalesSaldos.credito);
+  const objetivoTotales = estadoObjetivoRelacionIva(relacionTotalesSaldos, relacionObjetivo);
   const acumuladoVisible = saldosVisibles[0]?.saldoAcumulado ?? 0;
   const etiquetaPie = etiquetaTotal(filtros.mes, filtros.anio);
   const [vista, setVista] = useState<VistaBalanceIva>("saldos");
   const [comprobanteVer, setComprobanteVer] = useState<ComprobanteOrigenBalIva>(null);
   const [ajusteParaEliminar, setAjusteParaEliminar] = useState<FilaBalanceIva | null>(null);
   const [eliminando, setEliminando] = useState(false);
+  const [objetivoAbierto, setObjetivoAbierto] = useState(false);
 
   function irAFiltros(mes: number | null, anio: number | null) {
     router.push(
@@ -194,6 +218,14 @@ export default function FinBalBalanceIvaPageClient({ data, saldosMensuales, esEd
             icon={<List />}
             className="w-full justify-start"
             onClick={() => setVista((actual) => (actual === "saldos" ? "detalle" : "saldos"))}
+          />
+          <ToolbarActionButton
+            label="Relación Objetivo"
+            icon={<Target />}
+            className="w-full justify-start"
+            disabled={!esEditor}
+            title={esEditor ? "Relación Objetivo" : "Solo un editor puede guardar el objetivo"}
+            onClick={() => setObjetivoAbierto(true)}
           />
           <ToolbarActionButton
             label="Ajustar Saldo"
@@ -297,6 +329,7 @@ export default function FinBalBalanceIvaPageClient({ data, saldosMensuales, esEd
               <TableHeader>
                 <TableRow>
                   <TableHead>MES - AÑO</TableHead>
+                  <TableHead>OBJETIVO</TableHead>
                   <TableHead className="text-right">RELACIÓN</TableHead>
                   <TableHead className="text-right">DÉBITO</TableHead>
                   <TableHead className="text-right">CRÉDITO</TableHead>
@@ -306,11 +339,16 @@ export default function FinBalBalanceIvaPageClient({ data, saldosMensuales, esEd
               </TableHeader>
               <TableBody>
                 {saldosVisibles.length === 0 ? (
-                  <EmptyTableRow colSpan={6} message="No hay meses de IVA registrados." />
+                  <EmptyTableRow colSpan={7} message="No hay meses de IVA registrados." />
                 ) : (
-                  saldosVisibles.map((fila) => (
+                  saldosVisibles.map((fila) => {
+                    const objetivo = estadoObjetivoRelacionIva(fila.relacionPct, relacionObjetivo);
+                    return (
                     <TableRow key={fila.periodo}>
                       <TableCell className="celda-datos font-medium">{fila.etiqueta}</TableCell>
+                      <TableCell className={claseObjetivo(objetivo)}>
+                        {objetivo ? ETIQUETA_OBJETIVO_RELACION_IVA[objetivo] : ""}
+                      </TableCell>
                       <TableCell className={claseRelacion(fila.relacionPct)}>
                         {textoRelacion(fila.relacionPct)}
                       </TableCell>
@@ -321,7 +359,8 @@ export default function FinBalBalanceIvaPageClient({ data, saldosMensuales, esEd
                         {fmtCx(fila.saldoAcumulado)}
                       </TableCell>
                     </TableRow>
-                  ))
+                    );
+                  })
                 )}
               </TableBody>
             </Table>
@@ -332,6 +371,9 @@ export default function FinBalBalanceIvaPageClient({ data, saldosMensuales, esEd
               <TableFooter>
                 <TableRow className="hover:bg-transparent">
                   <TableCell className="celda-datos font-bold uppercase">{etiquetaPie}</TableCell>
+                  <TableCell className={cn(claseObjetivo(objetivoTotales), "font-bold")}>
+                    {objetivoTotales ? ETIQUETA_OBJETIVO_RELACION_IVA[objetivoTotales] : ""}
+                  </TableCell>
                   <TableCell className={cn(claseRelacion(relacionTotalesSaldos), "font-bold")}>
                     {textoRelacion(relacionTotalesSaldos)}
                   </TableCell>
@@ -492,6 +534,14 @@ export default function FinBalBalanceIvaPageClient({ data, saldosMensuales, esEd
           </AppModal>
         ) : null}
       </Dialog>
+      {objetivoAbierto ? (
+        <RelacionObjetivoBalIvaModal
+          open
+          objetivo={relacionObjetivo}
+          onOpenChange={setObjetivoAbierto}
+          onGuardado={() => router.refresh()}
+        />
+      ) : null}
     </ClassicFilteredTableLayout>
   );
 }

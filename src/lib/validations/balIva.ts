@@ -26,3 +26,21 @@ export const crearAjusteBalIvaSchema = z.object({
 export type CrearAjusteBalIvaInput = z.infer<typeof crearAjusteBalIvaSchema>;
 
 export const eliminarAjusteBalIvaSchema = z.object({ id: prismaCuidSchema });
+
+const pctRelacionObjetivoBalIva = z
+  .number({ message: "Ingresá el porcentaje." })
+  .int("El porcentaje debe ser un número entero.")
+  .min(-100, "El porcentaje no puede ser menor a -100.")
+  .max(100, "El porcentaje no puede ser mayor a 100.");
+
+/** RELACIÓN OBJETIVO: mínimo y máximo, enteros de −100 a 100. */
+export const guardarRelacionObjetivoBalIvaSchema = z
+  .object({
+    minimoPct: pctRelacionObjetivoBalIva,
+    maximoPct: pctRelacionObjetivoBalIva,
+  })
+  .refine((valor) => valor.minimoPct <= valor.maximoPct, {
+    message: "El mínimo no puede ser mayor que el máximo.",
+  });
+
+export type GuardarRelacionObjetivoBalIvaInput = z.infer<typeof guardarRelacionObjetivoBalIvaSchema>;

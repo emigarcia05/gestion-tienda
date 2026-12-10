@@ -3,7 +3,11 @@ import FinBalBalanceIvaPageClient from "@/components/finanzas/FinBalBalanceIvaPa
 import { GP_ROUTES } from "@/lib/gestionProductosRoutes";
 import { PERMISOS, puede } from "@/lib/permisos";
 import { esEditor, getRol } from "@/lib/sesion";
-import { listarBalanceIvaData, listarSaldosMensualesBalIva } from "@/services/balIva.service";
+import {
+  leerRelacionObjetivoBalIva,
+  listarBalanceIvaData,
+  listarSaldosMensualesBalIva,
+} from "@/services/balIva.service";
 
 export const dynamic = "force-dynamic";
 
@@ -17,13 +21,19 @@ export default async function FinBalBalanceIvaPage({ searchParams }: Props) {
     redirect(GP_ROUTES.ayudaVendedor.pxVenta.pxVtaSugerido);
   }
 
-  const [data, saldosMensuales, editor] = await Promise.all([
+  const [data, saldosMensuales, relacionObjetivo, editor] = await Promise.all([
     listarBalanceIvaData(await searchParams),
     listarSaldosMensualesBalIva(),
+    leerRelacionObjetivoBalIva(),
     esEditor(),
   ]);
 
   return (
-    <FinBalBalanceIvaPageClient data={data} saldosMensuales={saldosMensuales} esEditor={editor} />
+    <FinBalBalanceIvaPageClient
+      data={data}
+      saldosMensuales={saldosMensuales}
+      relacionObjetivo={relacionObjetivo}
+      esEditor={editor}
+    />
   );
 }
