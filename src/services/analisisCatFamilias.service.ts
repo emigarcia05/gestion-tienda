@@ -347,11 +347,39 @@ export async function crearCombinacionAnalisisCat(input: {
   return { ok: true };
 }
 
+async function presentacionesValidas(
+  ids: readonly string[],
+): Promise<{ ok: true; ids: string[] } | { ok: false; error: string }> {
+  const unicos = [...new Set(ids)];
+  if (unicos.length === 0) return { ok: true, ids: [] };
+  const filas = await prisma.prodPresentacion.findMany({
+    where: { id: { in: unicos } },
+    select: { id: true },
+  });
+  if (filas.length !== unicos.length) return { ok: false, error: "La presentación no existe." };
+  return { ok: true, ids: unicos };
+}
+
+async function reemplazarPresentacionesCombinacion(combinacionId: string, ids: readonly string[]) {
+  if (ids.length === 0) {
+    await prisma.analisisCatPresentacionCompra.deleteMany({ where: { combinacionId } });
+    return;
+  }
+  await prisma.analisisCatPresentacionCompra.deleteMany({
+    where: { combinacionId, presentacionId: { notIn: [...ids] } },
+  });
+  await prisma.analisisCatPresentacionCompra.createMany({
+    data: ids.map((presentacionId) => ({ combinacionId, presentacionId })),
+    skipDuplicates: true,
+  });
+}
+
 export async function editarCombinacionAnalisisCat(input: {
   id: string;
   rubroId: string;
   subrubroId: string;
   calidadId: string;
+  presentacionIds?: string[];
 }): Promise<{ ok: true } | { ok: false; error: string }> {
   const actual = await prisma.analisisCatCombinacion.findUnique({
     where: { id: input.id },
@@ -369,12 +397,19 @@ export async function editarCombinacionAnalisisCat(input: {
     select: { id: true },
   });
   if (!calidad) return { ok: false, error: "La calidad no existe." };
+  const presentaciones = input.presentacionIds === undefined
+    ? null
+    : await presentacionesValidas(input.presentacionIds);
+  if (presentaciones && !presentaciones.ok) return presentaciones;
 
   const misma =
     actual.idRubro === input.rubroId &&
     actual.idSubRubro === input.subrubroId &&
     actual.idCalidad === input.calidadId;
-  if (misma) return { ok: true };
+  if (misma) {
+    if (presentaciones) await reemplazarPresentacionesCombinacion(actual.id, presentaciones.ids);
+    return { ok: true };
+  }
 
   const ya = await prisma.analisisCatCombinacion.findFirst({
     where: {
@@ -420,6 +455,7 @@ export async function editarCombinacionAnalisisCat(input: {
       idCalidad: input.calidadId,
     },
   });
+  if (presentaciones) await reemplazarPresentacionesCombinacion(actual.id, presentaciones.ids);
   return { ok: true };
 }
 
@@ -556,6 +592,42 @@ export async function listarPresentacionesAnalisisCatCompra(): Promise<Presentac
     select: { id: true, texto: true },
   });
   return filas.map((fila) => ({ id: fila.id, texto: fila.texto }));
+}
+
+export type PresentacionCompraDeCombinacion = PresentacionAnalisisCat & {
+  combinacionId: string;
+};
+
+/** Presentaciones elegidas en EDITAR COMBINACIÓN, de menor volumen a mayor. */
+export async function listarPresentacionesCompraPorCombinacion(): Promise<PresentacionCompraDeCombinacion[]> {
+  const filas = await prisma.analisisCatPresentacionCompra.findMany({
+    select: {
+      combinacionId: true,
+      presentacion: { select: { id: true, texto: true, presentacionNumerica: true } },
+    },
+  });
+  const vistas = new Set<string>();
+  const salida: (PresentacionCompraDeCombinacion & { numero: number })[] = [];
+  for (const fila of filas) {
+    if (!fila.presentacion) continue;
+    const clave = `${fila.combinacionId}:${fila.presentacion.id}`;
+    if (vistas.has(clave)) continue;
+    vistas.add(clave);
+    salida.push({
+      combinacionId: fila.combinacionId,
+      id: fila.presentacion.id,
+      texto: fila.presentacion.texto,
+      numero: Number(fila.presentacion.presentacionNumerica),
+    });
+  }
+  salida.sort(
+    (a, b) => a.numero - b.numero || a.texto.localeCompare(b.texto, "es"),
+  );
+  return salida.map((fila) => ({
+    combinacionId: fila.combinacionId,
+    id: fila.id,
+    texto: fila.texto,
+  }));
 }
 
 /** Ítems sueltos de `proveedores_prod_lista` asignados a la comparación, del costo más bajo al más alto. */

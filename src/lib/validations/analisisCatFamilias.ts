@@ -78,4 +78,6 @@ export const quitarCombinacionAnalisisCatSchema = z.object({
 
 export const editarCombinacionAnalisisCatSchema = crearCombinacionAnalisisCatSchema.extend({
   id: catalogoIdSchema,
+  /** Solo Comp. Para Compra. Ausente en Comp. Para Vta.: no toca las presentaciones. */
+  presentacionIds: z.array(catalogoIdSchema).max(40).optional(),
 });

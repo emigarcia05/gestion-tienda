@@ -4,6 +4,7 @@ import { Dialog } from "@/components/ui/dialog";
 import AppModal from "@/components/shared/AppModal";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import FiltroMultiSelect from "@/components/shared/FiltroMultiSelect";
 import {
   Select,
   SelectContent,
@@ -13,6 +14,7 @@ import {
 } from "@/components/ui/select";
 import type {
   CalidadAnalisisCat,
+  PresentacionAnalisisCat,
   RubroAnalisisCat,
   SubrubroAnalisisCat,
 } from "@/services/analisisCatFamilias.service";
@@ -33,6 +35,11 @@ interface Props {
   onElegirRubro: (id: string) => void;
   onElegirSubrubro: (id: string) => void;
   onElegirCalidad: (id: string) => void;
+  /** Solo EDITAR COMBINACIÓN de Comp. Para Compra. */
+  mostrarPresentaciones?: boolean;
+  presentaciones?: PresentacionAnalisisCat[];
+  presentacionIds?: string[];
+  onElegirPresentaciones?: (ids: string[]) => void;
   onGuardar: () => void;
 }
 
@@ -52,6 +59,10 @@ export default function NuevaCombinacionAnalisisCatModal({
   onElegirRubro,
   onElegirSubrubro,
   onElegirCalidad,
+  mostrarPresentaciones = false,
+  presentaciones = [],
+  presentacionIds = [],
+  onElegirPresentaciones,
   onGuardar,
 }: Props) {
   const listo = rubroId !== "" && subrubroId !== "" && calidadId !== "";
@@ -130,6 +141,22 @@ export default function NuevaCombinacionAnalisisCatModal({
               </SelectContent>
             </Select>
           </div>
+          {mostrarPresentaciones ? (
+            <div className="flex flex-col gap-1.5">
+              <Label>PRESENTACIÓN</Label>
+              <FiltroMultiSelect
+                opciones={presentaciones.map((presentacion) => ({
+                  value: presentacion.id,
+                  label: presentacion.texto,
+                }))}
+                selected={presentacionIds}
+                onChange={(ids) => onElegirPresentaciones?.(ids)}
+                placeholder="PRESENTACIÓN"
+                ariaLabel="PRESENTACIÓN"
+                disabled={pending}
+              />
+            </div>
+          ) : null}
         </div>
       </AppModal>
     </Dialog>

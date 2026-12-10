@@ -55,6 +55,7 @@ import {
 } from "@/services/analisisCatFamilias.service";
 
 const PATH = GP_ROUTES.analisisPrecios.compCategorias.comparacion;
+const PATH_COMPRA = APP_ROUTES.administrador.proveedores.analisisCatCompra;
 
 function sinPermiso(): ActionResult<never> {
   return { ok: false, error: "No tenés permiso para ver esta comparación." };
@@ -117,6 +118,7 @@ export async function editarCombinacionAnalisisCatAction(raw: unknown): Promise<
   const res = await editarCombinacionAnalisisCat(parsed.data);
   if (!res.ok) return res;
   revalidatePath(PATH);
+  revalidatePath(PATH_COMPRA);
   return { ok: true, data: undefined };
 }
 
@@ -167,8 +169,6 @@ export async function listarItemsCompraAnalisisCatAction(
   );
   return { ok: true, data };
 }
-
-const PATH_COMPRA = APP_ROUTES.administrador.proveedores.analisisCatCompra;
 
 export async function buscarItemsProveedorAnalisisCatAction(
   raw: unknown,

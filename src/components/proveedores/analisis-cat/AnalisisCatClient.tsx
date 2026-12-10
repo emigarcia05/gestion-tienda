@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, Check, Info, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, Info, ListTree, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
@@ -78,6 +78,7 @@ import type {
   FamiliaPrioridadAnalisisCat,
   ItemCompraAnalisisCat,
   PresentacionAnalisisCat,
+  PresentacionCompraDeCombinacion,
   RubroAnalisisCat,
   SubrubroAnalisisCat,
 } from "@/services/analisisCatFamilias.service";
@@ -87,6 +88,8 @@ interface Props {
   calidades: CalidadAnalisisCat[];
   /** Catálogo de `prod_presentaciones`. Solo lo usa Comp. Para Compra. */
   presentaciones?: PresentacionAnalisisCat[];
+  /** Presentaciones que ya tienen ítems en cada comparación. Solo Comp. Para Compra. */
+  presentacionesPorCombinacion?: PresentacionCompraDeCombinacion[];
   rol: Rol;
   /** Venta compara margen. Compra compara costo y proveedor, sobre las mismas categorías. */
   modo?: "venta" | "compra";
@@ -160,6 +163,7 @@ export default function AnalisisCatClient({
   combinaciones: combinacionesIniciales,
   calidades,
   presentaciones = [],
+  presentacionesPorCombinacion = [],
   rol,
   modo = "venta",
 }: Props) {
@@ -170,6 +174,9 @@ export default function AnalisisCatClient({
   const [familias, setFamilias] = useState<FamiliaPrioridadAnalisisCat[]>([]);
   const [itemsCompra, setItemsCompra] = useState<ItemCompraAnalisisCat[]>([]);
   const [presentacionCompraId, setPresentacionCompraId] = useState(PRESENTACION_NINGUNA);
+  const [presentacionesAbiertasId, setPresentacionesAbiertasId] = useState<string | null>(null);
+  const [presentacionesGuardadas, setPresentacionesGuardadas] = useState(presentacionesPorCombinacion);
+  const [presentacionComboIds, setPresentacionComboIds] = useState<string[]>([]);
   const [baseCompraId, setBaseCompraId] = useState<string | null>(null);
   const [infoCalculo, setInfoCalculo] = useState<InfoCalculoFamiliaAnalisisCat | null>(null);
   const [cargandoFamilias, setCargandoFamilias] = useState(false);
@@ -202,6 +209,15 @@ export default function AnalisisCatClient({
     onDebouncedSearch: setConsulta,
   });
 
+  const presentacionesDeCombinacion = useMemo(() => {
+    const mapa = new Map<string, PresentacionAnalisisCat[]>();
+    for (const fila of presentacionesGuardadas) {
+      const lista = mapa.get(fila.combinacionId) ?? [];
+      lista.push({ id: fila.id, texto: fila.texto });
+      mapa.set(fila.combinacionId, lista);
+    }
+    return mapa;
+  }, [presentacionesGuardadas]);
   const comparacion = combinaciones.find((fila) => fila.id === comparacionId) ?? null;
   const itemsVisibles = useMemo(
     () => (esCompra ? filtrarItemsCompraPorPresentacion(itemsCompra, presentacionCompraId) : []),
@@ -296,6 +312,7 @@ export default function AnalisisCatClient({
     subrubro: string,
     calidad: string,
     elegirPresentacion = false,
+    presentacionFija?: string,
   ) => {
     setCargandoFamilias(true);
     if (esCompra) {
@@ -312,8 +329,10 @@ export default function AnalisisCatClient({
         setBaseCompraId(null);
         return;
       }
-      let presentacion = elegirPresentacion ? presentacionInicial(res.data) : presentacionCompraId;
+      let presentacion = presentacionFija
+        ?? (elegirPresentacion ? presentacionInicial(res.data) : presentacionCompraId);
       if (
+        !presentacionFija &&
         presentacion === PRESENTACION_SIN &&
         !res.data.some((item) => item.presentacionId == null)
       ) {
@@ -352,8 +371,20 @@ export default function AnalisisCatClient({
     void cargarFamilias(fila.rubro.id, fila.subrubro.id, fila.calidad.id, true);
   }
 
+  function alternarPresentaciones(id: string, cantidad: number) {
+    if (cantidad === 0) return;
+    setPresentacionesAbiertasId((actual) => (actual === id ? null : id));
+  }
+
+  function elegirPresentacionDeFila(fila: CombinacionAnalisisCat, presentacionId: string) {
+    setComparacionId(fila.id);
+    setPresentacionCompraId(presentacionId);
+    void cargarFamilias(fila.rubro.id, fila.subrubro.id, fila.calidad.id, false, presentacionId);
+  }
+
   async function abrirCombinacion() {
     setCombinacionEditandoId(null);
+    setPresentacionComboIds([]);
     setRubroComboId("");
     setSubrubroComboId("");
     setCalidadComboId("");
@@ -387,6 +418,11 @@ export default function AnalisisCatClient({
 
   async function abrirEditarCombinacion(fila: CombinacionAnalisisCat) {
     setCombinacionEditandoId(fila.id);
+    setPresentacionComboIds(
+      presentacionesGuardadas
+        .filter((presentacion) => presentacion.combinacionId === fila.id)
+        .map((presentacion) => presentacion.id),
+    );
     setRubroComboId(fila.rubro.id);
     setSubrubroComboId(fila.subrubro.id);
     setCalidadComboId(fila.calidad.id);
@@ -422,7 +458,11 @@ export default function AnalisisCatClient({
       calidadId: calidadComboId,
     };
     const res = combinacionEditandoId
-      ? await editarCombinacionAnalisisCatAction({ id: combinacionEditandoId, ...payload })
+      ? await editarCombinacionAnalisisCatAction({
+          id: combinacionEditandoId,
+          ...payload,
+          ...(esCompra ? { presentacionIds: presentacionComboIds } : {}),
+        })
       : await crearCombinacionAnalisisCatAction(payload);
     if (!res.ok) {
       setGuardandoCombinacion(false);
@@ -440,6 +480,17 @@ export default function AnalisisCatClient({
     const idEditada = combinacionEditandoId;
     setCombinacionEditandoId(null);
     if (idEditada) {
+      if (esCompra) {
+        const orden = new Map(presentaciones.map((presentacion, indice) => [presentacion.id, indice]));
+        const textos = new Map(presentaciones.map((presentacion) => [presentacion.id, presentacion.texto]));
+        setPresentacionesGuardadas((actual) => [
+          ...actual.filter((fila) => fila.combinacionId !== idEditada),
+          ...presentacionComboIds
+            .filter((id) => textos.has(id))
+            .map((id) => ({ combinacionId: idEditada, id, texto: textos.get(id) ?? "" }))
+            .sort((a, b) => (orden.get(a.id) ?? 0) - (orden.get(b.id) ?? 0)),
+        ]);
+      }
       const editada = lista.data.find((fila) => fila.id === idEditada);
       if (editada) elegirComparacion(editada);
       return;
@@ -467,6 +518,8 @@ export default function AnalisisCatClient({
       return;
     }
     setCombinaciones(lista.data);
+    setPresentacionesGuardadas((actual) => actual.filter((fila) => fila.combinacionId !== id));
+    setPresentacionesAbiertasId((actual) => (actual === id ? null : actual));
     if (comparacionId === id) {
       setComparacionId(null);
       setFamilias([]);
@@ -680,7 +733,7 @@ export default function AnalisisCatClient({
                     <TableHead>RUBRO</TableHead>
                     <TableHead>SUBRUBRO</TableHead>
                     <TableHead>CALIDAD</TableHead>
-                    {puedeEditar ? <TableHead className="w-24" /> : null}
+                    {puedeEditar ? <TableHead className={esCompra ? "w-32" : "w-24"} /> : null}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -692,60 +745,120 @@ export default function AnalisisCatClient({
                   ) : visibles.length === 0 ? (
                     <EmptyTableRow colSpan={columnasComparacion} message="Ninguna comparación coincide con la búsqueda." />
                   ) : (
-                    visibles.map((fila) => (
-                      <TableRow
-                        key={fila.id}
-                        className={cn(
-                          "cursor-pointer",
-                          fila.id === comparacionId && CATALOGO_FINDER_ROW_SELECTED_CLASS,
-                        )}
-                        onClick={() => elegirComparacion(fila)}
-                      >
-                        <TableCell className="celda-datos">{fila.rubro.nombre}</TableCell>
-                        <TableCell className="celda-datos">{fila.subrubro.nombre}</TableCell>
-                        <TableCell className="celda-datos">{fila.calidad.nombre}</TableCell>
-                        {puedeEditar ? (
-                          <TableCell className="celda-datos celda-datos--accion-relleno-fila">
-                            <div className={TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS}>
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                className={cn(TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS, "!h-7 !w-7 !p-1")}
-                                title="Editar"
-                                aria-label={`Editar ${fila.rubro.nombre}`}
-                                disabled={quitarCombinacionPendingId != null}
-                                onClick={(event) => {
-                                  event.stopPropagation();
-                                  void abrirEditarCombinacion(fila);
-                                }}
-                              >
-                                <Pencil className={TABLE_ROW_ACTION_ICON_CLASS} aria-hidden />
-                              </Button>
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                className={cn(TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS, "!h-7 !w-7 !p-1")}
-                                title="Quitar"
-                                aria-label={`Quitar ${fila.rubro.nombre}`}
-                                disabled={quitarCombinacionPendingId != null}
-                                onClick={(event) => {
-                                  event.stopPropagation();
-                                  void quitarCombinacion(fila.id);
-                                }}
-                              >
-                                {quitarCombinacionPendingId === fila.id ? (
-                                  <Loader2 className={cn(TABLE_ROW_ACTION_ICON_CLASS, "animate-spin")} aria-hidden />
-                                ) : (
-                                  <Trash2 className={TABLE_ROW_ACTION_ICON_CLASS} aria-hidden />
-                                )}
-                              </Button>
-                            </div>
-                          </TableCell>
-                        ) : null}
-                      </TableRow>
-                    ))
+                    visibles.flatMap((fila) => {
+                      const presentacionesFila = esCompra
+                        ? (presentacionesDeCombinacion.get(fila.id) ?? [])
+                        : [];
+                      const abiertas = esCompra && presentacionesAbiertasId === fila.id;
+                      const padreActivo =
+                        fila.id === comparacionId &&
+                        !presentacionesFila.some((presentacion) => presentacion.id === presentacionCompraId);
+                      const filas = [
+                        <TableRow
+                          key={fila.id}
+                          className={cn(
+                            "cursor-pointer",
+                            padreActivo && CATALOGO_FINDER_ROW_SELECTED_CLASS,
+                          )}
+                          onClick={() => elegirComparacion(fila)}
+                        >
+                          <TableCell className="celda-datos">{fila.rubro.nombre}</TableCell>
+                          <TableCell className="celda-datos">{fila.subrubro.nombre}</TableCell>
+                          <TableCell className="celda-datos">{fila.calidad.nombre}</TableCell>
+                          {puedeEditar ? (
+                            <TableCell className="celda-datos celda-datos--accion-relleno-fila">
+                              <div className={TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS}>
+                                {esCompra ? (
+                                  <span className="inline-flex" onClick={(event) => event.stopPropagation()}>
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon"
+                                    className={cn(TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS, "!h-7 !w-7 !p-1")}
+                                    title={
+                                      presentacionesFila.length === 0
+                                        ? "Sin presentaciones"
+                                        : abiertas
+                                          ? "Ocultar presentaciones"
+                                          : "Presentaciones"
+                                    }
+                                    aria-label={
+                                      presentacionesFila.length === 0
+                                        ? `Sin presentaciones en ${fila.rubro.nombre}`
+                                        : `Presentaciones de ${fila.rubro.nombre}`
+                                    }
+                                    aria-expanded={presentacionesFila.length > 0 ? abiertas : undefined}
+                                    disabled={presentacionesFila.length === 0 || quitarCombinacionPendingId != null}
+                                    onClick={(event) => {
+                                      event.stopPropagation();
+                                      alternarPresentaciones(fila.id, presentacionesFila.length);
+                                    }}
+                                  >
+                                    <ListTree className={TABLE_ROW_ACTION_ICON_CLASS} aria-hidden />
+                                  </Button>
+                                  </span>
+                                ) : null}
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="icon"
+                                  className={cn(TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS, "!h-7 !w-7 !p-1")}
+                                  title="Editar"
+                                  aria-label={`Editar ${fila.rubro.nombre}`}
+                                  disabled={quitarCombinacionPendingId != null}
+                                  onClick={(event) => {
+                                    event.stopPropagation();
+                                    void abrirEditarCombinacion(fila);
+                                  }}
+                                >
+                                  <Pencil className={TABLE_ROW_ACTION_ICON_CLASS} aria-hidden />
+                                </Button>
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="icon"
+                                  className={cn(TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS, "!h-7 !w-7 !p-1")}
+                                  title="Quitar"
+                                  aria-label={`Quitar ${fila.rubro.nombre}`}
+                                  disabled={quitarCombinacionPendingId != null}
+                                  onClick={(event) => {
+                                    event.stopPropagation();
+                                    void quitarCombinacion(fila.id);
+                                  }}
+                                >
+                                  {quitarCombinacionPendingId === fila.id ? (
+                                    <Loader2 className={cn(TABLE_ROW_ACTION_ICON_CLASS, "animate-spin")} aria-hidden />
+                                  ) : (
+                                    <Trash2 className={TABLE_ROW_ACTION_ICON_CLASS} aria-hidden />
+                                  )}
+                                </Button>
+                              </div>
+                            </TableCell>
+                          ) : null}
+                        </TableRow>,
+                      ];
+                      if (!abiertas) return filas;
+                      for (const presentacion of presentacionesFila) {
+                        filas.push(
+                          <TableRow
+                            key={`${fila.id}-${presentacion.id}`}
+                            className={cn(
+                              "cursor-pointer",
+                              fila.id === comparacionId &&
+                                presentacionCompraId === presentacion.id &&
+                                CATALOGO_FINDER_ROW_SELECTED_CLASS,
+                            )}
+                            onClick={() => elegirPresentacionDeFila(fila, presentacion.id)}
+                          >
+                            <TableCell className="celda-datos pl-6">{presentacion.texto}</TableCell>
+                            <TableCell className="celda-datos">{fila.subrubro.nombre}</TableCell>
+                            <TableCell className="celda-datos">{fila.calidad.nombre}</TableCell>
+                            {puedeEditar ? <TableCell className="celda-datos" /> : null}
+                          </TableRow>,
+                        );
+                      }
+                      return filas;
+                    })
                   )}
                 </TableBody>
               </Table>
@@ -1091,6 +1204,10 @@ export default function AnalisisCatClient({
           setCalidadComboId("");
         }}
         onElegirCalidad={setCalidadComboId}
+        mostrarPresentaciones={esCompra && combinacionEditandoId != null}
+        presentaciones={presentaciones}
+        presentacionIds={presentacionComboIds}
+        onElegirPresentaciones={setPresentacionComboIds}
         onGuardar={() => void guardarCombinacion()}
       />
       <AgregarFamiliaAnalisisCatModal
