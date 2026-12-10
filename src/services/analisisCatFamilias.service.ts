@@ -538,7 +538,10 @@ export async function listarFamiliasPrioridadAnalisisCat(
 export type ItemProveedorDisponibleAnalisisCat = {
   /** `proveedores_prod_lista.cod_ext`. */
   id: string;
+  /** Nombre completo. Lo usa el modal de alta. */
   proveedor: string;
+  /** `proveedores.prefijo`. Vacío si no tiene. */
+  proveedorPrefijo: string;
   marca: string;
   descripcion: string;
   /** `px_compra_final_sin_iva`. `null` si no hay costo. */
@@ -566,11 +569,12 @@ function filaItemProveedor(item: {
   descripcionProveedor: string;
   marca: string | null;
   pxCompraFinalSinIva: unknown;
-  proveedor: { nombre: string };
+  proveedor: { nombre: string; prefijo: string | null };
 }): ItemProveedorDisponibleAnalisisCat {
   return {
     id: item.codExt,
     proveedor: item.proveedor.nombre,
+    proveedorPrefijo: item.proveedor.prefijo?.trim() ?? "",
     marca: item.marca?.trim() ?? "",
     descripcion: item.descripcionProveedor.trim(),
     costo: costoListaProveedor(item.pxCompraFinalSinIva),
@@ -582,7 +586,7 @@ const SELECT_ITEM_PROVEEDOR = {
   descripcionProveedor: true,
   marca: true,
   pxCompraFinalSinIva: true,
-  proveedor: { select: { nombre: true } },
+  proveedor: { select: { nombre: true, prefijo: true } },
 } as const;
 
 /** Catálogo de `prod_presentaciones`, de menor volumen a mayor. Solo Comp. Para Compra. */

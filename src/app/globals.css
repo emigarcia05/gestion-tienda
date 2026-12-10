@@ -1418,6 +1418,28 @@
   align-items: center;
   justify-content: center;
 }
+.tabla-gestion-compacta tbody td .tabla-head-paso-controles {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  width: 100%;
+}
+.tabla-gestion-compacta tbody td button.tabla-head-paso-btn:not(.tabla-check-toggle) {
+  width: 1rem !important;
+  min-width: 1rem !important;
+  height: 1rem !important;
+  max-height: 1rem !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--foreground);
+}
+.tabla-gestion-compacta tbody td button.tabla-head-paso-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
 .tabla-gestion-compacta tbody td button:not(.tabla-check-toggle):not(.tabla-row-btn-filled-brand) svg {
   width: 0.875rem;
   height: 0.875rem;
