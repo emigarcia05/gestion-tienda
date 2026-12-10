@@ -8,7 +8,7 @@ import { listarBalanceIvaData, listarSaldosMensualesBalIva } from "@/services/ba
 export const dynamic = "force-dynamic";
 
 interface Props {
-  searchParams: Promise<{ periodo?: string }>;
+  searchParams: Promise<{ mes?: string; anio?: string }>;
 }
 
 export default async function FinBalBalanceIvaPage({ searchParams }: Props) {

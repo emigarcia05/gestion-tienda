@@ -42,6 +42,7 @@ import {
 } from "@/components/ui/table";
 import { APP_ROUTES } from "@/lib/appRoutes";
 import { fmtCx, hrefCxMercVend } from "@/lib/balCxMercVend";
+import { etiquetaMesEstPorProd } from "@/lib/estPorProdPeriodo";
 import { formatIsoYmdDdMmYyyyArgentina } from "@/lib/fechaArgentina";
 import {
   TABLE_ROW_ACTION_ICON_CLASS,
@@ -49,12 +50,20 @@ import {
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
-import type {
-  BalanceIvaData,
-  ComprobanteOrigenBalIva,
-  FilaBalanceIva,
-  FilaSaldoMensualBalIva,
+import {
+  relacionIvaCreditoSobreDebitoPct,
+  type BalanceIvaData,
+  type ComprobanteOrigenBalIva,
+  type FilaBalanceIva,
+  type FilaSaldoMensualBalIva,
 } from "@/services/balIva.service";
+
+const FILTRO_VACIO = "todos";
+
+const MESES_FILTRO = Array.from({ length: 12 }, (_, i) => {
+  const mes = i + 1;
+  return { value: String(mes), label: etiquetaMesEstPorProd(mes).toLocaleUpperCase("es-AR") };
+});
 
 const BASE_PATH = APP_ROUTES.finanzas.balance.balanceIva;
 
@@ -90,16 +99,70 @@ function claseImporte(n: number) {
   return cn(TD_NUM, n < 0 && "text-destructive");
 }
 
+function textoRelacion(pct: number | null): string {
+  return pct == null ? "" : `${pct}%`;
+}
+
+function claseRelacion(pct: number | null) {
+  return cn(TD_NUM, pct != null && pct < 0 && "text-destructive");
+}
+
+function etiquetaTotal(mes: number | null, anio: number | null): string {
+  if (mes != null && anio != null) return "TOTAL DEL MES";
+  if (anio != null) return "TOTAL DEL AÑO";
+  return "TOTAL";
+}
+
+function ColgroupSaldosIva() {
+  return (
+    <colgroup>
+      <col className="w-[22%]" />
+      <col className="w-[12%]" />
+      <col className="w-[16.5%]" />
+      <col className="w-[16.5%]" />
+      <col className="w-[16.5%]" />
+      <col className="w-[16.5%]" />
+    </colgroup>
+  );
+}
+
 export default function FinBalBalanceIvaPageClient({ data, saldosMensuales, esEditor }: Props) {
   const router = useRouter();
-  const { filas, filtros, periodoDefault } = data;
+  const { filas, filtros } = data;
+  const saldosVisibles = saldosMensuales.filter((fila) => {
+    const anioFila = Number(fila.periodo.slice(0, 4));
+    const mesFila = Number(fila.periodo.slice(5, 7));
+    if (filtros.anio != null && anioFila !== filtros.anio) return false;
+    if (filtros.mes != null && mesFila !== filtros.mes) return false;
+    return true;
+  });
+  const totalesSaldos = saldosVisibles.reduce(
+    (acc, fila) => {
+      acc.debito += fila.debito;
+      acc.credito += fila.credito;
+      acc.saldo += fila.saldo;
+      return acc;
+    },
+    { debito: 0, credito: 0, saldo: 0 }
+  );
+  const relacionTotalesSaldos = relacionIvaCreditoSobreDebitoPct(
+    totalesSaldos.credito,
+    totalesSaldos.debito
+  );
+  const acumuladoVisible = saldosVisibles[0]?.saldoAcumulado ?? 0;
+  const etiquetaPie = etiquetaTotal(filtros.mes, filtros.anio);
   const [vista, setVista] = useState<VistaBalanceIva>("saldos");
   const [comprobanteVer, setComprobanteVer] = useState<ComprobanteOrigenBalIva>(null);
   const [ajusteParaEliminar, setAjusteParaEliminar] = useState<FilaBalanceIva | null>(null);
   const [eliminando, setEliminando] = useState(false);
 
-  function irAPeriodo(periodo: string) {
-    router.push(hrefCxMercVend(BASE_PATH, periodo === periodoDefault ? {} : { periodo }));
+  function irAFiltros(mes: number | null, anio: number | null) {
+    router.push(
+      hrefCxMercVend(BASE_PATH, {
+        mes: mes == null ? "" : String(mes),
+        anio: anio == null ? "" : String(anio),
+      })
+    );
   }
 
   async function handleConfirmarBorrado() {
@@ -149,22 +212,26 @@ export default function FinBalBalanceIvaPageClient({ data, saldosMensuales, esEd
         </>
       }
       filters={
-        vista === "detalle" ? (
         <FilterBar className="filtros-contenedor-tienda bg-card">
           <FilterRowSelection>
             <FilaFiltrosDesplegables columnas={5}>
               <FiltroIndividualContainer
                 className={FILTER_SELECT_WRAPPER_CLASS}
-                activo={filtros.periodo !== periodoDefault}
-                onLimpiar={() => irAPeriodo(periodoDefault)}
+                activo={filtros.mes != null}
+                onLimpiar={() => irAFiltros(null, filtros.anio)}
               >
-                <Select value={filtros.periodo} onValueChange={irAPeriodo}>
+                <Select
+                  value={filtros.mes == null ? FILTRO_VACIO : String(filtros.mes)}
+                  onValueChange={(value) =>
+                    irAFiltros(value === FILTRO_VACIO ? null : Number(value), filtros.anio)
+                  }
+                >
                   <SelectTrigger
-                    id="filtro-balance-iva-fecha"
+                    id="filtro-balance-iva-mes"
                     className={SELECT_TRIGGER_FILTER_CLASS}
-                    aria-label="Fecha"
+                    aria-label="Mes"
                   >
-                    <SelectValue placeholder="FECHA" />
+                    <SelectValue placeholder="MES" />
                   </SelectTrigger>
                   <SelectContent
                     position="popper"
@@ -172,60 +239,118 @@ export default function FinBalBalanceIvaPageClient({ data, saldosMensuales, esEd
                     align="start"
                     className="select-content-filtro max-h-60"
                   >
-                    {data.periodos.map((p) => (
-                      <SelectItem key={p.value} value={p.value}>
-                        {p.label}
+                    <SelectItem value={FILTRO_VACIO}>MES</SelectItem>
+                    {MESES_FILTRO.map((mes) => (
+                      <SelectItem key={mes.value} value={mes.value}>
+                        {mes.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </FiltroIndividualContainer>
+              <FiltroIndividualContainer
+                className={FILTER_SELECT_WRAPPER_CLASS}
+                activo={filtros.anio != null}
+                onLimpiar={() => irAFiltros(filtros.mes, null)}
+              >
+                <Select
+                  value={filtros.anio == null ? FILTRO_VACIO : String(filtros.anio)}
+                  onValueChange={(value) =>
+                    irAFiltros(filtros.mes, value === FILTRO_VACIO ? null : Number(value))
+                  }
+                >
+                  <SelectTrigger
+                    id="filtro-balance-iva-anio"
+                    className={SELECT_TRIGGER_FILTER_CLASS}
+                    aria-label="Año"
+                  >
+                    <SelectValue placeholder="AÑO" />
+                  </SelectTrigger>
+                  <SelectContent
+                    position="popper"
+                    side="bottom"
+                    align="start"
+                    className="select-content-filtro max-h-60"
+                  >
+                    <SelectItem value={FILTRO_VACIO}>AÑO</SelectItem>
+                    {data.anios.map((anio) => (
+                      <SelectItem key={anio} value={String(anio)}>
+                        {anio}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </FiltroIndividualContainer>
               <div className={cn(FILTER_INLINE_ACTION_SLOT_CLASS, "col-span-2 gap-2")}>
-                <LimpiarFiltrosButton onClick={() => irAPeriodo(periodoDefault)} />
+                <LimpiarFiltrosButton onClick={() => irAFiltros(null, null)} />
               </div>
             </FilaFiltrosDesplegables>
           </FilterRowSelection>
         </FilterBar>
-      ) : undefined
       }
     >
       {vista === "saldos" ? (
-        <div className="contenedor-tabla-gestion flex min-h-0 flex-1 flex-col overflow-hidden">
-          <Table variant="compact" className="tabla-gestion-compacta w-full">
-            <colgroup>
-              <col className="w-[28%]" />
-              <col className="w-[18%]" />
-              <col className="w-[18%]" />
-              <col className="w-[18%]" />
-              <col className="w-[18%]" />
-            </colgroup>
-            <TableHeader>
-              <TableRow>
-                <TableHead>MES - AÑO</TableHead>
-                <TableHead className="text-right">DÉBITO</TableHead>
-                <TableHead className="text-right">CRÉDITO</TableHead>
-                <TableHead className="text-right">SALDO</TableHead>
-                <TableHead className="text-right">SALDO ACUMULADO</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {saldosMensuales.length === 0 ? (
-                <EmptyTableRow colSpan={5} message="No hay meses de IVA registrados." />
-              ) : (
-                saldosMensuales.map((fila) => (
-                  <TableRow key={fila.periodo}>
-                    <TableCell className="celda-datos font-medium">{fila.etiqueta}</TableCell>
-                    <TableCell className={claseImporte(fila.debito)}>{fmtCx(fila.debito)}</TableCell>
-                    <TableCell className={claseImporte(fila.credito)}>{fmtCx(fila.credito)}</TableCell>
-                    <TableCell className={claseImporte(fila.saldo)}>{fmtCx(fila.saldo)}</TableCell>
-                    <TableCell className={claseImporte(fila.saldoAcumulado)}>
-                      {fmtCx(fila.saldoAcumulado)}
-                    </TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
+        <div className="contenedor-tabla-gestion contenedor-tabla-gestion--pie-fijo flex min-h-0 flex-1 flex-col overflow-hidden">
+          <div className="contenedor-tabla-gestion--pie-fijo-scroll">
+            <Table variant="compact" className="tabla-gestion-compacta w-full">
+              <ColgroupSaldosIva />
+              <TableHeader>
+                <TableRow>
+                  <TableHead>MES - AÑO</TableHead>
+                  <TableHead className="text-right">RELACIÓN</TableHead>
+                  <TableHead className="text-right">DÉBITO</TableHead>
+                  <TableHead className="text-right">CRÉDITO</TableHead>
+                  <TableHead className="text-right">SALDO</TableHead>
+                  <TableHead className="text-right">SALDO ACUMULADO</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {saldosVisibles.length === 0 ? (
+                  <EmptyTableRow colSpan={6} message="No hay meses de IVA registrados." />
+                ) : (
+                  saldosVisibles.map((fila) => (
+                    <TableRow key={fila.periodo}>
+                      <TableCell className="celda-datos font-medium">{fila.etiqueta}</TableCell>
+                      <TableCell className={claseRelacion(fila.relacionPct)}>
+                        {textoRelacion(fila.relacionPct)}
+                      </TableCell>
+                      <TableCell className={claseImporte(fila.debito)}>{fmtCx(fila.debito)}</TableCell>
+                      <TableCell className={claseImporte(fila.credito)}>{fmtCx(fila.credito)}</TableCell>
+                      <TableCell className={claseImporte(fila.saldo)}>{fmtCx(fila.saldo)}</TableCell>
+                      <TableCell className={claseImporte(fila.saldoAcumulado)}>
+                        {fmtCx(fila.saldoAcumulado)}
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
+          <div className="contenedor-tabla-gestion--pie-fijo-pie">
+            <Table variant="compact" className="tabla-gestion-compacta w-full">
+              <ColgroupSaldosIva />
+              <TableFooter>
+                <TableRow className="hover:bg-transparent">
+                  <TableCell className="celda-datos font-bold uppercase">{etiquetaPie}</TableCell>
+                  <TableCell className={cn(claseRelacion(relacionTotalesSaldos), "font-bold")}>
+                    {textoRelacion(relacionTotalesSaldos)}
+                  </TableCell>
+                  <TableCell className={cn(claseImporte(totalesSaldos.debito), "font-bold")}>
+                    {fmtCx(totalesSaldos.debito)}
+                  </TableCell>
+                  <TableCell className={cn(claseImporte(totalesSaldos.credito), "font-bold")}>
+                    {fmtCx(totalesSaldos.credito)}
+                  </TableCell>
+                  <TableCell className={cn(claseImporte(totalesSaldos.saldo), "font-bold")}>
+                    {fmtCx(totalesSaldos.saldo)}
+                  </TableCell>
+                  <TableCell className={cn(claseImporte(acumuladoVisible), "font-bold")}>
+                    {fmtCx(acumuladoVisible)}
+                  </TableCell>
+                </TableRow>
+              </TableFooter>
+            </Table>
+          </div>
         </div>
       ) : (
       <div className="contenedor-tabla-gestion contenedor-tabla-gestion--pie-fijo flex min-h-0 flex-1 flex-col overflow-hidden">
@@ -245,7 +370,7 @@ export default function FinBalBalanceIvaPageClient({ data, saldosMensuales, esEd
           </TableHeader>
           <TableBody>
             {filas.length === 0 ? (
-              <EmptyTableRow colSpan={7} message="No hay movimientos de IVA en este mes." />
+              <EmptyTableRow colSpan={7} message="No hay movimientos de IVA." />
             ) : (
               filas.map((f) => (
                 <TableRow key={f.id}>
@@ -290,7 +415,7 @@ export default function FinBalBalanceIvaPageClient({ data, saldosMensuales, esEd
             <TableFooter>
               <TableRow className="hover:bg-transparent">
                 <TableCell colSpan={3} className="celda-datos font-bold uppercase">
-                  TOTAL DEL MES
+                  {etiquetaPie}
                 </TableCell>
                 <TableCell className={cn(claseImporte(data.totalDebito), "font-bold")}>
                   {fmtCx(data.totalDebito)}

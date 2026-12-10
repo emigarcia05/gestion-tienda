@@ -1,10 +1,10 @@
 import { z } from "zod";
-import { periodoCxMercVendSchema } from "@/lib/validations/balCxMercaderia";
 import { prismaCuidSchema } from "@/lib/validations/common";
 
-/** Query params de Finanzas · Balance · Balance IVA. */
+/** Query params de Finanzas · Balance · Balance IVA. Mes y año son opcionales. */
 export const balIvaParamsSchema = z.object({
-  periodo: periodoCxMercVendSchema,
+  mes: z.string().trim().optional(),
+  anio: z.string().trim().optional(),
 });
 
 export type BalIvaParams = z.infer<typeof balIvaParamsSchema>;

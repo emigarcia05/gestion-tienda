@@ -4,19 +4,11 @@
  */
 import { Prisma, type OrigenBalIva } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import {
-  clavePeriodoEstPorProd,
-  etiquetaMesEstPorProd,
-  parseClavePeriodoEstPorProd,
-} from "@/lib/estPorProdPeriodo";
+import { etiquetaMesEstPorProd } from "@/lib/estPorProdPeriodo";
 import { isoYmdFromPrismaDateOnly, prismaDateOnlyFromIsoYmd } from "@/lib/fechaArgentina";
 import { balIvaParamsSchema, type CrearAjusteBalIvaInput } from "@/lib/validations/balIva";
 import type { ServiceResult } from "@/types/service.types";
-import {
-  opcionesPeriodoCx,
-  rangoFechaPeriodoCx,
-  type OpcionFiltroCxMercVend,
-} from "@/services/balCxMercaderia.service";
+import { rangoFechaPeriodoCx } from "@/services/balCxMercaderia.service";
 import { mesAnioCalendarioArgentina } from "@/services/finBalGastoMensualBalance.service";
 
 /**
@@ -89,10 +81,66 @@ export interface BalanceIvaData {
   totalDebito: number;
   totalCredito: number;
   saldoFinal: number;
-  periodos: OpcionFiltroCxMercVend[];
-  /** Mes calendario AR actual (`YYYY-MM`): valor al limpiar FECHA. */
-  periodoDefault: string;
-  filtros: { periodo: string };
+  /** Años del libro, del más reciente al más antiguo (incluye el año calendario actual). */
+  anios: number[];
+  /** `null` = ese filtro no está aplicado. */
+  filtros: { mes: number | null; anio: number | null };
+}
+
+/** IVA crédito / IVA débito, en porcentaje entero. `null` si el débito es 0. */
+export function relacionIvaCreditoSobreDebitoPct(credito: number, debito: number): number | null {
+  if (debito === 0) return null;
+  return Math.round((credito / debito) * 100);
+}
+
+function parseMesFiltroBalIva(raw: string | undefined): number | null {
+  if (!raw) return null;
+  const n = Number(raw);
+  return Number.isInteger(n) && n >= 1 && n <= 12 ? n : null;
+}
+
+function parseAnioFiltroBalIva(raw: string | undefined): number | null {
+  if (!raw) return null;
+  const n = Number(raw);
+  return Number.isInteger(n) && n >= 1900 && n <= 2200 ? n : null;
+}
+
+/** Años entre la primera fecha del libro y la última (o el año actual, si es posterior). */
+function aniosFiltroBalIva(minFecha: Date | null, maxFecha: Date | null, actualAnio: number): number[] {
+  const min = minFecha ? minFecha.getUTCFullYear() : actualAnio;
+  const maxData = maxFecha ? maxFecha.getUTCFullYear() : actualAnio;
+  const hasta = Math.max(min, maxData, actualAnio);
+  const desde = Math.min(min, maxData, actualAnio);
+  const out: number[] = [];
+  for (let anio = hasta; anio >= desde; anio -= 1) out.push(anio);
+  return out;
+}
+
+function whereFechaBalIva(
+  mes: number | null,
+  anio: number | null,
+  anios: number[]
+): Prisma.BalIvaWhereInput {
+  if (mes != null && anio != null) return { fecha: rangoFechaPeriodoCx({ mes, anio }) };
+  if (anio != null) {
+    return {
+      fecha: {
+        gte: new Date(Date.UTC(anio, 0, 1)),
+        lt: new Date(Date.UTC(anio + 1, 0, 1)),
+      },
+    };
+  }
+  if (mes != null) {
+    return { OR: anios.map((y) => ({ fecha: rangoFechaPeriodoCx({ mes, anio: y }) })) };
+  }
+  return {};
+}
+
+/** Inicio del rango cuando el filtro tiene un límite inferior (año, o mes y año). */
+function inicioFiltroBalIva(mes: number | null, anio: number | null): Date | null {
+  if (anio == null) return null;
+  if (mes != null) return rangoFechaPeriodoCx({ mes, anio }).gte;
+  return new Date(Date.UTC(anio, 0, 1));
 }
 
 function saldoDesdeSumas(sumas: {
@@ -101,22 +149,27 @@ function saldoDesdeSumas(sumas: {
   return Number(sumas._sum.debito ?? 0) - Number(sumas._sum.credito ?? 0);
 }
 
-export async function listarBalanceIvaData(raw: { periodo?: string }): Promise<BalanceIvaData> {
+export async function listarBalanceIvaData(raw: {
+  mes?: string;
+  anio?: string;
+}): Promise<BalanceIvaData> {
+  const parsed = balIvaParamsSchema.safeParse(raw);
+  const mes = parseMesFiltroBalIva(parsed.success ? parsed.data.mes : undefined);
+  const anio = parseAnioFiltroBalIva(parsed.success ? parsed.data.anio : undefined);
   const actual = mesAnioCalendarioArgentina();
-  const periodoDefault = clavePeriodoEstPorProd(actual.mes, actual.anio);
-  const parsed = balIvaParamsSchema.safeParse({ periodo: raw.periodo || periodoDefault });
-  const periodo =
-    (parsed.success ? parseClavePeriodoEstPorProd(parsed.data.periodo) : null) ?? actual;
-  const rango = rangoFechaPeriodoCx(periodo);
+  const agg = await prisma.balIva.aggregate({ _min: { fecha: true }, _max: { fecha: true } });
+  const anios = aniosFiltroBalIva(agg._min.fecha, agg._max.fecha, actual.anio);
+  const inicio = inicioFiltroBalIva(mes, anio);
 
-  const [agg, anteriores, rows] = await Promise.all([
-    prisma.balIva.aggregate({ _min: { fecha: true }, _max: { fecha: true } }),
-    prisma.balIva.aggregate({
-      where: { fecha: { lt: rango.gte } },
-      _sum: { debito: true, credito: true },
-    }),
+  const [anteriores, rows] = await Promise.all([
+    inicio
+      ? prisma.balIva.aggregate({
+          where: { fecha: { lt: inicio } },
+          _sum: { debito: true, credito: true },
+        })
+      : Promise.resolve({ _sum: { debito: null, credito: null } }),
     prisma.balIva.findMany({
-      where: { fecha: rango },
+      where: whereFechaBalIva(mes, anio, anios),
       orderBy: [{ fecha: "asc" }, { createdAt: "asc" }, { id: "asc" }],
       select: SELECT_FILA_BAL_IVA,
     }),
@@ -151,9 +204,8 @@ export async function listarBalanceIvaData(raw: { periodo?: string }): Promise<B
     totalDebito,
     totalCredito,
     saldoFinal: saldo,
-    periodos: opcionesPeriodoCx(agg._min.fecha, agg._max.fecha, actual),
-    periodoDefault,
-    filtros: { periodo: clavePeriodoEstPorProd(periodo.mes, periodo.anio) },
+    anios,
+    filtros: { mes, anio },
   };
 }
 
@@ -205,6 +257,8 @@ export interface FilaSaldoMensualBalIva {
   credito: number;
   /** Débito − crédito de ese mes. */
   saldo: number;
+  /** Crédito / débito, en porcentaje entero. `null` si el débito del mes es 0. */
+  relacionPct: number | null;
   /** Saldo arrastrado al cierre del mes (incluye los meses anteriores). */
   saldoAcumulado: number;
 }
@@ -242,6 +296,7 @@ export async function listarSaldosMensualesBalIva(): Promise<FilaSaldoMensualBal
       debito: sumas.debito,
       credito: sumas.credito,
       saldo,
+      relacionPct: relacionIvaCreditoSobreDebitoPct(sumas.credito, sumas.debito),
       saldoAcumulado,
     });
   }
