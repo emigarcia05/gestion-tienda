@@ -1,13 +1,17 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Search } from "lucide-react";
+import { useMemo } from "react";
 import AppModal from "@/components/shared/AppModal";
+import ModalMicroLabel from "@/components/shared/ModalMicroLabel";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Dialog } from "@/components/ui/dialog";
-import { INPUT_FILTER_CLASS } from "@/components/FilterBar";
-import { cn } from "@/lib/utils";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import type { CompetenciaParaCliente } from "@/services/competencia.service";
 import type { DatoVinculoCompetenciaCliente } from "@/services/competenciaVinculo.service";
 
@@ -20,10 +24,6 @@ interface Props {
   onSeleccionar: (competenciaId: string) => void;
 }
 
-function normalizarBusqueda(texto: string): string {
-  return texto.trim().toLowerCase();
-}
-
 export default function AgregarProveedorUrlCompetenciaModal({
   open,
   onOpenChange,
@@ -32,28 +32,20 @@ export default function AgregarProveedorUrlCompetenciaModal({
   vinculosPorCompetencia,
   onSeleccionar,
 }: Props) {
-  const [busqueda, setBusqueda] = useState("");
-
-  const competidoresDisponibles = useMemo(() => {
-    const q = normalizarBusqueda(busqueda);
-    return competencias.filter((c) => {
-      if (idsEnLista.has(c.id)) return false;
-      const v = vinculosPorCompetencia[c.id];
-      if (v?.urlBloqueadaPorPxSugerido) return false;
-      if ((v?.urlProducto ?? "").trim() !== "") return false;
-      if (!q) return true;
-      return c.nombre.toLowerCase().includes(q);
-    });
-  }, [competencias, idsEnLista, vinculosPorCompetencia, busqueda]);
+  const competidoresDisponibles = useMemo(
+    () =>
+      competencias.filter((c) => {
+        if (idsEnLista.has(c.id)) return false;
+        const v = vinculosPorCompetencia[c.id];
+        if (v?.urlBloqueadaPorPxSugerido) return false;
+        if ((v?.urlProducto ?? "").trim() !== "") return false;
+        return true;
+      }),
+    [competencias, idsEnLista, vinculosPorCompetencia],
+  );
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(next) => {
-        onOpenChange(next);
-        if (!next) setBusqueda("");
-      }}
-    >
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <AppModal
         size="md"
         title="Agregar Proveedor"
@@ -63,54 +55,33 @@ export default function AgregarProveedorUrlCompetenciaModal({
           </Button>
         }
       >
-        <div className="flex flex-col gap-3">
-          <p className="text-sm text-muted-foreground">
-            Elegí un proveedor que aún no tenga URL cargada para este producto.
-          </p>
-          <div className="relative">
-            <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary"
-              aria-hidden
-            />
-            <Input
-              value={busqueda}
-              onChange={(e) => setBusqueda(e.target.value)}
-              placeholder="BUSCAR PROVEEDOR..."
-              className={cn("w-full pl-9", INPUT_FILTER_CLASS)}
-              aria-label="Buscar proveedor sin URL"
-            />
-          </div>
-          <ul
-            className="max-h-64 overflow-y-auto rounded-md border border-border divide-y divide-border"
-            role="listbox"
-            aria-label="Proveedores disponibles"
-          >
-            {competidoresDisponibles.length === 0 ? (
-              <li className="px-3 py-3 text-sm text-muted-foreground">
-                {busqueda.trim()
-                  ? "No hay proveedores que coincidan."
-                  : "No hay más proveedores para agregar."}
-              </li>
-            ) : (
-              competidoresDisponibles.map((c) => (
-                <li key={c.id}>
-                  <Button
-                    type="button"
-                    variant="default"
-                    role="option"
-                    aria-selected={false}
-                    className="h-auto w-full justify-start px-3 py-2.5 text-sm font-medium"
-                    onClick={() => {
-                      onSeleccionar(c.id);
-                      onOpenChange(false);
-                    }}
-                  >
+        <div className="flex flex-col gap-2">
+          <ModalMicroLabel>PROVEEDOR</ModalMicroLabel>
+          {competidoresDisponibles.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No hay más proveedores para agregar.</p>
+          ) : (
+            <Select
+              onValueChange={(id) => {
+                onSeleccionar(id);
+                onOpenChange(false);
+              }}
+            >
+              <SelectTrigger
+                id="px-competencia-agregar-proveedor"
+                className="input-filtro-unificado w-full"
+                aria-label="PROVEEDOR"
+              >
+                <SelectValue placeholder="PROVEEDOR" />
+              </SelectTrigger>
+              <SelectContent position="popper" side="bottom" align="start" className="select-content-filtro">
+                {competidoresDisponibles.map((c) => (
+                  <SelectItem key={c.id} value={c.id}>
                     {c.nombre}
-                  </Button>
-                </li>
-              ))
-            )}
-          </ul>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
         </div>
       </AppModal>
     </Dialog>

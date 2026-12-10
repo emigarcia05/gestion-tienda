@@ -152,7 +152,7 @@ export default function AsociarUrlsCompetenciaModal({
 
   function filaPuedeRelevar(f: FilaUrl): boolean {
     if (f.urlBloqueadaPorPxSugerido) return true;
-    return !!vinculosLocal[f.competenciaId]?.urlProducto?.trim();
+    return f.url.trim() !== "";
   }
 
   useEffect(() => {
@@ -187,9 +187,32 @@ export default function AsociarUrlsCompetenciaModal({
   };
 
   const handleRelevar = async (f: FilaUrl) => {
-    if (!puedeEditar || filaTieneCambios(f)) return;
+    if (!puedeEditar || !filaPuedeRelevar(f)) return;
     setRelevandoCompetenciaId(f.competenciaId);
     try {
+      if (!f.urlBloqueadaPorPxSugerido) {
+        const guardadoPrevio = vinculosLocal[f.competenciaId];
+        const url = f.url.trim();
+        const tipo = f.reglas.length > 0 ? f.tipoPagina || f.reglaDefault : "";
+        const urlGuardada = guardadoPrevio?.urlProducto?.trim() ?? "";
+        const tipoGuardado = guardadoPrevio?.tipoPagina?.trim() ?? "";
+        if (url !== urlGuardada || (f.reglas.length > 0 && tipo !== tipoGuardado)) {
+          const guardado = await guardarUrlVinculoCompetenciaAction({
+            codTienda,
+            competenciaId: f.competenciaId,
+            urlProducto: url,
+            tipoPagina: f.reglas.length > 0 ? tipo : undefined,
+          });
+          if (!guardado.ok) {
+            toast.error(`${f.nombre}: ${guardado.error}`);
+            return;
+          }
+          setVinculosLocal((prev) => ({
+            ...prev,
+            [f.competenciaId]: guardado.data,
+          }));
+        }
+      }
       const result = await relevarUrlVinculoCompetenciaAction({
         codTienda,
         competenciaId: f.competenciaId,
@@ -387,33 +410,29 @@ export default function AsociarUrlsCompetenciaModal({
                         <div className={gridRowClass}>
                           {puedeEditar ? (
                             <div className="flex items-center gap-1">
-                              {filaPuedeRelevar(f) ? (
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  size="icon"
-                                  disabled={
-                                    accionesDeshabilitadas || filaTieneCambios(f)
-                                  }
-                                  className={MODAL_ROW_ACTION_BTN_CLASS}
-                                  aria-label={`Relevar URL — ${f.nombre}`}
-                                  title={
-                                    filaTieneCambios(f)
-                                      ? "Guardá los cambios antes de relevar"
-                                      : "Relevar URL"
-                                  }
-                                  onClick={() => void handleRelevar(f)}
-                                >
-                                  <RefreshCw
-                                    className={cn(
-                                      TABLE_ROW_ACTION_ICON_CLASS,
-                                      relevandoCompetenciaId === f.competenciaId &&
-                                        "animate-spin"
-                                    )}
-                                    aria-hidden
-                                  />
-                                </Button>
-                              ) : null}
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                disabled={accionesDeshabilitadas || !filaPuedeRelevar(f)}
+                                className={MODAL_ROW_ACTION_BTN_CLASS}
+                                aria-label={`Relevar URL — ${f.nombre}`}
+                                title={
+                                  filaPuedeRelevar(f)
+                                    ? "Relevar URL"
+                                    : "Completá la URL para relevar"
+                                }
+                                onClick={() => void handleRelevar(f)}
+                              >
+                                <RefreshCw
+                                  className={cn(
+                                    TABLE_ROW_ACTION_ICON_CLASS,
+                                    relevandoCompetenciaId === f.competenciaId &&
+                                      "animate-spin"
+                                  )}
+                                  aria-hidden
+                                />
+                              </Button>
                               <Button
                                 type="button"
                                 variant="ghost"

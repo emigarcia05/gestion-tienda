@@ -15,7 +15,8 @@ import { matchByMultiTerm } from "@/lib/busqueda";
 import { useFiltrosConBusqueda } from "@/lib/hooks/useFiltrosConBusqueda";
 import type { ReferenciaPxCompetenciaCompra } from "@/services/pxCompetenciaPage.service";
 
-const ANCHOS_COLUMNAS = [22, 56, 22] as const;
+/** El modal es 50 % más ancho (`126rem`). El extra va a DESCRIPCION; prefijo y PX LISTA conservan el ancho de antes. */
+const ANCHOS_COLUMNAS = [14.67, 70.66, 14.67] as const;
 const FILTRO_TODOS = "todos";
 
 function fmtPxLista(valor: number): string {
@@ -105,6 +106,7 @@ export default function PxCompetenciaReferenciaModal({
       open={open}
       onClose={() => onOpenChange(false)}
       title="PX COMPETENCIA"
+      contentClassName="max-w-[126rem]"
       selectionMode="single"
       filterContent={
         <>
