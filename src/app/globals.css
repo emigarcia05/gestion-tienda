@@ -1547,6 +1547,34 @@
   --tabla-row-bg: color-mix(in oklab, var(--primary) 28%, var(--card));
   background-color: color-mix(in oklab, var(--primary) 28%, var(--card));
 }
+/* Comp. Para Compra: la combinación abierta queda un poco más marcada que la cebra. */
+.tabla-gestion-compacta tbody tr.fila-combinacion-elegida,
+.tabla-gestion-compacta tbody tr.fila-combinacion-elegida:hover {
+  --tabla-row-bg: color-mix(in oklab, var(--primary) 16%, var(--card));
+  background-color: color-mix(in oklab, var(--primary) 16%, var(--card));
+}
+/* Subfilas de presentación: solo el texto, cebra propia. La activa un tono más. */
+.tabla-gestion-compacta tbody tr.fila-presentacion-subtabla,
+.tabla-gestion-compacta tbody tr.fila-presentacion-subtabla:hover {
+  --tabla-row-bg: var(--card);
+  background-color: var(--card);
+}
+.tabla-gestion-compacta tbody tr.fila-presentacion-subtabla-alt,
+.tabla-gestion-compacta tbody tr.fila-presentacion-subtabla-alt:hover {
+  --tabla-row-bg: color-mix(in oklab, var(--primary) 8%, var(--card));
+  background-color: color-mix(in oklab, var(--primary) 8%, var(--card));
+}
+.tabla-gestion-compacta tbody tr.fila-presentacion-subtabla-activa,
+.tabla-gestion-compacta tbody tr.fila-presentacion-subtabla-activa:hover {
+  --tabla-row-bg: color-mix(in oklab, var(--primary) 16%, var(--card));
+  background-color: color-mix(in oklab, var(--primary) 16%, var(--card));
+}
+.tabla-gestion-compacta tbody tr.fila-presentacion-subtabla > td,
+.tabla-gestion-compacta tbody tr.fila-presentacion-subtabla-alt > td,
+.tabla-gestion-compacta tbody tr.fila-presentacion-subtabla-activa > td {
+  text-align: left !important;
+  padding-left: 2.5rem !important;
+}
 .tabla-gestion-compacta tbody tr:hover td {
   color: var(--foreground) !important;
 }

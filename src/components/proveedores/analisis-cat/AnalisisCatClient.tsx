@@ -223,7 +223,6 @@ export default function AnalisisCatClient({
     () => (esCompra ? filtrarItemsCompraPorPresentacion(itemsCompra, presentacionCompraId) : []),
     [esCompra, itemsCompra, presentacionCompraId],
   );
-  const hayItemsSinPresentacion = itemsCompra.some((item) => item.presentacionId == null);
   const presentacionParaAgregar =
     presentacionCompraId !== PRESENTACION_NINGUNA && presentacionCompraId !== PRESENTACION_SIN;
   const idBaseCompra = itemsVisibles.some((item) => item.id === baseCompraId && item.costo != null)
@@ -358,13 +357,6 @@ export default function AnalisisCatClient({
     }
     setFamilias(res.data);
   }, [esCompra, presentacionCompraId]);
-
-  function elegirPresentacionCompra(id: string) {
-    setPresentacionCompraId(id);
-    setBaseCompraId(
-      filtrarItemsCompraPorPresentacion(itemsCompra, id).find((item) => item.costo != null)?.id ?? null,
-    );
-  }
 
   function elegirComparacion(fila: CombinacionAnalisisCat) {
     setComparacionId(fila.id);
@@ -750,15 +742,14 @@ export default function AnalisisCatClient({
                         ? (presentacionesDeCombinacion.get(fila.id) ?? [])
                         : [];
                       const abiertas = esCompra && presentacionesAbiertasId === fila.id;
-                      const padreActivo =
-                        fila.id === comparacionId &&
-                        !presentacionesFila.some((presentacion) => presentacion.id === presentacionCompraId);
+                      const combinacionElegida = fila.id === comparacionId;
                       const filas = [
                         <TableRow
                           key={fila.id}
                           className={cn(
                             "cursor-pointer",
-                            padreActivo && CATALOGO_FINDER_ROW_SELECTED_CLASS,
+                            esCompra && (combinacionElegida || abiertas) && "fila-combinacion-elegida",
+                            !esCompra && combinacionElegida && CATALOGO_FINDER_ROW_SELECTED_CLASS,
                           )}
                           onClick={() => elegirComparacion(fila)}
                         >
@@ -838,25 +829,28 @@ export default function AnalisisCatClient({
                         </TableRow>,
                       ];
                       if (!abiertas) return filas;
-                      for (const presentacion of presentacionesFila) {
+                      presentacionesFila.forEach((presentacion, indice) => {
+                        const activa =
+                          fila.id === comparacionId && presentacionCompraId === presentacion.id;
                         filas.push(
                           <TableRow
                             key={`${fila.id}-${presentacion.id}`}
                             className={cn(
                               "cursor-pointer",
-                              fila.id === comparacionId &&
-                                presentacionCompraId === presentacion.id &&
-                                CATALOGO_FINDER_ROW_SELECTED_CLASS,
+                              activa
+                                ? "fila-presentacion-subtabla-activa"
+                                : indice % 2 === 0
+                                  ? "fila-presentacion-subtabla"
+                                  : "fila-presentacion-subtabla-alt",
                             )}
                             onClick={() => elegirPresentacionDeFila(fila, presentacion.id)}
                           >
-                            <TableCell className="celda-datos pl-6">{presentacion.texto}</TableCell>
-                            <TableCell className="celda-datos">{fila.subrubro.nombre}</TableCell>
-                            <TableCell className="celda-datos">{fila.calidad.nombre}</TableCell>
-                            {puedeEditar ? <TableCell className="celda-datos" /> : null}
+                            <TableCell colSpan={columnasComparacion} className="celda-datos pl-8 text-left">
+                              {presentacion.texto}
+                            </TableCell>
                           </TableRow>,
                         );
-                      }
+                      });
                       return filas;
                     })
                   )}
@@ -894,41 +888,6 @@ export default function AnalisisCatClient({
                 )}
               </div>
             </header>
-            {esCompra ? (
-              <div className="shrink-0 border-b border-border px-3 py-2">
-                <div className="max-w-xs">
-                  <FiltroIndividualContainer
-                    activo={presentacionCompraId !== PRESENTACION_NINGUNA}
-                    onLimpiar={() => elegirPresentacionCompra(PRESENTACION_NINGUNA)}
-                  >
-                    <Select
-                      value={presentacionCompraId}
-                      onValueChange={elegirPresentacionCompra}
-                      disabled={!comparacion || cargandoFamilias}
-                    >
-                      <SelectTrigger
-                        id="analisis-cat-compra-presentacion"
-                        className={SELECT_TRIGGER_FILTER_CLASS}
-                        aria-label="PRESENTACIÓN"
-                      >
-                        <SelectValue placeholder="PRESENTACIÓN" />
-                      </SelectTrigger>
-                      <SelectContent position="popper" side="bottom" align="start" className="select-content-filtro">
-                        <SelectItem value={PRESENTACION_NINGUNA}>PRESENTACIÓN</SelectItem>
-                        {presentaciones.map((opcion) => (
-                          <SelectItem key={opcion.id} value={opcion.id}>
-                            {opcion.texto}
-                          </SelectItem>
-                        ))}
-                        {hayItemsSinPresentacion ? (
-                          <SelectItem value={PRESENTACION_SIN}>SIN PRESENTACIÓN</SelectItem>
-                        ) : null}
-                      </SelectContent>
-                    </Select>
-                  </FiltroIndividualContainer>
-                </div>
-              </div>
-            ) : null}
             <div className="contenedor-tabla-gestion min-h-0 flex-1">
               <Table variant="compact" scrollX={false} className="tabla-gestion-compacta">
                 <TableHeader>
