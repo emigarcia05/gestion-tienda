@@ -242,23 +242,33 @@ export default function TablaFinAnaMcResumenFormasPago({
                       aria-hidden
                     />
                     <div className="min-w-0 flex-1 text-center">
-                      {columna.cuotaEtiqueta ? (
-                        <span className={cn(LINEA_CABEZAL_SECUNDARIA_MC, "text-muted-foreground")}>
-                          {columna.cuotaEtiqueta}
-                        </span>
-                      ) : null}
+                      <span
+                        className={cn(
+                          LINEA_CABEZAL_SECUNDARIA_MC,
+                          "text-muted-foreground",
+                          !columna.cuotaEtiqueta && "invisible"
+                        )}
+                      >
+                        {columna.cuotaEtiqueta ?? "\u00a0"}
+                      </span>
                       <span className="block truncate font-bold">{columna.formaNombre}</span>
-                      {columna.entidadNombre ? (
-                        <span className={cn(LINEA_CABEZAL_SECUNDARIA_MC, "text-muted-foreground")}>
-                          {columna.entidadNombre}
-                        </span>
-                      ) : null}
+                      <span
+                        className={cn(
+                          LINEA_CABEZAL_SECUNDARIA_MC,
+                          "text-muted-foreground",
+                          !columna.entidadNombre && "invisible"
+                        )}
+                      >
+                        {columna.entidadNombre ?? "\u00a0"}
+                      </span>
                     </div>
                   </div>
                 </TableCell>
                 <TableCell className="celda-datos">
                   <div className="factura-cant-stepper">
-                    <span className="font-bold tabular-nums">{fmtDescuento(descuentoPct)}</span>
+                    <span className="w-14 shrink-0 text-right font-bold tabular-nums">
+                      {fmtDescuento(descuentoPct)}
+                    </span>
                     <BotoneraStepperVertical
                       onAumentar={() =>
                         cambiarDescuento(columna.id, descuentoPct, PASO_DESCUENTO)
