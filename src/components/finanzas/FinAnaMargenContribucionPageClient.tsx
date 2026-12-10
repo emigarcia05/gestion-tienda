@@ -107,6 +107,8 @@ export default function FinAnaMargenContribucionPageClient({
 
   /** Filtros sin valor por defecto. */
   const [porcUtilidadPct, setPorcUtilidadPct] = useState<number | null>(null);
+  const [participacionConIvaPct, setParticipacionConIvaPct] = useState(50);
+  const participacionSinIvaPct = 100 - participacionConIvaPct;
   const [escenarioGrafico, setEscenarioGrafico] =
     useState<TipoComprobanteVentaMargenContribucion>("FACTURA_A");
   const [pagoIds, setPagoIds] = useState<string[]>([]);
@@ -380,14 +382,46 @@ export default function FinAnaMargenContribucionPageClient({
             />
           </div>
           <div className="flex min-h-0 w-3/4 min-w-0 flex-col">
-            <div className="flex h-1/2 min-h-0 flex-col">
-              <TablaFinAnaMargenContribucion
-                columnas={columnas}
-                inputs={inputs}
-                onDescuentoColumnaChange={cambiarDescuentoColumna}
-                porcUtilidadPct={porcUtilidadPct}
-                formulaParams={formulaParams}
-              />
+            <div className="flex h-1/2 min-h-0 flex-col gap-2">
+              <div className="flex shrink-0 items-center justify-end gap-3">
+                <span className="text-xs font-semibold tracking-tight text-muted-foreground">
+                  VTAS CON IVA
+                </span>
+                <PorcentajeEnteroMaskInput
+                  value={participacionConIvaPct}
+                  min={0}
+                  max={100}
+                  onValueChange={setParticipacionConIvaPct}
+                  aria-label="Participación de ventas con IVA"
+                  title="Parte de las ventas con IVA. Sin IVA es el complemento a 100."
+                  className="input-filtro-unificado h-8 w-24 rounded-md border border-primary bg-transparent"
+                  inputClassName="text-sm font-semibold"
+                />
+                <span className="text-xs font-semibold tracking-tight text-muted-foreground">
+                  VTAS SIN IVA
+                </span>
+                <PorcentajeEnteroMaskInput
+                  value={participacionSinIvaPct}
+                  min={0}
+                  max={100}
+                  onValueChange={(next) => setParticipacionConIvaPct(100 - next)}
+                  aria-label="Participación de ventas sin IVA"
+                  title="Parte de las ventas sin IVA. Con IVA es el complemento a 100."
+                  className="input-filtro-unificado h-8 w-24 rounded-md border border-primary bg-transparent"
+                  inputClassName="text-sm font-semibold"
+                />
+              </div>
+              <div className="flex min-h-0 flex-1 flex-col">
+                <TablaFinAnaMargenContribucion
+                  columnas={columnas}
+                  inputs={inputs}
+                  onDescuentoColumnaChange={cambiarDescuentoColumna}
+                  porcUtilidadPct={porcUtilidadPct}
+                  participacionConIvaPct={participacionConIvaPct}
+                  participacionSinIvaPct={participacionSinIvaPct}
+                  formulaParams={formulaParams}
+                />
+              </div>
             </div>
             <div className="flex h-1/2 min-h-0 flex-col pt-3">
               <GraficoMcVsPorcUtilidad

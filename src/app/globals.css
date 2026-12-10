@@ -1923,7 +1923,7 @@ main button.busqueda-prioridad-info:active:not(:disabled) {
 .tabla-fin-ana-margen-contribucion tbody td.tabla-mc-col-forma {
   box-sizing: border-box;
 }
-/* Margen Contribución, resumen lateral (FORMA PAGO | M.C. | M.C. POND.): ocupa el ancho de su panel. */
+/* Margen Contribución, resumen lateral (FORMA PAGO | M.C. | M.C. NETO): ocupa el ancho de su panel. */
 .tabla-fin-ana-mc-resumen {
   width: 100% !important;
   min-width: 0 !important;

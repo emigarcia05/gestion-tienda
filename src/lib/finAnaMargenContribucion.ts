@@ -54,6 +54,10 @@ export const FIN_ANA_MC_FILAS_DATO = [
   "CX_FINANCIERO",
   "MC",
   "MC_PONDERADO",
+  /** Mezcla de M.C. CON IVA y SIN IVA según la participación de ventas. */
+  "MC_MEZCLA",
+  /** Promedio de M.C. PONDERADO entre las formas de pago visibles. */
+  "MC_FINAL",
 ] as const;
 
 export type FilaMargenContribucionDatoId = (typeof FIN_ANA_MC_FILAS_DATO)[number];
@@ -88,7 +92,7 @@ export const FIN_ANA_MC_SECCIONES: readonly SeccionMargenContribucion[] = [
   {
     id: "MARGEN",
     etiqueta: "MARGEN",
-    filas: ["MC", "MC_PONDERADO"],
+    filas: ["MC", "MC_PONDERADO", "MC_MEZCLA", "MC_FINAL"],
   },
 ];
 
@@ -122,7 +126,9 @@ const ETIQUETAS_FILA: Record<FilaMargenContribucionDatoId, string> = {
   CX_MERCADERIA: "CX MERCADERÍA",
   CX_FINANCIERO: "CX FINANCIERO",
   MC: "M.C",
-  MC_PONDERADO: "M.C PONDERADO",
+  MC_PONDERADO: "M.C. NETO",
+  MC_MEZCLA: "M.C. PONDERADO",
+  MC_FINAL: "M.C. FINAL",
 };
 
 export function etiquetaFilaMargenContribucion(id: FilaMargenContribucionDatoId): string {
@@ -153,6 +159,9 @@ export function ayudaFormulaFilaMargenContribucion(
       "FACTURA A → CX TOTAL S/ IVA; FACTURA C → CX TOTAL C/ IVA (catálogo terminal × pago).",
     MC: "1 − (IVA + IIBB + CX MERCADERÍA + CX FINANCIERO)",
     MC_PONDERADO: "M.C × Px. Venta C/ IVA",
+    MC_MEZCLA:
+      "(Ventas con IVA × M.C. con IVA) + (Ventas sin IVA × M.C. sin IVA)",
+    MC_FINAL: "Promedio del M.C. PONDERADO de las formas de pago visibles",
   };
   return mapa[id] ?? null;
 }
@@ -501,7 +510,7 @@ export function mcMargenContribucionPorFormaPago(
   return 1 - suma;
 }
 
-/** M.C PONDERADO = M.C × PX VENTA (escala base-100 del simulador). */
+/** M.C. NETO = M.C × PX VENTA (escala base-100 del simulador). Antes, M.C PONDERADO. */
 export function mcPonderadoMargenContribucionPorFormaPago(
   calculados: ValoresCalculadosMargenContribucion,
   cxFinPct: number
@@ -509,6 +518,42 @@ export function mcPonderadoMargenContribucionPorFormaPago(
   const mc = mcMargenContribucionPorFormaPago(calculados, cxFinPct);
   if (mc == null || !(calculados.precioVenta > 0)) return null;
   return mc * calculados.precioVenta;
+}
+
+/**
+ * M.C. PONDERADO (puntos porcentuales) según la participación de ventas.
+ * Usa el M.C. ya redondeado al entero que muestra la celda.
+ * `participacion*Pct` son enteros que suman 100.
+ */
+export function mcMezclaVentasPct(
+  mcConIva: number | null,
+  mcSinIva: number | null,
+  participacionConIvaPct: number,
+  participacionSinIvaPct: number
+): number | null {
+  if (mcConIva == null || mcSinIva == null) return null;
+  if (!Number.isFinite(mcConIva) || !Number.isFinite(mcSinIva)) return null;
+  const con = Math.round(mcConIva * 100);
+  const sin = Math.round(mcSinIva * 100);
+  return (
+    (participacionConIvaPct / 100) * con + (participacionSinIvaPct / 100) * sin
+  );
+}
+
+/** M.C. FINAL: promedio simple de los M.C. PONDERADO con valor. */
+export function mcFinalPromedioPct(valores: readonly (number | null)[]): number | null {
+  const validos = valores.filter((valor): valor is number => valor != null && Number.isFinite(valor));
+  if (validos.length === 0) return null;
+  return validos.reduce((acc, valor) => acc + valor, 0) / validos.length;
+}
+
+/** Porcentaje con hasta un decimal (`22,6%`). */
+export function fmtPctHastaUnDecimalMargenContribucion(valor: number | null | undefined): string {
+  if (valor == null || Number.isNaN(valor)) return "—";
+  return `${valor.toLocaleString("es-AR", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 1,
+  })}%`;
 }
 
 export type CxFinancieroPorFormaPago = Record<FormaPagoMargenContribucion, number>;
@@ -623,7 +668,7 @@ export const ETIQUETA_METRICA_GRAFICO_MC: Record<
   CX_MERCADERIA: "CX MERCADERÍA",
   CX_FINANCIERO: "CX FINANCIERO",
   MC: "M.C",
-  MC_PONDERADO: "M.C PONDERADO",
+  MC_PONDERADO: "M.C. NETO",
 };
 
 /** Etiqueta corta para cabecera de columna en checklist del gráfico. */
@@ -634,7 +679,7 @@ export const ETIQUETA_CORTA_METRICA_GRAFICO_MC: Record<
   CX_MERCADERIA: "CX MERC.",
   CX_FINANCIERO: "CX FIN.",
   MC: "M.C",
-  MC_PONDERADO: "M.C POND.",
+  MC_PONDERADO: "M.C. NETO",
 };
 
 function valorYGraficoMcMargenContribucion(

@@ -39,8 +39,8 @@ function compararDesc(a: number | null, b: number | null): number {
 }
 
 /**
- * Resumen lateral de Margen Contribución: una fila por combinación con M.C y M.C POND. (CON IVA | SIN IVA),
- * ordenadas por M.C POND. CON IVA (desempata SIN IVA; empate total conserva el orden de `columnas`).
+ * Resumen lateral de Margen Contribución: una fila por combinación con M.C y M.C. NETO (CON IVA | SIN IVA),
+ * ordenadas por M.C. NETO CON IVA (desempata SIN IVA; empate total conserva el orden de `columnas`).
  * El punto de color es la referencia de la línea del gráfico.
  */
 export default function TablaFinAnaMcResumenFormasPago({
@@ -86,7 +86,7 @@ export default function TablaFinAnaMcResumenFormasPago({
               <span className={LINEA_CABEZAL_SECUNDARIA_MC}>{ETIQUETA_PAR_ESCENARIOS_MC}</span>
             </TableHead>
             <TableHead title={ETIQUETA_PAR_ESCENARIOS_MC}>
-              <span className="block">M.C. POND.</span>
+              <span className="block">M.C. NETO</span>
               <span className={LINEA_CABEZAL_SECUNDARIA_MC}>{ETIQUETA_PAR_ESCENARIOS_MC}</span>
             </TableHead>
           </TableRow>

@@ -23,8 +23,11 @@ import {
   fmtCeldaMontoMargenContribucion,
   fmtParCeldaMargenContribucion,
   fmtParEscenariosMargenContribucion,
+  fmtPctHastaUnDecimalMargenContribucion,
   subetiquetaFilaMargenContribucion,
+  mcFinalPromedioPct,
   mcMargenContribucionPorFormaPago,
+  mcMezclaVentasPct,
   mcPonderadoMargenContribucionPorFormaPago,
   type FilaMargenContribucionDatoId,
   type TipoComprobanteVentaMargenContribucion,
@@ -60,8 +63,12 @@ const SEP_FORMA = "tabla-mc-sep-forma";
 export const LINEA_CABEZAL_SECUNDARIA_MC =
   "block truncate text-[0.65rem] font-semibold opacity-80";
 
-function esFilaMargen(filaId: FilaMargenContribucionDatoId): boolean {
+function esFilaParEscenarios(filaId: FilaMargenContribucionDatoId): boolean {
   return filaId === "MC" || filaId === "MC_PONDERADO";
+}
+
+function esFilaMargen(filaId: FilaMargenContribucionDatoId): boolean {
+  return esFilaParEscenarios(filaId) || filaId === "MC_MEZCLA" || filaId === "MC_FINAL";
 }
 
 function CeldaConceptoMargenContribucion({
@@ -104,6 +111,9 @@ interface Props {
   onDescuentoColumnaChange: (columnaId: string, descuentoPct: number) => void;
   /** `null` = PORC. UTILIDAD vacío. */
   porcUtilidadPct: number | null;
+  /** Participación de ventas con IVA (0–100). Sin IVA es el complemento. */
+  participacionConIvaPct: number;
+  participacionSinIvaPct: number;
   formulaParams?: ParametrosFormulaMargenContribucion;
 }
 
@@ -112,6 +122,8 @@ export default function TablaFinAnaMargenContribucion({
   inputs,
   onDescuentoColumnaChange,
   porcUtilidadPct,
+  participacionConIvaPct,
+  participacionSinIvaPct,
   formulaParams = FIN_ANA_MC_FORMULA_PARAMS_DEFAULT,
 }: Props) {
   const totalCols = 2 + columnas.length;
@@ -140,6 +152,34 @@ export default function TablaFinAnaMargenContribucion({
     }
     return { pxLista, calculadosPorColumna };
   }, [inputs, columnas, porcUtilidadPct, formulaParams]);
+
+  const mezclas = useMemo(() => {
+    const porColumna = new Map<string, number | null>();
+    for (const columna of columnas) {
+      const par = parsed.calculadosPorColumna.get(columna.id);
+      porColumna.set(
+        columna.id,
+        par
+          ? mcMezclaVentasPct(
+              mcMargenContribucionPorFormaPago(
+                par.FACTURA_A,
+                columna.cxFinPctPorTipo.FACTURA_A
+              ),
+              mcMargenContribucionPorFormaPago(
+                par.FACTURA_C,
+                columna.cxFinPctPorTipo.FACTURA_C
+              ),
+              participacionConIvaPct,
+              participacionSinIvaPct
+            )
+          : null
+      );
+    }
+    return {
+      porColumna,
+      final: mcFinalPromedioPct([...porColumna.values()]),
+    };
+  }, [parsed, columnas, participacionConIvaPct, participacionSinIvaPct]);
 
   function valorFila(
     filaId: FilaMargenContribucionDatoId,
@@ -229,6 +269,35 @@ export default function TablaFinAnaMargenContribucion({
       ));
     }
 
+    if (filaId === "MC_FINAL") {
+      return (
+        <TableCell
+          colSpan={columnas.length}
+          className={cn(
+            "celda-datos celda-numero text-center font-bold tabular-nums",
+            SEP_FORMA
+          )}
+        >
+          {fmtPctHastaUnDecimalMargenContribucion(mezclas.final)}
+        </TableCell>
+      );
+    }
+
+    if (filaId === "MC_MEZCLA") {
+      return columnas.map((columna) => (
+        <TableCell
+          key={`${filaId}-${columna.id}`}
+          className={cn(
+            "celda-datos celda-numero font-bold tabular-nums",
+            COL_FORMA,
+            SEP_FORMA
+          )}
+        >
+          {fmtPctHastaUnDecimalMargenContribucion(mezclas.porColumna.get(columna.id))}
+        </TableCell>
+      ));
+    }
+
     if (filaId === "IMPUESTOS") {
       return columnas.map((columna) => (
         <TableCell
@@ -245,7 +314,7 @@ export default function TablaFinAnaMargenContribucion({
     }
 
     return columnas.map((columna) => {
-      if (!esFilaMargen(filaId)) {
+      if (!esFilaParEscenarios(filaId)) {
         const { valor, escala } = valorFila(filaId, columna, "FACTURA_A");
         return (
           <TableCell

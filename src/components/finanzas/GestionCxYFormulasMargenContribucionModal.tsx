@@ -117,7 +117,13 @@ export default function GestionCxYFormulasMargenContribucionModal({
               CX FINANCIERO EN %)
             </FormulaLinea>
             <FormulaLinea>
-              <strong>M.C. PONDERADO</strong> = M.C. × PX VENTA C/ IVA
+              <strong>M.C. NETO</strong> = M.C. × PX VENTA C/ IVA
+            </FormulaLinea>
+            <FormulaLinea>
+              <strong>M.C. PONDERADO</strong> = (VTAS CON IVA × M.C. CON IVA) + (VTAS SIN IVA × M.C. SIN IVA)
+            </FormulaLinea>
+            <FormulaLinea>
+              <strong>M.C. FINAL</strong> = promedio del M.C. PONDERADO de las formas de pago
             </FormulaLinea>
           </div>
         </div>
