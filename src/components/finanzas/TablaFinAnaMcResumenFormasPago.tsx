@@ -45,6 +45,8 @@ interface Props {
   formulaParams: ParametrosFormulaMargenContribucion;
   participacionConIvaPct: number;
   participacionSinIvaPct: number;
+  /** Orden fijado con ORDENAR. `null` mantiene el orden de `columnas`. */
+  ordenIds?: readonly string[] | null;
 }
 
 type EscenarioFila = {
@@ -55,13 +57,6 @@ type EscenarioFila = {
   mc: number | null;
   mcNeto: number | null;
 };
-
-/** Mayor primero; sin valor (null) al final. */
-function compararDesc(a: number | null, b: number | null): number {
-  if (a == null) return b == null ? 0 : 1;
-  if (b == null) return -1;
-  return b - a;
-}
 
 function fmtDescuento(valor: number): string {
   return `${valor.toLocaleString("es-AR")}%`;
@@ -117,6 +112,7 @@ export default function TablaFinAnaMcResumenFormasPago({
   formulaParams,
   participacionConIvaPct,
   participacionSinIvaPct,
+  ordenIds = null,
 }: Props) {
   const calculo = useMemo(() => {
     function filasDe(lista: ColumnaMargenContribucion[]) {
@@ -144,14 +140,25 @@ export default function TablaFinAnaMcResumenFormasPago({
             participacionSinIvaPct
           );
           return { columna, descuentoPct, conIva, sinIva, ponderado };
-        })
-        .sort((a, b) => compararDesc(a.ponderado, b.ponderado));
+        });
     }
 
     const todas = filasDe(columnasParaPromedio);
     const visibles = new Set(columnas.map((columna) => columna.id));
+    const enVista = todas.filter((fila) => visibles.has(fila.columna.id));
+    const pos = ordenIds ? new Map(ordenIds.map((id, index) => [id, index])) : null;
+    const filas = pos
+      ? [...enVista].sort((a, b) => {
+          const ia = pos.get(a.columna.id);
+          const ib = pos.get(b.columna.id);
+          if (ia == null && ib == null) return 0;
+          if (ia == null) return 1;
+          if (ib == null) return -1;
+          return ia - ib;
+        })
+      : enVista;
     return {
-      filas: todas.filter((fila) => visibles.has(fila.columna.id)),
+      filas,
       promPonderado: mcFinalPromedioPct(todas.map((fila) => fila.ponderado)),
     };
   }, [
@@ -163,6 +170,7 @@ export default function TablaFinAnaMcResumenFormasPago({
     formulaParams,
     participacionConIvaPct,
     participacionSinIvaPct,
+    ordenIds,
   ]);
 
   const { filas, promPonderado } = calculo;

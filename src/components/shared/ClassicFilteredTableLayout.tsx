@@ -27,6 +27,8 @@ export interface ClassicFilteredTableLayoutProps {
   density?: VariantProps<typeof contentVariants>["density"];
   /** Etiqueta accesible del bloque de filtros. */
   filtersAriaLabel?: string;
+  /** Capa sobre filtros y tabla, del tamaño de `contenedor-pagina-con-filtros`. */
+  overlay?: React.ReactNode;
 }
 
 const rootVariants = cva("h-full min-h-0 flex flex-col", {
@@ -81,6 +83,7 @@ export default function ClassicFilteredTableLayout({
   contentWidth = "default",
   density = "default",
   filtersAriaLabel = "Filtros",
+  overlay,
 }: ClassicFilteredTableLayoutProps) {
   return (
     <div className={cn(rootVariants({ tone }), className)}>
@@ -105,6 +108,7 @@ export default function ClassicFilteredTableLayout({
         <div className="flex-1 min-h-0 overflow-hidden w-full flex flex-col">
           {children}
         </div>
+        {overlay}
       </div>
     </div>
   );

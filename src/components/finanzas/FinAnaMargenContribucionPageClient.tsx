@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Calculator, Tags } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import ClassicFilteredTableLayout from "@/components/shared/ClassicFilteredTableLayout";
 import ToolbarActionButton from "@/components/shared/ToolbarActionButton";
 import FiltroMultiSelect from "@/components/shared/FiltroMultiSelect";
@@ -102,8 +103,10 @@ export default function FinAnaMargenContribucionPageClient({
 
   /** Filtros sin valor por defecto. */
   const [porcUtilidadPct, setPorcUtilidadPct] = useState<number | null>(null);
-  const [participacionConIvaPct, setParticipacionConIvaPct] = useState(50);
-  const participacionSinIvaPct = 100 - participacionConIvaPct;
+  const [participacionSinIvaPct, setParticipacionSinIvaPct] = useState(50);
+  const participacionConIvaPct = 100 - participacionSinIvaPct;
+  /** Orden de filas fijado con ORDENAR. `null` = el orden de las columnas, sin reordenar al cambiar el descuento. */
+  const [ordenIds, setOrdenIds] = useState<string[] | null>(null);
   const [pagoIds, setPagoIds] = useState<string[]>([]);
   const [entidadIds, setEntidadIds] = useState<string[]>([]);
   const [cuotasSel, setCuotasSel] = useState<string[]>([]);
@@ -225,6 +228,33 @@ export default function FinAnaMargenContribucionPageClient({
     porcUtilidadPct,
   ]);
 
+  function ordenarFormasPago() {
+    if (porcUtilidadPct == null) {
+      setOrdenIds(null);
+      return;
+    }
+    const ranked = columnasVisuales
+      .map((columna) => ({
+        id: columna.id,
+        ponderado: mcPonderadoEnPorcUtilidadMargenContribucion({
+          pxLista: formulaParams.pxListaCIva,
+          descuentoPct: inputs.descuentoPctPorColumna[columna.id] ?? 0,
+          porcUtilidadPct,
+          cxFinPctConIva: columna.cxFinPctPorTipo.FACTURA_A,
+          cxFinPctSinIva: columna.cxFinPctPorTipo.FACTURA_C,
+          formulas: formulaParams,
+          participacionConIvaPct,
+          participacionSinIvaPct,
+        }),
+      }))
+      .sort((a, b) => {
+        if (a.ponderado == null) return b.ponderado == null ? 0 : 1;
+        if (b.ponderado == null) return -1;
+        return b.ponderado - a.ponderado;
+      });
+    setOrdenIds(ranked.map((fila) => fila.id));
+  }
+
   function limpiarFiltros() {
     setPorcUtilidadPct(null);
     setPagoIds([]);
@@ -261,6 +291,58 @@ export default function FinAnaMargenContribucionPageClient({
         title="Administrador"
         subtitle="Margen Contribución"
         contentWidth="full"
+        contentClassName="relative"
+        overlay={
+          graficoAbierto ? (
+            <div className="absolute inset-0 z-30 flex flex-col bg-background">
+              <div className="flex shrink-0 items-center justify-end gap-3 px-4 py-3">
+                <span className="text-xs font-semibold tracking-tight text-muted-foreground">
+                  VTAS CON IVA
+                </span>
+                <PorcentajeEnteroMaskInput
+                  value={participacionConIvaPct}
+                  min={0}
+                  max={100}
+                  onValueChange={(next) => setParticipacionSinIvaPct(100 - next)}
+                  aria-label="Participación de ventas con IVA"
+                  title="Parte de las ventas con IVA. Sin IVA es el complemento a 100."
+                  className="input-filtro-unificado h-8 w-24 rounded-md border border-primary bg-transparent"
+                  inputClassName="text-sm font-semibold"
+                />
+                <span className="text-xs font-semibold tracking-tight text-muted-foreground">
+                  VTAS SIN IVA
+                </span>
+                <PorcentajeEnteroMaskInput
+                  value={participacionSinIvaPct}
+                  min={0}
+                  max={100}
+                  onValueChange={setParticipacionSinIvaPct}
+                  aria-label="Participación de ventas sin IVA"
+                  title="Parte de las ventas sin IVA. Con IVA es el complemento a 100."
+                  className="input-filtro-unificado h-8 w-24 rounded-md border border-primary bg-transparent"
+                  inputClassName="text-sm font-semibold"
+                />
+              </div>
+              <div className="flex min-h-0 flex-1 flex-col px-4 pb-2">
+                <GraficoMcVsPorcUtilidad
+                  series={graficoMc.series}
+                  porcUtilidadMarca={graficoMc.porcUtilidadMarca}
+                  revisionFiltros={graficoMc.revisionFiltros}
+                  categoriasMc={categoriasMc}
+                  className="min-h-0 flex-1"
+                />
+              </div>
+              <button
+                type="button"
+                className="h-10 shrink-0 bg-primary text-sm font-bold uppercase tracking-wide text-primary-foreground"
+                aria-expanded
+                onClick={() => setGraficoAbierto(false)}
+              >
+                VER GRÁFICO
+              </button>
+            </div>
+          ) : null
+        }
         actions={
           <>
             <ToolbarActionButton
@@ -279,9 +361,9 @@ export default function FinAnaMargenContribucionPageClient({
         }
         filters={
           <FilterBar className="filtros-contenedor-tienda bg-card">
-            <FilterRowSelection className="flex-nowrap">
-              <div className="min-w-0 flex-1">
-                <FilaFiltrosDesplegables>
+            <FilterRowSelection className="flex-nowrap items-start">
+              <div className="flex min-w-0 flex-1 flex-col gap-3">
+                <div className="grid w-full grid-cols-3 gap-3">
                   <FiltroIndividualContainer
                     className={FILTER_SELECT_WRAPPER_CLASS}
                     activo={porcUtilidadPct != null}
@@ -295,15 +377,36 @@ export default function FinAnaMargenContribucionPageClient({
                       onValueChange={setPorcUtilidadPct}
                       onEmpty={() => setPorcUtilidadPct(null)}
                       sufijoEnTexto
-                      placeholder="PORC. UT. (S/ IVA)"
+                      placeholder="MARCACION (SIN IVA)"
                       className="input-filtro-unificado flex items-center rounded-md border border-primary bg-transparent"
                       inputClassName="text-sm font-semibold placeholder:font-bold placeholder:text-muted-foreground"
-                      aria-label="Porc. utilidad"
-                      title={`Porc. utilidad (CX MERCADERÍA), entero de ${MC_GRAFICO_PORC_UTILIDAD_MIN} a ${MC_GRAFICO_PORC_UTILIDAD_MAX} %`}
+                      aria-label="Marcación sin IVA"
+                      title={`Marcación sin IVA (CX MERCADERÍA), entero de ${MC_GRAFICO_PORC_UTILIDAD_MIN} a ${MC_GRAFICO_PORC_UTILIDAD_MAX} %`}
                       disabled={!esEditor}
                     />
                   </FiltroIndividualContainer>
-
+                  <PorcentajeEnteroMaskInput
+                    value={participacionSinIvaPct}
+                    min={0}
+                    max={100}
+                    onValueChange={setParticipacionSinIvaPct}
+                    sufijoEnTexto
+                    placeholder="PORC. S/ IVA"
+                    className="input-filtro-unificado flex items-center rounded-md border border-primary bg-transparent"
+                    inputClassName="text-sm font-semibold placeholder:font-bold placeholder:text-muted-foreground"
+                    aria-label="Porcentaje de ventas sin IVA"
+                    title="Parte de las ventas sin IVA. Con IVA es el complemento a 100."
+                  />
+                  <div
+                    className="input-filtro-unificado flex w-full items-center justify-between gap-2 px-3 text-sm font-semibold"
+                    aria-label="Porcentaje de ventas con IVA"
+                    title="100 − PORC. S/ IVA"
+                  >
+                    <span className="truncate font-bold text-muted-foreground">PORC. C/ IVA</span>
+                    <span className="tabular-nums">{participacionConIvaPct}%</span>
+                  </div>
+                </div>
+                <FilaFiltrosDesplegables columnas={4}>
                   <FiltroIndividualContainer
                     className={cn(FILTER_SELECT_WRAPPER_CLASS, "relative")}
                     activo={pagoIds.length > 0}
@@ -345,6 +448,13 @@ export default function FinAnaMargenContribucionPageClient({
                       ariaLabel="Cuotas"
                     />
                   </FiltroIndividualContainer>
+                  <Button
+                    type="button"
+                    className="h-10 w-full font-semibold uppercase"
+                    onClick={ordenarFormasPago}
+                  >
+                    Ordenar
+                  </Button>
                 </FilaFiltrosDesplegables>
               </div>
               <div className={cn(FILTER_INLINE_ACTION_SLOT_CLASS, "shrink-0 gap-2")}>
@@ -355,7 +465,7 @@ export default function FinAnaMargenContribucionPageClient({
         }
         filtersAriaLabel="Configuración de margen contribución"
       >
-        <div className="relative flex min-h-0 flex-1 flex-col">
+        <div className="flex min-h-0 flex-1 flex-col">
           <div className="flex min-h-0 flex-1 flex-col">
             <TablaFinAnaMcResumenFormasPago
               columnas={columnasVisuales}
@@ -367,6 +477,7 @@ export default function FinAnaMargenContribucionPageClient({
               formulaParams={formulaParams}
               participacionConIvaPct={participacionConIvaPct}
               participacionSinIvaPct={participacionSinIvaPct}
+              ordenIds={ordenIds}
             />
           </div>
           <button
@@ -377,55 +488,6 @@ export default function FinAnaMargenContribucionPageClient({
           >
             VER GRÁFICO
           </button>
-          {graficoAbierto ? (
-            <div className="fixed inset-0 z-[80] flex flex-col bg-background">
-              <div className="flex shrink-0 items-center justify-end gap-3 px-4 py-3">
-                <span className="text-xs font-semibold tracking-tight text-muted-foreground">
-                  VTAS CON IVA
-                </span>
-                <PorcentajeEnteroMaskInput
-                  value={participacionConIvaPct}
-                  min={0}
-                  max={100}
-                  onValueChange={setParticipacionConIvaPct}
-                  aria-label="Participación de ventas con IVA"
-                  title="Parte de las ventas con IVA. Sin IVA es el complemento a 100."
-                  className="input-filtro-unificado h-8 w-24 rounded-md border border-primary bg-transparent"
-                  inputClassName="text-sm font-semibold"
-                />
-                <span className="text-xs font-semibold tracking-tight text-muted-foreground">
-                  VTAS SIN IVA
-                </span>
-                <PorcentajeEnteroMaskInput
-                  value={participacionSinIvaPct}
-                  min={0}
-                  max={100}
-                  onValueChange={(next) => setParticipacionConIvaPct(100 - next)}
-                  aria-label="Participación de ventas sin IVA"
-                  title="Parte de las ventas sin IVA. Con IVA es el complemento a 100."
-                  className="input-filtro-unificado h-8 w-24 rounded-md border border-primary bg-transparent"
-                  inputClassName="text-sm font-semibold"
-                />
-              </div>
-              <div className="flex min-h-0 flex-1 flex-col px-4 pb-2">
-                <GraficoMcVsPorcUtilidad
-                  series={graficoMc.series}
-                  porcUtilidadMarca={graficoMc.porcUtilidadMarca}
-                  revisionFiltros={graficoMc.revisionFiltros}
-                  categoriasMc={categoriasMc}
-                  className="min-h-0 flex-1"
-                />
-              </div>
-              <button
-                type="button"
-                className="h-10 shrink-0 bg-primary text-sm font-bold uppercase tracking-wide text-primary-foreground"
-                aria-expanded
-                onClick={() => setGraficoAbierto(false)}
-              >
-                VER GRÁFICO
-              </button>
-            </div>
-          ) : null}
         </div>
       </ClassicFilteredTableLayout>
 
