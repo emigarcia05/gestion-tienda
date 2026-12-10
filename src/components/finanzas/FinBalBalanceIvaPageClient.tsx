@@ -41,6 +41,7 @@ import {
   EmptyTableRow,
 } from "@/components/ui/table";
 import { APP_ROUTES } from "@/lib/appRoutes";
+import { relacionIvaCreditoSobreDebitoPct } from "@/lib/balIva";
 import { fmtCx, hrefCxMercVend } from "@/lib/balCxMercVend";
 import { etiquetaMesEstPorProd } from "@/lib/estPorProdPeriodo";
 import { formatIsoYmdDdMmYyyyArgentina } from "@/lib/fechaArgentina";
@@ -50,12 +51,11 @@ import {
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
-import {
-  relacionIvaCreditoSobreDebitoPct,
-  type BalanceIvaData,
-  type ComprobanteOrigenBalIva,
-  type FilaBalanceIva,
-  type FilaSaldoMensualBalIva,
+import type {
+  BalanceIvaData,
+  ComprobanteOrigenBalIva,
+  FilaBalanceIva,
+  FilaSaldoMensualBalIva,
 } from "@/services/balIva.service";
 
 const FILTRO_VACIO = "todos";

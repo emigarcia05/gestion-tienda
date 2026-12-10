@@ -4,6 +4,7 @@
  */
 import { Prisma, type OrigenBalIva } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { relacionIvaCreditoSobreDebitoPct } from "@/lib/balIva";
 import { etiquetaMesEstPorProd } from "@/lib/estPorProdPeriodo";
 import { isoYmdFromPrismaDateOnly, prismaDateOnlyFromIsoYmd } from "@/lib/fechaArgentina";
 import { balIvaParamsSchema, type CrearAjusteBalIvaInput } from "@/lib/validations/balIva";
@@ -85,12 +86,6 @@ export interface BalanceIvaData {
   anios: number[];
   /** `null` = ese filtro no está aplicado. */
   filtros: { mes: number | null; anio: number | null };
-}
-
-/** IVA crédito / IVA débito, en porcentaje entero. `null` si el débito es 0. */
-export function relacionIvaCreditoSobreDebitoPct(credito: number, debito: number): number | null {
-  if (debito === 0) return null;
-  return Math.round((credito / debito) * 100);
 }
 
 function parseMesFiltroBalIva(raw: string | undefined): number | null {
