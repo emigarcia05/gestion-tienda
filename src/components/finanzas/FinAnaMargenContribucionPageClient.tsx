@@ -295,35 +295,7 @@ export default function FinAnaMargenContribucionPageClient({
         overlay={
           graficoAbierto ? (
             <div className="absolute inset-0 z-30 flex flex-col bg-background">
-              <div className="flex shrink-0 items-center justify-end gap-3 px-4 py-3">
-                <span className="text-xs font-semibold tracking-tight text-muted-foreground">
-                  VTAS CON IVA
-                </span>
-                <PorcentajeEnteroMaskInput
-                  value={participacionConIvaPct}
-                  min={0}
-                  max={100}
-                  onValueChange={(next) => setParticipacionSinIvaPct(100 - next)}
-                  aria-label="Participación de ventas con IVA"
-                  title="Parte de las ventas con IVA. Sin IVA es el complemento a 100."
-                  className="input-filtro-unificado h-8 w-24 rounded-md border border-primary bg-transparent"
-                  inputClassName="text-sm font-semibold"
-                />
-                <span className="text-xs font-semibold tracking-tight text-muted-foreground">
-                  VTAS SIN IVA
-                </span>
-                <PorcentajeEnteroMaskInput
-                  value={participacionSinIvaPct}
-                  min={0}
-                  max={100}
-                  onValueChange={setParticipacionSinIvaPct}
-                  aria-label="Participación de ventas sin IVA"
-                  title="Parte de las ventas sin IVA. Con IVA es el complemento a 100."
-                  className="input-filtro-unificado h-8 w-24 rounded-md border border-primary bg-transparent"
-                  inputClassName="text-sm font-semibold"
-                />
-              </div>
-              <div className="flex min-h-0 flex-1 flex-col px-4 pb-2">
+              <div className="flex min-h-0 flex-1 flex-col px-4 py-3">
                 <GraficoMcVsPorcUtilidad
                   series={graficoMc.series}
                   porcUtilidadMarca={graficoMc.porcUtilidadMarca}
@@ -363,7 +335,7 @@ export default function FinAnaMargenContribucionPageClient({
           <FilterBar className="filtros-contenedor-tienda bg-card">
             <FilterRowSelection className="flex-nowrap items-start">
               <div className="flex min-w-0 flex-1 flex-col gap-3">
-                <div className="grid w-full grid-cols-3 gap-3">
+                <FilaFiltrosDesplegables columnas={5}>
                   <FiltroIndividualContainer
                     className={FILTER_SELECT_WRAPPER_CLASS}
                     activo={porcUtilidadPct != null}
@@ -405,8 +377,8 @@ export default function FinAnaMargenContribucionPageClient({
                     <span className="truncate font-bold text-muted-foreground">PORC. C/ IVA</span>
                     <span className="tabular-nums">{participacionConIvaPct}%</span>
                   </div>
-                </div>
-                <FilaFiltrosDesplegables columnas={4}>
+                </FilaFiltrosDesplegables>
+                <FilaFiltrosDesplegables columnas={5}>
                   <FiltroIndividualContainer
                     className={cn(FILTER_SELECT_WRAPPER_CLASS, "relative")}
                     activo={pagoIds.length > 0}

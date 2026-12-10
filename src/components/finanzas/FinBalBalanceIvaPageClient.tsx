@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Trash2 } from "lucide-react";
+import { Banknote, List, Scale, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { crearAjusteBalIvaAction, eliminarAjusteBalIvaAction } from "@/actions/balIva";
+import { eliminarAjusteBalIvaAction } from "@/actions/balIva";
 import FilterBar, {
   FILTER_INLINE_ACTION_SLOT_CLASS,
   FILTER_SELECT_WRAPPER_CLASS,
@@ -16,8 +16,8 @@ import FilterBar, {
 } from "@/components/FilterBar";
 import ClassicFilteredTableLayout from "@/components/shared/ClassicFilteredTableLayout";
 import FacturaComprobanteDetalleModal from "@/components/facturacion/FacturaComprobanteDetalleModal";
-import AjusteSaldoLibroControl from "@/components/finanzas/AjusteSaldoLibroControl";
 import CeldaVerComprobante from "@/components/finanzas/CeldaVerComprobante";
+import ToolbarActionButton from "@/components/shared/ToolbarActionButton";
 import PedidoHistoriaLecturaModal from "@/components/pedidos/PedidoHistoriaLecturaModal";
 import AppModal from "@/components/shared/AppModal";
 import ModalMicroLabel from "@/components/shared/ModalMicroLabel";
@@ -49,11 +49,11 @@ import {
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
-import type { ColumnaAjusteBalIva } from "@/lib/validations/balIva";
 import type {
   BalanceIvaData,
   ComprobanteOrigenBalIva,
   FilaBalanceIva,
+  FilaSaldoMensualBalIva,
 } from "@/services/balIva.service";
 
 const BASE_PATH = APP_ROUTES.finanzas.balance.balanceIva;
@@ -74,15 +74,13 @@ function ColgroupBalanceIva() {
   );
 }
 
-const MOVIMIENTOS_AJUSTE: readonly { value: ColumnaAjusteBalIva; label: string }[] = [
-  { value: "DEBITO", label: "DÉBITO" },
-  { value: "CREDITO", label: "CRÉDITO" },
-];
-
 interface Props {
   data: BalanceIvaData;
+  saldosMensuales: FilaSaldoMensualBalIva[];
   esEditor: boolean;
 }
+
+type VistaBalanceIva = "saldos" | "detalle";
 
 function celdaImporte(n: number) {
   return n === 0 ? "" : fmtCx(n);
@@ -92,9 +90,10 @@ function claseImporte(n: number) {
   return cn(TD_NUM, n < 0 && "text-destructive");
 }
 
-export default function FinBalBalanceIvaPageClient({ data, esEditor }: Props) {
+export default function FinBalBalanceIvaPageClient({ data, saldosMensuales, esEditor }: Props) {
   const router = useRouter();
   const { filas, filtros, periodoDefault } = data;
+  const [vista, setVista] = useState<VistaBalanceIva>("saldos");
   const [comprobanteVer, setComprobanteVer] = useState<ComprobanteOrigenBalIva>(null);
   const [ajusteParaEliminar, setAjusteParaEliminar] = useState<FilaBalanceIva | null>(null);
   const [eliminando, setEliminando] = useState(false);
@@ -126,17 +125,31 @@ export default function FinBalBalanceIvaPageClient({ data, esEditor }: Props) {
       subtitle="Balance IVA"
       contentWidth="full"
       actions={
-        esEditor ? (
-          <AjusteSaldoLibroControl
-            movimientos={MOVIMIENTOS_AJUSTE}
-            guardar={({ fechaIso, movimiento, monto }) =>
-              crearAjusteBalIvaAction({ fechaIso, columna: movimiento, monto })
-            }
-            onCreado={() => router.refresh()}
+        <>
+          <ToolbarActionButton
+            label={vista === "saldos" ? "Ver Detalle Mensual" : "Ver Saldo Mensuales"}
+            icon={<List />}
+            className="w-full justify-start"
+            onClick={() => setVista((actual) => (actual === "saldos" ? "detalle" : "saldos"))}
           />
-        ) : undefined
+          <ToolbarActionButton
+            label="Ajustar Saldo"
+            icon={<Scale />}
+            className="w-full justify-start"
+            disabled
+            title="El funcionamiento se arma más adelante"
+          />
+          <ToolbarActionButton
+            label="Pago IVA"
+            icon={<Banknote />}
+            className="w-full justify-start"
+            disabled
+            title="El funcionamiento se arma más adelante"
+          />
+        </>
       }
       filters={
+        vista === "detalle" ? (
         <FilterBar className="filtros-contenedor-tienda bg-card">
           <FilterRowSelection>
             <FilaFiltrosDesplegables columnas={5}>
@@ -173,8 +186,48 @@ export default function FinBalBalanceIvaPageClient({ data, esEditor }: Props) {
             </FilaFiltrosDesplegables>
           </FilterRowSelection>
         </FilterBar>
+      ) : undefined
       }
     >
+      {vista === "saldos" ? (
+        <div className="contenedor-tabla-gestion flex min-h-0 flex-1 flex-col overflow-hidden">
+          <Table variant="compact" className="tabla-gestion-compacta w-full">
+            <colgroup>
+              <col className="w-[28%]" />
+              <col className="w-[18%]" />
+              <col className="w-[18%]" />
+              <col className="w-[18%]" />
+              <col className="w-[18%]" />
+            </colgroup>
+            <TableHeader>
+              <TableRow>
+                <TableHead>MES - AÑO</TableHead>
+                <TableHead className="text-right">DÉBITO</TableHead>
+                <TableHead className="text-right">CRÉDITO</TableHead>
+                <TableHead className="text-right">SALDO</TableHead>
+                <TableHead className="text-right">SALDO ACUMULADO</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {saldosMensuales.length === 0 ? (
+                <EmptyTableRow colSpan={5} message="No hay meses de IVA registrados." />
+              ) : (
+                saldosMensuales.map((fila) => (
+                  <TableRow key={fila.periodo}>
+                    <TableCell className="celda-datos font-medium">{fila.etiqueta}</TableCell>
+                    <TableCell className={claseImporte(fila.debito)}>{fmtCx(fila.debito)}</TableCell>
+                    <TableCell className={claseImporte(fila.credito)}>{fmtCx(fila.credito)}</TableCell>
+                    <TableCell className={claseImporte(fila.saldo)}>{fmtCx(fila.saldo)}</TableCell>
+                    <TableCell className={claseImporte(fila.saldoAcumulado)}>
+                      {fmtCx(fila.saldoAcumulado)}
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </div>
+      ) : (
       <div className="contenedor-tabla-gestion contenedor-tabla-gestion--pie-fijo flex min-h-0 flex-1 flex-col overflow-hidden">
         <div className="contenedor-tabla-gestion--pie-fijo-scroll">
         <Table variant="compact" className="tabla-gestion-compacta w-full">
@@ -228,17 +281,6 @@ export default function FinBalBalanceIvaPageClient({ data, esEditor }: Props) {
                 </TableRow>
               ))
             )}
-            <TableRow className="bg-muted/35 hover:bg-muted/35">
-              <TableCell className="celda-datos" aria-hidden />
-              <TableCell className="celda-datos font-medium uppercase">SALDO ANTERIOR</TableCell>
-              <TableCell className="celda-datos" aria-hidden />
-              <TableCell className="celda-datos" aria-hidden />
-              <TableCell className="celda-datos" aria-hidden />
-              <TableCell className={cn(claseImporte(data.saldoInicial), "font-medium")}>
-                {fmtCx(data.saldoInicial)}
-              </TableCell>
-              <TableCell className="celda-datos" aria-hidden />
-            </TableRow>
           </TableBody>
         </Table>
         </div>
@@ -265,6 +307,7 @@ export default function FinBalBalanceIvaPageClient({ data, esEditor }: Props) {
           </Table>
         </div>
       </div>
+      )}
       <FacturaComprobanteDetalleModal
         open={comprobanteVer?.tipo === "venta"}
         onOpenChange={(open) => {

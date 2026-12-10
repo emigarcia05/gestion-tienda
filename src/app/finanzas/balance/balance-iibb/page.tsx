@@ -3,7 +3,7 @@ import FinBalBalanceIibbPageClient from "@/components/finanzas/FinBalBalanceIibb
 import { GP_ROUTES } from "@/lib/gestionProductosRoutes";
 import { PERMISOS, puede } from "@/lib/permisos";
 import { esEditor, getRol } from "@/lib/sesion";
-import { listarBalanceIibbData } from "@/services/balIibb.service";
+import { listarBalanceIibbData, listarSaldosMensualesBalIibb } from "@/services/balIibb.service";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +17,13 @@ export default async function FinBalBalanceIibbPage({ searchParams }: Props) {
     redirect(GP_ROUTES.ayudaVendedor.pxVenta.pxVtaSugerido);
   }
 
-  const [data, editor] = await Promise.all([listarBalanceIibbData(await searchParams), esEditor()]);
+  const [data, saldosMensuales, editor] = await Promise.all([
+    listarBalanceIibbData(await searchParams),
+    listarSaldosMensualesBalIibb(),
+    esEditor(),
+  ]);
 
-  return <FinBalBalanceIibbPageClient data={data} esEditor={editor} />;
+  return (
+    <FinBalBalanceIibbPageClient data={data} saldosMensuales={saldosMensuales} esEditor={editor} />
+  );
 }

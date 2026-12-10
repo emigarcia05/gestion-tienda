@@ -3,7 +3,11 @@
  * Sin crédito: el saldo no se persiste, saldo = Σ débito acumulado en orden fecha → alta.
  */
 import { Prisma, type OrigenBalIibb } from "@prisma/client";
-import { clavePeriodoEstPorProd, parseClavePeriodoEstPorProd } from "@/lib/estPorProdPeriodo";
+import {
+  clavePeriodoEstPorProd,
+  etiquetaMesEstPorProd,
+  parseClavePeriodoEstPorProd,
+} from "@/lib/estPorProdPeriodo";
 import { isoYmdFromPrismaDateOnly, prismaDateOnlyFromIsoYmd } from "@/lib/fechaArgentina";
 import { prisma } from "@/lib/prisma";
 import { balIibbParamsSchema, type CrearAjusteBalIibbInput } from "@/lib/validations/balIibb";
@@ -25,7 +29,7 @@ export interface FilaBalanceIibb {
   /** Comprobante y receptor (sin el tipo). */
   descripcion: string;
   debito: number;
-  /** Saldo acumulado tras este movimiento (incluye el saldo inicial del mes). */
+  /** Saldo acumulado tras este movimiento, solo con los movimientos del mes. */
   saldo: number;
   /** Venta / NC que generó la fila (botón VER); `null` en ajustes. */
   comprobanteVtaId: string | null;
@@ -68,7 +72,7 @@ export async function listarBalanceIibbData(raw: { periodo?: string }): Promise<
   ]);
 
   const saldoInicial = Number(anteriores._sum.debito ?? 0);
-  let saldo = saldoInicial;
+  let saldo = 0;
   let totalDebito = 0;
   const filas = rows.map((r) => {
     const debito = Number(r.debito);
@@ -95,6 +99,51 @@ export async function listarBalanceIibbData(raw: { periodo?: string }): Promise<
     periodoDefault,
     filtros: { periodo: clavePeriodoEstPorProd(periodo.mes, periodo.anio) },
   };
+}
+
+export interface FilaSaldoMensualBalIibb {
+  /** `YYYY-MM`. */
+  periodo: string;
+  /** `ENERO - 2026`. */
+  etiqueta: string;
+  debito: number;
+  /** Suma del débito de ese mes. */
+  saldo: number;
+  /** Saldo arrastrado al cierre del mes (incluye los meses anteriores). */
+  saldoAcumulado: number;
+}
+
+/**
+ * Un renglón por mes que tiene movimientos, del más reciente al más antiguo.
+ * El acumulado se calcula en orden cronológico. IIBB no tiene crédito: el saldo del mes es el débito.
+ */
+export async function listarSaldosMensualesBalIibb(): Promise<FilaSaldoMensualBalIibb[]> {
+  const rows = await prisma.balIibb.findMany({
+    orderBy: [{ fecha: "asc" }, { createdAt: "asc" }, { id: "asc" }],
+    select: { fecha: true, debito: true },
+  });
+
+  const porMes = new Map<string, number>();
+  for (const row of rows) {
+    const periodo = isoYmdFromPrismaDateOnly(row.fecha).slice(0, 7);
+    porMes.set(periodo, (porMes.get(periodo) ?? 0) + Number(row.debito));
+  }
+
+  let saldoAcumulado = 0;
+  const filas: FilaSaldoMensualBalIibb[] = [];
+  for (const [periodo, debito] of porMes) {
+    const mes = Number(periodo.slice(5, 7));
+    const anio = Number(periodo.slice(0, 4));
+    saldoAcumulado += debito;
+    filas.push({
+      periodo,
+      etiqueta: `${etiquetaMesEstPorProd(mes).toLocaleUpperCase("es-AR")} - ${anio}`,
+      debito,
+      saldo: debito,
+      saldoAcumulado,
+    });
+  }
+  return filas.reverse();
 }
 
 /** AJUSTE SALDO: fila manual (sin origen) en DÉBITO; RESTA se guarda en negativo. */

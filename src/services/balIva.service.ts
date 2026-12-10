@@ -4,7 +4,11 @@
  */
 import { Prisma, type OrigenBalIva } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { clavePeriodoEstPorProd, parseClavePeriodoEstPorProd } from "@/lib/estPorProdPeriodo";
+import {
+  clavePeriodoEstPorProd,
+  etiquetaMesEstPorProd,
+  parseClavePeriodoEstPorProd,
+} from "@/lib/estPorProdPeriodo";
 import { isoYmdFromPrismaDateOnly, prismaDateOnlyFromIsoYmd } from "@/lib/fechaArgentina";
 import { balIvaParamsSchema, type CrearAjusteBalIvaInput } from "@/lib/validations/balIva";
 import type { ServiceResult } from "@/types/service.types";
@@ -35,7 +39,7 @@ export interface FilaBalanceIva {
   descripcion: string;
   debito: number;
   credito: number;
-  /** Saldo acumulado tras este movimiento (incluye el saldo inicial del mes). */
+  /** Saldo acumulado tras este movimiento, solo con los movimientos del mes. */
   saldo: number;
   comprobante: ComprobanteOrigenBalIva;
 }
@@ -119,7 +123,7 @@ export async function listarBalanceIvaData(raw: { periodo?: string }): Promise<B
   ]);
 
   const saldoInicial = saldoDesdeSumas(anteriores);
-  let saldo = saldoInicial;
+  let saldo = 0;
   let totalDebito = 0;
   let totalCredito = 0;
   const filas = rows.map((r) => {
@@ -190,6 +194,58 @@ export async function resumenBalIvaPeriodo(periodo: {
     prisma.balIva.aggregate({ where: { fecha: mes }, _sum: { debito: true, credito: true } }),
   ]);
   return { anual: sumasBalIva(anual), mensual: sumasBalIva(mensual) };
+}
+
+export interface FilaSaldoMensualBalIva {
+  /** `YYYY-MM`. */
+  periodo: string;
+  /** `ENERO - 2026`. */
+  etiqueta: string;
+  debito: number;
+  credito: number;
+  /** Débito − crédito de ese mes. */
+  saldo: number;
+  /** Saldo arrastrado al cierre del mes (incluye los meses anteriores). */
+  saldoAcumulado: number;
+}
+
+/**
+ * Un renglón por mes que tiene movimientos, del más reciente al más antiguo.
+ * El acumulado se calcula en orden cronológico.
+ */
+export async function listarSaldosMensualesBalIva(): Promise<FilaSaldoMensualBalIva[]> {
+  const rows = await prisma.balIva.findMany({
+    orderBy: [{ fecha: "asc" }, { createdAt: "asc" }, { id: "asc" }],
+    select: { fecha: true, debito: true, credito: true },
+  });
+
+  const porMes = new Map<string, { debito: number; credito: number }>();
+  for (const row of rows) {
+    const iso = isoYmdFromPrismaDateOnly(row.fecha);
+    const periodo = iso.slice(0, 7);
+    const actual = porMes.get(periodo) ?? { debito: 0, credito: 0 };
+    actual.debito += Number(row.debito);
+    actual.credito += Number(row.credito);
+    porMes.set(periodo, actual);
+  }
+
+  let saldoAcumulado = 0;
+  const filas: FilaSaldoMensualBalIva[] = [];
+  for (const [periodo, sumas] of porMes) {
+    const mes = Number(periodo.slice(5, 7));
+    const anio = Number(periodo.slice(0, 4));
+    const saldo = sumas.debito - sumas.credito;
+    saldoAcumulado += saldo;
+    filas.push({
+      periodo,
+      etiqueta: `${etiquetaMesEstPorProd(mes).toLocaleUpperCase("es-AR")} - ${anio}`,
+      debito: sumas.debito,
+      credito: sumas.credito,
+      saldo,
+      saldoAcumulado,
+    });
+  }
+  return filas.reverse();
 }
 
 /** Saldo acumulado (débito − crédito) hasta el mes calendario AR actual inclusive. */
