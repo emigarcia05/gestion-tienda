@@ -8,6 +8,8 @@ import {
   listarPresentacionesAnalisisCatCompra,
   listarPresentacionesCompraPorCombinacion,
 } from "@/services/analisisCatFamilias.service";
+import { listarFinAnaMcCategorias } from "@/services/finAnaMcCategorias.service";
+import { listarReferenciasPxCompetenciaCompra } from "@/services/pxCompetenciaPage.service";
 import AnalisisCatClient from "@/components/proveedores/analisis-cat/AnalisisCatClient";
 
 export const dynamic = "force-dynamic";
@@ -18,12 +20,15 @@ export default async function ComparacionCompraPage() {
     redirect(GP_ROUTES.ayudaVendedor.pxVenta.pxVtaSugerido);
   }
 
-  const [combinaciones, calidades, presentaciones, presentacionesPorCombinacion] = await Promise.all([
-    listarCombinacionesAnalisisCat(),
-    listarCalidadesAnalisisCat(),
-    listarPresentacionesAnalisisCatCompra(),
-    listarPresentacionesCompraPorCombinacion(),
-  ]);
+  const [combinaciones, calidades, presentaciones, presentacionesPorCombinacion, referenciasPxCompetencia, categoriasMc] =
+    await Promise.all([
+      listarCombinacionesAnalisisCat(),
+      listarCalidadesAnalisisCat(),
+      listarPresentacionesAnalisisCatCompra(),
+      listarPresentacionesCompraPorCombinacion(),
+      listarReferenciasPxCompetenciaCompra(),
+      listarFinAnaMcCategorias(),
+    ]);
 
   return (
     <div className="area-page-shell">
@@ -32,6 +37,8 @@ export default async function ComparacionCompraPage() {
         calidades={calidades}
         presentaciones={presentaciones}
         presentacionesPorCombinacion={presentacionesPorCombinacion}
+        referenciasPxCompetencia={referenciasPxCompetencia}
+        categoriasMc={categoriasMc}
         rol={rol}
         modo="compra"
       />

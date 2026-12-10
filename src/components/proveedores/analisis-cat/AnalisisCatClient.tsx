@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, Check, Info, ListTree, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, ChevronLeft, ChevronRight, Info, ListTree, Loader2, Minus, Pencil, Plus, Trash2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,6 +16,7 @@ import {
   TableBody,
   TableCell,
   TableHead,
+  TableFooter,
   TableHeader,
   TableRow,
   EmptyTableRow,
@@ -70,6 +71,9 @@ import {
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
 } from "@/lib/ui-classes";
+import { calcMargenSegunPxReferencia } from "@/lib/calculos";
+import { resolverCategoriaMargenPxListas } from "@/lib/pxListasPreciosCategoria";
+import { TABLA_CONTROL_ITEM_HEAD_ICON_CLASS } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import type {
@@ -82,14 +86,20 @@ import type {
   RubroAnalisisCat,
   SubrubroAnalisisCat,
 } from "@/services/analisisCatFamilias.service";
+import type { FinAnaMcCategoriaItem } from "@/lib/finAnaMcCategorias";
+import type { ReferenciaPxCompetenciaCompra } from "@/services/pxCompetenciaPage.service";
 
 interface Props {
   combinaciones: CombinacionAnalisisCat[];
   calidades: CalidadAnalisisCat[];
   /** Catálogo de `prod_presentaciones`. Solo lo usa Comp. Para Compra. */
   presentaciones?: PresentacionAnalisisCat[];
-  /** Presentaciones que ya tienen ítems en cada comparación. Solo Comp. Para Compra. */
+  /** Presentaciones elegidas de cada comparación. Solo Comp. Para Compra. */
   presentacionesPorCombinacion?: PresentacionCompraDeCombinacion[];
+    /** Productos de Px Competencia. La elección del pie no se guarda. */
+  referenciasPxCompetencia?: ReferenciaPxCompetenciaCompra[];
+  /** Rangos de `fin_ana_mc_cat` para CATEGORÍA M.C. Solo Comp. Para Compra. */
+  categoriasMc?: FinAnaMcCategoriaItem[];
   rol: Rol;
   /** Venta compara margen. Compra compara costo y proveedor, sobre las mismas categorías. */
   modo?: "venta" | "compra";
@@ -97,6 +107,10 @@ interface Props {
 
 const FILTRO_TODOS = "todos";
 /** Sin presentación elegida: no se mezclan precios de tamaños distintos. */
+const DIF_PX_MIN = -100;
+const DIF_PX_MAX = 10;
+const DIF_PX_PASO = 5;
+
 const PRESENTACION_NINGUNA = "ninguna";
 /** Ítems anteriores que no tienen `presentacion_id`. No se puede agregar ahí. */
 const PRESENTACION_SIN = "sin";
@@ -127,6 +141,15 @@ function distintosPorId<T extends { id: string; nombre: string }>(items: T[]): T
     salida.push(item);
   }
   return salida.sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+}
+
+function fmtDifPx(valor: number): string {
+  return `${valor.toLocaleString("es-AR")}%`;
+}
+
+/** Precio de lista con IVA después de aplicar DIF. PX. */
+function pxListaConDif(pxLista: number, difPct: number): number {
+  return Math.round(pxLista * (100 + difPct)) / 100;
 }
 
 function fmtPorcUtilidad(valor: number | null): string {
@@ -164,6 +187,8 @@ export default function AnalisisCatClient({
   calidades,
   presentaciones = [],
   presentacionesPorCombinacion = [],
+  referenciasPxCompetencia = [],
+  categoriasMc = [],
   rol,
   modo = "venta",
 }: Props) {
@@ -177,6 +202,8 @@ export default function AnalisisCatClient({
   const [presentacionesAbiertasId, setPresentacionesAbiertasId] = useState<string | null>(null);
   const [presentacionesGuardadas, setPresentacionesGuardadas] = useState(presentacionesPorCombinacion);
   const [presentacionComboIds, setPresentacionComboIds] = useState<string[]>([]);
+  const [indicePxCompetencia, setIndicePxCompetencia] = useState(0);
+  const [difPxPct, setDifPxPct] = useState(0);
   const [baseCompraId, setBaseCompraId] = useState<string | null>(null);
   const [infoCalculo, setInfoCalculo] = useState<InfoCalculoFamiliaAnalisisCat | null>(null);
   const [cargandoFamilias, setCargandoFamilias] = useState(false);
@@ -626,6 +653,14 @@ export default function AnalisisCatClient({
   }
 
   const columnasComparacion = puedeEditar ? 4 : 3;
+  const columnasItems = esCompra ? (puedeEditar ? 10 : 9) : puedeEditar ? 6 : 5;
+  const totalPxCompetencia = referenciasPxCompetencia.length;
+  const indicePx =
+    totalPxCompetencia === 0 ? 0 : Math.min(indicePxCompetencia, totalPxCompetencia - 1);
+  const referenciaPx = totalPxCompetencia === 0 ? null : referenciasPxCompetencia[indicePx];
+  const pxListaReferencia = referenciaPx && referenciaPx.pxLista > 0 ? referenciaPx.pxLista : null;
+  const pxObjetivo =
+    pxListaReferencia == null ? null : pxListaConDif(pxListaReferencia, difPxPct);
 
   return (
     <>
@@ -845,7 +880,7 @@ export default function AnalisisCatClient({
                             )}
                             onClick={() => elegirPresentacionDeFila(fila, presentacion.id)}
                           >
-                            <TableCell colSpan={columnasComparacion} className="celda-datos pl-8 text-left">
+                            <TableCell colSpan={columnasComparacion} className="celda-datos">
                               {presentacion.texto}
                             </TableCell>
                           </TableRow>,
@@ -891,18 +926,62 @@ export default function AnalisisCatClient({
             <div className="contenedor-tabla-gestion min-h-0 flex-1">
               <Table variant="compact" scrollX={false} className="tabla-gestion-compacta">
                 <TableHeader>
-                  <TableRow className="hover:bg-transparent">
-                    {esCompra ? (
-                      <>
-                        <TableHead className="w-[5.5rem] text-center">SELECCION</TableHead>
-                        <TableHead className="w-[12rem]">PROVEEDOR</TableHead>
-                        <TableHead className="w-[10rem]">MARCA</TableHead>
-                        <TableHead>DESCRIPCION</TableHead>
-                        <TableHead className="w-[8rem] text-right">CX</TableHead>
-                        <TableHead className="w-[8rem] text-right">DIF. CX</TableHead>
-                        {puedeEditar ? <TableHead className="w-[3.5rem]" /> : null}
-                      </>
-                    ) : (
+                  {esCompra ? (
+                    <>
+                      <TableRow className="hover:bg-transparent">
+                        <TableHead rowSpan={2} className="w-[5.5rem] text-center" aria-label="Selección">
+                          <Check className={TABLA_CONTROL_ITEM_HEAD_ICON_CLASS} aria-hidden />
+                        </TableHead>
+                        <TableHead rowSpan={2} className="w-[12rem]">PROVEEDOR</TableHead>
+                        <TableHead rowSpan={2} className="w-[10rem]">MARCA</TableHead>
+                        <TableHead rowSpan={2}>DESCRIPCION</TableHead>
+                        <TableHead colSpan={2} className="tabla-bloque-secundario-head-divider">
+                          SECCION CX
+                        </TableHead>
+                        <TableHead colSpan={3} className="tabla-bloque-secundario-head-divider">
+                          SECCION PX
+                        </TableHead>
+                        {puedeEditar ? <TableHead rowSpan={2} className="w-[3.5rem]" /> : null}
+                      </TableRow>
+                      <TableRow className="tabla-thead-segunda-fila hover:bg-transparent">
+                        <TableHead className="w-[8rem] text-right tabla-bloque-secundario-head-divider">CX</TableHead>
+                        <TableHead className="w-[8rem] text-right tabla-bloque-secundario-head">DIF. CX</TableHead>
+                        <TableHead className="w-[7.5rem] tabla-bloque-secundario-head-divider">
+                          <span className="tabla-head-paso">
+                            <span>DIF. PX</span>
+                            <span className="tabla-head-paso-controles">
+                              <button
+                                type="button"
+                                aria-label="Bajar DIF. PX"
+                                disabled={difPxPct <= DIF_PX_MIN}
+                                onClick={() =>
+                                  setDifPxPct((valor) => Math.max(DIF_PX_MIN, valor - DIF_PX_PASO))
+                                }
+                              >
+                                <Minus className="size-3" aria-hidden />
+                              </button>
+                              <span className="tabular-nums">{fmtDifPx(difPxPct)}</span>
+                              <button
+                                type="button"
+                                aria-label="Subir DIF. PX"
+                                disabled={difPxPct >= DIF_PX_MAX}
+                                onClick={() =>
+                                  setDifPxPct((valor) => Math.min(DIF_PX_MAX, valor + DIF_PX_PASO))
+                                }
+                              >
+                                <Plus className="size-3" aria-hidden />
+                              </button>
+                            </span>
+                          </span>
+                        </TableHead>
+                        <TableHead className="w-[7.5rem] text-right tabla-bloque-secundario-head">
+                          % UTILIDAD
+                        </TableHead>
+                        <TableHead className="w-[8.5rem] tabla-bloque-secundario-head">CATEGORÍA M.C</TableHead>
+                      </TableRow>
+                    </>
+                  ) : (
+                    <TableRow className="hover:bg-transparent">
                       <>
                         <TableHead className="w-[14rem]">MARCA</TableHead>
                         <TableHead>FAMILIA</TableHead>
@@ -911,13 +990,13 @@ export default function AnalisisCatClient({
                         <TableHead className="w-[12rem] text-right">M.C. PONDERADO</TableHead>
                         {puedeEditar ? <TableHead className="w-[5.5rem]" /> : null}
                       </>
-                    )}
-                  </TableRow>
+                    </TableRow>
+                  )}
                 </TableHeader>
                 <TableBody>
                   {comparacion == null ? (
                     <EmptyTableRow
-                      colSpan={esCompra ? (puedeEditar ? 7 : 6) : puedeEditar ? 6 : 5}
+                      colSpan={columnasItems}
                       message={
                         esCompra
                           ? "Elegí una comparación para ver sus ítems."
@@ -926,17 +1005,17 @@ export default function AnalisisCatClient({
                     />
                   ) : cargandoFamilias ? (
                     <EmptyTableRow
-                      colSpan={esCompra ? (puedeEditar ? 7 : 6) : puedeEditar ? 6 : 5}
+                      colSpan={columnasItems}
                       message={esCompra ? "Cargando ítems…" : "Cargando familias…"}
                     />
                   ) : esCompra && presentacionCompraId === PRESENTACION_NINGUNA ? (
                     <EmptyTableRow
-                      colSpan={puedeEditar ? 7 : 6}
+                      colSpan={columnasItems}
                       message="Elegí una presentación para comparar precios."
                     />
                   ) : (esCompra ? itemsVisibles : familias).length === 0 ? (
                     <EmptyTableRow
-                      colSpan={esCompra ? (puedeEditar ? 7 : 6) : puedeEditar ? 6 : 5}
+                      colSpan={columnasItems}
                       message={
                         esCompra
                           ? presentacionCompraId === PRESENTACION_SIN
@@ -953,6 +1032,7 @@ export default function AnalisisCatClient({
                           ? fmtDifCxPct(item.costo, costoBaseCompra)
                           : null;
                       const ocupada = quitarPendingId != null || asignarPendingId != null;
+                      const utilidad = calcMargenSegunPxReferencia(pxObjetivo, item.costo);
                       return (
                         <TableRow key={item.id}>
                           <TableCell className="celda-datos text-center">
@@ -1000,6 +1080,13 @@ export default function AnalisisCatClient({
                                 <span>{diferencia.texto}</span>
                               </span>
                             )}
+                          </TableCell>
+                          <TableCell className="celda-datos text-right tabular-nums">{fmtDifPx(difPxPct)}</TableCell>
+                          <TableCell className="celda-datos text-right tabular-nums">
+                            {fmtPorcUtilidad(utilidad)}
+                          </TableCell>
+                          <TableCell className="celda-datos">
+                            {resolverCategoriaMargenPxListas(utilidad, categoriasMc)}
                           </TableCell>
                           {puedeEditar ? (
                             <TableCell className="celda-datos">
@@ -1136,6 +1223,50 @@ export default function AnalisisCatClient({
                     })
                   )}
                 </TableBody>
+                {esCompra ? (
+                  <TableFooter className="sticky bottom-0 z-10">
+                    <TableRow className="hover:bg-transparent">
+                      <TableCell colSpan={columnasItems} className="whitespace-normal text-sidebar-foreground">
+                        <div className="flex items-center justify-center gap-2 px-2">
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="size-7 text-sidebar-foreground hover:bg-sidebar-foreground/10 hover:text-sidebar-foreground"
+                            title="Anterior"
+                            aria-label="Ítem anterior de Px Competencia"
+                            disabled={indicePx <= 0}
+                            onClick={() => setIndicePxCompetencia(indicePx - 1)}
+                          >
+                            <ChevronLeft className="size-4" aria-hidden />
+                          </Button>
+                          <span className="min-w-0 truncate text-xs font-semibold">
+                            {referenciaPx
+                              ? `${referenciaPx.descripcion} · ${pxListaReferencia == null ? "Sin precio de lista" : fmtCostoCompra(pxListaReferencia)}`
+                              : "Sin ítems en Px Competencia"}
+                          </span>
+                          {totalPxCompetencia > 0 ? (
+                            <span className="shrink-0 text-xs tabular-nums">
+                              {indicePx + 1}/{totalPxCompetencia}
+                            </span>
+                          ) : null}
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="size-7 text-sidebar-foreground hover:bg-sidebar-foreground/10 hover:text-sidebar-foreground"
+                            title="Siguiente"
+                            aria-label="Ítem siguiente de Px Competencia"
+                            disabled={indicePx >= totalPxCompetencia - 1}
+                            onClick={() => setIndicePxCompetencia(indicePx + 1)}
+                          >
+                            <ChevronRight className="size-4" aria-hidden />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  </TableFooter>
+                ) : null}
               </Table>
             </div>
           </Card>

@@ -180,3 +180,25 @@ export async function getPxCompetenciaPageDataFromDb(params: {
 
   return { items, total, totalPaginas, marcas, rubros, competencias };
 }
+
+/** Productos de Px Competencia para el pie de Comp. Para Compra. No se persiste la elección. */
+export type ReferenciaPxCompetenciaCompra = {
+  id: string;
+  descripcion: string;
+  /** Precio de lista principal, con IVA. `0` si no hay precio. */
+  pxLista: number;
+};
+
+export async function listarReferenciasPxCompetenciaCompra(): Promise<ReferenciaPxCompetenciaCompra[]> {
+  const rows = await prisma.prodPropio.findMany({
+    where: { compararCompetencia: true },
+    orderBy: [{ descripcionTienda: "asc" }],
+    select: { codTienda: true, descripcionTienda: true },
+  });
+  const pxMap = await buildMapPrecioListaPrincipal(rows.map((fila) => fila.codTienda));
+  return rows.map((fila) => ({
+    id: fila.codTienda,
+    descripcion: fila.descripcionTienda?.trim() || fila.codTienda,
+    pxLista: pxMap.get(fila.codTienda) ?? 0,
+  }));
+}

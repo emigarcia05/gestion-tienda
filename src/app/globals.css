@@ -1162,6 +1162,36 @@
   justify-content: center !important;
   gap: 0 !important;
 }
+/* Segunda fila de encabezado: queda debajo de la primera al hacer scroll. */
+.tabla-gestion-compacta thead tr.tabla-thead-segunda-fila th {
+  top: var(--tabla-thead-height) !important;
+}
+/* Paso ±5 de DIF. PX: los botones no ocupan todo el `th`. */
+.tabla-gestion-compacta thead th .tabla-head-paso {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  width: 100%;
+  line-height: 1;
+}
+.tabla-gestion-compacta thead th .tabla-head-paso-controles {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+}
+.tabla-gestion-compacta thead th .tabla-head-paso button {
+  width: 1rem !important;
+  min-width: 1rem !important;
+  height: 1rem !important;
+  color: var(--primary-foreground);
+}
+.tabla-gestion-compacta thead th .tabla-head-paso button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
 .tabla-gestion-compacta tbody tr:not(.tabla-fila-altura-auto) {
   --tabla-row-bg: var(--card);
   border-bottom: 1px solid var(--primary-foreground) !important;
@@ -1568,12 +1598,6 @@
 .tabla-gestion-compacta tbody tr.fila-presentacion-subtabla-activa:hover {
   --tabla-row-bg: color-mix(in oklab, var(--primary) 16%, var(--card));
   background-color: color-mix(in oklab, var(--primary) 16%, var(--card));
-}
-.tabla-gestion-compacta tbody tr.fila-presentacion-subtabla > td,
-.tabla-gestion-compacta tbody tr.fila-presentacion-subtabla-alt > td,
-.tabla-gestion-compacta tbody tr.fila-presentacion-subtabla-activa > td {
-  text-align: left !important;
-  padding-left: 2.5rem !important;
 }
 .tabla-gestion-compacta tbody tr:hover td {
   color: var(--foreground) !important;
