@@ -15,8 +15,18 @@ import {
 import { reemplazarFinAnaMcCategoriasSchema } from "@/lib/validations/finAnaMcCategorias";
 import type { FinAnaMcCategoriaItem } from "@/lib/finAnaMcCategorias";
 import { APP_ROUTES } from "@/lib/appRoutes";
+import { invalidarMetaEstaticoPxListas } from "@/services/pxListasPreciosPage.service";
 
 const RUTA_MARGEN_CONTRIBUCION = APP_ROUTES.administrador.cobrosDesc.margenContribucion;
+
+function revalidarLectoresCategoriasMc(): void {
+  revalidatePath(RUTA_MARGEN_CONTRIBUCION);
+  revalidatePath(APP_ROUTES.administrador.productos.pxListas);
+  revalidatePath(APP_ROUTES.administrador.productos.listaProductos);
+  revalidatePath(APP_ROUTES.administrador.productos.analisisCat);
+  revalidatePath(APP_ROUTES.administrador.proveedores.analisisCatCompra);
+  invalidarMetaEstaticoPxListas();
+}
 
 /** Cualquier usuario con acceso a la pantalla puede guardar el DESC. de una columna. */
 export async function guardarDescuentoMargenContribucionAction(
@@ -56,6 +66,6 @@ export async function reemplazarFinAnaMcCategoriasAction(
   const res = await reemplazarFinAnaMcCategorias(parsed.data);
   if (!res.success) return { ok: false, error: res.error };
 
-  revalidatePath(RUTA_MARGEN_CONTRIBUCION);
+  revalidarLectoresCategoriasMc();
   return { ok: true, data: res.data };
 }

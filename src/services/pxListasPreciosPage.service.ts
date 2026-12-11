@@ -87,6 +87,11 @@ type DistinctFiltrosPxListas = {
 };
 
 let metaEstaticoCache: { at: number; data: MetaEstaticoPxListas } | null = null;
+
+/** La próxima carga de Px Listas vuelve a leer las categorías M.C. */
+export function invalidarMetaEstaticoPxListas(): void {
+  metaEstaticoCache = null;
+}
 let distinctSinQCache: { at: number; data: DistinctFiltrosPxListas } | null =
   null;
 

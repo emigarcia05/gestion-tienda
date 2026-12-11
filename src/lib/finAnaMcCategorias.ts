@@ -169,6 +169,42 @@ function cerrarHasta(
   return null;
 }
 
+function marcacionEntera(mc: number, escala: EscalaCategoriaMc): number {
+  const marcacion = escala.marcacionDeMc(mc);
+  if (!Number.isFinite(marcacion)) return Number.NaN;
+  return Math.min(
+    FIN_ANA_MC_CATEGORIA_PCT_MAX,
+    Math.max(FIN_ANA_MC_CATEGORIA_PCT_MIN, Math.trunc(marcacion))
+  );
+}
+
+/**
+ * Vuelve a traducir cada M.C BRUTO C/ IVA guardado a marcación, sin conservar
+ * la marcación anterior. El mínimo de cada categoría siguiente es el máximo anterior.
+ */
+export function forzarMarcacionCategoriasMc(
+  items: FinAnaMcCategoriaItem[],
+  escala: EscalaCategoriaMc
+): { categoria: string; desdePct: number; hastaPct: number }[] | null {
+  if (items.length === 0) return [];
+  const filas = borradoresDesdeCategoriasMc(items, escala);
+  const resultado: { categoria: string; desdePct: number; hastaPct: number }[] = [];
+  let desdePct = marcacionEntera(filas[0]!.mcDesde, escala);
+  if (!Number.isFinite(desdePct)) return null;
+
+  for (const fila of filas) {
+    let hastaPct = marcacionEntera(fila.mcHasta, escala);
+    if (!Number.isFinite(hastaPct) || hastaPct <= desdePct) {
+      const cerrado = cerrarHasta(fila.mcHasta, desdePct, escala);
+      if (!cerrado) return null;
+      hastaPct = cerrado.hastaPct;
+    }
+    resultado.push({ categoria: fila.categoria, desdePct, hastaPct });
+    desdePct = hastaPct;
+  }
+  return resultado;
+}
+
 export function borradoresDesdeCategoriasMc(
   items: FinAnaMcCategoriaItem[],
   escala: EscalaCategoriaMc

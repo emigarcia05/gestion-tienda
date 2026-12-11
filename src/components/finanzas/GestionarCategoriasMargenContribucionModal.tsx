@@ -21,13 +21,10 @@ import {
   quitarUltimaCategoriaMc,
   validarContinuidadRangosMcCategorias,
   type BorradorCategoriaMc,
-  type EscalaCategoriaMc,
   type FinAnaMcCategoriaItem,
 } from "@/lib/finAnaMcCategorias";
 import {
-  limitesMcBrutoConIva,
-  marcacionDeMcBrutoConIva,
-  mcBrutoConIvaPromEnMarcacion,
+  escalaCategoriaDesdeMcBrutoConIva,
   type ContextoMcBrutoConIva,
 } from "@/lib/finAnaMargenContribucion";
 import {
@@ -204,19 +201,10 @@ export default function GestionarCategoriasMargenContribucionModal({
   const [cargando, setCargando] = useState(false);
   const [guardando, setGuardando] = useState(false);
 
-  const escala = useMemo<EscalaCategoriaMc | null>(() => {
-    const limites = limitesMcBrutoConIva(contexto);
-    if (!limites) return null;
-    return {
-      min: limites.min,
-      max: limites.max,
-      mcDeMarcacion: (marcacion) => {
-        const prom = mcBrutoConIvaPromEnMarcacion(contexto, marcacion);
-        return prom == null ? Number.NaN : Math.round(prom);
-      },
-      marcacionDeMc: (mc) => marcacionDeMcBrutoConIva(contexto, mc) ?? Number.NaN,
-    };
-  }, [contexto]);
+  const escala = useMemo(
+    () => escalaCategoriaDesdeMcBrutoConIva(contexto),
+    [contexto]
+  );
 
   const cargar = useCallback(async () => {
     if (!escala) {

@@ -3,7 +3,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Calculator, Tags } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
+import AppModal from "@/components/shared/AppModal";
 import ClassicFilteredTableLayout from "@/components/shared/ClassicFilteredTableLayout";
 import ToolbarActionButton from "@/components/shared/ToolbarActionButton";
 import FiltroMultiSelect from "@/components/shared/FiltroMultiSelect";
@@ -25,11 +28,20 @@ import FilterBar, {
 } from "@/components/FilterBar";
 import { cn } from "@/lib/utils";
 import {
+  escalaCategoriaDesdeMcBrutoConIva,
   mcPonderadoEnPorcUtilidadMargenContribucion,
   MC_GRAFICO_PORC_UTILIDAD_MAX,
   MC_GRAFICO_PORC_UTILIDAD_MIN,
   serieMcPonderadoVsPorcUtilidadMargenContribucion,
 } from "@/lib/finAnaMargenContribucion";
+import {
+  forzarMarcacionCategoriasMc,
+  validarContinuidadRangosMcCategorias,
+} from "@/lib/finAnaMcCategorias";
+import {
+  listarFinAnaMcCategoriasAction,
+  reemplazarFinAnaMcCategoriasAction,
+} from "@/actions/finAnaMargenContribucion";
 import {
   columnasMargenContribucion,
   filasHabilitadasColumnasMargenContribucion,
@@ -59,12 +71,18 @@ interface Props {
   esEditor: boolean;
 }
 
-/** Mitad del ancho de una columna de `fila-filtros-5` (gap-3, cuatro separaciones). */
-const ANCHO_FILTRO_MC_MITAD =
-  "w-[calc((100%-3rem)/10)] max-w-[calc((100%-3rem)/10)] shrink-0 flex-none";
+/** Seis columnas iguales: etiqueta, recuadro, etiqueta, recuadro, etiqueta, recuadro. */
+const GRILLA_FILTROS_MC_CLASS =
+  "grid w-max grid-cols-[repeat(6,8rem)] items-center gap-x-3";
 
-const ETIQUETA_FILTRO_MC_CLASS =
-  "shrink-0 text-sm font-bold text-muted-foreground";
+function EtiquetaFiltroMc({ arriba, abajo }: { arriba: string; abajo: string }) {
+  return (
+    <span className="text-center text-sm font-bold leading-tight text-muted-foreground">
+      <span className="block whitespace-nowrap">{arriba}</span>
+      <span className="block whitespace-nowrap">{abajo}</span>
+    </span>
+  );
+}
 
 function soloDisponibles(
   seleccion: string[],
@@ -107,6 +125,8 @@ export default function FinAnaMargenContribucionPageClient({
   const [modalCxFormulasAbierto, setModalCxFormulasAbierto] = useState(false);
   const [modalCategoriasAbierto, setModalCategoriasAbierto] = useState(false);
   const [graficoAbierto, setGraficoAbierto] = useState(false);
+  const [confirmarActualizar, setConfirmarActualizar] = useState(false);
+  const [actualizandoMarcacion, setActualizandoMarcacion] = useState(false);
 
   /** Filtros sin valor por defecto. */
   const [porcUtilidadPct, setPorcUtilidadPct] = useState<number | null>(null);
@@ -153,6 +173,43 @@ export default function FinAnaMargenContribucionPageClient({
     }),
     [todasLasColumnas, inputs.descuentoPctPorColumna, formulaParams]
   );
+
+  async function confirmarActualizarMarcacion() {
+    if (!esEditor || actualizandoMarcacion) return;
+    const escala = escalaCategoriaDesdeMcBrutoConIva(contextoCategorias);
+    if (!escala) {
+      toast.error("Hace falta al menos una forma de pago habilitada.");
+      return;
+    }
+    setActualizandoMarcacion(true);
+    try {
+      const listado = await listarFinAnaMcCategoriasAction();
+      if (!listado.ok) {
+        toast.error(listado.error ?? "No se pudieron leer las categorías.");
+        return;
+      }
+      const categorias = forzarMarcacionCategoriasMc(listado.data, escala);
+      if (!categorias) {
+        toast.error("No se pudo calcular la marcación con los datos de ahora.");
+        return;
+      }
+      const errorLocal = validarContinuidadRangosMcCategorias(categorias);
+      if (errorLocal) {
+        toast.error(errorLocal);
+        return;
+      }
+      const guardado = await reemplazarFinAnaMcCategoriasAction({ categorias });
+      if (!guardado.ok) {
+        toast.error(guardado.error ?? "No se pudo guardar la marcación.");
+        return;
+      }
+      toast.success("Marcación actualizada. La lista de precios la toma en la próxima carga.");
+      setConfirmarActualizar(false);
+      router.refresh();
+    } finally {
+      setActualizandoMarcacion(false);
+    }
+  }
   const columnas = useMemo(
     () =>
       columnasMargenContribucion(filasHabilitadas, {
@@ -401,54 +458,54 @@ export default function FinAnaMargenContribucionPageClient({
                     Ordenar
                   </Button>
                 </FilaFiltrosDesplegables>
-                <div className="flex w-full flex-wrap items-center gap-x-4 gap-y-2">
-                  <div className="flex items-center gap-2">
-                    <span className={ETIQUETA_FILTRO_MC_CLASS}>MARCACION (SIN IVA)</span>
-                    <div className={ANCHO_FILTRO_MC_MITAD}>
-                      <PorcentajeEnteroMaskInput
-                        value={porcUtilidadPct}
-                        emptyWhenNull
-                        min={MC_GRAFICO_PORC_UTILIDAD_MIN}
-                        max={MC_GRAFICO_PORC_UTILIDAD_MAX}
-                        onValueChange={setPorcUtilidadPct}
-                        onEmpty={() => setPorcUtilidadPct(null)}
-                        sufijoEnTexto
-                        className="input-filtro-unificado flex items-center rounded-md border border-primary bg-transparent"
-                        inputClassName="text-sm font-semibold"
-                        aria-label="Marcación sin IVA"
-                        title={`Marcación sin IVA (CX MERCADERÍA), entero de ${MC_GRAFICO_PORC_UTILIDAD_MIN} a ${MC_GRAFICO_PORC_UTILIDAD_MAX} %`}
-                        disabled={!esEditor}
-                      />
-                    </div>
+                <div className="flex items-center gap-3">
+                <div className={GRILLA_FILTROS_MC_CLASS}>
+                  <EtiquetaFiltroMc arriba="MARCACION" abajo="(SIN IVA)" />
+                  <PorcentajeEnteroMaskInput
+                    value={porcUtilidadPct}
+                    emptyWhenNull
+                    min={MC_GRAFICO_PORC_UTILIDAD_MIN}
+                    max={MC_GRAFICO_PORC_UTILIDAD_MAX}
+                    onValueChange={setPorcUtilidadPct}
+                    onEmpty={() => setPorcUtilidadPct(null)}
+                    sufijoEnTexto
+                    className="input-filtro-unificado flex items-center justify-center rounded-md border border-primary bg-transparent"
+                    inputClassName="text-center text-sm font-semibold"
+                    aria-label="Marcación sin IVA"
+                    title={`Marcación sin IVA (CX MERCADERÍA), entero de ${MC_GRAFICO_PORC_UTILIDAD_MIN} a ${MC_GRAFICO_PORC_UTILIDAD_MAX} %`}
+                    disabled={!esEditor}
+                  />
+                  <EtiquetaFiltroMc arriba="% VTA." abajo="(CON IVA)" />
+                  <PorcentajeEnteroMaskInput
+                    value={participacionConIvaPct}
+                    min={0}
+                    max={100}
+                    onValueChange={setParticipacionConIvaPct}
+                    sufijoEnTexto
+                    className="input-filtro-unificado flex items-center justify-center rounded-md border border-primary bg-transparent"
+                    inputClassName="text-center text-sm font-semibold"
+                    aria-label="Porcentaje de ventas con IVA"
+                    title="Parte de las ventas con IVA. Sin IVA es el complemento a 100."
+                  />
+                  <EtiquetaFiltroMc arriba="% VTA." abajo="(SIN IVA)" />
+                  <div
+                    className="input-filtro-unificado flex items-center justify-center text-center text-sm font-semibold tabular-nums"
+                    aria-label="Porcentaje de ventas sin IVA"
+                    title="100 − % C/ IVA"
+                  >
+                    {participacionSinIvaPct}%
                   </div>
-                  <div className="flex items-center gap-2">
-                    <span className={ETIQUETA_FILTRO_MC_CLASS}>% C/ IVA</span>
-                    <div className={ANCHO_FILTRO_MC_MITAD}>
-                      <PorcentajeEnteroMaskInput
-                        value={participacionConIvaPct}
-                        min={0}
-                        max={100}
-                        onValueChange={setParticipacionConIvaPct}
-                        sufijoEnTexto
-                        className="input-filtro-unificado flex items-center rounded-md border border-primary bg-transparent"
-                        inputClassName="text-sm font-semibold"
-                        aria-label="Porcentaje de ventas con IVA"
-                        title="Parte de las ventas con IVA. Sin IVA es el complemento a 100."
-                      />
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className={ETIQUETA_FILTRO_MC_CLASS}>% S/ IVA</span>
-                    <div className={ANCHO_FILTRO_MC_MITAD}>
-                      <div
-                        className="input-filtro-unificado flex items-center justify-center text-sm font-semibold tabular-nums"
-                        aria-label="Porcentaje de ventas sin IVA"
-                        title="100 − % C/ IVA"
-                      >
-                        {participacionSinIvaPct}%
-                      </div>
-                    </div>
-                  </div>
+                </div>
+                {esEditor ? (
+                  <Button
+                    type="button"
+                    className="h-10 shrink-0 font-semibold uppercase"
+                    onClick={() => setConfirmarActualizar(true)}
+                    disabled={actualizandoMarcacion || todasLasColumnas.length === 0}
+                  >
+                    Actualizar
+                  </Button>
+                ) : null}
                 </div>
               </div>
               <div className={cn(FILTER_INLINE_ACTION_SLOT_CLASS, "shrink-0 gap-2")}>
@@ -490,6 +547,44 @@ export default function FinAnaMargenContribucionPageClient({
         onOpenChange={setModalCxFormulasAbierto}
         formulaParams={formulaParams}
       />
+
+      <Dialog
+        open={confirmarActualizar}
+        onOpenChange={(open) => {
+          if (!actualizandoMarcacion) setConfirmarActualizar(open);
+        }}
+      >
+        <AppModal
+          title="ACTUALIZAR MARCACIÓN"
+          size="sm"
+          actions={
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={actualizandoMarcacion}
+                onClick={() => setConfirmarActualizar(false)}
+              >
+                Cancelar
+              </Button>
+              <Button
+                type="button"
+                disabled={actualizandoMarcacion}
+                onClick={() => void confirmarActualizarMarcacion()}
+              >
+                {actualizandoMarcacion ? "Actualizando..." : "Actualizar"}
+              </Button>
+            </>
+          }
+        >
+          <p className="text-sm text-foreground">
+            Se calculan de nuevo la marcación mínima y máxima de cada categoría
+            con el M.C BRUTO C/ IVA, los descuentos y el CX financiero de ahora.
+            Esos rangos se guardan y la lista de precios clasifica los ítems con
+            ellos en la próxima carga.
+          </p>
+        </AppModal>
+      </Dialog>
 
       <GestionarCategoriasMargenContribucionModal
         open={modalCategoriasAbierto}

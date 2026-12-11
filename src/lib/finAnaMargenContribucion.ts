@@ -14,6 +14,7 @@ import {
   FIN_ANA_MC_FORMULA_DEFAULTS,
   type ParametrosFormulaMargenContribucion,
 } from "@/lib/finAnaMcFormulas";
+import type { EscalaCategoriaMc } from "@/lib/finAnaMcCategorias";
 
 export type { ParametrosFormulaMargenContribucion } from "@/lib/finAnaMcFormulas";
 
@@ -649,6 +650,23 @@ export function marcacionDeMcBrutoConIva(
   return Math.abs(promPrev - mcObjetivo) <= Math.abs(promLo - mcObjetivo)
     ? lo - 1
     : lo;
+}
+
+/** Escala del modal: el entero editable es el M.C BRUTO C/ IVA y la marcación es la que se guarda. */
+export function escalaCategoriaDesdeMcBrutoConIva(
+  ctx: ContextoMcBrutoConIva
+): EscalaCategoriaMc | null {
+  const limites = limitesMcBrutoConIva(ctx);
+  if (!limites) return null;
+  return {
+    min: limites.min,
+    max: limites.max,
+    mcDeMarcacion: (marcacion) => {
+      const prom = mcBrutoConIvaPromEnMarcacion(ctx, marcacion);
+      return prom == null ? Number.NaN : Math.round(prom);
+    },
+    marcacionDeMc: (mc) => marcacionDeMcBrutoConIva(ctx, mc) ?? Number.NaN,
+  };
 }
 
 /** M.C. FINAL: promedio simple de los M.C. PONDERADO con valor. */
