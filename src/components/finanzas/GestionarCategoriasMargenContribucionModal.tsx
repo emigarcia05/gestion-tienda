@@ -17,13 +17,19 @@ import {
   actualizarMaxCategoriaMc,
   actualizarMinPrimeraCategoriaMc,
   borradoresDesdeCategoriasMc,
-  FIN_ANA_MC_CATEGORIA_PCT_MAX,
   puedeAgregarCategoriaMc,
   quitarUltimaCategoriaMc,
   validarContinuidadRangosMcCategorias,
   type BorradorCategoriaMc,
+  type EscalaCategoriaMc,
   type FinAnaMcCategoriaItem,
 } from "@/lib/finAnaMcCategorias";
+import {
+  limitesMcPondProm,
+  marcacionDeMcPondProm,
+  mcPondPromEnMarcacion,
+  type ContextoMcPondProm,
+} from "@/lib/finAnaMargenContribucion";
 import {
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
@@ -34,6 +40,8 @@ interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   esEditor: boolean;
+  /** Formas habilitadas, descuentos y participación con los que se calcula el PROM. */
+  contextoProm: ContextoMcPondProm;
   onGuardado?: (categorias: FinAnaMcCategoriaItem[]) => void;
 }
 
@@ -53,18 +61,23 @@ const INPUT_PCT_CLASS = cn(
   "focus-visible:ring-0 focus-visible:outline-none"
 );
 
+const GRILLA_CAT_MC_CLASS =
+  "grid grid-cols-[minmax(0,1fr)_5.5rem_5.5rem_5.5rem_5.5rem_2.5rem] items-center gap-2";
+
 const SUFIJO_PCT_CLASS =
   "input-mascara-sufijo__pct pointer-events-none select-none px-1.5 text-xs text-muted-foreground tabular-nums";
 
 function PctEnteroSoloLectura({
   value,
   ariaLabel,
+  title,
 }: {
   value: number;
   ariaLabel: string;
+  title?: string;
 }) {
   return (
-    <div className={MASCARA_PCT_CLASS}>
+    <div className={MASCARA_PCT_CLASS} title={title}>
       <input
         type="text"
         data-slot="input"
@@ -72,6 +85,7 @@ function PctEnteroSoloLectura({
         tabIndex={-1}
         value={String(value)}
         aria-label={ariaLabel}
+        title={title}
         className={cn(INPUT_PCT_CLASS, "cursor-default")}
       />
       <span className={SUFIJO_PCT_CLASS} aria-hidden>
@@ -91,6 +105,8 @@ function PctEnteroEditable({
   onValueChange,
   disabled,
   ariaLabel,
+  title,
+  permitirNegativo = false,
 }: {
   value: number;
   min: number;
@@ -98,6 +114,8 @@ function PctEnteroEditable({
   onValueChange: (next: number) => void;
   disabled?: boolean;
   ariaLabel: string;
+  title?: string;
+  permitirNegativo?: boolean;
 }) {
   const [texto, setTexto] = useState(String(value));
 
@@ -106,12 +124,14 @@ function PctEnteroEditable({
   }, [value]);
 
   function commit() {
-    const soloDigitos = texto.replace(/\D/g, "");
-    if (soloDigitos === "") {
+    const limpio = permitirNegativo
+      ? texto.replace(/[^\d-]/g, "").replace(/(?!^)-/g, "")
+      : texto.replace(/\D/g, "");
+    if (limpio === "" || limpio === "-") {
       setTexto(String(value));
       return;
     }
-    const n = Number.parseInt(soloDigitos, 10);
+    const n = Number.parseInt(limpio, 10);
     if (!Number.isFinite(n)) {
       setTexto(String(value));
       return;
@@ -131,8 +151,15 @@ function PctEnteroEditable({
         value={texto}
         disabled={disabled}
         aria-label={ariaLabel}
+        title={title}
         className={INPUT_PCT_CLASS}
-        onChange={(e) => setTexto(e.target.value.replace(/[^\d]/g, ""))}
+        onChange={(e) =>
+          setTexto(
+            permitirNegativo
+              ? e.target.value.replace(/[^\d-]/g, "").replace(/(?!^)-/g, "")
+              : e.target.value.replace(/[^\d]/g, "")
+          )
+        }
         onBlur={commit}
         onKeyDown={(e) => {
           if (e.key === "Enter") {
@@ -152,33 +179,55 @@ export default function GestionarCategoriasMargenContribucionModal({
   open,
   onOpenChange,
   esEditor,
+  contextoProm,
   onGuardado,
 }: Props) {
   const [filas, setFilas] = useState<BorradorCategoriaMc[]>([]);
   const [cargando, setCargando] = useState(false);
   const [guardando, setGuardando] = useState(false);
 
+  const escala = useMemo<EscalaCategoriaMc | null>(() => {
+    const limites = limitesMcPondProm(contextoProm);
+    if (!limites) return null;
+    return {
+      min: limites.min,
+      max: limites.max,
+      mcDeMarcacion: (marcacion) => {
+        const prom = mcPondPromEnMarcacion(contextoProm, marcacion);
+        return prom == null ? Number.NaN : Math.round(prom);
+      },
+      marcacionDeMc: (mc) => marcacionDeMcPondProm(contextoProm, mc) ?? Number.NaN,
+    };
+  }, [contextoProm]);
+
   const cargar = useCallback(async () => {
+    if (!escala) {
+      setFilas([]);
+      return;
+    }
     setCargando(true);
     try {
       const resCat = await listarFinAnaMcCategoriasAction();
       if (!resCat.ok) {
         toast.error(resCat.error ?? "No se pudieron cargar las categorías.");
-        setFilas(borradoresDesdeCategoriasMc([]));
+        setFilas(borradoresDesdeCategoriasMc([], escala));
       } else {
-        setFilas(borradoresDesdeCategoriasMc(resCat.data));
+        setFilas(borradoresDesdeCategoriasMc(resCat.data, escala));
       }
     } finally {
       setCargando(false);
     }
-  }, []);
+  }, [escala]);
 
   useEffect(() => {
     if (!open) return;
     void cargar();
   }, [open, cargar]);
 
-  const puedeAgregar = useMemo(() => puedeAgregarCategoriaMc(filas), [filas]);
+  const puedeAgregar = useMemo(
+    () => (escala ? puedeAgregarCategoriaMc(filas, escala) : false),
+    [filas, escala]
+  );
   const bloqueado = cargando || guardando;
 
   function cambiarNombre(key: string, categoria: string) {
@@ -188,20 +237,22 @@ export default function GestionarCategoriasMargenContribucionModal({
   }
 
   function cambiarMax(index: number, next: number) {
+    if (!escala) return;
     const entero = Math.trunc(next);
     if (!Number.isFinite(entero)) return;
-    setFilas((prev) => actualizarMaxCategoriaMc(prev, index, entero));
+    setFilas((prev) => actualizarMaxCategoriaMc(prev, index, entero, escala));
   }
 
   function cambiarMinPrimera(next: number) {
+    if (!escala) return;
     const entero = Math.trunc(next);
     if (!Number.isFinite(entero)) return;
-    setFilas((prev) => actualizarMinPrimeraCategoriaMc(prev, entero));
+    setFilas((prev) => actualizarMinPrimeraCategoriaMc(prev, entero, escala));
   }
 
   function handleAgregar() {
-    if (!esEditor || !puedeAgregar || bloqueado) return;
-    setFilas((prev) => agregarCategoriaMc(prev));
+    if (!esEditor || !puedeAgregar || bloqueado || !escala) return;
+    setFilas((prev) => agregarCategoriaMc(prev, escala));
   }
 
   function handleQuitarUltima() {
@@ -235,7 +286,7 @@ export default function GestionarCategoriasMargenContribucionModal({
 
       toast.success("Categorías de M.C. guardadas.");
       const categorias = resCat.data as FinAnaMcCategoriaItem[];
-      setFilas(borradoresDesdeCategoriasMc(categorias));
+      if (escala) setFilas(borradoresDesdeCategoriasMc(categorias, escala));
       onGuardado?.(categorias);
       onOpenChange(false);
     } finally {
@@ -247,7 +298,7 @@ export default function GestionarCategoriasMargenContribucionModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <AppModal
         title="Gestionar Cat. M.C."
-        size="md"
+        size="xl"
         actions={
           <div className="flex w-full items-center justify-end gap-2">
             <Button
@@ -272,25 +323,33 @@ export default function GestionarCategoriasMargenContribucionModal({
       >
         <div className="flex flex-col gap-3">
           <p className="text-xs text-muted-foreground">
-            Los rangos se aplican al PORC. UTILIDAD de la lista 1 - GENERAL. El
-            mínimo de una categoría nueva es el máximo de la anterior, y ese
-            número pertenece a la nueva.
+            MÍN y MÁX son el M.C POND. PROM. de las formas de pago habilitadas.
+            MARC. es la marcación sin IVA, solo lectura, para llegar a ese
+            límite. El mínimo de una categoría nueva es el máximo de la
+            anterior, y ese número pertenece a la nueva.
           </p>
-          <div className="grid grid-cols-[minmax(0,1fr)_5.5rem_5.5rem_2.5rem] items-end gap-2 px-0.5">
+          {escala ? null : (
+            <p className="text-xs text-destructive">
+              No hay un M.C POND. PROM. para armar los rangos. Hace falta al
+              menos una forma de pago habilitada.
+            </p>
+          )}
+          <div className={cn(GRILLA_CAT_MC_CLASS, "items-end px-0.5")}>
             <ModalMicroLabel>CATEGORÍA</ModalMicroLabel>
             <ModalMicroLabel align="center">MÍN.</ModalMicroLabel>
+            <ModalMicroLabel align="center">MARC.</ModalMicroLabel>
             <ModalMicroLabel align="center">MÁX.</ModalMicroLabel>
+            <ModalMicroLabel align="center">MARC.</ModalMicroLabel>
             <span className="sr-only">Acciones</span>
           </div>
 
           <div className="flex flex-col gap-2">
             {filas.map((fila, index) => {
-              const maxMinimo = fila.desdePct + 1;
+              const piso = escala?.min ?? 0;
+              const techo = escala?.max ?? 0;
+              const maxMinimo = fila.mcDesde + 1;
               return (
-                <div
-                  key={fila.key}
-                  className="grid grid-cols-[minmax(0,1fr)_5.5rem_5.5rem_2.5rem] items-center gap-2"
-                >
+                <div key={fila.key} className={GRILLA_CAT_MC_CLASS}>
                   <Input
                     value={fila.categoria}
                     onChange={(e) => cambiarNombre(fila.key, e.target.value)}
@@ -301,30 +360,41 @@ export default function GestionarCategoriasMargenContribucionModal({
                   />
                   {index === 0 ? (
                     <PctEnteroEditable
-                      value={fila.desdePct}
-                      min={0}
-                      max={Math.max(0, fila.hastaPct - 1)}
+                      value={fila.mcDesde}
+                      min={piso}
+                      max={Math.max(piso, fila.mcHasta - 1)}
                       onValueChange={cambiarMinPrimera}
-                      disabled={!esEditor || bloqueado}
-                      ariaLabel="Mínimo de la primera categoría"
+                      disabled={!esEditor || bloqueado || !escala}
+                      permitirNegativo={piso < 0}
+                      ariaLabel="Mínimo de M.C POND. PROM. de la primera categoría"
+                      title="M.C POND. PROM."
                     />
                   ) : (
                     <PctEnteroSoloLectura
-                      value={fila.desdePct}
-                      ariaLabel={`Mínimo fila ${index + 1}`}
+                      value={fila.mcDesde}
+                      ariaLabel={`Mínimo de M.C POND. PROM. fila ${index + 1}`}
+                      title="M.C POND. PROM."
                     />
                   )}
+                  <PctEnteroSoloLectura
+                    value={fila.desdePct}
+                    ariaLabel={`Marcación sin IVA del mínimo, fila ${index + 1}`}
+                    title="Marcación sin IVA para llegar a este M.C POND. PROM."
+                  />
                   <PctEnteroEditable
-                    value={fila.hastaPct}
+                    value={fila.mcHasta}
                     min={maxMinimo}
-                    max={FIN_ANA_MC_CATEGORIA_PCT_MAX}
+                    max={techo}
                     onValueChange={(next) => cambiarMax(index, next)}
-                    disabled={
-                      !esEditor ||
-                      bloqueado ||
-                      maxMinimo > FIN_ANA_MC_CATEGORIA_PCT_MAX
-                    }
-                    ariaLabel={`Máximo fila ${index + 1}`}
+                    disabled={!esEditor || bloqueado || !escala || maxMinimo > techo}
+                    permitirNegativo={piso < 0}
+                    ariaLabel={`Máximo de M.C POND. PROM. fila ${index + 1}`}
+                    title="M.C POND. PROM."
+                  />
+                  <PctEnteroSoloLectura
+                    value={fila.hastaPct}
+                    ariaLabel={`Marcación sin IVA del máximo, fila ${index + 1}`}
+                    title="Marcación sin IVA para llegar a este M.C POND. PROM."
                   />
                   <div className="flex items-center justify-center">
                     {esEditor &&
@@ -364,7 +434,7 @@ export default function GestionarCategoriasMargenContribucionModal({
                 title={
                   puedeAgregar
                     ? "Agregar categoría"
-                    : `El máximo ya llegó a ${FIN_ANA_MC_CATEGORIA_PCT_MAX}`
+                    : `El máximo ya llegó a ${escala?.max ?? 0}`
                 }
               >
                 <Plus className="size-4" aria-hidden />

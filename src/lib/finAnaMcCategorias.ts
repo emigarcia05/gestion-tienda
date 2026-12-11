@@ -1,4 +1,8 @@
-/** Categoría por rango de PORC. UTILIDAD de la lista 1 - GENERAL (`fin_ana_mc_cat`). */
+/**
+ * Categoría guardada como rango de PORC. UTILIDAD (marcación) de la lista 1 - GENERAL
+ * (`fin_ana_mc_cat`). En Gestionar Cat. M.C. el usuario edita el M.C POND. PROM.
+ * equivalente; al guardar se traduce de nuevo a marcación.
+ */
 export type FinAnaMcCategoriaItem = {
   id: string;
   categoria: string;
@@ -96,20 +100,90 @@ export type BorradorCategoriaMc = {
   key: string;
   id?: string;
   categoria: string;
+  /** Marcación guardada (PORC. UTILIDAD). */
   desdePct: number;
   hastaPct: number;
+  /** M.C POND. PROM. entero que el usuario edita. */
+  mcDesde: number;
+  mcHasta: number;
 };
 
+/** Traducción entre el M.C POND. PROM. editable y la marcación que se persiste. */
+export type EscalaCategoriaMc = {
+  min: number;
+  max: number;
+  mcDeMarcacion: (marcacion: number) => number;
+  marcacionDeMc: (mc: number) => number;
+};
+
+function mcRedondeado(
+  marcacion: number,
+  escala: EscalaCategoriaMc,
+  respaldo: number
+): number {
+  const mc = escala.mcDeMarcacion(marcacion);
+  if (!Number.isFinite(mc)) return respaldo;
+  return Math.min(escala.max, Math.max(escala.min, Math.round(mc)));
+}
+
+/**
+ * Marcación del M.C. Si el entero no cambió, se conserva la marcación ya guardada
+ * para no correr el rango al reabrir el modal.
+ */
+function marcacionConservada(
+  mc: number,
+  mcPrevio: number,
+  marcacionPrevia: number,
+  escala: EscalaCategoriaMc
+): number {
+  if (mc === mcPrevio) {
+    return Math.min(
+      FIN_ANA_MC_CATEGORIA_PCT_MAX,
+      Math.max(FIN_ANA_MC_CATEGORIA_PCT_MIN, Math.trunc(marcacionPrevia))
+    );
+  }
+  const marcacion = escala.marcacionDeMc(mc);
+  if (!Number.isFinite(marcacion)) return marcacionPrevia;
+  return Math.min(
+    FIN_ANA_MC_CATEGORIA_PCT_MAX,
+    Math.max(FIN_ANA_MC_CATEGORIA_PCT_MIN, Math.trunc(marcacion))
+  );
+}
+
+/** Sube el M.C. hasta que la marcación quede estrictamente arriba de `desdePct`. */
+function cerrarHasta(
+  mc: number,
+  desdePct: number,
+  escala: EscalaCategoriaMc,
+  conservar?: { mc: number; marcacion: number }
+): { mcHasta: number; hastaPct: number } | null {
+  let actual = Math.max(escala.min + 1, mc);
+  while (actual <= escala.max) {
+    const hastaPct =
+      conservar && actual === conservar.mc
+        ? marcacionConservada(actual, conservar.mc, conservar.marcacion, escala)
+        : marcacionConservada(actual, Number.NaN, FIN_ANA_MC_CATEGORIA_PCT_MIN, escala);
+    if (hastaPct > desdePct) return { mcHasta: actual, hastaPct };
+    actual += 1;
+  }
+  return null;
+}
+
 export function borradoresDesdeCategoriasMc(
-  items: FinAnaMcCategoriaItem[]
+  items: FinAnaMcCategoriaItem[],
+  escala: EscalaCategoriaMc
 ): BorradorCategoriaMc[] {
   if (items.length === 0) {
+    const desdePct = FIN_ANA_MC_CATEGORIA_PCT_MIN;
+    const hastaPct = FIN_ANA_MC_CATEGORIA_PCT_MAX;
     return [
       {
         key: "nuevo-0",
         categoria: "",
-        desdePct: FIN_ANA_MC_CATEGORIA_PCT_MIN,
-        hastaPct: FIN_ANA_MC_CATEGORIA_PCT_MAX,
+        desdePct,
+        hastaPct,
+        mcDesde: mcRedondeado(desdePct, escala, escala.min),
+        mcHasta: mcRedondeado(hastaPct, escala, escala.max),
       },
     ];
   }
@@ -121,104 +195,117 @@ export function borradoresDesdeCategoriasMc(
       categoria: item.categoria,
       desdePct: item.desdePct,
       hastaPct: item.hastaPct,
+      mcDesde: mcRedondeado(item.desdePct, escala, escala.min),
+      mcHasta: mcRedondeado(item.hastaPct, escala, escala.max),
     }));
 }
 
-/** Recalcula `desde` desde la segunda fila: cada mínimo = máximo de la anterior. */
+/**
+ * Recalcula desde la fila `desdeIndice`: cada mínimo de M.C. es el máximo anterior
+ * y la marcación guardada acompaña ese M.C.
+ */
 export function sincronizarMinimosCategoriasMc(
-  filas: BorradorCategoriaMc[]
+  filas: BorradorCategoriaMc[],
+  escala: EscalaCategoriaMc,
+  desdeIndice = 0
 ): BorradorCategoriaMc[] {
   if (filas.length === 0) return filas;
-  const next: BorradorCategoriaMc[] = [];
-  for (let i = 0; i < filas.length; i++) {
+  const next = filas.slice(0, desdeIndice).map((fila) => ({ ...fila }));
+  for (let i = desdeIndice; i < filas.length; i++) {
     const fila = filas[i]!;
-    const desdePct =
-      i === 0
-        ? Math.max(
-            FIN_ANA_MC_CATEGORIA_PCT_MIN,
-            Math.min(
-              FIN_ANA_MC_CATEGORIA_PCT_MAX - 1,
-              Math.trunc(fila.desdePct)
-            )
-          )
-        : next[i - 1]!.hastaPct;
-    if (desdePct >= FIN_ANA_MC_CATEGORIA_PCT_MAX) break;
-    let hastaPct = Math.trunc(fila.hastaPct);
-    if (!Number.isFinite(hastaPct) || hastaPct <= desdePct) {
-      hastaPct = Math.min(FIN_ANA_MC_CATEGORIA_PCT_MAX, desdePct + 1);
-    }
-    if (hastaPct > FIN_ANA_MC_CATEGORIA_PCT_MAX) {
-      hastaPct = FIN_ANA_MC_CATEGORIA_PCT_MAX;
-    }
+    const previa = i > 0 ? next[i - 1]! : null;
+    const mcDesde = previa ? previa.mcHasta : fila.mcDesde;
+    const desdePct = previa ? previa.hastaPct : fila.desdePct;
+    if (desdePct >= FIN_ANA_MC_CATEGORIA_PCT_MAX || mcDesde >= escala.max) break;
+    const cerrado = cerrarHasta(
+      Math.max(fila.mcHasta, mcDesde + 1),
+      desdePct,
+      escala,
+      { mc: fila.mcHasta, marcacion: fila.hastaPct }
+    );
+    if (!cerrado) break;
     next.push({
       ...fila,
+      mcDesde,
       desdePct,
-      hastaPct,
+      mcHasta: cerrado.mcHasta,
+      hastaPct: cerrado.hastaPct,
     });
   }
   return next;
 }
 
-/** Cambia el mínimo de la primera categoría. El resto sigue el máximo anterior. */
+/** Cambia el M.C POND. PROM. mínimo de la primera categoría. */
 export function actualizarMinPrimeraCategoriaMc(
   filas: BorradorCategoriaMc[],
-  desdePctRaw: number
+  mcDesdeRaw: number,
+  escala: EscalaCategoriaMc
 ): BorradorCategoriaMc[] {
   if (filas.length === 0) return filas;
   const copia = filas.map((fila) => ({ ...fila }));
-  const tope = Math.max(
-    FIN_ANA_MC_CATEGORIA_PCT_MIN,
-    copia[0]!.hastaPct - 1
+  const primera = copia[0]!;
+  const tope = Math.max(escala.min, primera.mcHasta - 1);
+  const mcDesde = Math.max(escala.min, Math.min(tope, Math.trunc(mcDesdeRaw)));
+  const desdePct = marcacionConservada(
+    mcDesde,
+    primera.mcDesde,
+    primera.desdePct,
+    escala
   );
-  const desdePct = Math.max(
-    FIN_ANA_MC_CATEGORIA_PCT_MIN,
-    Math.min(tope, Math.trunc(desdePctRaw))
-  );
-  copia[0] = { ...copia[0]!, desdePct };
-  return sincronizarMinimosCategoriasMc(copia);
+  copia[0] = { ...primera, mcDesde, desdePct };
+  return sincronizarMinimosCategoriasMc(copia, escala, 0);
 }
 
 /**
- * Actualiza el máximo de una fila (entero).
- * El máximo debe ser al menos `mínimo + 1` (ej. mín. 15 → máx. ≥ 16).
+ * Actualiza el M.C POND. PROM. máximo de una fila.
+ * El máximo queda al menos un punto arriba del mínimo.
  */
 export function actualizarMaxCategoriaMc(
   filas: BorradorCategoriaMc[],
   index: number,
-  hastaPctRaw: number
+  mcHastaRaw: number,
+  escala: EscalaCategoriaMc
 ): BorradorCategoriaMc[] {
   if (index < 0 || index >= filas.length) return filas;
-  const copia = filas.map((f) => ({ ...f }));
-  const desde = copia[index]!.desdePct;
-  const hastaPct = Math.max(
-    desde + 1,
-    Math.min(FIN_ANA_MC_CATEGORIA_PCT_MAX, Math.trunc(hastaPctRaw))
+  const copia = filas.map((fila) => ({ ...fila }));
+  const fila = copia[index]!;
+  const mcHasta = Math.max(
+    fila.mcDesde + 1,
+    Math.min(escala.max, Math.trunc(mcHastaRaw))
   );
-  copia[index] = { ...copia[index]!, hastaPct };
-  return sincronizarMinimosCategoriasMc(copia);
+  const hastaPct = marcacionConservada(mcHasta, fila.mcHasta, fila.hastaPct, escala);
+  copia[index] = { ...fila, mcHasta, hastaPct };
+  return sincronizarMinimosCategoriasMc(copia, escala, index);
 }
 
-export function puedeAgregarCategoriaMc(filas: BorradorCategoriaMc[]): boolean {
+export function puedeAgregarCategoriaMc(
+  filas: BorradorCategoriaMc[],
+  escala: EscalaCategoriaMc
+): boolean {
   if (filas.length === 0) return true;
   const last = filas[filas.length - 1]!;
-  return last.hastaPct < FIN_ANA_MC_CATEGORIA_PCT_MAX;
+  return last.mcHasta < escala.max && last.hastaPct < FIN_ANA_MC_CATEGORIA_PCT_MAX;
 }
 
 export function agregarCategoriaMc(
-  filas: BorradorCategoriaMc[]
+  filas: BorradorCategoriaMc[],
+  escala: EscalaCategoriaMc
 ): BorradorCategoriaMc[] {
-  if (!puedeAgregarCategoriaMc(filas)) return filas;
-  const lastHasta =
-    filas.length === 0
-      ? FIN_ANA_MC_CATEGORIA_PCT_MIN
-      : filas[filas.length - 1]!.hastaPct;
+  if (!puedeAgregarCategoriaMc(filas, escala)) return filas;
+  const last = filas[filas.length - 1];
+  const mcDesde = last ? last.mcHasta : escala.min;
+  const desdePct = last ? last.hastaPct : FIN_ANA_MC_CATEGORIA_PCT_MIN;
+  const cerrado = cerrarHasta(mcDesde + 1, desdePct, escala);
+  if (!cerrado) return filas;
   return [
     ...filas,
     {
       key: `nuevo-${Date.now()}-${filas.length}`,
       categoria: "",
-      desdePct: lastHasta,
-      hastaPct: Math.min(FIN_ANA_MC_CATEGORIA_PCT_MAX, lastHasta + 1),
+      mcDesde,
+      desdePct,
+      mcHasta: cerrado.mcHasta,
+      hastaPct: cerrado.hastaPct,
     },
   ];
 }

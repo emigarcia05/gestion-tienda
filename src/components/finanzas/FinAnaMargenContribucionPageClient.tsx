@@ -103,8 +103,8 @@ export default function FinAnaMargenContribucionPageClient({
 
   /** Filtros sin valor por defecto. */
   const [porcUtilidadPct, setPorcUtilidadPct] = useState<number | null>(null);
-  const [participacionSinIvaPct, setParticipacionSinIvaPct] = useState(50);
-  const participacionConIvaPct = 100 - participacionSinIvaPct;
+  const [participacionConIvaPct, setParticipacionConIvaPct] = useState(50);
+  const participacionSinIvaPct = 100 - participacionConIvaPct;
   /** Orden de filas fijado con ORDENAR. `null` = el orden de las columnas, sin reordenar al cambiar el descuento. */
   const [ordenIds, setOrdenIds] = useState<string[] | null>(null);
   const [pagoIds, setPagoIds] = useState<string[]>([]);
@@ -136,6 +136,23 @@ export default function FinAnaMargenContribucionPageClient({
   const todasLasColumnas = useMemo(
     () => todasLasColumnasMargenContribucion(filasHabilitadas),
     [filasHabilitadas]
+  );
+  const contextoProm = useMemo(
+    () => ({
+      columnas: todasLasColumnas,
+      descuentoPctPorColumna: inputs.descuentoPctPorColumna,
+      pxLista: formulaParams.pxListaCIva,
+      formulas: formulaParams,
+      participacionConIvaPct,
+      participacionSinIvaPct,
+    }),
+    [
+      todasLasColumnas,
+      inputs.descuentoPctPorColumna,
+      formulaParams,
+      participacionConIvaPct,
+      participacionSinIvaPct,
+    ]
   );
   const columnas = useMemo(
     () =>
@@ -358,24 +375,24 @@ export default function FinAnaMargenContribucionPageClient({
                     />
                   </FiltroIndividualContainer>
                   <PorcentajeEnteroMaskInput
-                    value={participacionSinIvaPct}
+                    value={participacionConIvaPct}
                     min={0}
                     max={100}
-                    onValueChange={setParticipacionSinIvaPct}
+                    onValueChange={setParticipacionConIvaPct}
                     sufijoEnTexto
-                    placeholder="PORC. S/ IVA"
+                    placeholder="% C/ IVA"
                     className="input-filtro-unificado flex items-center rounded-md border border-primary bg-transparent"
                     inputClassName="text-sm font-semibold placeholder:font-bold placeholder:text-muted-foreground"
-                    aria-label="Porcentaje de ventas sin IVA"
-                    title="Parte de las ventas sin IVA. Con IVA es el complemento a 100."
+                    aria-label="Porcentaje de ventas con IVA"
+                    title="Parte de las ventas con IVA. Sin IVA es el complemento a 100."
                   />
                   <div
                     className="input-filtro-unificado flex w-full items-center justify-between gap-2 px-3 text-sm font-semibold"
-                    aria-label="Porcentaje de ventas con IVA"
-                    title="100 − PORC. S/ IVA"
+                    aria-label="Porcentaje de ventas sin IVA"
+                    title="100 − % C/ IVA"
                   >
-                    <span className="truncate font-bold text-muted-foreground">PORC. C/ IVA</span>
-                    <span className="tabular-nums">{participacionConIvaPct}%</span>
+                    <span className="truncate font-bold text-muted-foreground">% S/ IVA</span>
+                    <span className="tabular-nums">{participacionSinIvaPct}%</span>
                   </div>
                 </FilaFiltrosDesplegables>
                 <FilaFiltrosDesplegables columnas={5}>
@@ -473,6 +490,7 @@ export default function FinAnaMargenContribucionPageClient({
         open={modalCategoriasAbierto}
         onOpenChange={setModalCategoriasAbierto}
         esEditor={esEditor}
+        contextoProm={contextoProm}
         onGuardado={() => {
           router.refresh();
         }}

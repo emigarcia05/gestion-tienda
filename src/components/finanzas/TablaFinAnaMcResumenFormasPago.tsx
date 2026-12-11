@@ -44,8 +44,8 @@ const AYUDA_COLUMNA_MC: Record<AyudaColumnaMc, { titulo: string; lineas: readonl
     titulo: "M.C POND.",
     lineas: [
       "Toma el M.C BRUTO de CON IVA y el de SIN IVA, cada uno redondeado al entero.",
-      "M.C POND. = (PORC. C/ IVA × M.C CON IVA + PORC. S/ IVA × M.C SIN IVA) / 100.",
-      "PORC. C/ IVA y PORC. S/ IVA son los filtros de arriba y suman 100.",
+      "M.C POND. = (% C/ IVA × M.C CON IVA + % S/ IVA × M.C SIN IVA) / 100.",
+      "% C/ IVA es el filtro. % S/ IVA es 100 − % C/ IVA.",
       "PROM. es el promedio de los M.C POND. de las formas de pago habilitadas, aunque el filtro de la grilla oculte alguna.",
     ],
   },

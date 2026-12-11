@@ -540,6 +540,91 @@ export function mcMezclaVentasPct(
   );
 }
 
+/** Datos con los que se arma el PROM. de M.C. ponderado (todas las formas habilitadas). */
+export type ContextoMcPondProm = {
+  columnas: readonly {
+    id: string;
+    cxFinPctPorTipo: Record<TipoComprobanteVentaMargenContribucion, number>;
+  }[];
+  descuentoPctPorColumna: Readonly<Record<string, number>>;
+  pxLista: number;
+  formulas: ParametrosFormulaMargenContribucion;
+  participacionConIvaPct: number;
+  participacionSinIvaPct: number;
+};
+
+/**
+ * M.C POND. PROM. en una marcación: el mismo promedio del encabezado de la grilla.
+ * Recorre todas las formas del contexto, no la vista filtrada.
+ */
+export function mcPondPromEnMarcacion(
+  ctx: ContextoMcPondProm,
+  porcUtilidadPct: number
+): number | null {
+  if (ctx.columnas.length === 0) return null;
+  const valores = ctx.columnas.map((columna) =>
+    mcPonderadoEnPorcUtilidadMargenContribucion({
+      pxLista: ctx.pxLista,
+      descuentoPct: ctx.descuentoPctPorColumna[columna.id] ?? 0,
+      porcUtilidadPct,
+      cxFinPctConIva: columna.cxFinPctPorTipo.FACTURA_A,
+      cxFinPctSinIva: columna.cxFinPctPorTipo.FACTURA_C,
+      formulas: ctx.formulas,
+      participacionConIvaPct: ctx.participacionConIvaPct,
+      participacionSinIvaPct: ctx.participacionSinIvaPct,
+    })
+  );
+  return mcFinalPromedioPct(valores);
+}
+
+/** Enteros de M.C POND. PROM. alcanzables entre marcación 0 y 300. */
+export function limitesMcPondProm(
+  ctx: ContextoMcPondProm
+): { min: number; max: number } | null {
+  const bajo = mcPondPromEnMarcacion(ctx, MC_GRAFICO_PORC_UTILIDAD_MIN);
+  const alto = mcPondPromEnMarcacion(ctx, MC_GRAFICO_PORC_UTILIDAD_MAX);
+  if (bajo == null || alto == null) return null;
+  const min = Math.round(Math.min(bajo, alto));
+  const max = Math.round(Math.max(bajo, alto));
+  if (max <= min) return null;
+  return { min, max };
+}
+
+/**
+ * Marcación entera cuyo M.C POND. PROM. queda más cerca del objetivo.
+ * `null` si no hay formas o el objetivo está fuera de lo que la marcación puede dar.
+ */
+export function marcacionDeMcPondProm(
+  ctx: ContextoMcPondProm,
+  mcObjetivo: number
+): number | null {
+  const bajo = mcPondPromEnMarcacion(ctx, MC_GRAFICO_PORC_UTILIDAD_MIN);
+  const alto = mcPondPromEnMarcacion(ctx, MC_GRAFICO_PORC_UTILIDAD_MAX);
+  if (bajo == null || alto == null) return null;
+  const piso = Math.min(bajo, alto);
+  const techo = Math.max(bajo, alto);
+  if (mcObjetivo < piso - 0.5 || mcObjetivo > techo + 0.5) return null;
+  if (mcObjetivo <= piso) return MC_GRAFICO_PORC_UTILIDAD_MIN;
+  if (mcObjetivo >= techo) return MC_GRAFICO_PORC_UTILIDAD_MAX;
+
+  let lo = MC_GRAFICO_PORC_UTILIDAD_MIN;
+  let hi = MC_GRAFICO_PORC_UTILIDAD_MAX;
+  while (lo < hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    const prom = mcPondPromEnMarcacion(ctx, mid);
+    if (prom == null) return null;
+    if (prom < mcObjetivo) lo = mid + 1;
+    else hi = mid;
+  }
+  const promLo = mcPondPromEnMarcacion(ctx, lo);
+  const promPrev = lo > 0 ? mcPondPromEnMarcacion(ctx, lo - 1) : null;
+  if (promLo == null) return lo;
+  if (promPrev == null) return lo;
+  return Math.abs(promPrev - mcObjetivo) <= Math.abs(promLo - mcObjetivo)
+    ? lo - 1
+    : lo;
+}
+
 /** M.C. FINAL: promedio simple de los M.C. PONDERADO con valor. */
 export function mcFinalPromedioPct(valores: readonly (number | null)[]): number | null {
   const validos = valores.filter((valor): valor is number => valor != null && Number.isFinite(valor));
