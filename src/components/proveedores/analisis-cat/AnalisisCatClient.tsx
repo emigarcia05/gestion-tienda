@@ -238,6 +238,8 @@ export default function AnalisisCatClient({
   const [consulta, setConsulta] = useState("");
   const [filtroRubroId, setFiltroRubroId] = useState(FILTRO_TODOS);
   const [filtroSubrubroId, setFiltroSubrubroId] = useState(FILTRO_TODOS);
+  const [filtroColorId, setFiltroColorId] = useState(FILTRO_TODOS);
+  const [filtroTerminacion, setFiltroTerminacion] = useState(FILTRO_TODOS);
   const [filtroCalidadId, setFiltroCalidadId] = useState(FILTRO_TODOS);
   const { q, handleQChange, isDebouncing, ref } = useFiltrosConBusqueda({
     qActual: "",
@@ -278,7 +280,7 @@ export default function AnalisisCatClient({
       ),
     [combinaciones, filtroRubroId],
   );
-  const opcionesCalidad = useMemo(
+  const opcionesColor = useMemo(
     () =>
       distintosPorId(
         combinaciones
@@ -287,15 +289,46 @@ export default function AnalisisCatClient({
               (filtroRubroId === FILTRO_TODOS || fila.rubro.id === filtroRubroId) &&
               (filtroSubrubroId === FILTRO_TODOS || fila.subrubro?.id === filtroSubrubroId),
           )
-          .flatMap((fila) => (fila.calidad ? [fila.calidad] : [])),
+          .flatMap((fila) => (fila.color ? [fila.color] : [])),
       ),
     [combinaciones, filtroRubroId, filtroSubrubroId],
+  );
+  const opcionesTerminacion = useMemo(() => {
+    const vistas = new Set<string>();
+    for (const fila of combinaciones) {
+      if (filtroRubroId !== FILTRO_TODOS && fila.rubro.id !== filtroRubroId) continue;
+      if (filtroSubrubroId !== FILTRO_TODOS && fila.subrubro?.id !== filtroSubrubroId) continue;
+      if (filtroColorId !== FILTRO_TODOS && fila.color?.id !== filtroColorId) continue;
+      if (fila.terminacion) vistas.add(fila.terminacion);
+    }
+    return [...vistas].sort((a, b) => a.localeCompare(b, "es"));
+  }, [combinaciones, filtroRubroId, filtroSubrubroId, filtroColorId]);
+  const opcionesCalidad = useMemo(
+    () =>
+      distintosPorId(
+        combinaciones
+          .filter(
+            (fila) =>
+              (filtroRubroId === FILTRO_TODOS || fila.rubro.id === filtroRubroId) &&
+              (filtroSubrubroId === FILTRO_TODOS || fila.subrubro?.id === filtroSubrubroId) &&
+              (filtroColorId === FILTRO_TODOS || fila.color?.id === filtroColorId) &&
+              (filtroTerminacion === FILTRO_TODOS || fila.terminacion === filtroTerminacion),
+          )
+          .flatMap((fila) => (fila.calidad ? [fila.calidad] : [])),
+      ),
+    [combinaciones, filtroRubroId, filtroSubrubroId, filtroColorId, filtroTerminacion],
   );
   const rubroFiltro = opcionesRubro.some((opcion) => opcion.id === filtroRubroId)
     ? filtroRubroId
     : FILTRO_TODOS;
   const subrubroFiltro = opcionesSubrubro.some((opcion) => opcion.id === filtroSubrubroId)
     ? filtroSubrubroId
+    : FILTRO_TODOS;
+  const colorFiltro = opcionesColor.some((opcion) => opcion.id === filtroColorId)
+    ? filtroColorId
+    : FILTRO_TODOS;
+  const terminacionFiltro = opcionesTerminacion.includes(filtroTerminacion)
+    ? filtroTerminacion
     : FILTRO_TODOS;
   const calidadFiltro = opcionesCalidad.some((opcion) => opcion.id === filtroCalidadId)
     ? filtroCalidadId
@@ -306,27 +339,46 @@ export default function AnalisisCatClient({
         (fila) =>
           (rubroFiltro === FILTRO_TODOS || fila.rubro.id === rubroFiltro) &&
           (subrubroFiltro === FILTRO_TODOS || fila.subrubro?.id === subrubroFiltro) &&
+          (colorFiltro === FILTRO_TODOS || fila.color?.id === colorFiltro) &&
+          (terminacionFiltro === FILTRO_TODOS || fila.terminacion === terminacionFiltro) &&
           (calidadFiltro === FILTRO_TODOS || fila.calidad?.id === calidadFiltro) &&
           matchByMultiTerm(
             [fila.texto, fila.rubro.nombre, fila.subrubro?.nombre, fila.color?.nombre, fila.terminacion, fila.calidad?.nombre],
             consulta,
           ),
       ),
-    [combinaciones, rubroFiltro, subrubroFiltro, calidadFiltro, consulta],
+    [combinaciones, rubroFiltro, subrubroFiltro, colorFiltro, terminacionFiltro, calidadFiltro, consulta],
   );
+
+  function soltarSiNoEsta(
+    filas: CombinacionAnalisisCat[],
+    actual: string,
+    coincide: (fila: CombinacionAnalisisCat) => boolean,
+    limpiar: () => void,
+  ) {
+    if (actual !== FILTRO_TODOS && !filas.some(coincide)) limpiar();
+  }
 
   function elegirFiltroRubro(id: string) {
     setFiltroRubroId(id);
     if (id === FILTRO_TODOS) return;
     const delRubro = combinaciones.filter((fila) => fila.rubro.id === id);
-    const subrubroSigue = delRubro.some((fila) => fila.subrubro?.id === filtroSubrubroId);
-    if (!subrubroSigue) setFiltroSubrubroId(FILTRO_TODOS);
-    const conSub = subrubroSigue
+    const subSigue = delRubro.some((fila) => fila.subrubro?.id === filtroSubrubroId);
+    if (!subSigue) setFiltroSubrubroId(FILTRO_TODOS);
+    const conSub = subSigue
       ? delRubro.filter((fila) => fila.subrubro?.id === filtroSubrubroId)
       : delRubro;
-    if (!conSub.some((fila) => fila.calidad?.id === filtroCalidadId)) {
-      setFiltroCalidadId(FILTRO_TODOS);
-    }
+    const colorSigue = conSub.some((fila) => fila.color?.id === filtroColorId);
+    if (!colorSigue) setFiltroColorId(FILTRO_TODOS);
+    const conColor = colorSigue ? conSub.filter((fila) => fila.color?.id === filtroColorId) : conSub;
+    const termSigue = conColor.some((fila) => fila.terminacion === filtroTerminacion);
+    if (!termSigue) setFiltroTerminacion(FILTRO_TODOS);
+    const conTerm = termSigue
+      ? conColor.filter((fila) => fila.terminacion === filtroTerminacion)
+      : conColor;
+    soltarSiNoEsta(conTerm, filtroCalidadId, (fila) => fila.calidad?.id === filtroCalidadId, () =>
+      setFiltroCalidadId(FILTRO_TODOS),
+    );
   }
 
   function elegirFiltroSubrubro(id: string) {
@@ -337,9 +389,49 @@ export default function AnalisisCatClient({
         (filtroRubroId === FILTRO_TODOS || fila.rubro.id === filtroRubroId) &&
         fila.subrubro?.id === id,
     );
-    if (!delPar.some((fila) => fila.calidad?.id === filtroCalidadId)) {
-      setFiltroCalidadId(FILTRO_TODOS);
-    }
+    const colorSigue = delPar.some((fila) => fila.color?.id === filtroColorId);
+    if (!colorSigue) setFiltroColorId(FILTRO_TODOS);
+    const conColor = colorSigue ? delPar.filter((fila) => fila.color?.id === filtroColorId) : delPar;
+    const termSigue = conColor.some((fila) => fila.terminacion === filtroTerminacion);
+    if (!termSigue) setFiltroTerminacion(FILTRO_TODOS);
+    const conTerm = termSigue
+      ? conColor.filter((fila) => fila.terminacion === filtroTerminacion)
+      : conColor;
+    soltarSiNoEsta(conTerm, filtroCalidadId, (fila) => fila.calidad?.id === filtroCalidadId, () =>
+      setFiltroCalidadId(FILTRO_TODOS),
+    );
+  }
+
+  function elegirFiltroColor(id: string) {
+    setFiltroColorId(id);
+    if (id === FILTRO_TODOS) return;
+    const base = combinaciones.filter(
+      (fila) =>
+        (filtroRubroId === FILTRO_TODOS || fila.rubro.id === filtroRubroId) &&
+        (filtroSubrubroId === FILTRO_TODOS || fila.subrubro?.id === filtroSubrubroId) &&
+        fila.color?.id === id,
+    );
+    const termSigue = base.some((fila) => fila.terminacion === filtroTerminacion);
+    if (!termSigue) setFiltroTerminacion(FILTRO_TODOS);
+    const conTerm = termSigue ? base.filter((fila) => fila.terminacion === filtroTerminacion) : base;
+    soltarSiNoEsta(conTerm, filtroCalidadId, (fila) => fila.calidad?.id === filtroCalidadId, () =>
+      setFiltroCalidadId(FILTRO_TODOS),
+    );
+  }
+
+  function elegirFiltroTerminacion(valor: string) {
+    setFiltroTerminacion(valor);
+    if (valor === FILTRO_TODOS) return;
+    const base = combinaciones.filter(
+      (fila) =>
+        (filtroRubroId === FILTRO_TODOS || fila.rubro.id === filtroRubroId) &&
+        (filtroSubrubroId === FILTRO_TODOS || fila.subrubro?.id === filtroSubrubroId) &&
+        (filtroColorId === FILTRO_TODOS || fila.color?.id === filtroColorId) &&
+        fila.terminacion === valor,
+    );
+    soltarSiNoEsta(base, filtroCalidadId, (fila) => fila.calidad?.id === filtroCalidadId, () =>
+      setFiltroCalidadId(FILTRO_TODOS),
+    );
   }
 
   const cargarItems = useCallback(async (
@@ -424,7 +516,10 @@ export default function AnalisisCatClient({
       void cargarItems(fila.id, true);
       return;
     }
-    if (!fila.subrubro || !fila.calidad) return;
+    if (!fila.subrubro || !fila.calidad) {
+      setFamilias([]);
+      return;
+    }
     void cargarFamilias(fila.rubro.id, fila.subrubro.id, fila.calidad.id);
   }
 
@@ -450,7 +545,7 @@ export default function AnalisisCatClient({
     setCalidadComboId("");
     setSubrubrosCombo([]);
     setModalCombinacion(true);
-    if (esCompra) void cargarColoresCombo();
+    void cargarColoresCombo();
     setCargandoRubrosCombo(true);
     const res = await listarRubrosParaCombinacionAction();
     setCargandoRubrosCombo(false);
@@ -465,7 +560,6 @@ export default function AnalisisCatClient({
   async function elegirRubroCombo(id: string) {
     setRubroComboId(id);
     setSubrubroComboId("");
-    if (!esCompra) setCalidadComboId("");
     setSubrubrosCombo([]);
     setCargandoSubrubrosCombo(true);
     const res = await listarSubrubrosParaCombinacionAction({ rubroId: id });
@@ -489,7 +583,7 @@ export default function AnalisisCatClient({
     setColorComboId(fila.color?.id ?? "");
     setTerminacionCombo(fila.terminacion ?? "");
     setCalidadComboId(fila.calidad?.id ?? "");
-    if (esCompra) void cargarColoresCombo();
+    void cargarColoresCombo();
     setSubrubrosCombo([]);
     setModalCombinacion(true);
     setCargandoRubrosCombo(true);
@@ -525,15 +619,13 @@ export default function AnalisisCatClient({
 
   async function guardarCombinacion() {
     if (!rubroComboId) return;
-    if (!esCompra && (!subrubroComboId || !calidadComboId)) return;
     setGuardandoCombinacion(true);
     const payload = {
       rubroId: rubroComboId,
       subrubroId: subrubroComboId || null,
+      colorId: colorComboId || null,
+      terminacion: terminacionCombo || null,
       calidadId: calidadComboId || null,
-      ...(esCompra
-        ? { colorId: colorComboId || null, terminacion: terminacionCombo || null }
-        : {}),
     };
     const res = combinacionEditandoId
       ? await editarCombinacionAnalisisCatAction({
@@ -577,8 +669,8 @@ export default function AnalisisCatClient({
       (fila) =>
         fila.rubro.id === rubroComboId &&
         (fila.subrubro?.id ?? "") === subrubroComboId &&
-        (fila.color?.id ?? "") === (esCompra ? colorComboId : (fila.color?.id ?? "")) &&
-        (fila.terminacion ?? "") === (esCompra ? terminacionCombo : (fila.terminacion ?? "")) &&
+        (fila.color?.id ?? "") === colorComboId &&
+        (fila.terminacion ?? "") === terminacionCombo &&
         (fila.calidad?.id ?? "") === calidadComboId,
     );
     if (creada) elegirComparacion(creada);
@@ -711,7 +803,7 @@ export default function AnalisisCatClient({
     await cargarFamilias(comparacion.rubro.id, comparacion.subrubro.id, comparacion.calidad.id);
   }
 
-  const columnasComparacion = esCompra ? (puedeEditar ? 2 : 1) : puedeEditar ? 4 : 3;
+  const columnasComparacion = puedeEditar ? 2 : 1;
   const columnasItems = esCompra ? (puedeEditar ? 10 : 9) : puedeEditar ? 6 : 5;
   const referenciaPx = referenciasPxCompetencia.find((item) => item.id === referenciaPxId) ?? null;
   const pxListaReferencia = referenciaPx && referenciaPx.pxLista > 0 ? referenciaPx.pxLista : null;
@@ -755,7 +847,7 @@ export default function AnalisisCatClient({
               <span className="min-w-0" aria-hidden />
             </header>
             <div className="shrink-0 border-b border-border px-3 py-2">
-              <FilaFiltrosDesplegables columnas={4}>
+              <FilaFiltrosDesplegables columnas={6}>
                 <FiltroIndividualContainer
                   activo={rubroFiltro !== FILTRO_TODOS}
                   onLimpiar={() => setFiltroRubroId(FILTRO_TODOS)}
@@ -787,6 +879,42 @@ export default function AnalisisCatClient({
                       {opcionesSubrubro.map((opcion) => (
                         <SelectItem key={opcion.id} value={opcion.id}>
                           {opcion.nombre}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </FiltroIndividualContainer>
+                <FiltroIndividualContainer
+                  activo={colorFiltro !== FILTRO_TODOS}
+                  onLimpiar={() => setFiltroColorId(FILTRO_TODOS)}
+                >
+                  <Select value={colorFiltro} onValueChange={elegirFiltroColor}>
+                    <SelectTrigger id="analisis-cat-filtro-color" className={SELECT_TRIGGER_FILTER_CLASS} aria-label="COLOR">
+                      <SelectValue placeholder="COLOR" />
+                    </SelectTrigger>
+                    <SelectContent position="popper" side="bottom" align="start" className="select-content-filtro">
+                      <SelectItem value={FILTRO_TODOS}>COLOR</SelectItem>
+                      {opcionesColor.map((opcion) => (
+                        <SelectItem key={opcion.id} value={opcion.id}>
+                          {opcion.nombre}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </FiltroIndividualContainer>
+                <FiltroIndividualContainer
+                  activo={terminacionFiltro !== FILTRO_TODOS}
+                  onLimpiar={() => setFiltroTerminacion(FILTRO_TODOS)}
+                >
+                  <Select value={terminacionFiltro} onValueChange={elegirFiltroTerminacion}>
+                    <SelectTrigger id="analisis-cat-filtro-terminacion" className={SELECT_TRIGGER_FILTER_CLASS} aria-label="TERMINACION">
+                      <SelectValue placeholder="TERMINACION" />
+                    </SelectTrigger>
+                    <SelectContent position="popper" side="bottom" align="start" className="select-content-filtro">
+                      <SelectItem value={FILTRO_TODOS}>TERMINACION</SelectItem>
+                      {opcionesTerminacion.map((opcion) => (
+                        <SelectItem key={opcion} value={opcion}>
+                          {opcion}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -847,15 +975,7 @@ export default function AnalisisCatClient({
                           )}
                           onClick={() => elegirComparacion(fila)}
                         >
-                          {esCompra ? (
-                            <TableCell className="celda-datos">{fila.texto}</TableCell>
-                          ) : (
-                            <>
-                              <TableCell className="celda-datos">{fila.rubro.nombre}</TableCell>
-                              <TableCell className="celda-datos">{fila.subrubro?.nombre ?? ""}</TableCell>
-                              <TableCell className="celda-datos">{fila.calidad?.nombre ?? ""}</TableCell>
-                            </>
-                          )}
+                          <TableCell className="celda-datos">{fila.texto}</TableCell>
                           {puedeEditar ? (
                             <TableCell className="celda-datos celda-datos--accion-relleno-fila">
                               <div className={TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS}>
@@ -1330,7 +1450,7 @@ export default function AnalisisCatClient({
           setModalCombinacion(abierto);
           if (!abierto) setCombinacionEditandoId(null);
         }}
-        atributosOpcionales={esCompra}
+        atributosOpcionales
         rubros={rubrosCombo}
         subrubros={subrubrosCombo}
         colores={coloresCombo}
@@ -1344,10 +1464,7 @@ export default function AnalisisCatClient({
         cargandoSubrubros={cargandoSubrubrosCombo}
         pending={guardandoCombinacion}
         onElegirRubro={(id) => void elegirRubroCombo(id)}
-        onElegirSubrubro={(id) => {
-          setSubrubroComboId(id);
-          if (!esCompra) setCalidadComboId("");
-        }}
+        onElegirSubrubro={setSubrubroComboId}
         onElegirColor={setColorComboId}
         onElegirTerminacion={setTerminacionCombo}
         onElegirCalidad={setCalidadComboId}

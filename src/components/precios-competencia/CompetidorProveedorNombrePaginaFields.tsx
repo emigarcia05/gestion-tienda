@@ -90,7 +90,7 @@ export default function CompetidorProveedorNombrePaginaFields({
           readOnly={nombreBloqueadoPorProveedor}
         />
       </div>
-      <div>
+      <div className="flex flex-col">
         <ModalMicroLabel>Prefijo</ModalMicroLabel>
         <Input
           value={prefijo}

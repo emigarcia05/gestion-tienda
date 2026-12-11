@@ -27,7 +27,7 @@ interface Props {
   open: boolean;
   titulo?: string;
   onOpenChange: (open: boolean) => void;
-  /** Comp. Para Compra: solo el rubro es obligatorio. */
+  /** Solo el rubro es obligatorio. Subrubro, color, terminación y calidad pueden ir vacíos. */
   atributosOpcionales?: boolean;
   rubros: RubroAnalisisCat[];
   subrubros: SubrubroAnalisisCat[];
