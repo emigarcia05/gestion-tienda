@@ -265,7 +265,7 @@ const LOTE_EDICION_MASIVA = 400;
 async function updatePorCodigos(
   tx: Prisma.TransactionClient,
   cods: string[],
-  data: Prisma.ProdPropioUpdateManyMutationInput
+  data: Prisma.ProdPropioUncheckedUpdateManyInput
 ): Promise<void> {
   for (let i = 0; i < cods.length; i += LOTE_EDICION_MASIVA) {
     await tx.prodPropio.updateMany({
@@ -340,7 +340,7 @@ export async function edicionMasivaListaProductos(
         const tocaFamilia = Boolean(
           input.idMarca || input.idMarcaLinea || input.idRubro || input.idSubRubro
         );
-        const comun: Prisma.ProdPropioUpdateManyMutationInput = {};
+        const comun: Prisma.ProdPropioUncheckedUpdateManyInput = {};
         if (input.idPresentacion) comun.idPresentacion = input.idPresentacion;
         if (input.idColor) comun.idColor = input.idColor;
         if (input.terminacion) comun.terminacion = input.terminacion;
