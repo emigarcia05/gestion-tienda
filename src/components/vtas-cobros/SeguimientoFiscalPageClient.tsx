@@ -55,23 +55,14 @@ function recomendacion(cobro: number, ventasFiscales: number): Recomendacion {
   return null;
 }
 
-function CeldasRecomendacion({
-  cobro,
-  ventasFiscales,
-  className,
-}: {
-  cobro: number;
-  ventasFiscales: number;
-  className?: string;
-}) {
+function CeldaAccion({ cobro, ventasFiscales }: { cobro: number; ventasFiscales: number }) {
   const r = recomendacion(cobro, ventasFiscales);
+  if (!r) return <TableCell className="celda-datos" />;
   return (
-    <>
-      <TableCell className={cn("celda-datos text-center", className)}>
-        {r?.accion ?? "—"}
-      </TableCell>
-      <TableCell className={cn(TD_NUM, className)}>{r ? fmtCx(r.monto) : "—"}</TableCell>
-    </>
+    <TableCell className="celda-datos px-2 py-1 text-center leading-tight">
+      <span className="block font-semibold tabular-nums">{fmtCx(r.monto)}</span>
+      <span className="block text-[0.65rem] font-semibold">{r.accion}</span>
+    </TableCell>
   );
 }
 
@@ -190,23 +181,20 @@ export default function SeguimientoFiscalPageClient({
               <col />
               <col className="w-[18%]" />
               <col className="w-[18%]" />
-              <col className="w-[12%]" />
-              <col className="w-[16%]" />
+              <col className="w-[22%]" />
             </colgroup>
             <TableHeader>
               <TableRow>
                 <TableHead>TITULAR</TableHead>
                 <TableHead className="text-right">COBRO</TableHead>
                 <TableHead className="text-right">VTAS. FISCALES</TableHead>
-                <TableHead colSpan={2} className="text-center">
-                  RECOMENDACIÓN
-                </TableHead>
+                <TableHead className="text-center">ACCIÓN</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filas.length === 0 ? (
                 <EmptyTableRow
-                  colSpan={5}
+                  colSpan={4}
                   message="No hay cobros con seguimiento fiscal ni ventas fiscales en este mes."
                 />
               ) : (
@@ -222,11 +210,7 @@ export default function SeguimientoFiscalPageClient({
                     </TableCell>
                     <TableCell className={TD_NUM}>{fmtCx(fila.cobro)}</TableCell>
                     <TableCell className={TD_NUM}>{fmtCx(fila.ventasFiscales)}</TableCell>
-                    <CeldasRecomendacion
-                      cobro={fila.cobro}
-                      ventasFiscales={fila.ventasFiscales}
-                      className="font-semibold"
-                    />
+                    <CeldaAccion cobro={fila.cobro} ventasFiscales={fila.ventasFiscales} />
                   </TableRow>
                 ))
               )}
@@ -238,11 +222,7 @@ export default function SeguimientoFiscalPageClient({
                 <TableCell className={cn(TD_NUM, "font-bold")}>
                   {fmtCx(data.totalVentasFiscales)}
                 </TableCell>
-                <CeldasRecomendacion
-                  cobro={data.totalCobro}
-                  ventasFiscales={data.totalVentasFiscales}
-                  className="font-bold"
-                />
+                <CeldaAccion cobro={data.totalCobro} ventasFiscales={data.totalVentasFiscales} />
               </TableRow>
             </TableFooter>
           </Table>

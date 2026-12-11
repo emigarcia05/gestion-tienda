@@ -1,7 +1,11 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState, type ReactNode } from "react";
+import { Info } from "lucide-react";
+import AppModal from "@/components/shared/AppModal";
 import { BotoneraStepperVertical } from "@/components/shared/EnteroStepperInput";
+import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
 import {
   EmptyTableRow,
   Table,
@@ -32,6 +36,94 @@ import type { ColumnaMargenContribucion } from "@/lib/finAnaMcColumnas";
 import { cn } from "@/lib/utils";
 
 const PASO_DESCUENTO = 5;
+
+type AyudaColumnaMc = "ponderado" | "neto" | "bruto" | "impuestos" | "cxMerc" | "cxFin";
+
+const AYUDA_COLUMNA_MC: Record<AyudaColumnaMc, { titulo: string; lineas: readonly string[] }> = {
+  ponderado: {
+    titulo: "M.C POND.",
+    lineas: [
+      "Toma el M.C BRUTO de CON IVA y el de SIN IVA, cada uno redondeado al entero.",
+      "M.C POND. = (PORC. C/ IVA × M.C CON IVA + PORC. S/ IVA × M.C SIN IVA) / 100.",
+      "PORC. C/ IVA y PORC. S/ IVA son los filtros de arriba y suman 100.",
+      "PROM. es el promedio de los M.C POND. de las formas de pago habilitadas, aunque el filtro de la grilla oculte alguna.",
+    ],
+  },
+  neto: {
+    titulo: "M.C NETO",
+    lineas: [
+      "PX VENTA C/ IVA = PX LISTA × (1 + DESC. / 100). Un DESC. negativo baja el precio y uno positivo lo sube.",
+      "M.C NETO = M.C BRUTO × PX VENTA C/ IVA.",
+      "La celda muestra CON IVA | SIN IVA.",
+    ],
+  },
+  bruto: {
+    titulo: "M.C BRUTO",
+    lineas: [
+      "M.C BRUTO = 1 − (IMP. + CX. MERC. + CX. FINAN.).",
+      "La celda muestra CON IVA | SIN IVA.",
+    ],
+  },
+  impuestos: {
+    titulo: "IMP.",
+    lineas: [
+      "PX VENTA S/ IVA = PX VENTA C/ IVA / (1 + alícuota de IVA).",
+      "IVA = (PX VENTA S/ IVA × alícuota de IVA) / PX VENTA C/ IVA.",
+      "IIBB = (PX VENTA S/ IVA × alícuota de IIBB) / PX VENTA C/ IVA.",
+      "IMP. = IVA + IIBB.",
+      "CON IVA suma los dos. SIN IVA no suma impuestos y queda en 0.",
+      "La celda muestra CON IVA | SIN IVA.",
+    ],
+  },
+  cxMerc: {
+    titulo: "CX. MERC.",
+    lineas: [
+      "PX LISTA S/ IVA = PX LISTA / (1 + alícuota de IVA).",
+      "PX VENTA C/ IVA = PX LISTA × (1 + DESC. / 100).",
+      "CX. MERC. = (PX LISTA S/ IVA / (1 + MARCACION (SIN IVA) / 100)) / PX VENTA C/ IVA.",
+      "La celda muestra CON IVA | SIN IVA.",
+    ],
+  },
+  cxFin: {
+    titulo: "CX. FINAN.",
+    lineas: [
+      "Sale de Cobros & Cx Financiero, de las filas habilitadas de esa forma de pago. Si hay varias, se promedia.",
+      "CON IVA usa CX TOTAL S/ IVA. SIN IVA usa CX TOTAL C/ IVA.",
+      "Si la forma no está en costos financieros, el valor es 0.",
+      "La celda muestra CON IVA | SIN IVA.",
+    ],
+  },
+};
+
+function TituloConInfo({
+  titulo,
+  ayuda,
+  detalle,
+  onInfo,
+}: {
+  titulo: string;
+  ayuda: string;
+  detalle?: ReactNode;
+  onInfo: () => void;
+}) {
+  return (
+    <span className="inline-flex items-center justify-center gap-1">
+      <span>
+        <span className="block">{titulo}</span>
+        {detalle}
+      </span>
+      <Button
+        type="button"
+        variant="ghost"
+        className="tabla-mc-grupo-btn size-4 text-primary-foreground hover:bg-transparent hover:text-primary-foreground"
+        aria-label={ayuda}
+        onClick={onInfo}
+      >
+        <Info className="size-3.5" aria-hidden />
+      </Button>
+    </span>
+  );
+}
 
 interface Props {
   /** Filas visibles. Sin filtro de forma, son todas las habilitadas. */
@@ -114,6 +206,8 @@ export default function TablaFinAnaMcResumenFormasPago({
   participacionSinIvaPct,
   ordenIds = null,
 }: Props) {
+  const [ayuda, setAyuda] = useState<AyudaColumnaMc | null>(null);
+  const ayudaAbierta = ayuda == null ? null : AYUDA_COLUMNA_MC[ayuda];
   const calculo = useMemo(() => {
     function filasDe(lista: ColumnaMargenContribucion[]) {
       return lista
@@ -205,7 +299,7 @@ export default function TablaFinAnaMcResumenFormasPago({
             <TableHead rowSpan={2} className="font-bold">
               DESC.
             </TableHead>
-            <TableHead colSpan={3} className="tabla-bloque-secundario-head">
+            <TableHead colSpan={3} className="tabla-bloque-secundario-head-divider">
               MARGEN DE CONTRIBUCIÓN
             </TableHead>
             <TableHead colSpan={3} className="tabla-bloque-secundario-head-divider">
@@ -213,19 +307,52 @@ export default function TablaFinAnaMcResumenFormasPago({
             </TableHead>
           </TableRow>
           <TableRow className="tabla-thead-segunda-fila">
-            <TableHead className="font-bold" title={`PROM. ${fmtPctHastaUnDecimalMargenContribucion(promPonderado)}`}>
-              <span className="block">M.C POND.</span>
-              <span className={LINEA_CABEZAL_SECUNDARIA_MC}>
-                {`PROM. ${fmtPctHastaUnDecimalMargenContribucion(promPonderado)}`}
-              </span>
+            <TableHead
+              className="tabla-bloque-secundario-head-divider font-bold"
+              title={`PROM. ${fmtPctHastaUnDecimalMargenContribucion(promPonderado)}`}
+            >
+              <TituloConInfo
+                titulo="M.C POND."
+                ayuda="Cómo se calcula M.C POND."
+                onInfo={() => setAyuda("ponderado")}
+                detalle={
+                  <span className={LINEA_CABEZAL_SECUNDARIA_MC}>
+                    {`PROM. ${fmtPctHastaUnDecimalMargenContribucion(promPonderado)}`}
+                  </span>
+                }
+              />
             </TableHead>
-            <TableHead title={ETIQUETA_PAR_ESCENARIOS_MC}>M.C NETO</TableHead>
-            <TableHead title={ETIQUETA_PAR_ESCENARIOS_MC}>M.C BRUTO</TableHead>
+            <TableHead title={ETIQUETA_PAR_ESCENARIOS_MC}>
+              <TituloConInfo
+                titulo="M.C NETO"
+                ayuda="Cómo se calcula M.C NETO"
+                onInfo={() => setAyuda("neto")}
+              />
+            </TableHead>
+            <TableHead title={ETIQUETA_PAR_ESCENARIOS_MC}>
+              <TituloConInfo
+                titulo="M.C BRUTO"
+                ayuda="Cómo se calcula M.C BRUTO"
+                onInfo={() => setAyuda("bruto")}
+              />
+            </TableHead>
             <TableHead className="tabla-bloque-secundario-head-divider" title={ETIQUETA_PAR_ESCENARIOS_MC}>
-              IMP.
+              <TituloConInfo titulo="IMP." ayuda="Cómo se calcula IMP." onInfo={() => setAyuda("impuestos")} />
             </TableHead>
-            <TableHead title={ETIQUETA_PAR_ESCENARIOS_MC}>CX. MERC.</TableHead>
-            <TableHead title={ETIQUETA_PAR_ESCENARIOS_MC}>CX. FINAN.</TableHead>
+            <TableHead title={ETIQUETA_PAR_ESCENARIOS_MC}>
+              <TituloConInfo
+                titulo="CX. MERC."
+                ayuda="Cómo se calcula CX. MERC."
+                onInfo={() => setAyuda("cxMerc")}
+              />
+            </TableHead>
+            <TableHead title={ETIQUETA_PAR_ESCENARIOS_MC}>
+              <TituloConInfo
+                titulo="CX. FINAN."
+                ayuda="Cómo se calcula CX. FINAN."
+                onInfo={() => setAyuda("cxFin")}
+              />
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -283,7 +410,7 @@ export default function TablaFinAnaMcResumenFormasPago({
                     />
                   </div>
                 </TableCell>
-                <TableCell className="celda-datos celda-numero px-2 py-1 font-bold tabular-nums">
+                <TableCell className="celda-datos celda-numero tabla-bloque-secundario-cell-divider px-2 py-1 font-bold tabular-nums">
                   {fmtPctHastaUnDecimalMargenContribucion(ponderado)}
                 </TableCell>
                 <CeldaPar conIva={conIva.mcNeto} sinIva={sinIva.mcNeto} escala="base100" />
@@ -300,6 +427,27 @@ export default function TablaFinAnaMcResumenFormasPago({
           )}
         </TableBody>
       </Table>
+      {ayudaAbierta ? (
+        <Dialog open onOpenChange={(abierto) => (!abierto ? setAyuda(null) : null)}>
+          <AppModal
+            title={ayudaAbierta.titulo}
+            size="sm"
+            actions={
+              <Button type="button" variant="outline" onClick={() => setAyuda(null)}>
+                Cerrar
+              </Button>
+            }
+          >
+            <div className="flex flex-col gap-2">
+              {ayudaAbierta.lineas.map((linea) => (
+                <p key={linea} className="text-sm leading-relaxed text-foreground">
+                  {linea}
+                </p>
+              ))}
+            </div>
+          </AppModal>
+        </Dialog>
+      ) : null}
     </div>
   );
 }
