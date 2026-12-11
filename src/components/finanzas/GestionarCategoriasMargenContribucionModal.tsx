@@ -328,14 +328,6 @@ export default function GestionarCategoriasMargenContribucionModal({
         }
       >
         <div className="flex flex-col gap-3">
-          <p className="text-xs text-muted-foreground">
-            M.C BRUTO C/ IVA se escribe. Es el promedio del lado CON IVA de
-            M.C BRUTO de las formas de pago habilitadas, con los descuentos y
-            el CX financiero de ahora. MARCACIÓN es la marcación sin IVA
-            calculada para llegar a ese margen. El mínimo de una categoría
-            nueva es el máximo de la anterior, y ese número pertenece a la
-            nueva.
-          </p>
           {escala ? null : (
             <p className="text-xs text-destructive">
               No hay un M.C BRUTO C/ IVA para armar los rangos. Hace falta al

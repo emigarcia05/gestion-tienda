@@ -21,7 +21,7 @@ import {
   FIN_ANA_MC_DESCUENTO_MIN,
   calcularValoresMargenContribucion,
   cxFinancieroRatioMargenContribucion,
-  fmtCeldaMontoMargenContribucion,
+  fmtParEscenariosMargenContribucion,
   fmtPctHastaUnDecimalMargenContribucion,
   mcFinalPromedioPct,
   mcMargenContribucionPorFormaPago,
@@ -35,7 +35,8 @@ import type { ColumnaMargenContribucion } from "@/lib/finAnaMcColumnas";
 import { cn } from "@/lib/utils";
 
 const PASO_DESCUENTO = 5;
-const ANCHO_COL_PAR_MC = "w-[4.5rem]";
+const ANCHO_COL_PAR_MC = "w-[8.5rem]";
+const SUBTITULO_PAR_MC = "C/ IVA | S/ IVA";
 
 type AyudaColumnaMc = "ponderado" | "neto" | "bruto" | "impuestos" | "cxMerc" | "cxFin";
 
@@ -54,14 +55,14 @@ const AYUDA_COLUMNA_MC: Record<AyudaColumnaMc, { titulo: string; lineas: readonl
     lineas: [
       "PX VENTA C/ IVA = PX LISTA × (1 + DESC. / 100). Un DESC. negativo baja el precio y uno positivo lo sube.",
       "M.C NETO = M.C BRUTO × PX VENTA C/ IVA.",
-      "C/ IVA y S/ IVA van en columnas distintas.",
+      "La celda muestra C/ IVA | S/ IVA.",
     ],
   },
   bruto: {
     titulo: "M.C BRUTO",
     lineas: [
       "M.C BRUTO = 1 − (IMP. + CX. MERC. + CX. FINAN.).",
-      "C/ IVA y S/ IVA van en columnas distintas.",
+      "La celda muestra C/ IVA | S/ IVA.",
     ],
   },
   impuestos: {
@@ -72,7 +73,7 @@ const AYUDA_COLUMNA_MC: Record<AyudaColumnaMc, { titulo: string; lineas: readonl
       "IIBB = (PX VENTA S/ IVA × alícuota de IIBB) / PX VENTA C/ IVA.",
       "IMP. = IVA + IIBB.",
       "C/ IVA suma los dos. S/ IVA no suma impuestos y queda en 0.",
-      "C/ IVA y S/ IVA van en columnas distintas.",
+      "La celda muestra C/ IVA | S/ IVA.",
     ],
   },
   cxMerc: {
@@ -81,7 +82,7 @@ const AYUDA_COLUMNA_MC: Record<AyudaColumnaMc, { titulo: string; lineas: readonl
       "PX LISTA S/ IVA = PX LISTA / (1 + alícuota de IVA).",
       "PX VENTA C/ IVA = PX LISTA × (1 + DESC. / 100).",
       "CX. MERC. = (PX LISTA S/ IVA / (1 + MARCACION (SIN IVA) / 100)) / PX VENTA C/ IVA.",
-      "C/ IVA y S/ IVA van en columnas distintas.",
+      "La celda muestra C/ IVA | S/ IVA.",
     ],
   },
   cxFin: {
@@ -90,7 +91,7 @@ const AYUDA_COLUMNA_MC: Record<AyudaColumnaMc, { titulo: string; lineas: readonl
       "Sale de Cobros & Cx Financiero, de las filas habilitadas de esa forma de pago. Si hay varias, se promedia.",
       "C/ IVA usa CX TOTAL S/ IVA. S/ IVA usa CX TOTAL C/ IVA.",
       "Si la forma no está en costos financieros, el valor es 0.",
-      "C/ IVA y S/ IVA van en columnas distintas.",
+      "La celda muestra C/ IVA | S/ IVA.",
     ],
   },
 };
@@ -164,13 +165,15 @@ function escenarioDe(
   };
 }
 
-function CeldaPct({
-  valor,
+function CeldaPar({
+  conIva,
+  sinIva,
   escala = "ratio",
   className,
   title,
 }: {
-  valor: number | null;
+  conIva: number | null;
+  sinIva: number | null;
   escala?: "ratio" | "base100";
   className?: string;
   title: string;
@@ -180,7 +183,7 @@ function CeldaPct({
       className={cn("celda-datos celda-numero px-1 py-1 tabular-nums", className)}
       title={title}
     >
-      {fmtCeldaMontoMargenContribucion(valor, escala)}
+      {fmtParEscenariosMargenContribucion(conIva, sinIva, escala)}
     </TableCell>
   );
 }
@@ -286,12 +289,7 @@ export default function TablaFinAnaMcResumenFormasPago({
           <col className="w-[7.5rem]" />
           <col className={ANCHO_COL_PAR_MC} />
           <col className={ANCHO_COL_PAR_MC} />
-          <col className={ANCHO_COL_PAR_MC} />
-          <col className={ANCHO_COL_PAR_MC} />
           <col className="w-[6.5rem]" />
-          <col className={ANCHO_COL_PAR_MC} />
-          <col className={ANCHO_COL_PAR_MC} />
-          <col className={ANCHO_COL_PAR_MC} />
           <col className={ANCHO_COL_PAR_MC} />
           <col className={ANCHO_COL_PAR_MC} />
           <col className={ANCHO_COL_PAR_MC} />
@@ -304,22 +302,22 @@ export default function TablaFinAnaMcResumenFormasPago({
             <TableHead rowSpan={3} className="font-bold">
               DESC.
             </TableHead>
-            <TableHead colSpan={5} className="tabla-bloque-secundario-head-divider">
+            <TableHead colSpan={3} className="tabla-bloque-secundario-head-divider">
               MARGEN DE CONTRIBUCIÓN
             </TableHead>
-            <TableHead colSpan={6} className="tabla-bloque-secundario-head-divider">
+            <TableHead colSpan={3} className="tabla-bloque-secundario-head-divider">
               COSTOS
             </TableHead>
           </TableRow>
           <TableRow className="tabla-thead-segunda-fila">
-            <TableHead colSpan={2} className="tabla-bloque-secundario-head-divider">
+            <TableHead className="tabla-bloque-secundario-head-divider">
               <TituloConInfo
                 titulo="M.C BRUTO"
                 ayuda="Cómo se calcula M.C BRUTO"
                 onInfo={() => setAyuda("bruto")}
               />
             </TableHead>
-            <TableHead colSpan={2}>
+            <TableHead>
               <TituloConInfo
                 titulo="M.C NETO"
                 ayuda="Cómo se calcula M.C NETO"
@@ -333,21 +331,21 @@ export default function TablaFinAnaMcResumenFormasPago({
                 onInfo={() => setAyuda("ponderado")}
               />
             </TableHead>
-            <TableHead colSpan={2} className="tabla-bloque-secundario-head-divider">
+            <TableHead className="tabla-bloque-secundario-head-divider">
               <TituloConInfo
                 titulo="IMP."
                 ayuda="Cómo se calcula IMP."
                 onInfo={() => setAyuda("impuestos")}
               />
             </TableHead>
-            <TableHead colSpan={2}>
+            <TableHead>
               <TituloConInfo
                 titulo="CX. MERC."
                 ayuda="Cómo se calcula CX. MERC."
                 onInfo={() => setAyuda("cxMerc")}
               />
             </TableHead>
-            <TableHead colSpan={2}>
+            <TableHead>
               <TituloConInfo
                 titulo="CX. FINAN."
                 ayuda="Cómo se calcula CX. FINAN."
@@ -356,44 +354,29 @@ export default function TablaFinAnaMcResumenFormasPago({
             </TableHead>
           </TableRow>
           <TableRow className="tabla-mc-resumen-subtitulos">
-            <TableHead className="tabla-bloque-secundario-head-divider" title="C/ IVA">
-              <SubtituloMc>C/ IVA</SubtituloMc>
+            <TableHead className="tabla-bloque-secundario-head-divider" title={SUBTITULO_PAR_MC}>
+              <SubtituloMc>{SUBTITULO_PAR_MC}</SubtituloMc>
             </TableHead>
-            <TableHead title="S/ IVA">
-              <SubtituloMc>S/ IVA</SubtituloMc>
-            </TableHead>
-            <TableHead title="C/ IVA">
-              <SubtituloMc>C/ IVA</SubtituloMc>
-            </TableHead>
-            <TableHead title="S/ IVA">
-              <SubtituloMc>S/ IVA</SubtituloMc>
+            <TableHead title={SUBTITULO_PAR_MC}>
+              <SubtituloMc>{SUBTITULO_PAR_MC}</SubtituloMc>
             </TableHead>
             <TableHead title={promTexto}>
               <SubtituloMc>{promTexto}</SubtituloMc>
             </TableHead>
-            <TableHead className="tabla-bloque-secundario-head-divider" title="C/ IVA">
-              <SubtituloMc>C/ IVA</SubtituloMc>
+            <TableHead className="tabla-bloque-secundario-head-divider" title={SUBTITULO_PAR_MC}>
+              <SubtituloMc>{SUBTITULO_PAR_MC}</SubtituloMc>
             </TableHead>
-            <TableHead title="S/ IVA">
-              <SubtituloMc>S/ IVA</SubtituloMc>
+            <TableHead title={SUBTITULO_PAR_MC}>
+              <SubtituloMc>{SUBTITULO_PAR_MC}</SubtituloMc>
             </TableHead>
-            <TableHead title="C/ IVA">
-              <SubtituloMc>C/ IVA</SubtituloMc>
-            </TableHead>
-            <TableHead title="S/ IVA">
-              <SubtituloMc>S/ IVA</SubtituloMc>
-            </TableHead>
-            <TableHead title="C/ IVA">
-              <SubtituloMc>C/ IVA</SubtituloMc>
-            </TableHead>
-            <TableHead title="S/ IVA">
-              <SubtituloMc>S/ IVA</SubtituloMc>
+            <TableHead title={SUBTITULO_PAR_MC}>
+              <SubtituloMc>{SUBTITULO_PAR_MC}</SubtituloMc>
             </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {filas.length === 0 ? (
-            <EmptyTableRow colSpan={13} message="Sin formas de pago habilitadas" />
+            <EmptyTableRow colSpan={8} message="Sin formas de pago habilitadas" />
           ) : (
             filas.map(({ columna, descuentoPct, conIva, sinIva, ponderado }) => (
               <TableRow key={columna.id} className="tabla-fila-altura-auto">
@@ -446,35 +429,37 @@ export default function TablaFinAnaMcResumenFormasPago({
                     />
                   </div>
                 </TableCell>
-                <CeldaPct
-                  valor={conIva.mc}
-                  title="M.C BRUTO C/ IVA"
+                <CeldaPar
+                  conIva={conIva.mc}
+                  sinIva={sinIva.mc}
+                  title="M.C BRUTO C/ IVA | S/ IVA"
                   className="tabla-bloque-secundario-cell-divider"
                 />
-                <CeldaPct valor={sinIva.mc} title="M.C BRUTO S/ IVA" />
-                <CeldaPct
-                  valor={conIva.mcNeto}
+                <CeldaPar
+                  conIva={conIva.mcNeto}
+                  sinIva={sinIva.mcNeto}
                   escala="base100"
-                  title="M.C NETO C/ IVA"
-                />
-                <CeldaPct
-                  valor={sinIva.mcNeto}
-                  escala="base100"
-                  title="M.C NETO S/ IVA"
+                  title="M.C NETO C/ IVA | S/ IVA"
                 />
                 <TableCell className="celda-datos celda-numero px-1 py-1 font-bold tabular-nums">
                   {fmtPctHastaUnDecimalMargenContribucion(ponderado)}
                 </TableCell>
-                <CeldaPct
-                  valor={conIva.impuestos}
-                  title="IMP. C/ IVA"
+                <CeldaPar
+                  conIva={conIva.impuestos}
+                  sinIva={sinIva.impuestos}
+                  title="IMP. C/ IVA | S/ IVA"
                   className="tabla-bloque-secundario-cell-divider"
                 />
-                <CeldaPct valor={sinIva.impuestos} title="IMP. S/ IVA" />
-                <CeldaPct valor={conIva.cxMercaderia} title="CX. MERC. C/ IVA" />
-                <CeldaPct valor={sinIva.cxMercaderia} title="CX. MERC. S/ IVA" />
-                <CeldaPct valor={conIva.cxFin} title="CX. FINAN. C/ IVA" />
-                <CeldaPct valor={sinIva.cxFin} title="CX. FINAN. S/ IVA" />
+                <CeldaPar
+                  conIva={conIva.cxMercaderia}
+                  sinIva={sinIva.cxMercaderia}
+                  title="CX. MERC. C/ IVA | S/ IVA"
+                />
+                <CeldaPar
+                  conIva={conIva.cxFin}
+                  sinIva={sinIva.cxFin}
+                  title="CX. FINAN. C/ IVA | S/ IVA"
+                />
               </TableRow>
             ))
           )}

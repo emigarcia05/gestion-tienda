@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Calculator, Tags } from "lucide-react";
+import { ArrowDownWideNarrow, Calculator, RefreshCw, Tags } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -400,6 +400,21 @@ export default function FinAnaMargenContribucionPageClient({
               className="w-full justify-start"
               onClick={() => setModalCxFormulasAbierto(true)}
             />
+            <ToolbarActionButton
+              label="Ordenar"
+              icon={<ArrowDownWideNarrow />}
+              className="w-full justify-start"
+              onClick={ordenarFormasPago}
+            />
+            {esEditor ? (
+              <ToolbarActionButton
+                label="Actualizar"
+                icon={<RefreshCw />}
+                className="w-full justify-start"
+                disabled={actualizandoMarcacion || todasLasColumnas.length === 0}
+                onClick={() => setConfirmarActualizar(true)}
+              />
+            ) : null}
           </>
         }
         filters={
@@ -448,15 +463,7 @@ export default function FinAnaMargenContribucionPageClient({
                       ariaLabel="Cuotas"
                     />
                   </FiltroIndividualContainer>
-                  <Button
-                    type="button"
-                    className="h-10 w-full font-semibold uppercase"
-                    onClick={ordenarFormasPago}
-                  >
-                    Ordenar
-                  </Button>
                 </FilaFiltrosDesplegables>
-                <div className="flex items-center gap-3">
                 <div className={GRILLA_FILTROS_MC_CLASS}>
                   <EtiquetaFiltroMc arriba="MARCACION" abajo="(SIN IVA)" />
                   <PorcentajeEnteroMaskInput
@@ -493,17 +500,6 @@ export default function FinAnaMargenContribucionPageClient({
                   >
                     {participacionSinIvaPct}%
                   </div>
-                </div>
-                {esEditor ? (
-                  <Button
-                    type="button"
-                    className="h-10 shrink-0 font-semibold uppercase"
-                    onClick={() => setConfirmarActualizar(true)}
-                    disabled={actualizandoMarcacion || todasLasColumnas.length === 0}
-                  >
-                    Actualizar
-                  </Button>
-                ) : null}
                 </div>
               </div>
               <div className={cn(FILTER_INLINE_ACTION_SLOT_CLASS, "shrink-0 gap-2")}>
