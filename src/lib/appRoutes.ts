@@ -77,6 +77,7 @@ export const APP_ROUTES = {
     },
     estadisticas: {
       ventas: `${ADMINISTRADOR}/estadisticas/ventas`,
+      vtasPtosCobros: `${ADMINISTRADOR}/estadisticas/vtas-ptos-cobros`,
     },
     usuarios: {
       usuarios: `${ADMINISTRADOR}/usuarios/usuarios`,

@@ -4,8 +4,10 @@
  *   (forma × entidad × sucursal) tiene `seguimiento_fiscal = true`, por `cobros_vinc_cajas.titular_id`.
  * - VTAS. FISCALES: Σ `imp_total × cotizacion` de los comprobantes fiscales autorizados del mes
  *   de los puntos de venta del titular (`ptos_vtas.titular`); las NC fiscales restan.
- * Además, Balance IVA (`bal_iva`) del año (enero → mes elegido) y del mes elegido.
+ * Además, Balance IVA (`bal_iva`) del año (enero → mes elegido) y del mes elegido,
+ * y el rango de relación objetivo para armar ACCIÓN y RELACIÓN.
  */
+import type { RangoRelacionObjetivoIva } from "@/lib/balIva";
 import { clavePeriodoEstPorProd, parseClavePeriodoEstPorProd } from "@/lib/estPorProdPeriodo";
 import { prisma } from "@/lib/prisma";
 import { seguimientoFiscalParamsSchema } from "@/lib/validations/seguimientoFiscal";
@@ -14,7 +16,11 @@ import {
   rangoFechaPeriodoCx,
   type OpcionFiltroCxMercVend,
 } from "@/services/balCxMercaderia.service";
-import { resumenBalIvaPeriodo, type ResumenBalIvaPeriodo } from "@/services/balIva.service";
+import {
+  leerRelacionObjetivoBalIva,
+  resumenBalIvaPeriodo,
+  type ResumenBalIvaPeriodo,
+} from "@/services/balIva.service";
 import { mesAnioCalendarioArgentina } from "@/services/finBalGastoMensualBalance.service";
 
 const TIPOS_VENTA_FISCAL = ["factura_fiscal", "nota_credito_fiscal"] as const;
@@ -33,6 +39,8 @@ export interface SeguimientoFiscalData {
   totalVentasFiscales: number;
   /** Balance IVA (`bal_iva`) del año (enero → mes elegido) y del mes elegido. */
   balanceIva: ResumenBalIvaPeriodo & { anio: number };
+  /** Rango de Relación Objetivo. `null` si todavía no se guardó. */
+  relacionObjetivo: RangoRelacionObjetivoIva | null;
   periodos: OpcionFiltroCxMercVend[];
   /** Mes calendario AR actual (`YYYY-MM`): valor al limpiar FECHA. */
   periodoDefault: string;
@@ -87,7 +95,7 @@ export async function listarSeguimientoFiscalData(raw: {
     estado: "autorizado",
   };
 
-  const [aggCobros, aggVentas, vinculos, ventas, balanceIva] = await Promise.all([
+  const [aggCobros, aggVentas, vinculos, ventas, balanceIva, relacionObjetivo] = await Promise.all([
     prisma.tesoreriaMovimiento.aggregate({
       where: whereCobro,
       _min: { fechaRegistro: true },
@@ -119,6 +127,7 @@ export async function listarSeguimientoFiscalData(raw: {
       },
     }),
     resumenBalIvaPeriodo(periodo),
+    leerRelacionObjetivoBalIva(),
   ]);
 
   // Varios alias del mismo trío se distinguen por la caja destino del movimiento.
@@ -190,6 +199,7 @@ export async function listarSeguimientoFiscalData(raw: {
     totalCobro: redondear2(lista.reduce((acc, f) => acc + f.cobro, 0)),
     totalVentasFiscales: redondear2(lista.reduce((acc, f) => acc + f.ventasFiscales, 0)),
     balanceIva: { ...balanceIva, anio: periodo.anio },
+    relacionObjetivo,
     periodos: opcionesPeriodoCx(
       fechaMinima(aggCobros._min.fechaRegistro, aggVentas._min?.fecha ?? null),
       fechaMaxima(aggCobros._max.fechaRegistro, aggVentas._max?.fecha ?? null),

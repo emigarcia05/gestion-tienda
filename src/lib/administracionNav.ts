@@ -293,9 +293,16 @@ const pedidosAFabricaScreens: AdmScreenDef[] = [
 const estadisticasScreens: AdmScreenDef[] = [
   {
     id: "estadisticas-vtas",
-    label: "VENTAS",
+    label: "Vtas por Prod.",
     href: A.estadisticas.ventas,
     icon: "line-chart",
+    permiso: PERMISOS.estadisticasProductos.acceso,
+  },
+  {
+    id: "estadisticas-vtas-ptos-cobros",
+    label: "Vtas, Ptos y Cobros",
+    href: A.estadisticas.vtasPtosCobros,
+    icon: "pie-chart",
     permiso: PERMISOS.estadisticasProductos.acceso,
   },
 ];

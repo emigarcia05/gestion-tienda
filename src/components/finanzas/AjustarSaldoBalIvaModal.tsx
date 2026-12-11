@@ -17,9 +17,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { fmtCx } from "@/lib/balCxMercVend";
-import { saldoAcumuladoAlCierreMes, ultimoDiaMesIso } from "@/lib/balIva";
+import { saldoAcumuladoAlCierreMes } from "@/lib/balIva";
 import { etiquetaMesEstPorProd } from "@/lib/estPorProdPeriodo";
-import { formatIsoYmdDdMmYyyyArgentina } from "@/lib/fechaArgentina";
 import { montoArSignedNormalizedStringToCents } from "@/lib/montoArMask";
 
 const MESES = Array.from({ length: 12 }, (_, i) => {
@@ -39,8 +38,6 @@ interface Props {
   mesInicial: number;
   anioInicial: number;
   saldos: readonly { periodo: string; saldoAcumulado: number }[];
-  /** Rótulo del saldo que muestra el sistema. */
-  etiquetaSaldo?: string;
   /** IIBB solo tiene débito: el ajuste siempre se muestra en esa columna. */
   soloDebito?: boolean;
   guardar?: GuardarAjusteSaldo;
@@ -54,7 +51,6 @@ export default function AjustarSaldoBalIvaModal({
   mesInicial,
   anioInicial,
   saldos,
-  etiquetaSaldo = "SALDO IVA",
   soloDebito = false,
   guardar: guardarAjuste = ajustarSaldoBalIvaAction,
   onOpenChange,
@@ -141,16 +137,6 @@ export default function AjustarSaldoBalIvaModal({
                 ))}
               </SelectContent>
             </Select>
-          </div>
-          <div className="flex flex-col gap-1">
-            <ModalMicroLabel>FECHA</ModalMicroLabel>
-            <p className="text-sm tabular-nums text-foreground">
-              {formatIsoYmdDdMmYyyyArgentina(ultimoDiaMesIso(anioNum, mesNum))}
-            </p>
-          </div>
-          <div className="flex flex-col gap-1">
-            <ModalMicroLabel>{etiquetaSaldo}</ModalMicroLabel>
-            <p className="text-sm tabular-nums text-foreground">{fmtCx(saldoSistema)}</p>
           </div>
           <div className="flex flex-col gap-1">
             <ModalMicroLabel>SALDO REAL</ModalMicroLabel>

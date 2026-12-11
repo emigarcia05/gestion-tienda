@@ -617,7 +617,7 @@ export default function EstVtasPageClient({
   return (
     <ClassicFilteredTableLayout
       title="ESTADÍSTICAS PRODUCTOS"
-      subtitle="Ventas"
+      subtitle="Vtas por Prod."
       contentWidth="full"
       filters={
         <div className="filtros-doble-bloque-compacto">

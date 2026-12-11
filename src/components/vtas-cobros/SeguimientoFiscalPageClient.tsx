@@ -31,6 +31,7 @@ import {
 } from "@/components/ui/table";
 import { APP_ROUTES } from "@/lib/appRoutes";
 import { fmtCx, hrefCxMercVend } from "@/lib/balCxMercVend";
+import { accionEquilibrioRelacionIva, relacionIvaPct, type RangoRelacionObjetivoIva } from "@/lib/balIva";
 import { cn } from "@/lib/utils";
 import FacturaFiscalObligatoriaTabla from "@/components/vtas-cobros/FacturaFiscalObligatoriaTabla";
 import PtoVtaFacturaTabla from "@/components/vtas-cobros/PtoVtaFacturaTabla";
@@ -86,13 +87,34 @@ function Cuadrante({ titulo, children }: { titulo: string; children: ReactNode }
   );
 }
 
-function FilaSaldoIva({ concepto, sumas }: { concepto: string; sumas: SumasBalIva }) {
+function FilaSaldoIva({
+  concepto,
+  sumas,
+  objetivo,
+}: {
+  concepto: string;
+  sumas: SumasBalIva;
+  objetivo: RangoRelacionObjetivoIva | null;
+}) {
+  const relacion = relacionIvaPct(sumas.debito, sumas.credito);
+  const accion = accionEquilibrioRelacionIva(sumas.debito, sumas.credito, objetivo);
   return (
     <TableRow>
       <TableCell className="celda-datos text-left font-medium">{concepto}</TableCell>
-      <TableCell className={TD_NUM}>{fmtCx(sumas.debito)}</TableCell>
-      <TableCell className={TD_NUM}>{fmtCx(sumas.credito)}</TableCell>
-      <TableCell className={cn(TD_NUM, "font-semibold")}>{fmtCx(sumas.saldo)}</TableCell>
+      {accion ? (
+        <TableCell className="celda-datos px-2 py-1 leading-tight">
+          <span className="block font-semibold tabular-nums">{fmtCx(accion.monto)}</span>
+          <span className="block text-[0.65rem] font-semibold">{accion.etiqueta}</span>
+        </TableCell>
+      ) : (
+        <TableCell className="celda-datos" />
+      )}
+      <TableCell className={cn(TD_NUM, relacion != null && relacion < 0 && "text-destructive")}>
+        {relacion == null ? "" : `${relacion}%`}
+      </TableCell>
+      <TableCell className={cn(TD_NUM, "font-semibold", sumas.saldo < 0 && "text-destructive")}>
+        {fmtCx(sumas.saldo)}
+      </TableCell>
     </TableRow>
   );
 }
@@ -111,9 +133,7 @@ export default function SeguimientoFiscalPageClient({
   esEditor,
 }: Props) {
   const router = useRouter();
-  const { filas, filtros, periodoDefault, balanceIva } = data;
-  const etiquetaMes =
-    data.periodos.find((p) => p.value === filtros.periodo)?.label ?? filtros.periodo;
+  const { filas, filtros, periodoDefault, balanceIva, relacionObjetivo } = data;
 
   function irAPeriodo(periodo: string) {
     router.push(hrefCxMercVend(BASE_PATH, periodo === periodoDefault ? {} : { periodo }));
@@ -231,24 +251,29 @@ export default function SeguimientoFiscalPageClient({
           <Table variant="compact" className="tabla-gestion-compacta w-full">
             <colgroup>
               <col />
-              <col className="w-[22%]" />
+              <col className="w-[34%]" />
               <col className="w-[22%]" />
               <col className="w-[22%]" />
             </colgroup>
             <TableHeader>
               <TableRow>
-                <TableHead>CONCEPTO</TableHead>
-                <TableHead className="text-right">DÉBITO</TableHead>
-                <TableHead className="text-right">CRÉDITO</TableHead>
+                <TableHead />
+                <TableHead>ACCIÓN</TableHead>
+                <TableHead className="text-right">RELACIÓN</TableHead>
                 <TableHead className="text-right">SALDO</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               <FilaSaldoIva
-                concepto={`SALDO ANUAL ${balanceIva.anio}`}
-                sumas={balanceIva.anual}
+                concepto="SALDO MES"
+                sumas={balanceIva.mensual}
+                objetivo={relacionObjetivo}
               />
-              <FilaSaldoIva concepto={`SALDO MENSUAL ${etiquetaMes}`} sumas={balanceIva.mensual} />
+              <FilaSaldoIva
+                concepto="SALDO ANUAL"
+                sumas={balanceIva.anual}
+                objetivo={relacionObjetivo}
+              />
             </TableBody>
           </Table>
         </Cuadrante>

@@ -468,7 +468,6 @@ export default function FinBalBalanceIibbPageClient({
           mesInicial={filtros.mes ?? mesHoy}
           anioInicial={filtros.anio ?? anioHoy}
           saldos={saldosMensuales}
-          etiquetaSaldo="SALDO IIBB"
           soloDebito
           guardar={ajustarSaldoBalIibbAction}
           onOpenChange={setAjusteAbierto}
