@@ -18,7 +18,7 @@ import {
   resolverCostoCompraTienda,
   SELECT_COSTO_COMPRA_TIENDA,
 } from "@/services/costoListaTienda.service";
-import type { ItemPxCompetenciaTabla } from "@/lib/pxCompetencia";
+import { idReferenciaPxCompetencia, type ItemPxCompetenciaTabla } from "@/lib/pxCompetencia";
 import { buildMapPrecioListaPrincipal } from "@/services/prodTiendaPrecios.service";
 import {
   listarNombresCatalogoProdPropios,
@@ -181,12 +181,13 @@ export async function getPxCompetenciaPageDataFromDb(params: {
   return { items, total, totalPaginas, marcas, rubros, competencias };
 }
 
-/** Producto de Px Competencia × competidor con precio. La elección no se guarda. */
+/** Producto de Px Competencia × competidor con precio. */
 export type ReferenciaPxCompetenciaCompra = {
   /** `codTienda` + competidor. */
   id: string;
+  codTienda: string;
   competenciaId: string;
-  /** `proveedores.prefijo` del competidor, en mayúsculas. Vacío si no tiene. */
+  /** Prefijo del competidor, o el del proveedor si el competidor no tiene. Vacío si ninguno. */
   prefijoCompetidor: string;
   /** Nombre del competidor. Sirve de etiqueta del filtro cuando no hay prefijo. */
   nombreCompetidor: string;
@@ -220,7 +221,8 @@ export async function listarReferenciasPxCompetenciaCompra(): Promise<Referencia
   for (const item of items) {
     for (const competidor of item.competidoresPrecioDetalle) {
       salida.push({
-        id: `${item.codItem}:${competidor.competenciaId}`,
+        id: idReferenciaPxCompetencia(item.codItem, competidor.competenciaId),
+        codTienda: item.codItem,
         competenciaId: competidor.competenciaId,
         prefijoCompetidor: prefijoCompetidorVisible(competidor.prefijo3),
         nombreCompetidor: competidor.nombre,

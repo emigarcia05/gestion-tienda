@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { competenciaConfigExtraccionSchema } from "@/lib/competenciaConfigExtraccion";
 import { listaPreciosCodTiendaSchema, prismaCuidSchema } from "@/lib/validations/common";
+import { prefijoProveedorOpcionalSchema } from "@/lib/validations/proveedor";
 
 /** URL del sitio: opcional; si se informa, debe ser válida. */
 export const competenciaWebSchema = z
@@ -33,6 +34,7 @@ const idProveedorCompetenciaSchema = z
 
 export const createCompetenciaSchema = z.object({
   nombre: z.string().min(1, "El nombre es obligatorio.").max(120, "Nombre demasiado largo."),
+  prefijo: prefijoProveedorOpcionalSchema,
   web: competenciaWebSchema,
   idProveedor: idProveedorCompetenciaSchema,
   configExtraccion: competenciaConfigExtraccionSchema.optional().nullable(),

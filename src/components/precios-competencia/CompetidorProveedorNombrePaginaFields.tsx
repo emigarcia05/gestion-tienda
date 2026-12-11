@@ -17,12 +17,18 @@ export type ProveedorCompetidorOption = { id: string; nombre: string };
 interface Props {
   idProveedor: string;
   nombre: string;
+  prefijo: string;
   web: string;
   proveedores: ProveedorCompetidorOption[];
   disabled?: boolean;
   onIdProveedorChange: (value: string) => void;
   onNombreChange: (value: string) => void;
+  onPrefijoChange: (value: string) => void;
   onWebChange: (value: string) => void;
+}
+
+function textoPrefijoCompetidor(valor: string): string {
+  return valor.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 3);
 }
 
 export function aplicarCambioProveedorCompetidor(
@@ -40,11 +46,13 @@ export function aplicarCambioProveedorCompetidor(
 export default function CompetidorProveedorNombrePaginaFields({
   idProveedor,
   nombre,
+  prefijo,
   web,
   proveedores,
   disabled = false,
   onIdProveedorChange,
   onNombreChange,
+  onPrefijoChange,
   onWebChange,
 }: Props) {
   const nombreBloqueadoPorProveedor = idProveedor !== SIN_PROVEEDOR_ASOCIADO;
@@ -80,6 +88,17 @@ export default function CompetidorProveedorNombrePaginaFields({
           className="mt-1"
           disabled={nombreBloqueadoPorProveedor || disabled}
           readOnly={nombreBloqueadoPorProveedor}
+        />
+      </div>
+      <div>
+        <ModalMicroLabel>Prefijo</ModalMicroLabel>
+        <Input
+          value={prefijo}
+          onChange={(e) => onPrefijoChange(textoPrefijoCompetidor(e.target.value))}
+          placeholder="EJ: PIN"
+          maxLength={3}
+          className="mt-1 w-28 uppercase tracking-widest"
+          disabled={disabled}
         />
       </div>
       <div>

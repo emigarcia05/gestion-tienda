@@ -1,5 +1,6 @@
 "use server";
 
+import { Prisma } from "@prisma/client";
 import { REVALIDATE_PX_COMPETENCIA } from "@/lib/gestionProductosRoutes";
 
 import { revalidatePath } from "next/cache";
@@ -25,6 +26,20 @@ import {
   type RelevarVinculosPorCodTiendaResult,
 } from "@/services/syncCompetenciaPrecios.service";
 import type { CompetenciaParaCliente } from "@/services/competencia.service";
+
+function errorCompetidorDuplicado(e: unknown): string | null {
+  if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
+    const campos = e.meta?.target;
+    const texto = Array.isArray(campos) ? campos.join(",") : String(campos ?? "");
+    if (texto.includes("prefijo")) return "Ya existe un competidor con ese prefijo.";
+    return "Ya existe un competidor con ese nombre.";
+  }
+  if (e instanceof Error && e.message.includes("Unique constraint")) {
+    if (e.message.includes("prefijo")) return "Ya existe un competidor con ese prefijo.";
+    return "Ya existe un competidor con ese nombre.";
+  }
+  return null;
+}
 
 function revalidateCompetenciaPreciosPaths() {
   for (const path of REVALIDATE_PX_COMPETENCIA) {
@@ -75,6 +90,7 @@ export async function createCompetenciaAction(
         ok: false,
         error:
           msg.nombre?.[0] ??
+          msg.prefijo?.[0] ??
           msg.web?.[0] ??
           msg.configExtraccion?.[0] ??
           msg.idProveedor?.[0] ??
@@ -85,10 +101,9 @@ export async function createCompetenciaAction(
     revalidateCompetenciaPreciosPaths();
     return { ok: true, data: row };
   } catch (e) {
+    const duplicado = errorCompetidorDuplicado(e);
+    if (duplicado) return { ok: false, error: duplicado };
     const message = e instanceof Error ? e.message : "No se pudo crear el competidor.";
-    if (message.includes("Unique constraint")) {
-      return { ok: false, error: "Ya existe un competidor con ese nombre." };
-    }
     return { ok: false, error: message };
   }
 }
@@ -106,6 +121,7 @@ export async function updateCompetenciaAction(
         ok: false,
         error:
           msg.nombre?.[0] ??
+          msg.prefijo?.[0] ??
           msg.web?.[0] ??
           msg.id?.[0] ??
           msg.configExtraccion?.[0] ??
@@ -117,10 +133,9 @@ export async function updateCompetenciaAction(
     revalidateCompetenciaPreciosPaths();
     return { ok: true, data: row };
   } catch (e) {
+    const duplicado = errorCompetidorDuplicado(e);
+    if (duplicado) return { ok: false, error: duplicado };
     const message = e instanceof Error ? e.message : "No se pudo actualizar el competidor.";
-    if (message.includes("Unique constraint")) {
-      return { ok: false, error: "Ya existe un competidor con ese nombre." };
-    }
     return { ok: false, error: message };
   }
 }

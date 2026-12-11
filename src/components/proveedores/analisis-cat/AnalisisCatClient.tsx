@@ -40,6 +40,7 @@ import {
   asignarFamiliaCalidadAction,
   asignarItemCompraAnalisisCatAction,
   quitarItemCompraAnalisisCatAction,
+  guardarPxRefCompraAnalisisCatAction,
   crearCombinacionAnalisisCatAction,
   editarCombinacionAnalisisCatAction,
   listarCombinacionesAnalisisCatAction,
@@ -388,8 +389,33 @@ export default function AnalisisCatClient({
     setFamilias(res.data);
   }, [esCompra, presentacionCompraId]);
 
+  async function elegirReferenciaPx(item: ReferenciaPxCompetenciaCompra) {
+    if (!comparacionId) {
+      toast.error("Elegí una comparación.");
+      return;
+    }
+    if (!puedeEditar) {
+      setReferenciaPxId(item.id);
+      return;
+    }
+    const res = await guardarPxRefCompraAnalisisCatAction({
+      combinacionId: comparacionId,
+      codTienda: item.codTienda,
+      competenciaId: item.competenciaId,
+    });
+    if (!res.ok) {
+      toast.error(res.error);
+      return;
+    }
+    setReferenciaPxId(item.id);
+    setCombinaciones((lista) =>
+      lista.map((fila) => (fila.id === comparacionId ? { ...fila, pxRefId: item.id } : fila)),
+    );
+  }
+
   function elegirComparacion(fila: CombinacionAnalisisCat) {
     setComparacionId(fila.id);
+    if (esCompra) setReferenciaPxId(fila.pxRefId);
     void cargarFamilias(fila.rubro.id, fila.subrubro.id, fila.calidad.id, true);
   }
 
@@ -400,6 +426,7 @@ export default function AnalisisCatClient({
 
   function elegirPresentacionDeFila(fila: CombinacionAnalisisCat, presentacionId: string) {
     setComparacionId(fila.id);
+    setReferenciaPxId(fila.pxRefId);
     setPresentacionCompraId(presentacionId);
     void cargarFamilias(fila.rubro.id, fila.subrubro.id, fila.calidad.id, false, presentacionId);
   }
@@ -544,6 +571,7 @@ export default function AnalisisCatClient({
     setPresentacionesAbiertasId((actual) => (actual === id ? null : actual));
     if (comparacionId === id) {
       setComparacionId(null);
+      setReferenciaPxId(null);
       setFamilias([]);
       setItemsCompra([]);
       setPresentacionCompraId(PRESENTACION_NINGUNA);
@@ -1102,7 +1130,9 @@ export default function AnalisisCatClient({
                           </TableCell>
                           <TableCell className="celda-datos">
                             <div className="factura-cant-stepper">
-                              <span className="tabular-nums">{fmtDifPx(difPxItem)}</span>
+                              <span className="w-14 shrink-0 text-right tabular-nums">
+                                {fmtDifPx(difPxItem)}
+                              </span>
                               <BotoneraStepperVertical
                                 onAumentar={() => cambiarDifPxItem(item.id, DIF_PX_PASO)}
                                 onDisminuir={() => cambiarDifPxItem(item.id, -DIF_PX_PASO)}
@@ -1329,7 +1359,7 @@ export default function AnalisisCatClient({
           open={modalPxCompetencia}
           onOpenChange={setModalPxCompetencia}
           items={referenciasPxCompetencia}
-          onElegir={(item) => setReferenciaPxId(item.id)}
+          onElegir={(item) => void elegirReferenciaPx(item)}
         />
       ) : null}
     </>

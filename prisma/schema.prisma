@@ -305,10 +305,17 @@ model AnalisisCatCombinacion {
   calidad  ProdCalidad  @relation(fields: [idCalidad], references: [id], onDelete: Restrict)
   itemsCompra AnalisisCatItemCompra[]
   presentacionesCompra AnalisisCatPresentacionCompra[]
+  /// Ítem de Px Competencia que fija el precio de DIF. PX. El importe se recalcula; acá queda el vínculo.
+  codTiendaPxRef      String? @map("cod_tienda_px_ref")
+  competenciaIdPxRef  String? @map("competencia_id_px_ref")
+  pxRefTienda         ProdPropio?       @relation("CompraPxRefTienda", fields: [codTiendaPxRef], references: [codTienda], onDelete: SetNull)
+  pxRefCompetencia    ProdCompetencia?  @relation("CompraPxRefCompetencia", fields: [competenciaIdPxRef], references: [id], onDelete: SetNull)
 
   @@unique([idRubro, idSubRubro, idCalidad], map: "prod_analisis_cat_combinacion_ux")
   @@index([idRubro], map: "prod_analisis_cat_combinacion_rubro_idx")
   @@index([idSubRubro], map: "prod_analisis_cat_combinacion_subrubro_idx")
+  @@index([codTiendaPxRef], map: "prod_comp_cod_tienda_px_ref_idx")
+  @@index([competenciaIdPxRef], map: "prod_comp_competencia_id_px_ref_idx")
   @@map("prod_comp")
 }
 
@@ -1760,6 +1767,7 @@ model ProdPropio {
   listaPreciosProveedores   ListaPrecioProveedor[] // vínculos por proveedores_prod_lista.cod_tienda → esta PK
   costoListaProveedor       ListaPrecioProveedor?          @relation("CostoListaEnTienda", fields: [costoCompraCodExt], references: [codExt], onDelete: SetNull)
   competenciaPxListaGeneral ProdCompetencia?               @relation("PxListaGeneralCompRef", fields: [competenciaIdPxListaGeneral], references: [id], onDelete: SetNull)
+  analisisCatPxRef          AnalisisCatCombinacion[]       @relation("CompraPxRefTienda")
   preciosCompetencia        ProdPrecioCompetencia[]
   preciosLista              ProdPropioListaPrecio[]
   preciosListaEdicion       ProdPropioListaPrecioEdicion[]
@@ -2078,6 +2086,8 @@ model Notificacion {
 model ProdCompetencia {
   id                  String    @id @default(cuid())
   nombre              String    @unique(map: "prod_competencia_nombre_key")
+  /// Opcional. Exactamente 3 letras A-Z, único. Vacío se guarda null.
+  prefijo             String?   @unique(map: "prod_competencia_prefijo_ux")
   /// Sitio principal del competidor (opcional; las fichas van en prod_precios_competencia.url_producto).
   web                 String?
   /// Si está definido, el sync puede tomar `px_vta_sugerido` de `proveedores_prod_lista` (mismo `cod_tienda`) sin scraping.
@@ -2091,7 +2101,8 @@ model ProdCompetencia {
 
   proveedor             Proveedor?              @relation(fields: [idProveedor], references: [id], onDelete: SetNull)
   precios               ProdPrecioCompetencia[]
-  tiendasPxListaGeneral ProdPropio[]            @relation("PxListaGeneralCompRef")
+  tiendasPxListaGeneral ProdPropio[]               @relation("PxListaGeneralCompRef")
+  analisisCatPxRef      AnalisisCatCombinacion[]  @relation("CompraPxRefCompetencia")
 
   @@index([idProveedor], map: "prod_competencia_id_proveedor_idx")
   @@map("prod_competencia")

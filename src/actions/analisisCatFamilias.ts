@@ -15,6 +15,7 @@ import {
   buscarItemsCompraAnalisisCatSchema,
   asignarItemCompraAnalisisCatSchema,
   quitarItemCompraAnalisisCatSchema,
+  guardarPxRefCompraAnalisisCatSchema,
   familiasPrioridadAnalisisCatSchema,
   itemsFamiliaPresentacionSchema,
   fijarPrioridadEstrategicaSchema,
@@ -34,6 +35,7 @@ import {
   buscarItemsProveedorAnalisisCat,
   asignarItemCompraAnalisisCat,
   quitarItemCompraAnalisisCat,
+  guardarPxRefCompraAnalisisCat,
   listarItemsCompraAnalisisCat,
   listarItemsFamiliaPresentacion,
   listarPresentacionesFamiliaAnalisisCat,
@@ -202,6 +204,16 @@ export async function asignarItemCompraAnalisisCatAction(raw: unknown): Promise<
   const parsed = asignarItemCompraAnalisisCatSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, error: "No se pudo agregar el ítem." };
   const res = await asignarItemCompraAnalisisCat(parsed.data);
+  if (!res.ok) return res;
+  revalidatePath(PATH_COMPRA);
+  return { ok: true, data: undefined };
+}
+
+export async function guardarPxRefCompraAnalisisCatAction(raw: unknown): Promise<ActionResult> {
+  if (!(await puedeEditar())) return sinPermisoEditar();
+  const parsed = guardarPxRefCompraAnalisisCatSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, error: "No se pudo guardar el ítem de Px Competencia." };
+  const res = await guardarPxRefCompraAnalisisCat(parsed.data);
   if (!res.ok) return res;
   revalidatePath(PATH_COMPRA);
   return { ok: true, data: undefined };

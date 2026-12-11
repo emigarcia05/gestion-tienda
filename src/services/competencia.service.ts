@@ -8,9 +8,11 @@ import {
 export interface CompetenciaParaCliente {
   id: string;
   nombre: string;
+  /** Prefijo propio del competidor. Vacío si no tiene. */
+  prefijo: string;
   web: string;
   idProveedor: string | null;
-  /** `proveedores.prefijo` del proveedor asociado (abreviatura en grilla). */
+  /** `proveedores.prefijo` del proveedor asociado. */
   prefijoProveedor: string | null;
   ultimaComparacionAt: string | null;
   configExtraccion: CompetenciaConfigExtraccion | null;
@@ -19,6 +21,7 @@ export interface CompetenciaParaCliente {
 export const competenciaSelect = {
   id: true,
   nombre: true,
+  prefijo: true,
   web: true,
   idProveedor: true,
   ultimaComparacionAt: true,
@@ -50,6 +53,7 @@ async function resolveIdProveedorCompetencia(
 
 export async function createCompetencia(data: {
   nombre: string;
+  prefijo?: string | null;
   web?: string;
   idProveedor?: string | null;
   configExtraccion?: CompetenciaConfigExtraccion | null;
@@ -58,6 +62,7 @@ export async function createCompetencia(data: {
   const row = await prisma.prodCompetencia.create({
     data: {
       nombre: data.nombre.trim(),
+      prefijo: prefijoCompetidorPersistido(data.prefijo),
       web: normalizeWebUrlOptional(data.web ?? ""),
       idProveedor,
       configExtraccion: toJsonInput(data.configExtraccion),
@@ -70,6 +75,7 @@ export async function createCompetencia(data: {
 export async function updateCompetencia(data: {
   id: string;
   nombre: string;
+  prefijo?: string | null;
   web?: string;
   idProveedor?: string | null;
   configExtraccion?: CompetenciaConfigExtraccion | null;
@@ -82,6 +88,7 @@ export async function updateCompetencia(data: {
     where: { id: data.id },
     data: {
       nombre: data.nombre.trim(),
+      ...(data.prefijo !== undefined ? { prefijo: prefijoCompetidorPersistido(data.prefijo) } : {}),
       web: normalizeWebUrlOptional(data.web ?? ""),
       ...(idProveedor !== undefined ? { idProveedor } : {}),
       ...(data.configExtraccion !== undefined
@@ -101,22 +108,29 @@ function toJsonInput(
   return config as Prisma.InputJsonValue;
 }
 
+function prefijoCompetidorPersistido(valor: string | null | undefined): string | null {
+  const texto = (valor ?? "").trim().toUpperCase();
+  return texto === "" ? null : texto;
+}
+
 export function mapCompetenciaRow(row: {
   id: string;
   nombre: string;
+  prefijo: string | null;
   web: string | null;
   idProveedor: string | null;
   ultimaComparacionAt: Date | null;
   configExtraccion: unknown;
   proveedor?: { prefijo: string | null } | null;
 }): CompetenciaParaCliente {
-  const prefijo = row.proveedor?.prefijo?.trim();
+  const prefijoProveedor = row.proveedor?.prefijo?.trim();
   return {
     id: row.id,
     nombre: row.nombre,
+    prefijo: row.prefijo?.trim().toUpperCase() ?? "",
     web: row.web ?? "",
     idProveedor: row.idProveedor,
-    prefijoProveedor: prefijo || null,
+    prefijoProveedor: prefijoProveedor || null,
     ultimaComparacionAt: row.ultimaComparacionAt?.toISOString() ?? null,
     configExtraccion: parseCompetenciaConfigExtraccion(row.configExtraccion),
   };

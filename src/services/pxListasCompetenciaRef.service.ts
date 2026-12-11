@@ -28,6 +28,7 @@ async function cargarMapCompetenciasConEtiqueta(
     select: {
       id: true,
       nombre: true,
+      prefijo: true,
       proveedor: { select: { prefijo: true } },
     },
     orderBy: { nombre: "asc" },
@@ -39,7 +40,7 @@ async function cargarMapCompetenciasConEtiqueta(
         id: c.id,
         nombre: c.nombre,
         etiqueta: etiquetaAbrevCompetenciaPxListas(
-          c.proveedor?.prefijo,
+          c.prefijo ?? c.proveedor?.prefijo,
           c.nombre
         ),
       },

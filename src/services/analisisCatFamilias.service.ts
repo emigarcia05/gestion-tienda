@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { filtroTexto } from "@/lib/busqueda";
+import { idReferenciaPxCompetencia } from "@/lib/pxCompetencia";
 import {
   encontrarIdListaGeneralPxListas,
   resolverCategoriaMargenPxListas,
@@ -272,6 +273,8 @@ export type CombinacionAnalisisCat = {
   rubro: RubroAnalisisCat;
   subrubro: SubrubroAnalisisCat;
   calidad: CalidadAnalisisCat;
+  /** `codTienda:competenciaId` del ítem de Px Competencia. `null` si no hay vínculo. */
+  pxRefId: string | null;
 };
 
 export async function listarCombinacionesAnalisisCat(): Promise<CombinacionAnalisisCat[]> {
@@ -283,6 +286,8 @@ export async function listarCombinacionesAnalisisCat(): Promise<CombinacionAnali
     ],
     select: {
       id: true,
+      codTiendaPxRef: true,
+      competenciaIdPxRef: true,
       rubro: { select: { id: true, nombre: true } },
       subRubro: { select: { id: true, nombre: true } },
       calidad: { select: { id: true, nombre: true, orden: true } },
@@ -293,6 +298,10 @@ export async function listarCombinacionesAnalisisCat(): Promise<CombinacionAnali
     rubro: f.rubro,
     subrubro: f.subRubro,
     calidad: f.calidad,
+    pxRefId:
+      f.codTiendaPxRef && f.competenciaIdPxRef
+        ? idReferenciaPxCompetencia(f.codTiendaPxRef, f.competenciaIdPxRef)
+        : null,
   }));
 }
 
@@ -781,6 +790,37 @@ export async function quitarItemCompraAnalisisCat(input: {
   if (!combinacion) return { ok: false, error: "La comparación no existe." };
   await prisma.analisisCatItemCompra.deleteMany({
     where: { combinacionId: combinacion.id, codExt: input.codExt },
+  });
+  return { ok: true };
+}
+
+/** Guarda en `prod_comp` el producto y el competidor elegidos en PX COMPETENCIA. El precio se vuelve a leer. */
+export async function guardarPxRefCompraAnalisisCat(input: {
+  combinacionId: string;
+  codTienda: string;
+  competenciaId: string;
+}): Promise<{ ok: true } | { ok: false; error: string }> {
+  const combinacion = await prisma.analisisCatCombinacion.findUnique({
+    where: { id: input.combinacionId },
+    select: { id: true },
+  });
+  if (!combinacion) return { ok: false, error: "La comparación no existe." };
+  const producto = await prisma.prodPropio.findFirst({
+    where: { codTienda: input.codTienda, compararCompetencia: true },
+    select: { codTienda: true },
+  });
+  if (!producto) return { ok: false, error: "El producto no está en Px Competencia." };
+  const competidor = await prisma.prodCompetencia.findUnique({
+    where: { id: input.competenciaId },
+    select: { id: true },
+  });
+  if (!competidor) return { ok: false, error: "El competidor no existe." };
+  await prisma.analisisCatCombinacion.update({
+    where: { id: combinacion.id },
+    data: {
+      codTiendaPxRef: producto.codTienda,
+      competenciaIdPxRef: competidor.id,
+    },
   });
   return { ok: true };
 }

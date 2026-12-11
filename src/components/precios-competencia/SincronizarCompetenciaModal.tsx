@@ -77,7 +77,7 @@ export default function SincronizarCompetenciaModal({
     const q = busqueda.trim();
     if (!q) return lista;
     return lista.filter((c) =>
-      matchByMultiTerm([c.nombre, c.prefijoProveedor ?? "", c.web], q)
+      matchByMultiTerm([c.nombre, c.prefijo, c.prefijoProveedor ?? "", c.web], q)
     );
   }, [lista, busqueda]);
 

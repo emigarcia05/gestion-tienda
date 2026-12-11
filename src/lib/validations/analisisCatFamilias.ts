@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { prismaIdSchema } from "@/lib/validations/common";
+import { listaPreciosCodTiendaSchema, prismaCuidSchema, prismaIdSchema } from "@/lib/validations/common";
 
 /**
  * Rubro, subrubro, familia y presentación: CUID de Prisma o UUID del backfill SQL.
@@ -50,6 +50,12 @@ export const asignarItemCompraAnalisisCatSchema = familiasPrioridadAnalisisCatSc
 
 export const quitarItemCompraAnalisisCatSchema = familiasPrioridadAnalisisCatSchema.extend({
   codExt: codExtProveedorSchema,
+});
+
+export const guardarPxRefCompraAnalisisCatSchema = z.object({
+  combinacionId: catalogoIdSchema,
+  codTienda: listaPreciosCodTiendaSchema,
+  competenciaId: prismaCuidSchema,
 });
 
 export const fijarPrioridadEstrategicaSchema = z.object({

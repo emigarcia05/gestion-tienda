@@ -12,7 +12,7 @@ export type OpcionCompetenciaRefPxListas = {
   /** Nombre completo (tooltip / fallback). */
   nombre: string;
   /**
-   * Etiqueta corta para UI: prefijo del proveedor vinculado (≤3)
+   * Etiqueta corta para UI: prefijo del competidor (si no tiene, el del proveedor)
    * o abreviatura de 3 letras del nombre.
    */
   etiqueta: string;
@@ -28,7 +28,7 @@ export type OpcionFiltroPxVinculado = {
 };
 
 /**
- * Prefijo de proveedor (hasta 3) o abreviatura de 3 letras del nombre del competidor.
+ * Prefijo de 3 letras o abreviatura de 3 letras del nombre del competidor.
  */
 export function etiquetaAbrevCompetenciaPxListas(
   prefijoProveedor: string | null | undefined,

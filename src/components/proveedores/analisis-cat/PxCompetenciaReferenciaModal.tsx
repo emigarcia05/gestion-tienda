@@ -21,9 +21,8 @@ const FILTRO_TODOS = "todos";
 
 function fmtPxLista(valor: number): string {
   if (!(valor > 0) || Number.isNaN(valor)) return "";
-  return `$${valor.toLocaleString("es-AR", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
+  return `$${Math.round(valor).toLocaleString("es-AR", {
+    maximumFractionDigits: 0,
   })}`;
 }
 
@@ -83,7 +82,7 @@ export default function PxCompetenciaReferenciaModal({
     () => [
       {
         key: "prefijo",
-        label: "PREFIJO COMPETIDOR",
+        label: "COMP.",
         render: (item) => item.prefijoCompetidor,
       },
       {

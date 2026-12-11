@@ -4,6 +4,11 @@ import type {
 } from "@/lib/competenciaPreciosFilaResumen";
 import type { VinculoPxCompetencia } from "@/lib/pxCompetenciaVinculos";
 
+/** Misma clave que usa el modal PX COMPETENCIA de Comp. Para Compra. */
+export function idReferenciaPxCompetencia(codTienda: string, competenciaId: string): string {
+  return `${codTienda}:${competenciaId}`;
+}
+
 /** Opción de competidor con precio (armado en servidor para resumen/detalle). */
 export type OpcionPxCompetencia = {
   competenciaId: string;

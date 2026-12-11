@@ -22,6 +22,7 @@ interface Props {
 
 export default function AltaCompetidorModal({ open, onOpenChange, onCreado }: Props) {
   const [nombre, setNombre] = useState("");
+  const [prefijo, setPrefijo] = useState("");
   const [web, setWeb] = useState("");
   const [idProveedor, setIdProveedor] = useState<string>(SIN_PROVEEDOR_ASOCIADO);
   const [proveedores, setProveedores] = useState<ProveedorCompetidorOption[]>([]);
@@ -30,6 +31,7 @@ export default function AltaCompetidorModal({ open, onOpenChange, onCreado }: Pr
   useEffect(() => {
     if (!open) return;
     setNombre("");
+    setPrefijo("");
     setWeb("");
     setIdProveedor(SIN_PROVEEDOR_ASOCIADO);
     void getProveedoresMercaderia().then((rows) =>
@@ -42,6 +44,7 @@ export default function AltaCompetidorModal({ open, onOpenChange, onCreado }: Pr
     try {
       const result = await createCompetenciaAction({
         nombre: nombre.trim(),
+        prefijo,
         web: web.trim(),
         idProveedor:
           idProveedor === SIN_PROVEEDOR_ASOCIADO ? null : idProveedor,
@@ -92,6 +95,7 @@ export default function AltaCompetidorModal({ open, onOpenChange, onCreado }: Pr
           <CompetidorProveedorNombrePaginaFields
             idProveedor={idProveedor}
             nombre={nombre}
+            prefijo={prefijo}
             web={web}
             proveedores={proveedores}
             disabled={saving}
@@ -99,6 +103,7 @@ export default function AltaCompetidorModal({ open, onOpenChange, onCreado }: Pr
               aplicarCambioProveedorCompetidor(value, proveedores, setIdProveedor, setNombre)
             }
             onNombreChange={setNombre}
+            onPrefijoChange={setPrefijo}
             onWebChange={setWeb}
           />
         </div>

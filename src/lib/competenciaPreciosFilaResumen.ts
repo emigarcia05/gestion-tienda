@@ -19,8 +19,10 @@ interface ResumenPreciosCompetenciaFila {
   competidoresOrdenados: CompetidorPrecioFila[];
 }
 
-/** Abreviatura en columnas MENOR/MAYOR PRECIO: `proveedores.prefijo` del proveedor del competidor. */
+/** Abreviatura en columnas: prefijo propio del competidor; si no tiene, el del proveedor. */
 function abreviaturaCompetidorEnGrilla(c: CompetenciaParaCliente): string {
+  const propio = c.prefijo?.trim();
+  if (propio) return propio.toUpperCase();
   const p = c.prefijoProveedor?.trim();
   if (!p) return "—";
   return p.toUpperCase();
