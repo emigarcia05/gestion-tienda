@@ -63,6 +63,9 @@ interface Props {
 const ANCHO_FILTRO_MC_MITAD =
   "w-[calc((100%-3rem)/10)] max-w-[calc((100%-3rem)/10)] shrink-0 flex-none";
 
+const ETIQUETA_FILTRO_MC_CLASS =
+  "shrink-0 text-sm font-bold text-muted-foreground";
+
 function soloDisponibles(
   seleccion: string[],
   opciones: readonly { value: string }[]
@@ -141,22 +144,14 @@ export default function FinAnaMargenContribucionPageClient({
     () => todasLasColumnasMargenContribucion(filasHabilitadas),
     [filasHabilitadas]
   );
-  const contextoProm = useMemo(
+  const contextoCategorias = useMemo(
     () => ({
       columnas: todasLasColumnas,
       descuentoPctPorColumna: inputs.descuentoPctPorColumna,
       pxLista: formulaParams.pxListaCIva,
       formulas: formulaParams,
-      participacionConIvaPct,
-      participacionSinIvaPct,
     }),
-    [
-      todasLasColumnas,
-      inputs.descuentoPctPorColumna,
-      formulaParams,
-      participacionConIvaPct,
-      participacionSinIvaPct,
-    ]
+    [todasLasColumnas, inputs.descuentoPctPorColumna, formulaParams]
   );
   const columnas = useMemo(
     () =>
@@ -406,55 +401,52 @@ export default function FinAnaMargenContribucionPageClient({
                     Ordenar
                   </Button>
                 </FilaFiltrosDesplegables>
-                <div className="flex w-full items-start gap-3">
-                  <FiltroIndividualContainer
-                    className={cn(FILTER_SELECT_WRAPPER_CLASS, ANCHO_FILTRO_MC_MITAD)}
-                    activo={porcUtilidadPct != null}
-                    onLimpiar={() => setPorcUtilidadPct(null)}
-                  >
-                    <PorcentajeEnteroMaskInput
-                      value={porcUtilidadPct}
-                      emptyWhenNull
-                      min={MC_GRAFICO_PORC_UTILIDAD_MIN}
-                      max={MC_GRAFICO_PORC_UTILIDAD_MAX}
-                      onValueChange={setPorcUtilidadPct}
-                      onEmpty={() => setPorcUtilidadPct(null)}
-                      sufijoEnTexto
-                      etiqueta="MARCACION (SIN IVA)"
-                      className="input-filtro-unificado flex items-center rounded-md border border-primary bg-transparent"
-                      inputClassName={cn(
-                        "text-sm font-semibold",
-                        porcUtilidadPct != null && "pr-8"
-                      )}
-                      aria-label="Marcación sin IVA"
-                      title={`Marcación sin IVA (CX MERCADERÍA), entero de ${MC_GRAFICO_PORC_UTILIDAD_MIN} a ${MC_GRAFICO_PORC_UTILIDAD_MAX} %`}
-                      disabled={!esEditor}
-                    />
-                  </FiltroIndividualContainer>
-                  <div className={ANCHO_FILTRO_MC_MITAD}>
-                    <PorcentajeEnteroMaskInput
-                      value={participacionConIvaPct}
-                      min={0}
-                      max={100}
-                      onValueChange={setParticipacionConIvaPct}
-                      sufijoEnTexto
-                      etiqueta="% C/ IVA"
-                      className="input-filtro-unificado flex items-center rounded-md border border-primary bg-transparent"
-                      inputClassName="text-sm font-semibold"
-                      aria-label="Porcentaje de ventas con IVA"
-                      title="Parte de las ventas con IVA. Sin IVA es el complemento a 100."
-                    />
+                <div className="flex w-full flex-wrap items-center gap-x-4 gap-y-2">
+                  <div className="flex items-center gap-2">
+                    <span className={ETIQUETA_FILTRO_MC_CLASS}>MARCACION (SIN IVA)</span>
+                    <div className={ANCHO_FILTRO_MC_MITAD}>
+                      <PorcentajeEnteroMaskInput
+                        value={porcUtilidadPct}
+                        emptyWhenNull
+                        min={MC_GRAFICO_PORC_UTILIDAD_MIN}
+                        max={MC_GRAFICO_PORC_UTILIDAD_MAX}
+                        onValueChange={setPorcUtilidadPct}
+                        onEmpty={() => setPorcUtilidadPct(null)}
+                        sufijoEnTexto
+                        className="input-filtro-unificado flex items-center rounded-md border border-primary bg-transparent"
+                        inputClassName="text-sm font-semibold"
+                        aria-label="Marcación sin IVA"
+                        title={`Marcación sin IVA (CX MERCADERÍA), entero de ${MC_GRAFICO_PORC_UTILIDAD_MIN} a ${MC_GRAFICO_PORC_UTILIDAD_MAX} %`}
+                        disabled={!esEditor}
+                      />
+                    </div>
                   </div>
-                  <div className={ANCHO_FILTRO_MC_MITAD}>
-                    <div
-                      className="input-filtro-unificado flex items-center justify-between gap-2 px-3 text-sm font-semibold"
-                      aria-label="Porcentaje de ventas sin IVA"
-                      title="100 − % C/ IVA"
-                    >
-                      <span className="min-w-0 truncate font-bold text-muted-foreground">
-                        % S/ IVA
-                      </span>
-                      <span className="shrink-0 tabular-nums">{participacionSinIvaPct}%</span>
+                  <div className="flex items-center gap-2">
+                    <span className={ETIQUETA_FILTRO_MC_CLASS}>% C/ IVA</span>
+                    <div className={ANCHO_FILTRO_MC_MITAD}>
+                      <PorcentajeEnteroMaskInput
+                        value={participacionConIvaPct}
+                        min={0}
+                        max={100}
+                        onValueChange={setParticipacionConIvaPct}
+                        sufijoEnTexto
+                        className="input-filtro-unificado flex items-center rounded-md border border-primary bg-transparent"
+                        inputClassName="text-sm font-semibold"
+                        aria-label="Porcentaje de ventas con IVA"
+                        title="Parte de las ventas con IVA. Sin IVA es el complemento a 100."
+                      />
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className={ETIQUETA_FILTRO_MC_CLASS}>% S/ IVA</span>
+                    <div className={ANCHO_FILTRO_MC_MITAD}>
+                      <div
+                        className="input-filtro-unificado flex items-center justify-center text-sm font-semibold tabular-nums"
+                        aria-label="Porcentaje de ventas sin IVA"
+                        title="100 − % C/ IVA"
+                      >
+                        {participacionSinIvaPct}%
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -503,7 +495,7 @@ export default function FinAnaMargenContribucionPageClient({
         open={modalCategoriasAbierto}
         onOpenChange={setModalCategoriasAbierto}
         esEditor={esEditor}
-        contextoProm={contextoProm}
+        contexto={contextoCategorias}
         onGuardado={() => {
           router.refresh();
         }}

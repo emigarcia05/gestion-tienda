@@ -1,6 +1,6 @@
 /**
  * Categoría guardada como rango de PORC. UTILIDAD (marcación) de la lista 1 - GENERAL
- * (`fin_ana_mc_cat`). En Gestionar Cat. M.C. el usuario edita el M.C POND. PROM.
+ * (`fin_ana_mc_cat`). En Gestionar Cat. M.C. el usuario edita el M.C BRUTO C/ IVA
  * equivalente; al guardar se traduce de nuevo a marcación.
  */
 export type FinAnaMcCategoriaItem = {
@@ -103,12 +103,12 @@ export type BorradorCategoriaMc = {
   /** Marcación guardada (PORC. UTILIDAD). */
   desdePct: number;
   hastaPct: number;
-  /** M.C POND. PROM. entero que el usuario edita. */
+  /** M.C BRUTO C/ IVA entero que el usuario edita. */
   mcDesde: number;
   mcHasta: number;
 };
 
-/** Traducción entre el M.C POND. PROM. editable y la marcación que se persiste. */
+/** Traducción entre el M.C BRUTO C/ IVA editable y la marcación que se persiste. */
 export type EscalaCategoriaMc = {
   min: number;
   max: number;
@@ -235,7 +235,7 @@ export function sincronizarMinimosCategoriasMc(
   return next;
 }
 
-/** Cambia el M.C POND. PROM. mínimo de la primera categoría. */
+/** Cambia el M.C BRUTO C/ IVA mínimo de la primera categoría. */
 export function actualizarMinPrimeraCategoriaMc(
   filas: BorradorCategoriaMc[],
   mcDesdeRaw: number,
@@ -257,7 +257,7 @@ export function actualizarMinPrimeraCategoriaMc(
 }
 
 /**
- * Actualiza el M.C POND. PROM. máximo de una fila.
+ * Actualiza el M.C BRUTO C/ IVA máximo de una fila.
  * El máximo queda al menos un punto arriba del mínimo.
  */
 export function actualizarMaxCategoriaMc(

@@ -1930,12 +1930,22 @@ main button.busqueda-prioridad-info:active:not(:disabled) {
 .tabla-fin-ana-margen-contribucion tbody td.tabla-mc-col-forma {
   box-sizing: border-box;
 }
-/* Margen Contribución, resumen lateral (FORMA PAGO | M.C. | M.C. NETO): ocupa el ancho de su panel. */
+/* Margen Contribución: FORMA | DESC | métricas partidas en C/ IVA y S/ IVA. */
 .tabla-fin-ana-mc-resumen {
   width: 100% !important;
   min-width: 0 !important;
   max-width: none !important;
   table-layout: fixed;
+}
+/* Subtítulos C/ IVA, S/ IVA y PROM.: una línea, pegados debajo de las dos filas de título. */
+.tabla-gestion-compacta.tabla-fin-ana-mc-resumen thead tr.tabla-mc-resumen-subtitulos th {
+  top: calc(var(--tabla-thead-height) * 2) !important;
+  height: 1.25rem !important;
+  min-height: 1.25rem !important;
+  max-height: 1.25rem !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  line-height: 1 !important;
 }
 /* Cabezal en 3 líneas (CUOTA / FORMA / ENTIDAD): excepción a la altura global de 2 líneas. */
 .tabla-fin-ana-margen-contribucion {

@@ -25,10 +25,10 @@ import {
   type FinAnaMcCategoriaItem,
 } from "@/lib/finAnaMcCategorias";
 import {
-  limitesMcPondProm,
-  marcacionDeMcPondProm,
-  mcPondPromEnMarcacion,
-  type ContextoMcPondProm,
+  limitesMcBrutoConIva,
+  marcacionDeMcBrutoConIva,
+  mcBrutoConIvaPromEnMarcacion,
+  type ContextoMcBrutoConIva,
 } from "@/lib/finAnaMargenContribucion";
 import {
   TABLE_ROW_ACTION_ICON_CLASS,
@@ -40,8 +40,8 @@ interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   esEditor: boolean;
-  /** Formas habilitadas, descuentos y participación con los que se calcula el PROM. */
-  contextoProm: ContextoMcPondProm;
+  /** Formas habilitadas y descuentos con los que se calcula el M.C BRUTO C/ IVA. */
+  contexto: ContextoMcBrutoConIva;
   onGuardado?: (categorias: FinAnaMcCategoriaItem[]) => void;
 }
 
@@ -106,7 +106,7 @@ function MarcacionTexto({
     <span
       className="flex h-9 items-center justify-center text-center text-sm font-semibold tabular-nums"
       aria-label={ariaLabel}
-      title="Marcación sin IVA para llegar a este M.C POND. PROM."
+      title="Marcación sin IVA para llegar a este M.C BRUTO C/ IVA."
     >
       {value}%
     </span>
@@ -197,7 +197,7 @@ export default function GestionarCategoriasMargenContribucionModal({
   open,
   onOpenChange,
   esEditor,
-  contextoProm,
+  contexto,
   onGuardado,
 }: Props) {
   const [filas, setFilas] = useState<BorradorCategoriaMc[]>([]);
@@ -205,18 +205,18 @@ export default function GestionarCategoriasMargenContribucionModal({
   const [guardando, setGuardando] = useState(false);
 
   const escala = useMemo<EscalaCategoriaMc | null>(() => {
-    const limites = limitesMcPondProm(contextoProm);
+    const limites = limitesMcBrutoConIva(contexto);
     if (!limites) return null;
     return {
       min: limites.min,
       max: limites.max,
       mcDeMarcacion: (marcacion) => {
-        const prom = mcPondPromEnMarcacion(contextoProm, marcacion);
+        const prom = mcBrutoConIvaPromEnMarcacion(contexto, marcacion);
         return prom == null ? Number.NaN : Math.round(prom);
       },
-      marcacionDeMc: (mc) => marcacionDeMcPondProm(contextoProm, mc) ?? Number.NaN,
+      marcacionDeMc: (mc) => marcacionDeMcBrutoConIva(contexto, mc) ?? Number.NaN,
     };
-  }, [contextoProm]);
+  }, [contexto]);
 
   const cargar = useCallback(async () => {
     if (!escala) {
@@ -341,21 +341,23 @@ export default function GestionarCategoriasMargenContribucionModal({
       >
         <div className="flex flex-col gap-3">
           <p className="text-xs text-muted-foreground">
-            M.C POND. PROM. se escribe. MARCACIÓN es la marcación sin IVA
+            M.C BRUTO C/ IVA se escribe. Es el promedio del lado CON IVA de
+            M.C BRUTO de las formas de pago habilitadas, con los descuentos y
+            el CX financiero de ahora. MARCACIÓN es la marcación sin IVA
             calculada para llegar a ese margen. El mínimo de una categoría
             nueva es el máximo de la anterior, y ese número pertenece a la
             nueva.
           </p>
           {escala ? null : (
             <p className="text-xs text-destructive">
-              No hay un M.C POND. PROM. para armar los rangos. Hace falta al
+              No hay un M.C BRUTO C/ IVA para armar los rangos. Hace falta al
               menos una forma de pago habilitada.
             </p>
           )}
           <div className={cn(GRILLA_CAT_MC_CLASS, "items-end")}>
             <ModalMicroLabel className="self-end">CATEGORÍA</ModalMicroLabel>
             <div className="col-span-2 flex flex-col items-stretch gap-0.5">
-              <ModalMicroLabel align="center">M.C POND. PROM.</ModalMicroLabel>
+              <ModalMicroLabel align="center">M.C BRUTO C/ IVA</ModalMicroLabel>
               <div className="grid grid-cols-2 gap-2">
                 <ModalMicroLabel align="center">MÍN.</ModalMicroLabel>
                 <ModalMicroLabel align="center">MÁX.</ModalMicroLabel>
@@ -394,14 +396,14 @@ export default function GestionarCategoriasMargenContribucionModal({
                       onValueChange={cambiarMinPrimera}
                       disabled={!esEditor || bloqueado || !escala}
                       permitirNegativo={piso < 0}
-                      ariaLabel="Mínimo de M.C POND. PROM. de la primera categoría"
-                      title="M.C POND. PROM."
+                      ariaLabel="Mínimo de M.C BRUTO C/ IVA de la primera categoría"
+                      title="M.C BRUTO C/ IVA"
                     />
                   ) : (
                     <PctEnteroSoloLectura
                       value={fila.mcDesde}
-                      ariaLabel={`Mínimo de M.C POND. PROM. fila ${index + 1}`}
-                      title="M.C POND. PROM."
+                      ariaLabel={`Mínimo de M.C BRUTO C/ IVA fila ${index + 1}`}
+                      title="M.C BRUTO C/ IVA"
                     />
                   )}
                   <PctEnteroEditable
@@ -411,8 +413,8 @@ export default function GestionarCategoriasMargenContribucionModal({
                     onValueChange={(next) => cambiarMax(index, next)}
                     disabled={!esEditor || bloqueado || !escala || maxMinimo > techo}
                     permitirNegativo={piso < 0}
-                    ariaLabel={`Máximo de M.C POND. PROM. fila ${index + 1}`}
-                    title="M.C POND. PROM."
+                    ariaLabel={`Máximo de M.C BRUTO C/ IVA fila ${index + 1}`}
+                    title="M.C BRUTO C/ IVA"
                   />
                   <MarcacionTexto
                     value={fila.desdePct}

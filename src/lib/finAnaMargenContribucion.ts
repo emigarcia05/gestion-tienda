@@ -549,8 +549,8 @@ export function mcMezclaVentasPct(
   );
 }
 
-/** Datos con los que se arma el PROM. de M.C. ponderado (todas las formas habilitadas). */
-export type ContextoMcPondProm = {
+/** Formas habilitadas, descuentos y CX con los que se arma el M.C BRUTO C/ IVA. */
+export type ContextoMcBrutoConIva = {
   columnas: readonly {
     id: string;
     cxFinPctPorTipo: Record<TipoComprobanteVentaMargenContribucion, number>;
@@ -558,40 +558,57 @@ export type ContextoMcPondProm = {
   descuentoPctPorColumna: Readonly<Record<string, number>>;
   pxLista: number;
   formulas: ParametrosFormulaMargenContribucion;
-  participacionConIvaPct: number;
-  participacionSinIvaPct: number;
 };
 
 /**
- * M.C POND. PROM. en una marcación: el mismo promedio del encabezado de la grilla.
- * Recorre todas las formas del contexto, no la vista filtrada.
+ * M.C BRUTO del lado CON IVA (FACTURA A), al entero hacia abajo que muestra la celda.
  */
-export function mcPondPromEnMarcacion(
-  ctx: ContextoMcPondProm,
+function mcBrutoConIvaEnteroEnMarcacion(params: {
+  pxLista: number;
+  descuentoPct: number;
+  porcUtilidadPct: number;
+  cxFinPctConIva: number;
+  formulas: ParametrosFormulaMargenContribucion;
+}): number | null {
+  const calculados = calcularValoresMargenContribucion({
+    pxLista: params.pxLista,
+    descuentoPct: params.descuentoPct,
+    porcUtilidadPct: params.porcUtilidadPct,
+    tipoComprobante: "FACTURA_A",
+    formulas: params.formulas,
+  });
+  const mc = mcMargenContribucionPorFormaPago(calculados, params.cxFinPctConIva);
+  if (mc == null) return null;
+  return enteroHaciaAbajoMargenContribucion(mc * 100);
+}
+
+/**
+ * Promedio del M.C BRUTO C/ IVA de todas las formas del contexto, no de la vista filtrada.
+ * Cada forma entra con el entero hacia abajo de su celda. % C/ IVA no participa.
+ */
+export function mcBrutoConIvaPromEnMarcacion(
+  ctx: ContextoMcBrutoConIva,
   porcUtilidadPct: number
 ): number | null {
   if (ctx.columnas.length === 0) return null;
   const valores = ctx.columnas.map((columna) =>
-    mcPonderadoEnPorcUtilidadMargenContribucion({
+    mcBrutoConIvaEnteroEnMarcacion({
       pxLista: ctx.pxLista,
       descuentoPct: ctx.descuentoPctPorColumna[columna.id] ?? 0,
       porcUtilidadPct,
       cxFinPctConIva: columna.cxFinPctPorTipo.FACTURA_A,
-      cxFinPctSinIva: columna.cxFinPctPorTipo.FACTURA_C,
       formulas: ctx.formulas,
-      participacionConIvaPct: ctx.participacionConIvaPct,
-      participacionSinIvaPct: ctx.participacionSinIvaPct,
     })
   );
   return mcFinalPromedioPct(valores);
 }
 
-/** Enteros de M.C POND. PROM. alcanzables entre marcación 0 y 300. */
-export function limitesMcPondProm(
-  ctx: ContextoMcPondProm
+/** Enteros de M.C BRUTO C/ IVA alcanzables entre marcación 0 y 300. */
+export function limitesMcBrutoConIva(
+  ctx: ContextoMcBrutoConIva
 ): { min: number; max: number } | null {
-  const bajo = mcPondPromEnMarcacion(ctx, MC_GRAFICO_PORC_UTILIDAD_MIN);
-  const alto = mcPondPromEnMarcacion(ctx, MC_GRAFICO_PORC_UTILIDAD_MAX);
+  const bajo = mcBrutoConIvaPromEnMarcacion(ctx, MC_GRAFICO_PORC_UTILIDAD_MIN);
+  const alto = mcBrutoConIvaPromEnMarcacion(ctx, MC_GRAFICO_PORC_UTILIDAD_MAX);
   if (bajo == null || alto == null) return null;
   const min = Math.round(Math.min(bajo, alto));
   const max = Math.round(Math.max(bajo, alto));
@@ -600,15 +617,15 @@ export function limitesMcPondProm(
 }
 
 /**
- * Marcación entera cuyo M.C POND. PROM. queda más cerca del objetivo.
+ * Marcación entera cuyo M.C BRUTO C/ IVA queda más cerca del objetivo.
  * `null` si no hay formas o el objetivo está fuera de lo que la marcación puede dar.
  */
-export function marcacionDeMcPondProm(
-  ctx: ContextoMcPondProm,
+export function marcacionDeMcBrutoConIva(
+  ctx: ContextoMcBrutoConIva,
   mcObjetivo: number
 ): number | null {
-  const bajo = mcPondPromEnMarcacion(ctx, MC_GRAFICO_PORC_UTILIDAD_MIN);
-  const alto = mcPondPromEnMarcacion(ctx, MC_GRAFICO_PORC_UTILIDAD_MAX);
+  const bajo = mcBrutoConIvaPromEnMarcacion(ctx, MC_GRAFICO_PORC_UTILIDAD_MIN);
+  const alto = mcBrutoConIvaPromEnMarcacion(ctx, MC_GRAFICO_PORC_UTILIDAD_MAX);
   if (bajo == null || alto == null) return null;
   const piso = Math.min(bajo, alto);
   const techo = Math.max(bajo, alto);
@@ -620,13 +637,13 @@ export function marcacionDeMcPondProm(
   let hi = MC_GRAFICO_PORC_UTILIDAD_MAX;
   while (lo < hi) {
     const mid = Math.floor((lo + hi) / 2);
-    const prom = mcPondPromEnMarcacion(ctx, mid);
+    const prom = mcBrutoConIvaPromEnMarcacion(ctx, mid);
     if (prom == null) return null;
     if (prom < mcObjetivo) lo = mid + 1;
     else hi = mid;
   }
-  const promLo = mcPondPromEnMarcacion(ctx, lo);
-  const promPrev = lo > 0 ? mcPondPromEnMarcacion(ctx, lo - 1) : null;
+  const promLo = mcBrutoConIvaPromEnMarcacion(ctx, lo);
+  const promPrev = lo > 0 ? mcBrutoConIvaPromEnMarcacion(ctx, lo - 1) : null;
   if (promLo == null) return lo;
   if (promPrev == null) return lo;
   return Math.abs(promPrev - mcObjetivo) <= Math.abs(promLo - mcObjetivo)
