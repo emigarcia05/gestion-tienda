@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import { filtroTexto } from "@/lib/busqueda";
 import { FILTRO_CATALOGO_SIN } from "@/lib/filtroCatalogoProducto";
 import { prisma } from "@/lib/prisma";
 
@@ -45,6 +46,21 @@ export function whereCatalogoProdPropio(f: FiltroCatalogoProdPropio): Prisma.Pro
     if (parte) parts.push(parte);
   }
   return parts;
+}
+
+/** Mismo recorte que Lista Productos: habilitados, búsqueda, catálogo y VINCULADO. */
+export function whereListaProductosFiltro(f: FiltroCatalogoProdPropio & {
+  q?: string | null;
+  vinculado?: string | null;
+}): Prisma.ProdPropioWhereInput {
+  const andParts: Prisma.ProdPropioWhereInput[] = [{ habilitado: true }];
+  const textFilter = filtroTexto(f.q ?? "", ["descripcionTienda", "codTienda"]);
+  if (textFilter.AND?.length) andParts.push(textFilter);
+  andParts.push(...whereCatalogoProdPropio(f));
+  const vinculado = (f.vinculado ?? "").toLowerCase();
+  if (vinculado === "no") andParts.push({ esProductoPropio: false, costoCompraCodExt: null });
+  else if (vinculado === "si") andParts.push({ costoCompraCodExt: { not: null } });
+  return { AND: andParts };
 }
 
 /** Relaciones a incluir (en `select` o `include`) para leer los nombres del catálogo. */

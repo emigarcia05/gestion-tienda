@@ -1,5 +1,7 @@
 import { prisma } from "@/lib/prisma";
+import { textoCombinacionAnalisisCat } from "@/lib/analisisCatCombinacion";
 import { filtroTexto } from "@/lib/busqueda";
+import { esTerminacionProdLista, type TerminacionProdListaValor } from "@/lib/prodListaTerminacion";
 import { idReferenciaPxCompetencia } from "@/lib/pxCompetencia";
 import {
   encontrarIdListaGeneralPxListas,
@@ -13,6 +15,7 @@ const FAMILIA_CON_LISTA = { prodTiendas: { some: { habilitado: true } } } as con
 export type RubroAnalisisCat = { id: string; nombre: string };
 export type SubrubroAnalisisCat = { id: string; nombre: string };
 export type CalidadAnalisisCat = { id: string; nombre: string; orden: number };
+export type ColorAnalisisCat = { id: string; nombre: string };
 export type FamiliaPrioridadAnalisisCat = {
   id: string;
   marcaNombre: string;
@@ -271,38 +274,51 @@ export function ordenarPorMcYPrioridadEstrategica<T extends FamiliaOrdenable>(
 export type CombinacionAnalisisCat = {
   id: string;
   rubro: RubroAnalisisCat;
-  subrubro: SubrubroAnalisisCat;
-  calidad: CalidadAnalisisCat;
+  subrubro: SubrubroAnalisisCat | null;
+  color: ColorAnalisisCat | null;
+  terminacion: TerminacionProdListaValor | null;
+  calidad: CalidadAnalisisCat | null;
+  /** Atributos elegidos, unidos por espacio. */
+  texto: string;
   /** `codTienda:competenciaId` del ítem de Px Competencia. `null` si no hay vínculo. */
   pxRefId: string | null;
 };
 
 export async function listarCombinacionesAnalisisCat(): Promise<CombinacionAnalisisCat[]> {
   const filas = await prisma.analisisCatCombinacion.findMany({
-    orderBy: [
-      { rubro: { nombre: "asc" } },
-      { subRubro: { nombre: "asc" } },
-      { calidad: { orden: "asc" } },
-    ],
+    orderBy: [{ rubro: { nombre: "asc" } }],
     select: {
       id: true,
+      terminacion: true,
       codTiendaPxRef: true,
       competenciaIdPxRef: true,
       rubro: { select: { id: true, nombre: true } },
       subRubro: { select: { id: true, nombre: true } },
+      color: { select: { id: true, nombre: true } },
       calidad: { select: { id: true, nombre: true, orden: true } },
     },
   });
-  return filas.map((f) => ({
-    id: f.id,
-    rubro: f.rubro,
-    subrubro: f.subRubro,
-    calidad: f.calidad,
-    pxRefId:
-      f.codTiendaPxRef && f.competenciaIdPxRef
-        ? idReferenciaPxCompetencia(f.codTiendaPxRef, f.competenciaIdPxRef)
-        : null,
-  }));
+  return filas
+    .map((f) => ({
+      id: f.id,
+      rubro: f.rubro,
+      subrubro: f.subRubro,
+      color: f.color,
+      terminacion: f.terminacion,
+      calidad: f.calidad,
+      texto: textoCombinacionAnalisisCat({
+        rubro: f.rubro.nombre,
+        subrubro: f.subRubro?.nombre,
+        color: f.color?.nombre,
+        terminacion: f.terminacion,
+        calidad: f.calidad?.nombre,
+      }),
+      pxRefId:
+        f.codTiendaPxRef && f.competenciaIdPxRef
+          ? idReferenciaPxCompetencia(f.codTiendaPxRef, f.competenciaIdPxRef)
+          : null,
+    }))
+    .sort((a, b) => a.texto.localeCompare(b.texto, "es"));
 }
 
 export async function listarRubrosParaCombinacion(): Promise<RubroAnalisisCat[]> {
@@ -322,37 +338,128 @@ export async function listarSubrubrosParaCombinacion(
   });
 }
 
-export async function crearCombinacionAnalisisCat(input: {
+type AtributosCombinacion = {
   rubroId: string;
-  subrubroId: string;
-  calidadId: string;
-}): Promise<{ ok: true } | { ok: false; error: string }> {
-  const subrubro = await prisma.prodSubRubro.findFirst({
-    where: { id: input.subrubroId, idRubro: input.rubroId },
+  subrubroId: string | null;
+  colorId: string | null;
+  terminacion: TerminacionProdListaValor | null;
+  calidadId: string | null;
+};
+
+function textoVacio(valor: string | null | undefined): string | null {
+  const texto = valor?.trim() ?? "";
+  return texto.length > 0 ? texto : null;
+}
+
+function esIndiceDuplicado(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    (error as { code: string }).code === "P2002"
+  );
+}
+
+async function validarAtributosCombinacion(input: {
+  rubroId: string;
+  subrubroId?: string | null;
+  colorId?: string | null;
+  terminacion?: string | null;
+  calidadId?: string | null;
+}): Promise<{ ok: true; atributos: AtributosCombinacion } | { ok: false; error: string }> {
+  const rubroId = input.rubroId.trim();
+  const subrubroId = textoVacio(input.subrubroId);
+  const colorId = textoVacio(input.colorId);
+  const calidadId = textoVacio(input.calidadId);
+  const terminacionTexto = textoVacio(input.terminacion);
+  const rubro = await prisma.prodRubro.findUnique({
+    where: { id: rubroId },
     select: { id: true },
   });
-  if (!subrubro) return { ok: false, error: "Ese subrubro no pertenece al rubro." };
-  const calidad = await prisma.prodCalidad.findUnique({
-    where: { id: input.calidadId },
-    select: { id: true },
-  });
-  if (!calidad) return { ok: false, error: "La calidad no existe." };
+  if (!rubro) return { ok: false, error: "El rubro no existe." };
+  if (subrubroId) {
+    const subrubro = await prisma.prodSubRubro.findFirst({
+      where: { id: subrubroId, idRubro: rubroId },
+      select: { id: true },
+    });
+    if (!subrubro) return { ok: false, error: "Ese subrubro no pertenece al rubro." };
+  }
+  if (colorId) {
+    const color = await prisma.prodColor.findUnique({
+      where: { id: colorId },
+      select: { id: true },
+    });
+    if (!color) return { ok: false, error: "El color no existe." };
+  }
+  if (calidadId) {
+    const calidad = await prisma.prodCalidad.findUnique({
+      where: { id: calidadId },
+      select: { id: true },
+    });
+    if (!calidad) return { ok: false, error: "La calidad no existe." };
+  }
+  if (terminacionTexto && !esTerminacionProdLista(terminacionTexto)) {
+    return { ok: false, error: "La terminación no existe." };
+  }
+  return {
+    ok: true,
+    atributos: {
+      rubroId,
+      subrubroId,
+      colorId,
+      terminacion: terminacionTexto && esTerminacionProdLista(terminacionTexto) ? terminacionTexto : null,
+      calidadId,
+    },
+  };
+}
+
+async function combinacionDuplicada(
+  atributos: AtributosCombinacion,
+  exceptoId?: string,
+): Promise<boolean> {
   const ya = await prisma.analisisCatCombinacion.findFirst({
     where: {
-      idRubro: input.rubroId,
-      idSubRubro: input.subrubroId,
-      idCalidad: input.calidadId,
+      ...(exceptoId ? { id: { not: exceptoId } } : {}),
+      idRubro: atributos.rubroId,
+      idSubRubro: atributos.subrubroId,
+      idColor: atributos.colorId,
+      terminacion: atributos.terminacion,
+      idCalidad: atributos.calidadId,
     },
     select: { id: true },
   });
-  if (ya) return { ok: false, error: "Esa combinación ya existe." };
-  await prisma.analisisCatCombinacion.create({
-    data: {
-      idRubro: input.rubroId,
-      idSubRubro: input.subrubroId,
-      idCalidad: input.calidadId,
-    },
-  });
+  return ya != null;
+}
+
+export async function crearCombinacionAnalisisCat(input: {
+  rubroId: string;
+  subrubroId?: string | null;
+  colorId?: string | null;
+  terminacion?: string | null;
+  calidadId?: string | null;
+}): Promise<{ ok: true } | { ok: false; error: string }> {
+  const validos = await validarAtributosCombinacion(input);
+  if (!validos.ok) return validos;
+  if (await combinacionDuplicada(validos.atributos)) {
+    return { ok: false, error: "Ya existe una comparación con esos atributos." };
+  }
+  const { rubroId, subrubroId, colorId, terminacion, calidadId } = validos.atributos;
+  try {
+    await prisma.analisisCatCombinacion.create({
+      data: {
+        idRubro: rubroId,
+        idSubRubro: subrubroId,
+        idColor: colorId,
+        terminacion,
+        idCalidad: calidadId,
+      },
+    });
+  } catch (error) {
+    if (esIndiceDuplicado(error)) {
+      return { ok: false, error: "Ya existe una comparación con esos atributos." };
+    }
+    throw error;
+  }
   return { ok: true };
 }
 
@@ -386,84 +493,106 @@ async function reemplazarPresentacionesCombinacion(combinacionId: string, ids: r
 export async function editarCombinacionAnalisisCat(input: {
   id: string;
   rubroId: string;
-  subrubroId: string;
-  calidadId: string;
+  subrubroId?: string | null;
+  colorId?: string | null;
+  terminacion?: string | null;
+  calidadId?: string | null;
   presentacionIds?: string[];
 }): Promise<{ ok: true } | { ok: false; error: string }> {
   const actual = await prisma.analisisCatCombinacion.findUnique({
     where: { id: input.id },
-    select: { id: true, idRubro: true, idSubRubro: true, idCalidad: true },
+    select: {
+      id: true,
+      idRubro: true,
+      idSubRubro: true,
+      idColor: true,
+      terminacion: true,
+      idCalidad: true,
+    },
   });
   if (!actual) return { ok: false, error: "La combinación no existe." };
 
-  const subrubro = await prisma.prodSubRubro.findFirst({
-    where: { id: input.subrubroId, idRubro: input.rubroId },
-    select: { id: true },
+  const validos = await validarAtributosCombinacion({
+    rubroId: input.rubroId,
+    subrubroId: input.subrubroId === undefined ? actual.idSubRubro : input.subrubroId,
+    colorId: input.colorId === undefined ? actual.idColor : input.colorId,
+    terminacion: input.terminacion === undefined ? actual.terminacion : input.terminacion,
+    calidadId: input.calidadId === undefined ? actual.idCalidad : input.calidadId,
   });
-  if (!subrubro) return { ok: false, error: "Ese subrubro no pertenece al rubro." };
-  const calidad = await prisma.prodCalidad.findUnique({
-    where: { id: input.calidadId },
-    select: { id: true },
-  });
-  if (!calidad) return { ok: false, error: "La calidad no existe." };
+  if (!validos.ok) return validos;
   const presentaciones = input.presentacionIds === undefined
     ? null
     : await presentacionesValidas(input.presentacionIds);
   if (presentaciones && !presentaciones.ok) return presentaciones;
 
+  const { rubroId, subrubroId, colorId, terminacion, calidadId } = validos.atributos;
   const misma =
-    actual.idRubro === input.rubroId &&
-    actual.idSubRubro === input.subrubroId &&
-    actual.idCalidad === input.calidadId;
+    actual.idRubro === rubroId &&
+    actual.idSubRubro === subrubroId &&
+    actual.idColor === colorId &&
+    actual.terminacion === terminacion &&
+    actual.idCalidad === calidadId;
   if (misma) {
     if (presentaciones) await reemplazarPresentacionesCombinacion(actual.id, presentaciones.ids);
     return { ok: true };
   }
+  if (await combinacionDuplicada(validos.atributos, actual.id)) {
+    return { ok: false, error: "Ya existe una comparación con esos atributos." };
+  }
 
-  const ya = await prisma.analisisCatCombinacion.findFirst({
-    where: {
-      id: { not: actual.id },
-      idRubro: input.rubroId,
-      idSubRubro: input.subrubroId,
-      idCalidad: input.calidadId,
-    },
-    select: { id: true },
-  });
-  if (ya) return { ok: false, error: "Esa combinación ya existe." };
-
-  const dondeFamilias = {
-    idRubro: actual.idRubro,
-    idSubRubro: actual.idSubRubro,
-    idCalidad: actual.idCalidad,
-  };
-  if (actual.idRubro === input.rubroId && actual.idSubRubro === input.subrubroId) {
-    const ocupadas = await prisma.prodFamilia.count({
+  const mismaFamilia =
+    actual.idRubro === rubroId &&
+    actual.idSubRubro === subrubroId &&
+    actual.idCalidad === calidadId;
+  if (!mismaFamilia && actual.idSubRubro && actual.idCalidad && subrubroId && calidadId) {
+    const dondeFamilias = {
+      idRubro: actual.idRubro,
+      idSubRubro: actual.idSubRubro,
+      idCalidad: actual.idCalidad,
+    };
+    if (actual.idRubro === rubroId && actual.idSubRubro === subrubroId) {
+      const ocupadas = await prisma.prodFamilia.count({
+        where: { idRubro: rubroId, idSubRubro: subrubroId, idCalidad: calidadId },
+      });
+      if (ocupadas > 0) return { ok: false, error: "Ya hay familias en esa calidad." };
+      await prisma.prodFamilia.updateMany({
+        where: dondeFamilias,
+        data: { idCalidad: calidadId },
+      });
+    } else {
+      await prisma.prodFamilia.updateMany({
+        where: dondeFamilias,
+        data: { idCalidad: null, ordenPrioridad: null },
+      });
+    }
+  } else if (!mismaFamilia && actual.idSubRubro && actual.idCalidad) {
+    await prisma.prodFamilia.updateMany({
       where: {
-        idRubro: input.rubroId,
-        idSubRubro: input.subrubroId,
-        idCalidad: input.calidadId,
+        idRubro: actual.idRubro,
+        idSubRubro: actual.idSubRubro,
+        idCalidad: actual.idCalidad,
       },
-    });
-    if (ocupadas > 0) return { ok: false, error: "Ya hay familias en esa calidad." };
-    await prisma.prodFamilia.updateMany({
-      where: dondeFamilias,
-      data: { idCalidad: input.calidadId },
-    });
-  } else {
-    await prisma.prodFamilia.updateMany({
-      where: dondeFamilias,
       data: { idCalidad: null, ordenPrioridad: null },
     });
   }
 
-  await prisma.analisisCatCombinacion.update({
-    where: { id: actual.id },
-    data: {
-      idRubro: input.rubroId,
-      idSubRubro: input.subrubroId,
-      idCalidad: input.calidadId,
-    },
-  });
+  try {
+    await prisma.analisisCatCombinacion.update({
+      where: { id: actual.id },
+      data: {
+        idRubro: rubroId,
+        idSubRubro: subrubroId,
+        idColor: colorId,
+        terminacion,
+        idCalidad: calidadId,
+      },
+    });
+  } catch (error) {
+    if (esIndiceDuplicado(error)) {
+      return { ok: false, error: "Ya existe una comparación con esos atributos." };
+    }
+    throw error;
+  }
   if (presentaciones) await reemplazarPresentacionesCombinacion(actual.id, presentaciones.ids);
   return { ok: true };
 }
@@ -644,13 +773,18 @@ export async function listarPresentacionesCompraPorCombinacion(): Promise<Presen
 }
 
 /** Ítems sueltos de `proveedores_prod_lista` asignados a la comparación, del costo más bajo al más alto. */
+export async function listarColoresParaCombinacion(): Promise<ColorAnalisisCat[]> {
+  return prisma.prodColor.findMany({
+    orderBy: { nombre: "asc" },
+    select: { id: true, nombre: true },
+  });
+}
+
 export async function listarItemsCompraAnalisisCat(
-  rubroId: string,
-  subrubroId: string,
-  calidadId: string,
+  combinacionId: string,
 ): Promise<ItemCompraAnalisisCat[]> {
   const filas = await prisma.analisisCatItemCompra.findMany({
-    where: { combinacion: { idRubro: rubroId, idSubRubro: subrubroId, idCalidad: calidadId } },
+    where: { combinacionId },
     select: {
       presentacionId: true,
       presentacion: { select: { texto: true } },
@@ -709,9 +843,7 @@ export async function listarFiltrosItemCompraAnalisisCat(
   return { proveedores, marcas };
 }
 export async function buscarItemsProveedorAnalisisCat(
-  rubroId: string,
-  subrubroId: string,
-  calidadId: string,
+  combinacionId: string,
   q: string,
   proveedorId?: string,
   marca?: string,
@@ -720,7 +852,7 @@ export async function buscarItemsProveedorAnalisisCat(
   const marcaTexto = marca?.trim() ?? "";
   if (texto.length < 2 && !proveedorId && !marcaTexto) return [];
   const asignados = await prisma.analisisCatItemCompra.findMany({
-    where: { combinacion: { idRubro: rubroId, idSubRubro: subrubroId, idCalidad: calidadId } },
+    where: { combinacionId },
     select: { codExt: true },
   });
   const filas = await prisma.listaPrecioProveedor.findMany({
@@ -741,14 +873,12 @@ export async function buscarItemsProveedorAnalisisCat(
 }
 
 export async function asignarItemCompraAnalisisCat(input: {
-  rubroId: string;
-  subrubroId: string;
-  calidadId: string;
+  combinacionId: string;
   codExt: string;
   presentacionId: string;
 }): Promise<{ ok: true } | { ok: false; error: string }> {
-  const combinacion = await prisma.analisisCatCombinacion.findFirst({
-    where: { idRubro: input.rubroId, idSubRubro: input.subrubroId, idCalidad: input.calidadId },
+  const combinacion = await prisma.analisisCatCombinacion.findUnique({
+    where: { id: input.combinacionId },
     select: { id: true },
   });
   if (!combinacion) return { ok: false, error: "La comparación no existe." };
@@ -778,13 +908,11 @@ export async function asignarItemCompraAnalisisCat(input: {
 }
 
 export async function quitarItemCompraAnalisisCat(input: {
-  rubroId: string;
-  subrubroId: string;
-  calidadId: string;
+  combinacionId: string;
   codExt: string;
 }): Promise<{ ok: true } | { ok: false; error: string }> {
-  const combinacion = await prisma.analisisCatCombinacion.findFirst({
-    where: { idRubro: input.rubroId, idSubRubro: input.subrubroId, idCalidad: input.calidadId },
+  const combinacion = await prisma.analisisCatCombinacion.findUnique({
+    where: { id: input.combinacionId },
     select: { id: true },
   });
   if (!combinacion) return { ok: false, error: "La comparación no existe." };

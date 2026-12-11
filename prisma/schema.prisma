@@ -291,18 +291,25 @@ model ProdCalidad {
   @@map("prod_calidad")
 }
 
-/** Combinación de Análisis Cat.: un rubro, un subrubro y una calidad ya existentes. */
+/**
+ * Comparación de Análisis Cat. El rubro es obligatorio.
+ * Subrubro, color, terminación y calidad son opcionales.
+ * El índice único trata el vacío como valor (`NULLS NOT DISTINCT` en la migración).
+ */
 model AnalisisCatCombinacion {
-  id         String   @id @default(cuid())
-  idRubro    String   @map("id_rubro")
-  idSubRubro String   @map("id_sub_rubro")
-  idCalidad  String   @map("id_calidad")
-  createdAt  DateTime @default(now()) @map("created_at")
-  updatedAt  DateTime @updatedAt @map("updated_at")
+  id          String                 @id @default(cuid())
+  idRubro     String                 @map("id_rubro")
+  idSubRubro  String?                @map("id_sub_rubro")
+  idColor     String?                @map("id_color")
+  terminacion TerminacionProdLista?
+  idCalidad   String?                @map("id_calidad")
+  createdAt   DateTime               @default(now()) @map("created_at")
+  updatedAt   DateTime               @updatedAt @map("updated_at")
 
-  rubro    ProdRubro    @relation(fields: [idRubro], references: [id], onDelete: Restrict)
-  subRubro ProdSubRubro @relation(fields: [idSubRubro], references: [id], onDelete: Restrict)
-  calidad  ProdCalidad  @relation(fields: [idCalidad], references: [id], onDelete: Restrict)
+  rubro    ProdRubro     @relation(fields: [idRubro], references: [id], onDelete: Restrict)
+  subRubro ProdSubRubro? @relation(fields: [idSubRubro], references: [id], onDelete: Restrict)
+  color    ProdColor?    @relation(fields: [idColor], references: [id], onDelete: Restrict)
+  calidad  ProdCalidad?  @relation(fields: [idCalidad], references: [id], onDelete: Restrict)
   itemsCompra AnalisisCatItemCompra[]
   presentacionesCompra AnalisisCatPresentacionCompra[]
   /// Ítem de Px Competencia que fija el precio de DIF. PX. El importe se recalcula; acá queda el vínculo.
@@ -311,9 +318,10 @@ model AnalisisCatCombinacion {
   pxRefTienda         ProdPropio?       @relation("CompraPxRefTienda", fields: [codTiendaPxRef], references: [codTienda], onDelete: SetNull)
   pxRefCompetencia    ProdCompetencia?  @relation("CompraPxRefCompetencia", fields: [competenciaIdPxRef], references: [id], onDelete: SetNull)
 
-  @@unique([idRubro, idSubRubro, idCalidad], map: "prod_analisis_cat_combinacion_ux")
+  @@unique([idRubro, idSubRubro, idColor, terminacion, idCalidad], map: "prod_analisis_cat_combinacion_ux")
   @@index([idRubro], map: "prod_analisis_cat_combinacion_rubro_idx")
   @@index([idSubRubro], map: "prod_analisis_cat_combinacion_subrubro_idx")
+  @@index([idColor], map: "prod_comp_id_color_idx")
   @@index([codTiendaPxRef], map: "prod_comp_cod_tienda_px_ref_idx")
   @@index([competenciaIdPxRef], map: "prod_comp_competencia_id_px_ref_idx")
   @@map("prod_comp")
@@ -1287,6 +1295,7 @@ model ProdColor {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   prodTiendas ProdPropio[]
+  combinacionesAnalisis AnalisisCatCombinacion[]
 
   @@map("prod_colores")
 }

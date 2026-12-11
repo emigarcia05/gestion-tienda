@@ -93,6 +93,39 @@ export const editarProductoTiendaSchema = camposProductoTiendaSchema.extend({
   codTienda: listaPreciosCodTiendaSchema,
 });
 
+/** Edición masiva de Lista Productos. Un campo ausente no se escribe. */
+export const edicionMasivaListaProductosSchema = z
+  .object({
+    q: z.string().max(500).default(""),
+    rubro: z.string().max(200).default(""),
+    subRubro: z.string().max(200).default(""),
+    marca: z.string().max(200).default(""),
+    linea: z.string().max(200).default(""),
+    color: z.string().max(200).default(""),
+    presentacion: z.string().max(200).default(""),
+    vinculado: z.string().max(5).default(""),
+    idMarca: idCatalogoSchema.optional(),
+    idMarcaLinea: idCatalogoSchema.optional(),
+    idRubro: idCatalogoSchema.optional(),
+    idSubRubro: idCatalogoSchema.optional(),
+    idPresentacion: idCatalogoSchema.optional(),
+    idColor: idCatalogoSchema.optional(),
+    terminacion: z.enum(TERMINACIONES_PROD_LISTA).optional(),
+  })
+  .superRefine((data, ctx) => {
+    const hayValor =
+      data.idMarca ||
+      data.idMarcaLinea ||
+      data.idRubro ||
+      data.idSubRubro ||
+      data.idPresentacion ||
+      data.idColor ||
+      data.terminacion;
+    if (!hayValor) {
+      ctx.addIssue({ code: "custom", message: "Elegí al menos un valor." });
+    }
+  });
+
 export const eliminarProductoTiendaSchema = z.object({ codTienda: listaPreciosCodTiendaSchema });
 
 /** Nombre de familia obligatorio en el catálogo. Vacío sigue permitido al guardar un ítem. */
@@ -161,6 +194,7 @@ export const idCatalogoInputSchema = z.object({ id: idCatalogoSchema });
 export type CrearProductoTiendaItemInput = z.infer<typeof crearProductoTiendaItemSchema>;
 export type CrearProductosTiendaLoteInput = z.infer<typeof crearProductosTiendaLoteSchema>;
 export type EditarProductoTiendaInput = z.infer<typeof editarProductoTiendaSchema>;
+export type EdicionMasivaListaProductosInput = z.infer<typeof edicionMasivaListaProductosSchema>;
 export type CrearMarcaInput = z.infer<typeof crearMarcaSchema>;
 export type EditarMarcaInput = z.infer<typeof editarMarcaSchema>;
 export type CrearLineaMarcaInput = z.infer<typeof crearLineaMarcaSchema>;

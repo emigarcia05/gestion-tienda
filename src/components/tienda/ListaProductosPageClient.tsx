@@ -2,22 +2,18 @@
 
 import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Boxes, FolderTree, Palette, Plus, RefreshCw, Ruler, Tags } from "lucide-react";
-import { toast } from "sonner";
+import { Boxes, FolderTree, ListChecks, Palette, Plus, Ruler, Tags } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog } from "@/components/ui/dialog";
-import AppModal from "@/components/shared/AppModal";
 import ClassicFilteredTableLayout from "@/components/shared/ClassicFilteredTableLayout";
 import PaginacionTabla from "@/components/shared/PaginacionTabla";
-import ToolbarActionButton from "@/components/shared/ToolbarActionButton";
 import FiltrosTienda from "@/components/tienda/FiltrosTienda";
 import TablaTienda from "@/components/tienda/TablaTienda";
 import AgregarProductoTiendaModal from "@/components/tienda/AgregarProductoTiendaModal";
+import EdicionMasivaListaProductosModal from "@/components/tienda/EdicionMasivaListaProductosModal";
 import GestionarFamiliasModal from "@/components/tienda/GestionarFamiliasModal";
 import GestionarCatalogosProductoTienda, {
   type CatalogoProductoTienda,
 } from "@/components/tienda/GestionarCatalogosProductoTienda";
-import { actualizarValoresDesdeDescripcionAction } from "@/actions/listaProductos";
 import type { ItemTiendaParaTabla } from "@/actions/tienda";
 import { GP_ROUTES } from "@/lib/gestionProductosRoutes";
 import { PAGE_SIZE } from "@/lib/pagination";
@@ -67,34 +63,13 @@ export default function ListaProductosPageClient({
 }: Props) {
   const router = useRouter();
   const [agregarAbierto, setAgregarAbierto] = useState(false);
-  const [confirmarValores, setConfirmarValores] = useState(false);
-  const [actualizandoValores, setActualizandoValores] = useState(false);
+  const [edicionMasivaAbierta, setEdicionMasivaAbierta] = useState(false);
   const [familiasAbiertas, setFamiliasAbiertas] = useState(false);
   const [gestionando, setGestionando] = useState<CatalogoProductoTienda | null>(null);
   const puedeEditarCxProd = puede(rol, PERMISOS.cxPxTienda.acceso);
   const cerrarGestion = useCallback(() => setGestionando(null), []);
 
   const refrescar = () => router.refresh();
-
-  async function actualizarValoresDescripcion() {
-    setActualizandoValores(true);
-    try {
-      const res = await actualizarValoresDesdeDescripcionAction();
-      if (!res.ok) {
-        toast.error(res.error);
-        return;
-      }
-      toast.success(
-        res.data.actualizados === 0
-          ? "No había valores para cambiar."
-          : `Se actualizaron ${res.data.actualizados} productos.`
-      );
-      setConfirmarValores(false);
-      refrescar();
-    } finally {
-      setActualizandoValores(false);
-    }
-  }
 
   const actions = (
     <>
@@ -103,16 +78,6 @@ export default function ListaProductosPageClient({
           <Plus className="h-4 w-4" aria-hidden />
           Nuevo Item
         </Button>
-      ) : null}
-      {esEditor ? (
-        <ToolbarActionButton
-          type="button"
-          size="sm"
-          variant="outline"
-          label="Act. Valores Descripción"
-          icon={<RefreshCw />}
-          onClick={() => setConfirmarValores(true)}
-        />
       ) : null}
       <Button type="button" size="sm" variant="outline" onClick={() => setGestionando("rubros")}>
         <FolderTree className="h-4 w-4" aria-hidden />
@@ -134,6 +99,12 @@ export default function ListaProductosPageClient({
         <Boxes className="h-4 w-4" aria-hidden />
         Gestionar Familias
       </Button>
+      {esEditor ? (
+        <Button type="button" size="sm" variant="outline" onClick={() => setEdicionMasivaAbierta(true)}>
+          <ListChecks className="h-4 w-4" aria-hidden />
+          Edicion Masiva
+        </Button>
+      ) : null}
     </>
   );
 
@@ -185,40 +156,13 @@ export default function ListaProductosPageClient({
         onOpenChange={setAgregarAbierto}
         onCreado={refrescar}
       />
-      <Dialog
-        open={confirmarValores}
-        onOpenChange={(next) => !actualizandoValores && setConfirmarValores(next)}
-      >
-        <AppModal
-          title="ACT. VALORES DESCRIPCIÓN"
-          size="sm"
-          actions={
-            <>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={actualizandoValores}
-                onClick={() => setConfirmarValores(false)}
-              >
-                Cancelar
-              </Button>
-              <Button
-                type="button"
-                disabled={actualizandoValores}
-                onClick={() => void actualizarValoresDescripcion()}
-              >
-                {actualizandoValores ? "Actualizando…" : "Actualizar"}
-              </Button>
-            </>
-          }
-        >
-          <p className="text-sm text-foreground">
-            Se revisan todos los productos. Si la descripción nombra un rubro, sub-rubro, marca,
-            línea, color o presentación, se guarda ese valor. Si el texto no lo nombra, el dato
-            actual queda.
-          </p>
-        </AppModal>
-      </Dialog>
+      <EdicionMasivaListaProductosModal
+        open={edicionMasivaAbierta}
+        onOpenChange={setEdicionMasivaAbierta}
+        filtros={filtros}
+        total={total}
+        onGuardado={refrescar}
+      />
       <GestionarCatalogosProductoTienda
         abierto={gestionando}
         onClose={cerrarGestion}

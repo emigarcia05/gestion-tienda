@@ -7,11 +7,13 @@ import type {
   OpcionCatalogoItem,
   RubroCatalogoItem,
 } from "@/lib/listaProductos";
+import { whereListaProductosFiltro } from "@/services/prodPropiosCatalogos.service";
 import type {
   CrearLineaMarcaInput,
   CrearMarcaInput,
   CrearProductoTiendaItemInput,
   CrearProductosTiendaLoteInput,
+  EdicionMasivaListaProductosInput,
   EditarLineaMarcaInput,
   EditarProductoTiendaInput,
   CrearRubroInput,
@@ -255,6 +257,193 @@ export async function editarProductoTienda(
     if (error instanceof ErrorNegocio) return { success: false, error: error.message };
     console.error("[listaProductos.service] editarProductoTienda:", error);
     return { success: false, error: "No se pudo guardar el producto." };
+  }
+}
+
+const LOTE_EDICION_MASIVA = 400;
+
+async function updatePorCodigos(
+  tx: Prisma.TransactionClient,
+  cods: string[],
+  data: Prisma.ProdPropioUpdateManyMutationInput
+): Promise<void> {
+  for (let i = 0; i < cods.length; i += LOTE_EDICION_MASIVA) {
+    await tx.prodPropio.updateMany({
+      where: { codTienda: { in: cods.slice(i, i + LOTE_EDICION_MASIVA) } },
+      data,
+    });
+  }
+}
+
+/**
+ * Escribe en los productos habilitados del filtro de Lista Productos solo los campos elegidos.
+ * La línea queda de la marca resultante y el sub-rubro del rubro resultante; si no, no escribe nada.
+ */
+export async function edicionMasivaListaProductos(
+  input: EdicionMasivaListaProductosInput
+): Promise<ServiceResult<{ actualizados: number }>> {
+  try {
+    const actualizados = await prisma.$transaction(
+      async (tx) => {
+        const linea = input.idMarcaLinea
+          ? await tx.prodMarcaLinea.findUnique({
+              where: { id: input.idMarcaLinea },
+              select: { id: true, idMarca: true },
+            })
+          : null;
+        if (input.idMarcaLinea && !linea) throw new ErrorNegocio("La línea elegida ya no existe.");
+        if (linea && input.idMarca && linea.idMarca !== input.idMarca) {
+          throw new ErrorNegocio("La línea no pertenece a la marca elegida.");
+        }
+        if (input.idMarca) {
+          const marca = await tx.marca.findUnique({ where: { id: input.idMarca }, select: { id: true } });
+          if (!marca) throw new ErrorNegocio("La marca elegida ya no existe.");
+        }
+        const subRubro = input.idSubRubro
+          ? await tx.prodSubRubro.findUnique({
+              where: { id: input.idSubRubro },
+              select: { id: true, idRubro: true },
+            })
+          : null;
+        if (input.idSubRubro && !subRubro) throw new ErrorNegocio("El sub-rubro elegido ya no existe.");
+        if (subRubro && input.idRubro && subRubro.idRubro !== input.idRubro) {
+          throw new ErrorNegocio("El sub-rubro no pertenece al rubro elegido.");
+        }
+        if (input.idRubro) {
+          const rubro = await tx.prodRubro.findUnique({ where: { id: input.idRubro }, select: { id: true } });
+          if (!rubro) throw new ErrorNegocio("El rubro elegido ya no existe.");
+        }
+        if (input.idPresentacion) {
+          const presentacion = await tx.prodPresentacion.findUnique({
+            where: { id: input.idPresentacion },
+            select: { id: true },
+          });
+          if (!presentacion) throw new ErrorNegocio("La presentación elegida ya no existe.");
+        }
+        if (input.idColor) {
+          const color = await tx.prodColor.findUnique({ where: { id: input.idColor }, select: { id: true } });
+          if (!color) throw new ErrorNegocio("El color elegido ya no existe.");
+        }
+
+        const productos = await tx.prodPropio.findMany({
+          where: whereListaProductosFiltro(input),
+          select: {
+            codTienda: true,
+            idRubro: true,
+            idSubRubro: true,
+            idMarca: true,
+            idMarcaLinea: true,
+          },
+        });
+        if (productos.length === 0) throw new ErrorNegocio("No hay productos en el filtro.");
+
+        const tocaFamilia = Boolean(
+          input.idMarca || input.idMarcaLinea || input.idRubro || input.idSubRubro
+        );
+        const comun: Prisma.ProdPropioUpdateManyMutationInput = {};
+        if (input.idPresentacion) comun.idPresentacion = input.idPresentacion;
+        if (input.idColor) comun.idColor = input.idColor;
+        if (input.terminacion) comun.terminacion = input.terminacion;
+
+        if (!tocaFamilia) {
+          await tx.prodPropio.updateMany({ where: whereListaProductosFiltro(input), data: comun });
+          return productos.length;
+        }
+
+        const idsLinea = new Set<string>();
+        const idsSub = new Set<string>();
+        for (const producto of productos) {
+          const idLinea = input.idMarcaLinea ?? producto.idMarcaLinea;
+          const idSub = input.idSubRubro ?? producto.idSubRubro;
+          if (idLinea) idsLinea.add(idLinea);
+          if (idSub) idsSub.add(idSub);
+        }
+        const [lineasDb, subsDb] = await Promise.all([
+          idsLinea.size > 0
+            ? tx.prodMarcaLinea.findMany({
+                where: { id: { in: [...idsLinea] } },
+                select: { id: true, idMarca: true },
+              })
+            : [],
+          idsSub.size > 0
+            ? tx.prodSubRubro.findMany({
+                where: { id: { in: [...idsSub] } },
+                select: { id: true, idRubro: true },
+              })
+            : [],
+        ]);
+        const marcaDeLinea = new Map(lineasDb.map((fila) => [fila.id, fila.idMarca]));
+        const rubroDeSub = new Map(subsDb.map((fila) => [fila.id, fila.idRubro]));
+
+        type Grupo = {
+          idRubro: string | null;
+          idSubRubro: string | null;
+          idMarca: string | null;
+          idMarcaLinea: string | null;
+          cods: string[];
+        };
+        const grupos = new Map<string, Grupo>();
+        for (const producto of productos) {
+          const idMarca = input.idMarca ?? producto.idMarca;
+          const idMarcaLinea = input.idMarcaLinea ?? producto.idMarcaLinea;
+          const idRubro = input.idRubro ?? producto.idRubro;
+          const idSubRubro = input.idSubRubro ?? producto.idSubRubro;
+          if (idMarcaLinea) {
+            const marcaLinea = marcaDeLinea.get(idMarcaLinea);
+            if (!marcaLinea) throw new ErrorNegocio("Una línea de los productos ya no existe.");
+            if (idMarca !== marcaLinea) {
+              throw new ErrorNegocio(
+                input.idMarca && !input.idMarcaLinea
+                  ? "Hay productos con una línea de otra marca. Elegí también la línea."
+                  : "La línea elegida no es de la marca de todos los productos. Elegí también la marca."
+              );
+            }
+          }
+          if (idSubRubro) {
+            const rubroSub = rubroDeSub.get(idSubRubro);
+            if (!rubroSub) throw new ErrorNegocio("Un sub-rubro de los productos ya no existe.");
+            if (idRubro !== rubroSub) {
+              throw new ErrorNegocio(
+                input.idRubro && !input.idSubRubro
+                  ? "Hay productos con un sub-rubro de otro rubro. Elegí también el sub-rubro."
+                  : "El sub-rubro elegido no es del rubro de todos los productos. Elegí también el rubro."
+              );
+            }
+          }
+          const clave = `${idRubro ?? ""}|${idSubRubro ?? ""}|${idMarca ?? ""}|${idMarcaLinea ?? ""}`;
+          const grupo = grupos.get(clave);
+          if (grupo) grupo.cods.push(producto.codTienda);
+          else grupos.set(clave, { idRubro, idSubRubro, idMarca, idMarcaLinea, cods: [producto.codTienda] });
+        }
+
+        for (const grupo of grupos.values()) {
+          const familiaId =
+            grupo.idRubro && grupo.idMarca
+              ? await familiaDeCombinacion(tx, {
+                  idRubro: grupo.idRubro,
+                  idSubRubro: grupo.idSubRubro,
+                  idMarca: grupo.idMarca,
+                  idMarcaLinea: grupo.idMarcaLinea,
+                })
+              : null;
+          await updatePorCodigos(tx, grupo.cods, {
+            ...comun,
+            idRubro: grupo.idRubro,
+            idSubRubro: grupo.idSubRubro,
+            idMarca: grupo.idMarca,
+            idMarcaLinea: grupo.idMarcaLinea,
+            familiaId,
+          });
+        }
+        return productos.length;
+      },
+      { timeout: 60_000 }
+    );
+    return { success: true, data: { actualizados } };
+  } catch (error) {
+    if (error instanceof ErrorNegocio) return { success: false, error: error.message };
+    console.error("[listaProductos.service] edicionMasivaListaProductos:", error);
+    return { success: false, error: "No se pudieron actualizar los productos." };
   }
 }
 

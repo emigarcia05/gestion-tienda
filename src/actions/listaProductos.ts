@@ -27,6 +27,7 @@ import {
   guardarItemsFamiliaSchema,
   editarMarcaSchema,
   editarProductoTiendaSchema,
+  edicionMasivaListaProductosSchema,
   editarRubroSchema,
   editarSubRubroSchema,
   eliminarProductoTiendaSchema,
@@ -38,7 +39,6 @@ import {
 } from "@/lib/validations/pxListasPrecios";
 import type { FinAnaMcCategoriaItem } from "@/lib/finAnaMcCategorias";
 import type { ItemPxListasPreciosTabla, ListaPrecioPxListasColumna } from "@/lib/pxListasPrecios";
-import { actualizarValoresDesdeDescripcion } from "@/services/valoresDescripcionProducto.service";
 import {
   crearLineaMarca,
   crearMarca,
@@ -48,6 +48,7 @@ import {
   editarLineaMarca,
   editarMarca,
   editarProductoTienda,
+  edicionMasivaListaProductos,
   editarRubro,
   editarSubRubro,
   eliminarLineaMarca,
@@ -96,13 +97,14 @@ function revalidateListaProductos(): void {
   revalidatePath(GP_ROUTES.analisisPrecios.cxYPxTienda.pxListas);
 }
 
-/** Recorre `prod_lista` y completa rubro, sub-rubro, marca, línea, color y presentación desde la descripción. */
-export async function actualizarValoresDesdeDescripcionAction(): Promise<
-  ActionResult<{ revisados: number; actualizados: number }>
-> {
+export async function edicionMasivaListaProductosAction(
+  raw: unknown
+): Promise<ActionResult<{ actualizados: number }>> {
   const gate = await requireEditorTienda();
   if (gate) return gate;
-  const out = fromServiceResult(await actualizarValoresDesdeDescripcion());
+  const parsed = edicionMasivaListaProductosSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, error: firstZodErrorMessage(parsed.error) };
+  const out = fromServiceResult(await edicionMasivaListaProductos(parsed.data));
   if (out.ok) revalidateListaProductos();
   return out;
 }

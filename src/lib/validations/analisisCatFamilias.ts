@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { TERMINACIONES_PROD_LISTA } from "@/lib/prodListaTerminacion";
 import { listaPreciosCodTiendaSchema, prismaCuidSchema, prismaIdSchema } from "@/lib/validations/common";
 
 /**
@@ -33,7 +34,8 @@ export const quitarFamiliaCalidadSchema = z.object({
 
 const codExtProveedorSchema = z.string().trim().min(1).max(160);
 
-export const buscarItemsCompraAnalisisCatSchema = familiasPrioridadAnalisisCatSchema.extend({
+export const buscarItemsCompraAnalisisCatSchema = z.object({
+  combinacionId: catalogoIdSchema,
   q: z.string().trim().max(80).default(""),
   proveedorId: catalogoIdSchema.optional(),
   marca: z.string().trim().min(1).max(240).optional(),
@@ -43,12 +45,18 @@ export const filtrosItemCompraAnalisisCatSchema = z.object({
   proveedorId: catalogoIdSchema.optional(),
 });
 
-export const asignarItemCompraAnalisisCatSchema = familiasPrioridadAnalisisCatSchema.extend({
+export const listarItemsCompraAnalisisCatSchema = z.object({
+  combinacionId: catalogoIdSchema,
+});
+
+export const asignarItemCompraAnalisisCatSchema = z.object({
+  combinacionId: catalogoIdSchema,
   codExt: codExtProveedorSchema,
   presentacionId: catalogoIdSchema,
 });
 
-export const quitarItemCompraAnalisisCatSchema = familiasPrioridadAnalisisCatSchema.extend({
+export const quitarItemCompraAnalisisCatSchema = z.object({
+  combinacionId: catalogoIdSchema,
   codExt: codExtProveedorSchema,
 });
 
@@ -72,10 +80,14 @@ export const itemsFamiliaPresentacionSchema = z.object({
   presentacionId: catalogoIdSchema,
 });
 
+const atributoOpcionalSchema = catalogoIdSchema.nullable().optional();
+
 export const crearCombinacionAnalisisCatSchema = z.object({
   rubroId: catalogoIdSchema,
-  subrubroId: catalogoIdSchema,
-  calidadId: calidadIdSchema,
+  subrubroId: atributoOpcionalSchema,
+  colorId: atributoOpcionalSchema,
+  terminacion: z.enum(TERMINACIONES_PROD_LISTA).nullable().optional(),
+  calidadId: calidadIdSchema.nullable().optional(),
 });
 
 export const quitarCombinacionAnalisisCatSchema = z.object({

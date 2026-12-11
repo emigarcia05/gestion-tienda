@@ -47,6 +47,7 @@ import {
   listarFamiliasDisponiblesAnalisisCatAction,
   listarFamiliasPrioridadAnalisisCatAction,
   listarItemsCompraAnalisisCatAction,
+  listarColoresParaCombinacionAction,
   listarRubrosParaCombinacionAction,
   listarSubrubrosParaCombinacionAction,
   fijarPrioridadEstrategicaAction,
@@ -80,6 +81,7 @@ import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import type {
   CalidadAnalisisCat,
+  ColorAnalisisCat,
   CombinacionAnalisisCat,
   FamiliaPrioridadAnalisisCat,
   ItemCompraAnalisisCat,
@@ -223,6 +225,9 @@ export default function AnalisisCatClient({
   const [rubroComboId, setRubroComboId] = useState("");
   const [subrubroComboId, setSubrubroComboId] = useState("");
   const [calidadComboId, setCalidadComboId] = useState("");
+  const [coloresCombo, setColoresCombo] = useState<ColorAnalisisCat[]>([]);
+  const [colorComboId, setColorComboId] = useState("");
+  const [terminacionCombo, setTerminacionCombo] = useState("");
   const [cargandoRubrosCombo, setCargandoRubrosCombo] = useState(false);
   const [cargandoSubrubrosCombo, setCargandoSubrubrosCombo] = useState(false);
   const [modalFamilia, setModalFamilia] = useState(false);
@@ -269,7 +274,7 @@ export default function AnalisisCatClient({
       distintosPorId(
         combinaciones
           .filter((fila) => filtroRubroId === FILTRO_TODOS || fila.rubro.id === filtroRubroId)
-          .map((fila) => fila.subrubro),
+          .flatMap((fila) => (fila.subrubro ? [fila.subrubro] : [])),
       ),
     [combinaciones, filtroRubroId],
   );
@@ -280,9 +285,9 @@ export default function AnalisisCatClient({
           .filter(
             (fila) =>
               (filtroRubroId === FILTRO_TODOS || fila.rubro.id === filtroRubroId) &&
-              (filtroSubrubroId === FILTRO_TODOS || fila.subrubro.id === filtroSubrubroId),
+              (filtroSubrubroId === FILTRO_TODOS || fila.subrubro?.id === filtroSubrubroId),
           )
-          .map((fila) => fila.calidad),
+          .flatMap((fila) => (fila.calidad ? [fila.calidad] : [])),
       ),
     [combinaciones, filtroRubroId, filtroSubrubroId],
   );
@@ -300,10 +305,10 @@ export default function AnalisisCatClient({
       combinaciones.filter(
         (fila) =>
           (rubroFiltro === FILTRO_TODOS || fila.rubro.id === rubroFiltro) &&
-          (subrubroFiltro === FILTRO_TODOS || fila.subrubro.id === subrubroFiltro) &&
-          (calidadFiltro === FILTRO_TODOS || fila.calidad.id === calidadFiltro) &&
+          (subrubroFiltro === FILTRO_TODOS || fila.subrubro?.id === subrubroFiltro) &&
+          (calidadFiltro === FILTRO_TODOS || fila.calidad?.id === calidadFiltro) &&
           matchByMultiTerm(
-            [fila.rubro.nombre, fila.subrubro.nombre, fila.calidad.nombre],
+            [fila.texto, fila.rubro.nombre, fila.subrubro?.nombre, fila.color?.nombre, fila.terminacion, fila.calidad?.nombre],
             consulta,
           ),
       ),
@@ -314,12 +319,12 @@ export default function AnalisisCatClient({
     setFiltroRubroId(id);
     if (id === FILTRO_TODOS) return;
     const delRubro = combinaciones.filter((fila) => fila.rubro.id === id);
-    const subrubroSigue = delRubro.some((fila) => fila.subrubro.id === filtroSubrubroId);
+    const subrubroSigue = delRubro.some((fila) => fila.subrubro?.id === filtroSubrubroId);
     if (!subrubroSigue) setFiltroSubrubroId(FILTRO_TODOS);
     const conSub = subrubroSigue
-      ? delRubro.filter((fila) => fila.subrubro.id === filtroSubrubroId)
+      ? delRubro.filter((fila) => fila.subrubro?.id === filtroSubrubroId)
       : delRubro;
-    if (!conSub.some((fila) => fila.calidad.id === filtroCalidadId)) {
+    if (!conSub.some((fila) => fila.calidad?.id === filtroCalidadId)) {
       setFiltroCalidadId(FILTRO_TODOS);
     }
   }
@@ -330,51 +335,50 @@ export default function AnalisisCatClient({
     const delPar = combinaciones.filter(
       (fila) =>
         (filtroRubroId === FILTRO_TODOS || fila.rubro.id === filtroRubroId) &&
-        fila.subrubro.id === id,
+        fila.subrubro?.id === id,
     );
-    if (!delPar.some((fila) => fila.calidad.id === filtroCalidadId)) {
+    if (!delPar.some((fila) => fila.calidad?.id === filtroCalidadId)) {
       setFiltroCalidadId(FILTRO_TODOS);
     }
   }
+
+  const cargarItems = useCallback(async (
+    combinacionId: string,
+    elegirPresentacion = false,
+    presentacionFija?: string,
+  ) => {
+    setCargandoFamilias(true);
+    const res = await listarItemsCompraAnalisisCatAction({ combinacionId });
+    setCargandoFamilias(false);
+    if (!res.ok) {
+      toast.error(res.error);
+      setItemsCompra([]);
+      if (elegirPresentacion) setPresentacionCompraId(PRESENTACION_NINGUNA);
+      setBaseCompraId(null);
+      return;
+    }
+    let presentacion = presentacionFija
+      ?? (elegirPresentacion ? presentacionInicial(res.data) : presentacionCompraId);
+    if (
+      !presentacionFija &&
+      presentacion === PRESENTACION_SIN &&
+      !res.data.some((item) => item.presentacionId == null)
+    ) {
+      presentacion = presentacionInicial(res.data);
+    }
+    if (presentacion !== presentacionCompraId) setPresentacionCompraId(presentacion);
+    setItemsCompra(res.data);
+    setBaseCompraId(
+      filtrarItemsCompraPorPresentacion(res.data, presentacion).find((item) => item.costo != null)?.id ?? null,
+    );
+  }, [presentacionCompraId]);
 
   const cargarFamilias = useCallback(async (
     rubro: string,
     subrubro: string,
     calidad: string,
-    elegirPresentacion = false,
-    presentacionFija?: string,
   ) => {
     setCargandoFamilias(true);
-    if (esCompra) {
-      const res = await listarItemsCompraAnalisisCatAction({
-        rubroId: rubro,
-        subrubroId: subrubro,
-        calidadId: calidad,
-      });
-      setCargandoFamilias(false);
-      if (!res.ok) {
-        toast.error(res.error);
-        setItemsCompra([]);
-        if (elegirPresentacion) setPresentacionCompraId(PRESENTACION_NINGUNA);
-        setBaseCompraId(null);
-        return;
-      }
-      let presentacion = presentacionFija
-        ?? (elegirPresentacion ? presentacionInicial(res.data) : presentacionCompraId);
-      if (
-        !presentacionFija &&
-        presentacion === PRESENTACION_SIN &&
-        !res.data.some((item) => item.presentacionId == null)
-      ) {
-        presentacion = presentacionInicial(res.data);
-      }
-      if (presentacion !== presentacionCompraId) setPresentacionCompraId(presentacion);
-      setItemsCompra(res.data);
-      setBaseCompraId(
-        filtrarItemsCompraPorPresentacion(res.data, presentacion).find((item) => item.costo != null)?.id ?? null,
-      );
-      return;
-    }
     const res = await listarFamiliasPrioridadAnalisisCatAction({
       rubroId: rubro,
       subrubroId: subrubro,
@@ -387,7 +391,7 @@ export default function AnalisisCatClient({
       return;
     }
     setFamilias(res.data);
-  }, [esCompra, presentacionCompraId]);
+  }, []);
 
   async function elegirReferenciaPx(item: ReferenciaPxCompetenciaCompra) {
     if (!comparacionId) {
@@ -415,8 +419,13 @@ export default function AnalisisCatClient({
 
   function elegirComparacion(fila: CombinacionAnalisisCat) {
     setComparacionId(fila.id);
-    if (esCompra) setReferenciaPxId(fila.pxRefId);
-    void cargarFamilias(fila.rubro.id, fila.subrubro.id, fila.calidad.id, true);
+    if (esCompra) {
+      setReferenciaPxId(fila.pxRefId);
+      void cargarItems(fila.id, true);
+      return;
+    }
+    if (!fila.subrubro || !fila.calidad) return;
+    void cargarFamilias(fila.rubro.id, fila.subrubro.id, fila.calidad.id);
   }
 
   function alternarPresentaciones(id: string, cantidad: number) {
@@ -428,7 +437,7 @@ export default function AnalisisCatClient({
     setComparacionId(fila.id);
     setReferenciaPxId(fila.pxRefId);
     setPresentacionCompraId(presentacionId);
-    void cargarFamilias(fila.rubro.id, fila.subrubro.id, fila.calidad.id, false, presentacionId);
+    void cargarItems(fila.id, false, presentacionId);
   }
 
   async function abrirCombinacion() {
@@ -436,9 +445,12 @@ export default function AnalisisCatClient({
     setPresentacionComboIds([]);
     setRubroComboId("");
     setSubrubroComboId("");
+    setColorComboId("");
+    setTerminacionCombo("");
     setCalidadComboId("");
     setSubrubrosCombo([]);
     setModalCombinacion(true);
+    if (esCompra) void cargarColoresCombo();
     setCargandoRubrosCombo(true);
     const res = await listarRubrosParaCombinacionAction();
     setCargandoRubrosCombo(false);
@@ -453,7 +465,7 @@ export default function AnalisisCatClient({
   async function elegirRubroCombo(id: string) {
     setRubroComboId(id);
     setSubrubroComboId("");
-    setCalidadComboId("");
+    if (!esCompra) setCalidadComboId("");
     setSubrubrosCombo([]);
     setCargandoSubrubrosCombo(true);
     const res = await listarSubrubrosParaCombinacionAction({ rubroId: id });
@@ -473,8 +485,11 @@ export default function AnalisisCatClient({
         .map((presentacion) => presentacion.id),
     );
     setRubroComboId(fila.rubro.id);
-    setSubrubroComboId(fila.subrubro.id);
-    setCalidadComboId(fila.calidad.id);
+    setSubrubroComboId(fila.subrubro?.id ?? "");
+    setColorComboId(fila.color?.id ?? "");
+    setTerminacionCombo(fila.terminacion ?? "");
+    setCalidadComboId(fila.calidad?.id ?? "");
+    if (esCompra) void cargarColoresCombo();
     setSubrubrosCombo([]);
     setModalCombinacion(true);
     setCargandoRubrosCombo(true);
@@ -498,13 +513,27 @@ export default function AnalisisCatClient({
     setSubrubrosCombo(subrubros.data);
   }
 
+  async function cargarColoresCombo() {
+    const res = await listarColoresParaCombinacionAction();
+    if (!res.ok) {
+      toast.error(res.error);
+      setColoresCombo([]);
+      return;
+    }
+    setColoresCombo(res.data);
+  }
+
   async function guardarCombinacion() {
-    if (!rubroComboId || !subrubroComboId || !calidadComboId) return;
+    if (!rubroComboId) return;
+    if (!esCompra && (!subrubroComboId || !calidadComboId)) return;
     setGuardandoCombinacion(true);
     const payload = {
       rubroId: rubroComboId,
-      subrubroId: subrubroComboId,
-      calidadId: calidadComboId,
+      subrubroId: subrubroComboId || null,
+      calidadId: calidadComboId || null,
+      ...(esCompra
+        ? { colorId: colorComboId || null, terminacion: terminacionCombo || null }
+        : {}),
     };
     const res = combinacionEditandoId
       ? await editarCombinacionAnalisisCatAction({
@@ -547,8 +576,10 @@ export default function AnalisisCatClient({
     const creada = lista.data.find(
       (fila) =>
         fila.rubro.id === rubroComboId &&
-        fila.subrubro.id === subrubroComboId &&
-        fila.calidad.id === calidadComboId,
+        (fila.subrubro?.id ?? "") === subrubroComboId &&
+        (fila.color?.id ?? "") === (esCompra ? colorComboId : (fila.color?.id ?? "")) &&
+        (fila.terminacion ?? "") === (esCompra ? terminacionCombo : (fila.terminacion ?? "")) &&
+        (fila.calidad?.id ?? "") === calidadComboId,
     );
     if (creada) elegirComparacion(creada);
   }
@@ -586,6 +617,7 @@ export default function AnalisisCatClient({
       setModalItemCompra(true);
       return;
     }
+    if (!comparacion.subrubro) return;
     setModalFamilia(true);
     setCargandoDisponibles(true);
     const res = await listarFamiliasDisponiblesAnalisisCatAction({
@@ -602,7 +634,7 @@ export default function AnalisisCatClient({
   }
 
   async function confirmarFamilia(id: string) {
-    if (!comparacion) return;
+    if (!comparacion?.subrubro || !comparacion.calidad) return;
     setAsignarPendingId(id);
     const res = await asignarFamiliaCalidadAction({
       rubroId: comparacion.rubro.id,
@@ -620,7 +652,7 @@ export default function AnalisisCatClient({
   }
 
   async function quitarFamilia(id: string) {
-    if (!comparacion) return;
+    if (!comparacion?.subrubro || !comparacion.calidad) return;
     setQuitarPendingId(id);
     const res = await quitarFamiliaCalidadAction({ familiaId: id });
     setQuitarPendingId(null);
@@ -635,9 +667,7 @@ export default function AnalisisCatClient({
     if (!comparacion || !presentacionParaAgregar) return;
     setAsignarPendingId(codExt);
     const res = await asignarItemCompraAnalisisCatAction({
-      rubroId: comparacion.rubro.id,
-      subrubroId: comparacion.subrubro.id,
-      calidadId: comparacion.calidad.id,
+      combinacionId: comparacion.id,
       codExt,
       presentacionId: presentacionCompraId,
     });
@@ -647,16 +677,14 @@ export default function AnalisisCatClient({
       return;
     }
     setModalItemCompra(false);
-    await cargarFamilias(comparacion.rubro.id, comparacion.subrubro.id, comparacion.calidad.id);
+    await cargarItems(comparacion.id);
   }
 
   async function quitarItemCompra(codExt: string) {
     if (!comparacion) return;
     setQuitarPendingId(codExt);
     const res = await quitarItemCompraAnalisisCatAction({
-      rubroId: comparacion.rubro.id,
-      subrubroId: comparacion.subrubro.id,
-      calidadId: comparacion.calidad.id,
+      combinacionId: comparacion.id,
       codExt,
     });
     setQuitarPendingId(null);
@@ -664,11 +692,11 @@ export default function AnalisisCatClient({
       toast.error(res.error);
       return;
     }
-    await cargarFamilias(comparacion.rubro.id, comparacion.subrubro.id, comparacion.calidad.id);
+    await cargarItems(comparacion.id);
   }
 
   async function guardarPrioridadEstrategica(prioridad: number | null) {
-    if (!comparacion || !prioridadEditando) return;
+    if (!comparacion?.subrubro || !comparacion.calidad || !prioridadEditando) return;
     setGuardandoPrioridad(true);
     const res = await fijarPrioridadEstrategicaAction({
       familiaId: prioridadEditando.id,
@@ -683,7 +711,7 @@ export default function AnalisisCatClient({
     await cargarFamilias(comparacion.rubro.id, comparacion.subrubro.id, comparacion.calidad.id);
   }
 
-  const columnasComparacion = puedeEditar ? 4 : 3;
+  const columnasComparacion = esCompra ? (puedeEditar ? 2 : 1) : puedeEditar ? 4 : 3;
   const columnasItems = esCompra ? (puedeEditar ? 10 : 9) : puedeEditar ? 6 : 5;
   const referenciaPx = referenciasPxCompetencia.find((item) => item.id === referenciaPxId) ?? null;
   const pxListaReferencia = referenciaPx && referenciaPx.pxLista > 0 ? referenciaPx.pxLista : null;
@@ -819,9 +847,15 @@ export default function AnalisisCatClient({
                           )}
                           onClick={() => elegirComparacion(fila)}
                         >
-                          <TableCell className="celda-datos">{fila.rubro.nombre}</TableCell>
-                          <TableCell className="celda-datos">{fila.subrubro.nombre}</TableCell>
-                          <TableCell className="celda-datos">{fila.calidad.nombre}</TableCell>
+                          {esCompra ? (
+                            <TableCell className="celda-datos">{fila.texto}</TableCell>
+                          ) : (
+                            <>
+                              <TableCell className="celda-datos">{fila.rubro.nombre}</TableCell>
+                              <TableCell className="celda-datos">{fila.subrubro?.nombre ?? ""}</TableCell>
+                              <TableCell className="celda-datos">{fila.calidad?.nombre ?? ""}</TableCell>
+                            </>
+                          )}
                           {puedeEditar ? (
                             <TableCell className="celda-datos celda-datos--accion-relleno-fila">
                               <div className={TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS}>
@@ -841,8 +875,8 @@ export default function AnalisisCatClient({
                                     }
                                     aria-label={
                                       presentacionesFila.length === 0
-                                        ? `Sin presentaciones en ${fila.rubro.nombre}`
-                                        : `Presentaciones de ${fila.rubro.nombre}`
+                                        ? `Sin presentaciones en ${fila.texto}`
+                                        : `Presentaciones de ${fila.texto}`
                                     }
                                     aria-expanded={presentacionesFila.length > 0 ? abiertas : undefined}
                                     disabled={presentacionesFila.length === 0 || quitarCombinacionPendingId != null}
@@ -861,7 +895,7 @@ export default function AnalisisCatClient({
                                   size="icon"
                                   className={cn(TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS, "!h-7 !w-7 !p-1")}
                                   title="Editar"
-                                  aria-label={`Editar ${fila.rubro.nombre}`}
+                                  aria-label={`Editar ${fila.texto}`}
                                   disabled={quitarCombinacionPendingId != null}
                                   onClick={(event) => {
                                     event.stopPropagation();
@@ -876,7 +910,7 @@ export default function AnalisisCatClient({
                                   size="icon"
                                   className={cn(TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS, "!h-7 !w-7 !p-1")}
                                   title="Quitar"
-                                  aria-label={`Quitar ${fila.rubro.nombre}`}
+                                  aria-label={`Quitar ${fila.texto}`}
                                   disabled={quitarCombinacionPendingId != null}
                                   onClick={(event) => {
                                     event.stopPropagation();
@@ -1296,11 +1330,15 @@ export default function AnalisisCatClient({
           setModalCombinacion(abierto);
           if (!abierto) setCombinacionEditandoId(null);
         }}
+        atributosOpcionales={esCompra}
         rubros={rubrosCombo}
         subrubros={subrubrosCombo}
+        colores={coloresCombo}
         calidades={calidades}
         rubroId={rubroComboId}
         subrubroId={subrubroComboId}
+        colorId={colorComboId}
+        terminacion={terminacionCombo}
         calidadId={calidadComboId}
         cargandoRubros={cargandoRubrosCombo}
         cargandoSubrubros={cargandoSubrubrosCombo}
@@ -1308,8 +1346,10 @@ export default function AnalisisCatClient({
         onElegirRubro={(id) => void elegirRubroCombo(id)}
         onElegirSubrubro={(id) => {
           setSubrubroComboId(id);
-          setCalidadComboId("");
+          if (!esCompra) setCalidadComboId("");
         }}
+        onElegirColor={setColorComboId}
+        onElegirTerminacion={setTerminacionCombo}
         onElegirCalidad={setCalidadComboId}
         mostrarPresentaciones={esCompra && combinacionEditandoId != null}
         presentaciones={presentaciones}
@@ -1321,7 +1361,7 @@ export default function AnalisisCatClient({
         open={modalFamilia}
         onOpenChange={setModalFamilia}
         rubroNombre={comparacion?.rubro.nombre ?? ""}
-        subrubroNombre={comparacion?.subrubro.nombre ?? ""}
+        subrubroNombre={comparacion?.subrubro?.nombre ?? ""}
         familias={disponibles}
         cargando={cargandoDisponibles}
         pendingId={asignarPendingId}
@@ -1330,11 +1370,8 @@ export default function AnalisisCatClient({
       <AgregarItemCompraAnalisisCatModal
         open={modalItemCompra}
         onOpenChange={setModalItemCompra}
-        rubroId={comparacion?.rubro.id ?? ""}
-        subrubroId={comparacion?.subrubro.id ?? ""}
-        calidadId={comparacion?.calidad.id ?? ""}
-        rubroNombre={comparacion?.rubro.nombre ?? ""}
-        subrubroNombre={comparacion?.subrubro.nombre ?? ""}
+        combinacionId={comparacion?.id ?? ""}
+        titulo={comparacion?.texto ?? ""}
         pendingId={asignarPendingId}
         onElegir={(codExt) => void confirmarItemCompra(codExt)}
       />

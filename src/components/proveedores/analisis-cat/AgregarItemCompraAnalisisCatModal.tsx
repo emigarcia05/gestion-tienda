@@ -30,11 +30,8 @@ const FILTRO_TODOS = "todos";
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  rubroId: string;
-  subrubroId: string;
-  calidadId: string;
-  rubroNombre: string;
-  subrubroNombre: string;
+  combinacionId: string;
+  titulo: string;
   pendingId: string | null;
   onElegir: (codExt: string) => void;
 }
@@ -42,15 +39,11 @@ interface Props {
 export default function AgregarItemCompraAnalisisCatModal({
   open,
   onOpenChange,
-  rubroId,
-  subrubroId,
-  calidadId,
-  rubroNombre,
-  subrubroNombre,
+  combinacionId,
+  titulo,
   pendingId,
   onElegir,
 }: Props) {
-  const titulo = [rubroNombre, subrubroNombre].filter((parte) => parte.trim()).join(" · ");
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <AppModal
@@ -70,9 +63,7 @@ export default function AgregarItemCompraAnalisisCatModal({
           </p>
           {open ? (
             <ListaItems
-              rubroId={rubroId}
-              subrubroId={subrubroId}
-              calidadId={calidadId}
+              combinacionId={combinacionId}
               pendingId={pendingId}
               onElegir={onElegir}
             />
@@ -84,15 +75,11 @@ export default function AgregarItemCompraAnalisisCatModal({
 }
 
 function ListaItems({
-  rubroId,
-  subrubroId,
-  calidadId,
+  combinacionId,
   pendingId,
   onElegir,
 }: {
-  rubroId: string;
-  subrubroId: string;
-  calidadId: string;
+  combinacionId: string;
   pendingId: string | null;
   onElegir: (codExt: string) => void;
 }) {
@@ -136,9 +123,7 @@ function ListaItems({
     setCargando(true);
     setConsulto(true);
     const res = await buscarItemsProveedorAnalisisCatAction({
-      rubroId,
-      subrubroId,
-      calidadId,
+      combinacionId,
       q,
       ...(prov !== FILTRO_TODOS ? { proveedorId: prov } : {}),
       ...(marcaSel !== FILTRO_TODOS ? { marca: marcaSel } : {}),

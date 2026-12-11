@@ -25,7 +25,7 @@ import {
   listarNombresCatalogoProdPropios,
   nombresCatalogoProdPropio,
   SELECT_NOMBRES_CATALOGO_PROD_PROPIO,
-  whereCatalogoProdPropio,
+  whereListaProductosFiltro,
 } from "@/services/prodPropiosCatalogos.service";
 import { bultoProdTiendaValido } from "@/services/tiendaBultos.service";
 import { setProductoPropioTiendaSchema } from "@/lib/validations/productoPropioTienda";
@@ -241,10 +241,18 @@ export async function getTiendaPageData(params: {
   const fNorm = (fliaRaw ?? "").toLowerCase();
   const flia = fNorm === "no" || fNorm === "si" ? fNorm : "";
 
-  const andParts: Prisma.ProdPropioWhereInput[] = [{ habilitado: true }];
   const textFilter = filtroTexto(q, ["descripcionTienda", "codTienda"]);
-  if (textFilter.AND?.length) andParts.push(textFilter);
-  andParts.push(...whereCatalogoProdPropio({ rubro, subRubro, marca, linea, color, presentacion }));
+  const whereLista = whereListaProductosFiltro({
+    q,
+    rubro,
+    subRubro,
+    marca,
+    linea,
+    color,
+    presentacion,
+    vinculado,
+  });
+  const andParts: Prisma.ProdPropioWhereInput[] = [whereLista];
   // Filtro CX COMPRA: ítems cuyo CX PROD. apunta a una fila lista de ese proveedor (`costo_compra_cod_ext`).
   const cxCompraIdParsed = prismaCuidSchema.safeParse(cxCompra);
   if (cxCompraIdParsed.success) {
@@ -261,17 +269,6 @@ export async function getTiendaPageData(params: {
         some: { idProveedor: proveedorIdParsed.data, habilitado: true },
       },
     });
-  }
-
-  /* Filtro VINCULADO = hay CX (costo) elegido. SI = `costo_compra_cod_ext` no nulo.
-     NO = sin CX (aunque haya vínculos de proveedor); los productos propios no cuentan como «no vinculados». */
-  if (vinculado === "no") {
-    andParts.push({
-      esProductoPropio: false,
-      costoCompraCodExt: null,
-    });
-  } else if (vinculado === "si") {
-    andParts.push({ costoCompraCodExt: { not: null } });
   }
 
   /* FLIA es temporal: SI = ya tiene familia; NO = todavía no. */

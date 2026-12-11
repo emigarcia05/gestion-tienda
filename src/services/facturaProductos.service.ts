@@ -238,15 +238,20 @@ async function resolverPrioridadVentaPorCod(
   });
   if (combinaciones.length === 0) return vacio;
 
+  const combinacionesCompletas = combinaciones.filter(
+    (combo): combo is typeof combo & { idSubRubro: string; idCalidad: string } =>
+      combo.idSubRubro != null && combo.idCalidad != null,
+  );
+  if (combinacionesCompletas.length === 0) return vacio;
   const comboPorClave = new Map(
-    combinaciones.map((combo) => [
+    combinacionesCompletas.map((combo) => [
       claveCombinacionFactura(combo.idRubro, combo.idSubRubro, combo.idCalidad),
       combo,
     ]),
   );
   const familias = await prisma.prodFamilia.findMany({
     where: {
-      OR: combinaciones.map((combo) => ({
+      OR: combinacionesCompletas.map((combo) => ({
         idRubro: combo.idRubro,
         idSubRubro: combo.idSubRubro,
         idCalidad: combo.idCalidad,
@@ -286,7 +291,9 @@ async function resolverPrioridadVentaPorCod(
       combinacionId: combo.id,
       familiaId: familia.id,
       orden,
-      categoriaNombre: `${combo.rubro.nombre} · ${combo.subRubro.nombre} · ${combo.calidad.nombre}`,
+      categoriaNombre: [combo.rubro.nombre, combo.subRubro?.nombre, combo.calidad?.nombre]
+        .filter((parte): parte is string => Boolean(parte))
+        .join(" · "),
     });
     porComparacion.set(combo.id, lista);
   }

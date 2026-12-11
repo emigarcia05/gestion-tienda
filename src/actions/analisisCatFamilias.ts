@@ -13,6 +13,7 @@ import {
   familiasDisponiblesAnalisisCatSchema,
   filtrosItemCompraAnalisisCatSchema,
   buscarItemsCompraAnalisisCatSchema,
+  listarItemsCompraAnalisisCatSchema,
   asignarItemCompraAnalisisCatSchema,
   quitarItemCompraAnalisisCatSchema,
   guardarPxRefCompraAnalisisCatSchema,
@@ -29,6 +30,7 @@ import {
   crearCombinacionAnalisisCat,
   editarCombinacionAnalisisCat,
   listarCombinacionesAnalisisCat,
+  listarColoresParaCombinacion,
   listarFamiliasDisponiblesAnalisisCat,
   listarFamiliasPrioridadAnalisisCat,
   listarFiltrosItemCompraAnalisisCat,
@@ -50,6 +52,7 @@ import {
   type FiltrosItemCompraAnalisisCat,
   type ItemProveedorDisponibleAnalisisCat,
   type ItemFamiliaPresentacion,
+  type ColorAnalisisCat,
   type CombinacionAnalisisCat,
   type PresentacionFamiliaAnalisisCat,
   type RubroAnalisisCat,
@@ -110,6 +113,7 @@ export async function crearCombinacionAnalisisCatAction(raw: unknown): Promise<A
   const res = await crearCombinacionAnalisisCat(parsed.data);
   if (!res.ok) return res;
   revalidatePath(PATH);
+  revalidatePath(PATH_COMPRA);
   return { ok: true, data: undefined };
 }
 
@@ -162,13 +166,9 @@ export async function listarItemsCompraAnalisisCatAction(
   raw: unknown,
 ): Promise<ActionResult<ItemCompraAnalisisCat[]>> {
   if (!(await puedeVer())) return sinPermiso();
-  const parsed = familiasPrioridadAnalisisCatSchema.safeParse(raw);
+  const parsed = listarItemsCompraAnalisisCatSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, error: "La selección no es válida." };
-  const data = await listarItemsCompraAnalisisCat(
-    parsed.data.rubroId,
-    parsed.data.subrubroId,
-    parsed.data.calidadId,
-  );
+  const data = await listarItemsCompraAnalisisCat(parsed.data.combinacionId);
   return { ok: true, data };
 }
 
@@ -179,9 +179,7 @@ export async function buscarItemsProveedorAnalisisCatAction(
   const parsed = buscarItemsCompraAnalisisCatSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, error: "La búsqueda no es válida." };
   const data = await buscarItemsProveedorAnalisisCat(
-    parsed.data.rubroId,
-    parsed.data.subrubroId,
-    parsed.data.calidadId,
+    parsed.data.combinacionId,
     parsed.data.q,
     parsed.data.proveedorId,
     parsed.data.marca,
@@ -227,6 +225,12 @@ export async function quitarItemCompraAnalisisCatAction(raw: unknown): Promise<A
   if (!res.ok) return res;
   revalidatePath(PATH_COMPRA);
   return { ok: true, data: undefined };
+}
+
+export async function listarColoresParaCombinacionAction(): Promise<ActionResult<ColorAnalisisCat[]>> {
+  if (!(await puedeVer())) return sinPermiso();
+  const data = await listarColoresParaCombinacion();
+  return { ok: true, data };
 }
 
 export async function listarFamiliasDisponiblesAnalisisCatAction(
