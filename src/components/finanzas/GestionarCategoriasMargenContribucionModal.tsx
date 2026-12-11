@@ -95,6 +95,24 @@ function PctEnteroSoloLectura({
   );
 }
 
+function MarcacionTexto({
+  value,
+  ariaLabel,
+}: {
+  value: number;
+  ariaLabel: string;
+}) {
+  return (
+    <span
+      className="flex h-9 items-center justify-center text-center text-sm font-semibold tabular-nums"
+      aria-label={ariaLabel}
+      title="Marcación sin IVA para llegar a este M.C POND. PROM."
+    >
+      {value}%
+    </span>
+  );
+}
+
 /**
  * Entero con `%` fijo. Permite tipear cualquier dígito; al blur clampea a [min, max].
  */
@@ -334,19 +352,23 @@ export default function GestionarCategoriasMargenContribucionModal({
               menos una forma de pago habilitada.
             </p>
           )}
-          <div className={cn(GRILLA_CAT_MC_CLASS, "items-end gap-y-1 px-0.5")}>
-            <ModalMicroLabel className="row-span-2 self-end">CATEGORÍA</ModalMicroLabel>
-            <ModalMicroLabel align="center" className="col-span-2">
-              M.C POND. PROM.
-            </ModalMicroLabel>
-            <ModalMicroLabel align="center" className="col-span-2">
-              MARCACIÓN
-            </ModalMicroLabel>
-            <span className="row-span-2 sr-only">Acciones</span>
-            <ModalMicroLabel align="center">MÍN.</ModalMicroLabel>
-            <ModalMicroLabel align="center">MÁX.</ModalMicroLabel>
-            <ModalMicroLabel align="center">MÍN.</ModalMicroLabel>
-            <ModalMicroLabel align="center">MÁX.</ModalMicroLabel>
+          <div className={cn(GRILLA_CAT_MC_CLASS, "items-end")}>
+            <ModalMicroLabel className="self-end">CATEGORÍA</ModalMicroLabel>
+            <div className="col-span-2 flex flex-col items-stretch gap-0.5">
+              <ModalMicroLabel align="center">M.C POND. PROM.</ModalMicroLabel>
+              <div className="grid grid-cols-2 gap-2">
+                <ModalMicroLabel align="center">MÍN.</ModalMicroLabel>
+                <ModalMicroLabel align="center">MÁX.</ModalMicroLabel>
+              </div>
+            </div>
+            <div className="col-span-2 flex flex-col items-stretch gap-0.5">
+              <ModalMicroLabel align="center">MARCACIÓN</ModalMicroLabel>
+              <div className="grid grid-cols-2 gap-2">
+                <ModalMicroLabel align="center">MÍN.</ModalMicroLabel>
+                <ModalMicroLabel align="center">MÁX.</ModalMicroLabel>
+              </div>
+            </div>
+            <span className="sr-only">Acciones</span>
           </div>
 
           <div className="flex flex-col gap-2">
@@ -392,15 +414,13 @@ export default function GestionarCategoriasMargenContribucionModal({
                     ariaLabel={`Máximo de M.C POND. PROM. fila ${index + 1}`}
                     title="M.C POND. PROM."
                   />
-                  <PctEnteroSoloLectura
+                  <MarcacionTexto
                     value={fila.desdePct}
                     ariaLabel={`Marcación sin IVA del mínimo, fila ${index + 1}`}
-                    title="Marcación sin IVA para llegar a este M.C POND. PROM."
                   />
-                  <PctEnteroSoloLectura
+                  <MarcacionTexto
                     value={fila.hastaPct}
                     ariaLabel={`Marcación sin IVA del máximo, fila ${index + 1}`}
-                    title="Marcación sin IVA para llegar a este M.C POND. PROM."
                   />
                   <div className="flex items-center justify-center">
                     {esEditor &&

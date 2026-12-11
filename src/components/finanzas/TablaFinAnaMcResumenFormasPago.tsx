@@ -43,7 +43,7 @@ const AYUDA_COLUMNA_MC: Record<AyudaColumnaMc, { titulo: string; lineas: readonl
   ponderado: {
     titulo: "M.C POND.",
     lineas: [
-      "Toma el M.C BRUTO de CON IVA y el de SIN IVA, cada uno redondeado al entero.",
+      "Toma el M.C BRUTO de CON IVA y el de SIN IVA, cada uno al entero hacia abajo.",
       "M.C POND. = (% C/ IVA × M.C CON IVA + % S/ IVA × M.C SIN IVA) / 100.",
       "% C/ IVA es el filtro. % S/ IVA es 100 − % C/ IVA.",
       "PROM. es el promedio de los M.C POND. de las formas de pago habilitadas, aunque el filtro de la grilla oculte alguna.",

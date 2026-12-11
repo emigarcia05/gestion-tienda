@@ -447,8 +447,17 @@ export function cxFinancieroPesosMargenContribucion(
 }
 
 /**
- * Formato de ratios (0–1 → `N%`). Acepta también montos base-100 (M.C PONDERADO).
- * `escala`: `"ratio"` (default) multiplica ×100; `"base100"` redondea el valor tal cual.
+ * Entero hacia abajo. Antes se estabiliza a 6 decimales para que un 19,999999
+ * de coma flotante no baje a 19.
+ */
+function enteroHaciaAbajoMargenContribucion(pct: number): number {
+  return Math.floor(Math.round(pct * 1_000_000) / 1_000_000);
+}
+
+/**
+ * Formato de ratios (0–1 → `N%`). Acepta también montos base-100 (M.C NETO).
+ * `escala`: `"ratio"` (default) multiplica ×100; `"base100"` toma el valor tal cual.
+ * El entero es hacia abajo.
  */
 export function fmtCeldaMontoMargenContribucion(
   valor: number | null | undefined,
@@ -456,7 +465,7 @@ export function fmtCeldaMontoMargenContribucion(
 ): string {
   if (valor == null || Number.isNaN(valor)) return "—";
   const pct = escala === "ratio" ? valor * 100 : valor;
-  return `${Math.round(pct).toLocaleString("es-AR")}%`;
+  return `${enteroHaciaAbajoMargenContribucion(pct).toLocaleString("es-AR")}%`;
 }
 
 /** Celda con dos valores `a | b` (p. ej. `3% | 17%`); `—` si no hay ninguno. */
@@ -522,7 +531,7 @@ export function mcPonderadoMargenContribucionPorFormaPago(
 
 /**
  * M.C. PONDERADO (puntos porcentuales) según la participación de ventas.
- * Usa el M.C. ya redondeado al entero que muestra la celda.
+ * Usa el M.C. ya llevado al entero hacia abajo que muestra la celda.
  * `participacion*Pct` son enteros que suman 100.
  */
 export function mcMezclaVentasPct(
@@ -533,8 +542,8 @@ export function mcMezclaVentasPct(
 ): number | null {
   if (mcConIva == null || mcSinIva == null) return null;
   if (!Number.isFinite(mcConIva) || !Number.isFinite(mcSinIva)) return null;
-  const con = Math.round(mcConIva * 100);
-  const sin = Math.round(mcSinIva * 100);
+  const con = enteroHaciaAbajoMargenContribucion(mcConIva * 100);
+  const sin = enteroHaciaAbajoMargenContribucion(mcSinIva * 100);
   return (
     (participacionConIvaPct / 100) * con + (participacionSinIvaPct / 100) * sin
   );

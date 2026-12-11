@@ -29,6 +29,8 @@ export type PorcentajeEnteroMaskInputProps = NativeInputProps & {
   onEmpty?: () => void;
   /** `%` pegado al número dentro del texto (p. ej. `60%`) en lugar del sufijo alineado a la derecha. */
   sufijoEnTexto?: boolean;
+  /** Etiqueta fija a la izquierda del valor. No se usa como placeholder. */
+  etiqueta?: string;
   inputClassName?: string;
 };
 
@@ -85,6 +87,7 @@ export default function PorcentajeEnteroMaskInput({
   emptyWhenNull = false,
   onEmpty,
   sufijoEnTexto = false,
+  etiqueta,
   inputClassName,
   className,
   disabled,
@@ -136,6 +139,11 @@ export default function PorcentajeEnteroMaskInput({
 
   return (
     <div className={cn("input-mascara-sufijo w-full min-w-0", className)}>
+      {etiqueta ? (
+        <span className="min-w-0 truncate font-bold text-muted-foreground">
+          {etiqueta}
+        </span>
+      ) : null}
       <input
         type="text"
         data-slot="input"
@@ -252,7 +260,8 @@ export default function PorcentajeEnteroMaskInput({
           applyValue(parsed);
         }}
         className={cn(
-          "min-h-0 min-w-0 flex-1 border-0 bg-transparent px-1 py-0 text-center text-sm tabular-nums shadow-none outline-none",
+          "min-h-0 min-w-0 border-0 bg-transparent px-1 py-0 text-center text-sm tabular-nums shadow-none outline-none",
+          etiqueta ? "w-14 shrink-0 text-right" : "flex-1",
           "focus-visible:ring-0 focus-visible:outline-none",
           disabled && "cursor-not-allowed opacity-50",
           inputClassName
