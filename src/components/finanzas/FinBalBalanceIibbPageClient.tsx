@@ -41,6 +41,7 @@ import {
 } from "@/components/ui/table";
 import { APP_ROUTES } from "@/lib/appRoutes";
 import { fmtCx, hrefCxMercVend } from "@/lib/balCxMercVend";
+import { etiquetaMesEstPorProd } from "@/lib/estPorProdPeriodo";
 import { formatIsoYmdDdMmYyyyArgentina } from "@/lib/fechaArgentina";
 import {
   TABLE_ROW_ACTION_ICON_CLASS,
@@ -55,6 +56,13 @@ import type {
 } from "@/services/balIibb.service";
 
 const BASE_PATH = APP_ROUTES.finanzas.balance.balanceIibb;
+
+const FILTRO_VACIO = "todos";
+
+const MESES_FILTRO = Array.from({ length: 12 }, (_, i) => {
+  const mes = i + 1;
+  return { value: String(mes), label: etiquetaMesEstPorProd(mes).toLocaleUpperCase("es-AR") };
+});
 
 const TD_NUM = "celda-datos celda-numero tabular-nums text-right";
 
@@ -83,20 +91,59 @@ function claseImporte(n: number) {
   return cn(TD_NUM, n < 0 && "text-destructive");
 }
 
+function etiquetaTotal(mes: number | null, anio: number | null): string {
+  if (mes != null && anio != null) return "TOTAL DEL MES";
+  if (anio != null) return "TOTAL DEL AÑO";
+  return "TOTAL";
+}
+
+function ColgroupSaldosIibb() {
+  return (
+    <colgroup>
+      <col className="w-[28%]" />
+      <col className="w-[24%]" />
+      <col className="w-[24%]" />
+      <col className="w-[24%]" />
+    </colgroup>
+  );
+}
+
 export default function FinBalBalanceIibbPageClient({
   data,
   saldosMensuales,
   esEditor,
 }: Props) {
   const router = useRouter();
-  const { filas, filtros, periodoDefault } = data;
+  const { filas, filtros } = data;
+  const saldosVisibles = saldosMensuales.filter((fila) => {
+    const anioFila = Number(fila.periodo.slice(0, 4));
+    const mesFila = Number(fila.periodo.slice(5, 7));
+    if (filtros.anio != null && anioFila !== filtros.anio) return false;
+    if (filtros.mes != null && mesFila !== filtros.mes) return false;
+    return true;
+  });
+  const totalesSaldos = saldosVisibles.reduce(
+    (acc, fila) => {
+      acc.debito += fila.debito;
+      acc.saldo += fila.saldo;
+      return acc;
+    },
+    { debito: 0, saldo: 0 }
+  );
+  const acumuladoVisible = saldosVisibles[0]?.saldoAcumulado ?? 0;
+  const etiquetaPie = etiquetaTotal(filtros.mes, filtros.anio);
   const [vista, setVista] = useState<VistaBalanceIibb>("saldos");
   const [comprobanteVtaIdVer, setComprobanteVtaIdVer] = useState<string | null>(null);
   const [ajusteParaEliminar, setAjusteParaEliminar] = useState<FilaBalanceIibb | null>(null);
   const [eliminando, setEliminando] = useState(false);
 
-  function irAPeriodo(periodo: string) {
-    router.push(hrefCxMercVend(BASE_PATH, periodo === periodoDefault ? {} : { periodo }));
+  function irAFiltros(mes: number | null, anio: number | null) {
+    router.push(
+      hrefCxMercVend(BASE_PATH, {
+        mes: mes == null ? "" : String(mes),
+        anio: anio == null ? "" : String(anio),
+      })
+    );
   }
 
   async function handleConfirmarBorrado() {
@@ -146,22 +193,26 @@ export default function FinBalBalanceIibbPageClient({
         </>
       }
       filters={
-        vista === "detalle" ? (
         <FilterBar className="filtros-contenedor-tienda bg-card">
           <FilterRowSelection>
             <FilaFiltrosDesplegables columnas={5}>
               <FiltroIndividualContainer
                 className={FILTER_SELECT_WRAPPER_CLASS}
-                activo={filtros.periodo !== periodoDefault}
-                onLimpiar={() => irAPeriodo(periodoDefault)}
+                activo={filtros.mes != null}
+                onLimpiar={() => irAFiltros(null, filtros.anio)}
               >
-                <Select value={filtros.periodo} onValueChange={irAPeriodo}>
+                <Select
+                  value={filtros.mes == null ? FILTRO_VACIO : String(filtros.mes)}
+                  onValueChange={(value) =>
+                    irAFiltros(value === FILTRO_VACIO ? null : Number(value), filtros.anio)
+                  }
+                >
                   <SelectTrigger
-                    id="filtro-balance-iibb-fecha"
+                    id="filtro-balance-iibb-mes"
                     className={SELECT_TRIGGER_FILTER_CLASS}
-                    aria-label="Fecha"
+                    aria-label="Mes"
                   >
-                    <SelectValue placeholder="FECHA" />
+                    <SelectValue placeholder="MES" />
                   </SelectTrigger>
                   <SelectContent
                     position="popper"
@@ -169,32 +220,61 @@ export default function FinBalBalanceIibbPageClient({
                     align="start"
                     className="select-content-filtro max-h-60"
                   >
-                    {data.periodos.map((p) => (
-                      <SelectItem key={p.value} value={p.value}>
-                        {p.label}
+                    <SelectItem value={FILTRO_VACIO}>MES</SelectItem>
+                    {MESES_FILTRO.map((mes) => (
+                      <SelectItem key={mes.value} value={mes.value}>
+                        {mes.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </FiltroIndividualContainer>
+              <FiltroIndividualContainer
+                className={FILTER_SELECT_WRAPPER_CLASS}
+                activo={filtros.anio != null}
+                onLimpiar={() => irAFiltros(filtros.mes, null)}
+              >
+                <Select
+                  value={filtros.anio == null ? FILTRO_VACIO : String(filtros.anio)}
+                  onValueChange={(value) =>
+                    irAFiltros(filtros.mes, value === FILTRO_VACIO ? null : Number(value))
+                  }
+                >
+                  <SelectTrigger
+                    id="filtro-balance-iibb-anio"
+                    className={SELECT_TRIGGER_FILTER_CLASS}
+                    aria-label="Año"
+                  >
+                    <SelectValue placeholder="AÑO" />
+                  </SelectTrigger>
+                  <SelectContent
+                    position="popper"
+                    side="bottom"
+                    align="start"
+                    className="select-content-filtro max-h-60"
+                  >
+                    <SelectItem value={FILTRO_VACIO}>AÑO</SelectItem>
+                    {data.anios.map((anio) => (
+                      <SelectItem key={anio} value={String(anio)}>
+                        {anio}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </FiltroIndividualContainer>
               <div className={cn(FILTER_INLINE_ACTION_SLOT_CLASS, "col-span-2 gap-2")}>
-                <LimpiarFiltrosButton onClick={() => irAPeriodo(periodoDefault)} />
+                <LimpiarFiltrosButton onClick={() => irAFiltros(null, null)} />
               </div>
             </FilaFiltrosDesplegables>
           </FilterRowSelection>
         </FilterBar>
-      ) : undefined
       }
     >
       {vista === "saldos" ? (
-        <div className="contenedor-tabla-gestion flex min-h-0 flex-1 flex-col overflow-hidden">
+        <div className="contenedor-tabla-gestion contenedor-tabla-gestion--pie-fijo flex min-h-0 flex-1 flex-col overflow-hidden">
+          <div className="contenedor-tabla-gestion--pie-fijo-scroll">
           <Table variant="compact" className="tabla-gestion-compacta w-full">
-            <colgroup>
-              <col className="w-[28%]" />
-              <col className="w-[24%]" />
-              <col className="w-[24%]" />
-              <col className="w-[24%]" />
-            </colgroup>
+            <ColgroupSaldosIibb />
             <TableHeader>
               <TableRow>
                 <TableHead>MES - AÑO</TableHead>
@@ -204,10 +284,10 @@ export default function FinBalBalanceIibbPageClient({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {saldosMensuales.length === 0 ? (
+              {saldosVisibles.length === 0 ? (
                 <EmptyTableRow colSpan={4} message="No hay meses de IIBB registrados." />
               ) : (
-                saldosMensuales.map((fila) => (
+                saldosVisibles.map((fila) => (
                   <TableRow key={fila.periodo}>
                     <TableCell className="celda-datos font-medium">{fila.etiqueta}</TableCell>
                     <TableCell className={claseImporte(fila.debito)}>{fmtCx(fila.debito)}</TableCell>
@@ -220,6 +300,26 @@ export default function FinBalBalanceIibbPageClient({
               )}
             </TableBody>
           </Table>
+          </div>
+          <div className="contenedor-tabla-gestion--pie-fijo-pie">
+            <Table variant="compact" className="tabla-gestion-compacta w-full">
+              <ColgroupSaldosIibb />
+              <TableFooter>
+                <TableRow className="hover:bg-transparent">
+                  <TableCell className="celda-datos font-bold uppercase">{etiquetaPie}</TableCell>
+                  <TableCell className={cn(claseImporte(totalesSaldos.debito), "font-bold")}>
+                    {fmtCx(totalesSaldos.debito)}
+                  </TableCell>
+                  <TableCell className={cn(claseImporte(totalesSaldos.saldo), "font-bold")}>
+                    {fmtCx(totalesSaldos.saldo)}
+                  </TableCell>
+                  <TableCell className={cn(claseImporte(acumuladoVisible), "font-bold")}>
+                    {fmtCx(acumuladoVisible)}
+                  </TableCell>
+                </TableRow>
+              </TableFooter>
+            </Table>
+          </div>
         </div>
       ) : (
       <div className="contenedor-tabla-gestion contenedor-tabla-gestion--pie-fijo flex min-h-0 flex-1 flex-col overflow-hidden">
@@ -238,7 +338,7 @@ export default function FinBalBalanceIibbPageClient({
           </TableHeader>
           <TableBody>
             {filas.length === 0 ? (
-              <EmptyTableRow colSpan={6} message="No hay movimientos de IIBB en este mes." />
+              <EmptyTableRow colSpan={6} message="No hay movimientos de IIBB." />
             ) : (
               filas.map((f) => (
                 <TableRow key={f.id}>
@@ -284,7 +384,7 @@ export default function FinBalBalanceIibbPageClient({
             <TableFooter>
               <TableRow className="hover:bg-transparent">
                 <TableCell colSpan={3} className="celda-datos font-bold uppercase">
-                  TOTAL DEL MES
+                  {etiquetaPie}
                 </TableCell>
                 <TableCell className={cn(claseImporte(data.totalDebito), "font-bold")}>
                   {fmtCx(data.totalDebito)}

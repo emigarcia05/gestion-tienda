@@ -1,10 +1,10 @@
 import { z } from "zod";
-import { periodoCxMercVendSchema } from "@/lib/validations/balCxMercaderia";
 import { prismaCuidSchema } from "@/lib/validations/common";
 
-/** Query params de Finanzas · Balance · Balance IIBB. */
+/** Query params de Finanzas · Balance · Balance IIBB. Mes y año son opcionales. */
 export const balIibbParamsSchema = z.object({
-  periodo: periodoCxMercVendSchema,
+  mes: z.string().trim().optional(),
+  anio: z.string().trim().optional(),
 });
 
 /** IIBB solo tiene débito: el ajuste suma (+) o resta (−). */

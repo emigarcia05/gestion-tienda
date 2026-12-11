@@ -88,8 +88,10 @@ export interface BalanceIvaData {
   saldoFinal: number;
   /** Años del libro, del más reciente al más antiguo (incluye el año calendario actual). */
   anios: number[];
-  /** `null` = ese filtro no está aplicado. */
-  filtros: { mes: number | null; anio: number | null };
+  /** Año calendario AR. No se escribe en la URL. */
+  anioDefault: number;
+  /** El año siempre está aplicado. `mes` null = los doce meses de ese año. */
+  filtros: { mes: number | null; anio: number };
 }
 
 function parseMesFiltroBalIva(raw: string | undefined): number | null {
@@ -115,29 +117,18 @@ function aniosFiltroBalIva(minFecha: Date | null, maxFecha: Date | null, actualA
   return out;
 }
 
-function whereFechaBalIva(
-  mes: number | null,
-  anio: number | null,
-  anios: number[]
-): Prisma.BalIvaWhereInput {
-  if (mes != null && anio != null) return { fecha: rangoFechaPeriodoCx({ mes, anio }) };
-  if (anio != null) {
-    return {
-      fecha: {
-        gte: new Date(Date.UTC(anio, 0, 1)),
-        lt: new Date(Date.UTC(anio + 1, 0, 1)),
-      },
-    };
-  }
-  if (mes != null) {
-    return { OR: anios.map((y) => ({ fecha: rangoFechaPeriodoCx({ mes, anio: y }) })) };
-  }
-  return {};
+function whereFechaBalIva(mes: number | null, anio: number): Prisma.BalIvaWhereInput {
+  if (mes != null) return { fecha: rangoFechaPeriodoCx({ mes, anio }) };
+  return {
+    fecha: {
+      gte: new Date(Date.UTC(anio, 0, 1)),
+      lt: new Date(Date.UTC(anio + 1, 0, 1)),
+    },
+  };
 }
 
-/** Inicio del rango cuando el filtro tiene un límite inferior (año, o mes y año). */
-function inicioFiltroBalIva(mes: number | null, anio: number | null): Date | null {
-  if (anio == null) return null;
+/** Primer instante del rango (1 de enero del año, o el día 1 del mes elegido). */
+function inicioFiltroBalIva(mes: number | null, anio: number): Date {
   if (mes != null) return rangoFechaPeriodoCx({ mes, anio }).gte;
   return new Date(Date.UTC(anio, 0, 1));
 }
@@ -154,21 +145,19 @@ export async function listarBalanceIvaData(raw: {
 }): Promise<BalanceIvaData> {
   const parsed = balIvaParamsSchema.safeParse(raw);
   const mes = parseMesFiltroBalIva(parsed.success ? parsed.data.mes : undefined);
-  const anio = parseAnioFiltroBalIva(parsed.success ? parsed.data.anio : undefined);
   const actual = mesAnioCalendarioArgentina();
+  const anio = parseAnioFiltroBalIva(parsed.success ? parsed.data.anio : undefined) ?? actual.anio;
   const agg = await prisma.balIva.aggregate({ _min: { fecha: true }, _max: { fecha: true } });
   const anios = aniosFiltroBalIva(agg._min.fecha, agg._max.fecha, actual.anio);
   const inicio = inicioFiltroBalIva(mes, anio);
 
   const [anteriores, rows] = await Promise.all([
-    inicio
-      ? prisma.balIva.aggregate({
-          where: { fecha: { lt: inicio } },
-          _sum: { debito: true, credito: true },
-        })
-      : Promise.resolve({ _sum: { debito: null, credito: null } }),
+    prisma.balIva.aggregate({
+      where: { fecha: { lt: inicio } },
+      _sum: { debito: true, credito: true },
+    }),
     prisma.balIva.findMany({
-      where: whereFechaBalIva(mes, anio, anios),
+      where: whereFechaBalIva(mes, anio),
       orderBy: [{ fecha: "asc" }, { createdAt: "asc" }, { id: "asc" }],
       select: SELECT_FILA_BAL_IVA,
     }),
@@ -204,6 +193,7 @@ export async function listarBalanceIvaData(raw: {
     totalCredito,
     saldoFinal: saldo,
     anios,
+    anioDefault: actual.anio,
     filtros: { mes, anio },
   };
 }

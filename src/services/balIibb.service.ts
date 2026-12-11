@@ -3,20 +3,12 @@
  * Sin crédito: el saldo no se persiste, saldo = Σ débito acumulado en orden fecha → alta.
  */
 import { Prisma, type OrigenBalIibb } from "@prisma/client";
-import {
-  clavePeriodoEstPorProd,
-  etiquetaMesEstPorProd,
-  parseClavePeriodoEstPorProd,
-} from "@/lib/estPorProdPeriodo";
+import { etiquetaMesEstPorProd } from "@/lib/estPorProdPeriodo";
 import { isoYmdFromPrismaDateOnly, prismaDateOnlyFromIsoYmd } from "@/lib/fechaArgentina";
 import { prisma } from "@/lib/prisma";
 import { balIibbParamsSchema, type CrearAjusteBalIibbInput } from "@/lib/validations/balIibb";
 import type { ServiceResult } from "@/types/service.types";
-import {
-  opcionesPeriodoCx,
-  rangoFechaPeriodoCx,
-  type OpcionFiltroCxMercVend,
-} from "@/services/balCxMercaderia.service";
+import { rangoFechaPeriodoCx } from "@/services/balCxMercaderia.service";
 import { mesAnioCalendarioArgentina } from "@/services/finBalGastoMensualBalance.service";
 
 export interface FilaBalanceIibb {
@@ -29,7 +21,7 @@ export interface FilaBalanceIibb {
   /** Comprobante y receptor (sin el tipo). */
   descripcion: string;
   debito: number;
-  /** Saldo acumulado tras este movimiento, solo con los movimientos del mes. */
+  /** Saldo acumulado tras este movimiento, solo con los movimientos del filtro. */
   saldo: number;
   /** Venta / NC que generó la fila (botón VER); `null` en ajustes. */
   comprobanteVtaId: string | null;
@@ -38,14 +30,14 @@ export interface FilaBalanceIibb {
 export interface BalanceIibbData {
   /** Más reciente primero; `saldo` de cada fila acumulado en orden cronológico. */
   filas: FilaBalanceIibb[];
-  /** Saldo acumulado de todos los movimientos anteriores al mes elegido. */
+  /** Saldo acumulado de los movimientos anteriores al rango, cuando el filtro tiene año. */
   saldoInicial: number;
   totalDebito: number;
   saldoFinal: number;
-  periodos: OpcionFiltroCxMercVend[];
-  /** Mes calendario AR actual (`YYYY-MM`): valor al limpiar FECHA. */
-  periodoDefault: string;
-  filtros: { periodo: string };
+  /** Años del libro, del más reciente al más antiguo (incluye el año calendario actual). */
+  anios: number[];
+  /** `null` = ese filtro no está aplicado. */
+  filtros: { mes: number | null; anio: number | null };
 }
 
 function etiquetaMovimiento(origen: OrigenBalIibb, debito: number): string {
@@ -53,19 +45,72 @@ function etiquetaMovimiento(origen: OrigenBalIibb, debito: number): string {
   return debito < 0 ? "NOTA CREDITO" : "VENTA";
 }
 
-export async function listarBalanceIibbData(raw: { periodo?: string }): Promise<BalanceIibbData> {
-  const actual = mesAnioCalendarioArgentina();
-  const periodoDefault = clavePeriodoEstPorProd(actual.mes, actual.anio);
-  const parsed = balIibbParamsSchema.safeParse({ periodo: raw.periodo || periodoDefault });
-  const periodo =
-    (parsed.success ? parseClavePeriodoEstPorProd(parsed.data.periodo) : null) ?? actual;
-  const rango = rangoFechaPeriodoCx(periodo);
+function parseMesFiltroBalIibb(raw: string | undefined): number | null {
+  if (!raw) return null;
+  const n = Number(raw);
+  return Number.isInteger(n) && n >= 1 && n <= 12 ? n : null;
+}
 
-  const [agg, anteriores, rows] = await Promise.all([
-    prisma.balIibb.aggregate({ _min: { fecha: true }, _max: { fecha: true } }),
-    prisma.balIibb.aggregate({ where: { fecha: { lt: rango.gte } }, _sum: { debito: true } }),
+function parseAnioFiltroBalIibb(raw: string | undefined): number | null {
+  if (!raw) return null;
+  const n = Number(raw);
+  return Number.isInteger(n) && n >= 1900 && n <= 2200 ? n : null;
+}
+
+function aniosFiltroBalIibb(minFecha: Date | null, maxFecha: Date | null, actualAnio: number): number[] {
+  const min = minFecha ? minFecha.getUTCFullYear() : actualAnio;
+  const maxData = maxFecha ? maxFecha.getUTCFullYear() : actualAnio;
+  const hasta = Math.max(min, maxData, actualAnio);
+  const desde = Math.min(min, maxData, actualAnio);
+  const out: number[] = [];
+  for (let anio = hasta; anio >= desde; anio -= 1) out.push(anio);
+  return out;
+}
+
+function whereFechaBalIibb(
+  mes: number | null,
+  anio: number | null,
+  anios: number[]
+): Prisma.BalIibbWhereInput {
+  if (mes != null && anio != null) return { fecha: rangoFechaPeriodoCx({ mes, anio }) };
+  if (anio != null) {
+    return {
+      fecha: {
+        gte: new Date(Date.UTC(anio, 0, 1)),
+        lt: new Date(Date.UTC(anio + 1, 0, 1)),
+      },
+    };
+  }
+  if (mes != null) {
+    return { OR: anios.map((y) => ({ fecha: rangoFechaPeriodoCx({ mes, anio: y }) })) };
+  }
+  return {};
+}
+
+function inicioFiltroBalIibb(mes: number | null, anio: number | null): Date | null {
+  if (anio == null) return null;
+  if (mes != null) return rangoFechaPeriodoCx({ mes, anio }).gte;
+  return new Date(Date.UTC(anio, 0, 1));
+}
+
+export async function listarBalanceIibbData(raw: {
+  mes?: string;
+  anio?: string;
+}): Promise<BalanceIibbData> {
+  const parsed = balIibbParamsSchema.safeParse(raw);
+  const mes = parseMesFiltroBalIibb(parsed.success ? parsed.data.mes : undefined);
+  const anio = parseAnioFiltroBalIibb(parsed.success ? parsed.data.anio : undefined);
+  const actual = mesAnioCalendarioArgentina();
+  const agg = await prisma.balIibb.aggregate({ _min: { fecha: true }, _max: { fecha: true } });
+  const anios = aniosFiltroBalIibb(agg._min.fecha, agg._max.fecha, actual.anio);
+  const inicio = inicioFiltroBalIibb(mes, anio);
+
+  const [anteriores, rows] = await Promise.all([
+    inicio
+      ? prisma.balIibb.aggregate({ where: { fecha: { lt: inicio } }, _sum: { debito: true } })
+      : Promise.resolve({ _sum: { debito: null } }),
     prisma.balIibb.findMany({
-      where: { fecha: rango },
+      where: whereFechaBalIibb(mes, anio, anios),
       orderBy: [{ fecha: "asc" }, { createdAt: "asc" }, { id: "asc" }],
       select: { id: true, origen: true, fecha: true, descripcion: true, debito: true, comprobanteVtaId: true },
     }),
@@ -95,9 +140,8 @@ export async function listarBalanceIibbData(raw: { periodo?: string }): Promise<
     saldoInicial,
     totalDebito,
     saldoFinal: saldo,
-    periodos: opcionesPeriodoCx(agg._min.fecha, agg._max.fecha, actual),
-    periodoDefault,
-    filtros: { periodo: clavePeriodoEstPorProd(periodo.mes, periodo.anio) },
+    anios,
+    filtros: { mes, anio },
   };
 }
 

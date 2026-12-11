@@ -43,6 +43,7 @@ import {
 } from "@/components/ui/table";
 import { APP_ROUTES } from "@/lib/appRoutes";
 import {
+  accionEquilibrioRelacionIva,
   estadoObjetivoRelacionIva,
   ETIQUETA_OBJETIVO_RELACION_IVA,
   relacionIvaPct,
@@ -126,14 +127,30 @@ function etiquetaTotal(mes: number | null, anio: number | null): string {
 function ColgroupSaldosIva() {
   return (
     <colgroup>
-      <col className="w-[18%]" />
       <col className="w-[14%]" />
       <col className="w-[12%]" />
       <col className="w-[14%]" />
-      <col className="w-[14%]" />
-      <col className="w-[14%]" />
-      <col className="w-[14%]" />
+      <col className="w-[10%]" />
+      <col className="w-[12%]" />
+      <col className="w-[12%]" />
+      <col className="w-[13%]" />
+      <col className="w-[13%]" />
     </colgroup>
+  );
+}
+
+function CeldaAccionIva({ debito, credito, objetivo }: {
+  debito: number;
+  credito: number;
+  objetivo: RangoRelacionObjetivoIva | null;
+}) {
+  const accion = accionEquilibrioRelacionIva(debito, credito, objetivo);
+  if (!accion) return <TableCell className="celda-datos" />;
+  return (
+    <TableCell className="celda-datos px-2 py-1 leading-tight">
+      <span className="block font-semibold tabular-nums">{fmtCx(accion.monto)}</span>
+      <span className="block text-[0.65rem] font-semibold">{accion.etiqueta}</span>
+    </TableCell>
   );
 }
 
@@ -157,7 +174,7 @@ export default function FinBalBalanceIvaPageClient({
   const saldosVisibles = saldosMensuales.filter((fila) => {
     const anioFila = Number(fila.periodo.slice(0, 4));
     const mesFila = Number(fila.periodo.slice(5, 7));
-    if (filtros.anio != null && anioFila !== filtros.anio) return false;
+    if (anioFila !== filtros.anio) return false;
     if (filtros.mes != null && mesFila !== filtros.mes) return false;
     return true;
   });
@@ -180,11 +197,11 @@ export default function FinBalBalanceIvaPageClient({
   const [eliminando, setEliminando] = useState(false);
   const [objetivoAbierto, setObjetivoAbierto] = useState(false);
 
-  function irAFiltros(mes: number | null, anio: number | null) {
+  function irAFiltros(mes: number | null, anio: number) {
     router.push(
       hrefCxMercVend(BASE_PATH, {
         mes: mes == null ? "" : String(mes),
-        anio: anio == null ? "" : String(anio),
+        anio: anio === data.anioDefault ? "" : String(anio),
       })
     );
   }
@@ -282,14 +299,12 @@ export default function FinBalBalanceIvaPageClient({
               </FiltroIndividualContainer>
               <FiltroIndividualContainer
                 className={FILTER_SELECT_WRAPPER_CLASS}
-                activo={filtros.anio != null}
-                onLimpiar={() => irAFiltros(filtros.mes, null)}
+                activo={filtros.anio !== data.anioDefault}
+                onLimpiar={() => irAFiltros(filtros.mes, data.anioDefault)}
               >
                 <Select
-                  value={filtros.anio == null ? FILTRO_VACIO : String(filtros.anio)}
-                  onValueChange={(value) =>
-                    irAFiltros(filtros.mes, value === FILTRO_VACIO ? null : Number(value))
-                  }
+                  value={String(filtros.anio)}
+                  onValueChange={(value) => irAFiltros(filtros.mes, Number(value))}
                 >
                   <SelectTrigger
                     id="filtro-balance-iva-anio"
@@ -304,7 +319,6 @@ export default function FinBalBalanceIvaPageClient({
                     align="start"
                     className="select-content-filtro max-h-60"
                   >
-                    <SelectItem value={FILTRO_VACIO}>AÑO</SelectItem>
                     {data.anios.map((anio) => (
                       <SelectItem key={anio} value={String(anio)}>
                         {anio}
@@ -314,7 +328,7 @@ export default function FinBalBalanceIvaPageClient({
                 </Select>
               </FiltroIndividualContainer>
               <div className={cn(FILTER_INLINE_ACTION_SLOT_CLASS, "col-span-2 gap-2")}>
-                <LimpiarFiltrosButton onClick={() => irAFiltros(null, null)} />
+                <LimpiarFiltrosButton onClick={() => irAFiltros(null, data.anioDefault)} />
               </div>
             </FilaFiltrosDesplegables>
           </FilterRowSelection>
@@ -330,6 +344,7 @@ export default function FinBalBalanceIvaPageClient({
                 <TableRow>
                   <TableHead>MES - AÑO</TableHead>
                   <TableHead>OBJETIVO</TableHead>
+                  <TableHead>ACCIÓN</TableHead>
                   <TableHead className="text-right">RELACIÓN</TableHead>
                   <TableHead className="text-right">DÉBITO</TableHead>
                   <TableHead className="text-right">CRÉDITO</TableHead>
@@ -339,7 +354,7 @@ export default function FinBalBalanceIvaPageClient({
               </TableHeader>
               <TableBody>
                 {saldosVisibles.length === 0 ? (
-                  <EmptyTableRow colSpan={7} message="No hay meses de IVA registrados." />
+                  <EmptyTableRow colSpan={8} message="No hay meses de IVA registrados." />
                 ) : (
                   saldosVisibles.map((fila) => {
                     const objetivo = estadoObjetivoRelacionIva(fila.relacionPct, relacionObjetivo);
@@ -349,6 +364,11 @@ export default function FinBalBalanceIvaPageClient({
                       <TableCell className={claseObjetivo(objetivo)}>
                         {objetivo ? ETIQUETA_OBJETIVO_RELACION_IVA[objetivo] : ""}
                       </TableCell>
+                      <CeldaAccionIva
+                        debito={fila.debito}
+                        credito={fila.credito}
+                        objetivo={relacionObjetivo}
+                      />
                       <TableCell className={claseRelacion(fila.relacionPct)}>
                         {textoRelacion(fila.relacionPct)}
                       </TableCell>
@@ -374,6 +394,11 @@ export default function FinBalBalanceIvaPageClient({
                   <TableCell className={cn(claseObjetivo(objetivoTotales), "font-bold")}>
                     {objetivoTotales ? ETIQUETA_OBJETIVO_RELACION_IVA[objetivoTotales] : ""}
                   </TableCell>
+                  <CeldaAccionIva
+                    debito={totalesSaldos.debito}
+                    credito={totalesSaldos.credito}
+                    objetivo={relacionObjetivo}
+                  />
                   <TableCell className={cn(claseRelacion(relacionTotalesSaldos), "font-bold")}>
                     {textoRelacion(relacionTotalesSaldos)}
                   </TableCell>

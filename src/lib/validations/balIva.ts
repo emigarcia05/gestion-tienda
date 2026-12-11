@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { prismaCuidSchema } from "@/lib/validations/common";
 
-/** Query params de Finanzas · Balance · Balance IVA. Mes y año son opcionales. */
+/** Query params de Finanzas · Balance · Balance IVA. El mes es opcional; el año, si falta, es el año en curso. */
 export const balIvaParamsSchema = z.object({
   mes: z.string().trim().optional(),
   anio: z.string().trim().optional(),
