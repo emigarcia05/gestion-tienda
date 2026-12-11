@@ -39,6 +39,7 @@ import {
   validarContinuidadRangosMcCategorias,
 } from "@/lib/finAnaMcCategorias";
 import {
+  guardarDescuentoMargenContribucionAction,
   listarFinAnaMcCategoriasAction,
   reemplazarFinAnaMcCategoriasAction,
 } from "@/actions/finAnaMargenContribucion";
@@ -57,9 +58,6 @@ import {
 import type { FinAnaMcCategoriaItem } from "@/lib/finAnaMcCategorias";
 import type { FinAnaCosFinaItem } from "@/services/finAnaCosFina.service";
 import type { DescuentosMargenContribucionMap } from "@/services/margenContribucionDesc.service";
-import { guardarDescuentoMargenContribucionAction } from "@/actions/finAnaMargenContribucion";
-import { toast } from "sonner";
-
 /** Espera tras el último dígito antes de guardar el DESC. (evita guardar cada tecla). */
 const DESCUENTO_GUARDADO_DEBOUNCE_MS = 500;
 
