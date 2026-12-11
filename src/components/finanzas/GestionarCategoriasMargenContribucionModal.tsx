@@ -323,10 +323,10 @@ export default function GestionarCategoriasMargenContribucionModal({
       >
         <div className="flex flex-col gap-3">
           <p className="text-xs text-muted-foreground">
-            MÍN y MÁX son el M.C POND. PROM. de las formas de pago habilitadas.
-            MARC. es la marcación sin IVA, solo lectura, para llegar a ese
-            límite. El mínimo de una categoría nueva es el máximo de la
-            anterior, y ese número pertenece a la nueva.
+            M.C POND. PROM. se escribe. MARCACIÓN es la marcación sin IVA
+            calculada para llegar a ese margen. El mínimo de una categoría
+            nueva es el máximo de la anterior, y ese número pertenece a la
+            nueva.
           </p>
           {escala ? null : (
             <p className="text-xs text-destructive">
@@ -334,13 +334,19 @@ export default function GestionarCategoriasMargenContribucionModal({
               menos una forma de pago habilitada.
             </p>
           )}
-          <div className={cn(GRILLA_CAT_MC_CLASS, "items-end px-0.5")}>
-            <ModalMicroLabel>CATEGORÍA</ModalMicroLabel>
+          <div className={cn(GRILLA_CAT_MC_CLASS, "items-end gap-y-1 px-0.5")}>
+            <ModalMicroLabel className="row-span-2 self-end">CATEGORÍA</ModalMicroLabel>
+            <ModalMicroLabel align="center" className="col-span-2">
+              M.C POND. PROM.
+            </ModalMicroLabel>
+            <ModalMicroLabel align="center" className="col-span-2">
+              MARCACIÓN
+            </ModalMicroLabel>
+            <span className="row-span-2 sr-only">Acciones</span>
             <ModalMicroLabel align="center">MÍN.</ModalMicroLabel>
-            <ModalMicroLabel align="center">MARC.</ModalMicroLabel>
             <ModalMicroLabel align="center">MÁX.</ModalMicroLabel>
-            <ModalMicroLabel align="center">MARC.</ModalMicroLabel>
-            <span className="sr-only">Acciones</span>
+            <ModalMicroLabel align="center">MÍN.</ModalMicroLabel>
+            <ModalMicroLabel align="center">MÁX.</ModalMicroLabel>
           </div>
 
           <div className="flex flex-col gap-2">
@@ -376,11 +382,6 @@ export default function GestionarCategoriasMargenContribucionModal({
                       title="M.C POND. PROM."
                     />
                   )}
-                  <PctEnteroSoloLectura
-                    value={fila.desdePct}
-                    ariaLabel={`Marcación sin IVA del mínimo, fila ${index + 1}`}
-                    title="Marcación sin IVA para llegar a este M.C POND. PROM."
-                  />
                   <PctEnteroEditable
                     value={fila.mcHasta}
                     min={maxMinimo}
@@ -390,6 +391,11 @@ export default function GestionarCategoriasMargenContribucionModal({
                     permitirNegativo={piso < 0}
                     ariaLabel={`Máximo de M.C POND. PROM. fila ${index + 1}`}
                     title="M.C POND. PROM."
+                  />
+                  <PctEnteroSoloLectura
+                    value={fila.desdePct}
+                    ariaLabel={`Marcación sin IVA del mínimo, fila ${index + 1}`}
+                    title="Marcación sin IVA para llegar a este M.C POND. PROM."
                   />
                   <PctEnteroSoloLectura
                     value={fila.hastaPct}

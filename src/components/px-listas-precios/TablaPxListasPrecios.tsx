@@ -216,7 +216,7 @@ function CeldaMargenLista({
           "w-full cursor-default border-primary",
           tieneEdicion && "px-lista-input--edicion"
         )}
-        aria-label="Porc. utilidad (solo lectura)"
+        aria-label="% Marcación (solo lectura)"
         title="Solo lectura"
       />
     );
@@ -248,8 +248,8 @@ function CeldaMargenLista({
         "w-full border-primary",
         tieneEdicion && "px-lista-input--edicion"
       )}
-      aria-label="Porc. utilidad"
-      title="Editar porc. utilidad"
+      aria-label="% Marcación"
+      title="Editar % marcación"
     />
   );
 }
@@ -715,7 +715,7 @@ export default function TablaPxListasPrecios({
                 key={`${lista.idLista}-mg-h`}
                 className="text-center tabla-px-listas-col-lista"
               >
-                PORC. UTILIDAD
+                % MARCACION
               </TableHead>
             );
             return heads;
