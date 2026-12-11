@@ -1,3 +1,31 @@
+/** Último día del mes, `YYYY-MM-DD` (calendario, sin zona). */
+export function ultimoDiaMesIso(anio: number, mes: number): string {
+  const fin = new Date(Date.UTC(anio, mes, 0));
+  const y = fin.getUTCFullYear();
+  const m = String(fin.getUTCMonth() + 1).padStart(2, "0");
+  const d = String(fin.getUTCDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+/**
+ * Saldo acumulado al cierre de ese mes. Si el mes no tiene filas, es el cierre
+ * del mes anterior que sí tiene. Sin nada previo, 0.
+ */
+export function saldoAcumuladoAlCierreMes(
+  filas: readonly { periodo: string; saldoAcumulado: number }[],
+  anio: number,
+  mes: number
+): number {
+  const clave = `${anio}-${String(mes).padStart(2, "0")}`;
+  let cierre: { periodo: string; saldoAcumulado: number } | null = null;
+  for (const fila of filas) {
+    if (fila.periodo <= clave && (cierre == null || fila.periodo > cierre.periodo)) {
+      cierre = fila;
+    }
+  }
+  return cierre?.saldoAcumulado ?? 0;
+}
+
 /** (débito / crédito − 1), en porcentaje entero. `null` si el crédito es 0. */
 export function relacionIvaPct(debito: number, credito: number): number | null {
   if (credito === 0) return null;

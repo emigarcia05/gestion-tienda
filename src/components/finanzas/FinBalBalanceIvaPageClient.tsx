@@ -16,7 +16,9 @@ import FilterBar, {
 } from "@/components/FilterBar";
 import ClassicFilteredTableLayout from "@/components/shared/ClassicFilteredTableLayout";
 import FacturaComprobanteDetalleModal from "@/components/facturacion/FacturaComprobanteDetalleModal";
+import AjustarSaldoBalIvaModal from "@/components/finanzas/AjustarSaldoBalIvaModal";
 import CeldaVerComprobante from "@/components/finanzas/CeldaVerComprobante";
+import PagoIvaBalIvaModal from "@/components/finanzas/PagoIvaBalIvaModal";
 import RelacionObjetivoBalIvaModal from "@/components/finanzas/RelacionObjetivoBalIvaModal";
 import ToolbarActionButton from "@/components/shared/ToolbarActionButton";
 import PedidoHistoriaLecturaModal from "@/components/pedidos/PedidoHistoriaLecturaModal";
@@ -52,7 +54,7 @@ import {
 } from "@/lib/balIva";
 import { fmtCx, hrefCxMercVend } from "@/lib/balCxMercVend";
 import { etiquetaMesEstPorProd } from "@/lib/estPorProdPeriodo";
-import { formatIsoYmdDdMmYyyyArgentina } from "@/lib/fechaArgentina";
+import { dateToIsoYmdArgentina, formatIsoYmdDdMmYyyyArgentina } from "@/lib/fechaArgentina";
 import {
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
@@ -196,6 +198,9 @@ export default function FinBalBalanceIvaPageClient({
   const [ajusteParaEliminar, setAjusteParaEliminar] = useState<FilaBalanceIva | null>(null);
   const [eliminando, setEliminando] = useState(false);
   const [objetivoAbierto, setObjetivoAbierto] = useState(false);
+  const [ajusteAbierto, setAjusteAbierto] = useState(false);
+  const [pagoAbierto, setPagoAbierto] = useState(false);
+  const mesHoy = Number(dateToIsoYmdArgentina(new Date()).slice(5, 7));
 
   function irAFiltros(mes: number | null, anio: number) {
     router.push(
@@ -248,15 +253,17 @@ export default function FinBalBalanceIvaPageClient({
             label="Ajustar Saldo"
             icon={<Scale />}
             className="w-full justify-start"
-            disabled
-            title="El funcionamiento se arma más adelante"
+            disabled={!esEditor}
+            title={esEditor ? "Ajustar Saldo" : "Solo un editor puede ajustar el saldo"}
+            onClick={() => setAjusteAbierto(true)}
           />
           <ToolbarActionButton
             label="Pago IVA"
             icon={<Banknote />}
             className="w-full justify-start"
-            disabled
-            title="El funcionamiento se arma más adelante"
+            disabled={!esEditor}
+            title={esEditor ? "Pago IVA" : "Solo un editor puede registrar el pago"}
+            onClick={() => setPagoAbierto(true)}
           />
         </>
       }
@@ -564,6 +571,24 @@ export default function FinBalBalanceIvaPageClient({
           open
           objetivo={relacionObjetivo}
           onOpenChange={setObjetivoAbierto}
+          onGuardado={() => router.refresh()}
+        />
+      ) : null}
+      {ajusteAbierto ? (
+        <AjustarSaldoBalIvaModal
+          open
+          anios={data.anios}
+          mesInicial={filtros.mes ?? mesHoy}
+          anioInicial={filtros.anio}
+          saldos={saldosMensuales}
+          onOpenChange={setAjusteAbierto}
+          onGuardado={() => router.refresh()}
+        />
+      ) : null}
+      {pagoAbierto ? (
+        <PagoIvaBalIvaModal
+          open
+          onOpenChange={setPagoAbierto}
           onGuardado={() => router.refresh()}
         />
       ) : null}

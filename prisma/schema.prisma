@@ -55,7 +55,7 @@ enum SentidoMovimientoTesoreria {
 
 /**
  * Categoría de `tesoreria_movimientos`.
- * COBRO es ingreso. NOTA_CREDITO, PAGO_PROVEEDOR y PAGO_GASTOS son egreso.
+ * COBRO es ingreso. NOTA_CREDITO, PAGO_PROVEEDOR, PAGO_GASTOS, PAGO_ARCA y PAGO_IIBB son egreso.
  * AJUSTE_CAJA y TRANSFERENCIA_ENTRE_CAJAS eligen el sentido.
  */
 enum CategoriaMovimientoTesoreria {
@@ -63,6 +63,14 @@ enum CategoriaMovimientoTesoreria {
   NOTA_CREDITO
   PAGO_PROVEEDOR
   PAGO_GASTOS
+  /**
+   * Pago de IVA a ARCA. Egreso. Nace junto con una fila `bal_iva` origen `PAGO_ARCA`.
+   */
+  PAGO_ARCA
+  /**
+   * Pago de IIBB a ARCA. Egreso. Nace junto con una fila `bal_iibb` origen `PAGO_ARCA`.
+   */
+  PAGO_IIBB
   AJUSTE_CAJA
   TRANSFERENCIA_ENTRE_CAJAS
 }
@@ -977,6 +985,7 @@ model TesoreriaMovimiento {
   chequeEmitido        TesoreriaChequeEmitido?      @relation(fields: [chequeEmitidoId], references: [id], onDelete: Restrict, onUpdate: Cascade)
   cxFinanciero         BalCxFinanciero?
   balIva               BalIva?
+  balIibb              BalIibb?
   createdAt            DateTime                     @default(now()) @map("created_at")
   updatedAt            DateTime                     @updatedAt @map("updated_at")
 
@@ -1367,11 +1376,16 @@ enum OrigenBalIva {
   GASTO
   CX_FINANCIERO
   AJUSTE
+  /**
+   * Pago de IVA a ARCA. Crédito del libro, atado al egreso de tesorería.
+   */
+  PAGO_ARCA
 }
 
 /**
  * Libro Balance IVA (ex `fin_bal_iva_deb_import`): una fila por movimiento que genera IVA débito
- * o crédito, atada a su origen (Cascade), o un AJUSTE manual sin origen (botón AJUSTE SALDO).
+ * o crédito, atada a su origen (Cascade), un AJUSTE manual sin origen, o un PAGO_ARCA
+ * atado al egreso de tesorería.
  * NC y devoluciones restan en su columna (importe negativo);
  * una fila usa débito o crédito, nunca ambos. Saldo = Σ débito − Σ crédito (se calcula al leer).
  */
@@ -1429,13 +1443,17 @@ model BalIvaRelacionObjetivo {
 enum OrigenBalIibb {
   VENTA
   AJUSTE
+  /**
+   * Pago de IIBB a ARCA. Débito negativo, atado al egreso de tesorería.
+   */
+  PAGO_ARCA
 }
 
 /**
  * Libro Balance IIBB: una fila por movimiento que genera IIBB débito (sin crédito). VENTA =
  * factura / NC fiscal autorizada de un punto de venta RI, débito = (total / 1,21) × 4 % (NC en
  * negativo), atada al comprobante (Cascade). AJUSTE = fila manual (suma +, resta −).
- * Saldo = Σ débito (se calcula al leer).
+ * PAGO_ARCA = débito negativo atado al egreso de tesorería. Saldo = Σ débito (se calcula al leer).
  */
 model BalIibb {
   id               String        @id @default(cuid())
@@ -1443,14 +1461,16 @@ model BalIibb {
   fecha            DateTime      @db.Date
   descripcion      String        @db.VarChar(255)
   /**
-   * Con signo: NC y ajustes que restan en negativo.
+   * Con signo: NC, pagos a ARCA y ajustes que restan en negativo.
    */
   debito           Decimal       @default(0) @db.Decimal(14, 2)
   comprobanteVtaId String?       @unique(map: "bal_iibb_comprobante_vta_key") @map("comprobante_vta_id")
+  tesoreriaMovimientoId String?  @unique(map: "bal_iibb_tesoreria_movimiento_key") @map("tesoreria_movimiento_id")
   createdAt        DateTime      @default(now()) @map("created_at")
   updatedAt        DateTime      @updatedAt @map("updated_at")
 
   comprobanteVta ComprobanteVta? @relation(fields: [comprobanteVtaId], references: [id], onDelete: Cascade)
+  tesoreriaMovimiento TesoreriaMovimiento? @relation(fields: [tesoreriaMovimientoId], references: [id], onDelete: Cascade)
 
   @@index([fecha], map: "bal_iibb_fecha_idx")
   @@map("bal_iibb")

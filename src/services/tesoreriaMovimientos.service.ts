@@ -165,7 +165,13 @@ function sentidoDeCategoria(
   tipoMovimiento: SentidoMovimientoTesoreria | undefined
 ): ServiceResult<SentidoMovimientoTesoreria> {
   if (cat === "COBRO") return { success: true, data: "INGRESO" };
-  if (cat === "NOTA_CREDITO" || cat === "PAGO_PROVEEDOR" || cat === "PAGO_GASTOS") {
+  if (
+    cat === "NOTA_CREDITO" ||
+    cat === "PAGO_PROVEEDOR" ||
+    cat === "PAGO_GASTOS" ||
+    cat === "PAGO_ARCA" ||
+    cat === "PAGO_IIBB"
+  ) {
     return { success: true, data: "EGRESO" };
   }
   if (cat === "AJUSTE_CAJA") {
@@ -667,6 +673,8 @@ const ETIQUETA_CATEGORIA: Record<CategoriaMovimientoTesoreria, string> = {
   NOTA_CREDITO: "NOTA DE CRÉDITO",
   PAGO_PROVEEDOR: "PAGO PROVEEDOR",
   PAGO_GASTOS: "PAGO GASTOS",
+  PAGO_ARCA: "PAGO ARCA",
+  PAGO_IIBB: "PAGO IIBB",
   AJUSTE_CAJA: "AJUSTE CAJA",
   TRANSFERENCIA_ENTRE_CAJAS: "TRANSFERENCIA ENTRE CAJAS",
 };

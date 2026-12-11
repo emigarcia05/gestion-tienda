@@ -6,15 +6,22 @@ import { Prisma, type OrigenBalIibb } from "@prisma/client";
 import { etiquetaMesEstPorProd } from "@/lib/estPorProdPeriodo";
 import { isoYmdFromPrismaDateOnly, prismaDateOnlyFromIsoYmd } from "@/lib/fechaArgentina";
 import { prisma } from "@/lib/prisma";
-import { balIibbParamsSchema, type CrearAjusteBalIibbInput } from "@/lib/validations/balIibb";
+import { ultimoDiaMesIso } from "@/lib/balIva";
+import {
+  balIibbParamsSchema,
+  type AjustarSaldoBalIibbInput,
+  type CrearAjusteBalIibbInput,
+  type RegistrarPagoIibbArcaInput,
+} from "@/lib/validations/balIibb";
 import type { ServiceResult } from "@/types/service.types";
+import { saldosPorCajaDesdeMovimientos, sucursalIdMovimientoOperador } from "@/services/tesoreriaMovimientos.service";
 import { rangoFechaPeriodoCx } from "@/services/balCxMercaderia.service";
 import { mesAnioCalendarioArgentina } from "@/services/finBalGastoMensualBalance.service";
 
 export interface FilaBalanceIibb {
   id: string;
   fechaIso: string;
-  /** VENTA, NOTA CREDITO (débito < 0) o AJUSTE. */
+  /** VENTA, NOTA CREDITO (débito < 0), AJUSTE o PAGO ARCA. */
   movimiento: string;
   /** Ajuste manual (AJUSTE SALDO): se puede borrar desde la fila. */
   esAjuste: boolean;
@@ -42,6 +49,7 @@ export interface BalanceIibbData {
 
 function etiquetaMovimiento(origen: OrigenBalIibb, debito: number): string {
   if (origen === "AJUSTE") return "AJUSTE";
+  if (origen === "PAGO_ARCA") return "PAGO ARCA";
   return debito < 0 ? "NOTA CREDITO" : "VENTA";
 }
 
@@ -206,6 +214,96 @@ export async function crearAjusteBalIibb(
     select: { id: true },
   });
   return { success: true, data: { id: row.id } };
+}
+
+/**
+ * Lleva el saldo acumulado al cierre del mes al saldo real.
+ * La diferencia queda como AJUSTE el último día, en débito (negativo si hay que bajar).
+ */
+export async function ajustarSaldoBalIibb(
+  input: AjustarSaldoBalIibbInput
+): Promise<ServiceResult<{ id: string }>> {
+  const fechaIso = ultimoDiaMesIso(input.anio, input.mes);
+  const fecha = prismaDateOnlyFromIsoYmd(fechaIso);
+  if (!fecha) return { success: false, error: "Fecha inválida." };
+  const finExclusivo =
+    input.mes === 12
+      ? new Date(Date.UTC(input.anio + 1, 0, 1))
+      : new Date(Date.UTC(input.anio, input.mes, 1));
+  const sumas = await prisma.balIibb.aggregate({
+    where: { fecha: { lt: finExclusivo } },
+    _sum: { debito: true },
+  });
+  const saldoSistema = new Prisma.Decimal(sumas._sum.debito ?? 0);
+  const delta = new Prisma.Decimal(input.saldoReal).minus(saldoSistema);
+  if (delta.isZero()) {
+    return { success: false, error: "El saldo del sistema ya coincide con el saldo real." };
+  }
+  const row = await prisma.balIibb.create({
+    data: {
+      origen: "AJUSTE",
+      fecha,
+      descripcion: "",
+      debito: delta,
+    },
+    select: { id: true },
+  });
+  return { success: true, data: { id: row.id } };
+}
+
+/** Egreso de la caja y débito negativo de IIBB en la misma fecha. El movimiento del libro es PAGO ARCA. */
+export async function registrarPagoIibbArca(
+  input: RegistrarPagoIibbArcaInput & { personalId: number }
+): Promise<ServiceResult<{ id: string }>> {
+  const fecha = prismaDateOnlyFromIsoYmd(input.fechaIso);
+  if (!fecha) return { success: false, error: "Fecha inválida." };
+  const caja = await prisma.cajaTesoreria.findUnique({
+    where: { id: input.cajaId },
+    select: { id: true, sucursalId: true, tipoValor: true },
+  });
+  if (!caja) return { success: false, error: "Caja inválida." };
+  if (caja.tipoValor === "CHEQUE") {
+    return { success: false, error: "No se paga IIBB desde una caja de cheques." };
+  }
+  const saldoCaja = (await saldosPorCajaDesdeMovimientos([caja.id])).get(caja.id) ?? 0;
+  if (input.monto > saldoCaja) {
+    return {
+      success: false,
+      error: `El monto supera el disponible de la caja ($${saldoCaja.toLocaleString("es-AR")}).`,
+    };
+  }
+  const sucursal = await sucursalIdMovimientoOperador(input.personalId, caja.sucursalId);
+  if (!sucursal.success) return sucursal;
+
+  const id = await prisma.$transaction(async (tx) => {
+    const movimiento = await tx.tesoreriaMovimiento.create({
+      data: {
+        cajaId: caja.id,
+        tipoMovimiento: "EGRESO",
+        catMovimiento: "PAGO_IIBB",
+        monto: input.monto,
+        montoAcreditado: input.monto,
+        fechaRegistro: fecha,
+        fechaAcreditacion: fecha,
+        observacion: "PAGO IIBB ARCA",
+        sucursalId: sucursal.data,
+        personalId: input.personalId,
+      },
+      select: { id: true },
+    });
+    const fila = await tx.balIibb.create({
+      data: {
+        origen: "PAGO_ARCA",
+        fecha,
+        descripcion: "",
+        debito: new Prisma.Decimal(-input.monto),
+        tesoreriaMovimientoId: movimiento.id,
+      },
+      select: { id: true },
+    });
+    return fila.id;
+  });
+  return { success: true, data: { id } };
 }
 
 /** Borra un AJUSTE; las filas de venta no se borran a mano. */

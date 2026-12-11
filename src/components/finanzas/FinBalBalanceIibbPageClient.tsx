@@ -4,7 +4,11 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Banknote, List, Scale, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { eliminarAjusteBalIibbAction } from "@/actions/balIibb";
+import {
+  ajustarSaldoBalIibbAction,
+  eliminarAjusteBalIibbAction,
+  registrarPagoIibbArcaAction,
+} from "@/actions/balIibb";
 import FilterBar, {
   FILTER_INLINE_ACTION_SLOT_CLASS,
   FILTER_SELECT_WRAPPER_CLASS,
@@ -16,7 +20,9 @@ import FilterBar, {
 } from "@/components/FilterBar";
 import ClassicFilteredTableLayout from "@/components/shared/ClassicFilteredTableLayout";
 import FacturaComprobanteDetalleModal from "@/components/facturacion/FacturaComprobanteDetalleModal";
+import AjustarSaldoBalIvaModal from "@/components/finanzas/AjustarSaldoBalIvaModal";
 import CeldaVerComprobante from "@/components/finanzas/CeldaVerComprobante";
+import PagoIvaBalIvaModal from "@/components/finanzas/PagoIvaBalIvaModal";
 import ToolbarActionButton from "@/components/shared/ToolbarActionButton";
 import AppModal from "@/components/shared/AppModal";
 import ModalMicroLabel from "@/components/shared/ModalMicroLabel";
@@ -42,7 +48,7 @@ import {
 import { APP_ROUTES } from "@/lib/appRoutes";
 import { fmtCx, hrefCxMercVend } from "@/lib/balCxMercVend";
 import { etiquetaMesEstPorProd } from "@/lib/estPorProdPeriodo";
-import { formatIsoYmdDdMmYyyyArgentina } from "@/lib/fechaArgentina";
+import { dateToIsoYmdArgentina, formatIsoYmdDdMmYyyyArgentina } from "@/lib/fechaArgentina";
 import {
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
@@ -136,6 +142,11 @@ export default function FinBalBalanceIibbPageClient({
   const [comprobanteVtaIdVer, setComprobanteVtaIdVer] = useState<string | null>(null);
   const [ajusteParaEliminar, setAjusteParaEliminar] = useState<FilaBalanceIibb | null>(null);
   const [eliminando, setEliminando] = useState(false);
+  const [ajusteAbierto, setAjusteAbierto] = useState(false);
+  const [pagoAbierto, setPagoAbierto] = useState(false);
+  const hoyIso = dateToIsoYmdArgentina(new Date());
+  const mesHoy = Number(hoyIso.slice(5, 7));
+  const anioHoy = Number(hoyIso.slice(0, 4));
 
   function irAFiltros(mes: number | null, anio: number | null) {
     router.push(
@@ -180,15 +191,17 @@ export default function FinBalBalanceIibbPageClient({
             label="Ajustar Saldo"
             icon={<Scale />}
             className="w-full justify-start"
-            disabled
-            title="El funcionamiento se arma más adelante"
+            disabled={!esEditor}
+            title={esEditor ? undefined : "Solo un editor puede ajustar el saldo."}
+            onClick={() => setAjusteAbierto(true)}
           />
           <ToolbarActionButton
             label="Pago IIBB"
             icon={<Banknote />}
             className="w-full justify-start"
-            disabled
-            title="El funcionamiento se arma más adelante"
+            disabled={!esEditor}
+            title={esEditor ? undefined : "Solo un editor puede pagar IIBB."}
+            onClick={() => setPagoAbierto(true)}
           />
         </>
       }
@@ -448,6 +461,30 @@ export default function FinBalBalanceIibbPageClient({
           </AppModal>
         ) : null}
       </Dialog>
+      {ajusteAbierto ? (
+        <AjustarSaldoBalIvaModal
+          open
+          anios={data.anios}
+          mesInicial={filtros.mes ?? mesHoy}
+          anioInicial={filtros.anio ?? anioHoy}
+          saldos={saldosMensuales}
+          etiquetaSaldo="SALDO IIBB"
+          soloDebito
+          guardar={ajustarSaldoBalIibbAction}
+          onOpenChange={setAjusteAbierto}
+          onGuardado={() => router.refresh()}
+        />
+      ) : null}
+      {pagoAbierto ? (
+        <PagoIvaBalIvaModal
+          open
+          title="PAGO IIBB"
+          mensajeOk="Pago de IIBB registrado."
+          guardar={registrarPagoIibbArcaAction}
+          onOpenChange={setPagoAbierto}
+          onGuardado={() => router.refresh()}
+        />
+      ) : null}
     </ClassicFilteredTableLayout>
   );
 }
