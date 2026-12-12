@@ -24,6 +24,27 @@ import type {
 } from "@/services/notificaciones.service";
 import { cn } from "@/lib/utils";
 
+function ParteSucursalUsuario({
+  sucursal,
+  usuario,
+  leida,
+}: {
+  sucursal: string;
+  usuario: string;
+  leida: boolean;
+}) {
+  return (
+    <div className="flex min-w-0 flex-col gap-0.5">
+      <span className={cn("font-semibold uppercase", !leida && "text-foreground")}>
+        {fmtCelda(sucursal)}
+      </span>
+      {usuario.trim() ? (
+        <span className="text-xs font-medium text-muted-foreground">{usuario.trim()}</span>
+      ) : null}
+    </div>
+  );
+}
+
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -36,7 +57,8 @@ interface Props {
 }
 
 /**
- * Lista de notificaciones: **MÓDULO** | **DESCRIPCIÓN** | **ACCEDER**.
+ * Lista de notificaciones:
+ * **SUC. & USUARIO EMITE** | **NOTIFICACIÓN** | **TAREA** | **SUC. & USUARIO** | **ACCIONES**.
  */
 export default function NotificacionesModal({
   open,
@@ -101,43 +123,58 @@ export default function NotificacionesModal({
         <div className="contenedor-tabla-gestion">
           <Table variant="compact">
             <colgroup>
-              <col className="w-[22%]" />
-              <col className="w-[58%]" />
+              <col className="w-[24%]" />
+              <col className="w-[16%]" />
               <col className="w-[20%]" />
+              <col className="w-[24%]" />
+              <col className="w-[16%]" />
             </colgroup>
             <TableHeader>
               <TableRow>
-                <TableHead>MÓDULO</TableHead>
-                <TableHead>DESCRIPCIÓN</TableHead>
-                <TableHead className="text-center">ACCEDER</TableHead>
+                <TableHead>SUC. & USUARIO EMITE</TableHead>
+                <TableHead>NOTIFICACIÓN</TableHead>
+                <TableHead>TAREA</TableHead>
+                <TableHead>SUC. & USUARIO</TableHead>
+                <TableHead className="text-center">ACCIONES</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {items.length === 0 ? (
-                <EmptyTableRow colSpan={3} message="No hay notificaciones." />
+                <EmptyTableRow colSpan={5} message="No hay notificaciones." />
               ) : (
                 items.map((n) => (
                   <TableRow key={n.id}>
+                    <TableCell className={cn("celda-datos text-left", n.leida && "text-muted-foreground")}>
+                      <ParteSucursalUsuario
+                        sucursal={n.emiteSucursal}
+                        usuario={n.emiteUsuario}
+                        leida={n.leida}
+                      />
+                    </TableCell>
                     <TableCell
                       className={cn(
                         "celda-datos text-left font-semibold uppercase",
                         n.leida && "text-muted-foreground"
                       )}
                     >
-                      {fmtCelda(n.moduloEtiqueta)}
+                      {fmtCelda(n.notificacionEtiqueta)}
                     </TableCell>
-                    <TableCell
-                      className={cn(
-                        "celda-datos celda-datos--crece min-w-0 text-left",
-                        n.leida ? "text-muted-foreground" : "font-semibold"
-                      )}
-                    >
+                    <TableCell className={cn("celda-datos text-left", n.leida && "text-muted-foreground")}>
                       <div className="flex min-w-0 flex-col gap-0.5">
-                        <span className="whitespace-normal break-words">{fmtCelda(n.mensaje)}</span>
+                        <span className={cn("font-semibold uppercase", !n.leida && "text-foreground")}>
+                          {fmtCelda(n.tareaEtiqueta)}
+                        </span>
                         <span className="text-xs font-medium text-muted-foreground tabular-nums">
                           {formatDdMmHhMmArgentina(new Date(n.createdAtIso))}
                         </span>
                       </div>
+                    </TableCell>
+                    <TableCell className={cn("celda-datos text-left", n.leida && "text-muted-foreground")}>
+                      <ParteSucursalUsuario
+                        sucursal={n.recibeSucursal}
+                        usuario={n.recibeUsuario}
+                        leida={n.leida}
+                      />
                     </TableCell>
                     <TableCell className="celda-datos text-center">
                       {n.transferenciaId || n.codTienda ? (

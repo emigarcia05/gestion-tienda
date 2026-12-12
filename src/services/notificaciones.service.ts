@@ -16,8 +16,16 @@ import type { ServiceResult } from "@/types";
 export type NotificacionDto = {
   id: string;
   tipo: NotificacionTipo;
-  /** Módulo de la app al que pertenece el aviso (columna MÓDULO). */
-  moduloEtiqueta: string;
+  /** Columna NOTIFICACIÓN: TRANSFERENCIA o STOCK. */
+  notificacionEtiqueta: string;
+  /** Columna TAREA. */
+  tareaEtiqueta: string;
+  emiteSucursal: string;
+  emiteUsuario: string;
+  /** Sucursal destinataria del aviso. */
+  recibeSucursal: string;
+  /** Quien ya lo abrió; vacío si nadie lo leyó. */
+  recibeUsuario: string;
   titulo: string;
   mensaje: string;
   createdAtIso: string;
@@ -29,17 +37,42 @@ export type NotificacionDto = {
   accionable: boolean;
 };
 
-function moduloEtiquetaDesdeTipo(tipo: NotificacionTipo): string {
+function notificacionEtiquetaDesdeTipo(tipo: NotificacionTipo): string {
   switch (tipo) {
     case "TRANSF_PENDIENTE":
     case "TRANSF_ACEPTADA":
     case "TRANSF_RECHAZADA":
     case "TRANSF_CANCELADA":
-      return "TRANS. DEPÓSITOS";
+      return "TRANSFERENCIA";
     case "STOCK_CONFIRMAR":
     case "STOCK_CONFIRMADO":
     case "STOCK_CORREGIDO":
       return "STOCK";
+  }
+}
+
+function tareaEtiquetaDesdeTipo(
+  tipo: NotificacionTipo,
+  version: number | null,
+  estado: string | null
+): string {
+  switch (tipo) {
+    case "STOCK_CONFIRMAR":
+      return "PIDE CONFIRMAR STOCK";
+    case "STOCK_CONFIRMADO":
+      return "CONFIRMA STOCK";
+    case "STOCK_CORREGIDO":
+      return "CORRIGE STOCK";
+    case "TRANSF_ACEPTADA":
+      return "ACEPTÓ TRANS.";
+    case "TRANSF_CANCELADA":
+      return "ELIMINÓ TRANS.";
+    case "TRANSF_RECHAZADA":
+      return "RECHAZÓ TRANS.";
+    case "TRANSF_PENDIENTE":
+      return (version != null && version > 1) || estado === "RECTIFICADO_PENDIENTE"
+        ? "CORRIGIÓ TRANS."
+        : "EMITIÓ TRANS.";
   }
 }
 
@@ -49,6 +82,50 @@ export type NotificacionesSucursal = {
 };
 
 const LISTADO_MAX = 50;
+
+type AvisoListado = {
+  tipo: NotificacionTipo;
+  sucursalEmite: { nombre: string } | null;
+  personalEmite: { nombrePersonal: string } | null;
+  transferencia: {
+    estado: string;
+    creadaPor: { nombrePersonal: string; sucursalPorDefecto: string | null };
+    resueltaPor: { nombrePersonal: string } | null;
+    sucursalOrigen: { id: string; codigo: string; nombre: string };
+    sucursalDestino: { id: string; codigo: string; nombre: string };
+    sucursalConfirma: { id: string; codigo: string; nombre: string };
+  } | null;
+};
+
+function sucursalDeQuienCreo(t: NonNullable<AvisoListado["transferencia"]>): string {
+  const codigo = t.creadaPor.sucursalPorDefecto;
+  if (codigo === t.sucursalOrigen.codigo) return t.sucursalOrigen.nombre;
+  if (codigo === t.sucursalDestino.codigo) return t.sucursalDestino.nombre;
+  return t.sucursalConfirma.id === t.sucursalOrigen.id
+    ? t.sucursalDestino.nombre
+    : t.sucursalOrigen.nombre;
+}
+
+/** Sucursal y usuario que originaron el aviso. En stock sale de la fila; en transferencias, de la versión. */
+function quienEmite(n: AvisoListado): { sucursal: string; usuario: string } {
+  const usuarioStock = n.personalEmite?.nombrePersonal?.trim() ?? "";
+  const sucursalStock = n.sucursalEmite?.nombre?.trim() ?? "";
+  if (usuarioStock || sucursalStock) {
+    return { sucursal: sucursalStock, usuario: usuarioStock };
+  }
+  const t = n.transferencia;
+  if (!t) return { sucursal: "", usuario: "" };
+  if (n.tipo === "TRANSF_ACEPTADA" || n.tipo === "TRANSF_RECHAZADA") {
+    return {
+      sucursal: t.sucursalConfirma.nombre,
+      usuario: t.resueltaPor?.nombrePersonal?.trim() || t.creadaPor.nombrePersonal.trim(),
+    };
+  }
+  return {
+    sucursal: sucursalDeQuienCreo(t),
+    usuario: t.creadaPor.nombrePersonal.trim(),
+  };
+}
 
 /** Notificaciones de la sucursal: no leídas primero, luego las más recientes. */
 export async function listarNotificacionesSucursal(
@@ -78,7 +155,21 @@ export async function listarNotificacionesSucursal(
           leidaAt: true,
           transferenciaId: true,
           codTienda: true,
-          transferencia: { select: { estado: true } },
+          sucursal: { select: { nombre: true } },
+          sucursalEmite: { select: { nombre: true } },
+          personalEmite: { select: { nombrePersonal: true } },
+          leidaPor: { select: { nombrePersonal: true } },
+          transferencia: {
+            select: {
+              estado: true,
+              version: true,
+              creadaPor: { select: { nombrePersonal: true, sucursalPorDefecto: true } },
+              resueltaPor: { select: { nombrePersonal: true } },
+              sucursalOrigen: { select: { id: true, codigo: true, nombre: true } },
+              sucursalDestino: { select: { id: true, codigo: true, nombre: true } },
+              sucursalConfirma: { select: { id: true, codigo: true, nombre: true } },
+            },
+          },
         },
       }),
     ]);
@@ -87,21 +178,33 @@ export async function listarNotificacionesSucursal(
       success: true,
       data: {
         noLeidas,
-        items: rows.map((n) => ({
-          id: n.id,
-          tipo: n.tipo,
-          moduloEtiqueta: moduloEtiquetaDesdeTipo(n.tipo),
-          titulo: n.titulo,
-          mensaje: n.mensaje,
-          createdAtIso: n.createdAt.toISOString(),
-          leida: n.leidaAt !== null,
-          transferenciaId: n.transferenciaId,
-          codTienda: n.codTienda,
-          accionable:
-            n.tipo === "TRANSF_PENDIENTE" &&
-            (n.transferencia?.estado === "EMITIDO_PENDIENTE" ||
-              n.transferencia?.estado === "RECTIFICADO_PENDIENTE"),
-        })),
+        items: rows.map((n) => {
+          const quien = quienEmite(n);
+          return {
+            id: n.id,
+            tipo: n.tipo,
+            notificacionEtiqueta: notificacionEtiquetaDesdeTipo(n.tipo),
+            tareaEtiqueta: tareaEtiquetaDesdeTipo(
+              n.tipo,
+              n.transferencia?.version ?? null,
+              n.transferencia?.estado ?? null
+            ),
+            emiteSucursal: quien.sucursal,
+            emiteUsuario: quien.usuario,
+            recibeSucursal: n.sucursal.nombre,
+            recibeUsuario: n.leidaPor?.nombrePersonal?.trim() ?? "",
+            titulo: n.titulo,
+            mensaje: n.mensaje,
+            createdAtIso: n.createdAt.toISOString(),
+            leida: n.leidaAt !== null,
+            transferenciaId: n.transferenciaId,
+            codTienda: n.codTienda,
+            accionable:
+              n.tipo === "TRANSF_PENDIENTE" &&
+              (n.transferencia?.estado === "EMITIDO_PENDIENTE" ||
+                n.transferencia?.estado === "RECTIFICADO_PENDIENTE"),
+          };
+        }),
       },
     };
   } catch (e) {
