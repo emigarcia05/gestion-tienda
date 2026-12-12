@@ -197,12 +197,11 @@ export type CrearStockTransferenciaResult = {
 /**
  * Suma los ítems a la versión abierta del mismo par origen → destino (cantidades del mismo
  * ítem se acumulan). Solo la sucursal que emitió esa versión puede sumarle; la otra punta debe
- * aceptarla o rectificarla primero.
+ * aceptarla o rectificarla primero. No crea otra notificación: sigue vigente la de la emisión.
  */
 async function sumarATransferenciaAbierta(
   t: TransferenciaConRelaciones,
   input: CrearStockTransferenciaInput,
-  usuario: { nombrePersonal: string },
   codigoUsuario: string
 ): Promise<ServiceResult<CrearStockTransferenciaResult>> {
   const numeroEtiqueta = fmtNumeroTransferenciaInterna(t.numero, t.version);
@@ -237,14 +236,6 @@ async function sumarATransferenciaAbierta(
       items: {
         update: actualizar,
         ...(nuevos.length > 0 ? { createMany: { data: nuevos } } : {}),
-      },
-      notificaciones: {
-        create: {
-          tipo: "TRANSF_PENDIENTE",
-          sucursalId: t.sucursalConfirma.id,
-          titulo: `Transferencia N° ${numeroEtiqueta} actualizada`,
-          mensaje: `${usuario.nombrePersonal} (${creadora.nombre}) sumó ${textoItems(input.items.length)} a la transferencia interna N° ${numeroEtiqueta} ${t.sucursalOrigen.nombre} → ${t.sucursalDestino.nombre}. Revisá las cantidades.`,
-        },
       },
     },
     select: { id: true },
@@ -306,7 +297,7 @@ export async function crearStockTransferencia(
       orderBy: { createdAt: "desc" },
       include: transferenciaInclude,
     });
-    if (abierta) return sumarATransferenciaAbierta(abierta, input, usuario, codigoUsuario);
+    if (abierta) return sumarATransferenciaAbierta(abierta, input, codigoUsuario);
 
     const numero = await proximoNumeroFamilia();
     const numeroEtiqueta = fmtNumeroTransferenciaInterna(numero, 1);
@@ -565,7 +556,10 @@ export async function aceptarStockTransferencia(
   }
 }
 
-/** Quien emitió esta versión la elimina mientras está abierta: sin ledger extra. */
+/**
+ * Quien emitió esta versión la elimina mientras está abierta: sin ledger extra.
+ * Borra el aviso sin leer y no crea otro: si no estaba confirmada, la otra sucursal no necesita saber que se eliminó.
+ */
 export async function cancelarStockTransferencia(
   id: string,
   input: ResolverStockTransferenciaInput
@@ -583,13 +577,7 @@ export async function cancelarStockTransferencia(
         error: `Solo un usuario de ${creadora.nombre} puede eliminarla.`,
       };
     }
-    const usuario = await prisma.globalPersonal.findUnique({
-      where: { idPersonal: input.personalId },
-      select: { nombrePersonal: true },
-    });
     const ahora = new Date();
-    const numeroEtiqueta = fmtNumeroTransferenciaInterna(t.numero, t.version);
-    const motivo = input.motivo ? ` Motivo: ${input.motivo}` : "";
 
     await prisma.stockTransferencia.update({
       where: { id, estado: t.estado },
@@ -599,16 +587,7 @@ export async function cancelarStockTransferencia(
         resueltaPorId: input.personalId,
         resueltaAt: ahora,
         notificaciones: {
-          updateMany: {
-            where: { leidaAt: null },
-            data: { leidaAt: ahora, leidaPorId: input.personalId },
-          },
-          create: {
-            tipo: "TRANSF_CANCELADA",
-            sucursalId: t.sucursalConfirma.id,
-            titulo: `Transferencia N° ${numeroEtiqueta} eliminada`,
-            mensaje: `${usuario?.nombrePersonal ?? "Un usuario"} (${creadora.nombre}) eliminó la transferencia interna N° ${numeroEtiqueta}. Esta versión no mueve stock.${motivo}`,
-          },
+          deleteMany: { leidaAt: null },
         },
       },
       select: { id: true },

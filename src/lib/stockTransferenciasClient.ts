@@ -1,6 +1,10 @@
 import { fetchApiJson } from "@/lib/apiFetchJson";
 import type { SucursalTransf } from "@/lib/transfDepositosTypes";
-import type { NotificacionesSucursal } from "@/services/notificaciones.service";
+import type {
+  ConfirmacionStockNotificacion,
+  NotificacionesSucursal,
+  ReservaStockNotificacion,
+} from "@/services/notificaciones.service";
 import type {
   ItemTransfDepositos,
   TransfDepositosData,
@@ -124,4 +128,38 @@ export function marcarNotificacionLeidaApi(id: string, personalId: number) {
     method: "POST",
     body: { personalId },
   });
+}
+
+export function obtenerConfirmacionStockApi(id: string, personalId: number) {
+  const q = new URLSearchParams({ personalId: String(personalId) });
+  return fetchApiJson<ConfirmacionStockNotificacion>(
+    `/api/notificaciones/${encodeURIComponent(id)}/confirmar-stock?${q.toString()}`
+  );
+}
+
+export function confirmarStockNotificacionApi(
+  id: string,
+  body: { personalId: number; cantidad: number }
+) {
+  return fetchApiJson<void>(
+    `/api/notificaciones/${encodeURIComponent(id)}/confirmar-stock`,
+    { method: "POST", body }
+  );
+}
+
+export function obtenerReservaStockApi(id: string, personalId: number) {
+  const q = new URLSearchParams({ personalId: String(personalId) });
+  return fetchApiJson<ReservaStockNotificacion>(
+    `/api/notificaciones/${encodeURIComponent(id)}/reservar-stock?${q.toString()}`
+  );
+}
+
+export function reservarStockNotificacionApi(
+  id: string,
+  body: { personalId: number; cantidad: number }
+) {
+  return fetchApiJson<{ numero: string; actualizada: boolean; confirmaNombre: string }>(
+    `/api/notificaciones/${encodeURIComponent(id)}/reservar-stock`,
+    { method: "POST", body }
+  );
 }

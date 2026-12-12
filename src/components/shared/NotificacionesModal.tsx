@@ -31,7 +31,8 @@ interface Props {
   data: NotificacionesSucursal | null;
   onCambio: () => void;
   onAbrirTransferencia: (transferenciaId: string) => void;
-  onAbrirControlStock: (codTienda: string) => void;
+  onAbrirConfirmarStock: (notificacionId: string) => void;
+  onAbrirReservarStock: (notificacionId: string) => void;
 }
 
 /**
@@ -44,7 +45,8 @@ export default function NotificacionesModal({
   data,
   onCambio,
   onAbrirTransferencia,
-  onAbrirControlStock,
+  onAbrirConfirmarStock,
+  onAbrirReservarStock,
 }: Props) {
   const [marcando, setMarcando] = useState<string | null>(null);
   const items = data?.items ?? [];
@@ -66,10 +68,22 @@ export default function NotificacionesModal({
     onAbrirTransferencia(n.transferenciaId);
   }
 
-  function abrirStock(n: NotificacionDto) {
-    if (!n.codTienda) return;
-    if (!n.leida) void marcarLeida(n);
-    onAbrirControlStock(n.codTienda);
+  function esRespuestaStock(tipo: NotificacionDto["tipo"]) {
+    return tipo === "STOCK_CONFIRMADO" || tipo === "STOCK_CORREGIDO";
+  }
+
+  function acceder(n: NotificacionDto) {
+    if (n.tipo === "STOCK_CONFIRMAR" && n.codTienda) {
+      onAbrirConfirmarStock(n.id);
+      return;
+    }
+    if (esRespuestaStock(n.tipo) && n.codTienda) {
+      if (!n.leida) void marcarLeida(n);
+      if (n.transferenciaId) onAbrirTransferencia(n.transferenciaId);
+      else onAbrirReservarStock(n.id);
+      return;
+    }
+    if (n.transferenciaId) abrir(n);
   }
 
   return (
@@ -126,23 +140,13 @@ export default function NotificacionesModal({
                       </div>
                     </TableCell>
                     <TableCell className="celda-datos text-center">
-                      {n.transferenciaId ? (
+                      {n.transferenciaId || n.codTienda ? (
                         <Button
                           type="button"
                           size="sm"
                           variant="default"
                           disabled={marcando === n.id}
-                          onClick={() => abrir(n)}
-                        >
-                          Acceder
-                        </Button>
-                      ) : n.codTienda ? (
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="default"
-                          disabled={marcando === n.id}
-                          onClick={() => abrirStock(n)}
+                          onClick={() => acceder(n)}
                         >
                           Acceder
                         </Button>

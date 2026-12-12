@@ -1,13 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import NotificacionesModal from "@/components/shared/NotificacionesModal";
+import ConfirmarStockNotificacionModal from "@/components/stock/ConfirmarStockNotificacionModal";
+import ReservarStockNotificacionModal from "@/components/stock/ReservarStockNotificacionModal";
 import StockTransferenciaModal from "@/components/stock/StockTransferenciaModal";
-import { GP_ROUTES } from "@/lib/gestionProductosRoutes";
 import { HEADER_ACCIONES_TRIGGER_CLASS } from "@/lib/ui-classes";
 import {
   EVENTO_NOTIFICACIONES_REFRESCAR,
@@ -30,16 +31,17 @@ const CAMBIO_DIALOG_MS = 450;
  * Destinatario = sucursal del usuario de pestaña. Polling 60 s + al cambiar de ruta
  * + `EVENTO_NOTIFICACIONES_REFRESCAR`. Sin usuario, sin permiso (403) o sin
  * notificaciones sin leer, el botón no se muestra.
- * Lista y detalle de transferencia no se apilan: se abre uno a la vez.
+ * Lista, transferencia y confirmar stock no se apilan: se abre uno a la vez.
  */
 export default function NotificacionesHeaderButton() {
   const pathname = usePathname();
-  const router = useRouter();
   const [usuario, setUsuario] = useState<UsuarioSesion | null>(null);
   const [data, setData] = useState<NotificacionesSucursal | null>(null);
   const [visible, setVisible] = useState(false);
   const [listaOpen, setListaOpen] = useState(false);
   const [transferenciaId, setTransferenciaId] = useState<string | null>(null);
+  const [stockNotificacionId, setStockNotificacionId] = useState<string | null>(null);
+  const [reservaNotificacionId, setReservaNotificacionId] = useState<string | null>(null);
 
   useEffect(() => {
     const sync = () => setUsuario(leerUsuarioSesion());
@@ -80,7 +82,11 @@ export default function NotificacionesHeaderButton() {
 
   const noLeidas = data?.noLeidas ?? 0;
   const hayParaMostrar = noLeidas > 0;
-  const dialogAbierto = listaOpen || transferenciaId != null;
+  const dialogAbierto =
+    listaOpen ||
+    transferenciaId != null ||
+    stockNotificacionId != null ||
+    reservaNotificacionId != null;
   if (!hayParaMostrar && !dialogAbierto) return null;
 
   return (
@@ -115,12 +121,41 @@ export default function NotificacionesHeaderButton() {
           setListaOpen(false);
           window.setTimeout(() => setTransferenciaId(id), CAMBIO_DIALOG_MS);
         }}
-        onAbrirControlStock={(codTienda) => {
+        onAbrirConfirmarStock={(id) => {
           setListaOpen(false);
-          const q = new URLSearchParams({ q: codTienda });
-          router.push(`${GP_ROUTES.ayudaVendedor.controlStock}?${q.toString()}`);
+          window.setTimeout(() => setStockNotificacionId(id), CAMBIO_DIALOG_MS);
+        }}
+        onAbrirReservarStock={(id) => {
+          setListaOpen(false);
+          window.setTimeout(() => setReservaNotificacionId(id), CAMBIO_DIALOG_MS);
         }}
       />
+
+      {stockNotificacionId ? (
+        <ConfirmarStockNotificacionModal
+          key={stockNotificacionId}
+          open
+          notificacionId={stockNotificacionId}
+          usuario={usuario}
+          onOpenChange={(open) => {
+            if (!open) setStockNotificacionId(null);
+          }}
+          onConfirmada={() => void cargar()}
+        />
+      ) : null}
+
+      {reservaNotificacionId ? (
+        <ReservarStockNotificacionModal
+          key={reservaNotificacionId}
+          open
+          notificacionId={reservaNotificacionId}
+          usuario={usuario}
+          onOpenChange={(open) => {
+            if (!open) setReservaNotificacionId(null);
+          }}
+          onReservada={() => void cargar()}
+        />
+      ) : null}
 
       {transferenciaId ? (
         <StockTransferenciaModal

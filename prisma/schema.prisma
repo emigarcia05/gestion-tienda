@@ -140,8 +140,12 @@ enum NotificacionTipo {
   TRANSF_ACEPTADA  @map("transf_aceptada")
   TRANSF_RECHAZADA @map("transf_rechazada")
   TRANSF_CANCELADA @map("transf_cancelada")
-  /** Pide a la sucursal que corrobore el saldo de un ítem. Informativa. */
+  /** Pide a la sucursal que corrobore el saldo de un ítem. */
   STOCK_CONFIRMAR  @map("stock_confirmar")
+  /** La sucursal corroboró y dejó el saldo que ya figuraba. */
+  STOCK_CONFIRMADO @map("stock_confirmado")
+  /** La sucursal corroboró y cambió el saldo. */
+  STOCK_CORREGIDO  @map("stock_corregido")
 
   @@map("notificacion_tipo")
 }
@@ -643,7 +647,8 @@ model Sucursal {
   stockTransferenciasOrigen      StockTransferencia[]   @relation("StockTransferenciaOrigen")
   stockTransferenciasDestino     StockTransferencia[]   @relation("StockTransferenciaDestino")
   stockTransferenciasConfirma    StockTransferencia[]   @relation("StockTransferenciaConfirma")
-  notificaciones                 Notificacion[]
+  notificaciones                 Notificacion[] @relation("NotificacionSucursal")
+  notificacionesEmitidas         Notificacion[] @relation("NotificacionSucursalEmite")
 
   @@map("sucursales")
 }
@@ -798,7 +803,8 @@ model GlobalPersonal {
   stockMovimientos             StockMovimiento[]
   stockTransferenciasCreadas   StockTransferencia[]  @relation("StockTransferenciaCreadaPor")
   stockTransferenciasResueltas StockTransferencia[]  @relation("StockTransferenciaResueltaPor")
-  notificacionesLeidas         Notificacion[]
+  notificacionesLeidas         Notificacion[] @relation("NotificacionLeidaPor")
+  notificacionesEmitidas       Notificacion[] @relation("NotificacionPersonalEmite")
   chequesEmitidos              TesoreriaChequeEmitido[]
   consultasTecnicas            ConsultaTecnicaConversacion[]
 
@@ -2102,20 +2108,30 @@ model Notificacion {
   titulo          String
   mensaje         String
   transferenciaId String?          @map("transferencia_id")
-  /** Ítem a corroborar cuando `tipo` es `STOCK_CONFIRMAR`. */
+  /** Ítem del aviso de stock. */
   codTienda       String?          @map("cod_tienda")
+  /** Sucursal que originó el aviso (quien pide, o quien confirma). */
+  sucursalEmiteId String?          @map("sucursal_emite")
+  /** Usuario que originó el aviso. */
+  personalEmiteId Int?             @map("personal_emite")
+  /** Saldo confirmado (`stock_confirmado` / `stock_corregido`). Tope de la reserva. */
+  cantidad        Decimal?         @db.Decimal(12, 1)
   leidaAt         DateTime?        @map("leida_at")
   leidaPorId      Int?             @map("leida_por")
   createdAt       DateTime         @default(now()) @map("created_at")
 
-  sucursal      Sucursal            @relation(fields: [sucursalId], references: [id], onDelete: Restrict)
+  sucursal      Sucursal            @relation("NotificacionSucursal", fields: [sucursalId], references: [id], onDelete: Restrict)
+  sucursalEmite Sucursal?           @relation("NotificacionSucursalEmite", fields: [sucursalEmiteId], references: [id], onDelete: SetNull)
   transferencia StockTransferencia? @relation(fields: [transferenciaId], references: [id], onDelete: Cascade)
   prodTienda    ProdPropio?         @relation(fields: [codTienda], references: [codTienda], onDelete: SetNull, onUpdate: Cascade)
-  leidaPor      GlobalPersonal?     @relation(fields: [leidaPorId], references: [idPersonal], onDelete: SetNull, onUpdate: Cascade)
+  personalEmite GlobalPersonal?     @relation("NotificacionPersonalEmite", fields: [personalEmiteId], references: [idPersonal], onDelete: SetNull, onUpdate: Cascade)
+  leidaPor      GlobalPersonal?     @relation("NotificacionLeidaPor", fields: [leidaPorId], references: [idPersonal], onDelete: SetNull, onUpdate: Cascade)
 
   @@index([sucursalId, leidaAt, createdAt], map: "notificaciones_sucursal_leida_fecha_idx")
   @@index([transferenciaId], map: "notificaciones_transferencia_idx")
   @@index([codTienda], map: "notificaciones_cod_tienda_idx")
+  @@index([sucursalEmiteId], map: "notificaciones_sucursal_emite_idx")
+  @@index([personalEmiteId], map: "notificaciones_personal_emite_idx")
   @@map("notificaciones")
 }
 

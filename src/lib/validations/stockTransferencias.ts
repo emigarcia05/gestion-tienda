@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   cantidadUnDecimalNoNegativaSchema,
   cantidadUnDecimalPositivaSchema,
+  cantidadUnDecimalSchema,
 } from "@/lib/cantidadUnDecimal";
 import {
   listaPreciosCodTiendaSchema,
@@ -103,6 +104,21 @@ export const notificacionesSucursalSchema = z.object({
 
 export const marcarNotificacionLeidaSchema = z.object({
   personalId: idPersonalSchema,
+});
+
+export const detalleConfirmacionStockQuerySchema = z.object({
+  personalId: idPersonalSchema,
+});
+
+export const confirmarStockNotificacionSchema = z.object({
+  personalId: idPersonalSchema,
+  /** Saldo que queda en la sucursal. OK envía el stock mostrado; el cesto envía 0. */
+  cantidad: cantidadUnDecimalSchema,
+});
+
+export const reservarStockNotificacionSchema = z.object({
+  personalId: idPersonalSchema,
+  cantidad: cantidadUnDecimalPositivaSchema,
 });
 
 export type CrearStockTransferenciaInput = z.infer<typeof crearStockTransferenciaSchema>;

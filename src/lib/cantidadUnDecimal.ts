@@ -88,3 +88,10 @@ export const cantidadUnDecimalNoNegativaSchema = z
   .min(0, "La cantidad no puede ser negativa.")
   .max(CANTIDAD_UN_DECIMAL_MAX)
   .refine(esMultiploDeUnDecimo, "La cantidad admite como máximo un decimal.");
+
+/** Saldo confirmado: puede ser negativo si el sistema ya lo estaba y se acepta con OK. */
+export const cantidadUnDecimalSchema = z
+  .number()
+  .min(-CANTIDAD_UN_DECIMAL_MAX, "La cantidad está fuera de rango.")
+  .max(CANTIDAD_UN_DECIMAL_MAX, "La cantidad está fuera de rango.")
+  .refine(esMultiploDeUnDecimo, "La cantidad admite como máximo un decimal.");
