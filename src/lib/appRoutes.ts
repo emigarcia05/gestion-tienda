@@ -15,6 +15,7 @@ export const APP_ROUTES = {
       crear: `${VENTAS}/ventas/crear`,
       comprobantes: `${VENTAS}/ventas/comprobantes`,
       presupuestos: `${VENTAS}/ventas/presupuestos`,
+      /** Función eliminada. La página redirige al hub. Lo usan los fallback de permiso. */
       pxSugeridos: `${VENTAS}/ventas/px-sugeridos`,
       pxTintometrico: `${VENTAS}/ventas/px-tintometrico`,
       consultaTecnica: `${VENTAS}/ventas/consulta-tecnica`,

@@ -8,7 +8,6 @@ import Link from "next/link";
 import {
   ClipboardList,
   Send,
-  FileSearch,
   Pipette,
   Droplets,
   Receipt,
@@ -112,12 +111,6 @@ const MODULES: NavModule[] = [
         label: "Envios",
         icon: <Truck className="h-4 w-4 shrink-0" />,
         permiso: PERMISOS.envios.acceso,
-      },
-      {
-        href: GP_ROUTES.ayudaVendedor.pxVenta.pxVtaSugerido,
-        label: "Px Sugeridos",
-        icon: <FileSearch className="h-4 w-4 shrink-0" />,
-        permiso: PERMISOS.proveedores.sugeridos,
       },
       {
         href: GP_ROUTES.ayudaVendedor.pxVenta.pxTintometrico,

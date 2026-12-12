@@ -15,7 +15,7 @@ export const PERMISOS = {
 
   // ─── Página /proveedores (y submódulos en sidebar) ─────────────────────────
   proveedores: {
-    /** Acceso a Px Vta. Sugeridos (/proveedores/sugeridos). Solo este submódulo visible para simple. */
+    /** Lectura de precios sugeridos en el botón de Crear comprobante. Ya no hay función en el sidenav. */
     sugeridos:       { simple: true,  editor: true },
     listaPrecios:   { simple: false, editor: true },
     comparacionCat: { simple: false, editor: true },
