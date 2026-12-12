@@ -60,6 +60,7 @@ export default function MontoArInput({
   variant,
   className,
   disabled,
+  readOnly,
   ...props
 }: MontoArInputProps) {
   const overwriteOnNextInputRef = useRef(true);
@@ -93,6 +94,8 @@ export default function MontoArInput({
       inputMode="numeric"
       autoComplete="off"
       disabled={disabled}
+      readOnly={readOnly}
+      aria-readonly={readOnly || undefined}
       value={display}
       onFocus={() => {
         overwriteOnNextInputRef.current = true;
@@ -104,7 +107,7 @@ export default function MontoArInput({
         // Entrada solo por teclado / pegado (máscara POS centavos).
       }}
       onKeyDown={(event) => {
-        if (disabled) return;
+        if (disabled || readOnly) return;
         if (event.ctrlKey || event.metaKey || event.altKey) return;
 
         const key = event.key;
@@ -161,7 +164,7 @@ export default function MontoArInput({
       }}
       onPaste={(event) => {
         event.preventDefault();
-        if (disabled) return;
+        if (disabled || readOnly) return;
         overwriteOnNextInputRef.current = false;
         const text = event.clipboardData.getData("text");
         const pasteNeg = allowNegative && text.trim().startsWith("-");

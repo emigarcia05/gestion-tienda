@@ -353,6 +353,8 @@ export const registrarPagoCuentaCorrienteSchema = cobroFacturaEmitirSchema.exten
   clienteId: prismaCuidSchema,
   personalId: idPersonalSchema,
   sucursalCodigo: sucursalPorDefectoSchema,
+  /** Vacío = imputación FIFO del monto. Con ids, el monto cubre el saldo de esos comprobantes. */
+  ventaIds: z.array(prismaCuidSchema).max(200).optional().default([]),
 });
 
 export type RegistrarPagoCuentaCorrienteInput = z.infer<

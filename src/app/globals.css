@@ -1578,6 +1578,12 @@
 .tabla-gestion-compacta tbody td .tabla-check-toggle.tabla-check-toggle--alto-fila {
   --tabla-check-size: calc(var(--tabla-body-row-min-height) - 0.25rem);
 }
+/* Cuadrado del alto de la fila (celda sin padding). */
+.tabla-gestion-compacta tbody td .tabla-check-toggle.tabla-check-toggle--cuadrado {
+  --tabla-check-size: var(--tabla-body-row-min-height);
+  --tabla-check-width: var(--tabla-check-size);
+  box-sizing: border-box;
+}
 .tabla-gestion-compacta tbody tr:nth-child(odd) {
   --tabla-row-bg: var(--card);
   background-color: var(--card);

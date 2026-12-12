@@ -63,6 +63,8 @@ import {
   tipoNotaCreditoDesdeVenta,
   impCobradoDesdeCobros,
   imputarPagoFifoVentas,
+  imputarPagoVentasSeleccionadas,
+  type FacturaImputacionFifo,
   saldoPendienteTrasCobro,
   MENSAJE_CLIENTE_TOPE_CTA_CORRIENTE,
   MENSAJE_PERSONAL_SIN_SUCURSAL,
@@ -1199,6 +1201,7 @@ export async function convertirComprobanteNoFiscalEnFiscal(input: {
             ? { fuente: "porcentaje", porcentaje: descPct, totalFacObjetivo: null }
             : null,
         mostrarFormasPago: true,
+        formatoPresupuesto: "clasico",
         cobros,
       },
       { omitirTopeCtaCorriente: true }
@@ -2306,6 +2309,7 @@ export async function emitirNotaCreditoDesdeComprobante(
           }
         : null,
     mostrarFormasPago: true,
+    formatoPresupuesto: "clasico",
     cobros: [],
   };
   return emitirFacturaComprobante(input);
@@ -2623,6 +2627,7 @@ export async function registrarCobroComprobanteVta(
  * Pago de cuenta corriente: el efectivo entra a la caja del pago y se reparte en el ledger
  * (una fila por venta imputada + una fila sin comprobante por el anticipo restante),
  * todas con `cliente_cobro_id` del pago padre. El total en caja es el monto cobrado.
+ * Sin `ventaIds` la imputación es FIFO. Con `ventaIds`, cada comprobante elegido toma su saldo.
  */
 export async function registrarPagoCuentaCorriente(
   input: RegistrarPagoCuentaCorrienteInput
@@ -2645,9 +2650,33 @@ export async function registrarPagoCuentaCorriente(
     if (montoPesos <= 0) {
       return { success: false, error: "Ingresá un monto a pagar." };
     }
-    const imputaciones = imputarPagoFifoVentas(ventas, montoPesos).filter(
-      (fila) => fila.asignado > 0
-    );
+    const ventaIds = input.ventaIds;
+    let imputaciones: FacturaImputacionFifo[];
+    if (ventaIds.length > 0) {
+      const filasElegidas = imputarPagoVentasSeleccionadas(ventas, ventaIds);
+      if (!filasElegidas) {
+        return {
+          success: false,
+          error: "Hay un comprobante elegido que ya no tiene saldo.",
+        };
+      }
+      const sumaCents = filasElegidas.reduce(
+        (acc, fila) => acc + Math.round(fila.asignado * 100),
+        0
+      );
+      const esperado = montoArCentsTopePesoEntero(sumaCents);
+      if (input.montoCents !== esperado) {
+        return {
+          success: false,
+          error: "El monto no coincide con los comprobantes elegidos.",
+        };
+      }
+      imputaciones = filasElegidas.filter((fila) => fila.asignado > 0);
+    } else {
+      imputaciones = imputarPagoFifoVentas(ventas, montoPesos).filter(
+        (fila) => fila.asignado > 0
+      );
+    }
     const movsPrep = await prepararMovimientosCobroDesdeSnapshots({
       cobros: [
         {

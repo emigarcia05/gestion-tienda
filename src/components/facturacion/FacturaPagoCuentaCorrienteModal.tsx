@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { Check } from "lucide-react";
 import { toast } from "sonner";
 import {
   listarCatalogoCobroFacturaAction,
@@ -27,6 +28,8 @@ import type { CobrosCuotaItem } from "@/lib/cobrosCuotas";
 import {
   esCobroNotaCreditoNombre,
   imputarPagoFifoVentas,
+  imputarPagoVentasSeleccionadas,
+  sumaCentsSaldosVentasSeleccionadas,
   totalSaldoVentasPendientes,
   type FacturaVentaPendientePago,
 } from "@/lib/factura";
@@ -44,7 +47,13 @@ import {
   type PasoFormaPagoId,
   type SeleccionPasosFormaPago,
 } from "@/lib/pasosFormaPagoCobro";
-import { montoArNormalizedStringToCents } from "@/lib/montoArMask";
+import {
+  montoArCentsToDisplayPesoEntero,
+  montoArCentsToNormalizedString,
+  montoArCentsTopePesoEntero,
+  montoArNormalizedStringToCents,
+} from "@/lib/montoArMask";
+import { TABLE_ROW_ACTION_ICON_CLASS } from "@/lib/ui-classes";
 
 type Props = {
   open: boolean;
@@ -70,6 +79,7 @@ export default function FacturaPagoCuentaCorrienteModal({
   const [metodoId, setMetodoId] = useState("");
   const [pasoSelector, setPasoSelector] = useState<PasoFormaPagoId>("forma");
   const [montoNorm, setMontoNorm] = useState("");
+  const [seleccionIds, setSeleccionIds] = useState<string[]>([]);
 
   const pagosForma = useMemo(
     () => pagos.filter((p) => !esCobroNotaCreditoNombre(p.nombre)),
@@ -79,13 +89,25 @@ export default function FacturaPagoCuentaCorrienteModal({
     () => pagosForma.find((p) => p.id === pagoId) ?? null,
     [pagosForma, pagoId]
   );
-  const montoCents = montoArNormalizedStringToCents(montoNorm);
+  const seleccionActiva = seleccionIds.length > 0;
+  const montoSeleccionCents = useMemo(() => {
+    if (!seleccionActiva) return 0;
+    const suma = sumaCentsSaldosVentasSeleccionadas(ventas, seleccionIds);
+    return suma == null ? 0 : montoArCentsTopePesoEntero(suma);
+  }, [seleccionActiva, seleccionIds, ventas]);
+  const montoNormEfectivo = seleccionActiva
+    ? montoArCentsToNormalizedString(montoSeleccionCents)
+    : montoNorm;
+  const montoCents = montoArNormalizedStringToCents(montoNormEfectivo);
   const montoPesos = montoCents / 100;
   const totalPendiente = totalSaldoVentasPendientes(ventas);
-  const filas = useMemo(
-    () => imputarPagoFifoVentas(ventas, montoPesos),
-    [ventas, montoPesos]
-  );
+  const filas = useMemo(() => {
+    if (!seleccionActiva) return imputarPagoFifoVentas(ventas, montoPesos);
+    return (
+      imputarPagoVentasSeleccionadas(ventas, seleccionIds) ??
+      imputarPagoFifoVentas(ventas, montoPesos)
+    );
+  }, [seleccionActiva, seleccionIds, ventas, montoPesos]);
   const aFavor = Math.round(Math.max(0, montoPesos - totalPendiente) * 100) / 100;
 
   useEffect(() => {
@@ -99,6 +121,7 @@ export default function FacturaPagoCuentaCorrienteModal({
       setMetodoId("");
       setPasoSelector("forma");
       setMontoNorm("");
+      setSeleccionIds([]);
     });
     const sucursalCodigo = leerUsuarioSesion()?.sucursalPorDefecto;
     void Promise.all([
@@ -195,6 +218,7 @@ export default function FacturaPagoCuentaCorrienteModal({
       cuotaEtiqueta: cuota?.cuotas ?? null,
       metodoNombre: nombreMetodoCobro(pagoSel, cuotaId, metodoId),
       montoCents,
+      ventaIds: seleccionActiva ? seleccionIds : [],
       personalId: usuario.idPersonal,
       sucursalCodigo: usuario.sucursalPorDefecto,
     });
@@ -234,6 +258,10 @@ export default function FacturaPagoCuentaCorrienteModal({
           <p className="text-sm text-muted-foreground">Cargando…</p>
         ) : (
           <div className="flex min-h-0 flex-col gap-3">
+            <p className="shrink-0 text-center text-xl font-bold uppercase tracking-wide tabular-nums text-foreground">
+              SALDO PENDIENTE:{" "}
+              {montoArCentsToDisplayPesoEntero(Math.round(totalPendiente * 100), "$")}
+            </p>
             {pagosForma.length === 0 ? (
               <p className="text-center text-sm text-muted-foreground">
                 No hay formas de pago cargadas.
@@ -257,10 +285,11 @@ export default function FacturaPagoCuentaCorrienteModal({
               <label className="flex w-[8.5rem] shrink-0 flex-col gap-1">
                 <ModalMicroLabel>MONTO</ModalMicroLabel>
                 <MontoArInput
-                  valueNormalized={montoNorm}
+                  valueNormalized={montoNormEfectivo}
                   onValueNormalizedChange={setMontoNorm}
                   soloPesosEnteros
                   disabled={guardando}
+                  readOnly={seleccionActiva}
                   aria-label="Monto a pagar"
                 />
               </label>
@@ -273,13 +302,21 @@ export default function FacturaPagoCuentaCorrienteModal({
             <div className="contenedor-tabla-gestion min-h-0 max-h-[40vh] overflow-auto">
               <Table className="w-full table-fixed text-center">
                 <colgroup>
+                  <col className="w-10" />
+                  <col className="w-[20%]" />
+                  <col className="w-[28%]" />
                   <col className="w-[22%]" />
-                  <col className="w-[30%]" />
-                  <col className="w-[24%]" />
-                  <col className="w-[24%]" />
+                  <col className="w-[22%]" />
                 </colgroup>
                 <TableHeader>
                   <TableRow>
+                    <TableHead className="w-10 text-center">
+                      <Check
+                        className="mx-auto h-4 w-4 shrink-0 text-primary-foreground"
+                        aria-hidden
+                      />
+                      <span className="sr-only">Asignar</span>
+                    </TableHead>
                     <TableHead className="text-center">FECHA</TableHead>
                     <TableHead className="text-center">COMPROBANTE</TableHead>
                     <TableHead className="text-center">SALDO</TableHead>
@@ -289,12 +326,42 @@ export default function FacturaPagoCuentaCorrienteModal({
                 <TableBody>
                   {filas.length === 0 ? (
                     <EmptyTableRow
-                      colSpan={4}
+                      colSpan={5}
                       message="No hay comprobantes con saldo."
                     />
                   ) : (
-                    filas.map((fila) => (
+                    filas.map((fila) => {
+                      const elegido = seleccionIds.includes(fila.id);
+                      return (
                       <TableRow key={fila.id}>
+                        <TableCell className="celda-datos celda-datos--accion-relleno-fila w-10 text-center">
+                          <div className="flex h-full w-full items-center justify-center">
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon"
+                              className="tabla-check-toggle tabla-check-toggle--cuadrado shrink-0"
+                              aria-pressed={elegido}
+                              aria-label={
+                                elegido
+                                  ? `Quitar ${fila.nroComprobante}`
+                                  : `Asignar ${fila.nroComprobante}`
+                              }
+                              disabled={guardando}
+                              onClick={() =>
+                                setSeleccionIds((prev) =>
+                                  prev.includes(fila.id)
+                                    ? prev.filter((id) => id !== fila.id)
+                                    : [...prev, fila.id]
+                                )
+                              }
+                            >
+                              {elegido ? (
+                                <Check className={TABLE_ROW_ACTION_ICON_CLASS} aria-hidden />
+                              ) : null}
+                            </Button>
+                          </div>
+                        </TableCell>
                         <TableCell className="celda-datos text-center tabular-nums">
                           {formatIsoYmdDdMmYyyyArgentina(fila.fechaIso)}
                         </TableCell>
@@ -310,7 +377,8 @@ export default function FacturaPagoCuentaCorrienteModal({
                             : fmtCelda("")}
                         </TableCell>
                       </TableRow>
-                    ))
+                      );
+                    })
                   )}
                 </TableBody>
               </Table>

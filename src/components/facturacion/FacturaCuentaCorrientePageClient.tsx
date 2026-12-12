@@ -705,7 +705,7 @@ export default function FacturaCuentaCorrientePageClient({
           <>
             <ToolbarActionButton
               label={
-                esVistaProductos ? "DETALLE DE COMPROBANTES" : "DETALLE DE PRODUCTOS"
+                esVistaProductos ? "Detalle de Comprobantes" : "Detalle de Productos"
               }
               icon={esVistaProductos ? <FileText /> : <Package />}
               className="w-full justify-start"
@@ -716,16 +716,16 @@ export default function FacturaCuentaCorrientePageClient({
             />
             {esPublico ? null : (
               <ToolbarActionButton
-                label="PAGO CUENTA CORRIENTE"
+                label="Pago Cuenta Corriente"
                 icon={<Wallet />}
                 className="w-full justify-start"
                 disabled={clienteId == null}
                 onClick={() => setPagoCcOpen(true)}
               />
             )}
-            {esPublico ? null : (
+            {esPublico || clienteInicial != null ? null : (
               <ToolbarActionButton
-                label="CLIENTES CON SALDO"
+                label="Clientes con Saldo"
                 icon={<Users />}
                 aria-pressed={esVistaClientesSaldo}
                 className="w-full justify-start"
@@ -737,7 +737,7 @@ export default function FacturaCuentaCorrientePageClient({
             )}
             {esPublico ? null : (
               <ToolbarActionButton
-                label="COMPARTIR CUENTA CORRIENTE"
+                label="Compartir Cuenta Corriente"
                 icon={<Share2 />}
                 className="w-full justify-start"
                 disabled={clienteId == null}

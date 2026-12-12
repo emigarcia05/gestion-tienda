@@ -285,6 +285,40 @@ export function imputarPagoFifoVentas(
   });
 }
 
+/**
+ * Imputa el saldo completo de cada venta elegida.
+ * `null` si un id no está entre las pendientes o está repetido.
+ */
+export function imputarPagoVentasSeleccionadas(
+  ventas: readonly FacturaVentaPendientePago[],
+  ventaIds: readonly string[]
+): FacturaImputacionFifo[] | null {
+  if (ventaIds.length === 0) return null;
+  const porId = new Map(ventas.map((venta) => [venta.id, venta]));
+  const elegidas = new Set<string>();
+  for (const id of ventaIds) {
+    if (elegidas.has(id) || !porId.has(id)) return null;
+    elegidas.add(id);
+  }
+  return ventas.map((venta) => {
+    const saldo = round2Pesos(Math.max(0, venta.saldoPendiente));
+    return {
+      ...venta,
+      asignado: elegidas.has(venta.id) ? saldo : 0,
+    };
+  });
+}
+
+/** Centavos de saldo de las ventas elegidas. `null` si la selección no es válida. */
+export function sumaCentsSaldosVentasSeleccionadas(
+  ventas: readonly FacturaVentaPendientePago[],
+  ventaIds: readonly string[]
+): number | null {
+  const filas = imputarPagoVentasSeleccionadas(ventas, ventaIds);
+  if (!filas) return null;
+  return filas.reduce((acc, fila) => acc + Math.round(fila.asignado * 100), 0);
+}
+
 export function leftoverClienteCobroPesos(
   montoCents: number,
   imputaciones: readonly { montoCents: number }[]
