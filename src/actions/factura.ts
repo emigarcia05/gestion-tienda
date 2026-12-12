@@ -25,6 +25,7 @@ import {
   buscarProductosFacturaSchema,
   obtenerProductoFacturaPorCodSchema,
   listarStockSucursalesFacturaSchema,
+  pedirConfirmacionStockSucursalSchema,
   compartirLinkCuentaCorrienteSchema,
   obtenerCuentaCorrienteClienteSchema,
   emitirFacturaComprobanteSchema,
@@ -201,6 +202,25 @@ export async function listarStockSucursalesFacturaAction(
   if (!parsed.success) return zodFail(parsed.error);
 
   return fromServiceResult(await listarStockSucursalesItemsFactura(parsed.data.codTiendas));
+}
+
+/** Avisa a la sucursal de la fila para que corrobore el stock del ítem. */
+export async function pedirConfirmacionStockSucursalAction(
+  raw: unknown
+): Promise<ActionResult<void>> {
+  const gate = await requireFacturacionLectura();
+  if (gate) return gate;
+  const parsed = pedirConfirmacionStockSucursalSchema.safeParse(raw);
+  if (!parsed.success) return zodFail(parsed.error);
+  try {
+    const { pedirConfirmacionStockSucursal } = await import(
+      "@/services/notificaciones.service"
+    );
+    return fromServiceResult(await pedirConfirmacionStockSucursal(parsed.data));
+  } catch (e) {
+    console.error("[pedirConfirmacionStockSucursalAction]", e);
+    return { ok: false, error: "No se pudo pedir la confirmación de stock." };
+  }
 }
 
 /** Modal tintométrico de Factura · Crear: marcas de COD. COLOR + proveedores con COEF. TINTOMÉTRICO > 1. */

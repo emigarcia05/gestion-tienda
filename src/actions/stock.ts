@@ -10,8 +10,11 @@ import { PAGE_SIZE } from "@/lib/pagination";
 import { getControlStockParamsSchema } from "@/lib/validations/stock";
 import { whereProdTiendaStockeable } from "@/services/prodTiendaStock.service";
 import {
+  listarNombresColoresProdPropios,
+  listarNombresLineasProdPropios,
   listarNombresMarcasProdPropios,
   listarNombresRubrosProdPropios,
+  listarNombresSubRubrosProdPropios,
   nombresCatalogoProdPropio,
   SELECT_NOMBRES_CATALOGO_PROD_PROPIO,
   whereCatalogoProdPropio,
@@ -37,14 +40,20 @@ export interface ControlStockData {
   items: ItemStock[];
   total: number;
   totalPaginas: number;
-  marcas: string[];
   rubros: string[];
+  subRubros: string[];
+  marcas: string[];
+  lineas: string[];
+  colores: string[];
 }
 
 export interface GetControlStockParams {
   q?: string;
-  marca?: string;
   rubro?: string;
+  subRubro?: string;
+  marca?: string;
+  linea?: string;
+  color?: string;
   soloNegativo?: boolean;
   pagina?: number;
 }
@@ -53,8 +62,11 @@ const emptyControlStock: ControlStockData = {
   items: [],
   total: 0,
   totalPaginas: 0,
-  marcas: [],
   rubros: [],
+  subRubros: [],
+  marcas: [],
+  lineas: [],
+  colores: [],
 };
 
 /**
@@ -83,8 +95,11 @@ export async function getControlStock(
   }
   const {
     q = "",
-    marca = "",
     rubro = "",
+    subRubro = "",
+    marca = "",
+    linea = "",
+    color = "",
     soloNegativo: _soloNegativo = false,
     pagina: paginaNum = 1,
   } = parsedParams.data;
@@ -92,13 +107,18 @@ export async function getControlStock(
 
   const textFilter = filtroTexto(q, ["descripcionTienda", "codTienda"]);
 
-  function baseWhere(exclude?: "marca" | "rubro"): Prisma.ProdPropioWhereInput[] {
+  type CatalogoStockDim = "rubro" | "subRubro" | "marca" | "linea" | "color";
+
+  function baseWhere(exclude?: CatalogoStockDim): Prisma.ProdPropioWhereInput[] {
     const parts: Prisma.ProdPropioWhereInput[] = [whereProdTiendaStockeable()];
     if (textFilter.AND?.length) parts.push(textFilter);
     parts.push(
       ...whereCatalogoProdPropio({
-        marca: exclude !== "marca" ? marca : "",
-        rubro: exclude !== "rubro" ? rubro : "",
+        rubro: exclude === "rubro" ? "" : rubro,
+        subRubro: exclude === "subRubro" ? "" : subRubro,
+        marca: exclude === "marca" ? "" : marca,
+        linea: exclude === "linea" ? "" : linea,
+        color: exclude === "color" ? "" : color,
       })
     );
     return parts;
@@ -108,7 +128,7 @@ export async function getControlStock(
     baseWhere().length > 0 ? { AND: baseWhere() } : {};
 
   try {
-    const [rows, total, marcas, rubros] = await Promise.all([
+    const [rows, total, rubros, subRubros, marcas, lineas, colores] = await Promise.all([
       prisma.prodPropio.findMany({
         where: whereItems,
         orderBy: { descripcionTienda: "asc" },
@@ -121,8 +141,11 @@ export async function getControlStock(
         },
       }),
       prisma.prodPropio.count({ where: whereItems }),
-      listarNombresMarcasProdPropios({ AND: baseWhere("marca") }),
       listarNombresRubrosProdPropios({ AND: baseWhere("rubro") }),
+      listarNombresSubRubrosProdPropios({ AND: baseWhere("subRubro") }),
+      listarNombresMarcasProdPropios({ AND: baseWhere("marca") }),
+      listarNombresLineasProdPropios({ AND: baseWhere("linea") }),
+      listarNombresColoresProdPropios({ AND: baseWhere("color") }),
     ]);
 
     const sucursalId = await obtenerSucursalIdPorCodigo(sucursal);
@@ -151,8 +174,11 @@ export async function getControlStock(
       items,
       total,
       totalPaginas,
-      marcas,
       rubros,
+      subRubros,
+      marcas,
+      lineas,
+      colores,
     };
   } catch (e) {
     console.error("[getControlStock]", e);

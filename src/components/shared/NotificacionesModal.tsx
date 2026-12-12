@@ -31,6 +31,7 @@ interface Props {
   data: NotificacionesSucursal | null;
   onCambio: () => void;
   onAbrirTransferencia: (transferenciaId: string) => void;
+  onAbrirControlStock: (codTienda: string) => void;
 }
 
 /**
@@ -43,6 +44,7 @@ export default function NotificacionesModal({
   data,
   onCambio,
   onAbrirTransferencia,
+  onAbrirControlStock,
 }: Props) {
   const [marcando, setMarcando] = useState<string | null>(null);
   const items = data?.items ?? [];
@@ -62,6 +64,12 @@ export default function NotificacionesModal({
     if (!n.transferenciaId) return;
     if (!n.leida && !n.accionable) void marcarLeida(n);
     onAbrirTransferencia(n.transferenciaId);
+  }
+
+  function abrirStock(n: NotificacionDto) {
+    if (!n.codTienda) return;
+    if (!n.leida) void marcarLeida(n);
+    onAbrirControlStock(n.codTienda);
   }
 
   return (
@@ -125,6 +133,16 @@ export default function NotificacionesModal({
                           variant="default"
                           disabled={marcando === n.id}
                           onClick={() => abrir(n)}
+                        >
+                          Acceder
+                        </Button>
+                      ) : n.codTienda ? (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="default"
+                          disabled={marcando === n.id}
+                          onClick={() => abrirStock(n)}
                         >
                           Acceder
                         </Button>

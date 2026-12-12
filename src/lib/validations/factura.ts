@@ -88,6 +88,17 @@ export const listarStockSucursalesFacturaSchema = z.object({
 
 export type ListarStockSucursalesFacturaInput = z.infer<typeof listarStockSucursalesFacturaSchema>;
 
+/** Aviso a una sucursal para que corrobore el saldo de un ítem (STOCK POR SUCURSALES). */
+export const pedirConfirmacionStockSucursalSchema = z.object({
+  codTienda: listaPreciosCodTiendaSchema,
+  sucursalCodigo: z.string().trim().min(1).max(40),
+  personalId: idPersonalSchema,
+});
+
+export type PedirConfirmacionStockSucursalInput = z.infer<
+  typeof pedirConfirmacionStockSucursalSchema
+>;
+
 const filtroCatalogoFacturaSchema = z.string().trim().max(200);
 
 /**

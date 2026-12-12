@@ -12,8 +12,11 @@ interface Props {
   searchParams: Promise<{
     sucursal?: string;
     q?: string;
-    marca?: string;
     rubro?: string;
+    subRubro?: string;
+    marca?: string;
+    linea?: string;
+    color?: string;
     soloNegativo?: string;
     pagina?: string;
   }>;
@@ -27,8 +30,11 @@ export default async function StockPage({ searchParams }: Props) {
   const {
     sucursal,
     q = "",
-    marca = "",
     rubro = "",
+    subRubro = "",
+    marca = "",
+    linea = "",
+    color = "",
     soloNegativo = "",
     pagina = "1",
   } = await searchParams;
@@ -42,12 +48,24 @@ export default async function StockPage({ searchParams }: Props) {
   const data = sucursalValida
     ? await getControlStock(sucursalValida, {
         q,
-        marca,
         rubro,
+        subRubro,
+        marca,
+        linea,
+        color,
         soloNegativo: soloNegativoBool,
         pagina: paginaNum,
       })
-    : { items: [], total: 0, totalPaginas: 0, marcas: [], rubros: [] };
+    : {
+        items: [],
+        total: 0,
+        totalPaginas: 0,
+        rubros: [],
+        subRubros: [],
+        marcas: [],
+        lineas: [],
+        colores: [],
+      };
   const proveedores = esEditor ? await getProveedoresMercaderia() : [];
 
   return (
@@ -57,15 +75,21 @@ export default async function StockPage({ searchParams }: Props) {
       proveedores={proveedores}
       sucursalValida={sucursalValida}
       q={q}
-      marca={marca}
       rubro={rubro}
+      subRubro={subRubro}
+      marca={marca}
+      linea={linea}
+      color={color}
       soloNegativo={soloNegativoBool}
       paginaNum={paginaNum}
       paramsPagina={{
         sucursal: sucursalValida ?? "",
         q,
-        marca,
         rubro,
+        subRubro,
+        marca,
+        linea,
+        color,
         soloNegativo,
       }}
     />

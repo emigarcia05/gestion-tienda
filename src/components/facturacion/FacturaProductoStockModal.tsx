@@ -1,5 +1,9 @@
 "use client";
 
+import { useState } from "react";
+import { ClipboardCheck } from "lucide-react";
+import { toast } from "sonner";
+import { pedirConfirmacionStockSucursalAction } from "@/actions/factura";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import {
@@ -15,6 +19,11 @@ import AppModal from "@/components/shared/AppModal";
 import ModalMicroLabel from "@/components/shared/ModalMicroLabel";
 import { fmtCantidad } from "@/lib/format";
 import { evaluarCoberturaStock } from "@/lib/facturaStockCobertura";
+import { leerUsuarioSesion } from "@/lib/usuarioSesion";
+import {
+  TABLE_ROW_ACTION_ICON_CLASS,
+  TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+} from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 import type { ProductoFacturaBusquedaItem } from "@/services/facturaProductos.service";
 
@@ -49,6 +58,7 @@ export default function FacturaProductoStockModal({
   sucursalCodigo,
   cantidadSolicitada = null,
 }: Props) {
+  const [pidiendoCodigo, setPidiendoCodigo] = useState<string | null>(null);
   const nombreItem = producto?.descripcion?.trim() ?? "";
   const filas = producto?.stockPorSucursal ?? [];
   const cobertura =
@@ -68,6 +78,28 @@ export default function FacturaProductoStockModal({
   const unidadesTrasladar = cobertura
     ? cobertura.aportes.reduce((acc, a) => acc + a.aTraer, 0)
     : 0;
+
+  async function pedirConfirmacion(codigo: string, nombre: string) {
+    const codTienda = producto?.codTienda?.trim() ?? "";
+    if (!codTienda) return;
+    const usuario = leerUsuarioSesion();
+    if (!usuario) {
+      toast.error("Elegí un usuario en el menú de sesión.");
+      return;
+    }
+    setPidiendoCodigo(codigo);
+    const res = await pedirConfirmacionStockSucursalAction({
+      codTienda,
+      sucursalCodigo: codigo,
+      personalId: usuario.idPersonal,
+    });
+    setPidiendoCodigo(null);
+    if (!res.ok) {
+      toast.error(res.error);
+      return;
+    }
+    toast.success(`Se pidió confirmar el stock en ${nombre}.`);
+  }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -149,12 +181,15 @@ export default function FacturaProductoStockModal({
                   <TableRow>
                     <TableHead>SUCURSAL</TableHead>
                     <TableHead className="w-[8rem] text-right">STOCK</TableHead>
+                    <TableHead className="w-12 text-center">
+                      <span className="sr-only">Confirmar stock</span>
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {otras.length === 0 ? (
                     <EmptyTableRow
-                      colSpan={2}
+                      colSpan={3}
                       message={
                         activa ? "Sin otras sucursales." : "Sin sucursales con depósito."
                       }
@@ -167,6 +202,23 @@ export default function FacturaProductoStockModal({
                         </TableCell>
                         <TableCell className="celda-datos text-right tabular-nums">
                           {fmtCantidad(f.stock)}
+                        </TableCell>
+                        <TableCell className="celda-datos text-center">
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className={TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS}
+                            aria-label={`Confirmar stock en ${f.nombre}`}
+                            title="Confirmar stock"
+                            disabled={pidiendoCodigo === f.codigo}
+                            onClick={() => void pedirConfirmacion(f.codigo, f.nombre)}
+                          >
+                            <ClipboardCheck
+                              className={TABLE_ROW_ACTION_ICON_CLASS}
+                              aria-hidden
+                            />
+                          </Button>
                         </TableCell>
                       </TableRow>
                     ))

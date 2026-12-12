@@ -25,8 +25,11 @@ const CONTROL_STOCK_VACIO: ControlStockData = {
   items: [],
   total: 0,
   totalPaginas: 0,
-  marcas: [],
   rubros: [],
+  subRubros: [],
+  marcas: [],
+  lineas: [],
+  colores: [],
 };
 
 interface Props {
@@ -39,8 +42,11 @@ interface Props {
   }[];
   sucursalValida: Sucursal | null;
   q: string;
-  marca: string;
   rubro: string;
+  subRubro: string;
+  marca: string;
+  linea: string;
+  color: string;
   soloNegativo: boolean;
   paginaNum: number;
   paramsPagina: Record<string, string>;
@@ -52,8 +58,11 @@ export default function StockPageWithActions({
   proveedores: _proveedores,
   sucursalValida,
   q,
-  marca,
   rubro,
+  subRubro,
+  marca,
+  linea,
+  color,
   soloNegativo,
   paginaNum,
   paramsPagina,
@@ -91,8 +100,11 @@ export default function StockPageWithActions({
     const p = new URLSearchParams();
     p.set("sucursal", sucursalUsuario);
     if (q) p.set("q", q);
-    if (marca) p.set("marca", marca);
     if (rubro) p.set("rubro", rubro);
+    if (subRubro) p.set("subRubro", subRubro);
+    if (marca) p.set("marca", marca);
+    if (linea) p.set("linea", linea);
+    if (color) p.set("color", color);
     if (soloNegativo) p.set("soloNegativo", "true");
     if (paginaNum > 1) p.set("pagina", String(paginaNum));
     router.replace(`${pathname}?${p.toString()}`);
@@ -101,8 +113,11 @@ export default function StockPageWithActions({
     sucursalUsuario,
     sucursalValida,
     q,
-    marca,
     rubro,
+    subRubro,
+    marca,
+    linea,
+    color,
     soloNegativo,
     paginaNum,
     pathname,
@@ -203,8 +218,11 @@ export default function StockPageWithActions({
       data={tieneSucursal ? data : CONTROL_STOCK_VACIO}
       sucursalActual={sucursalVisible}
       qActual={q}
-      marcaActual={marca}
       rubroActual={rubro}
+      subRubroActual={subRubro}
+      marcaActual={marca}
+      lineaActual={linea}
+      colorActual={color}
       soloNegativoActual={soloNegativo}
     />
   );

@@ -140,6 +140,8 @@ enum NotificacionTipo {
   TRANSF_ACEPTADA  @map("transf_aceptada")
   TRANSF_RECHAZADA @map("transf_rechazada")
   TRANSF_CANCELADA @map("transf_cancelada")
+  /** Pide a la sucursal que corrobore el saldo de un ítem. Informativa. */
+  STOCK_CONFIRMAR  @map("stock_confirmar")
 
   @@map("notificacion_tipo")
 }
@@ -1802,6 +1804,7 @@ model ProdPropio {
   preciosLista              ProdPropioListaPrecio[]
   preciosListaEdicion       ProdPropioListaPrecioEdicion[]
   stockMovimientos          StockMovimiento[]
+  notificacionesStock       Notificacion[]
   cxMercaderia              BalCxMercaderia[]
   stockTransferenciaItems   StockTransferenciaItem[]
   componentes               ProdListaCompuesto[]           @relation("CompuestoComponentes")
@@ -2090,7 +2093,7 @@ model StockTransferenciaItem {
 /**
  * Notificaciones por sucursal (`notificaciones`): destinatarios = usuarios con
  * `sucursal_por_defecto` = `sucursal`. Lectura compartida por sucursal (`leida_at`).
- * Referencias opcionales por módulo (hoy `transferencia_id`).
+ * Referencias opcionales por módulo (`transferencia_id`, `cod_tienda`).
  */
 model Notificacion {
   id              String           @id @default(cuid())
@@ -2099,16 +2102,20 @@ model Notificacion {
   titulo          String
   mensaje         String
   transferenciaId String?          @map("transferencia_id")
+  /** Ítem a corroborar cuando `tipo` es `STOCK_CONFIRMAR`. */
+  codTienda       String?          @map("cod_tienda")
   leidaAt         DateTime?        @map("leida_at")
   leidaPorId      Int?             @map("leida_por")
   createdAt       DateTime         @default(now()) @map("created_at")
 
   sucursal      Sucursal            @relation(fields: [sucursalId], references: [id], onDelete: Restrict)
   transferencia StockTransferencia? @relation(fields: [transferenciaId], references: [id], onDelete: Cascade)
+  prodTienda    ProdPropio?         @relation(fields: [codTienda], references: [codTienda], onDelete: SetNull, onUpdate: Cascade)
   leidaPor      GlobalPersonal?     @relation(fields: [leidaPorId], references: [idPersonal], onDelete: SetNull, onUpdate: Cascade)
 
   @@index([sucursalId, leidaAt, createdAt], map: "notificaciones_sucursal_leida_fecha_idx")
   @@index([transferenciaId], map: "notificaciones_transferencia_idx")
+  @@index([codTienda], map: "notificaciones_cod_tienda_idx")
   @@map("notificaciones")
 }
 

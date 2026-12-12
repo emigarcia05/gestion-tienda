@@ -1,12 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import NotificacionesModal from "@/components/shared/NotificacionesModal";
 import StockTransferenciaModal from "@/components/stock/StockTransferenciaModal";
+import { GP_ROUTES } from "@/lib/gestionProductosRoutes";
 import { HEADER_ACCIONES_TRIGGER_CLASS } from "@/lib/ui-classes";
 import {
   EVENTO_NOTIFICACIONES_REFRESCAR,
@@ -33,6 +34,7 @@ const CAMBIO_DIALOG_MS = 450;
  */
 export default function NotificacionesHeaderButton() {
   const pathname = usePathname();
+  const router = useRouter();
   const [usuario, setUsuario] = useState<UsuarioSesion | null>(null);
   const [data, setData] = useState<NotificacionesSucursal | null>(null);
   const [visible, setVisible] = useState(false);
@@ -112,6 +114,11 @@ export default function NotificacionesHeaderButton() {
         onAbrirTransferencia={(id) => {
           setListaOpen(false);
           window.setTimeout(() => setTransferenciaId(id), CAMBIO_DIALOG_MS);
+        }}
+        onAbrirControlStock={(codTienda) => {
+          setListaOpen(false);
+          const q = new URLSearchParams({ q: codTienda });
+          router.push(`${GP_ROUTES.ayudaVendedor.controlStock}?${q.toString()}`);
         }}
       />
 
