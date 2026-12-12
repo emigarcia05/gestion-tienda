@@ -1606,6 +1606,17 @@
   --tabla-row-bg: color-mix(in oklab, var(--primary) 28%, var(--card));
   background-color: color-mix(in oklab, var(--primary) 28%, var(--card));
 }
+/* Comp. Para Compra: las referencias quedan arriba. La línea va en la última de ese bloque. */
+.tabla-gestion-compacta tbody tr.fila-px-referencia,
+.tabla-gestion-compacta tbody tr.fila-px-referencia:hover,
+.tabla-gestion-compacta tbody tr.fila-px-referencia-item,
+.tabla-gestion-compacta tbody tr.fila-px-referencia-item:hover {
+  --tabla-row-bg: var(--card);
+  background-color: var(--card);
+}
+.tabla-gestion-compacta tbody tr.fila-px-referencia > td {
+  box-shadow: inset 0 -2px 0 color-mix(in oklab, var(--primary) 55%, transparent);
+}
 /* Comp. Para Compra: la combinación abierta queda un poco más marcada que la cebra. */
 .tabla-gestion-compacta tbody tr.fila-combinacion-elegida,
 .tabla-gestion-compacta tbody tr.fila-combinacion-elegida:hover {

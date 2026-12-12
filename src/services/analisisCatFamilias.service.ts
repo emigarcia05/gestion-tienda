@@ -280,8 +280,10 @@ export type CombinacionAnalisisCat = {
   calidad: CalidadAnalisisCat | null;
   /** Atributos elegidos, unidos por espacio. */
   texto: string;
-  /** `codTienda:competenciaId` del ítem de Px Competencia. `null` si no hay vínculo. */
+  /** `codTienda:competenciaId` del ítem elegido. `null` si no hay uno marcado. */
   pxRefId: string | null;
+  /** Ítems guardados como opción, en el orden en que se agregaron. */
+  pxRefIds: string[];
 };
 
 export async function listarCombinacionesAnalisisCat(): Promise<CombinacionAnalisisCat[]> {
@@ -292,6 +294,10 @@ export async function listarCombinacionesAnalisisCat(): Promise<CombinacionAnali
       terminacion: true,
       codTiendaPxRef: true,
       competenciaIdPxRef: true,
+      pxRefs: {
+        orderBy: { createdAt: "asc" },
+        select: { codTienda: true, competenciaId: true },
+      },
       rubro: { select: { id: true, nombre: true } },
       subRubro: { select: { id: true, nombre: true } },
       color: { select: { id: true, nombre: true } },
@@ -299,25 +305,30 @@ export async function listarCombinacionesAnalisisCat(): Promise<CombinacionAnali
     },
   });
   return filas
-    .map((f) => ({
-      id: f.id,
-      rubro: f.rubro,
-      subrubro: f.subRubro,
-      color: f.color,
-      terminacion: f.terminacion,
-      calidad: f.calidad,
-      texto: textoCombinacionAnalisisCat({
-        rubro: f.rubro.nombre,
-        subrubro: f.subRubro?.nombre,
-        color: f.color?.nombre,
-        terminacion: f.terminacion,
-        calidad: f.calidad?.nombre,
-      }),
-      pxRefId:
+    .map((f) => {
+      const pxRefId =
         f.codTiendaPxRef && f.competenciaIdPxRef
           ? idReferenciaPxCompetencia(f.codTiendaPxRef, f.competenciaIdPxRef)
-          : null,
-    }))
+          : null;
+      const ids = f.pxRefs.map((ref) => idReferenciaPxCompetencia(ref.codTienda, ref.competenciaId));
+      return {
+        id: f.id,
+        rubro: f.rubro,
+        subrubro: f.subRubro,
+        color: f.color,
+        terminacion: f.terminacion,
+        calidad: f.calidad,
+        texto: textoCombinacionAnalisisCat({
+          rubro: f.rubro.nombre,
+          subrubro: f.subRubro?.nombre,
+          color: f.color?.nombre,
+          terminacion: f.terminacion,
+          calidad: f.calidad?.nombre,
+        }),
+        pxRefId,
+        pxRefIds: pxRefId && !ids.includes(pxRefId) ? [pxRefId, ...ids] : ids,
+      };
+    })
     .sort((a, b) => a.texto.localeCompare(b.texto, "es"));
 }
 
@@ -922,12 +933,11 @@ export async function quitarItemCompraAnalisisCat(input: {
   return { ok: true };
 }
 
-/** Guarda en `prod_comp` el producto y el competidor elegidos en PX COMPETENCIA. El precio se vuelve a leer. */
-export async function guardarPxRefCompraAnalisisCat(input: {
+async function validarPxRefCompra(input: {
   combinacionId: string;
   codTienda: string;
   competenciaId: string;
-}): Promise<{ ok: true } | { ok: false; error: string }> {
+}): Promise<{ ok: true; combinacionId: string; codTienda: string; competenciaId: string } | { ok: false; error: string }> {
   const combinacion = await prisma.analisisCatCombinacion.findUnique({
     where: { id: input.combinacionId },
     select: { id: true },
@@ -943,12 +953,106 @@ export async function guardarPxRefCompraAnalisisCat(input: {
     select: { id: true },
   });
   if (!competidor) return { ok: false, error: "El competidor no existe." };
+  return {
+    ok: true,
+    combinacionId: combinacion.id,
+    codTienda: producto.codTienda,
+    competenciaId: competidor.id,
+  };
+}
+
+async function marcarPxRefElegida(combinacionId: string, codTienda: string, competenciaId: string) {
   await prisma.analisisCatCombinacion.update({
-    where: { id: combinacion.id },
-    data: {
-      codTiendaPxRef: producto.codTienda,
-      competenciaIdPxRef: competidor.id,
+    where: { id: combinacionId },
+    data: { codTiendaPxRef: codTienda, competenciaIdPxRef: competenciaId },
+  });
+}
+
+/** Suma el ítem a las referencias de la comparación y lo deja elegido. El precio se vuelve a leer. */
+export async function guardarPxRefCompraAnalisisCat(input: {
+  combinacionId: string;
+  codTienda: string;
+  competenciaId: string;
+}): Promise<{ ok: true } | { ok: false; error: string }> {
+  const valido = await validarPxRefCompra(input);
+  if (!valido.ok) return valido;
+  await prisma.analisisCatPxRef.upsert({
+    where: {
+      combinacionId_codTienda_competenciaId: {
+        combinacionId: valido.combinacionId,
+        codTienda: valido.codTienda,
+        competenciaId: valido.competenciaId,
+      },
     },
+    create: {
+      combinacionId: valido.combinacionId,
+      codTienda: valido.codTienda,
+      competenciaId: valido.competenciaId,
+    },
+    update: {},
+  });
+  await marcarPxRefElegida(valido.combinacionId, valido.codTienda, valido.competenciaId);
+  return { ok: true };
+}
+
+/** Cambia cuál de las referencias guardadas fija el precio. No agrega ítems nuevos. */
+export async function seleccionarPxRefCompraAnalisisCat(input: {
+  combinacionId: string;
+  codTienda: string;
+  competenciaId: string;
+}): Promise<{ ok: true } | { ok: false; error: string }> {
+  const fila = await prisma.analisisCatPxRef.findUnique({
+    where: {
+      combinacionId_codTienda_competenciaId: {
+        combinacionId: input.combinacionId,
+        codTienda: input.codTienda,
+        competenciaId: input.competenciaId,
+      },
+    },
+    select: { id: true },
+  });
+  if (!fila) return { ok: false, error: "Ese ítem no está entre las referencias." };
+  await marcarPxRefElegida(input.combinacionId, input.codTienda, input.competenciaId);
+  return { ok: true };
+}
+
+/** Quita una referencia. Si era la elegida, pasa a la más antigua que quede. */
+export async function quitarPxRefCompraAnalisisCat(input: {
+  combinacionId: string;
+  codTienda: string;
+  competenciaId: string;
+}): Promise<{ ok: true } | { ok: false; error: string }> {
+  const fila = await prisma.analisisCatPxRef.findUnique({
+    where: {
+      combinacionId_codTienda_competenciaId: {
+        combinacionId: input.combinacionId,
+        codTienda: input.codTienda,
+        competenciaId: input.competenciaId,
+      },
+    },
+    select: { id: true },
+  });
+  if (!fila) return { ok: false, error: "Ese ítem no está entre las referencias." };
+  const combinacion = await prisma.analisisCatCombinacion.findUnique({
+    where: { id: input.combinacionId },
+    select: { codTiendaPxRef: true, competenciaIdPxRef: true },
+  });
+  if (!combinacion) return { ok: false, error: "La comparación no existe." };
+  await prisma.analisisCatPxRef.delete({ where: { id: fila.id } });
+  const eraElegida =
+    combinacion.codTiendaPxRef === input.codTienda &&
+    combinacion.competenciaIdPxRef === input.competenciaId;
+  if (!eraElegida) return { ok: true };
+  const siguiente = await prisma.analisisCatPxRef.findFirst({
+    where: { combinacionId: input.combinacionId },
+    orderBy: { createdAt: "asc" },
+    select: { codTienda: true, competenciaId: true },
+  });
+  await prisma.analisisCatCombinacion.update({
+    where: { id: input.combinacionId },
+    data: siguiente
+      ? { codTiendaPxRef: siguiente.codTienda, competenciaIdPxRef: siguiente.competenciaId }
+      : { codTiendaPxRef: null, competenciaIdPxRef: null },
   });
   return { ok: true };
 }

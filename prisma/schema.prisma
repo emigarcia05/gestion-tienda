@@ -312,7 +312,9 @@ model AnalisisCatCombinacion {
   calidad  ProdCalidad?  @relation(fields: [idCalidad], references: [id], onDelete: Restrict)
   itemsCompra AnalisisCatItemCompra[]
   presentacionesCompra AnalisisCatPresentacionCompra[]
-  /// Ítem de Px Competencia que fija el precio de DIF. PX. El importe se recalcula; acá queda el vínculo.
+  /// Ítems de Px Competencia guardados para esta comparación. El precio se vuelve a leer.
+  pxRefs AnalisisCatPxRef[]
+  /// Cuál de esos ítems fija el precio de DIF. PX. El importe se recalcula; acá queda el vínculo.
   codTiendaPxRef      String? @map("cod_tienda_px_ref")
   competenciaIdPxRef  String? @map("competencia_id_px_ref")
   pxRefTienda         ProdPropio?       @relation("CompraPxRefTienda", fields: [codTiendaPxRef], references: [codTienda], onDelete: SetNull)
@@ -325,6 +327,24 @@ model AnalisisCatCombinacion {
   @@index([codTiendaPxRef], map: "prod_comp_cod_tienda_px_ref_idx")
   @@index([competenciaIdPxRef], map: "prod_comp_competencia_id_px_ref_idx")
   @@map("prod_comp")
+}
+
+/** Ítem de Px Competencia guardado como opción de precio de referencia de una comparación. */
+model AnalisisCatPxRef {
+  id             String   @id @default(cuid())
+  combinacionId  String   @map("combinacion_id")
+  codTienda      String   @map("cod_tienda")
+  competenciaId  String   @map("competencia_id")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  combinacion AnalisisCatCombinacion @relation(fields: [combinacionId], references: [id], onDelete: Cascade)
+  tienda      ProdPropio             @relation("CompraPxRefItemTienda", fields: [codTienda], references: [codTienda], onDelete: Cascade)
+  competencia ProdCompetencia        @relation("CompraPxRefItemCompetencia", fields: [competenciaId], references: [id], onDelete: Cascade)
+
+  @@unique([combinacionId, codTienda, competenciaId], map: "prod_comp_px_ref_ux")
+  @@index([codTienda], map: "prod_comp_px_ref_cod_tienda_idx")
+  @@index([competenciaId], map: "prod_comp_px_ref_competencia_id_idx")
+  @@map("prod_comp_px_ref")
 }
 
 /** Ítem suelto de `proveedores_prod_lista` comparado en Comp. Para Compra. No es una familia.
@@ -1777,6 +1797,7 @@ model ProdPropio {
   costoListaProveedor       ListaPrecioProveedor?          @relation("CostoListaEnTienda", fields: [costoCompraCodExt], references: [codExt], onDelete: SetNull)
   competenciaPxListaGeneral ProdCompetencia?               @relation("PxListaGeneralCompRef", fields: [competenciaIdPxListaGeneral], references: [id], onDelete: SetNull)
   analisisCatPxRef          AnalisisCatCombinacion[]       @relation("CompraPxRefTienda")
+  analisisCatPxRefs         AnalisisCatPxRef[]             @relation("CompraPxRefItemTienda")
   preciosCompetencia        ProdPrecioCompetencia[]
   preciosLista              ProdPropioListaPrecio[]
   preciosListaEdicion       ProdPropioListaPrecioEdicion[]
@@ -2112,6 +2133,7 @@ model ProdCompetencia {
   precios               ProdPrecioCompetencia[]
   tiendasPxListaGeneral ProdPropio[]               @relation("PxListaGeneralCompRef")
   analisisCatPxRef      AnalisisCatCombinacion[]  @relation("CompraPxRefCompetencia")
+  analisisCatPxRefs     AnalisisCatPxRef[]        @relation("CompraPxRefItemCompetencia")
 
   @@index([idProveedor], map: "prod_competencia_id_proveedor_idx")
   @@map("prod_competencia")

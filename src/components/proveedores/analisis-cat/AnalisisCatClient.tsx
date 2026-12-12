@@ -41,6 +41,8 @@ import {
   asignarItemCompraAnalisisCatAction,
   quitarItemCompraAnalisisCatAction,
   guardarPxRefCompraAnalisisCatAction,
+  seleccionarPxRefCompraAnalisisCatAction,
+  quitarPxRefCompraAnalisisCatAction,
   crearCombinacionAnalisisCatAction,
   editarCombinacionAnalisisCatAction,
   listarCombinacionesAnalisisCatAction,
@@ -214,6 +216,7 @@ export default function AnalisisCatClient({
   const [infoCalculo, setInfoCalculo] = useState<InfoCalculoFamiliaAnalisisCat | null>(null);
   const [cargandoFamilias, setCargandoFamilias] = useState(false);
   const [quitarPendingId, setQuitarPendingId] = useState<string | null>(null);
+  const [quitarPxRefPendingId, setQuitarPxRefPendingId] = useState<string | null>(null);
   const [quitarCombinacionPendingId, setQuitarCombinacionPendingId] = useState<string | null>(null);
   const [prioridadEditando, setPrioridadEditando] = useState<FamiliaPrioridadAnalisisCat | null>(null);
   const [guardandoPrioridad, setGuardandoPrioridad] = useState(false);
@@ -257,6 +260,13 @@ export default function AnalisisCatClient({
     return mapa;
   }, [presentacionesGuardadas]);
   const comparacion = combinaciones.find((fila) => fila.id === comparacionId) ?? null;
+  const referenciasGuardadas = useMemo(() => {
+    const ids = comparacion?.pxRefIds ?? [];
+    return ids.flatMap((id) => {
+      const item = referenciasPxCompetencia.find((fila) => fila.id === id);
+      return item ? [item] : [];
+    });
+  }, [comparacion, referenciasPxCompetencia]);
   const itemsVisibles = useMemo(
     () => (esCompra ? filtrarItemsCompraPorPresentacion(itemsCompra, presentacionCompraId) : []),
     [esCompra, itemsCompra, presentacionCompraId],
@@ -485,13 +495,29 @@ export default function AnalisisCatClient({
     setFamilias(res.data);
   }, []);
 
+  function sumarReferenciaLocal(id: string) {
+    if (!comparacionId) return;
+    setReferenciaPxId(id);
+    setCombinaciones((lista) =>
+      lista.map((fila) =>
+        fila.id === comparacionId
+          ? {
+              ...fila,
+              pxRefId: id,
+              pxRefIds: fila.pxRefIds.includes(id) ? fila.pxRefIds : [...fila.pxRefIds, id],
+            }
+          : fila,
+      ),
+    );
+  }
+
   async function elegirReferenciaPx(item: ReferenciaPxCompetenciaCompra) {
     if (!comparacionId) {
       toast.error("Elegí una comparación.");
       return;
     }
     if (!puedeEditar) {
-      setReferenciaPxId(item.id);
+      sumarReferenciaLocal(item.id);
       return;
     }
     const res = await guardarPxRefCompraAnalisisCatAction({
@@ -503,9 +529,52 @@ export default function AnalisisCatClient({
       toast.error(res.error);
       return;
     }
+    sumarReferenciaLocal(item.id);
+  }
+
+  async function seleccionarReferenciaPx(item: ReferenciaPxCompetenciaCompra) {
+    if (!comparacionId || item.id === referenciaPxId) return;
+    if (!puedeEditar) {
+      setReferenciaPxId(item.id);
+      setCombinaciones((lista) =>
+        lista.map((fila) => (fila.id === comparacionId ? { ...fila, pxRefId: item.id } : fila)),
+      );
+      return;
+    }
+    const res = await seleccionarPxRefCompraAnalisisCatAction({
+      combinacionId: comparacionId,
+      codTienda: item.codTienda,
+      competenciaId: item.competenciaId,
+    });
+    if (!res.ok) {
+      toast.error(res.error);
+      return;
+    }
     setReferenciaPxId(item.id);
     setCombinaciones((lista) =>
       lista.map((fila) => (fila.id === comparacionId ? { ...fila, pxRefId: item.id } : fila)),
+    );
+  }
+
+  async function quitarReferenciaPx(item: ReferenciaPxCompetenciaCompra) {
+    if (!comparacionId || !puedeEditar) return;
+    setQuitarPxRefPendingId(item.id);
+    const res = await quitarPxRefCompraAnalisisCatAction({
+      combinacionId: comparacionId,
+      codTienda: item.codTienda,
+      competenciaId: item.competenciaId,
+    });
+    setQuitarPxRefPendingId(null);
+    if (!res.ok) {
+      toast.error(res.error);
+      return;
+    }
+    const fila = combinaciones.find((actual) => actual.id === comparacionId);
+    const pxRefIds = (fila?.pxRefIds ?? []).filter((id) => id !== item.id);
+    const pxRefId = fila?.pxRefId === item.id ? (pxRefIds[0] ?? null) : (fila?.pxRefId ?? null);
+    if (fila?.pxRefId === item.id) setReferenciaPxId(pxRefId);
+    setCombinaciones((lista) =>
+      lista.map((actual) => (actual.id === comparacionId ? { ...actual, pxRefIds, pxRefId } : actual)),
     );
   }
 
@@ -804,14 +873,9 @@ export default function AnalisisCatClient({
   }
 
   const columnasComparacion = puedeEditar ? 2 : 1;
-  const columnasItems = esCompra ? (puedeEditar ? 10 : 9) : puedeEditar ? 6 : 5;
+  const columnasItems = esCompra ? (puedeEditar ? 11 : 10) : puedeEditar ? 6 : 5;
   const referenciaPx = referenciasPxCompetencia.find((item) => item.id === referenciaPxId) ?? null;
   const pxListaReferencia = referenciaPx && referenciaPx.pxLista > 0 ? referenciaPx.pxLista : null;
-  const etiquetaReferenciaPx = referenciaPx
-    ? referenciaPx.prefijoCompetidor.trim()
-      ? `${referenciaPx.prefijoCompetidor.trim()} | ${referenciaPx.descripcion}`
-      : referenciaPx.descripcion
-    : "";
 
   function cambiarDifPxItem(id: string, delta: number) {
     setDifPxPorItem((previo) => {
@@ -1082,31 +1146,7 @@ export default function AnalisisCatClient({
           <Card className={cn("gap-0 py-0", ANALISIS_CAT_PANEL_ABAJO_CLASS)}>
             <header className={CATALOGO_FINDER_COLUMN_HEADER_COMPACT_CLASS}>
               <div className="flex min-w-0 items-center gap-2">
-                {esCompra ? (
-                  <>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className={CATALOGO_FINDER_COLUMN_NOVO_BUTTON_COMPACT_CLASS}
-                      title="Px Competencia"
-                      aria-label="Ver ítems de Px Competencia"
-                      onClick={() => setModalPxCompetencia(true)}
-                    >
-                      <Plus className={TABLE_ROW_ACTION_ICON_CLASS} aria-hidden />
-                    </Button>
-                    {etiquetaReferenciaPx ? (
-                      <span
-                        className="truncate text-xs font-normal leading-none text-primary-foreground"
-                        title={etiquetaReferenciaPx}
-                      >
-                        {etiquetaReferenciaPx}
-                      </span>
-                    ) : null}
-                  </>
-                ) : (
-                  <span className="min-w-0" aria-hidden />
-                )}
+                <span className="min-w-0" aria-hidden />
               </div>
               <h2 className={CATALOGO_FINDER_COLUMN_HEADER_TITLE_CLASS}>{esCompra ? "ITEMS" : "FAMILIAS"}</h2>
               <div className="flex min-w-0 items-center justify-end">
@@ -1146,6 +1186,7 @@ export default function AnalisisCatClient({
                     <col className="w-[5rem]" />
                     <col className="w-[7.5rem]" />
                     <col className="w-[5rem]" />
+                    <col className="w-[8rem]" />
                     <col className="w-[8.5rem]" />
                     {puedeEditar ? <col className="w-[3.5rem]" /> : null}
                   </colgroup>
@@ -1163,7 +1204,7 @@ export default function AnalisisCatClient({
                         <TableHead colSpan={2} className="tabla-bloque-secundario-head-divider">
                           SECCION CX
                         </TableHead>
-                        <TableHead colSpan={3} className="tabla-bloque-secundario-head-divider">
+                        <TableHead colSpan={4} className="tabla-bloque-secundario-head-divider">
                           SECCION PX
                         </TableHead>
                         {puedeEditar ? <TableHead rowSpan={2} className="w-[3.5rem]" /> : null}
@@ -1175,6 +1216,7 @@ export default function AnalisisCatClient({
                         <TableHead className="w-[5rem] text-right tabla-bloque-secundario-head">
                           % UTILIDAD
                         </TableHead>
+                        <TableHead className="w-[8rem] text-right tabla-bloque-secundario-head">PX LISTA</TableHead>
                         <TableHead className="w-[8.5rem] tabla-bloque-secundario-head">CATEGORÍA M.C</TableHead>
                       </TableRow>
                     </>
@@ -1206,24 +1248,108 @@ export default function AnalisisCatClient({
                       colSpan={columnasItems}
                       message={esCompra ? "Cargando ítems…" : "Cargando familias…"}
                     />
-                  ) : esCompra && presentacionCompraId === PRESENTACION_NINGUNA ? (
-                    <EmptyTableRow
-                      colSpan={columnasItems}
-                      message="Elegí una presentación para comparar precios."
-                    />
-                  ) : (esCompra ? itemsVisibles : familias).length === 0 ? (
-                    <EmptyTableRow
-                      colSpan={columnasItems}
-                      message={
-                        esCompra
-                          ? presentacionCompraId === PRESENTACION_SIN
-                            ? "Sin ítems sin presentación."
-                            : "Sin ítems en esta presentación. Usá + para agregar."
-                          : "Sin familias. Usá + para agregar."
-                      }
-                    />
                   ) : esCompra ? (
-                    itemsVisibles.map((item) => {
+                    <>
+                      {referenciasGuardadas.map((item) => {
+                        const esElegida = item.id === referenciaPxId;
+                        const pxListaItem = item.pxLista > 0 ? item.pxLista : null;
+                        const etiqueta = item.descripcion || item.prefijoCompetidor || item.id;
+                        return (
+                          <TableRow key={item.id} className="fila-px-referencia-item">
+                            <TableCell className="celda-datos text-center">
+                              <button
+                                type="button"
+                                role="radio"
+                                aria-checked={esElegida}
+                                className="selector-cuadro"
+                                title={esElegida ? "Precio de referencia" : "Usar como precio de referencia"}
+                                aria-label={
+                                  esElegida
+                                    ? `${etiqueta} es el precio de referencia`
+                                    : `Usar ${etiqueta} como precio de referencia`
+                                }
+                                onClick={() => void seleccionarReferenciaPx(item)}
+                              >
+                                {esElegida ? <Check className="h-3 w-3 text-primary" aria-hidden /> : null}
+                              </button>
+                            </TableCell>
+                            <TableCell className="celda-datos">{item.prefijoCompetidor}</TableCell>
+                            <TableCell className="celda-datos" />
+                            <TableCell className="celda-datos">{item.descripcion}</TableCell>
+                            <TableCell className="celda-datos" />
+                            <TableCell className="celda-datos" />
+                            <TableCell className="celda-datos" />
+                            <TableCell className="celda-datos" />
+                            <TableCell className="celda-datos text-right tabular-nums">
+                              {fmtCostoCompra(pxListaItem)}
+                            </TableCell>
+                            <TableCell className="celda-datos" />
+                            {puedeEditar ? (
+                              <TableCell className="celda-datos">
+                                <div className="flex items-center justify-end">
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon"
+                                    className={cn(TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS, "!h-7 !w-7 !p-1")}
+                                    title="Quitar referencia"
+                                    aria-label={`Quitar referencia ${etiqueta}`}
+                                    disabled={quitarPxRefPendingId != null}
+                                    onClick={() => void quitarReferenciaPx(item)}
+                                  >
+                                    {quitarPxRefPendingId === item.id ? (
+                                      <Loader2 className={cn(TABLE_ROW_ACTION_ICON_CLASS, "animate-spin")} aria-hidden />
+                                    ) : (
+                                      <Trash2 className={TABLE_ROW_ACTION_ICON_CLASS} aria-hidden />
+                                    )}
+                                  </Button>
+                                </div>
+                              </TableCell>
+                            ) : null}
+                          </TableRow>
+                        );
+                      })}
+                      <TableRow className="fila-px-referencia">
+                        <TableCell className="celda-datos text-center">
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className={CATALOGO_FINDER_COLUMN_NOVO_BUTTON_COMPACT_CLASS}
+                            title="Px Competencia"
+                            aria-label="Agregar ítem de Px Competencia"
+                            onClick={() => setModalPxCompetencia(true)}
+                          >
+                            <Plus className={TABLE_ROW_ACTION_ICON_CLASS} aria-hidden />
+                          </Button>
+                        </TableCell>
+                        <TableCell className="celda-datos" />
+                        <TableCell className="celda-datos" />
+                        <TableCell className="celda-datos" />
+                        <TableCell className="celda-datos" />
+                        <TableCell className="celda-datos" />
+                        <TableCell className="celda-datos" />
+                        <TableCell className="celda-datos" />
+                        <TableCell className="celda-datos" />
+                        <TableCell className="celda-datos" />
+                        {puedeEditar ? <TableCell className="celda-datos" /> : null}
+                      </TableRow>
+                      {presentacionCompraId === PRESENTACION_NINGUNA ? (
+                        <EmptyTableRow
+                          colSpan={columnasItems}
+                          message="Elegí una presentación para comparar precios."
+                        />
+                      ) : itemsVisibles.length === 0 ? (
+                        <EmptyTableRow
+                          colSpan={columnasItems}
+                          message={
+                            presentacionCompraId === PRESENTACION_SIN
+                              ? "Sin ítems sin presentación."
+                              : "Sin ítems en esta presentación. Usá + para agregar."
+                          }
+                        />
+                      ) : (
+                        itemsVisibles.map((item) => {
                       const esBase = item.id === idBaseCompra;
                       const diferencia =
                         item.costo != null && costoBaseCompra != null && costoBaseCompra > 0
@@ -1300,6 +1426,9 @@ export default function AnalisisCatClient({
                           <TableCell className="celda-datos text-right tabular-nums">
                             {fmtPorcUtilidad(utilidad)}
                           </TableCell>
+                          <TableCell className="celda-datos text-right tabular-nums">
+                            {fmtCostoCompra(pxObjetivo)}
+                          </TableCell>
                           <TableCell className="celda-datos">
                             {resolverCategoriaMargenPxListas(utilidad, categoriasMc)}
                           </TableCell>
@@ -1327,7 +1456,11 @@ export default function AnalisisCatClient({
                           ) : null}
                         </TableRow>
                       );
-                    })
+                        })
+                      )}
+                    </>
+                  ) : familias.length === 0 ? (
+                    <EmptyTableRow colSpan={columnasItems} message="Sin familias. Usá + para agregar." />
                   ) : (
                     familias.map((familia) => {
                       const ocupada = quitarPendingId != null || guardandoPrioridad;
