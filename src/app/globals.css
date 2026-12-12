@@ -1606,7 +1606,7 @@
   --tabla-row-bg: color-mix(in oklab, var(--primary) 28%, var(--card));
   background-color: color-mix(in oklab, var(--primary) 28%, var(--card));
 }
-/* Comp. Para Compra: las referencias quedan arriba. La línea va en la última de ese bloque. */
+/* Comp. Para Compra: las referencias quedan arriba. La línea va en la última fila de ese bloque. */
 .tabla-gestion-compacta tbody tr.fila-px-referencia,
 .tabla-gestion-compacta tbody tr.fila-px-referencia:hover,
 .tabla-gestion-compacta tbody tr.fila-px-referencia-item,

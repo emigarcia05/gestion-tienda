@@ -36,6 +36,7 @@ import DetalleCalculoFamiliaAnalisisCatModal, {
   type InfoCalculoFamiliaAnalisisCat,
 } from "@/components/proveedores/analisis-cat/DetalleCalculoFamiliaAnalisisCatModal";
 import NuevaCombinacionAnalisisCatModal from "@/components/proveedores/analisis-cat/NuevaCombinacionAnalisisCatModal";
+import NuevoItemCompraAnalisisCatModal from "@/components/proveedores/analisis-cat/NuevoItemCompraAnalisisCatModal";
 import {
   asignarFamiliaCalidadAction,
   asignarItemCompraAnalisisCatAction,
@@ -121,6 +122,8 @@ const DIF_PX_PASO = 5;
 const PRESENTACION_NINGUNA = "ninguna";
 /** Ítems anteriores que no tienen `presentacion_id`. No se puede agregar ahí. */
 const PRESENTACION_SIN = "sin";
+/** Espera el cierre de NUEVO ÍTEM antes de abrir el alta (no apilar Dialog). */
+const CAMBIO_DIALOG_MS = 450;
 
 function filtrarItemsCompraPorPresentacion(
   items: ItemCompraAnalisisCat[],
@@ -210,6 +213,7 @@ export default function AnalisisCatClient({
   const [presentacionesGuardadas, setPresentacionesGuardadas] = useState(presentacionesPorCombinacion);
   const [presentacionComboIds, setPresentacionComboIds] = useState<string[]>([]);
   const [modalPxCompetencia, setModalPxCompetencia] = useState(false);
+  const [modalTipoItem, setModalTipoItem] = useState(false);
   const [referenciaPxId, setReferenciaPxId] = useState<string | null>(null);
   const [difPxPorItem, setDifPxPorItem] = useState<Record<string, number>>({});
   const [baseCompraId, setBaseCompraId] = useState<string | null>(null);
@@ -771,6 +775,18 @@ export default function AnalisisCatClient({
     }
   }
 
+  function elegirTipoItem(tipo: "referencia" | "comparar") {
+    setModalTipoItem(false);
+    window.setTimeout(() => {
+      if (tipo === "referencia") {
+        setModalPxCompetencia(true);
+        return;
+      }
+      if (!presentacionParaAgregar) return;
+      setModalItemCompra(true);
+    }, CAMBIO_DIALOG_MS);
+  }
+
   async function abrirAgregar() {
     if (!comparacion) return;
     if (esCompra) {
@@ -1156,16 +1172,15 @@ export default function AnalisisCatClient({
                     variant="ghost"
                     size="icon"
                     className={CATALOGO_FINDER_COLUMN_NOVO_BUTTON_COMPACT_CLASS}
-                    title={
-                      esCompra && !presentacionParaAgregar
-                        ? "Elegí una presentación"
-                        : esCompra
-                          ? "Nuevo ítem"
-                          : "Nueva Familia"
-                    }
+                    title={esCompra ? "Nuevo ítem" : "Nueva Familia"}
                     aria-label={esCompra ? "Nuevo ítem" : "Nueva Familia"}
-                    disabled={esCompra && !presentacionParaAgregar}
-                    onClick={() => void abrirAgregar()}
+                    onClick={() => {
+                      if (esCompra) {
+                        setModalTipoItem(true);
+                        return;
+                      }
+                      void abrirAgregar();
+                    }}
                   >
                     <Plus className={TABLE_ROW_ACTION_ICON_CLASS} aria-hidden />
                   </Button>
@@ -1250,12 +1265,16 @@ export default function AnalisisCatClient({
                     />
                   ) : esCompra ? (
                     <>
-                      {referenciasGuardadas.map((item) => {
+                      {referenciasGuardadas.map((item, indice) => {
                         const esElegida = item.id === referenciaPxId;
+                        const esUltima = indice === referenciasGuardadas.length - 1;
                         const pxListaItem = item.pxLista > 0 ? item.pxLista : null;
                         const etiqueta = item.descripcion || item.prefijoCompetidor || item.id;
                         return (
-                          <TableRow key={item.id} className="fila-px-referencia-item">
+                          <TableRow
+                            key={item.id}
+                            className={esUltima ? "fila-px-referencia" : "fila-px-referencia-item"}
+                          >
                             <TableCell className="celda-datos text-center">
                               <button
                                 type="button"
@@ -1309,31 +1328,6 @@ export default function AnalisisCatClient({
                           </TableRow>
                         );
                       })}
-                      <TableRow className="fila-px-referencia">
-                        <TableCell className="celda-datos text-center">
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            className={CATALOGO_FINDER_COLUMN_NOVO_BUTTON_COMPACT_CLASS}
-                            title="Px Competencia"
-                            aria-label="Agregar ítem de Px Competencia"
-                            onClick={() => setModalPxCompetencia(true)}
-                          >
-                            <Plus className={TABLE_ROW_ACTION_ICON_CLASS} aria-hidden />
-                          </Button>
-                        </TableCell>
-                        <TableCell className="celda-datos" />
-                        <TableCell className="celda-datos" />
-                        <TableCell className="celda-datos" />
-                        <TableCell className="celda-datos" />
-                        <TableCell className="celda-datos" />
-                        <TableCell className="celda-datos" />
-                        <TableCell className="celda-datos" />
-                        <TableCell className="celda-datos" />
-                        <TableCell className="celda-datos" />
-                        {puedeEditar ? <TableCell className="celda-datos" /> : null}
-                      </TableRow>
                       {presentacionCompraId === PRESENTACION_NINGUNA ? (
                         <EmptyTableRow
                           colSpan={columnasItems}
@@ -1641,6 +1635,15 @@ export default function AnalisisCatClient({
           if (!abierto) setInfoCalculo(null);
         }}
       />
+      {esCompra ? (
+        <NuevoItemCompraAnalisisCatModal
+          open={modalTipoItem}
+          onOpenChange={setModalTipoItem}
+          puedeComparar={presentacionParaAgregar}
+          onElegirReferencia={() => elegirTipoItem("referencia")}
+          onElegirComparar={() => elegirTipoItem("comparar")}
+        />
+      ) : null}
       {esCompra ? (
         <PxCompetenciaReferenciaModal
           open={modalPxCompetencia}
