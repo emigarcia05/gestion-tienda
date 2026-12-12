@@ -395,7 +395,7 @@ export default function StockTransferenciaModal({
           title={tituloModal}
           scrollBody={false}
           size="xl"
-          className="max-w-[66rem] h-[95vh] max-h-[95vh]"
+          className="max-w-[52.8rem] h-[95vh] max-h-[95vh]"
           bodyShellClassName="p-0"
           padding="sm"
           headerClassName="pt-3 pb-3"

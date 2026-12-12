@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ListTodo } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -22,6 +23,10 @@ import type {
   NotificacionDto,
   NotificacionesSucursal,
 } from "@/services/notificaciones.service";
+import {
+  TABLE_ROW_ACTION_ICON_CLASS,
+  TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+} from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 
 function ParteSucursalUsuario({
@@ -58,7 +63,7 @@ interface Props {
 
 /**
  * Lista de notificaciones:
- * **SUC. & USUARIO EMITE** | **NOTIFICACIÓN** | **TAREA** | **SUC. & USUARIO** | **ACCIONES**.
+ * **FECHA** | **SUC. & USUARIO EMITE** | **NOTIFICACIÓN** | **TAREA** | **SUC. & USUARIO** | **ACCIONES** (`ListTodo`).
  */
 export default function NotificacionesModal({
   open,
@@ -123,14 +128,16 @@ export default function NotificacionesModal({
         <div className="contenedor-tabla-gestion">
           <Table variant="compact">
             <colgroup>
-              <col className="w-[24%]" />
-              <col className="w-[16%]" />
-              <col className="w-[20%]" />
-              <col className="w-[24%]" />
-              <col className="w-[16%]" />
+              <col className="w-[12%]" />
+              <col className="w-[22%]" />
+              <col className="w-[14%]" />
+              <col className="w-[18%]" />
+              <col className="w-[22%]" />
+              <col className="w-[12%]" />
             </colgroup>
             <TableHeader>
               <TableRow>
+                <TableHead>FECHA</TableHead>
                 <TableHead>SUC. & USUARIO EMITE</TableHead>
                 <TableHead>NOTIFICACIÓN</TableHead>
                 <TableHead>TAREA</TableHead>
@@ -140,10 +147,18 @@ export default function NotificacionesModal({
             </TableHeader>
             <TableBody>
               {items.length === 0 ? (
-                <EmptyTableRow colSpan={5} message="No hay notificaciones." />
+                <EmptyTableRow colSpan={6} message="No hay notificaciones." />
               ) : (
                 items.map((n) => (
                   <TableRow key={n.id}>
+                    <TableCell
+                      className={cn(
+                        "celda-datos tabular-nums text-left",
+                        n.leida && "text-muted-foreground"
+                      )}
+                    >
+                      {formatDdMmHhMmArgentina(new Date(n.createdAtIso))}
+                    </TableCell>
                     <TableCell className={cn("celda-datos text-left", n.leida && "text-muted-foreground")}>
                       <ParteSucursalUsuario
                         sucursal={n.emiteSucursal}
@@ -159,15 +174,13 @@ export default function NotificacionesModal({
                     >
                       {fmtCelda(n.notificacionEtiqueta)}
                     </TableCell>
-                    <TableCell className={cn("celda-datos text-left", n.leida && "text-muted-foreground")}>
-                      <div className="flex min-w-0 flex-col gap-0.5">
-                        <span className={cn("font-semibold uppercase", !n.leida && "text-foreground")}>
-                          {fmtCelda(n.tareaEtiqueta)}
-                        </span>
-                        <span className="text-xs font-medium text-muted-foreground tabular-nums">
-                          {formatDdMmHhMmArgentina(new Date(n.createdAtIso))}
-                        </span>
-                      </div>
+                    <TableCell
+                      className={cn(
+                        "celda-datos text-left font-semibold uppercase",
+                        n.leida && "text-muted-foreground"
+                      )}
+                    >
+                      {fmtCelda(n.tareaEtiqueta)}
                     </TableCell>
                     <TableCell className={cn("celda-datos text-left", n.leida && "text-muted-foreground")}>
                       <ParteSucursalUsuario
@@ -180,12 +193,15 @@ export default function NotificacionesModal({
                       {n.transferenciaId || n.codTienda ? (
                         <Button
                           type="button"
-                          size="sm"
-                          variant="default"
+                          variant="ghost"
+                          size="icon"
+                          className={TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS}
                           disabled={marcando === n.id}
                           onClick={() => acceder(n)}
+                          aria-label={`Acceder: ${n.tareaEtiqueta}`}
+                          title={n.tareaEtiqueta}
                         >
-                          Acceder
+                          <ListTodo className={TABLE_ROW_ACTION_ICON_CLASS} aria-hidden />
                         </Button>
                       ) : (
                         ""
