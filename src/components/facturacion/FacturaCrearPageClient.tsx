@@ -52,6 +52,8 @@ import {
   FACTURA_CONDICIONES_FISCALES,
   FACTURA_CONDICION_FISCAL_LABELS,
   FACTURA_TIPO_DEFAULT,
+  FORMATOS_PRESUPUESTO,
+  FORMATO_PRESUPUESTO_LABELS,
   MENSAJE_CLIENTE_FACTURA_NO_SELECCIONADO,
   MENSAJE_CLIENTE_TOPE_CTA_CORRIENTE,
   MENSAJE_PERSONAL_SESION_REQUERIDO,
@@ -75,6 +77,7 @@ import {
   type FacturaCondicionFiscal,
   type FacturaPtoVtaOpcion,
   type FacturaTipo,
+  type FormatoPresupuesto,
 } from "@/lib/factura";
 import {
   etiquetaNombreProyecto,
@@ -235,6 +238,10 @@ export default function FacturaCrearPageClient({
   );
   const [mostrarFormasPago, setMostrarFormasPago] = useState(true);
   const mostrarFormasPagoRef = useRef(true);
+  const [formatoPresupuesto, setFormatoPresupuesto] = useState<FormatoPresupuesto>(
+    () => duplicarBorrador?.formatoPresupuesto ?? "clasico"
+  );
+  const formatoPresupuestoRef = useRef(formatoPresupuesto);
   const [textosFormasPago, setTextosFormasPago] = useState<FilaFormaPagoPresupuestoPdf[]>([]);
   const [comentarioCabeceraOpen, setComentarioCabeceraOpen] = useState(false);
   const cbteAsocId = duplicarBorrador?.cbteAsocId ?? "";
@@ -610,6 +617,7 @@ export default function FacturaCrearPageClient({
           ? lineasDesdeTextosFormasPagoPresupuesto(textos)
           : null,
       ocultarFormasPago: false,
+      formatoPresupuesto: tipo === "presupuesto" ? formatoPresupuestoRef.current : "clasico",
       ...datosClienteComprobantePdf(),
     });
     setComprobanteModalOpen(true);
@@ -684,6 +692,8 @@ export default function FacturaCrearPageClient({
       })),
       descuento: descuentoEstadoParaEmitir(draft.lineas, draft.descuento),
       mostrarFormasPago: draft.tipo === "presupuesto" && mostrarFormasPagoRef.current,
+      formatoPresupuesto:
+        draft.tipo === "presupuesto" ? formatoPresupuestoRef.current : "clasico",
       cobros,
     });
     if (!res.ok) {
@@ -842,6 +852,34 @@ export default function FacturaCrearPageClient({
               </Select>
             </label>
 
+            {claseActual === "presupuesto" ? (
+              <label className={CABECERA_EDITOR_SLOT_CLASS}>
+                <Select
+                  value={formatoPresupuesto}
+                  onValueChange={(value) => {
+                    if (value === "clasico" || value === "opciones") {
+                      formatoPresupuestoRef.current = value;
+                      setFormatoPresupuesto(value);
+                    }
+                  }}
+                >
+                  <SelectTrigger
+                    className={cn(SELECT_TRIGGER_FILTER_CLASS, CABECERA_CAMPO_ALTO_CLASS, "w-full")}
+                    aria-label="Formato de presupuesto"
+                    title="Formato de presupuesto"
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {FORMATOS_PRESUPUESTO.map((id) => (
+                      <SelectItem key={id} value={id}>
+                        {FORMATO_PRESUPUESTO_LABELS[id]}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </label>
+            ) : (
             <div
               className={cn(!mostrarFiscal && "invisible pointer-events-none")}
               aria-hidden={!mostrarFiscal}
@@ -873,6 +911,7 @@ export default function FacturaCrearPageClient({
                 </Select>
               </label>
             </div>
+            )}
 
             {botonComentariosCabecera}
           </div>

@@ -3356,6 +3356,10 @@ model ComprobanteVta {
    */
   mostrarFormasPago Boolean @default(true) @map("mostrar_formas_pago")
   /**
+   * Presupuesto: `clasico` (una tabla y un bloque) u `opciones` (cada ítem con sus formas de pago).
+   */
+  formatoPresupuesto String @default("clasico") @map("formato_presupuesto") @db.VarChar(16)
+  /**
    * Líneas del bloque (`LineaFormaPagoPdf` JSON). Null si el presupuesto lo apagó.
    */
   formasPagoPdf String? @map("formas_pago_pdf") @db.Text

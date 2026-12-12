@@ -976,6 +976,19 @@ export type FacturaDescuentoEstado = {
   promoPagoNombres?: string[];
 };
 
+/** PDF de presupuesto. `clasico` es el de siempre. `opciones` repite ítem + formas de pago. */
+export const FORMATOS_PRESUPUESTO = ["clasico", "opciones"] as const;
+export type FormatoPresupuesto = (typeof FORMATOS_PRESUPUESTO)[number];
+export const FORMATO_PRESUPUESTO_DEFAULT: FormatoPresupuesto = "clasico";
+export const FORMATO_PRESUPUESTO_LABELS: Record<FormatoPresupuesto, string> = {
+  clasico: "CLÁSICO",
+  opciones: "OPCIONES",
+};
+
+export function formatoPresupuestoDesdeValor(raw: string | null | undefined): FormatoPresupuesto {
+  return raw === "opciones" ? "opciones" : "clasico";
+}
+
 /** Borrador para Duplicar → Crear (sin nro/CAE; la fecha de Crear es hoy AR). */
 export type FacturaComprobanteDuplicarBorrador = {
   tipo: FacturaTipo;
@@ -990,6 +1003,8 @@ export type FacturaComprobanteDuplicarBorrador = {
   cbteAsocLabel: string | null;
   lineas: FacturaLineaLocal[];
   descuento: FacturaDescuentoEstado | null;
+  /** Solo se usa si `tipo` es presupuesto. */
+  formatoPresupuesto: FormatoPresupuesto;
 };
 
 export function clampDescuentoPct(pct: number): number {

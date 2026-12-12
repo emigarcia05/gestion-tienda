@@ -11,6 +11,7 @@ import { descripcionConCodColor } from "@/lib/codColorTintometrico";
 import {
   esFacturaTipoFiscal,
   esFacturaTipoVenta,
+  type FormatoPresupuesto,
   FACTURA_CLIENTE_CONSUMIDOR_FINAL,
   porcentajeDescuentoGlobal,
   porcentajeDescuentoLinea,
@@ -95,6 +96,11 @@ export type FacturaComprobantePdfInput = {
   formasPagoPresupuesto?: LineaFormaPagoPdf[] | null;
   /** Presupuesto con el interruptor apagado: no imprime formas de pago. */
   ocultarFormasPago?: boolean;
+  /**
+   * Presupuesto `opciones`: cada ítem va seguido de sus formas de pago
+   * (el cliente elige una). `clasico` es la tabla única.
+   */
+  formatoPresupuesto?: FormatoPresupuesto;
   /**
    * Venta sin descuento: estado de cobro en el hueco izquierdo del pie.
    * Si hay descuento, ese hueco lo ocupa «DESCUENTO VÁLIDO ABONANDO CON».
@@ -727,84 +733,120 @@ export function generarPdfFacturaComprobante(
     doc.setFont("helvetica", "normal");
   }
 
-  drawHeader();
+  function dibujarFilaItem(linea: FacturaLineaLocal): void {
+    const pct = porcentajeDescuentoLinea(linea, pctGlobal);
+    const pxDesc = pxConDescuento(linea.pxLista, pct);
+    const total = totalLineaConDescuento(linea, pct);
+    const descLines = doc.splitTextToSize(
+      descripcionConCodColor(linea.descripcion, linea.codColor),
+      col.desc - 2
+    );
+    const comentario = linea.comentario.trim();
+    const comentarioLines = comentario
+      ? doc.splitTextToSize(comentario, col.desc - 2)
+      : [];
+    const rowH = Math.max(6, descLines.length * 3.2 + comentarioLines.length * 3 + 2);
 
-  if (input.lineas.length === 0) {
-    doc.setFontSize(9);
-    doc.text("Sin ítems.", MARGIN, y + 6);
-  } else {
-    doc.setFontSize(7.5);
-    for (let idx = 0; idx < input.lineas.length; idx += 1) {
-      const linea = input.lineas[idx]!;
-      if (y > topeCuerpo) {
-        doc.addPage();
-        y = MARGIN;
+    let x = MARGIN;
+    const ty = y + 3.5;
+    doc.text(String(linea.codTienda), x + col.cod / 2, ty, { align: "center" });
+    x += col.cod;
+    doc.text(descLines, x + 1, ty);
+    if (comentarioLines.length > 0) {
+      doc.setFontSize(6.5);
+      doc.setTextColor(80, 80, 80);
+      doc.text(comentarioLines, x + 1, ty + descLines.length * 3.2);
+      doc.setTextColor(INK.r, INK.g, INK.b);
+      doc.setFontSize(7.5);
+    }
+    x += col.desc;
+    doc.text(`$${fmtPrecio(linea.pxLista)}`, x + col.px / 2, ty, { align: "center" });
+    x += col.px;
+    doc.text(fmtPorcentajeTabla(pct), x + col.descPct / 2, ty, { align: "center" });
+    x += col.descPct;
+    doc.text(`$${fmtPrecio(pxDesc)}`, x + col.pxDesc / 2, ty, { align: "center" });
+    x += col.pxDesc;
+    doc.text(fmtCantidad(linea.cantidad), x + col.cant / 2, ty, { align: "center" });
+    x += col.cant;
+    doc.text(`$${fmtPrecio(total)}`, x + col.total / 2, ty, { align: "center" });
+    y += rowH;
+  }
+
+  const esOpciones =
+    input.tipo === "presupuesto" && input.formatoPresupuesto === "opciones";
+
+  if (esOpciones) {
+    if (input.lineas.length === 0) {
+      drawHeader();
+      doc.setFontSize(9);
+      doc.text("Sin ítems.", MARGIN, y + 6);
+      y += 8;
+    } else {
+      for (let idx = 0; idx < input.lineas.length; idx += 1) {
+        const linea = input.lineas[idx]!;
+        if (y + headerDetalleH + 8 > topeCuerpo && y > MARGIN) {
+          doc.addPage();
+          y = MARGIN;
+        }
         drawHeader();
         doc.setFont("helvetica", "normal");
         doc.setFontSize(7.5);
+        dibujarFilaItem(linea);
+        if (lineasFormas.length > 0) {
+          y = dibujarBloqueFormasPago(
+            doc,
+            lineasFormas,
+            y,
+            contentWidth,
+            linea.cantidad * linea.pxLista,
+            topeCuerpo
+          );
+        }
+        if (idx < input.lineas.length - 1) y += 5;
       }
-      const pct = porcentajeDescuentoLinea(linea, pctGlobal);
-      const pxDesc = pxConDescuento(linea.pxLista, pct);
-      const total = totalLineaConDescuento(linea, pct);
-      const descLines = doc.splitTextToSize(
-        descripcionConCodColor(linea.descripcion, linea.codColor),
-        col.desc - 2
-      );
-      const comentario = linea.comentario.trim();
-      const comentarioLines = comentario
-        ? doc.splitTextToSize(comentario, col.desc - 2)
-        : [];
-      const rowH = Math.max(
-        6,
-        descLines.length * 3.2 + comentarioLines.length * 3 + 2
-      );
+    }
+  } else {
+    drawHeader();
 
-      let x = MARGIN;
-      const ty = y + 3.5;
-      doc.text(String(linea.codTienda), x + col.cod / 2, ty, { align: "center" });
-      x += col.cod;
-      doc.text(descLines, x + 1, ty);
-      if (comentarioLines.length > 0) {
-        doc.setFontSize(6.5);
-        doc.setTextColor(80, 80, 80);
-        doc.text(comentarioLines, x + 1, ty + descLines.length * 3.2);
-        doc.setTextColor(INK.r, INK.g, INK.b);
-        doc.setFontSize(7.5);
+    if (input.lineas.length === 0) {
+      doc.setFontSize(9);
+      doc.text("Sin ítems.", MARGIN, y + 6);
+    } else {
+      doc.setFontSize(7.5);
+      for (let idx = 0; idx < input.lineas.length; idx += 1) {
+        const linea = input.lineas[idx]!;
+        if (y > topeCuerpo) {
+          doc.addPage();
+          y = MARGIN;
+          drawHeader();
+          doc.setFont("helvetica", "normal");
+          doc.setFontSize(7.5);
+        }
+        dibujarFilaItem(linea);
+        if (idx < input.lineas.length - 1) {
+          doc.setDrawColor(PRIMARY.r, PRIMARY.g, PRIMARY.b);
+          doc.setLineWidth(0.2);
+          doc.line(MARGIN, y, MARGIN + contentWidth, y);
+          doc.setDrawColor(INK.r, INK.g, INK.b);
+        }
       }
-      x += col.desc;
-      doc.text(`$${fmtPrecio(linea.pxLista)}`, x + col.px / 2, ty, {
-        align: "center",
-      });
-      x += col.px;
-      doc.text(fmtPorcentajeTabla(pct), x + col.descPct / 2, ty, {
-        align: "center",
-      });
-      x += col.descPct;
-      doc.text(`$${fmtPrecio(pxDesc)}`, x + col.pxDesc / 2, ty, {
-        align: "center",
-      });
-      x += col.pxDesc;
-      doc.text(fmtCantidad(linea.cantidad), x + col.cant / 2, ty, { align: "center" });
-      x += col.cant;
-      doc.text(`$${fmtPrecio(total)}`, x + col.total / 2, ty, {
-        align: "center",
-      });
-      y += rowH;
-      if (idx < input.lineas.length - 1) {
-        doc.setDrawColor(PRIMARY.r, PRIMARY.g, PRIMARY.b);
-        doc.setLineWidth(0.2);
-        doc.line(MARGIN, y, MARGIN + contentWidth, y);
-        doc.setDrawColor(INK.r, INK.g, INK.b);
-      }
+    }
+
+    const resumen = resumenTotalesFactura(input.lineas, input.descuento);
+    y = dibujarPieTotales(doc, input, resumen, y, contentWidth, col, topeCuerpo);
+    if (lineasFormas.length > 0) {
+      y = dibujarBloqueFormasPago(
+        doc,
+        lineasFormas,
+        y,
+        contentWidth,
+        resumen.totalLista,
+        topeCuerpo
+      );
     }
   }
 
-  const resumen = resumenTotalesFactura(input.lineas, input.descuento);
   const fiscal = input.fiscal ?? null;
-  y = dibujarPieTotales(doc, input, resumen, y, contentWidth, col, topeCuerpo);
-  if (lineasFormas.length > 0) {
-    y = dibujarBloqueFormasPago(doc, lineasFormas, y, contentWidth, resumen.totalLista, topeCuerpo);
-  }
   if (fiscal?.discriminarIva) {
     const totalColCenterX =
       MARGIN + col.cod + col.desc + col.px + col.descPct + col.pxDesc + col.cant + col.total / 2;

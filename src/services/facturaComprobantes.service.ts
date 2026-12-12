@@ -74,6 +74,7 @@ import {
   porcentajeDescuentoLinea,
   totalLineaConDescuento,
   resumenTotalesFactura,
+  formatoPresupuestoDesdeValor,
   type FacturaComprobanteDuplicarBorrador,
   type FacturaComprobanteEstado,
   type FacturaDescuentoEstado,
@@ -490,6 +491,8 @@ export type FacturaComprobantePdfDatos = {
   formasPagoPresupuesto: LineaFormaPagoPdf[] | null;
   /** Presupuesto con el interruptor apagado. */
   ocultarFormasPago: boolean;
+  /** Presupuesto: `clasico` u `opciones`. En otro tipo, `clasico`. */
+  formatoPresupuesto: "clasico" | "opciones";
   /** Venta fiscal o no fiscal: cobro total, parcial o sin cobrar. */
   estadoCobro: EstadoCobroComprobantePdf | null;
 };
@@ -823,6 +826,8 @@ export async function obtenerFacturaComprobantePdfDatos(
             ? parsearLineasFormasPagoPdf(row.formasPagoPdf)
             : null,
         ocultarFormasPago: tipo === "presupuesto" && !row.mostrarFormasPago,
+        formatoPresupuesto:
+          tipo === "presupuesto" ? formatoPresupuestoDesdeValor(row.formatoPresupuesto) : "clasico",
         estadoCobro: await estadoCobroPdfVenta({
           id: row.id,
           tipo,
@@ -893,6 +898,8 @@ export async function obtenerBorradorDuplicarComprobante(
         cbteAsocLabel: null,
         lineas,
         descuento,
+        formatoPresupuesto:
+          tipo === "presupuesto" ? formatoPresupuestoDesdeValor(row.formatoPresupuesto) : "clasico",
       },
     };
   } catch (e) {
@@ -962,6 +969,7 @@ export async function obtenerBorradorNotaCreditoComprobante(
         cbteAsocLabel: formatoNroComprobante(row.ptoVenta, row.cbteNro),
         lineas,
         descuento,
+        formatoPresupuesto: "clasico",
       },
     };
   } catch (e) {
@@ -1830,6 +1838,7 @@ async function emitirFacturaComprobanteSegunTipo(
             descImporte: roundArs2(resumen.descPesos),
             descFormasPago,
             mostrarFormasPago: input.tipo === "presupuesto" ? input.mostrarFormasPago : true,
+            formatoPresupuesto: input.tipo === "presupuesto" ? input.formatoPresupuesto : "clasico",
             formasPagoPdf,
             ambiente,
             comentarios: input.comentarios.trim().toLocaleUpperCase("es-AR"),

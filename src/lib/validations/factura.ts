@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   FACTURA_CLIENTE_CONSUMIDOR_FINAL,
   FACTURA_TIPOS,
+  FORMATOS_PRESUPUESTO,
   esCobroNotaCreditoNombre,
   mensajeClienteFacturaNoSeleccionado,
 } from "@/lib/factura";
@@ -253,6 +254,8 @@ export const emitirFacturaComprobanteSchema = z
     descuento: descuentoEmitirSchema.optional().default(null),
     /** Presupuesto: imprimir formas de pago bajo la tabla. Default activo. */
     mostrarFormasPago: z.boolean().optional().default(true),
+    /** Presupuesto: `clasico` u `opciones`. En otro tipo se ignora. */
+    formatoPresupuesto: z.enum(FORMATOS_PRESUPUESTO).optional().default("clasico"),
     cobros: z.array(cobroFacturaEmitirSchema).max(50).optional().default([]),
   })
   .superRefine((data, ctx) => {
