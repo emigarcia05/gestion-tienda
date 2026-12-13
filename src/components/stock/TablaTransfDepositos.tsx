@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { BotoneraStepperVertical } from "@/components/shared/EnteroStepperInput";
 import type {
   ItemTransfDepositos,
   SucursalTransf as Sucursal,
@@ -472,32 +473,17 @@ const TablaTransfDepositos = forwardRef<TablaTransfDepositosHandle, Props>(
                       aria-label={`Cantidad a transferir desde ${origenLabel}`}
                       disabled={!destinoSeleccionado}
                     />
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className={TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS}
-                      aria-label="Disminuir cantidad"
-                      disabled={!destinoSeleccionado}
-                      onClick={() =>
-                        ajustarCantidadUnidad(item.id, item.descripcion, -1)
-                      }
-                    >
-                      -
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className={TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS}
-                      aria-label="Aumentar cantidad"
-                      disabled={!destinoSeleccionado}
-                      onClick={() =>
+                    <BotoneraStepperVertical
+                      onAumentar={() =>
                         ajustarCantidadUnidad(item.id, item.descripcion, 1)
                       }
-                    >
-                      +
-                    </Button>
+                      onDisminuir={() =>
+                        ajustarCantidadUnidad(item.id, item.descripcion, -1)
+                      }
+                      disabled={!destinoSeleccionado}
+                      ariaAumentar="Aumentar cantidad"
+                      ariaDisminuir="Disminuir cantidad"
+                    />
                   </div>
                 </TableCell>
                 <TableCell

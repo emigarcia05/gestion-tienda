@@ -105,6 +105,10 @@ export default function NotificacionesModal({
       onAbrirConfirmarStock(n.id);
       return;
     }
+    if (n.tipo === "STOCK_RESERVAR" && n.transferenciaId) {
+      onAbrirTransferencia(n.transferenciaId);
+      return;
+    }
     if (esRespuestaStock(n.tipo) && n.codTienda) {
       if (!n.leida) void marcarLeida(n);
       if (n.transferenciaId) onAbrirTransferencia(n.transferenciaId);
@@ -118,7 +122,7 @@ export default function NotificacionesModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <AppModal
         size="xl"
-        className="h-[90vh] max-w-[min(61.44rem,calc(100%-2rem))]"
+        className="h-[90vh] max-w-[min(49.152rem,calc(100%-2rem))]"
         title="Notificaciones"
         actions={
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>

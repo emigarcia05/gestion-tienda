@@ -15,6 +15,7 @@ import { HEADER_ACCIONES_TRIGGER_CLASS } from "@/lib/ui-classes";
 import {
   EVENTO_NOTIFICACIONES_REFRESCAR,
   listarNotificacionesApi,
+  marcarNotificacionLeidaApi,
 } from "@/lib/stockTransferenciasClient";
 import {
   EVENTO_USUARIO_SESION,
@@ -76,7 +77,7 @@ function urgenteParaMostrar(
  * + `EVENTO_NOTIFICACIONES_REFRESCAR`. Sin usuario, sin permiso (403) o sin
  * notificaciones sin leer, el botón no se muestra.
  * Lista, transferencia y confirmar stock no se apilan: se abre uno a la vez.
- * Las urgentes sin leer (`transf_pendiente`, `stock_confirmar`) abren un cartel
+ * Las urgentes sin leer (EMITIÓ TRANS. y CONSULTA STOCK) abren un cartel
  * encima, sin cerrar el modal que ya esté abierto. Posponer 1 minuto no las marca leídas.
  */
 export default function NotificacionesHeaderButton() {
@@ -174,14 +175,29 @@ export default function NotificacionesHeaderButton() {
     setPospuestas(siguientes);
   }
 
-  function resolverUrgente(n: NotificacionDto) {
+  async function resolverUrgente(n: NotificacionDto) {
     if (tareaAbierta) {
       toast.info("Cerrá el modal abierto para resolver esta notificación.");
       return;
     }
+    const esRespuesta =
+      (n.tipo === "STOCK_CONFIRMADO" || n.tipo === "STOCK_CORREGIDO") && n.codTienda;
+    if (esRespuesta && !n.leida) {
+      const res = await marcarNotificacionLeidaApi(n.id, usuario.idPersonal);
+      if (!res.ok) {
+        toast.error(res.error);
+        return;
+      }
+      void cargar();
+    }
     const abrir = () => {
       if (n.tipo === "STOCK_CONFIRMAR" && n.codTienda) {
         setStockNotificacionId(n.id);
+        return;
+      }
+      if (esRespuesta) {
+        if (n.transferenciaId) setTransferenciaId(n.transferenciaId);
+        else setReservaNotificacionId(n.id);
         return;
       }
       if (n.transferenciaId) setTransferenciaId(n.transferenciaId);
@@ -265,7 +281,7 @@ export default function NotificacionesHeaderButton() {
       {urgente ? (
         <NotificacionUrgenteCartel
           notificacion={urgente}
-          onResolver={() => resolverUrgente(urgente)}
+          onResolver={() => void resolverUrgente(urgente)}
           onPosponer={() => posponerUrgente(urgente.id)}
         />
       ) : null}

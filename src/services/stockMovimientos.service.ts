@@ -470,6 +470,29 @@ export async function saldoStockItemSucursal(
   return map.get(codItem.trim()) ?? 0;
 }
 
+/**
+ * `cod_item` con saldo menor a cero en la sucursal (ingresos − egresos).
+ * Quien no tiene movimientos queda en 0 y no entra.
+ */
+export async function listarCodItemsSaldoNegativo(sucursalId: string): Promise<string[]> {
+  const rows = await prisma.stockMovimiento.groupBy({
+    by: ["codItem", "tipoMovimiento"],
+    where: { sucursalId },
+    _sum: { cantidad: true },
+  });
+  const saldos = new Map<string, number>();
+  for (const r of rows) {
+    const prev = saldos.get(r.codItem) ?? 0;
+    const cant = cantidadDesdePrisma(r._sum.cantidad);
+    saldos.set(r.codItem, r.tipoMovimiento === "INGRESO" ? prev + cant : prev - cant);
+  }
+  const negativos: string[] = [];
+  for (const [cod, saldo] of saldos) {
+    if (saldo < 0) negativos.push(cod);
+  }
+  return negativos;
+}
+
 /** Mapa `cod_item` → saldo (0 si no hay movimientos). */
 export async function buildMapSaldoStockPorSucursal(
   codItems: string[],

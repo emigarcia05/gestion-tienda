@@ -134,10 +134,12 @@ enum StockTransferenciaEstado {
 
 enum NotificacionTipo {
   /**
-   * Requiere acción: aceptar / rechazar la transferencia.
+   * Requiere acción: aceptar la transferencia (o la rectificación).
+   * No hay rechazo: se acepta, aunque sea con cantidad 0.
    */
   TRANSF_PENDIENTE @map("transf_pendiente")
   TRANSF_ACEPTADA  @map("transf_aceptada")
+  /** Valor viejo. No se crea: una transferencia se acepta, no se rechaza. */
   TRANSF_RECHAZADA @map("transf_rechazada")
   TRANSF_CANCELADA @map("transf_cancelada")
   /** Pide a la sucursal que corrobore el saldo de un ítem. */
@@ -146,6 +148,8 @@ enum NotificacionTipo {
   STOCK_CONFIRMADO @map("stock_confirmado")
   /** La sucursal corroboró y cambió el saldo. */
   STOCK_CORREGIDO  @map("stock_corregido")
+  /** Quien consultó pide que la otra sucursal reserve ese stock. */
+  STOCK_RESERVAR   @map("stock_reservar")
 
   @@map("notificacion_tipo")
 }

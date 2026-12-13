@@ -21,6 +21,7 @@ import {
 } from "@/services/prodPropiosCatalogos.service";
 import {
   buildMapSaldoStockPorSucursal,
+  listarCodItemsSaldoNegativo,
   obtenerSucursalIdPorCodigo,
 } from "@/services/stockMovimientos.service";
 
@@ -100,17 +101,20 @@ export async function getControlStock(
     marca = "",
     linea = "",
     color = "",
-    soloNegativo: _soloNegativo = false,
+    soloNegativo = false,
     pagina: paginaNum = 1,
   } = parsedParams.data;
   const skip = (paginaNum - 1) * PAGE_SIZE;
 
   const textFilter = filtroTexto(q, ["descripcionTienda", "codTienda"]);
 
+  let codsNegativos: string[] | null = null;
+
   type CatalogoStockDim = "rubro" | "subRubro" | "marca" | "linea" | "color";
 
   function baseWhere(exclude?: CatalogoStockDim): Prisma.ProdPropioWhereInput[] {
     const parts: Prisma.ProdPropioWhereInput[] = [whereProdTiendaStockeable()];
+    if (codsNegativos) parts.push({ codTienda: { in: codsNegativos } });
     if (textFilter.AND?.length) parts.push(textFilter);
     parts.push(
       ...whereCatalogoProdPropio({
@@ -128,6 +132,12 @@ export async function getControlStock(
     baseWhere().length > 0 ? { AND: baseWhere() } : {};
 
   try {
+    if (soloNegativo) {
+      const sucursalParaSaldo = await obtenerSucursalIdPorCodigo(sucursal);
+      if (!sucursalParaSaldo) return emptyControlStock;
+      codsNegativos = await listarCodItemsSaldoNegativo(sucursalParaSaldo);
+    }
+
     const [rows, total, rubros, subRubros, marcas, lineas, colores] = await Promise.all([
       prisma.prodPropio.findMany({
         where: whereItems,

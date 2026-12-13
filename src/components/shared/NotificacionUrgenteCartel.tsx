@@ -38,7 +38,6 @@ export default function NotificacionUrgenteCartel({
       <section
         role="alertdialog"
         aria-labelledby="notificacion-urgente-titulo"
-        aria-describedby="notificacion-urgente-mensaje"
         className="flex w-full max-w-md flex-col gap-4 rounded-lg border bg-background p-6 text-foreground shadow-lg"
       >
         <div className="flex flex-col gap-1 text-center">
@@ -55,18 +54,12 @@ export default function NotificacionUrgenteCartel({
             <p className="text-sm font-medium uppercase text-muted-foreground">{quien}</p>
           ) : null}
         </div>
-        <p
-          id="notificacion-urgente-mensaje"
-          className="max-h-40 overflow-auto text-sm text-foreground"
-        >
-          {notificacion.mensaje}
-        </p>
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button type="button" variant="outline" onClick={onPosponer}>
-            RESPONDER EN 1 MINUTO
+            Resolver En 1 Minuto
           </Button>
           <Button type="button" ref={resolverRef} onClick={onResolver}>
-            Resolver ahora
+            Resolver Ahora
           </Button>
         </div>
       </section>

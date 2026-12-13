@@ -36,12 +36,11 @@ export type NotificacionDto = {
   /** Requiere acción (aceptar / rectificar / eliminar) de esta sucursal. */
   accionable: boolean;
   /**
-   * Interrumpe con el cartel. Hoy: transferencia pendiente y pedido de confirmar stock.
+   * Interrumpe con el cartel. EMITIÓ TRANS. y toda CONSULTA STOCK.
+   * CORRIGIÓ TRANS. no.
    */
   urgente: boolean;
 };
-
-const TIPOS_URGENTES = new Set<NotificacionTipo>(["TRANSF_PENDIENTE", "STOCK_CONFIRMAR"]);
 
 function notificacionEtiquetaDesdeTipo(tipo: NotificacionTipo): string {
   switch (tipo) {
@@ -53,7 +52,29 @@ function notificacionEtiquetaDesdeTipo(tipo: NotificacionTipo): string {
     case "STOCK_CONFIRMAR":
     case "STOCK_CONFIRMADO":
     case "STOCK_CORREGIDO":
-      return "STOCK";
+    case "STOCK_RESERVAR":
+      return "CONSULTA STOCK";
+  }
+}
+
+/** EMITIÓ TRANS. (versión 1) y las consultas de stock. Una rectificación no. */
+function esNotificacionUrgente(
+  tipo: NotificacionTipo,
+  version: number | null,
+  estado: string | null
+): boolean {
+  switch (tipo) {
+    case "TRANSF_PENDIENTE":
+      return !((version != null && version > 1) || estado === "RECTIFICADO_PENDIENTE");
+    case "STOCK_CONFIRMAR":
+    case "STOCK_CONFIRMADO":
+    case "STOCK_CORREGIDO":
+    case "STOCK_RESERVAR":
+      return true;
+    case "TRANSF_ACEPTADA":
+    case "TRANSF_RECHAZADA":
+    case "TRANSF_CANCELADA":
+      return false;
   }
 }
 
@@ -69,12 +90,13 @@ function tareaEtiquetaDesdeTipo(
       return "CONFIRMA STOCK";
     case "STOCK_CORREGIDO":
       return "CORRIGE STOCK";
+    case "STOCK_RESERVAR":
+      return "PIDE RESERVAR";
     case "TRANSF_ACEPTADA":
+    case "TRANSF_RECHAZADA":
       return "ACEPTÓ TRANS.";
     case "TRANSF_CANCELADA":
       return "ELIMINÓ TRANS.";
-    case "TRANSF_RECHAZADA":
-      return "RECHAZÓ TRANS.";
     case "TRANSF_PENDIENTE":
       return (version != null && version > 1) || estado === "RECTIFICADO_PENDIENTE"
         ? "CORRIGIÓ TRANS."
@@ -209,7 +231,11 @@ export async function listarNotificacionesSucursal(
               n.tipo === "TRANSF_PENDIENTE" &&
               (n.transferencia?.estado === "EMITIDO_PENDIENTE" ||
                 n.transferencia?.estado === "RECTIFICADO_PENDIENTE"),
-            urgente: TIPOS_URGENTES.has(n.tipo),
+            urgente: esNotificacionUrgente(
+              n.tipo,
+              n.transferencia?.version ?? null,
+              n.transferencia?.estado ?? null
+            ),
           };
         }),
       },
@@ -243,7 +269,7 @@ export async function marcarNotificacionLeida(
         id,
         sucursalId,
         leidaAt: null,
-        tipo: { notIn: ["TRANSF_PENDIENTE", "STOCK_CONFIRMAR"] },
+        tipo: { notIn: ["TRANSF_PENDIENTE", "STOCK_CONFIRMAR", "STOCK_RESERVAR"] },
       },
       data: { leidaAt: new Date(), leidaPorId: personalId },
     });
@@ -831,6 +857,49 @@ async function cargarRespuestaStock(
 }
 
 /**
+ * Avisa a la sucursal que tiene el stock: le pidieron reservarlo y el cartel es urgente.
+ */
+async function avisarPideReservar(input: {
+  origenCodigo: "guaymallen" | "maipu";
+  destinoCodigo: "guaymallen" | "maipu";
+  personalId: number;
+  codTienda: string;
+  descripcion: string;
+  cantidad: number;
+  transferenciaId: string;
+}): Promise<void> {
+  const [origen, destino, quien] = await Promise.all([
+    prisma.sucursal.findUnique({
+      where: { codigo: input.origenCodigo },
+      select: { id: true },
+    }),
+    prisma.sucursal.findUnique({
+      where: { codigo: input.destinoCodigo },
+      select: { id: true, nombre: true },
+    }),
+    prisma.globalPersonal.findUnique({
+      where: { idPersonal: input.personalId },
+      select: { nombrePersonal: true },
+    }),
+  ]);
+  if (!origen || !destino) return;
+  const nombre = quien?.nombrePersonal?.trim() || "Una sucursal";
+  await prisma.notificacion.create({
+    data: {
+      tipo: "STOCK_RESERVAR",
+      sucursalId: origen.id,
+      sucursalEmiteId: destino.id,
+      personalEmiteId: input.personalId,
+      codTienda: input.codTienda,
+      cantidad: input.cantidad,
+      transferenciaId: input.transferenciaId,
+      titulo: "Pide reservar",
+      mensaje: `${nombre} (${destino.nombre}) pide reservar ${fmtCantidad(input.cantidad)} de ${input.descripcion} (${input.codTienda}). Hay que reservarlo ahora.`,
+    },
+  });
+}
+
+/**
  * Reserva una cantidad del saldo confirmado y la suma a la transferencia
  * desde la sucursal que corroboró hacia la sucursal que pidió.
  */
@@ -866,6 +935,20 @@ export async function reservarStockNotificacion(input: {
       items: [{ codItem: aviso.data.codTienda, cantidad }],
     });
     if (!creada.success) return creada;
+
+    try {
+      await avisarPideReservar({
+        origenCodigo: aviso.data.sucursalOrigenCodigo,
+        destinoCodigo: aviso.data.sucursalDestinoCodigo,
+        personalId: input.personalId,
+        codTienda: aviso.data.codTienda,
+        descripcion: aviso.data.descripcion,
+        cantidad,
+        transferenciaId: creada.data.id,
+      });
+    } catch (avisoError) {
+      console.error("[reservarStockNotificacion][aviso]", avisoError);
+    }
 
     const enlace = await prisma.notificacion.updateMany({
       where: { id: aviso.data.notificacionId, transferenciaId: null },
