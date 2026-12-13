@@ -39,7 +39,6 @@ import {
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
 } from "@/lib/ui-classes";
 import type { UsuarioSesion } from "@/lib/usuarioSesion";
-import type { ConfirmacionStockNotificacion } from "@/services/notificaciones.service";
 import { cn } from "@/lib/utils";
 
 const inputBorderClassName = "border-[#0072bb] focus-visible:ring-[#0072bb]";
@@ -52,10 +51,18 @@ type Props = {
   onConfirmada: () => void;
 };
 
+type FilaConfirmacion = {
+  codTienda: string;
+  descripcion: string;
+  stock: number;
+  cantConfirmada: number | null;
+  verificado: boolean;
+};
+
 /**
- * Confirmar el saldo de un ítem pedido por otra sucursal.
- * Misma fila que Recepción de Compra: OK acepta el STOCK, Editar carga otra cantidad
- * y el cesto la deja en 0. Confirmar Stock deja el ledger en esa cantidad.
+ * Confirmar el saldo de los ítems de un pedido (uno o varios, la misma notificación).
+ * Cada fila: OK acepta el STOCK, Editar carga otra cantidad y el cesto la deja en 0.
+ * Confirmar Stock deja el ledger de todas las filas en esas cantidades.
  */
 export default function ConfirmarStockNotificacionModal({
   open,
@@ -64,13 +71,11 @@ export default function ConfirmarStockNotificacionModal({
   usuario,
   onConfirmada,
 }: Props) {
-  const [detalle, setDetalle] = useState<ConfirmacionStockNotificacion | null>(null);
+  const [filas, setFilas] = useState<FilaConfirmacion[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [guardando, setGuardando] = useState(false);
-  const [cantConfirmada, setCantConfirmada] = useState<number | null>(null);
-  const [verificado, setVerificado] = useState(false);
-  const [editing, setEditing] = useState(false);
+  const [editandoCod, setEditandoCod] = useState<string | null>(null);
   const [editingValue, setEditingValue] = useState("");
   const editingInputRef = useRef<HTMLInputElement>(null);
 
@@ -84,7 +89,15 @@ export default function ConfirmarStockNotificacionModal({
         setError(res.error);
         return;
       }
-      setDetalle(res.data);
+      setFilas(
+        res.data.items.map((item) => ({
+          codTienda: item.codTienda,
+          descripcion: item.descripcion,
+          stock: item.stock,
+          cantConfirmada: null,
+          verificado: false,
+        }))
+      );
     })();
     return () => {
       cancelado = true;
@@ -92,36 +105,50 @@ export default function ConfirmarStockNotificacionModal({
   }, [notificacionId, usuario.idPersonal]);
 
   function handleOpenChange(next: boolean) {
-    if (!next && editing) {
+    if (!next && editandoCod) {
       toast.info("Confirmá la cantidad con el ícono de verificación antes de continuar.");
       return;
     }
     onOpenChange(next);
   }
 
-  function aceptarCantidad(cantidad: number) {
-    setCantConfirmada(redondearCantidadUnDecimal(cantidad));
-    setVerificado(true);
-    setEditing(false);
+  function aceptarCantidad(codTienda: string, cantidad: number) {
+    setFilas((prev) =>
+      prev.map((fila) =>
+        fila.codTienda === codTienda
+          ? {
+              ...fila,
+              cantConfirmada: redondearCantidadUnDecimal(cantidad),
+              verificado: true,
+            }
+          : fila
+      )
+    );
+    setEditandoCod(null);
     setEditingValue("");
   }
 
-  function onClickOk() {
-    if (!detalle || verificado || guardando) return;
-    aceptarCantidad(detalle.stock);
+  function onClickOk(fila: FilaConfirmacion) {
+    if (fila.verificado || guardando || editandoCod) return;
+    aceptarCantidad(fila.codTienda, fila.stock);
   }
 
-  function onClickCesto() {
-    if (!detalle || guardando) return;
-    aceptarCantidad(0);
+  function onClickCesto(fila: FilaConfirmacion) {
+    if (guardando || editandoCod) return;
+    aceptarCantidad(fila.codTienda, 0);
   }
 
-  function onClickEditar() {
-    if (!detalle || guardando) return;
-    const base = Math.max(0, detalle.stock);
-    setVerificado(false);
-    setCantConfirmada(null);
-    setEditing(true);
+  function onClickEditar(fila: FilaConfirmacion) {
+    if (guardando || editandoCod) return;
+    const base = Math.max(0, fila.stock);
+    setFilas((prev) =>
+      prev.map((row) =>
+        row.codTienda === fila.codTienda
+          ? { ...row, verificado: false, cantConfirmada: null }
+          : row
+      )
+    );
+    setEditandoCod(fila.codTienda);
     setEditingValue(formatCantidadInputValor(base));
     queueMicrotask(() => editingInputRef.current?.focus());
   }
@@ -133,35 +160,43 @@ export default function ConfirmarStockNotificacionModal({
   }
 
   function confirmarEdicion() {
+    if (!editandoCod) return;
     const n = parseCantidadUnDecimal(editingValue, { min: 0 });
     if (n == null) {
       toast.error("Cantidad inválida. Usá un entero o un decimal (0,5).");
       return;
     }
-    aceptarCantidad(n);
+    aceptarCantidad(editandoCod, n);
   }
 
+  const todasVerificadas = filas.length > 0 && filas.every((fila) => fila.verificado);
+
   async function confirmar() {
-    if (!detalle || cantConfirmada == null || !verificado || editing || guardando) return;
+    if (!todasVerificadas || editandoCod || guardando) return;
+    const items = filas.flatMap((fila) =>
+      fila.cantConfirmada == null
+        ? []
+        : [{ codTienda: fila.codTienda, cantidad: fila.cantConfirmada }]
+    );
+    if (items.length !== filas.length) return;
     setGuardando(true);
     const res = await confirmarStockNotificacionApi(notificacionId, {
       personalId: usuario.idPersonal,
-      cantidad: cantConfirmada,
+      items,
     });
     setGuardando(false);
     if (!res.ok) {
       toast.error(res.error);
       return;
     }
-    toast.success("Stock confirmado.");
+    toast.success(filas.length > 1 ? "Stock confirmado de los ítems." : "Stock confirmado.");
     pedirRefrescoNotificaciones();
     onConfirmada();
     onOpenChange(false);
   }
 
-  const cantVisible =
-    verificado && cantConfirmada != null ? fmtCantidad(cantConfirmada) : "";
   const ocupado = loading || guardando;
+  const editando = editandoCod != null;
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -177,7 +212,7 @@ export default function ConfirmarStockNotificacionModal({
             <Button
               type="button"
               variant="outline"
-              disabled={editing || guardando}
+              disabled={editando || guardando}
               onClick={() => handleOpenChange(false)}
             >
               Cerrar
@@ -185,7 +220,7 @@ export default function ConfirmarStockNotificacionModal({
             <Button
               type="button"
               className="disabled:cursor-not-allowed"
-              disabled={!verificado || editing || ocupado || !detalle}
+              disabled={!todasVerificadas || editando || ocupado}
               onClick={() => void confirmar()}
             >
               Confirmar Stock
@@ -194,7 +229,7 @@ export default function ConfirmarStockNotificacionModal({
         }
       >
         <Table variant="compact" className="tabla-recepcion-pedido" scrollX={false}>
-          <TableHeader inert={editing ? true : undefined}>
+          <TableHeader inert={editando ? true : undefined}>
             <TableRow>
               <TablaControlItemHead />
               <TableHead className="w-[48%]">DESCRIPCIÓN</TableHead>
@@ -208,140 +243,150 @@ export default function ConfirmarStockNotificacionModal({
           <TableBody>
             {loading ? (
               <EmptyTableRow colSpan={5} message="CARGANDO…" />
-            ) : error || !detalle ? (
+            ) : error || filas.length === 0 ? (
               <EmptyTableRow colSpan={5} message={error ?? "No se encontró el ítem."} />
             ) : (
-              <TableRow
-                className={cn(
-                  "transition-colors duration-100",
-                  verificado ? "recepcion-fila-verificada" : "recepcion-fila-activa"
-                )}
-              >
-                <TablaControlItemCelda
-                  verificado={verificado}
-                  placeholderTitle="Verificá con OK, Editar o Cesto en la columna ACCIONES."
-                />
-                <TableCell
-                  className={cn(
-                    "celda-datos min-w-0 truncate",
-                    verificado && "font-medium text-foreground"
-                  )}
-                  title={`${detalle.codTienda} — ${detalle.descripcion}`}
-                >
-                  {detalle.descripcion}
-                </TableCell>
-                <TableCell
-                  className={cn(
-                    "celda-datos tabular-nums",
-                    verificado && "text-foreground"
-                  )}
-                >
-                  {fmtCantidad(detalle.stock)}
-                </TableCell>
-                <TableCell
-                  className={cn(
-                    "celda-datos tabular-nums",
-                    verificado && !editing && "text-foreground"
-                  )}
-                >
-                  {editing ? (
-                    <div className="factura-cant-stepper">
-                      <Input
-                        ref={editingInputRef}
-                        type="text"
-                        inputMode="decimal"
-                        value={editingValue}
-                        onChange={(e) => {
-                          const v = e.target.value.trim();
-                          if (v !== "" && !esBorradorCantidadUnDecimal(v)) return;
-                          setEditingValue(v);
-                        }}
-                        onBlur={() => {
-                          toast.info("Confirmá la cantidad con el ícono de verificación.");
-                          queueMicrotask(() => editingInputRef.current?.focus());
-                        }}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter") {
-                            e.preventDefault();
-                            confirmarEdicion();
-                          }
-                        }}
-                        disabled={guardando}
-                        className={cn(
-                          "h-[1.75rem] w-[2.75rem] max-w-[2.75rem] shrink-0 px-0.5 text-center tabular-nums",
-                          inputBorderClassName
-                        )}
-                        aria-label={`Cantidad de ${detalle.descripcion}`}
-                      />
-                      <BotoneraStepperVertical
-                        onAumentar={() => ajustarEditingValue(1)}
-                        onDisminuir={() => ajustarEditingValue(-1)}
-                        disabled={guardando}
-                        ariaAumentar="Aumentar cantidad"
-                        ariaDisminuir="Disminuir cantidad"
-                      />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        onMouseDown={(e) => e.preventDefault()}
-                        onClick={confirmarEdicion}
-                        disabled={guardando}
-                        className={TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS}
-                        aria-label="Confirmar Edición"
-                        title="Confirmar Edición"
-                      >
-                        <Check className={TABLE_ROW_ACTION_ICON_CLASS} aria-hidden />
-                      </Button>
-                    </div>
-                  ) : (
-                    cantVisible
-                  )}
-                </TableCell>
-                <TableCell
-                  className="celda-datos tabla-bloque-secundario-cell-divider"
-                  inert={editing ? true : undefined}
-                >
-                  <div className={TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS}>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      onClick={onClickOk}
-                      disabled={ocupado || verificado}
-                      className={TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS}
-                      aria-label="OK"
-                      title="OK"
+              filas.map((fila) => {
+                const estaEditando = editandoCod === fila.codTienda;
+                const cantVisible =
+                  fila.verificado && fila.cantConfirmada != null
+                    ? fmtCantidad(fila.cantConfirmada)
+                    : "";
+                return (
+                  <TableRow
+                    key={fila.codTienda}
+                    className={cn(
+                      "transition-colors duration-100",
+                      fila.verificado ? "recepcion-fila-verificada" : "recepcion-fila-activa"
+                    )}
+                  >
+                    <TablaControlItemCelda
+                      verificado={fila.verificado}
+                      placeholderTitle="Verificá con OK, Editar o Cesto en la columna ACCIONES."
+                    />
+                    <TableCell
+                      className={cn(
+                        "celda-datos min-w-0 truncate",
+                        fila.verificado && "font-medium text-foreground"
+                      )}
+                      title={`${fila.codTienda} — ${fila.descripcion}`}
                     >
-                      <Check className={TABLE_ROW_ACTION_ICON_CLASS} aria-hidden />
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      onClick={onClickEditar}
-                      disabled={ocupado}
-                      className={TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS}
-                      aria-label="Editar"
-                      title="Editar"
+                      {fila.descripcion}
+                    </TableCell>
+                    <TableCell
+                      className={cn(
+                        "celda-datos tabular-nums",
+                        fila.verificado && "text-foreground"
+                      )}
                     >
-                      <Pencil className={TABLE_ROW_ACTION_ICON_CLASS} aria-hidden />
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      onClick={onClickCesto}
-                      disabled={ocupado}
-                      className={TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS}
-                      aria-label="Cesto De Basura"
-                      title="Cesto De Basura"
+                      {fmtCantidad(fila.stock)}
+                    </TableCell>
+                    <TableCell
+                      className={cn(
+                        "celda-datos tabular-nums",
+                        fila.verificado && !estaEditando && "text-foreground"
+                      )}
                     >
-                      <Trash2 className={TABLE_ROW_ACTION_ICON_CLASS} aria-hidden />
-                    </Button>
-                  </div>
-                </TableCell>
-              </TableRow>
+                      {estaEditando ? (
+                        <div className="factura-cant-stepper">
+                          <Input
+                            ref={editingInputRef}
+                            type="text"
+                            inputMode="decimal"
+                            value={editingValue}
+                            onChange={(e) => {
+                              const v = e.target.value.trim();
+                              if (v !== "" && !esBorradorCantidadUnDecimal(v)) return;
+                              setEditingValue(v);
+                            }}
+                            onBlur={() => {
+                              toast.info("Confirmá la cantidad con el ícono de verificación.");
+                              queueMicrotask(() => editingInputRef.current?.focus());
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") {
+                                e.preventDefault();
+                                confirmarEdicion();
+                              }
+                            }}
+                            disabled={guardando}
+                            className={cn(
+                              "h-[1.75rem] w-[2.75rem] max-w-[2.75rem] shrink-0 px-0.5 text-center tabular-nums",
+                              inputBorderClassName
+                            )}
+                            aria-label={`Cantidad de ${fila.descripcion}`}
+                          />
+                          <BotoneraStepperVertical
+                            onAumentar={() => ajustarEditingValue(1)}
+                            onDisminuir={() => ajustarEditingValue(-1)}
+                            disabled={guardando}
+                            ariaAumentar="Aumentar cantidad"
+                            ariaDisminuir="Disminuir cantidad"
+                          />
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={confirmarEdicion}
+                            disabled={guardando}
+                            className={TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS}
+                            aria-label="Confirmar Edición"
+                            title="Confirmar Edición"
+                          >
+                            <Check className={TABLE_ROW_ACTION_ICON_CLASS} aria-hidden />
+                          </Button>
+                        </div>
+                      ) : (
+                        cantVisible
+                      )}
+                    </TableCell>
+                    <TableCell
+                      className="celda-datos tabla-bloque-secundario-cell-divider"
+                      inert={editando ? true : undefined}
+                    >
+                      <div className={TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS}>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => onClickOk(fila)}
+                          disabled={ocupado || fila.verificado || editando}
+                          className={TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS}
+                          aria-label="OK"
+                          title="OK"
+                        >
+                          <Check className={TABLE_ROW_ACTION_ICON_CLASS} aria-hidden />
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => onClickEditar(fila)}
+                          disabled={ocupado || editando}
+                          className={TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS}
+                          aria-label="Editar"
+                          title="Editar"
+                        >
+                          <Pencil className={TABLE_ROW_ACTION_ICON_CLASS} aria-hidden />
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => onClickCesto(fila)}
+                          disabled={ocupado || editando}
+                          className={TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS}
+                          aria-label="Cesto De Basura"
+                          title="Cesto De Basura"
+                        >
+                          <Trash2 className={TABLE_ROW_ACTION_ICON_CLASS} aria-hidden />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                );
+              })
             )}
           </TableBody>
         </Table>

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ListTodo } from "lucide-react";
 import { toast } from "sonner";
+import { Badge } from "@/components/ui/badge";
 import { Dialog } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import AppModal from "@/components/shared/AppModal";
@@ -117,7 +118,7 @@ export default function NotificacionesModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <AppModal
         size="xl"
-        className="h-[90vh] max-w-[min(96rem,calc(100%-2rem))]"
+        className="h-[90vh] max-w-[min(61.44rem,calc(100%-2rem))]"
         title="Notificaciones"
         actions={
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
@@ -180,7 +181,14 @@ export default function NotificacionesModal({
                         n.leida && "text-muted-foreground"
                       )}
                     >
-                      {fmtCelda(n.tareaEtiqueta)}
+                      <div className="flex min-w-0 flex-col items-start gap-1">
+                        <span>{fmtCelda(n.tareaEtiqueta)}</span>
+                        {n.urgente && !n.leida ? (
+                          <Badge variant="destructive" className="w-fit">
+                            URGENTE
+                          </Badge>
+                        ) : null}
+                      </div>
                     </TableCell>
                     <TableCell className={cn("celda-datos text-left", n.leida && "text-muted-foreground")}>
                       <ParteSucursalUsuario

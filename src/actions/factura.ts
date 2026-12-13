@@ -207,7 +207,7 @@ export async function listarStockSucursalesFacturaAction(
 /** Avisa a la sucursal de la fila para que corrobore el stock del ítem. */
 export async function pedirConfirmacionStockSucursalAction(
   raw: unknown
-): Promise<ActionResult<void>> {
+): Promise<ActionResult<{ agrupada: boolean }>> {
   const gate = await requireFacturacionLectura();
   if (gate) return gate;
   const parsed = pedirConfirmacionStockSucursalSchema.safeParse(raw);

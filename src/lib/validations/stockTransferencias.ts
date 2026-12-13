@@ -112,8 +112,16 @@ export const detalleConfirmacionStockQuerySchema = z.object({
 
 export const confirmarStockNotificacionSchema = z.object({
   personalId: idPersonalSchema,
-  /** Saldo que queda en la sucursal. OK envía el stock mostrado; el cesto envía 0. */
-  cantidad: cantidadUnDecimalSchema,
+  /** Un saldo por ítem del pedido. OK envía el stock mostrado; el cesto envía 0. */
+  items: z
+    .array(
+      z.object({
+        codTienda: z.string().trim().min(1),
+        cantidad: cantidadUnDecimalSchema,
+      })
+    )
+    .min(1)
+    .max(100),
 });
 
 export const reservarStockNotificacionSchema = z.object({

@@ -1811,6 +1811,7 @@ model ProdPropio {
   preciosListaEdicion       ProdPropioListaPrecioEdicion[]
   stockMovimientos          StockMovimiento[]
   notificacionesStock       Notificacion[]
+  notificacionesStockItems  NotificacionStockItem[]
   cxMercaderia              BalCxMercaderia[]
   stockTransferenciaItems   StockTransferenciaItem[]
   componentes               ProdListaCompuesto[]           @relation("CompuestoComponentes")
@@ -2108,7 +2109,7 @@ model Notificacion {
   titulo          String
   mensaje         String
   transferenciaId String?          @map("transferencia_id")
-  /** Ítem del aviso de stock. */
+  /** Primer ítem del aviso. Si hay varios, el detalle está en `stockItems`. */
   codTienda       String?          @map("cod_tienda")
   /** Sucursal que originó el aviso (quien pide, o quien confirma). */
   sucursalEmiteId String?          @map("sucursal_emite")
@@ -2126,6 +2127,7 @@ model Notificacion {
   prodTienda    ProdPropio?         @relation(fields: [codTienda], references: [codTienda], onDelete: SetNull, onUpdate: Cascade)
   personalEmite GlobalPersonal?     @relation("NotificacionPersonalEmite", fields: [personalEmiteId], references: [idPersonal], onDelete: SetNull, onUpdate: Cascade)
   leidaPor      GlobalPersonal?     @relation("NotificacionLeidaPor", fields: [leidaPorId], references: [idPersonal], onDelete: SetNull, onUpdate: Cascade)
+  stockItems    NotificacionStockItem[]
 
   @@index([sucursalId, leidaAt, createdAt], map: "notificaciones_sucursal_leida_fecha_idx")
   @@index([transferenciaId], map: "notificaciones_transferencia_idx")
@@ -2133,6 +2135,21 @@ model Notificacion {
   @@index([sucursalEmiteId], map: "notificaciones_sucursal_emite_idx")
   @@index([personalEmiteId], map: "notificaciones_personal_emite_idx")
   @@map("notificaciones")
+}
+
+/// Ítems de un pedido `stock_confirmar`: varios productos en una sola notificación.
+model NotificacionStockItem {
+  id             String @id @default(cuid())
+  notificacionId String @map("notificacion_id")
+  codTienda      String @map("cod_tienda")
+  orden          Int    @default(0)
+
+  notificacion Notificacion @relation(fields: [notificacionId], references: [id], onDelete: Cascade)
+  prodTienda   ProdPropio   @relation(fields: [codTienda], references: [codTienda], onDelete: Restrict, onUpdate: Cascade)
+
+  @@unique([notificacionId, codTienda], map: "notificacion_stock_items_notif_cod_ux")
+  @@index([codTienda], map: "notificacion_stock_items_cod_tienda_idx")
+  @@map("notificacion_stock_items")
 }
 
 /// Competidores externos (nombre + URLs del sitio para búsqueda de precios).

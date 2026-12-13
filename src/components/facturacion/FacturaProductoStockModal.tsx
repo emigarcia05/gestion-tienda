@@ -49,7 +49,7 @@ function mismoCodigo(a: string, b: string): boolean {
 
 /**
  * Detalle de stock por sucursal (ícono Store del typeahead y del remito).
- * Tres secciones: SOLICITADO, MOVIMIENTOS (solo si la sucursal activa no cubre) y STOCK.
+ * Tres secciones: SOLICITADO, STOCK y MOVIMIENTOS (solo si la sucursal activa no cubre).
  */
 export default function FacturaProductoStockModal({
   open,
@@ -98,7 +98,11 @@ export default function FacturaProductoStockModal({
       toast.error(res.error);
       return;
     }
-    toast.success(`Se pidió confirmar el stock en ${nombre}.`);
+    toast.success(
+      res.data.agrupada
+        ? `Se sumó al pedido de stock de ${nombre}.`
+        : `Se pidió confirmar el stock en ${nombre}.`
+    );
   }
 
   return (
@@ -130,34 +134,6 @@ export default function FacturaProductoStockModal({
               ) : null}
             </div>
           </section>
-
-          {mostrarMovimientos && cobertura ? (
-            <section className="modal-seccion-formulario flex flex-col gap-2">
-              <h3 className={SECCION_TITULO_CLASS}>MOVIMIENTOS</h3>
-              <p className="text-sm text-foreground">
-                <span className="font-semibold uppercase">Unidades a comprar: </span>
-                <span className="font-bold tabular-nums">{fmtCantidad(cobertura.faltanteTotal)}</span>
-              </p>
-              <p className="text-sm text-foreground">
-                <span className="font-semibold uppercase">Unidades a trasladar: </span>
-                <span className="font-bold tabular-nums">{fmtCantidad(unidadesTrasladar)}</span>
-              </p>
-              {cobertura.aportes.length > 0 ? (
-                <div className="flex flex-col gap-1">
-                  <p className="text-sm font-semibold uppercase text-foreground">Traslados</p>
-                  {cobertura.aportes.map((a) => (
-                    <div
-                      key={a.codigo}
-                      className="flex items-center justify-between gap-3 text-sm text-foreground"
-                    >
-                      <span className="min-w-0 truncate uppercase">{a.nombre}</span>
-                      <span className="shrink-0 font-bold tabular-nums">{fmtCantidad(a.aTraer)}</span>
-                    </div>
-                  ))}
-                </div>
-              ) : null}
-            </section>
-          ) : null}
 
           <section className="modal-seccion-formulario flex flex-col gap-2">
             <h3 className={SECCION_TITULO_CLASS}>STOCK</h3>
@@ -227,6 +203,34 @@ export default function FacturaProductoStockModal({
               </Table>
             </div>
           </section>
+
+          {mostrarMovimientos && cobertura ? (
+            <section className="modal-seccion-formulario flex flex-col gap-2">
+              <h3 className={SECCION_TITULO_CLASS}>MOVIMIENTOS</h3>
+              <p className="text-sm text-foreground">
+                <span className="font-semibold uppercase">Unidades a comprar: </span>
+                <span className="font-bold tabular-nums">{fmtCantidad(cobertura.faltanteTotal)}</span>
+              </p>
+              <p className="text-sm text-foreground">
+                <span className="font-semibold uppercase">Unidades a trasladar: </span>
+                <span className="font-bold tabular-nums">{fmtCantidad(unidadesTrasladar)}</span>
+              </p>
+              {cobertura.aportes.length > 0 ? (
+                <div className="flex flex-col gap-1">
+                  <p className="text-sm font-semibold uppercase text-foreground">Traslados</p>
+                  {cobertura.aportes.map((a) => (
+                    <div
+                      key={a.codigo}
+                      className="flex items-center justify-between gap-3 text-sm text-foreground"
+                    >
+                      <span className="min-w-0 truncate uppercase">{a.nombre}</span>
+                      <span className="shrink-0 font-bold tabular-nums">{fmtCantidad(a.aTraer)}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+            </section>
+          ) : null}
         </div>
       </AppModal>
     </Dialog>

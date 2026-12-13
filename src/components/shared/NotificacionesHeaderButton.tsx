@@ -3,8 +3,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Bell } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import NotificacionUrgenteCartel from "@/components/shared/NotificacionUrgenteCartel";
 import NotificacionesModal from "@/components/shared/NotificacionesModal";
 import ConfirmarStockNotificacionModal from "@/components/stock/ConfirmarStockNotificacionModal";
 import ReservarStockNotificacionModal from "@/components/stock/ReservarStockNotificacionModal";
@@ -19,12 +21,54 @@ import {
   leerUsuarioSesion,
   type UsuarioSesion,
 } from "@/lib/usuarioSesion";
-import type { NotificacionesSucursal } from "@/services/notificaciones.service";
+import type {
+  NotificacionDto,
+  NotificacionesSucursal,
+} from "@/services/notificaciones.service";
 import { cn } from "@/lib/utils";
 
 const POLL_MS = 60_000;
 /** Espera el cierre animado de la lista antes de abrir el detalle (no apilar `Dialog`). */
 const CAMBIO_DIALOG_MS = 450;
+const POSPONER_MS = 60_000;
+const POSPONER_STORAGE_KEY = "gp.notificaciones.urgentes.posponer";
+
+function leerPospuestas(): Record<string, number> {
+  if (typeof sessionStorage === "undefined") return {};
+  try {
+    const raw = sessionStorage.getItem(POSPONER_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return {};
+    const ahora = Date.now();
+    const vigentes: Record<string, number> = {};
+    for (const [id, hasta] of Object.entries(parsed)) {
+      if (typeof hasta === "number" && hasta > ahora) vigentes[id] = hasta;
+    }
+    return vigentes;
+  } catch {
+    return {};
+  }
+}
+
+function guardarPospuestas(pospuestas: Record<string, number>) {
+  try {
+    sessionStorage.setItem(POSPONER_STORAGE_KEY, JSON.stringify(pospuestas));
+  } catch {
+    /* El minuto sigue en memoria si el navegador bloquea sessionStorage. */
+  }
+}
+
+function urgenteParaMostrar(
+  items: NotificacionDto[],
+  pospuestas: Record<string, number>,
+  ahora: number
+): NotificacionDto | null {
+  const candidatas = items
+    .filter((n) => n.urgente && !n.leida && (pospuestas[n.id] ?? 0) <= ahora)
+    .sort((a, b) => a.createdAtIso.localeCompare(b.createdAtIso));
+  return candidatas[0] ?? null;
+}
 
 /**
  * Botón **NOTIFICACIONES** del header (`PageSectionHeader`), centrado.
@@ -32,6 +76,8 @@ const CAMBIO_DIALOG_MS = 450;
  * + `EVENTO_NOTIFICACIONES_REFRESCAR`. Sin usuario, sin permiso (403) o sin
  * notificaciones sin leer, el botón no se muestra.
  * Lista, transferencia y confirmar stock no se apilan: se abre uno a la vez.
+ * Las urgentes sin leer (`transf_pendiente`, `stock_confirmar`) abren un cartel
+ * encima, sin cerrar el modal que ya esté abierto. Posponer 1 minuto no las marca leídas.
  */
 export default function NotificacionesHeaderButton() {
   const pathname = usePathname();
@@ -42,6 +88,17 @@ export default function NotificacionesHeaderButton() {
   const [transferenciaId, setTransferenciaId] = useState<string | null>(null);
   const [stockNotificacionId, setStockNotificacionId] = useState<string | null>(null);
   const [reservaNotificacionId, setReservaNotificacionId] = useState<string | null>(null);
+  const [pospuestas, setPospuestas] = useState<Record<string, number>>({});
+  const [pospuestasListas, setPospuestasListas] = useState(false);
+  const [ahoraMs, setAhoraMs] = useState(0);
+
+  useEffect(() => {
+    queueMicrotask(() => {
+      setPospuestas(leerPospuestas());
+      setPospuestasListas(true);
+      setAhoraMs(Date.now());
+    });
+  }, []);
 
   useEffect(() => {
     const sync = () => setUsuario(leerUsuarioSesion());
@@ -78,6 +135,15 @@ export default function NotificacionesHeaderButton() {
     };
   }, [sucursal, cargar, pathname]);
 
+  useEffect(() => {
+    const ahora = Date.now();
+    const proximas = Object.values(pospuestas).filter((hasta) => hasta > ahora);
+    if (proximas.length === 0) return;
+    const espera = Math.min(...proximas) - ahora;
+    const timer = window.setTimeout(() => setAhoraMs(Date.now()), espera + 50);
+    return () => window.clearTimeout(timer);
+  }, [pospuestas, ahoraMs]);
+
   if (!usuario || !visible) return null;
 
   const noLeidas = data?.noLeidas ?? 0;
@@ -88,6 +154,45 @@ export default function NotificacionesHeaderButton() {
     stockNotificacionId != null ||
     reservaNotificacionId != null;
   if (!hayParaMostrar && !dialogAbierto) return null;
+
+  const tareaAbierta =
+    transferenciaId != null || stockNotificacionId != null || reservaNotificacionId != null;
+  const urgente =
+    pospuestasListas && !tareaAbierta
+      ? urgenteParaMostrar(data?.items ?? [], pospuestas, ahoraMs)
+      : null;
+
+  function posponerUrgente(id: string) {
+    const ahora = Date.now();
+    const siguientes: Record<string, number> = {};
+    for (const [clave, hasta] of Object.entries(pospuestas)) {
+      if (hasta > ahora) siguientes[clave] = hasta;
+    }
+    siguientes[id] = ahora + POSPONER_MS;
+    guardarPospuestas(siguientes);
+    setAhoraMs(ahora);
+    setPospuestas(siguientes);
+  }
+
+  function resolverUrgente(n: NotificacionDto) {
+    if (tareaAbierta) {
+      toast.info("Cerrá el modal abierto para resolver esta notificación.");
+      return;
+    }
+    const abrir = () => {
+      if (n.tipo === "STOCK_CONFIRMAR" && n.codTienda) {
+        setStockNotificacionId(n.id);
+        return;
+      }
+      if (n.transferenciaId) setTransferenciaId(n.transferenciaId);
+    };
+    if (listaOpen) {
+      setListaOpen(false);
+      window.setTimeout(abrir, CAMBIO_DIALOG_MS);
+      return;
+    }
+    abrir();
+  }
 
   return (
     <>
@@ -154,6 +259,14 @@ export default function NotificacionesHeaderButton() {
             if (!open) setReservaNotificacionId(null);
           }}
           onReservada={() => void cargar()}
+        />
+      ) : null}
+
+      {urgente ? (
+        <NotificacionUrgenteCartel
+          notificacion={urgente}
+          onResolver={() => resolverUrgente(urgente)}
+          onPosponer={() => posponerUrgente(urgente.id)}
         />
       ) : null}
 

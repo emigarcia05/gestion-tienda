@@ -35,7 +35,13 @@ export type NotificacionDto = {
   codTienda: string | null;
   /** Requiere acción (aceptar / rectificar / eliminar) de esta sucursal. */
   accionable: boolean;
+  /**
+   * Interrumpe con el cartel. Hoy: transferencia pendiente y pedido de confirmar stock.
+   */
+  urgente: boolean;
 };
+
+const TIPOS_URGENTES = new Set<NotificacionTipo>(["TRANSF_PENDIENTE", "STOCK_CONFIRMAR"]);
 
 function notificacionEtiquetaDesdeTipo(tipo: NotificacionTipo): string {
   switch (tipo) {
@@ -203,6 +209,7 @@ export async function listarNotificacionesSucursal(
               n.tipo === "TRANSF_PENDIENTE" &&
               (n.transferencia?.estado === "EMITIDO_PENDIENTE" ||
                 n.transferencia?.estado === "RECTIFICADO_PENDIENTE"),
+            urgente: TIPOS_URGENTES.has(n.tipo),
           };
         }),
       },
@@ -247,15 +254,61 @@ export async function marcarNotificacionLeida(
   }
 }
 
+type ItemPedidoTexto = {
+  codTienda: string;
+  descripcion: string;
+  stock: number;
+};
+
+function mensajePideConfirmar(input: {
+  quien: string;
+  sucursalPide: string;
+  sucursalDestino: string;
+  items: ItemPedidoTexto[];
+}): string {
+  const primero = input.items[0];
+  if (!primero || input.items.length === 1) {
+    const item = primero ?? { descripcion: "", codTienda: "", stock: 0 };
+    return `${input.quien} (${input.sucursalPide}) pide confirmar el stock de ${item.descripcion} (${item.codTienda}). En ${input.sucursalDestino} figura ${fmtCantidad(item.stock)}.`;
+  }
+  const lista = input.items
+    .map(
+      (item) =>
+        `${item.descripcion} (${item.codTienda}, figura ${fmtCantidad(item.stock)})`
+    )
+    .join("; ");
+  return `${input.sucursalPide} pide confirmar el stock de ${input.items.length} ítems en ${input.sucursalDestino}: ${lista}.`;
+}
+
+async function describirItemsPedido(
+  cods: string[],
+  sucursalId: string
+): Promise<ItemPedidoTexto[]> {
+  const [productos, saldos] = await Promise.all([
+    prisma.prodPropio.findMany({
+      where: { codTienda: { in: cods } },
+      select: { codTienda: true, descripcionTienda: true },
+    }),
+    buildMapSaldoStockPorSucursal(cods, sucursalId),
+  ]);
+  const porCod = new Map(productos.map((p) => [p.codTienda, p.descripcionTienda]));
+  return cods.map((cod) => ({
+    codTienda: cod,
+    descripcion: porCod.get(cod)?.trim() || cod,
+    stock: saldos.get(cod) ?? 0,
+  }));
+}
+
 /**
  * Avisa a una sucursal para que corrobore el saldo de un ítem.
- * Si ya hay un pedido sin leer del mismo ítem, no crea otro.
+ * Si esa sucursal ya tiene un pedido sin leer del mismo par (quien pide → quien confirma),
+ * el ítem se suma a esa notificación. El mismo ítem no se pide dos veces.
  */
 export async function pedirConfirmacionStockSucursal(input: {
   codTienda: string;
   sucursalCodigo: string;
   personalId: number;
-}): Promise<ServiceResult<void>> {
+}): Promise<ServiceResult<{ agrupada: boolean }>> {
   const personalOk = await exigirPersonalDeSesion(input.personalId);
   if (!personalOk.success) return personalOk;
   try {
@@ -282,13 +335,17 @@ export async function pedirConfirmacionStockSucursal(input: {
       return { success: false, error: "El usuario no tiene sucursal asignada." };
     }
     const sucursalPide = quienPide.sucursalDefault;
+    const quien = quienPide.nombrePersonal?.trim() || "Una sucursal";
 
     const yaPedida = await prisma.notificacion.findFirst({
       where: {
         tipo: "STOCK_CONFIRMAR",
         sucursalId: sucursal.id,
-        codTienda: producto.codTienda,
         leidaAt: null,
+        OR: [
+          { codTienda: producto.codTienda },
+          { stockItems: { some: { codTienda: producto.codTienda } } },
+        ],
       },
       select: { id: true },
     });
@@ -299,11 +356,69 @@ export async function pedirConfirmacionStockSucursal(input: {
       };
     }
 
-    const saldos = await buildMapSaldoStockPorSucursal([producto.codTienda], sucursal.id);
-    const stock = saldos.get(producto.codTienda) ?? 0;
-    const descripcion = producto.descripcionTienda?.trim() || producto.codTienda;
-    const quien = quienPide.nombrePersonal?.trim() || "Una sucursal";
+    const abierta = await prisma.notificacion.findFirst({
+      where: {
+        tipo: "STOCK_CONFIRMAR",
+        sucursalId: sucursal.id,
+        sucursalEmiteId: sucursalPide.id,
+        leidaAt: null,
+      },
+      orderBy: { createdAt: "asc" },
+      select: {
+        id: true,
+        codTienda: true,
+        stockItems: { orderBy: { orden: "asc" }, select: { codTienda: true } },
+      },
+    });
 
+    const codsActuales =
+      abierta == null
+        ? []
+        : abierta.stockItems.length > 0
+          ? abierta.stockItems.map((item) => item.codTienda)
+          : abierta.codTienda
+            ? [abierta.codTienda]
+            : [];
+
+    if (abierta && codsActuales.length > 0) {
+      const cods = [...codsActuales, producto.codTienda];
+      const items = await describirItemsPedido(cods, sucursal.id);
+      const mensaje = mensajePideConfirmar({
+        quien,
+        sucursalPide: sucursalPide.nombre,
+        sucursalDestino: sucursal.nombre,
+        items,
+      });
+      const faltanFilas = abierta.stockItems.length === 0;
+      await prisma.$transaction([
+        ...(faltanFilas
+          ? [
+              prisma.notificacionStockItem.createMany({
+                data: codsActuales.map((cod, orden) => ({
+                  notificacionId: abierta.id,
+                  codTienda: cod,
+                  orden,
+                })),
+              }),
+            ]
+          : []),
+        prisma.notificacionStockItem.create({
+          data: {
+            notificacionId: abierta.id,
+            codTienda: producto.codTienda,
+            orden: codsActuales.length,
+          },
+        }),
+        prisma.notificacion.update({
+          where: { id: abierta.id },
+          data: { mensaje },
+        }),
+      ]);
+      return { success: true, data: { agrupada: true } };
+    }
+
+    const descripcion = producto.descripcionTienda?.trim() || producto.codTienda;
+    const saldos = await buildMapSaldoStockPorSucursal([producto.codTienda], sucursal.id);
     await prisma.notificacion.create({
       data: {
         tipo: "STOCK_CONFIRMAR",
@@ -312,27 +427,49 @@ export async function pedirConfirmacionStockSucursal(input: {
         personalEmiteId: input.personalId,
         codTienda: producto.codTienda,
         titulo: "Pide confirmar stock",
-        mensaje: `${quien} (${sucursalPide.nombre}) pide confirmar el stock de ${descripcion} (${producto.codTienda}). En ${sucursal.nombre} figura ${fmtCantidad(stock)}.`,
+        mensaje: mensajePideConfirmar({
+          quien,
+          sucursalPide: sucursalPide.nombre,
+          sucursalDestino: sucursal.nombre,
+          items: [
+            {
+              codTienda: producto.codTienda,
+              descripcion,
+              stock: saldos.get(producto.codTienda) ?? 0,
+            },
+          ],
+        }),
+        stockItems: {
+          create: { codTienda: producto.codTienda, orden: 0 },
+        },
       },
     });
-    return { success: true, data: undefined };
+    return { success: true, data: { agrupada: false } };
   } catch (e) {
     console.error("[pedirConfirmacionStockSucursal]", e);
     return { success: false, error: "No se pudo pedir la confirmación de stock." };
   }
 }
 
-export type ConfirmacionStockNotificacion = {
+export type ConfirmacionStockItem = {
   codTienda: string;
   descripcion: string;
   /** Saldo del ledger de la sucursal del aviso. */
   stock: number;
 };
 
-type PedidoStockPendiente = {
-  notificacionId: string;
+export type ConfirmacionStockNotificacion = {
+  items: ConfirmacionStockItem[];
+};
+
+type ItemPedidoStock = {
   codTienda: string;
   descripcion: string;
+};
+
+type PedidoStockPendiente = {
+  notificacionId: string;
+  items: ItemPedidoStock[];
   sucursalId: string;
   sucursalCodigo: string;
   sucursalNombre: string;
@@ -359,23 +496,49 @@ async function cargarPedidoStockPendiente(
       sucursalId: sucursal.id,
       leidaAt: null,
     },
-    select: { id: true, codTienda: true, sucursalEmiteId: true },
+    select: {
+      id: true,
+      codTienda: true,
+      sucursalEmiteId: true,
+      stockItems: {
+        orderBy: { orden: "asc" },
+        select: {
+          codTienda: true,
+          prodTienda: { select: { descripcionTienda: true } },
+        },
+      },
+    },
   });
-  const codTienda = aviso?.codTienda?.trim() ?? "";
-  if (!aviso || !codTienda) {
+  if (!aviso) {
     return { success: false, error: "Ese pedido de stock ya no está pendiente." };
   }
-  const producto = await prisma.prodPropio.findUnique({
-    where: { codTienda },
-    select: { descripcionTienda: true },
-  });
-  if (!producto) return { success: false, error: "No se encontró el producto." };
+  const desdeFilas = aviso.stockItems.map((item) => ({
+    codTienda: item.codTienda,
+    descripcion: item.prodTienda.descripcionTienda?.trim() || item.codTienda,
+  }));
+  let items = desdeFilas;
+  if (items.length === 0) {
+    const codTienda = aviso.codTienda?.trim() ?? "";
+    if (!codTienda) {
+      return { success: false, error: "Ese pedido de stock ya no está pendiente." };
+    }
+    const producto = await prisma.prodPropio.findUnique({
+      where: { codTienda },
+      select: { descripcionTienda: true },
+    });
+    if (!producto) return { success: false, error: "No se encontró el producto." };
+    items = [
+      {
+        codTienda,
+        descripcion: producto.descripcionTienda?.trim() || codTienda,
+      },
+    ];
+  }
   return {
     success: true,
     data: {
       notificacionId: aviso.id,
-      codTienda,
-      descripcion: producto.descripcionTienda?.trim() || codTienda,
+      items,
       sucursalId: sucursal.id,
       sucursalCodigo: sucursal.codigo,
       sucursalNombre: sucursal.nombre,
@@ -384,12 +547,19 @@ async function cargarPedidoStockPendiente(
   };
 }
 
-async function saldoDelPedido(pedido: PedidoStockPendiente): Promise<number> {
-  const saldos = await buildMapSaldoStockPorSucursal([pedido.codTienda], pedido.sucursalId);
-  return redondearCantidadUnDecimal(saldos.get(pedido.codTienda) ?? 0);
+async function saldosDelPedido(
+  pedido: PedidoStockPendiente
+): Promise<Map<string, number>> {
+  const cods = pedido.items.map((item) => item.codTienda);
+  const saldos = await buildMapSaldoStockPorSucursal(cods, pedido.sucursalId);
+  const out = new Map<string, number>();
+  for (const cod of cods) {
+    out.set(cod, redondearCantidadUnDecimal(saldos.get(cod) ?? 0));
+  }
+  return out;
 }
 
-/** Ítem y saldo para el modal Confirmar Stock. */
+/** Ítems y saldos para el modal Confirmar Stock. */
 export async function obtenerConfirmacionStockNotificacion(
   notificacionId: string,
   personalId: number
@@ -397,13 +567,15 @@ export async function obtenerConfirmacionStockNotificacion(
   try {
     const pedido = await cargarPedidoStockPendiente(notificacionId, personalId);
     if (!pedido.success) return pedido;
-    const stock = await saldoDelPedido(pedido.data);
+    const saldos = await saldosDelPedido(pedido.data);
     return {
       success: true,
       data: {
-        codTienda: pedido.data.codTienda,
-        descripcion: pedido.data.descripcion,
-        stock,
+        items: pedido.data.items.map((item) => ({
+          codTienda: item.codTienda,
+          descripcion: item.descripcion,
+          stock: saldos.get(item.codTienda) ?? 0,
+        })),
       },
     };
   } catch (e) {
@@ -419,11 +591,20 @@ export async function obtenerConfirmacionStockNotificacion(
 export async function confirmarStockNotificacion(input: {
   notificacionId: string;
   personalId: number;
-  cantidad: number;
+  items: Array<{ codTienda: string; cantidad: number }>;
 }): Promise<ServiceResult<void>> {
   try {
     const pedido = await cargarPedidoStockPendiente(input.notificacionId, input.personalId);
     if (!pedido.success) return pedido;
+
+    const recibidos = new Set(input.items.map((item) => item.codTienda));
+    const mismoPedido =
+      input.items.length === recibidos.size &&
+      recibidos.size === pedido.data.items.length &&
+      pedido.data.items.every((item) => recibidos.has(item.codTienda));
+    if (!mismoPedido) {
+      return { success: false, error: "El pedido cambió. Volvé a abrirlo." };
+    }
 
     const ahora = new Date();
     const reclamo = await prisma.notificacion.updateMany({
@@ -439,20 +620,39 @@ export async function confirmarStockNotificacion(input: {
       return { success: false, error: "Ese pedido de stock ya no está pendiente." };
     }
 
-    const stock = await saldoDelPedido(pedido.data);
-    const objetivo = redondearCantidadUnDecimal(input.cantidad);
-    const delta = redondearCantidadUnDecimal(objetivo - stock);
-    if (delta !== 0) {
+    const saldos = await saldosDelPedido(pedido.data);
+    const porCod = new Map(pedido.data.items.map((item) => [item.codTienda, item]));
+    const lineas: Array<{
+      codItem: string;
+      cantidad: number;
+      tipoMovimiento: "INGRESO" | "EGRESO";
+    }> = [];
+    const resultados: Array<{
+      item: ItemPedidoStock;
+      stock: number;
+      cantidad: number;
+    }> = [];
+    for (const recibido of input.items) {
+      const item = porCod.get(recibido.codTienda);
+      if (!item) continue;
+      const stock = saldos.get(item.codTienda) ?? 0;
+      const objetivo = redondearCantidadUnDecimal(recibido.cantidad);
+      const delta = redondearCantidadUnDecimal(objetivo - stock);
+      if (delta !== 0) {
+        lineas.push({
+          codItem: item.codTienda,
+          cantidad: redondearCantidadUnDecimal(Math.abs(delta)),
+          tipoMovimiento: delta > 0 ? "INGRESO" : "EGRESO",
+        });
+      }
+      resultados.push({ item, stock, cantidad: objetivo });
+    }
+
+    if (lineas.length > 0) {
       const ajuste = await confirmarAjusteControlStock({
         sucursalCodigo: pedido.data.sucursalCodigo,
         personalId: input.personalId,
-        lineas: [
-          {
-            codItem: pedido.data.codTienda,
-            cantidad: redondearCantidadUnDecimal(Math.abs(delta)),
-            tipoMovimiento: delta > 0 ? "INGRESO" : "EGRESO",
-          },
-        ],
+        lineas,
       });
       if (!ajuste.success) {
         await prisma.notificacion.updateMany({
@@ -467,15 +667,18 @@ export async function confirmarStockNotificacion(input: {
       }
     }
 
-    try {
-      await avisarResultadoStock({
-        pedido: pedido.data,
-        personalId: input.personalId,
-        stockFigura: stock,
-        cantidad: objetivo,
-      });
-    } catch (avisoError) {
-      console.error("[confirmarStockNotificacion][aviso]", avisoError);
+    for (const resultado of resultados) {
+      try {
+        await avisarResultadoStock({
+          pedido: pedido.data,
+          item: resultado.item,
+          personalId: input.personalId,
+          stockFigura: resultado.stock,
+          cantidad: resultado.cantidad,
+        });
+      } catch (avisoError) {
+        console.error("[confirmarStockNotificacion][aviso]", avisoError);
+      }
     }
     return { success: true, data: undefined };
   } catch (e) {
@@ -493,6 +696,7 @@ function esSucursalTransferencia(codigo: string): codigo is "guaymallen" | "maip
 /** Avisa a quien pidió la confirmación: CONFIRMA si el saldo no cambió, CORRIGE si cambió. */
 async function avisarResultadoStock(input: {
   pedido: PedidoStockPendiente;
+  item: ItemPedidoStock;
   personalId: number;
   stockFigura: number;
   cantidad: number;
@@ -507,8 +711,8 @@ async function avisarResultadoStock(input: {
   const nombre = quien?.nombrePersonal?.trim() || "Una sucursal";
   const corrigio = input.cantidad !== input.stockFigura;
   const cantidadTxt = fmtCantidad(input.cantidad);
-  const descripcion = input.pedido.descripcion;
-  const cod = input.pedido.codTienda;
+  const descripcion = input.item.descripcion;
+  const cod = input.item.codTienda;
   const sucursal = input.pedido.sucursalNombre;
 
   await prisma.notificacion.create({

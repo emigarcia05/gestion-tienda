@@ -139,7 +139,10 @@ export function obtenerConfirmacionStockApi(id: string, personalId: number) {
 
 export function confirmarStockNotificacionApi(
   id: string,
-  body: { personalId: number; cantidad: number }
+  body: {
+    personalId: number;
+    items: Array<{ codTienda: string; cantidad: number }>;
+  }
 ) {
   return fetchApiJson<void>(
     `/api/notificaciones/${encodeURIComponent(id)}/confirmar-stock`,
