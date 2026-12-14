@@ -288,7 +288,7 @@ export default function EstVtasGraficoVarianteBarras({
             aria-label={ariaLabelDimension}
             className={EST_VTAS_SELECT_TITULO_CLASS}
           >
-            <SelectValue placeholder="MARCA" />
+            <SelectValue placeholder="RUBRO" />
           </SelectTrigger>
           <SelectContent
             position="popper"

@@ -40,11 +40,14 @@ import {
 } from "@/lib/estVtasAgregar";
 import {
   esEstVtasEjeY,
+  esEstVtasTipoEnConstruccion,
+  etiquetaEstVtasTipoEnConstruccion,
   opcionesDimensionEstVtas,
   type EstVtasDesglose,
   type EstVtasDimensionGrafico,
   type EstVtasFiltroDimension,
   type EstVtasModoUnidad,
+  type EstVtasTipoVista,
   type EstVtasProductoItem,
   type EstVtasSeleccionDesglose,
   type EstVtasVentaItem,
@@ -180,7 +183,9 @@ export default function EstVtasPageClient({
   const [filtSucursalId, setFiltSucursalId] = useState(FILTRO_TODOS);
   const [filtAnios, setFiltAnios] = useState<number[]>([periodoDefault.anio]);
   const [filtMeses, setFiltMeses] = useState<number[]>([periodoDefault.mes]);
-  const [filtUnidad, setFiltUnidad] = useState<EstVtasModoUnidad>("unidad");
+  const [filtUnidad, setFiltUnidad] = useState<EstVtasTipoVista>("unidad");
+  const modoUnidad: EstVtasModoUnidad = filtUnidad === "suma" ? "suma" : "unidad";
+  const tipoEnConstruccion = esEstVtasTipoEnConstruccion(filtUnidad);
   const [aniosOpen, setAniosOpen] = useState(false);
   const [mesesOpen, setMesesOpen] = useState(false);
   const [aniosQuery, setAniosQuery] = useState("");
@@ -188,9 +193,9 @@ export default function EstVtasPageClient({
   const aniosMultiRef = useRef<HTMLDivElement>(null);
   const mesesMultiRef = useRef<HTMLDivElement>(null);
   const [dimension1, setDimension1] =
-    useState<EstVtasDimensionGrafico>("marca");
-  const [dimension2, setDimension2] =
     useState<EstVtasDimensionGrafico>("rubro");
+  const [dimension2, setDimension2] =
+    useState<EstVtasDimensionGrafico>("subRubro");
   const [desglose1, setDesglose1] = useState<EstVtasDesglose>("ninguno");
   const [desglose2, setDesglose2] = useState<EstVtasDesglose>("ninguno");
   const [seleccionGrafico1, setSeleccionGrafico1] = useState<string | null>(null);
@@ -393,14 +398,16 @@ export default function EstVtasPageClient({
         FILTRO_SIN_LINEA
       );
     });
-    out = out.filter((f) => {
-      const unidad = f.unidadMedidaEtiqueta.trim();
-      return cumpleFiltroListaOSentinel(
-        filtUnMedida,
-        unidad === "" ? [] : [unidad],
-        FILTRO_SIN_UN_MEDIDA
-      );
-    });
+    if (filtUnidad === "suma") {
+      out = out.filter((f) => {
+        const unidad = f.unidadMedidaEtiqueta.trim();
+        return cumpleFiltroListaOSentinel(
+          filtUnMedida,
+          unidad === "" ? [] : [unidad],
+          FILTRO_SIN_UN_MEDIDA
+        );
+      });
+    }
     out = out.filter((f) =>
       cumpleFiltroListaOSentinel(filtColor, f.colores, FILTRO_SIN_COLOR)
     );
@@ -429,6 +436,7 @@ export default function EstVtasPageClient({
     filtMarca,
     filtLinea,
     filtUnMedida,
+    filtUnidad,
     filtRubro,
     filtSubRubro,
     filtColor,
@@ -447,7 +455,7 @@ export default function EstVtasPageClient({
         sucursalId: filtSucursalId,
         anios: filtAnios,
         meses: filtMeses,
-        modoUnidad: filtUnidad,
+        modoUnidad,
         ejeY: dimension1,
         sucursales,
       }),
@@ -457,7 +465,7 @@ export default function EstVtasPageClient({
       filtSucursalId,
       filtAnios,
       filtMeses,
-      filtUnidad,
+      modoUnidad,
       dimension1,
       sucursales,
     ]
@@ -470,7 +478,7 @@ export default function EstVtasPageClient({
       ventas,
       anios: filtAnios,
       meses: filtMeses,
-      modoUnidad: filtUnidad,
+      modoUnidad,
       dimension: dimension1,
       desglose: desglose1,
       sucursales,
@@ -481,7 +489,7 @@ export default function EstVtasPageClient({
     ventas,
     filtAnios,
     filtMeses,
-    filtUnidad,
+    modoUnidad,
     dimension1,
     sucursales,
   ]);
@@ -611,7 +619,7 @@ export default function EstVtasPageClient({
       ventas,
       anios: filtAnios,
       meses: filtMeses,
-      modoUnidad: filtUnidad,
+      modoUnidad,
       dimension: dimension2Efectiva,
       desglose: desglose2Efectivo,
       sucursales,
@@ -625,7 +633,7 @@ export default function EstVtasPageClient({
     ventas,
     filtAnios,
     filtMeses,
-    filtUnidad,
+    modoUnidad,
     dimension2Efectiva,
     sucursales,
     filtrosDimensionG1,
@@ -640,7 +648,7 @@ export default function EstVtasPageClient({
       sucursalId: sucursalIdEfectiva,
       anios: filtAnios,
       meses: filtMeses,
-      modoUnidad: filtUnidad,
+      modoUnidad,
       ejeY: dimension2Efectiva,
       filtros: filtrosDimensionG1,
       sucursales,
@@ -652,7 +660,7 @@ export default function EstVtasPageClient({
     sucursalIdEfectiva,
     filtAnios,
     filtMeses,
-    filtUnidad,
+    modoUnidad,
     dimension2Efectiva,
     filtrosDimensionG1,
     sucursales,
@@ -758,7 +766,7 @@ export default function EstVtasPageClient({
       sucursalId: sucursalIdColumna3,
       anios: filtAnios,
       meses: filtMeses,
-      modoUnidad: filtUnidad,
+      modoUnidad,
       filtros: filtrosColumna3,
       topN: 10,
     });
@@ -768,7 +776,7 @@ export default function EstVtasPageClient({
     sucursalIdColumna3,
     filtAnios,
     filtMeses,
-    filtUnidad,
+    modoUnidad,
     filtrosColumna3,
   ]);
 
@@ -784,7 +792,7 @@ export default function EstVtasPageClient({
       productosFiltrados: filasFiltradas,
       ventas,
       sucursalId: sucursalIdColumna3,
-      modoUnidad: filtUnidad,
+      modoUnidad,
       anios: filtAnios,
       filtros: filtrosColumna3,
       codTienda: seleccionProductoTopValida,
@@ -793,7 +801,7 @@ export default function EstVtasPageClient({
     filasFiltradas,
     ventas,
     sucursalIdColumna3,
-    filtUnidad,
+    modoUnidad,
     filtAnios,
     filtrosColumna3,
     seleccionProductoTopValida,
@@ -900,11 +908,18 @@ export default function EstVtasPageClient({
                 <FiltroIndividualContainer
                   className={FILTER_SELECT_WRAPPER_CLASS}
                   activo={filtUnidad !== "unidad"}
-                  onLimpiar={() => setFiltUnidad("unidad")}
+                  onLimpiar={() => {
+                    setFiltUnidad("unidad");
+                    setFiltUnMedida([]);
+                  }}
                 >
                   <Select
                     value={filtUnidad}
-                    onValueChange={(v) => setFiltUnidad(v as EstVtasModoUnidad)}
+                    onValueChange={(v) => {
+                      const next = v as EstVtasTipoVista;
+                      setFiltUnidad(next);
+                      if (next !== "suma") setFiltUnMedida([]);
+                    }}
                   >
                     <SelectTrigger
                       className="input-filtro-unificado"
@@ -920,6 +935,9 @@ export default function EstVtasPageClient({
                     >
                       <SelectItem value="unidad">UNIDAD</SelectItem>
                       <SelectItem value="suma">UN. MEDIDA</SelectItem>
+                      <SelectItem value="pesos">PESOS $</SelectItem>
+                      <SelectItem value="ingresosTotal">INGRESOS TOTAL</SelectItem>
+                      <SelectItem value="mcNeto">M.C NETO</SelectItem>
                     </SelectContent>
                   </Select>
                 </FiltroIndividualContainer>
@@ -930,8 +948,8 @@ export default function EstVtasPageClient({
                   onLimpiar={() => setFiltUnMedida([])}
                 >
                   <FiltroMultiSelect
-                    opciones={unidadesMedida}
-                    extras={EXTRA_SIN_UN_MEDIDA}
+                    opciones={filtUnidad === "suma" ? unidadesMedida : []}
+                    extras={filtUnidad === "suma" ? EXTRA_SIN_UN_MEDIDA : []}
                     selected={filtUnMedida}
                     onChange={setFiltUnMedida}
                     placeholder="UN. MEDIDA"
@@ -1269,6 +1287,16 @@ export default function EstVtasPageClient({
         </div>
       }
     >
+      {tipoEnConstruccion ? (
+        <section
+          className="flex min-h-0 flex-1 items-center justify-center rounded-lg border border-border bg-card p-4 shadow-sm"
+          aria-label={etiquetaEstVtasTipoEnConstruccion(filtUnidad)}
+        >
+          <p className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">
+            {etiquetaEstVtasTipoEnConstruccion(filtUnidad)} · En construcción
+          </p>
+        </section>
+      ) : (
       <div className="flex min-h-0 flex-1 gap-4 overflow-hidden">
         <EstVtasGraficoVarianteBarras
           barras={barrasCategoria1}
@@ -1352,6 +1380,7 @@ export default function EstVtasPageClient({
           </Button>
         </div>
       </div>
+      )}
     </ClassicFilteredTableLayout>
   );
 }

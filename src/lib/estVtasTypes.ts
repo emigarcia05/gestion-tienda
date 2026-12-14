@@ -3,63 +3,59 @@ import type { EstCategorizacionItem } from "@/lib/estCategorizacionTypes";
 /** Modo de agregación para gráficos de Estadísticas Vtas. */
 export type EstVtasModoUnidad = "unidad" | "suma";
 
+/**
+ * Valor del filtro TIPO.
+ * `pesos`, `ingresosTotal` y `mcNeto` se listan y quedan en construcción.
+ */
+export type EstVtasTipoVista =
+  | EstVtasModoUnidad
+  | "pesos"
+  | "ingresosTotal"
+  | "mcNeto";
+
+export function esEstVtasTipoEnConstruccion(tipo: EstVtasTipoVista): boolean {
+  return tipo === "pesos" || tipo === "ingresosTotal" || tipo === "mcNeto";
+}
+
+export function etiquetaEstVtasTipoEnConstruccion(tipo: EstVtasTipoVista): string {
+  if (tipo === "pesos") return "PESOS $";
+  if (tipo === "ingresosTotal") return "INGRESOS TOTAL";
+  if (tipo === "mcNeto") return "M.C NETO";
+  return "";
+}
+
 /** Dimensiones de producto del eje Y. */
 export type EstVtasEjeY =
-  | "variante"
-  | "marca"
   | "rubro"
   | "subRubro"
+  | "marca"
+  | "linea"
+  | "variante"
   | "color"
   | "terminacion";
 
-/** Dimensión usable en gráfico 1 (producto o sucursal). */
+/** Dimensión usable en los gráficos. `sucursal` queda en el tipo por el filtro de página. */
 export type EstVtasDimensionGrafico = EstVtasEjeY | "sucursal";
 
 /**
- * Opciones del eje Y (Dimensión) — orden de producto + sucursal.
+ * Orden único de Dimensión y Desglose.
  * `variante` se muestra como PRESENTACION.
  */
-const EST_VTAS_EJE_Y_OPTIONS: readonly {
+const EST_VTAS_DIMENSION_OPTIONS: readonly {
   value: EstVtasEjeY;
   label: string;
 }[] = [
-  { value: "marca", label: "MARCA" },
   { value: "rubro", label: "RUBRO" },
-  { value: "subRubro", label: "SUB RUBRO" },
+  { value: "subRubro", label: "SUBRUBRO" },
+  { value: "marca", label: "MARCA" },
+  { value: "linea", label: "LINEA" },
+  { value: "variante", label: "PRESENTACION" },
   { value: "color", label: "COLOR" },
   { value: "terminacion", label: "TERMINACION" },
-  { value: "variante", label: "PRESENTACION" },
-] as const;
-
-/** Opciones del select Dimensión (eje Y). */
-const EST_VTAS_DIMENSION_OPTIONS: readonly {
-  value: EstVtasDimensionGrafico;
-  label: string;
-}[] = [
-  ...EST_VTAS_EJE_Y_OPTIONS,
-  { value: "sucursal", label: "SUCURSAL" },
-] as const;
-
-/**
- * Opciones del Desglose (además de SIN DESGLOSE), en el orden de negocio.
- * Misma semántica que Dimensión; se excluye la ya elegida en eje Y.
- */
-const EST_VTAS_DESGLOSE_DIMENSION_OPTIONS: readonly {
-  value: EstVtasDimensionGrafico;
-  label: string;
-}[] = [
-  { value: "sucursal", label: "SUCURSAL" },
-  { value: "marca", label: "MARCA" },
-  { value: "rubro", label: "RUBRO" },
-  { value: "subRubro", label: "SUB RUBRO" },
-  { value: "color", label: "COLOR" },
-  { value: "terminacion", label: "TERMINACION" },
-  { value: "variante", label: "PRESENTACION" },
 ] as const;
 
 export function etiquetaEstVtasDimension(d: EstVtasDimensionGrafico): string {
   return (
-    EST_VTAS_DESGLOSE_DIMENSION_OPTIONS.find((o) => o.value === d)?.label ??
     EST_VTAS_DIMENSION_OPTIONS.find((o) => o.value === d)?.label ??
     "PRESENTACION"
   );
@@ -86,7 +82,7 @@ export function opcionesDesgloseEstVtas(
 ): readonly { value: EstVtasDesglose; label: string }[] {
   return [
     EST_VTAS_DESGLOSE_NINGUNO,
-    ...EST_VTAS_DESGLOSE_DIMENSION_OPTIONS.filter((o) => o.value !== dimension),
+    ...EST_VTAS_DIMENSION_OPTIONS.filter((o) => o.value !== dimension),
   ];
 }
 
