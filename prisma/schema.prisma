@@ -2123,6 +2123,8 @@ model Notificacion {
   cantidad        Decimal?         @db.Decimal(12, 1)
   leidaAt         DateTime?        @map("leida_at")
   leidaPorId      Int?             @map("leida_por")
+  /** La tarea se hizo. Distinto de `leida_at`: leer una importante no la resuelve. */
+  resueltaAt      DateTime?        @map("resuelta_at")
   createdAt       DateTime         @default(now()) @map("created_at")
 
   sucursal      Sucursal            @relation("NotificacionSucursal", fields: [sucursalId], references: [id], onDelete: Restrict)
@@ -2134,6 +2136,7 @@ model Notificacion {
   stockItems    NotificacionStockItem[]
 
   @@index([sucursalId, leidaAt, createdAt], map: "notificaciones_sucursal_leida_fecha_idx")
+  @@index([sucursalId, resueltaAt, createdAt], map: "notificaciones_sucursal_resuelta_fecha_idx")
   @@index([transferenciaId], map: "notificaciones_transferencia_idx")
   @@index([codTienda], map: "notificaciones_cod_tienda_idx")
   @@index([sucursalEmiteId], map: "notificaciones_sucursal_emite_idx")

@@ -1,9 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { ListTodo } from "lucide-react";
 import { toast } from "sonner";
-import { Badge } from "@/components/ui/badge";
 import { Dialog } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import AppModal from "@/components/shared/AppModal";
@@ -41,11 +39,11 @@ function ParteSucursalUsuario({
 }) {
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
-      <span className={cn("font-semibold uppercase", !leida && "text-foreground")}>
+      <span className={cn("truncate font-semibold uppercase", !leida && "text-foreground")}>
         {fmtCelda(sucursal)}
       </span>
       {usuario.trim() ? (
-        <span className="text-xs font-medium text-muted-foreground">{usuario.trim()}</span>
+        <span className="truncate text-xs font-medium text-muted-foreground">{usuario.trim()}</span>
       ) : null}
     </div>
   );
@@ -76,23 +74,20 @@ export default function NotificacionesModal({
   onAbrirConfirmarStock,
   onAbrirReservarStock,
 }: Props) {
-  const [marcando, setMarcando] = useState<string | null>(null);
   const items = data?.items ?? [];
-
-  async function marcarLeida(n: NotificacionDto) {
-    setMarcando(n.id);
-    const res = await marcarNotificacionLeidaApi(n.id, usuario.idPersonal);
-    setMarcando(null);
-    if (!res.ok) {
-      toast.error(res.error);
-      return;
-    }
-    onCambio();
-  }
 
   function abrir(n: NotificacionDto) {
     if (!n.transferenciaId) return;
-    if (!n.leida && !n.accionable) void marcarLeida(n);
+    const esResultado =
+      n.tipo === "TRANSF_ACEPTADA" ||
+      n.tipo === "TRANSF_RECHAZADA" ||
+      n.tipo === "TRANSF_CANCELADA";
+    if (esResultado) {
+      void marcarNotificacionLeidaApi(n.id, usuario.idPersonal, { resolver: true }).then((res) => {
+        if (!res.ok) toast.error(res.error);
+        else onCambio();
+      });
+    }
     onAbrirTransferencia(n.transferenciaId);
   }
 
@@ -110,7 +105,6 @@ export default function NotificacionesModal({
       return;
     }
     if (esRespuestaStock(n.tipo) && n.codTienda) {
-      if (!n.leida) void marcarLeida(n);
       if (n.transferenciaId) onAbrirTransferencia(n.transferenciaId);
       else onAbrirReservarStock(n.id);
       return;
@@ -131,7 +125,7 @@ export default function NotificacionesModal({
         }
       >
         <div className="contenedor-tabla-gestion">
-          <Table variant="compact">
+          <Table variant="compact" className="tabla-notificaciones">
             <colgroup>
               <col className="w-[12%]" />
               <col className="w-[22%]" />
@@ -162,7 +156,9 @@ export default function NotificacionesModal({
                         n.leida && "text-muted-foreground"
                       )}
                     >
-                      {formatDdMmHhMmArgentina(new Date(n.createdAtIso))}
+                      <span className="notificacion-dos-lineas">
+                        {formatDdMmHhMmArgentina(new Date(n.createdAtIso))}
+                      </span>
                     </TableCell>
                     <TableCell className={cn("celda-datos text-left", n.leida && "text-muted-foreground")}>
                       <ParteSucursalUsuario
@@ -177,7 +173,9 @@ export default function NotificacionesModal({
                         n.leida && "text-muted-foreground"
                       )}
                     >
-                      {fmtCelda(n.notificacionEtiqueta)}
+                      <span className="notificacion-dos-lineas">
+                        {fmtCelda(n.notificacionEtiqueta)}
+                      </span>
                     </TableCell>
                     <TableCell
                       className={cn(
@@ -185,14 +183,9 @@ export default function NotificacionesModal({
                         n.leida && "text-muted-foreground"
                       )}
                     >
-                      <div className="flex min-w-0 flex-col items-start gap-1">
-                        <span>{fmtCelda(n.tareaEtiqueta)}</span>
-                        {n.urgente && !n.leida ? (
-                          <Badge variant="destructive" className="w-fit">
-                            URGENTE
-                          </Badge>
-                        ) : null}
-                      </div>
+                      <span className="notificacion-dos-lineas" title={n.tareaEtiqueta}>
+                        {fmtCelda(n.tareaEtiqueta)}
+                      </span>
                     </TableCell>
                     <TableCell className={cn("celda-datos text-left", n.leida && "text-muted-foreground")}>
                       <ParteSucursalUsuario
@@ -208,7 +201,6 @@ export default function NotificacionesModal({
                           variant="ghost"
                           size="icon"
                           className={TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS}
-                          disabled={marcando === n.id}
                           onClick={() => acceder(n)}
                           aria-label={`Acceder: ${n.tareaEtiqueta}`}
                           title={n.tareaEtiqueta}

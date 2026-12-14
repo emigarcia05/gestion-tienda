@@ -450,8 +450,8 @@ export async function aceptarStockTransferencia(
       },
       notificaciones: {
         updateMany: {
-          where: { leidaAt: null },
-          data: { leidaAt: ahora, leidaPorId: input.personalId },
+          where: { resueltaAt: null },
+          data: { leidaAt: ahora, leidaPorId: input.personalId, resueltaAt: ahora },
         },
       },
     };
@@ -475,8 +475,8 @@ export async function aceptarStockTransferencia(
           ...dataCierre,
           notificaciones: {
             updateMany: {
-              where: { leidaAt: null },
-              data: { leidaAt: ahora, leidaPorId: input.personalId },
+              where: { resueltaAt: null },
+              data: { leidaAt: ahora, leidaPorId: input.personalId, resueltaAt: ahora },
             },
             create: {
               tipo: "TRANSF_ACEPTADA",
@@ -587,7 +587,7 @@ export async function cancelarStockTransferencia(
         resueltaPorId: input.personalId,
         resueltaAt: ahora,
         notificaciones: {
-          deleteMany: { leidaAt: null },
+          deleteMany: { resueltaAt: null },
         },
       },
       select: { id: true },

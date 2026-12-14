@@ -60,13 +60,16 @@ function guardarPospuestas(pospuestas: Record<string, number>) {
   }
 }
 
-function urgenteParaMostrar(
+function cartelParaMostrar(
   items: NotificacionDto[],
   pospuestas: Record<string, number>,
   ahora: number
 ): NotificacionDto | null {
   const candidatas = items
-    .filter((n) => n.urgente && !n.leida && (pospuestas[n.id] ?? 0) <= ahora)
+    .filter((n) => {
+      if (n.prioridad === "urgente") return (pospuestas[n.id] ?? 0) <= ahora;
+      return !n.leida;
+    })
     .sort((a, b) => a.createdAtIso.localeCompare(b.createdAtIso));
   return candidatas[0] ?? null;
 }
@@ -75,10 +78,10 @@ function urgenteParaMostrar(
  * Botón **NOTIFICACIONES** del header (`PageSectionHeader`), centrado.
  * Destinatario = sucursal del usuario de pestaña. Polling 60 s + al cambiar de ruta
  * + `EVENTO_NOTIFICACIONES_REFRESCAR`. Sin usuario, sin permiso (403) o sin
- * notificaciones sin leer, el botón no se muestra.
+ * avisos sin resolver, el botón no se muestra.
  * Lista, transferencia y confirmar stock no se apilan: se abre uno a la vez.
- * Las urgentes sin leer (EMITIÓ TRANS. y CONSULTA STOCK) abren un cartel
- * encima, sin cerrar el modal que ya esté abierto. Posponer 1 minuto no las marca leídas.
+ * Urgente: el cartel vuelve cada minuto hasta resolver la tarea.
+ * Importante: marcarlo leído saca el cartel; sigue en la campana hasta resolverlo.
  */
 export default function NotificacionesHeaderButton() {
   const pathname = usePathname();
@@ -149,7 +152,7 @@ export default function NotificacionesHeaderButton() {
   const sesion = usuario;
 
   const noLeidas = data?.noLeidas ?? 0;
-  const hayParaMostrar = noLeidas > 0;
+  const hayParaMostrar = (data?.items.length ?? 0) > 0;
   const dialogAbierto =
     listaOpen ||
     transferenciaId != null ||
@@ -159,9 +162,9 @@ export default function NotificacionesHeaderButton() {
 
   const tareaAbierta =
     transferenciaId != null || stockNotificacionId != null || reservaNotificacionId != null;
-  const urgente =
+  const cartel =
     pospuestasListas && !tareaAbierta
-      ? urgenteParaMostrar(data?.items ?? [], pospuestas, ahoraMs)
+      ? cartelParaMostrar(data?.items ?? [], pospuestas, ahoraMs)
       : null;
 
   function posponerUrgente(id: string) {
@@ -176,6 +179,15 @@ export default function NotificacionesHeaderButton() {
     setPospuestas(siguientes);
   }
 
+  async function marcarLeida(n: NotificacionDto) {
+    const res = await marcarNotificacionLeidaApi(n.id, sesion.idPersonal);
+    if (!res.ok) {
+      toast.error(res.error);
+      return;
+    }
+    void cargar();
+  }
+
   async function resolverUrgente(n: NotificacionDto) {
     if (tareaAbierta) {
       toast.info("Cerrá el modal abierto para resolver esta notificación.");
@@ -183,8 +195,12 @@ export default function NotificacionesHeaderButton() {
     }
     const esRespuesta =
       (n.tipo === "STOCK_CONFIRMADO" || n.tipo === "STOCK_CORREGIDO") && n.codTienda;
-    if (esRespuesta && !n.leida) {
-      const res = await marcarNotificacionLeidaApi(n.id, sesion.idPersonal);
+    const esResultado =
+      n.tipo === "TRANSF_ACEPTADA" ||
+      n.tipo === "TRANSF_RECHAZADA" ||
+      n.tipo === "TRANSF_CANCELADA";
+    if (esResultado) {
+      const res = await marcarNotificacionLeidaApi(n.id, sesion.idPersonal, { resolver: true });
       if (!res.ok) {
         toast.error(res.error);
         return;
@@ -279,11 +295,12 @@ export default function NotificacionesHeaderButton() {
         />
       ) : null}
 
-      {urgente ? (
+      {cartel ? (
         <NotificacionUrgenteCartel
-          notificacion={urgente}
-          onResolver={() => void resolverUrgente(urgente)}
-          onPosponer={() => posponerUrgente(urgente.id)}
+          notificacion={cartel}
+          onResolver={() => void resolverUrgente(cartel)}
+          onPosponer={() => posponerUrgente(cartel.id)}
+          onMarcarLeida={() => void marcarLeida(cartel)}
         />
       ) : null}
 

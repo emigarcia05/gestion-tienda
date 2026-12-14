@@ -104,6 +104,8 @@ export const notificacionesSucursalSchema = z.object({
 
 export const marcarNotificacionLeidaSchema = z.object({
   personalId: idPersonalSchema,
+  /** true: cierra el aviso. false: solo saca el cartel de una importante. */
+  resolver: z.boolean().optional(),
 });
 
 export const detalleConfirmacionStockQuerySchema = z.object({

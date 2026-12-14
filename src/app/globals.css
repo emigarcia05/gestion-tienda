@@ -1452,6 +1452,23 @@
   height: 0.875rem;
 }
 
+/* Notificaciones: todas las filas miden dos líneas, aunque el texto use una. */
+.tabla-notificaciones.tabla-gestion-compacta tbody tr,
+.tabla-notificaciones.tabla-gestion-compacta tbody tr td {
+  height: 2.75rem !important;
+  min-height: 2.75rem !important;
+  max-height: 2.75rem !important;
+}
+.tabla-notificaciones .notificacion-dos-lineas {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  white-space: normal;
+  line-height: 1.2;
+  max-height: 2.4rem;
+}
+
 /* Excepción documentada: filas auxiliares (subencabezado, detalle expandido) pueden crecer en alto. */
 .tabla-gestion-compacta tbody tr.tabla-fila-altura-auto,
 .tabla-gestion-compacta tbody tr.tabla-fila-altura-auto td {

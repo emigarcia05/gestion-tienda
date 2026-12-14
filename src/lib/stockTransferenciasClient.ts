@@ -123,10 +123,14 @@ export function listarNotificacionesApi(sucursalCodigo: SucursalTransf) {
   );
 }
 
-export function marcarNotificacionLeidaApi(id: string, personalId: number) {
+export function marcarNotificacionLeidaApi(
+  id: string,
+  personalId: number,
+  opciones?: { resolver?: boolean }
+) {
   return fetchApiJson<void>(`/api/notificaciones/${encodeURIComponent(id)}/leida`, {
     method: "POST",
-    body: { personalId },
+    body: { personalId, resolver: opciones?.resolver === true },
   });
 }
 

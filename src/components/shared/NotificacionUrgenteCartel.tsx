@@ -9,6 +9,7 @@ type Props = {
   notificacion: NotificacionDto;
   onResolver: () => void;
   onPosponer: () => void;
+  onMarcarLeida: () => void;
 };
 
 /**
@@ -19,6 +20,7 @@ export default function NotificacionUrgenteCartel({
   notificacion,
   onResolver,
   onPosponer,
+  onMarcarLeida,
 }: Props) {
   const resolverRef = useRef<HTMLButtonElement>(null);
 
@@ -42,7 +44,7 @@ export default function NotificacionUrgenteCartel({
       >
         <div className="flex flex-col gap-1 text-center">
           <p className="text-sm font-semibold uppercase tracking-wide text-destructive">
-            Urgente
+            {notificacion.prioridad === "urgente" ? "Urgente" : "Importante"}
           </p>
           <h2
             id="notificacion-urgente-titulo"
@@ -54,10 +56,16 @@ export default function NotificacionUrgenteCartel({
             <p className="text-sm font-medium uppercase text-muted-foreground">{quien}</p>
           ) : null}
         </div>
-        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Button type="button" variant="outline" onClick={onPosponer}>
-            Resolver En 1 Minuto
-          </Button>
+        <div className="flex justify-end gap-2">
+          {notificacion.prioridad === "urgente" ? (
+            <Button type="button" variant="outline" onClick={onPosponer}>
+              Resolver En 1 Minuto
+            </Button>
+          ) : (
+            <Button type="button" variant="outline" onClick={onMarcarLeida}>
+              Marcar Leída
+            </Button>
+          )}
           <Button type="button" ref={resolverRef} onClick={onResolver}>
             Resolver Ahora
           </Button>

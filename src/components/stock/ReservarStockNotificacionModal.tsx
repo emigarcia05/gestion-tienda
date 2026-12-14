@@ -24,6 +24,7 @@ import {
   redondearCantidadUnDecimal,
 } from "@/lib/cantidadUnDecimal";
 import {
+  marcarNotificacionLeidaApi,
   obtenerReservaStockApi,
   pedirRefrescoNotificaciones,
   reservarStockNotificacionApi,
@@ -144,8 +145,19 @@ export default function ReservarStockNotificacionModal({
     onOpenChange(false);
   }
 
+  function cerrar() {
+    if (!loading && !error && !yaReservada && items.length > 0 && !puedeReservar && !guardando) {
+      void marcarNotificacionLeidaApi(notificacionId, usuario.idPersonal, { resolver: true }).then(
+        (res) => {
+          if (res.ok) onReservada();
+        }
+      );
+    }
+    onOpenChange(false);
+  }
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={(siguiente) => { if (!siguiente) cerrar(); }}>
       <AppModal
         title="Reservar Stock"
         size="xl"
@@ -159,7 +171,7 @@ export default function ReservarStockNotificacionModal({
               type="button"
               variant="outline"
               disabled={guardando}
-              onClick={() => onOpenChange(false)}
+              onClick={cerrar}
             >
               Cerrar
             </Button>

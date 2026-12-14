@@ -36,11 +36,29 @@ export type NotificacionDto = {
   /** Requiere acción (aceptar / rectificar / eliminar) de esta sucursal. */
   accionable: boolean;
   /**
-   * Interrumpe con el cartel. EMITIÓ TRANS. y toda CONSULTA STOCK.
-   * CORRIGIÓ TRANS. no.
+   * Urgente: el cartel vuelve cada minuto hasta resolver la tarea.
+   * Importante: el cartel se va al marcarla leída; sigue en la campana hasta resolverla.
    */
-  urgente: boolean;
+  prioridad: PrioridadNotificacion;
 };
+
+export type PrioridadNotificacion = "urgente" | "importante";
+
+/** PIDE CONFIRMAR, CONFIRMA y CORRIGE. El resto de las tareas vigentes es importante. */
+function prioridadNotificacion(tipo: NotificacionTipo): PrioridadNotificacion {
+  switch (tipo) {
+    case "STOCK_CONFIRMAR":
+    case "STOCK_CONFIRMADO":
+    case "STOCK_CORREGIDO":
+      return "urgente";
+    case "TRANSF_PENDIENTE":
+    case "TRANSF_ACEPTADA":
+    case "TRANSF_RECHAZADA":
+    case "TRANSF_CANCELADA":
+    case "STOCK_RESERVAR":
+      return "importante";
+  }
+}
 
 function notificacionEtiquetaDesdeTipo(tipo: NotificacionTipo): string {
   switch (tipo) {
@@ -54,27 +72,6 @@ function notificacionEtiquetaDesdeTipo(tipo: NotificacionTipo): string {
     case "STOCK_CORREGIDO":
     case "STOCK_RESERVAR":
       return "CONSULTA STOCK";
-  }
-}
-
-/** EMITIÓ TRANS. (versión 1) y las consultas de stock. Una rectificación no. */
-function esNotificacionUrgente(
-  tipo: NotificacionTipo,
-  version: number | null,
-  estado: string | null
-): boolean {
-  switch (tipo) {
-    case "TRANSF_PENDIENTE":
-      return !((version != null && version > 1) || estado === "RECTIFICADO_PENDIENTE");
-    case "STOCK_CONFIRMAR":
-    case "STOCK_CONFIRMADO":
-    case "STOCK_CORREGIDO":
-    case "STOCK_RESERVAR":
-      return true;
-    case "TRANSF_ACEPTADA":
-    case "TRANSF_RECHAZADA":
-    case "TRANSF_CANCELADA":
-      return false;
   }
 }
 
@@ -155,7 +152,7 @@ function quienEmite(n: AvisoListado): { sucursal: string; usuario: string } {
   };
 }
 
-/** Notificaciones de la sucursal: no leídas primero, luego las más recientes. */
+/** Avisos sin resolver de la sucursal: no leídos primero, luego los más recientes. */
 export async function listarNotificacionesSucursal(
   sucursalCodigo: string
 ): Promise<ServiceResult<NotificacionesSucursal>> {
@@ -168,10 +165,10 @@ export async function listarNotificacionesSucursal(
 
     const [noLeidas, rows] = await Promise.all([
       prisma.notificacion.count({
-        where: { sucursalId: sucursal.id, leidaAt: null },
+        where: { sucursalId: sucursal.id, resueltaAt: null, leidaAt: null },
       }),
       prisma.notificacion.findMany({
-        where: { sucursalId: sucursal.id },
+        where: { sucursalId: sucursal.id, resueltaAt: null },
         orderBy: [{ leidaAt: { sort: "desc", nulls: "first" } }, { createdAt: "desc" }],
         take: LISTADO_MAX,
         select: {
@@ -231,11 +228,7 @@ export async function listarNotificacionesSucursal(
               n.tipo === "TRANSF_PENDIENTE" &&
               (n.transferencia?.estado === "EMITIDO_PENDIENTE" ||
                 n.transferencia?.estado === "RECTIFICADO_PENDIENTE"),
-            urgente: esNotificacionUrgente(
-              n.tipo,
-              n.transferencia?.version ?? null,
-              n.transferencia?.estado ?? null
-            ),
+            prioridad: prioridadNotificacion(n.tipo),
           };
         }),
       },
@@ -246,14 +239,24 @@ export async function listarNotificacionesSucursal(
   }
 }
 
+const TIPOS_MARCAR_LEIDA: NotificacionTipo[] = [
+  "TRANSF_PENDIENTE",
+  "TRANSF_ACEPTADA",
+  "TRANSF_RECHAZADA",
+  "TRANSF_CANCELADA",
+  "STOCK_RESERVAR",
+];
+
 /**
- * Marca leída una notificación informativa de la sucursal del usuario.
- * `TRANSF_PENDIENTE` se cierra al resolver la transferencia.
- * `STOCK_CONFIRMAR` se cierra al confirmar la cantidad en el modal.
+ * Importante: marcarla leída saca el cartel y la deja en la campana.
+ * `resolver` cierra el aviso (sale de la campana): un resultado de transferencia,
+ * o una consulta de stock que no tiene cantidad para reservar.
+ * Una urgente con tarea pendiente no se cierra por acá.
  */
 export async function marcarNotificacionLeida(
   id: string,
-  personalId: number
+  personalId: number,
+  resolver = false
 ): Promise<ServiceResult<void>> {
   try {
     const usuario = await prisma.globalPersonal.findUnique({
@@ -264,14 +267,60 @@ export async function marcarNotificacionLeida(
     if (!sucursalId) {
       return { success: false, error: "El usuario no tiene sucursal asignada." };
     }
+    const ahora = new Date();
+    if (resolver) {
+      const aviso = await prisma.notificacion.findFirst({
+        where: { id, sucursalId, resueltaAt: null },
+        select: {
+          tipo: true,
+          cantidad: true,
+          transferenciaId: true,
+          stockItems: { select: { cantidad: true } },
+        },
+      });
+      if (!aviso) {
+        return { success: false, error: "Ese aviso ya no está pendiente." };
+      }
+      const esResultado =
+        aviso.tipo === "TRANSF_ACEPTADA" ||
+        aviso.tipo === "TRANSF_RECHAZADA" ||
+        aviso.tipo === "TRANSF_CANCELADA";
+      const esConsulta =
+        aviso.tipo === "STOCK_CONFIRMADO" || aviso.tipo === "STOCK_CORREGIDO";
+      if (!esResultado && !esConsulta) {
+        return { success: false, error: "Esa notificación se cierra al resolver la tarea." };
+      }
+      if (esConsulta) {
+        if (aviso.transferenciaId) {
+          return { success: false, error: "Ese stock ya se reservó." };
+        }
+        const topes =
+          aviso.stockItems.length > 0
+            ? aviso.stockItems.map((fila) => redondearCantidadUnDecimal(cantidadDesdePrisma(fila.cantidad)))
+            : [redondearCantidadUnDecimal(cantidadDesdePrisma(aviso.cantidad))];
+        if (topes.some((tope) => tope > 0)) {
+          return { success: false, error: "Hay stock para reservar." };
+        }
+      }
+      await prisma.notificacion.updateMany({
+        where: { id, sucursalId, resueltaAt: null },
+        data: {
+          leidaAt: ahora,
+          leidaPorId: personalId,
+          resueltaAt: ahora,
+        },
+      });
+      return { success: true, data: undefined };
+    }
     await prisma.notificacion.updateMany({
       where: {
         id,
         sucursalId,
         leidaAt: null,
-        tipo: { notIn: ["TRANSF_PENDIENTE", "STOCK_CONFIRMAR", "STOCK_RESERVAR"] },
+        resueltaAt: null,
+        tipo: { in: TIPOS_MARCAR_LEIDA },
       },
-      data: { leidaAt: new Date(), leidaPorId: personalId },
+      data: { leidaAt: ahora, leidaPorId: personalId },
     });
     return { success: true, data: undefined };
   } catch (e) {
@@ -640,7 +689,7 @@ export async function confirmarStockNotificacion(input: {
         sucursalId: pedido.data.sucursalId,
         leidaAt: null,
       },
-      data: { leidaAt: ahora, leidaPorId: input.personalId },
+      data: { leidaAt: ahora, leidaPorId: input.personalId, resueltaAt: ahora },
     });
     if (reclamo.count === 0) {
       return { success: false, error: "Ese pedido de stock ya no está pendiente." };
@@ -687,7 +736,7 @@ export async function confirmarStockNotificacion(input: {
             tipo: "STOCK_CONFIRMAR",
             leidaPorId: input.personalId,
           },
-          data: { leidaAt: null, leidaPorId: null },
+          data: { leidaAt: null, leidaPorId: null, resueltaAt: null },
         });
         return { success: false, error: ajuste.error };
       }
@@ -911,7 +960,7 @@ async function cargarRespuestaStock(
 }
 
 /**
- * Avisa a la sucursal que tiene el stock: le pidieron reservarlo y el cartel es urgente.
+ * Avisa a la sucursal que tiene el stock: le pidieron reservarlo (importante).
  */
 async function avisarPideReservar(input: {
   origenCodigo: "guaymallen" | "maipu";
@@ -1043,6 +1092,7 @@ export async function reservarStockNotificacion(input: {
         transferenciaId: creada.data.id,
         leidaAt: new Date(),
         leidaPorId: input.personalId,
+        resueltaAt: new Date(),
       },
     });
     if (enlace.count === 0) {
