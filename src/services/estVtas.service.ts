@@ -1,9 +1,18 @@
-import { prisma } from "@/lib/prisma";
+import { cantidadDesdePrisma, redondearCantidadUnDecimal } from "@/lib/cantidadUnDecimal";
+import { esFacturaTipo, esFacturaTipoNotaCredito } from "@/lib/factura";
 import type { EstVtasProductoItem, EstVtasVentaItem } from "@/lib/estVtasTypes";
+import { prismaDateOnlyFromIsoYmd } from "@/lib/fechaArgentina";
+import { prisma } from "@/lib/prisma";
 import {
   nombresCatalogoProdPropio,
   SELECT_NOMBRES_CATALOGO_PROD_PROPIO,
 } from "@/services/prodPropiosCatalogos.service";
+import {
+  mapaSucursalIdPorCodigo,
+  SELECT_SUCURSAL_VENTA,
+  sucursalIdDeVenta,
+  VENTAS_MENSUALES_DESDE_ISO,
+} from "@/services/ventasMensuales.service";
 
 function upperOrEmpty(value: string | null | undefined): string {
   return (value ?? "").trim().toLocaleUpperCase("es-AR");
@@ -89,10 +98,74 @@ export async function listarProductosEstVtas(): Promise<EstVtasProductoItem[]> {
   }
 }
 
+const TIPOS_VENTA = [
+  "factura_fiscal",
+  "factura_no_fiscal",
+  "nota_credito_fiscal",
+  "nota_credito_no_fiscal",
+] as const;
+
 /**
- * Unidades vendidas por sucursal y periodo.
- * La tabla `est_por_prod` se eliminó con Carga de Datos: el dashboard queda sin series.
+ * Unidades vendidas por sucursal, mes y producto.
+ * Suma `cantidad` de las líneas de comprobantes autorizados (factura y NC, fiscal o no).
+ * La NC resta. Misma canasta y piso de fecha que las ventas del balance.
  */
 export async function listarVentasEstVtas(): Promise<EstVtasVentaItem[]> {
-  return [];
+  const desde = prismaDateOnlyFromIsoYmd(VENTAS_MENSUALES_DESDE_ISO);
+  if (!desde) return [];
+
+  try {
+    const [rows, sucursalIdPorCodigo] = await Promise.all([
+      prisma.comprobanteVta.findMany({
+        where: {
+          tipoComprobante: { in: [...TIPOS_VENTA] },
+          estado: "autorizado",
+          fecha: { gte: desde },
+        },
+        select: {
+          fecha: true,
+          tipoComprobante: true,
+          items: { select: { codTienda: true, cantidad: true } },
+          ...SELECT_SUCURSAL_VENTA,
+        },
+      }),
+      mapaSucursalIdPorCodigo(),
+    ]);
+
+    const porClave = new Map<string, EstVtasVentaItem>();
+    for (const row of rows) {
+      if (!esFacturaTipo(row.tipoComprobante)) continue;
+      const sucursalId = sucursalIdDeVenta(row, sucursalIdPorCodigo);
+      if (!sucursalId) continue;
+      const signo = esFacturaTipoNotaCredito(row.tipoComprobante) ? -1 : 1;
+      const anio = row.fecha.getUTCFullYear();
+      const mes = row.fecha.getUTCMonth() + 1;
+      for (const item of row.items) {
+        const codTienda = item.codTienda.trim();
+        if (codTienda === "") continue;
+        const aporte = signo * cantidadDesdePrisma(item.cantidad);
+        if (aporte === 0) continue;
+        const clave = `${sucursalId}|${anio}|${mes}|${codTienda}`;
+        const actual = porClave.get(clave) ?? {
+          sucursalId,
+          mes,
+          anio,
+          codTienda,
+          vtasEnUn: 0,
+        };
+        actual.vtasEnUn += aporte;
+        porClave.set(clave, actual);
+      }
+    }
+
+    return [...porClave.values()]
+      .map((fila) => ({
+        ...fila,
+        vtasEnUn: redondearCantidadUnDecimal(fila.vtasEnUn),
+      }))
+      .filter((fila) => fila.vtasEnUn !== 0);
+  } catch (e: unknown) {
+    console.error("[estVtas.service] listarVentasEstVtas:", e);
+    return [];
+  }
 }

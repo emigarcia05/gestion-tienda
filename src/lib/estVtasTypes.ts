@@ -107,7 +107,7 @@ export type EstVtasProductoItem = EstCategorizacionItem & {
   factorSuma: number;
 };
 
-/** Venta en unidades para el dashboard de Vtas. Sin filas desde que se eliminó `est_por_prod`. */
+/** Unidades netas de un producto, sucursal y mes (NC restan). Salen de las líneas de comprobantes. */
 export type EstVtasVentaItem = {
   sucursalId: string;
   mes: number;
