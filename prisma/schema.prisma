@@ -1398,23 +1398,6 @@ model ProdPresentacion {
 }
 
 /**
- * Catálogo de terminaciones (acabado) para Categorizacion.
- * Se detecta `terminacion` (MAYÚSCULAS) por regex en la descripción
- * (p. ej. MATE, SATINADO, BRILLANTE).
- */
-model EstPorProdTerminacion {
-  id          String   @id @default(cuid())
-  /**
-   * Nombre en MAYÚSCULAS; único para match en descripciones.
-   */
-  terminacion String   @unique(map: "est_por_prod_terminacion_terminacion_key")
-  createdAt   DateTime @default(now()) @map("created_at")
-  updatedAt   DateTime @updatedAt @map("updated_at")
-
-  @@map("est_por_prod_terminacion")
-}
-
-/**
  * Origen de una fila de Balance IVA. Cada origen usa una sola FK de `bal_iva`; AJUSTE (manual) ninguna
  * (CHECK `bal_iva_origen_chk`).
  */
@@ -1694,8 +1677,7 @@ model ProdPropioListaPrecioEdicion {
 }
 
 /**
- * Acabado de `prod_lista.terminacion`. `null` = vacío. No es el catálogo de Estadísticas
- * (`est_por_prod_terminacion`, match por descripción).
+ * Acabado de `prod_lista.terminacion`. `null` = vacío.
  */
 enum TerminacionProdLista {
   BRILLANTE

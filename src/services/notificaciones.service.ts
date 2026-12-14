@@ -1062,12 +1062,15 @@ export async function reservarStockNotificacion(input: {
       return { success: false, error: "Indicá una cantidad para reservar." };
     }
 
-    const creada = await crearStockTransferencia({
-      origenCodigo: aviso.data.sucursalOrigenCodigo,
-      destinoCodigo: aviso.data.sucursalDestinoCodigo,
-      personalId: input.personalId,
-      items: lineas.map((linea) => ({ codItem: linea.codItem, cantidad: linea.cantidad })),
-    });
+    const creada = await crearStockTransferencia(
+      {
+        origenCodigo: aviso.data.sucursalOrigenCodigo,
+        destinoCodigo: aviso.data.sucursalDestinoCodigo,
+        personalId: input.personalId,
+        items: lineas.map((linea) => ({ codItem: linea.codItem, cantidad: linea.cantidad })),
+      },
+      { avisarEmision: false }
+    );
     if (!creada.success) return creada;
 
     try {

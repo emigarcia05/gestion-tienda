@@ -1,18 +1,18 @@
-/** Fila de Categorización (`prod_lista` + color/terminación/presentación calculados). */
+/** Fila de Vtas por Prod. Los atributos salen de las columnas de `prod_lista`. */
 export type EstCategorizacionItem = {
   codTienda: string;
   descripcionTienda: string;
   marca: string;
   rubro: string;
   subRubro: string;
-  /** Nombres de color detectados (MAYÚSCULAS). */
+  /** Nombre de `prod_lista.id_color`. Vacío si no tiene. */
   colores: string[];
-  /** Texto para columna COLOR (` · ` si hay varios). */
+  /** Texto para COLOR. */
   colorEtiqueta: string;
-  /** Terminaciones detectadas (MAYÚSCULAS). */
+  /** Valor de `prod_lista.terminacion`. Vacío si no tiene. */
   terminaciones: string[];
-  /** Texto para columna TERMINACION (` · ` si hay varias). */
+  /** Texto para TERMINACION. */
   terminacionEtiqueta: string;
-  /** Etiqueta de presentación medida (p. ej. `20 LTS` / `Nº 20`); vacío si no hay match. */
+  /** `texto` de `prod_lista.id_presentacion`. Vacío si no tiene. */
   presentacionEtiqueta: string;
 };

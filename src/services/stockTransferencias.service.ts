@@ -194,6 +194,11 @@ export type CrearStockTransferenciaResult = {
   actualizada: boolean;
 };
 
+/** `avisarEmision: false` no crea EMITIÓ TRANS. Lo usa la reserva de consulta de stock. */
+type OpcionesCrearTransferencia = {
+  avisarEmision?: boolean;
+};
+
 /**
  * Suma los ítems a la versión abierta del mismo par origen → destino (cantidades del mismo
  * ítem se acumulan). Solo la sucursal que emitió esa versión puede sumarle; la otra punta debe
@@ -248,12 +253,14 @@ async function sumarATransferenciaAbierta(
 
 /**
  * Crea una transferencia **EMITIDO_PENDIENTE** versión 1 (sin ledger).
- * El creador debe ser de una punta; la otra recibe `TRANSF_PENDIENTE`.
+ * El creador debe ser de una punta; la otra recibe `TRANSF_PENDIENTE`, salvo la reserva
+ * de consulta de stock (`avisarEmision: false`): ahí el aviso es **PIDE RESERVAR**.
  * Si ya hay una abierta del mismo origen → destino, se suma a esa (`sumarATransferenciaAbierta`):
  * nunca quedan dos pendientes del mismo par.
  */
 export async function crearStockTransferencia(
-  input: CrearStockTransferenciaInput
+  input: CrearStockTransferenciaInput,
+  opciones?: OpcionesCrearTransferencia
 ): Promise<ServiceResult<CrearStockTransferenciaResult>> {
   try {
     const usuario = await prisma.globalPersonal.findUnique({
@@ -318,14 +325,18 @@ export async function crearStockTransferencia(
             })),
           },
         },
-        notificaciones: {
-          create: {
-            tipo: "TRANSF_PENDIENTE",
-            sucursalId: confirma.id,
-            titulo: `Transferencia N° ${numeroEtiqueta}`,
-            mensaje: `${usuario.nombrePersonal} (${creadora.nombre}) emitió la transferencia interna N° ${numeroEtiqueta} ${origen.nombre} → ${destino.nombre} de ${textoItems(input.items.length)}. Revisá las cantidades.`,
-          },
-        },
+        ...(opciones?.avisarEmision === false
+          ? {}
+          : {
+              notificaciones: {
+                create: {
+                  tipo: "TRANSF_PENDIENTE" as const,
+                  sucursalId: confirma.id,
+                  titulo: `Transferencia N° ${numeroEtiqueta}`,
+                  mensaje: `${usuario.nombrePersonal} (${creadora.nombre}) emitió la transferencia interna N° ${numeroEtiqueta} ${origen.nombre} → ${destino.nombre} de ${textoItems(input.items.length)}. Revisá las cantidades.`,
+                },
+              },
+            }),
       },
       select: { id: true },
     });
@@ -334,12 +345,12 @@ export async function crearStockTransferencia(
       data: { id: creada.id, confirmaNombre: confirma.nombre, numero: numeroEtiqueta, actualizada: false },
     };
   } catch (e) {
-    if (esNoEncontrado(e)) return crearStockTransferencia(input);
+    if (esNoEncontrado(e)) return crearStockTransferencia(input, opciones);
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
       const target = e.meta?.target;
       const chocaNumero =
         Array.isArray(target) && target.some((k) => k === "numero" || k === "version");
-      if (chocaNumero) return crearStockTransferencia(input);
+      if (chocaNumero) return crearStockTransferencia(input, opciones);
     }
     console.error("[crearStockTransferencia]", e);
     return { success: false, error: "No se pudo crear la transferencia." };
