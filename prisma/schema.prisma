@@ -2854,6 +2854,20 @@ model FinAnaMcCategoria {
   @@map("fin_ana_mc_cat")
 }
 
+/**
+ * Vinculación por marcación entera 0…300. La categoría y el M.C. POND. PROM.
+ * se reescriben en Actualizar marcación. El ítem no guarda una copia: usa su
+ * PORC. UTILIDAD de **1 - GENERAL** como clave.
+ */
+model FinAnaMcMarcacion {
+  marcacion  Int      @id
+  categoria  String?
+  mcPondProm Decimal? @map("mc_pond_prom") @db.Decimal(5, 1)
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@map("fin_ana_mc_marcacion")
+}
+
 // ─── Marketing · Publicaciones (catálogos + hechos) ────────────────────────
 
 /**

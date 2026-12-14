@@ -669,6 +669,41 @@ export function escalaCategoriaDesdeMcBrutoConIva(
   };
 }
 
+/**
+ * M.C. POND. PROM. de una marcación: promedio del M.C. PONDERADO de todas las formas
+ * habilitadas, con el % de venta con IVA / sin IVA. Un decimal, igual que el PROM. de la grilla.
+ * `null` si ninguna forma tiene ponderado.
+ */
+export function mcPondPromedioDeMarcacion(params: {
+  porcUtilidadPct: number;
+  columnas: readonly {
+    id: string;
+    cxFinPctPorTipo: Record<TipoComprobanteVentaMargenContribucion, number>;
+  }[];
+  descuentoPctPorColumna: Readonly<Record<string, number>>;
+  pxLista: number;
+  formulas: ParametrosFormulaMargenContribucion;
+  participacionConIvaPct: number;
+  participacionSinIvaPct: number;
+}): number | null {
+  const prom = mcFinalPromedioPct(
+    params.columnas.map((columna) =>
+      mcPonderadoEnPorcUtilidadMargenContribucion({
+        pxLista: params.pxLista,
+        descuentoPct: params.descuentoPctPorColumna[columna.id] ?? 0,
+        porcUtilidadPct: params.porcUtilidadPct,
+        cxFinPctConIva: columna.cxFinPctPorTipo.FACTURA_A,
+        cxFinPctSinIva: columna.cxFinPctPorTipo.FACTURA_C,
+        formulas: params.formulas,
+        participacionConIvaPct: params.participacionConIvaPct,
+        participacionSinIvaPct: params.participacionSinIvaPct,
+      })
+    )
+  );
+  if (prom == null) return null;
+  return Math.round(prom * 10) / 10;
+}
+
 /** M.C. FINAL: promedio simple de los M.C. PONDERADO con valor. */
 export function mcFinalPromedioPct(valores: readonly (number | null)[]): number | null {
   const validos = valores.filter((valor): valor is number => valor != null && Number.isFinite(valor));

@@ -18,3 +18,10 @@ export const guardarDescuentoMargenContribucionSchema = z.object({
 export type GuardarDescuentoMargenContribucionInput = z.infer<
   typeof guardarDescuentoMargenContribucionSchema
 >;
+
+export const simularMcPondPromedioSchema = z.object({
+  /** Parte de las ventas con IVA. Sin IVA es 100 − este valor. */
+  participacionConIvaPct: z.number().int().min(0).max(100),
+});
+
+export type SimularMcPondPromedioInput = z.infer<typeof simularMcPondPromedioSchema>;

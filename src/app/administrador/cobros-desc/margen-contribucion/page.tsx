@@ -19,6 +19,7 @@ export default async function FinAnaMargenContribucionPage() {
     descuentosPorColumna,
     formulas,
     categoriasMc,
+    participacionConIvaPct,
   } = await getDatosPaginaMargenContribucion();
 
   return (
@@ -27,6 +28,7 @@ export default async function FinAnaMargenContribucionPage() {
       descuentosPorColumna={descuentosPorColumna}
       formulas={formulas}
       categoriasMc={categoriasMc}
+      participacionConIvaPctInicial={participacionConIvaPct}
       esEditor={esEditor}
     />
   );

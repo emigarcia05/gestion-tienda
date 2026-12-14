@@ -42,6 +42,7 @@ import {
   guardarDescuentoMargenContribucionAction,
   listarFinAnaMcCategoriasAction,
   reemplazarFinAnaMcCategoriasAction,
+  simularMcPondPromedioAction,
 } from "@/actions/finAnaMargenContribucion";
 import {
   columnasMargenContribucion,
@@ -66,6 +67,7 @@ interface Props {
   descuentosPorColumna: DescuentosMargenContribucionMap;
   formulas: FinAnaMcFormulaItem[];
   categoriasMc: FinAnaMcCategoriaItem[];
+  participacionConIvaPctInicial: number;
   esEditor: boolean;
 }
 
@@ -95,6 +97,7 @@ export default function FinAnaMargenContribucionPageClient({
   descuentosPorColumna,
   formulas,
   categoriasMc,
+  participacionConIvaPctInicial,
   esEditor,
 }: Props) {
   const router = useRouter();
@@ -125,10 +128,13 @@ export default function FinAnaMargenContribucionPageClient({
   const [graficoAbierto, setGraficoAbierto] = useState(false);
   const [confirmarActualizar, setConfirmarActualizar] = useState(false);
   const [actualizandoMarcacion, setActualizandoMarcacion] = useState(false);
+  const [participacionModal, setParticipacionModal] = useState(participacionConIvaPctInicial);
 
   /** Filtros sin valor por defecto. */
   const [porcUtilidadPct, setPorcUtilidadPct] = useState<number | null>(null);
-  const [participacionConIvaPct, setParticipacionConIvaPct] = useState(50);
+  const [participacionConIvaPct, setParticipacionConIvaPct] = useState(
+    participacionConIvaPctInicial
+  );
   const participacionSinIvaPct = 100 - participacionConIvaPct;
   /** Orden de filas fijado con ORDENAR. `null` = el orden de las columnas, sin reordenar al cambiar el descuento. */
   const [ordenIds, setOrdenIds] = useState<string[] | null>(null);
@@ -201,13 +207,24 @@ export default function FinAnaMargenContribucionPageClient({
         toast.error(guardado.error ?? "No se pudo guardar la marcación.");
         return;
       }
-      toast.success("Marcación actualizada. La lista de precios la toma en la próxima carga.");
+      const simulado = await simularMcPondPromedioAction({
+        participacionConIvaPct: participacionModal,
+      });
+      if (!simulado.ok) {
+        toast.error(simulado.error ?? "No se pudo guardar el M.C. POND. PROM.");
+        return;
+      }
+      setParticipacionConIvaPct(participacionModal);
+      toast.success(
+        `Marcación actualizada. Quedaron ${simulado.data.filas} filas de M.C. POND. PROM.`
+      );
       setConfirmarActualizar(false);
       router.refresh();
     } finally {
       setActualizandoMarcacion(false);
     }
   }
+
   const columnas = useMemo(
     () =>
       columnasMargenContribucion(filasHabilitadas, {
@@ -412,7 +429,10 @@ export default function FinAnaMargenContribucionPageClient({
                 icon={<RefreshCw />}
                 className="w-full justify-start"
                 disabled={actualizandoMarcacion || todasLasColumnas.length === 0}
-                onClick={() => setConfirmarActualizar(true)}
+                onClick={() => {
+                  setParticipacionModal(participacionConIvaPct);
+                  setConfirmarActualizar(true);
+                }}
               />
             ) : null}
           </>
@@ -571,12 +591,39 @@ export default function FinAnaMargenContribucionPageClient({
             </>
           }
         >
-          <p className="text-sm text-foreground">
-            Se calculan de nuevo la marcación mínima y máxima de cada categoría
-            con el M.C BRUTO C/ IVA, los descuentos y el CX financiero de ahora.
-            Esos rangos se guardan y la lista de precios clasifica los ítems con
-            ellos en la próxima carga.
-          </p>
+          <div className="flex flex-col gap-4">
+            <div className="grid grid-cols-[auto_8rem] items-center gap-x-3 gap-y-3">
+              <EtiquetaFiltroMc arriba="% VTA." abajo="(CON IVA)" />
+              <PorcentajeEnteroMaskInput
+                value={participacionModal}
+                min={0}
+                max={100}
+                onValueChange={setParticipacionModal}
+                sufijoEnTexto
+                className="input-filtro-unificado flex items-center justify-center rounded-md border border-primary bg-transparent"
+                inputClassName="text-center text-sm font-semibold"
+                aria-label="Porcentaje de ventas con IVA"
+                title="Parte de las ventas con IVA. Sin IVA es el complemento a 100."
+                disabled={actualizandoMarcacion}
+              />
+              <EtiquetaFiltroMc arriba="% VTA." abajo="(SIN IVA)" />
+              <div
+                className="input-filtro-unificado flex h-10 items-center justify-center text-center text-sm font-semibold tabular-nums"
+                aria-label="Porcentaje de ventas sin IVA"
+                title="100 − % C/ IVA"
+              >
+                {100 - participacionModal}%
+              </div>
+            </div>
+            <p className="text-sm text-foreground">
+              Con ese porcentaje se guarda una fila por marcación, de 0 a 300,
+              con su categoría y el M.C. POND. PROM. El ítem queda vinculado por
+              su marcación: si la cambiás, usa la fila de ese número. También se
+              recalculan la marcación mínima y máxima de las categorías. Si
+              cambia un descuento, el costo financiero, las categorías o este %,
+              hay que actualizar de nuevo.
+            </p>
+          </div>
         </AppModal>
       </Dialog>
 

@@ -6,8 +6,13 @@ import type { ActionResult } from "@/lib/types";
 import { guardarDescuentoMargenContribucion } from "@/services/margenContribucionDesc.service";
 import {
   guardarDescuentoMargenContribucionSchema,
+  simularMcPondPromedioSchema,
   type GuardarDescuentoMargenContribucionInput,
 } from "@/lib/validations/margenContribucionDesc";
+import {
+  simularMcPondPromedio,
+  type ResultadoSimulacionMcPondProm,
+} from "@/services/mcPondPromedio.service";
 import {
   listarFinAnaMcCategorias,
   reemplazarFinAnaMcCategorias,
@@ -67,5 +72,22 @@ export async function reemplazarFinAnaMcCategoriasAction(
   if (!res.success) return { ok: false, error: res.error };
 
   revalidarLectoresCategoriasMc();
+  return { ok: true, data: res.data };
+}
+
+/** Editor: reescribe la tabla de marcaciones 0…300 con el % de venta de ahora. */
+export async function simularMcPondPromedioAction(
+  params: unknown
+): Promise<ActionResult<ResultadoSimulacionMcPondProm>> {
+  const gate = await requireEditorFinanzas();
+  if (gate) return gate;
+
+  const parsed = simularMcPondPromedioSchema.safeParse(params);
+  if (!parsed.success) return { ok: false, error: "Datos inválidos." };
+
+  const res = await simularMcPondPromedio(parsed.data.participacionConIvaPct);
+  if (!res.success) return { ok: false, error: res.error };
+
+  revalidatePath(RUTA_MARGEN_CONTRIBUCION);
   return { ok: true, data: res.data };
 }

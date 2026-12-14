@@ -17,6 +17,7 @@ import { listarFormulasMargenContribucion } from "@/services/finAnaMcFormulas.se
 import type { FinAnaMcFormulaItem } from "@/lib/finAnaMcFormulas";
 import { listarFinAnaMcCategorias } from "@/services/finAnaMcCategorias.service";
 import type { FinAnaMcCategoriaItem } from "@/lib/finAnaMcCategorias";
+import { leerParticipacionConIvaPct } from "@/services/mcPondPromedio.service";
 
 export type { CxFinancieroPorFormaPago };
 
@@ -27,6 +28,8 @@ export type DatosPaginaMargenContribucion = {
   descuentosPorColumna: DescuentosMargenContribucionMap;
   formulas: FinAnaMcFormulaItem[];
   categoriasMc: FinAnaMcCategoriaItem[];
+  /** % de venta con IVA de la última simulación. Sin IVA es el complemento. */
+  participacionConIvaPct: number;
 };
 
 export async function getDatosPaginaMargenContribucion(): Promise<DatosPaginaMargenContribucion> {
@@ -37,12 +40,14 @@ export async function getDatosPaginaMargenContribucion(): Promise<DatosPaginaMar
     descuentosPorColumna,
     formulas,
     categoriasMc,
+    participacionConIvaPct,
   ] = await Promise.all([
     listarFinAnaCosFina(),
     listarFinAnaCosFinaPagos(),
     listarDescuentosMargenContribucion(),
     listarFormulasMargenContribucion(),
     listarFinAnaMcCategorias(),
+    leerParticipacionConIvaPct(),
   ]);
 
   return {
@@ -52,5 +57,6 @@ export async function getDatosPaginaMargenContribucion(): Promise<DatosPaginaMar
     descuentosPorColumna,
     formulas,
     categoriasMc,
+    participacionConIvaPct,
   };
 }
