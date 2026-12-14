@@ -126,7 +126,16 @@ export const confirmarStockNotificacionSchema = z.object({
 
 export const reservarStockNotificacionSchema = z.object({
   personalId: idPersonalSchema,
-  cantidad: cantidadUnDecimalPositivaSchema,
+  /** Una cantidad por ítem. Solo se envían las filas con cantidad mayor a 0. */
+  items: z
+    .array(
+      z.object({
+        codTienda: z.string().trim().min(1),
+        cantidad: cantidadUnDecimalPositivaSchema,
+      })
+    )
+    .min(1)
+    .max(100),
 });
 
 export type CrearStockTransferenciaInput = z.infer<typeof crearStockTransferenciaSchema>;

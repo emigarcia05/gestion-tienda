@@ -4,9 +4,18 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import {
+  EmptyTableRow,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import AppModal from "@/components/shared/AppModal";
 import { BotoneraStepperVertical } from "@/components/shared/EnteroStepperInput";
-import { Input } from "@/components/ui/input";
 import {
   esBorradorCantidadUnDecimal,
   fmtCantidad,
@@ -20,7 +29,7 @@ import {
   reservarStockNotificacionApi,
 } from "@/lib/stockTransferenciasClient";
 import type { UsuarioSesion } from "@/lib/usuarioSesion";
-import type { ReservaStockNotificacion } from "@/services/notificaciones.service";
+import type { ReservaStockItem } from "@/services/notificaciones.service";
 import { cn } from "@/lib/utils";
 
 const inputBorderClassName = "border-[#0072bb] focus-visible:ring-[#0072bb]";
@@ -34,8 +43,8 @@ type Props = {
 };
 
 /**
- * Quien pidió la confirmación elige cuánto reservar.
- * Esa cantidad se suma a la transferencia desde la sucursal que corroboró el stock.
+ * Quien pidió la confirmación elige cuánto reservar de cada ítem del aviso.
+ * Las cantidades mayores a 0 se suman a la transferencia desde la sucursal que corroboró.
  */
 export default function ReservarStockNotificacionModal({
   open,
@@ -44,11 +53,12 @@ export default function ReservarStockNotificacionModal({
   usuario,
   onReservada,
 }: Props) {
-  const [detalle, setDetalle] = useState<ReservaStockNotificacion | null>(null);
+  const [items, setItems] = useState<ReservaStockItem[]>([]);
+  const [yaReservada, setYaReservada] = useState(false);
+  const [cantidades, setCantidades] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [guardando, setGuardando] = useState(false);
-  const [cantidad, setCantidad] = useState("");
 
   useEffect(() => {
     let cancelado = false;
@@ -60,40 +70,64 @@ export default function ReservarStockNotificacionModal({
         setError(res.error);
         return;
       }
-      setDetalle(res.data);
-      if (res.data.cantidadConfirmada > 0 && !res.data.yaReservada) {
-        setCantidad(formatCantidadInputValor(res.data.cantidadConfirmada));
+      setItems(res.data.items);
+      setYaReservada(res.data.yaReservada);
+      const iniciales: Record<string, string> = {};
+      for (const item of res.data.items) {
+        if (item.cantidadConfirmada > 0 && !res.data.yaReservada) {
+          iniciales[item.codTienda] = formatCantidadInputValor(item.cantidadConfirmada);
+        }
       }
+      setCantidades(iniciales);
     })();
     return () => {
       cancelado = true;
     };
   }, [notificacionId, usuario.idPersonal]);
 
-  function ajustar(delta: number) {
-    if (!detalle) return;
-    const actual = parseCantidadUnDecimal(cantidad, { min: 0 }) ?? 0;
+  function ajustar(item: ReservaStockItem, delta: number) {
+    const actual = parseCantidadUnDecimal(cantidades[item.codTienda] ?? "", { min: 0 }) ?? 0;
     const next = redondearCantidadUnDecimal(
-      Math.min(detalle.cantidadConfirmada, Math.max(0, actual + delta))
+      Math.min(item.cantidadConfirmada, Math.max(0, actual + delta))
     );
-    setCantidad(formatCantidadInputValor(next));
+    setCantidades((prev) => ({
+      ...prev,
+      [item.codTienda]: formatCantidadInputValor(next),
+    }));
   }
 
+  const puedeReservar =
+    !yaReservada && items.some((item) => item.cantidadConfirmada > 0);
+  const ocupado = loading || guardando;
+
   async function reservar() {
-    if (!detalle || guardando || detalle.yaReservada) return;
-    const n = parseCantidadUnDecimal(cantidad, { min: 0.1 });
-    if (n == null) {
-      toast.error("Cantidad inválida. Usá un entero o un decimal (0,5).");
-      return;
+    if (!puedeReservar || guardando) return;
+    const lineas: Array<{ codTienda: string; cantidad: number }> = [];
+    for (const item of items) {
+      if (item.cantidadConfirmada <= 0) continue;
+      const texto = cantidades[item.codTienda] ?? "";
+      if (texto.trim() === "") continue;
+      const n = parseCantidadUnDecimal(texto, { min: 0.1 });
+      if (n == null) {
+        toast.error(`Cantidad inválida en ${item.descripcion}. Usá un entero o un decimal (0,5).`);
+        return;
+      }
+      if (n > item.cantidadConfirmada) {
+        toast.error(
+          `La reserva de ${item.descripcion} no puede superar ${fmtCantidad(item.cantidadConfirmada)}.`
+        );
+        return;
+      }
+      lineas.push({ codTienda: item.codTienda, cantidad: n });
     }
-    if (n > detalle.cantidadConfirmada) {
-      toast.error(`La reserva no puede superar ${fmtCantidad(detalle.cantidadConfirmada)}.`);
+    if (lineas.length === 0) {
+      toast.error("Indicá una cantidad para reservar.");
       return;
     }
     setGuardando(true);
     const res = await reservarStockNotificacionApi(notificacionId, {
       personalId: usuario.idPersonal,
-      cantidad: n,
+      items: lineas,
     });
     setGuardando(false);
     if (!res.ok) {
@@ -110,15 +144,12 @@ export default function ReservarStockNotificacionModal({
     onOpenChange(false);
   }
 
-  const puedeReservar =
-    detalle != null && detalle.cantidadConfirmada > 0 && !detalle.yaReservada;
-  const ocupado = loading || guardando;
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <AppModal
         title="Reservar Stock"
-        size="lg"
+        size="xl"
+        className="max-w-[56rem]"
         headerClassName="pt-3 pb-3"
         footerClassName="py-3"
         padding="sm"
@@ -145,69 +176,73 @@ export default function ReservarStockNotificacionModal({
           </>
         }
       >
-        {loading ? (
-          <p className="text-center text-sm text-muted-foreground">CARGANDO…</p>
-        ) : error || !detalle ? (
-          <p className="text-center text-sm text-muted-foreground">
-            {error ?? "No se encontró el aviso."}
-          </p>
-        ) : (
-          <div className="flex flex-col gap-4">
-            <p className="text-center text-sm font-medium text-foreground">
-              {detalle.descripcion}
-              <span className="mt-1 block text-xs font-normal text-muted-foreground">
-                {detalle.codTienda} · {detalle.sucursalStockNombre}
-              </span>
-            </p>
-            <p className="text-center text-sm tabular-nums text-foreground">
-              Stock confirmado: {fmtCantidad(detalle.cantidadConfirmada)}
-            </p>
-            {detalle.yaReservada ? (
-              <p className="text-center text-sm text-muted-foreground">
-                Este stock ya se reservó en una transferencia.
-              </p>
-            ) : detalle.cantidadConfirmada <= 0 ? (
-              <p className="text-center text-sm text-muted-foreground">
-                No hay stock para reservar.
-              </p>
+        <Table variant="compact" scrollX={false}>
+          <TableHeader>
+            <TableRow>
+              <TableHead>DESCRIPCIÓN</TableHead>
+              <TableHead className="w-[8rem] text-right">STOCK</TableHead>
+              <TableHead className="w-[12rem]">CANT. RESERVAR</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {loading ? (
+              <EmptyTableRow colSpan={3} message="CARGANDO…" />
+            ) : error || items.length === 0 ? (
+              <EmptyTableRow colSpan={3} message={error ?? "No se encontró el aviso."} />
             ) : (
-              <div className="flex items-center justify-center gap-2">
-                <span className="text-xs font-semibold uppercase text-muted-foreground">
-                  A reservar
-                </span>
-                <div className="flex items-center gap-1">
-                  <Input
-                    type="text"
-                    inputMode="decimal"
-                    value={cantidad}
-                    onChange={(e) => {
-                      const v = e.target.value.trim();
-                      if (v !== "" && !esBorradorCantidadUnDecimal(v)) return;
-                      setCantidad(v);
-                    }}
-                    disabled={guardando}
-                    className={cn(
-                      "h-[1.75rem] w-[2.75rem] max-w-[2.75rem] shrink-0 px-0.5 text-center tabular-nums",
-                      inputBorderClassName
-                    )}
-                    aria-label="Cantidad a reservar"
-                  />
-                  <BotoneraStepperVertical
-                    onAumentar={() => ajustar(1)}
-                    onDisminuir={() => ajustar(-1)}
-                    disabled={guardando}
-                    disabledAumentar={
-                      (parseCantidadUnDecimal(cantidad, { min: 0 }) ?? 0) >=
-                      detalle.cantidadConfirmada
-                    }
-                    ariaAumentar="Aumentar cantidad a reservar"
-                    ariaDisminuir="Disminuir cantidad a reservar"
-                  />
-                </div>
-              </div>
+              items.map((item) => {
+                const valor = cantidades[item.codTienda] ?? "";
+                const actual = parseCantidadUnDecimal(valor, { min: 0 }) ?? 0;
+                const sinStock = item.cantidadConfirmada <= 0;
+                return (
+                  <TableRow key={item.codTienda}>
+                    <TableCell className="celda-datos min-w-0" title={item.descripcion}>
+                      <span className="block truncate">{item.descripcion}</span>
+                      <span className="block truncate text-xs text-muted-foreground">
+                        {item.codTienda}
+                      </span>
+                    </TableCell>
+                    <TableCell className="celda-datos text-right tabular-nums">
+                      {fmtCantidad(item.cantidadConfirmada)}
+                    </TableCell>
+                    <TableCell className="celda-datos">
+                      {yaReservada || sinStock ? (
+                        yaReservada && !sinStock ? fmtCantidad(item.cantidadConfirmada) : ""
+                      ) : (
+                        <div className="factura-cant-stepper">
+                          <Input
+                            type="text"
+                            inputMode="decimal"
+                            value={valor}
+                            onChange={(e) => {
+                              const v = e.target.value.trim();
+                              if (v !== "" && !esBorradorCantidadUnDecimal(v)) return;
+                              setCantidades((prev) => ({ ...prev, [item.codTienda]: v }));
+                            }}
+                            disabled={guardando}
+                            className={cn(
+                              "h-[1.75rem] w-[2.75rem] max-w-[2.75rem] shrink-0 px-0.5 text-center tabular-nums",
+                              inputBorderClassName
+                            )}
+                            aria-label={`Cantidad a reservar de ${item.descripcion}`}
+                          />
+                          <BotoneraStepperVertical
+                            onAumentar={() => ajustar(item, 1)}
+                            onDisminuir={() => ajustar(item, -1)}
+                            disabled={guardando}
+                            disabledAumentar={actual >= item.cantidadConfirmada}
+                            ariaAumentar={`Aumentar cantidad a reservar de ${item.descripcion}`}
+                            ariaDisminuir={`Disminuir cantidad a reservar de ${item.descripcion}`}
+                          />
+                        </div>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                );
+              })
             )}
-          </div>
-        )}
+          </TableBody>
+        </Table>
       </AppModal>
     </Dialog>
   );

@@ -2147,6 +2147,8 @@ model NotificacionStockItem {
   notificacionId String @map("notificacion_id")
   codTienda      String @map("cod_tienda")
   orden          Int    @default(0)
+  /** Saldo confirmado de este ítem. Tope para reservar. */
+  cantidad       Decimal? @db.Decimal(12, 1)
 
   notificacion Notificacion @relation(fields: [notificacionId], references: [id], onDelete: Cascade)
   prodTienda   ProdPropio   @relation(fields: [codTienda], references: [codTienda], onDelete: Restrict, onUpdate: Cascade)

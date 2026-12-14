@@ -693,18 +693,27 @@ export async function confirmarStockNotificacion(input: {
       }
     }
 
-    for (const resultado of resultados) {
-      try {
+    const confirmados = resultados.filter((r) => r.cantidad === r.stock);
+    const corregidos = resultados.filter((r) => r.cantidad !== r.stock);
+    try {
+      if (confirmados.length > 0) {
         await avisarResultadoStock({
           pedido: pedido.data,
-          item: resultado.item,
           personalId: input.personalId,
-          stockFigura: resultado.stock,
-          cantidad: resultado.cantidad,
+          corrigio: false,
+          items: confirmados,
         });
-      } catch (avisoError) {
-        console.error("[confirmarStockNotificacion][aviso]", avisoError);
       }
+      if (corregidos.length > 0) {
+        await avisarResultadoStock({
+          pedido: pedido.data,
+          personalId: input.personalId,
+          corrigio: true,
+          items: corregidos,
+        });
+      }
+    } catch (avisoError) {
+      console.error("[confirmarStockNotificacion][aviso]", avisoError);
     }
     return { success: true, data: undefined };
   } catch (e) {
@@ -719,51 +728,72 @@ function esSucursalTransferencia(codigo: string): codigo is "guaymallen" | "maip
   return SUCURSALES_TRANSFERENCIA.has(codigo);
 }
 
-/** Avisa a quien pidió la confirmación: CONFIRMA si el saldo no cambió, CORRIGE si cambió. */
+/** Avisa a quien pidió la confirmación. Los que no cambiaron van en un aviso; los corregidos, en otro. */
 async function avisarResultadoStock(input: {
   pedido: PedidoStockPendiente;
-  item: ItemPedidoStock;
   personalId: number;
-  stockFigura: number;
-  cantidad: number;
+  corrigio: boolean;
+  items: Array<{ item: ItemPedidoStock; stock: number; cantidad: number }>;
 }): Promise<void> {
   const destinoId = input.pedido.sucursalEmiteId;
-  if (!destinoId || destinoId === input.pedido.sucursalId) return;
+  const primero = input.items[0];
+  if (!destinoId || destinoId === input.pedido.sucursalId || !primero) return;
 
   const quien = await prisma.globalPersonal.findUnique({
     where: { idPersonal: input.personalId },
     select: { nombrePersonal: true },
   });
   const nombre = quien?.nombrePersonal?.trim() || "Una sucursal";
-  const corrigio = input.cantidad !== input.stockFigura;
-  const cantidadTxt = fmtCantidad(input.cantidad);
-  const descripcion = input.item.descripcion;
-  const cod = input.item.codTienda;
   const sucursal = input.pedido.sucursalNombre;
+  const lista = input.items
+    .map((fila) => {
+      const base = `${fila.item.descripcion} (${fila.item.codTienda})`;
+      return input.corrigio
+        ? `${base}: figuraba ${fmtCantidad(fila.stock)} y quedó en ${fmtCantidad(fila.cantidad)}`
+        : `${base}: ${fmtCantidad(fila.cantidad)}`;
+    })
+    .join("; ");
+  const mensaje =
+    input.items.length === 1
+      ? input.corrigio
+        ? `${nombre} (${sucursal}) corrigió el stock de ${primero.item.descripcion} (${primero.item.codTienda}). Figuraba ${fmtCantidad(primero.stock)} y quedó en ${fmtCantidad(primero.cantidad)}.`
+        : `${nombre} (${sucursal}) confirmó el stock de ${primero.item.descripcion} (${primero.item.codTienda}). Quedó en ${fmtCantidad(primero.cantidad)}.`
+      : input.corrigio
+        ? `${nombre} (${sucursal}) corrigió el stock de ${input.items.length} ítems: ${lista}.`
+        : `${nombre} (${sucursal}) confirmó el stock de ${input.items.length} ítems: ${lista}.`;
 
   await prisma.notificacion.create({
     data: {
-      tipo: corrigio ? "STOCK_CORREGIDO" : "STOCK_CONFIRMADO",
+      tipo: input.corrigio ? "STOCK_CORREGIDO" : "STOCK_CONFIRMADO",
       sucursalId: destinoId,
       sucursalEmiteId: input.pedido.sucursalId,
       personalEmiteId: input.personalId,
-      codTienda: cod,
-      cantidad: input.cantidad,
-      titulo: corrigio ? "Corrige stock" : "Confirma stock",
-      mensaje: corrigio
-        ? `${nombre} (${sucursal}) corrigió el stock de ${descripcion} (${cod}). Figuraba ${fmtCantidad(input.stockFigura)} y quedó en ${cantidadTxt}.`
-        : `${nombre} (${sucursal}) confirmó el stock de ${descripcion} (${cod}). Quedó en ${cantidadTxt}.`,
+      codTienda: primero.item.codTienda,
+      cantidad: primero.cantidad,
+      titulo: input.corrigio ? "Corrige stock" : "Confirma stock",
+      mensaje,
+      stockItems: {
+        create: input.items.map((fila, orden) => ({
+          codTienda: fila.item.codTienda,
+          orden,
+          cantidad: fila.cantidad,
+        })),
+      },
     },
   });
 }
 
-export type ReservaStockNotificacion = {
+export type ReservaStockItem = {
   codTienda: string;
   descripcion: string;
   /** Saldo que confirmó la otra sucursal. Tope de la reserva. */
   cantidadConfirmada: number;
+};
+
+export type ReservaStockNotificacion = {
   sucursalStockNombre: string;
   yaReservada: boolean;
+  items: ReservaStockItem[];
 };
 
 /** Datos para reservar a partir de un aviso CONFIRMA / CORRIGE. */
@@ -777,11 +807,9 @@ export async function obtenerReservaStockNotificacion(
     return {
       success: true,
       data: {
-        codTienda: aviso.data.codTienda,
-        descripcion: aviso.data.descripcion,
-        cantidadConfirmada: aviso.data.cantidadConfirmada,
         sucursalStockNombre: aviso.data.sucursalStockNombre,
         yaReservada: aviso.data.transferenciaId != null,
+        items: aviso.data.items,
       },
     };
   } catch (e) {
@@ -792,9 +820,7 @@ export async function obtenerReservaStockNotificacion(
 
 type RespuestaStock = {
   notificacionId: string;
-  codTienda: string;
-  descripcion: string;
-  cantidadConfirmada: number;
+  items: ReservaStockItem[];
   sucursalDestinoCodigo: "guaymallen" | "maipu";
   sucursalOrigenCodigo: "guaymallen" | "maipu";
   sucursalStockNombre: string;
@@ -826,9 +852,17 @@ async function cargarRespuestaStock(
       transferenciaId: true,
       sucursalEmite: { select: { codigo: true, nombre: true } },
       prodTienda: { select: { descripcionTienda: true } },
+      stockItems: {
+        orderBy: { orden: "asc" },
+        select: {
+          codTienda: true,
+          cantidad: true,
+          prodTienda: { select: { descripcionTienda: true } },
+        },
+      },
     },
   });
-  if (!aviso?.codTienda || !aviso.sucursalEmite) {
+  if (!aviso?.sucursalEmite) {
     return { success: false, error: "Ese aviso de stock ya no está disponible." };
   }
   if (!esSucursalTransferencia(destino.codigo) || !esSucursalTransferencia(aviso.sucursalEmite.codigo)) {
@@ -840,14 +874,34 @@ async function cargarRespuestaStock(
   if (destino.codigo === aviso.sucursalEmite.codigo) {
     return { success: false, error: "Origen y destino de la reserva deben ser distintos." };
   }
-  const descripcion = aviso.prodTienda?.descripcionTienda?.trim() || aviso.codTienda;
+  const desdeFilas = aviso.stockItems.map((fila) => ({
+    codTienda: fila.codTienda,
+    descripcion: fila.prodTienda.descripcionTienda?.trim() || fila.codTienda,
+    cantidadConfirmada: redondearCantidadUnDecimal(cantidadDesdePrisma(fila.cantidad)),
+  }));
+  const codPadre = aviso.codTienda?.trim() ?? "";
+  const items =
+    desdeFilas.length > 0
+      ? desdeFilas
+      : codPadre
+        ? [
+            {
+              codTienda: codPadre,
+              descripcion: aviso.prodTienda?.descripcionTienda?.trim() || codPadre,
+              cantidadConfirmada: redondearCantidadUnDecimal(
+                cantidadDesdePrisma(aviso.cantidad)
+              ),
+            },
+          ]
+        : [];
+  if (items.length === 0) {
+    return { success: false, error: "Ese aviso de stock ya no está disponible." };
+  }
   return {
     success: true,
     data: {
       notificacionId: aviso.id,
-      codTienda: aviso.codTienda,
-      descripcion,
-      cantidadConfirmada: redondearCantidadUnDecimal(cantidadDesdePrisma(aviso.cantidad)),
+      items,
       sucursalDestinoCodigo: destino.codigo,
       sucursalOrigenCodigo: aviso.sucursalEmite.codigo,
       sucursalStockNombre: aviso.sucursalEmite.nombre,
@@ -863,9 +917,7 @@ async function avisarPideReservar(input: {
   origenCodigo: "guaymallen" | "maipu";
   destinoCodigo: "guaymallen" | "maipu";
   personalId: number;
-  codTienda: string;
-  descripcion: string;
-  cantidad: number;
+  items: Array<{ codTienda: string; descripcion: string; cantidad: number }>;
   transferenciaId: string;
 }): Promise<void> {
   const [origen, destino, quien] = await Promise.all([
@@ -882,19 +934,34 @@ async function avisarPideReservar(input: {
       select: { nombrePersonal: true },
     }),
   ]);
-  if (!origen || !destino) return;
+  const primero = input.items[0];
+  if (!origen || !destino || !primero) return;
   const nombre = quien?.nombrePersonal?.trim() || "Una sucursal";
+  const lista = input.items
+    .map((item) => `${item.descripcion} (${item.codTienda}): ${fmtCantidad(item.cantidad)}`)
+    .join("; ");
+  const mensaje =
+    input.items.length === 1
+      ? `${nombre} (${destino.nombre}) pide reservar ${fmtCantidad(primero.cantidad)} de ${primero.descripcion} (${primero.codTienda}). Hay que reservarlo ahora.`
+      : `${nombre} (${destino.nombre}) pide reservar ${input.items.length} ítems: ${lista}. Hay que reservarlos ahora.`;
   await prisma.notificacion.create({
     data: {
       tipo: "STOCK_RESERVAR",
       sucursalId: origen.id,
       sucursalEmiteId: destino.id,
       personalEmiteId: input.personalId,
-      codTienda: input.codTienda,
-      cantidad: input.cantidad,
+      codTienda: primero.codTienda,
+      cantidad: primero.cantidad,
       transferenciaId: input.transferenciaId,
       titulo: "Pide reservar",
-      mensaje: `${nombre} (${destino.nombre}) pide reservar ${fmtCantidad(input.cantidad)} de ${input.descripcion} (${input.codTienda}). Hay que reservarlo ahora.`,
+      mensaje,
+      stockItems: {
+        create: input.items.map((item, orden) => ({
+          codTienda: item.codTienda,
+          orden,
+          cantidad: item.cantidad,
+        })),
+      },
     },
   });
 }
@@ -906,7 +973,7 @@ async function avisarPideReservar(input: {
 export async function reservarStockNotificacion(input: {
   notificacionId: string;
   personalId: number;
-  cantidad: number;
+  items: Array<{ codTienda: string; cantidad: number }>;
 }): Promise<ServiceResult<{ numero: string; actualizada: boolean; confirmaNombre: string }>> {
   try {
     const aviso = await cargarRespuestaStock(input.notificacionId, input.personalId);
@@ -914,25 +981,43 @@ export async function reservarStockNotificacion(input: {
     if (aviso.data.transferenciaId) {
       return { success: false, error: "Ese stock ya se reservó en una transferencia." };
     }
-    const cantidad = redondearCantidadUnDecimal(input.cantidad);
-    if (cantidad <= 0) {
-      return { success: false, error: "La cantidad a reservar tiene que ser mayor a 0." };
+    const topes = new Map(aviso.data.items.map((item) => [item.codTienda, item]));
+    const vistos = new Set<string>();
+    const lineas: Array<{ codItem: string; cantidad: number; descripcion: string }> = [];
+    for (const recibido of input.items) {
+      if (vistos.has(recibido.codTienda)) {
+        return { success: false, error: "Hay ítems repetidos en la reserva." };
+      }
+      vistos.add(recibido.codTienda);
+      const tope = topes.get(recibido.codTienda);
+      if (!tope) {
+        return { success: false, error: "El pedido cambió. Volvé a abrirlo." };
+      }
+      const cantidad = redondearCantidadUnDecimal(recibido.cantidad);
+      if (cantidad <= 0) {
+        return { success: false, error: "La cantidad a reservar tiene que ser mayor a 0." };
+      }
+      if (tope.cantidadConfirmada <= 0 || cantidad > tope.cantidadConfirmada) {
+        return {
+          success: false,
+          error: `La reserva de ${tope.descripcion} no puede superar ${fmtCantidad(tope.cantidadConfirmada)}.`,
+        };
+      }
+      lineas.push({
+        codItem: recibido.codTienda,
+        cantidad,
+        descripcion: tope.descripcion,
+      });
     }
-    if (aviso.data.cantidadConfirmada <= 0) {
-      return { success: false, error: "No hay stock confirmado para reservar." };
-    }
-    if (cantidad > aviso.data.cantidadConfirmada) {
-      return {
-        success: false,
-        error: `La reserva no puede superar ${fmtCantidad(aviso.data.cantidadConfirmada)}.`,
-      };
+    if (lineas.length === 0) {
+      return { success: false, error: "Indicá una cantidad para reservar." };
     }
 
     const creada = await crearStockTransferencia({
       origenCodigo: aviso.data.sucursalOrigenCodigo,
       destinoCodigo: aviso.data.sucursalDestinoCodigo,
       personalId: input.personalId,
-      items: [{ codItem: aviso.data.codTienda, cantidad }],
+      items: lineas.map((linea) => ({ codItem: linea.codItem, cantidad: linea.cantidad })),
     });
     if (!creada.success) return creada;
 
@@ -941,9 +1026,11 @@ export async function reservarStockNotificacion(input: {
         origenCodigo: aviso.data.sucursalOrigenCodigo,
         destinoCodigo: aviso.data.sucursalDestinoCodigo,
         personalId: input.personalId,
-        codTienda: aviso.data.codTienda,
-        descripcion: aviso.data.descripcion,
-        cantidad,
+        items: lineas.map((linea) => ({
+          codTienda: linea.codItem,
+          descripcion: linea.descripcion,
+          cantidad: linea.cantidad,
+        })),
         transferenciaId: creada.data.id,
       });
     } catch (avisoError) {

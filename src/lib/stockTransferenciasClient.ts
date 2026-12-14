@@ -159,7 +159,10 @@ export function obtenerReservaStockApi(id: string, personalId: number) {
 
 export function reservarStockNotificacionApi(
   id: string,
-  body: { personalId: number; cantidad: number }
+  body: {
+    personalId: number;
+    items: Array<{ codTienda: string; cantidad: number }>;
+  }
 ) {
   return fetchApiJson<{ numero: string; actualizada: boolean; confirmaNombre: string }>(
     `/api/notificaciones/${encodeURIComponent(id)}/reservar-stock`,

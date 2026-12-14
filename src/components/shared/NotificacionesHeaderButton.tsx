@@ -146,6 +146,7 @@ export default function NotificacionesHeaderButton() {
   }, [pospuestas, ahoraMs]);
 
   if (!usuario || !visible) return null;
+  const sesion = usuario;
 
   const noLeidas = data?.noLeidas ?? 0;
   const hayParaMostrar = noLeidas > 0;
@@ -183,7 +184,7 @@ export default function NotificacionesHeaderButton() {
     const esRespuesta =
       (n.tipo === "STOCK_CONFIRMADO" || n.tipo === "STOCK_CORREGIDO") && n.codTienda;
     if (esRespuesta && !n.leida) {
-      const res = await marcarNotificacionLeidaApi(n.id, usuario.idPersonal);
+      const res = await marcarNotificacionLeidaApi(n.id, sesion.idPersonal);
       if (!res.ok) {
         toast.error(res.error);
         return;

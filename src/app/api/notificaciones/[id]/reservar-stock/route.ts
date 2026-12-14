@@ -72,7 +72,7 @@ export async function POST(
       await reservarStockNotificacion({
         notificacionId: id,
         personalId: parsed.data.personalId,
-        cantidad: parsed.data.cantidad,
+        items: parsed.data.items,
       })
     );
   } catch (e) {
