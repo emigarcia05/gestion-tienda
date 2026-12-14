@@ -78,7 +78,7 @@ export function etiquetaEjeYProducto(
 
 function aplicarFiltrosDimension(
   productos: EstVtasProductoItem[],
-  filtros: EstVtasFiltroDimension[] | null | undefined
+  filtros: readonly EstVtasFiltroDimension[] | null | undefined
 ): EstVtasProductoItem[] {
   if (!filtros || filtros.length === 0) return productos;
   return productos.filter((p) =>
