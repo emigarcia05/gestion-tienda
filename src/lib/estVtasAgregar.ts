@@ -255,14 +255,20 @@ export function agregarUnidadesPorDobleDimension(params: {
   meses?: readonly number[];
   /** @deprecated Usar `anios` + `meses`. */
   fechaClave?: string;
+  /** Recorte del gráfico padre. El gráfico 1 no lo usa. */
+  filtros?: readonly EstVtasFiltroDimension[] | null;
+  /** Si viene, acota las ventas a esa sucursal. Vacío = todas. */
+  sucursalId?: string;
 }): EstVtasGrupoDimension[] {
   const periodo = resolverPeriodo(params);
   if (!periodo) return [];
   if (params.dimension === params.desglose) return [];
 
-  const porCod = new Map(
-    params.productosFiltrados.map((p) => [p.codTienda, p] as const)
+  const productos = aplicarFiltrosDimension(
+    params.productosFiltrados,
+    params.filtros
   );
+  const porCod = new Map(productos.map((p) => [p.codTienda, p] as const));
   if (porCod.size === 0) return [];
 
   const nombrePorId = new Map(
@@ -289,8 +295,13 @@ export function agregarUnidadesPorDobleDimension(params: {
     { etiqueta: string; hijos: Map<string, { etiqueta: string; unidades: number }> }
   >();
 
+  const sucursalAcotada = params.sucursalId ?? FILTRO_TODOS;
+
   for (const v of params.ventas) {
     if (!cumpleFiltroPeriodo(v, periodo)) continue;
+    if (sucursalAcotada !== FILTRO_TODOS && v.sucursalId !== sucursalAcotada) {
+      continue;
+    }
     const prod = porCod.get(v.codTienda);
     if (!prod) continue;
 

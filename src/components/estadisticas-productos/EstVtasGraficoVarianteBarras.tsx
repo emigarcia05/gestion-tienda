@@ -50,9 +50,11 @@ interface Props {
   ariaLabelDimension?: string;
   /** Dimensiones que no se ofrecen (ya las usa el gráfico padre). */
   excluirDimensiones?: readonly EstVtasDimensionGrafico[];
-  /** Desglose del gráfico 1. Solo si se pasa `onDesgloseChange`. */
+  /** Desglose. Solo si se pasa `onDesgloseChange`. */
   desglose?: EstVtasDesglose;
   onDesgloseChange?: (desglose: EstVtasDesglose) => void;
+  /** Aria del Select de desglose. */
+  ariaLabelDesglose?: string;
   className?: string;
 }
 
@@ -147,10 +149,11 @@ const EST_VTAS_BARRAS_FILAS_VISIBLES = 9;
 const EST_VTAS_BARRAS_FILA_REM = 2;
 /** Alto visual de la barra dentro de la fila — modo 1 dimensión. */
 const EST_VTAS_BARRAS_ALTO_CLASS = "h-3.5";
-/** Alto de fila en desglose: aire mínimo entre barras hijas. */
-const EST_VTAS_BARRAS_DESGLOSE_FILA_REM = 1.15;
-/** Alto visual de la barra en desglose. */
-const EST_VTAS_BARRAS_DESGLOSE_ALTO_CLASS = "h-2.5";
+/** Alto de fila del hijo: un poco más bajo que la barra padre. */
+const EST_VTAS_BARRAS_DESGLOSE_FILA_REM = 1.5;
+/** Hijo: mismo alto que el padre, color más suave. */
+const EST_VTAS_BARRAS_HIJO_ALTO_CLASS = "h-3.5";
+const EST_VTAS_BARRAS_HIJO_FILL_CLASS = "bg-primary/40";
 
 /** Clases de SelectTrigger del título/desglose (anulan `main button` en globals). */
 const EST_VTAS_SELECT_TITULO_CLASS =
@@ -159,28 +162,16 @@ const EST_VTAS_SELECT_TITULO_CLASS =
 const EST_VTAS_SELECT_DESGLOSE_CLASS =
   "est-vtas-select-desglose h-auto w-auto max-w-full gap-1 rounded-md border border-primary/40 bg-transparent px-2 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground shadow-none hover:bg-primary/5 focus-visible:ring-1 focus-visible:ring-ring/40 [&_svg]:size-3 [&_svg]:opacity-70";
 
-/**
- * Tonos de azul (marca `#0072BB` y vecinos) para distinguir valores del desglose.
- * Índice estable por id de hijo.
- */
-const EST_VTAS_AZULES_DESGLOSE = [
-  "bg-[#0072BB]",
-  "bg-[#1A8AD4]",
-  "bg-[#4AA3DE]",
-  "bg-[#005A96]",
-  "bg-[#003D66]",
-  "bg-[#2E9CD9]",
-  "bg-[#0D6FA8]",
-  "bg-[#66B8E8]",
-] as const;
+/** Tres letras de la etiqueta del hijo. El nombre completo va en el tooltip. */
+function resumenTresLetras(etiqueta: string): string {
+  const letras = etiqueta.replace(/[^0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/g, "");
+  const base = (letras.length > 0 ? letras : etiqueta.trim()).slice(0, 3);
+  return base.toLocaleUpperCase("es-AR");
+}
 
 function anchoBarraPct(unidades: number, max: number): number {
   if (max <= 0 || unidades <= 0) return 0;
   return Math.max((unidades / max) * 100, 2);
-}
-
-function claseAzulDesglose(index: number): string {
-  return EST_VTAS_AZULES_DESGLOSE[index % EST_VTAS_AZULES_DESGLOSE.length]!;
 }
 
 /**
@@ -190,7 +181,8 @@ function claseAzulDesglose(index: number): string {
  * Solo las barras son clicables (no las etiquetas).
  * Layout: 15% etiquetas · 85% barras (+ Un. / %); viewport de 9 filas con scroll.
  * Encabezados Un. / % fijos; el valor de % no lleva sufijo.
- * Con desglose: grupos categoría → barras hijas (azules distintos + leyenda).
+ * Con desglose: barra padre en `bg-primary` y cada hijo un poco a la derecha,
+ * con 3 letras y el nombre completo en el tooltip. Sin leyenda.
  */
 export default function EstVtasGraficoVarianteBarras({
   barras,
@@ -207,15 +199,13 @@ export default function EstVtasGraficoVarianteBarras({
   excluirDimensiones,
   desglose = "ninguno",
   onDesgloseChange,
+  ariaLabelDesglose = "Desglose",
   className,
 }: Props) {
   const modoGrupos = Boolean(grupos && grupos.length > 0);
   const filasPlanas = modoGrupos ? [] : barras;
   const max = modoGrupos
-    ? (grupos ?? []).reduce(
-        (m, g) => Math.max(m, ...g.hijos.map((h) => h.unidades), 0),
-        0
-      )
+    ? (grupos ?? []).reduce((m, g) => Math.max(m, g.unidades), 0)
     : filasPlanas.reduce((m, b) => Math.max(m, b.unidades), 0);
   const totalFiltrado = totalUnidadesGraficoEstVtas({
     barras: filasPlanas,
@@ -234,36 +224,10 @@ export default function EstVtasGraficoVarianteBarras({
   const opcionesDimension = opcionesDimensionEstVtas(desglose).filter(
     (opt) => !excluirDimensiones?.includes(opt.value)
   );
-  const opcionesDesglose = opcionesDesgloseEstVtas(dimension);
-
-  /** Índice de color estable por hijoId (orden de primera aparición). */
-  const colorPorHijoId = (() => {
-    const map = new Map<string, number>();
-    if (!grupos) return map;
-    for (const g of grupos) {
-      for (const h of g.hijos) {
-        if (!map.has(h.id)) map.set(h.id, map.size);
-      }
-    }
-    return map;
-  })();
-
-  const leyendaHijos = (() => {
-    if (!grupos) return [];
-    const seen = new Map<string, { id: string; etiqueta: string; index: number }>();
-    for (const g of grupos) {
-      for (const h of g.hijos) {
-        if (!seen.has(h.id)) {
-          seen.set(h.id, {
-            id: h.id,
-            etiqueta: h.etiqueta,
-            index: colorPorHijoId.get(h.id) ?? 0,
-          });
-        }
-      }
-    }
-    return [...seen.values()].sort((a, b) => a.index - b.index);
-  })();
+  const opcionesDesglose = opcionesDesgloseEstVtas(dimension).filter((opt) => {
+    if (opt.value === "ninguno") return true;
+    return !excluirDimensiones?.includes(opt.value);
+  });
 
   function handleBarraPlanaClick(etiqueta: string) {
     if (!onSeleccionar) return;
@@ -348,7 +312,7 @@ export default function EstVtasGraficoVarianteBarras({
             >
               <SelectTrigger
                 size="sm"
-                aria-label="Desglose del gráfico 1"
+                aria-label={ariaLabelDesglose}
                 className={EST_VTAS_SELECT_DESGLOSE_CLASS}
               >
                 <SelectValue placeholder="SIN DESGLOSE" />
@@ -403,105 +367,161 @@ export default function EstVtasGraficoVarianteBarras({
             <>
               {renderEncabezadosUnPct()}
               {modoGrupos && grupos ? (
-            <div className="flex flex-col gap-1 py-0.5">
-              {grupos.map((g) => (
-                <div
-                  key={g.id}
-                  className="flex flex-col"
-                  role="group"
-                  aria-label={g.etiqueta}
-                >
-                  {g.hijos.map((h, rowIdx) => {
-                    const widthPct = anchoBarraPct(h.unidades, max);
-                    const colorIdx = colorPorHijoId.get(h.id) ?? 0;
-                    const fillClass = claseAzulDesglose(colorIdx);
-                    const activa =
-                      seleccionDesglose?.categoriaId === g.id &&
-                      seleccionDesglose.hijoId === h.id;
-                    const pista = renderPista(
-                      widthPct,
-                      fillClass,
-                      seleccionableDesglose,
-                      EST_VTAS_BARRAS_DESGLOSE_ALTO_CLASS
-                    );
-
-                    return (
-                      <div
-                        key={`${g.id}::${h.id}`}
-                        className={EST_VTAS_FILA_GRID_CLASS}
-                        style={{
-                          height: `${EST_VTAS_BARRAS_DESGLOSE_FILA_REM}rem`,
-                        }}
+            <div className="flex flex-col py-0.5">
+              {grupos.map((g) => {
+                const padreActivo =
+                  seleccionada === g.etiqueta &&
+                  seleccionDesglose?.categoriaId !== g.id;
+                const anchoPadre = anchoBarraPct(g.unidades, max);
+                const pistaPadre = renderPista(
+                  anchoPadre,
+                  "bg-primary",
+                  seleccionablePlano
+                );
+                return (
+                  <div
+                    key={g.id}
+                    className="flex flex-col"
+                    role="group"
+                    aria-label={g.etiqueta}
+                  >
+                    <div
+                      className={EST_VTAS_FILA_GRID_CLASS}
+                      style={{ height: `${EST_VTAS_BARRAS_FILA_REM}rem` }}
+                    >
+                      <span
+                        className="min-w-0 truncate pr-0.5 text-right text-[11px] font-medium uppercase leading-tight text-foreground"
+                        title={g.etiqueta}
                       >
-                        <span
-                          className={cn(
-                            "min-w-0 truncate pr-0.5 text-right text-[11px] font-medium uppercase leading-tight text-foreground",
-                            rowIdx !== 0 && "invisible"
-                          )}
-                          title={rowIdx === 0 ? g.etiqueta : undefined}
-                          aria-hidden={rowIdx !== 0}
-                        >
-                          {g.etiqueta}
-                        </span>
-
-                        <div className="flex min-w-0 items-center gap-2">
-                          {seleccionableDesglose ? (
-                            <button
-                              type="button"
-                              aria-pressed={activa}
-                              aria-label={ariaUnidadesConPct(
-                                h.unidades,
-                                totalFiltrado,
-                                `${g.etiqueta}, ${h.etiqueta}`
-                              )}
-                              title={titleUnidadesConPct(
-                                h.etiqueta,
-                                h.unidades,
-                                totalFiltrado
-                              )}
-                              onClick={() =>
-                                handleBarraDesgloseClick({
-                                  categoria: g.etiqueta,
-                                  categoriaId: g.id,
-                                  hijoEtiqueta: h.etiqueta,
-                                  hijoId: h.id,
-                                })
-                              }
-                              className={cn(
-                                "est-vtas-barra-btn flex min-w-0 flex-1 items-center border-0 bg-transparent p-0",
-                                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-1",
-                                activa &&
-                                  "rounded-full ring-2 ring-primary/70 ring-offset-1 ring-offset-card"
-                              )}
-                            >
-                              {pista}
-                            </button>
-                          ) : (
-                            <div
-                              className="flex min-w-0 flex-1 items-center"
-                              role="img"
-                              aria-label={ariaUnidadesConPct(
-                                h.unidades,
-                                totalFiltrado,
-                                `${g.etiqueta}, ${h.etiqueta}`
-                              )}
-                              title={titleUnidadesConPct(
-                                h.etiqueta,
-                                h.unidades,
-                                totalFiltrado
-                              )}
-                            >
-                              {pista}
-                            </div>
-                          )}
-
-                          {renderValorConPct(h.unidades, totalFiltrado)}
-                        </div>
+                        {g.etiqueta}
+                      </span>
+                      <div className="flex min-w-0 items-center gap-2">
+                        {seleccionablePlano ? (
+                          <button
+                            type="button"
+                            aria-pressed={padreActivo}
+                            aria-label={ariaUnidadesConPct(
+                              g.unidades,
+                              totalFiltrado,
+                              g.etiqueta
+                            )}
+                            title={titleUnidadesConPct(
+                              g.etiqueta,
+                              g.unidades,
+                              totalFiltrado
+                            )}
+                            onClick={() => handleBarraPlanaClick(g.etiqueta)}
+                            className={cn(
+                              "est-vtas-barra-btn flex min-w-0 flex-1 items-center border-0 bg-transparent p-0",
+                              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-1",
+                              padreActivo &&
+                                "rounded-full ring-2 ring-primary/70 ring-offset-1 ring-offset-card"
+                            )}
+                          >
+                            {pistaPadre}
+                          </button>
+                        ) : (
+                          <div
+                            className="flex min-w-0 flex-1 items-center"
+                            role="img"
+                            aria-label={ariaUnidadesConPct(
+                              g.unidades,
+                              totalFiltrado,
+                              g.etiqueta
+                            )}
+                            title={titleUnidadesConPct(
+                              g.etiqueta,
+                              g.unidades,
+                              totalFiltrado
+                            )}
+                          >
+                            {pistaPadre}
+                          </div>
+                        )}
+                        {renderValorConPct(g.unidades, totalFiltrado)}
                       </div>
-                    );
-                  })}
-                </div>
-              ))}
+                    </div>
+                    {g.hijos.map((h) => {
+                      const resumen = resumenTresLetras(h.etiqueta);
+                      const widthPct = anchoBarraPct(h.unidades, max);
+                      const activa =
+                        seleccionDesglose?.categoriaId === g.id &&
+                        seleccionDesglose.hijoId === h.id;
+                      const pista = renderPista(
+                        widthPct,
+                        EST_VTAS_BARRAS_HIJO_FILL_CLASS,
+                        seleccionableDesglose,
+                        EST_VTAS_BARRAS_HIJO_ALTO_CLASS
+                      );
+                      const tituloHijo = titleUnidadesConPct(
+                        h.etiqueta,
+                        h.unidades,
+                        totalFiltrado
+                      );
+                      return (
+                        <div
+                          key={`${g.id}::${h.id}`}
+                          className={cn(EST_VTAS_FILA_GRID_CLASS, "pl-4")}
+                          style={{
+                            height: `${EST_VTAS_BARRAS_DESGLOSE_FILA_REM}rem`,
+                          }}
+                        >
+                          <span
+                            className="min-w-0 truncate pr-0.5 text-right text-[11px] font-medium uppercase leading-tight text-foreground"
+                            title={h.etiqueta}
+                          >
+                            {resumen}
+                          </span>
+                          <div className="flex min-w-0 items-center gap-2">
+                            {seleccionableDesglose ? (
+                              <button
+                                type="button"
+                                aria-pressed={activa}
+                                aria-label={ariaUnidadesConPct(
+                                  h.unidades,
+                                  totalFiltrado,
+                                  `${g.etiqueta}, ${h.etiqueta}`
+                                )}
+                                title={tituloHijo}
+                                onClick={() =>
+                                  handleBarraDesgloseClick({
+                                    categoria: g.etiqueta,
+                                    categoriaId: g.id,
+                                    hijoEtiqueta: h.etiqueta,
+                                    hijoId: h.id,
+                                  })
+                                }
+                                className={cn(
+                                  "est-vtas-barra-btn flex min-w-0 flex-1 items-center border-0 bg-transparent p-0",
+                                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-1",
+                                  activa &&
+                                    "rounded-full ring-2 ring-primary/70 ring-offset-1 ring-offset-card"
+                                )}
+                              >
+                                {pista}
+                              </button>
+                            ) : (
+                              <div
+                                className="flex min-w-0 flex-1 items-center"
+                                role="img"
+                                aria-label={ariaUnidadesConPct(
+                                  h.unidades,
+                                  totalFiltrado,
+                                  `${g.etiqueta}, ${h.etiqueta}`
+                                )}
+                                title={tituloHijo}
+                              >
+                                {pista}
+                              </div>
+                            )}
+                            {renderValorConPct(h.unidades, totalFiltrado)}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                );
+              })}
             </div>
           ) : (
             <div className="flex flex-col">
@@ -569,35 +589,11 @@ export default function EstVtasGraficoVarianteBarras({
             </>
           )}
         </div>
-        <div className="mt-1.5 flex shrink-0 flex-col items-center gap-1">
-          {modoGrupos && leyendaHijos.length > 0 ? (
-            <ul className="flex max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-0.5 px-1">
-              {leyendaHijos.map((h) => (
-                <li
-                  key={h.id}
-                  className="flex items-center gap-1 text-[9px] font-medium uppercase tracking-wide text-muted-foreground"
-                >
-                  <span
-                    className={cn(
-                      "inline-block h-2 w-2 shrink-0 rounded-sm",
-                      claseAzulDesglose(h.index)
-                    )}
-                    aria-hidden
-                  />
-                  <span className="max-w-[5.5rem] truncate" title={h.etiqueta}>
-                    {h.etiqueta}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <div className="flex items-center justify-center gap-1.5">
-              <span className="h-0.5 w-5 rounded-full bg-primary" aria-hidden />
-              <span className="text-[9px] font-medium uppercase tracking-wide text-muted-foreground">
-                Un. Vendidas
-              </span>
-            </div>
-          )}
+        <div className="mt-1.5 flex shrink-0 items-center justify-center gap-1.5">
+          <span className="h-0.5 w-5 rounded-full bg-primary" aria-hidden />
+          <span className="text-[9px] font-medium uppercase tracking-wide text-muted-foreground">
+            Un. Vendidas
+          </span>
         </div>
       </div>
     </section>

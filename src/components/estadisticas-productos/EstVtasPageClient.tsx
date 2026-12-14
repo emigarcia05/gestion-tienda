@@ -192,10 +192,13 @@ export default function EstVtasPageClient({
   const [dimension2, setDimension2] =
     useState<EstVtasDimensionGrafico>("rubro");
   const [desglose1, setDesglose1] = useState<EstVtasDesglose>("ninguno");
+  const [desglose2, setDesglose2] = useState<EstVtasDesglose>("ninguno");
   const [seleccionGrafico1, setSeleccionGrafico1] = useState<string | null>(null);
   const [seleccionDesglose1, setSeleccionDesglose1] =
     useState<EstVtasSeleccionDesglose | null>(null);
   const [seleccionGrafico2, setSeleccionGrafico2] = useState<string | null>(null);
+  const [seleccionDesglose2, setSeleccionDesglose2] =
+    useState<EstVtasSeleccionDesglose | null>(null);
   /** `codTienda` del producto elegido en el Top 10. */
   const [seleccionProductoTop, setSeleccionProductoTop] = useState<string | null>(
     null
@@ -495,7 +498,14 @@ export default function EstVtasPageClient({
 
   const seleccionCategoria1Valida = useMemo(() => {
     if (desgloseActivo) {
-      return seleccionDesgloseValida?.categoria ?? null;
+      if (seleccionDesgloseValida) return seleccionDesgloseValida.categoria;
+      if (
+        seleccionGrafico1 &&
+        gruposGrafico1?.some((g) => g.etiqueta === seleccionGrafico1)
+      ) {
+        return seleccionGrafico1;
+      }
+      return null;
     }
     if (
       seleccionGrafico1 &&
@@ -508,6 +518,7 @@ export default function EstVtasPageClient({
     desgloseActivo,
     seleccionDesgloseValida,
     seleccionGrafico1,
+    gruposGrafico1,
     barrasCategoria1,
   ]);
 
@@ -516,6 +527,15 @@ export default function EstVtasPageClient({
     if (desgloseActivo && seleccionDesgloseValida) {
       if (dimension1 === "sucursal") return seleccionDesgloseValida.categoriaId;
       if (desglose1 === "sucursal") return seleccionDesgloseValida.hijoId;
+    } else if (
+      desgloseActivo &&
+      seleccionCategoria1Valida &&
+      dimension1 === "sucursal"
+    ) {
+      const grupo = gruposGrafico1?.find(
+        (g) => g.etiqueta === seleccionCategoria1Valida
+      );
+      if (grupo?.id) return grupo.id;
     } else if (!desgloseActivo && seleccionCategoria1Valida && dimension1 === "sucursal") {
       const barra = barrasCategoria1.find(
         (b) => b.etiqueta === seleccionCategoria1Valida
@@ -529,6 +549,7 @@ export default function EstVtasPageClient({
     dimension1,
     desglose1,
     seleccionCategoria1Valida,
+    gruposGrafico1,
     barrasCategoria1,
     filtSucursalId,
   ]);
@@ -573,11 +594,46 @@ export default function EstVtasPageClient({
     ? dimensionLibreEstVtas(dimensionesOcupadasGrafico1)
     : dimension2;
 
+  const desglose2Efectivo: EstVtasDesglose =
+    desglose2 !== "ninguno" &&
+    desglose2 !== dimension2Efectiva &&
+    !dimensionesOcupadasGrafico1.includes(desglose2)
+      ? desglose2
+      : "ninguno";
+
   /** Sin barra elegida en el gráfico 1, el gráfico 2 no tiene universo. */
   const universoGrafico1 = seleccionCategoria1Valida != null;
 
+  const gruposGrafico2 = useMemo(() => {
+    if (!universoGrafico1 || desglose2Efectivo === "ninguno") return null;
+    return agregarUnidadesPorDobleDimension({
+      productosFiltrados: filasFiltradas,
+      ventas,
+      anios: filtAnios,
+      meses: filtMeses,
+      modoUnidad: filtUnidad,
+      dimension: dimension2Efectiva,
+      desglose: desglose2Efectivo,
+      sucursales,
+      filtros: filtrosDimensionG1,
+      sucursalId: sucursalIdEfectiva,
+    });
+  }, [
+    universoGrafico1,
+    desglose2Efectivo,
+    filasFiltradas,
+    ventas,
+    filtAnios,
+    filtMeses,
+    filtUnidad,
+    dimension2Efectiva,
+    sucursales,
+    filtrosDimensionG1,
+    sucursalIdEfectiva,
+  ]);
+
   const barrasGrafico2 = useMemo(() => {
-    if (!universoGrafico1) return [];
+    if (!universoGrafico1 || desglose2Efectivo !== "ninguno") return [];
     return agregarUnidadesPorEjeY({
       productosFiltrados: filasFiltradas,
       ventas,
@@ -600,18 +656,64 @@ export default function EstVtasPageClient({
     dimension2Efectiva,
     filtrosDimensionG1,
     sucursales,
+    desglose2Efectivo,
   ]);
 
-  const seleccionGrafico2Valida =
-    seleccionGrafico2 &&
-    barrasGrafico2.some((b) => b.etiqueta === seleccionGrafico2)
+  const desglose2Activo = desglose2Efectivo !== "ninguno";
+
+  const seleccionDesglose2Valida = useMemo(() => {
+    if (!desglose2Activo || !seleccionDesglose2 || !gruposGrafico2) return null;
+    const ok = gruposGrafico2.some(
+      (g) =>
+        g.id === seleccionDesglose2.categoriaId &&
+        g.hijos.some((h) => h.id === seleccionDesglose2.hijoId)
+    );
+    return ok ? seleccionDesglose2 : null;
+  }, [desglose2Activo, seleccionDesglose2, gruposGrafico2]);
+
+  const seleccionGrafico2Valida = useMemo(() => {
+    if (!seleccionGrafico2) return null;
+    if (desglose2Activo) {
+      if (seleccionDesglose2Valida) return seleccionDesglose2Valida.categoria;
+      return gruposGrafico2?.some((g) => g.etiqueta === seleccionGrafico2)
+        ? seleccionGrafico2
+        : null;
+    }
+    return barrasGrafico2.some((b) => b.etiqueta === seleccionGrafico2)
       ? seleccionGrafico2
       : null;
+  }, [
+    seleccionGrafico2,
+    desglose2Activo,
+    seleccionDesglose2Valida,
+    gruposGrafico2,
+    barrasGrafico2,
+  ]);
 
   const filtrosGrafico2 = useMemo((): EstVtasFiltroDimension[] | null => {
-    if (!seleccionGrafico2Valida || !esEstVtasEjeY(dimension2Efectiva)) return null;
+    if (!seleccionGrafico2Valida) return null;
+    if (seleccionDesglose2Valida && desglose2Efectivo !== "ninguno") {
+      const out: EstVtasFiltroDimension[] = [];
+      const fCat = filtroProductoDesdeDimension(
+        dimension2Efectiva,
+        seleccionDesglose2Valida.categoria
+      );
+      if (fCat) out.push(fCat);
+      const fHijo = filtroProductoDesdeDimension(
+        desglose2Efectivo,
+        seleccionDesglose2Valida.hijoEtiqueta
+      );
+      if (fHijo) out.push(fHijo);
+      return out.length > 0 ? out : null;
+    }
+    if (!esEstVtasEjeY(dimension2Efectiva)) return null;
     return [{ ejeY: dimension2Efectiva, etiqueta: seleccionGrafico2Valida }];
-  }, [seleccionGrafico2Valida, dimension2Efectiva]);
+  }, [
+    seleccionGrafico2Valida,
+    seleccionDesglose2Valida,
+    desglose2Efectivo,
+    dimension2Efectiva,
+  ]);
 
   const filtrosColumna3 = useMemo((): EstVtasFiltroDimension[] | null => {
     const todos = [...(filtrosDimensionG1 ?? []), ...(filtrosGrafico2 ?? [])];
@@ -619,14 +721,32 @@ export default function EstVtasPageClient({
   }, [filtrosDimensionG1, filtrosGrafico2]);
 
   const sucursalIdColumna3 = useMemo(() => {
-    if (dimension2Efectiva === "sucursal" && seleccionGrafico2Valida) {
-      const barra = barrasGrafico2.find((b) => b.etiqueta === seleccionGrafico2Valida);
+    if (desglose2Activo && seleccionDesglose2Valida) {
+      if (dimension2Efectiva === "sucursal") return seleccionDesglose2Valida.categoriaId;
+      if (desglose2Efectivo === "sucursal") return seleccionDesglose2Valida.hijoId;
+    } else if (
+      desglose2Activo &&
+      seleccionGrafico2Valida &&
+      dimension2Efectiva === "sucursal"
+    ) {
+      const grupo = gruposGrafico2?.find(
+        (g) => g.etiqueta === seleccionGrafico2Valida
+      );
+      if (grupo?.id) return grupo.id;
+    } else if (dimension2Efectiva === "sucursal" && seleccionGrafico2Valida) {
+      const barra = barrasGrafico2.find(
+        (b) => b.etiqueta === seleccionGrafico2Valida
+      );
       if (barra?.id) return barra.id;
     }
     return sucursalIdEfectiva;
   }, [
+    desglose2Activo,
+    seleccionDesglose2Valida,
     dimension2Efectiva,
+    desglose2Efectivo,
     seleccionGrafico2Valida,
+    gruposGrafico2,
     barrasGrafico2,
     sucursalIdEfectiva,
   ]);
@@ -687,6 +807,7 @@ export default function EstVtasPageClient({
     setSeleccionGrafico1(null);
     setSeleccionDesglose1(null);
     setSeleccionGrafico2(null);
+    setSeleccionDesglose2(null);
     setSeleccionProductoTop(null);
   }
 
@@ -698,6 +819,7 @@ export default function EstVtasPageClient({
     setSeleccionGrafico1(null);
     setSeleccionDesglose1(null);
     setSeleccionGrafico2(null);
+    setSeleccionDesglose2(null);
     setSeleccionProductoTop(null);
   }
 
@@ -705,6 +827,7 @@ export default function EstVtasPageClient({
     setSeleccionGrafico1(etiqueta);
     setSeleccionDesglose1(null);
     setSeleccionGrafico2(null);
+    setSeleccionDesglose2(null);
     setSeleccionProductoTop(null);
   }
 
@@ -712,17 +835,38 @@ export default function EstVtasPageClient({
     setSeleccionDesglose1(sel);
     setSeleccionGrafico1(sel?.categoria ?? null);
     setSeleccionGrafico2(null);
+    setSeleccionDesglose2(null);
     setSeleccionProductoTop(null);
   }
 
   function handleDimension2Change(dim: EstVtasDimensionGrafico) {
     setDimension2(dim);
+    if (desglose2 === dim) setDesglose2("ninguno");
     setSeleccionGrafico2(null);
+    setSeleccionDesglose2(null);
+    setSeleccionProductoTop(null);
+  }
+
+  function handleDesglose2Change(desglose: EstVtasDesglose) {
+    setDesglose2(
+      desglose !== "ninguno" && desglose === dimension2Efectiva
+        ? "ninguno"
+        : desglose
+    );
+    setSeleccionGrafico2(null);
+    setSeleccionDesglose2(null);
     setSeleccionProductoTop(null);
   }
 
   function handleSeleccionarGrafico2(etiqueta: string | null) {
     setSeleccionGrafico2(etiqueta);
+    setSeleccionDesglose2(null);
+    setSeleccionProductoTop(null);
+  }
+
+  function handleSeleccionarDesglose2(sel: EstVtasSeleccionDesglose | null) {
+    setSeleccionDesglose2(sel);
+    setSeleccionGrafico2(sel?.categoria ?? null);
     setSeleccionProductoTop(null);
   }
 
@@ -1133,32 +1277,43 @@ export default function EstVtasPageClient({
           onDimensionChange={handleDimension1Change}
           desglose={desglose1}
           onDesgloseChange={handleDesglose1Change}
-          seleccionada={desgloseActivo ? null : seleccionCategoria1Valida}
-          onSeleccionar={
-            desgloseActivo ? undefined : handleSeleccionarGrafico1
-          }
+          seleccionada={seleccionCategoria1Valida}
+          onSeleccionar={handleSeleccionarGrafico1}
           seleccionDesglose={seleccionDesgloseValida}
           onSeleccionarDesglose={
             desgloseActivo ? handleSeleccionarDesglose1 : undefined
           }
           sinVentasCargadas={ventas.length === 0}
           ariaLabelDimension="Dimensión del eje Y — gráfico 1"
+          ariaLabelDesglose="Desglose del gráfico 1"
           className="h-full max-h-full min-w-0 flex-1 self-start"
         />
         <EstVtasGraficoVarianteBarras
           barras={barrasGrafico2}
+          grupos={gruposGrafico2}
           dimension={dimension2Efectiva}
           onDimensionChange={handleDimension2Change}
+          desglose={desglose2Efectivo}
+          onDesgloseChange={
+            universoGrafico1 ? handleDesglose2Change : undefined
+          }
           excluirDimensiones={dimensionesOcupadasGrafico1}
           seleccionada={seleccionGrafico2Valida}
           onSeleccionar={
             universoGrafico1 ? handleSeleccionarGrafico2 : undefined
+          }
+          seleccionDesglose={seleccionDesglose2Valida}
+          onSeleccionarDesglose={
+            universoGrafico1 && desglose2Activo
+              ? handleSeleccionarDesglose2
+              : undefined
           }
           vacioPorDependencia={
             universoGrafico1 ? null : "Elegí una barra en el gráfico 1."
           }
           sinVentasCargadas={ventas.length === 0}
           ariaLabelDimension="Dimensión del eje Y — gráfico 2"
+          ariaLabelDesglose="Desglose del gráfico 2"
           className="h-full max-h-full min-w-0 flex-1 self-start"
         />
         <div className="relative flex h-full max-h-full min-w-0 flex-1 self-start">
