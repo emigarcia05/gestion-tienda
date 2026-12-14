@@ -66,12 +66,18 @@ const FILTRO_TODOS = "none";
 const FILTRO_SIN_COLOR = "__SIN_COLOR__";
 const FILTRO_SIN_TERMINACION = "__SIN_TERMINACION__";
 const FILTRO_SIN_PRESENTACION = "__SIN_PRESENTACION__";
+const FILTRO_SIN_LINEA = "__SIN_LINEA__";
+const FILTRO_SIN_UN_MEDIDA = "__SIN_UN_MEDIDA__";
 const EXTRA_SIN_COLOR = [{ value: FILTRO_SIN_COLOR, label: "SIN COLOR" }] as const;
 const EXTRA_SIN_TERMINACION = [
   { value: FILTRO_SIN_TERMINACION, label: "SIN TERMINACION" },
 ] as const;
 const EXTRA_SIN_PRESENTACION = [
   { value: FILTRO_SIN_PRESENTACION, label: "SIN PRESENTACION" },
+] as const;
+const EXTRA_SIN_LINEA = [{ value: FILTRO_SIN_LINEA, label: "SIN LINEA" }] as const;
+const EXTRA_SIN_UN_MEDIDA = [
+  { value: FILTRO_SIN_UN_MEDIDA, label: "SIN UN. MEDIDA" },
 ] as const;
 
 const FOCUS_KEY = "filtros-est-vtas-focus";
@@ -152,6 +158,8 @@ export default function EstVtasPageClient({
   }, [ventas, mesActual, anioActual]);
 
   const [filtMarca, setFiltMarca] = useState<string[]>([]);
+  const [filtLinea, setFiltLinea] = useState<string[]>([]);
+  const [filtUnMedida, setFiltUnMedida] = useState<string[]>([]);
   const [filtRubro, setFiltRubro] = useState<string[]>([]);
   const [filtSubRubro, setFiltSubRubro] = useState<string[]>([]);
   const [filtColor, setFiltColor] = useState<string[]>([]);
@@ -279,24 +287,31 @@ export default function EstVtasPageClient({
     [filas]
   );
 
-  const rubros = useMemo(() => {
+  const rubros = useMemo(
+    () => opcionesOrdenadas(filas.map((f) => f.rubro)),
+    [filas]
+  );
+
+  const subRubros = useMemo(() => {
+    const base =
+      filtRubro.length === 0
+        ? filas
+        : filas.filter((f) => filtRubro.includes(f.rubro));
+    return opcionesOrdenadas(base.map((f) => f.subRubro));
+  }, [filas, filtRubro]);
+
+  const lineas = useMemo(() => {
     const base =
       filtMarca.length === 0
         ? filas
         : filas.filter((f) => filtMarca.includes(f.marca));
-    return opcionesOrdenadas(base.map((f) => f.rubro));
+    return opcionesOrdenadas(base.map((f) => f.linea));
   }, [filas, filtMarca]);
 
-  const subRubros = useMemo(() => {
-    let base = filas;
-    if (filtMarca.length > 0) {
-      base = base.filter((f) => filtMarca.includes(f.marca));
-    }
-    if (filtRubro.length > 0) {
-      base = base.filter((f) => filtRubro.includes(f.rubro));
-    }
-    return opcionesOrdenadas(base.map((f) => f.subRubro));
-  }, [filas, filtMarca, filtRubro]);
+  const unidadesMedida = useMemo(
+    () => opcionesOrdenadas(filas.map((f) => f.unidadMedidaEtiqueta)),
+    [filas]
+  );
 
   const colores = useMemo(() => {
     const names = filas.flatMap((f) => f.colores);
@@ -316,30 +331,24 @@ export default function EstVtasPageClient({
 
   function handleMarcaChange(nextMarcas: string[]) {
     setFiltMarca(nextMarcas);
-    let base =
+    const base =
       nextMarcas.length === 0
         ? filas
         : filas.filter((f) => nextMarcas.includes(f.marca));
-    const nextRubros = opcionesOrdenadas(base.map((f) => f.rubro));
-    const keptRubro = pruneSelected(filtRubro, nextRubros);
-    setFiltRubro(keptRubro);
-    if (keptRubro.length > 0) {
-      base = base.filter((f) => keptRubro.includes(f.rubro));
-    }
-    setFiltSubRubro(
-      pruneSelected(filtSubRubro, opcionesOrdenadas(base.map((f) => f.subRubro)))
+    setFiltLinea(
+      pruneSelected(filtLinea, [
+        ...opcionesOrdenadas(base.map((f) => f.linea)),
+        FILTRO_SIN_LINEA,
+      ])
     );
   }
 
   function handleRubroChange(nextRubros: string[]) {
     setFiltRubro(nextRubros);
-    let base = filas;
-    if (filtMarca.length > 0) {
-      base = base.filter((f) => filtMarca.includes(f.marca));
-    }
-    if (nextRubros.length > 0) {
-      base = base.filter((f) => nextRubros.includes(f.rubro));
-    }
+    const base =
+      nextRubros.length === 0
+        ? filas
+        : filas.filter((f) => nextRubros.includes(f.rubro));
     setFiltSubRubro(
       pruneSelected(filtSubRubro, opcionesOrdenadas(base.map((f) => f.subRubro)))
     );
@@ -356,6 +365,22 @@ export default function EstVtasPageClient({
     if (filtSubRubro.length > 0) {
       out = out.filter((f) => cumpleFiltroIn(filtSubRubro, f.subRubro));
     }
+    out = out.filter((f) => {
+      const linea = f.linea.trim();
+      return cumpleFiltroListaOSentinel(
+        filtLinea,
+        linea === "" ? [] : [linea],
+        FILTRO_SIN_LINEA
+      );
+    });
+    out = out.filter((f) => {
+      const unidad = f.unidadMedidaEtiqueta.trim();
+      return cumpleFiltroListaOSentinel(
+        filtUnMedida,
+        unidad === "" ? [] : [unidad],
+        FILTRO_SIN_UN_MEDIDA
+      );
+    });
     out = out.filter((f) =>
       cumpleFiltroListaOSentinel(filtColor, f.colores, FILTRO_SIN_COLOR)
     );
@@ -382,6 +407,8 @@ export default function EstVtasPageClient({
   }, [
     filas,
     filtMarca,
+    filtLinea,
+    filtUnMedida,
     filtRubro,
     filtSubRubro,
     filtColor,
@@ -601,6 +628,8 @@ export default function EstVtasPageClient({
 
   function limpiarFiltros() {
     setFiltMarca([]);
+    setFiltLinea([]);
+    setFiltUnMedida([]);
     setFiltRubro([]);
     setFiltSubRubro([]);
     setFiltColor([]);
@@ -635,9 +664,9 @@ export default function EstVtasPageClient({
                   >
                     <SelectTrigger
                       className="input-filtro-unificado"
-                      aria-label="Unidades"
+                      aria-label="Tipo"
                     >
-                      <SelectValue placeholder="UNIDADES" />
+                      <SelectValue placeholder="TIPO" />
                     </SelectTrigger>
                     <SelectContent
                       position="popper"
@@ -646,9 +675,24 @@ export default function EstVtasPageClient({
                       className="select-content-filtro"
                     >
                       <SelectItem value="unidad">UNIDAD</SelectItem>
-                      <SelectItem value="suma">SUMA DE UNIDADES</SelectItem>
+                      <SelectItem value="suma">UN. MEDIDA</SelectItem>
                     </SelectContent>
                   </Select>
+                </FiltroIndividualContainer>
+
+                <FiltroIndividualContainer
+                  className={cn(FILTER_SELECT_WRAPPER_CLASS, "relative")}
+                  activo={filtUnMedida.length > 0}
+                  onLimpiar={() => setFiltUnMedida([])}
+                >
+                  <FiltroMultiSelect
+                    opciones={unidadesMedida}
+                    extras={EXTRA_SIN_UN_MEDIDA}
+                    selected={filtUnMedida}
+                    onChange={setFiltUnMedida}
+                    placeholder="UN. MEDIDA"
+                    ariaLabel="Unidad de medida"
+                  />
                 </FiltroIndividualContainer>
 
                 <FiltroIndividualContainer
@@ -677,6 +721,86 @@ export default function EstVtasPageClient({
                       ))}
                     </SelectContent>
                   </Select>
+                </FiltroIndividualContainer>
+
+                <FiltroIndividualContainer
+                  className={cn(FILTER_SELECT_WRAPPER_CLASS, "relative")}
+                  activo={mesesFiltroActivo}
+                  onLimpiar={() => setFiltMeses([periodoDefault.mes])}
+                >
+                  <div className="relative" ref={mesesMultiRef}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAniosOpen(false);
+                        setAniosQuery("");
+                        setMesesOpen((o) => {
+                          const next = !o;
+                          if (!next) setMesesQuery("");
+                          return next;
+                        });
+                      }}
+                      className={cn(
+                        SELECT_TRIGGER_FILTER_CLASS,
+                        "flex w-full items-center justify-between gap-2 text-left font-semibold"
+                      )}
+                      aria-expanded={mesesOpen}
+                      aria-haspopup="listbox"
+                      aria-label="Mes (selección múltiple)"
+                    >
+                      <span className="truncate">{labelMeses}</span>
+                      <ChevronDown
+                        className="h-4 w-4 shrink-0 opacity-50"
+                        aria-hidden
+                      />
+                    </button>
+                    {mesesOpen ? (
+                      <div
+                        className="absolute top-full left-0 z-50 mt-1 flex max-h-72 min-w-full flex-col overflow-hidden rounded-md border border-border bg-popover shadow-md"
+                        role="listbox"
+                        aria-multiselectable="true"
+                      >
+                        <div className="shrink-0 border-b border-border p-1">
+                          <SelectSearchInput
+                            value={mesesQuery}
+                            onValueChange={setMesesQuery}
+                            autoFocus
+                          />
+                        </div>
+                        <div className="min-h-0 flex-1 overflow-y-auto p-1">
+                          {mesesFiltrados.length === 0 ? (
+                            <p className="px-2 py-1.5 text-sm text-muted-foreground" role="status">
+                              SIN RESULTADOS
+                            </p>
+                          ) : (
+                            mesesFiltrados.map((m) => {
+                              const selected = filtMeses.includes(m.valor);
+                              return (
+                                <label
+                                  key={m.valor}
+                                  role="option"
+                                  aria-selected={selected}
+                                  className={cn(
+                                    "flex w-full cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm font-medium hover:bg-muted",
+                                    selected && "bg-muted"
+                                  )}
+                                >
+                                  <input
+                                    type="checkbox"
+                                    checked={selected}
+                                    onChange={() => toggleMes(m.valor)}
+                                    className="h-4 w-4 shrink-0 cursor-pointer accent-primary"
+                                    aria-label={m.etiqueta}
+                                  />
+                                  <span>{m.etiqueta}</span>
+                                </label>
+                              );
+                            })
+                          )}
+                        </div>
+                      </div>
+                    ) : null}
+                  </div>
                 </FiltroIndividualContainer>
 
                 <FiltroIndividualContainer
@@ -764,85 +888,6 @@ export default function EstVtasPageClient({
                   </div>
                 </FiltroIndividualContainer>
 
-                <FiltroIndividualContainer
-                  className={cn(FILTER_SELECT_WRAPPER_CLASS, "relative")}
-                  activo={mesesFiltroActivo}
-                  onLimpiar={() => setFiltMeses([periodoDefault.mes])}
-                >
-                  <div className="relative" ref={mesesMultiRef}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setAniosOpen(false);
-                        setAniosQuery("");
-                        setMesesOpen((o) => {
-                          const next = !o;
-                          if (!next) setMesesQuery("");
-                          return next;
-                        });
-                      }}
-                      className={cn(
-                        SELECT_TRIGGER_FILTER_CLASS,
-                        "flex w-full items-center justify-between gap-2 text-left font-semibold"
-                      )}
-                      aria-expanded={mesesOpen}
-                      aria-haspopup="listbox"
-                      aria-label="Mes (selección múltiple)"
-                    >
-                      <span className="truncate">{labelMeses}</span>
-                      <ChevronDown
-                        className="h-4 w-4 shrink-0 opacity-50"
-                        aria-hidden
-                      />
-                    </button>
-                    {mesesOpen ? (
-                      <div
-                        className="absolute top-full left-0 z-50 mt-1 flex max-h-72 min-w-full flex-col overflow-hidden rounded-md border border-border bg-popover shadow-md"
-                        role="listbox"
-                        aria-multiselectable="true"
-                      >
-                        <div className="shrink-0 border-b border-border p-1">
-                          <SelectSearchInput
-                            value={mesesQuery}
-                            onValueChange={setMesesQuery}
-                            autoFocus
-                          />
-                        </div>
-                        <div className="min-h-0 flex-1 overflow-y-auto p-1">
-                          {mesesFiltrados.length === 0 ? (
-                            <p className="px-2 py-1.5 text-sm text-muted-foreground" role="status">
-                              SIN RESULTADOS
-                            </p>
-                          ) : (
-                            mesesFiltrados.map((m) => {
-                              const selected = filtMeses.includes(m.valor);
-                              return (
-                                <label
-                                  key={m.valor}
-                                  role="option"
-                                  aria-selected={selected}
-                                  className={cn(
-                                    "flex w-full cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm font-medium hover:bg-muted",
-                                    selected && "bg-muted"
-                                  )}
-                                >
-                                  <input
-                                    type="checkbox"
-                                    checked={selected}
-                                    onChange={() => toggleMes(m.valor)}
-                                    className="h-4 w-4 shrink-0 cursor-pointer accent-primary"
-                                    aria-label={m.etiqueta}
-                                  />
-                                  <span>{m.etiqueta}</span>
-                                </label>
-                              );
-                            })
-                          )}
-                        </div>
-                      </div>
-                    ) : null}
-                  </div>
-                </FiltroIndividualContainer>
 
               </FilaFiltrosDesplegables>
             </FilterRowSelection>
@@ -850,25 +895,7 @@ export default function EstVtasPageClient({
 
           <FilterBar className="filtros-contenedor-tienda bg-card">
             <FilterRowSelection className="w-full min-w-0">
-              <FilaFiltrosDesplegables columnas={6}>
-                <FiltroIndividualContainer
-                  className={cn(FILTER_SELECT_WRAPPER_CLASS, "relative")}
-                  activo={filtMarca.length > 0}
-                  onLimpiar={() => {
-                    setFiltMarca([]);
-                    setFiltRubro([]);
-                    setFiltSubRubro([]);
-                  }}
-                >
-                  <FiltroMultiSelect
-                    opciones={marcas}
-                    selected={filtMarca}
-                    onChange={handleMarcaChange}
-                    placeholder="MARCA"
-                    ariaLabel="Marca"
-                  />
-                </FiltroIndividualContainer>
-
+              <FilaFiltrosDesplegables columnas={7}>
                 <FiltroIndividualContainer
                   className={cn(FILTER_SELECT_WRAPPER_CLASS, "relative")}
                   activo={filtRubro.length > 0}
@@ -902,6 +929,53 @@ export default function EstVtasPageClient({
 
                 <FiltroIndividualContainer
                   className={cn(FILTER_SELECT_WRAPPER_CLASS, "relative")}
+                  activo={filtMarca.length > 0}
+                  onLimpiar={() => {
+                    setFiltMarca([]);
+                    setFiltLinea([]);
+                  }}
+                >
+                  <FiltroMultiSelect
+                    opciones={marcas}
+                    selected={filtMarca}
+                    onChange={handleMarcaChange}
+                    placeholder="MARCA"
+                    ariaLabel="Marca"
+                  />
+                </FiltroIndividualContainer>
+
+                <FiltroIndividualContainer
+                  className={cn(FILTER_SELECT_WRAPPER_CLASS, "relative")}
+                  activo={filtLinea.length > 0}
+                  onLimpiar={() => setFiltLinea([])}
+                >
+                  <FiltroMultiSelect
+                    opciones={lineas}
+                    extras={EXTRA_SIN_LINEA}
+                    selected={filtLinea}
+                    onChange={setFiltLinea}
+                    placeholder="LINEA"
+                    ariaLabel="Linea"
+                  />
+                </FiltroIndividualContainer>
+
+                <FiltroIndividualContainer
+                  className={cn(FILTER_SELECT_WRAPPER_CLASS, "relative")}
+                  activo={filtPresentacion.length > 0}
+                  onLimpiar={() => setFiltPresentacion([])}
+                >
+                  <FiltroMultiSelect
+                    opciones={presentacionOpciones}
+                    extras={EXTRA_SIN_PRESENTACION}
+                    selected={filtPresentacion}
+                    onChange={setFiltPresentacion}
+                    placeholder="PRESENTACION"
+                    ariaLabel="Presentacion"
+                  />
+                </FiltroIndividualContainer>
+
+                <FiltroIndividualContainer
+                  className={cn(FILTER_SELECT_WRAPPER_CLASS, "relative")}
                   activo={filtColor.length > 0}
                   onLimpiar={() => setFiltColor([])}
                 >
@@ -927,21 +1001,6 @@ export default function EstVtasPageClient({
                     onChange={setFiltTerminacion}
                     placeholder="TERMINACION"
                     ariaLabel="Terminacion"
-                  />
-                </FiltroIndividualContainer>
-
-                <FiltroIndividualContainer
-                  className={cn(FILTER_SELECT_WRAPPER_CLASS, "relative")}
-                  activo={filtPresentacion.length > 0}
-                  onLimpiar={() => setFiltPresentacion([])}
-                >
-                  <FiltroMultiSelect
-                    opciones={presentacionOpciones}
-                    extras={EXTRA_SIN_PRESENTACION}
-                    selected={filtPresentacion}
-                    onChange={setFiltPresentacion}
-                    placeholder="PRESENTACION"
-                    ariaLabel="Presentacion"
                   />
                 </FiltroIndividualContainer>
               </FilaFiltrosDesplegables>

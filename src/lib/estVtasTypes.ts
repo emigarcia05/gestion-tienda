@@ -101,7 +101,7 @@ export function opcionesDimensionEstVtas(
 /** Producto tipado para Estadísticas Vtas (categorización + factor de suma). */
 export type EstVtasProductoItem = EstCategorizacionItem & {
   /**
-   * Multiplicador para modo **SUMA DE UNIDADES**:
+   * Multiplicador para el tipo **UN. MEDIDA**:
    * conversión a unidad con suma, o presentación numérica si la unidad medida suma; si no, 1.
    */
   factorSuma: number;

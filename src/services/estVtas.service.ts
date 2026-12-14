@@ -27,7 +27,7 @@ type PresentacionVinculada = {
 };
 
 /**
- * Factor para **SUMA DE UNIDADES**, desde la presentación de `prod_lista`:
+ * Factor para el tipo **UN. MEDIDA**, desde la presentación de `prod_lista`:
  * 1) si hay conversión a unidad → `conversion_a_unidad_presentacion`
  * 2) si no, y la unidad medida tiene `suma` → `presentacion_numerica`
  * 3) si no → 1
@@ -48,7 +48,7 @@ function factorSumaDesdePresentacion(presentacion: PresentacionVinculada | null)
 
 /**
  * Productos tienda para los filtros de Vtas por Prod.
- * Marca, rubro, subrubro, color, terminación y presentación salen de `prod_lista`.
+ * Rubro, subrubro, marca, línea, presentación, color, terminación y unidad de medida salen de `prod_lista`.
  */
 export async function listarProductosEstVtas(): Promise<EstVtasProductoItem[]> {
   try {
@@ -58,6 +58,7 @@ export async function listarProductosEstVtas(): Promise<EstVtasProductoItem[]> {
         descripcionTienda: true,
         terminacion: true,
         ...SELECT_NOMBRES_CATALOGO_PROD_PROPIO,
+        marcaLinea: { select: { nombre: true } },
         color: { select: { nombre: true } },
         presentacion: {
           select: {
@@ -65,7 +66,7 @@ export async function listarProductosEstVtas(): Promise<EstVtasProductoItem[]> {
             presentacionNumerica: true,
             conversionAUnidadPresentacion: true,
             conversionAUnidadId: true,
-            unidadMedida: { select: { suma: true } },
+            unidadMedida: { select: { unidad: true, suma: true } },
           },
         },
       },
@@ -77,13 +78,16 @@ export async function listarProductosEstVtas(): Promise<EstVtasProductoItem[]> {
       const color = upperOrEmpty(r.color?.nombre);
       const terminacion = r.terminacion ?? "";
       const presentacionEtiqueta = upperOrEmpty(r.presentacion?.texto);
+      const unidadMedidaEtiqueta = upperOrEmpty(r.presentacion?.unidadMedida.unidad);
       const nombres = nombresCatalogoProdPropio(r);
       return {
         codTienda: r.codTienda,
         descripcionTienda,
         marca: upperOrEmpty(nombres.marca),
+        linea: upperOrEmpty(r.marcaLinea?.nombre),
         rubro: upperOrEmpty(nombres.rubro),
         subRubro: upperOrEmpty(nombres.subRubro),
+        unidadMedidaEtiqueta,
         colores: color === "" ? [] : [color],
         colorEtiqueta: color,
         terminaciones: terminacion === "" ? [] : [terminacion],
