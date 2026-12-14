@@ -124,16 +124,21 @@ export function agregarUnidadesPorEjeY(params: {
   meses?: readonly number[];
   /** @deprecated Usar `anios` + `meses`. */
   fechaClave?: string;
+  /** Recorte del gráfico padre (varias dimensiones a la vez). */
+  filtros?: readonly EstVtasFiltroDimension[] | null;
   filtroPadre?: EstVtasFiltroDimension | null;
   sucursales?: readonly { id: string; nombre: string }[];
 }): EstVtasBarraDimension[] {
   const periodo = resolverPeriodo(params);
   if (!periodo) return [];
 
-  const productos = aplicarFiltrosDimension(
-    params.productosFiltrados,
-    params.filtroPadre ? [params.filtroPadre] : null
-  );
+  const filtros =
+    params.filtros && params.filtros.length > 0
+      ? params.filtros
+      : params.filtroPadre
+        ? [params.filtroPadre]
+        : null;
+  const productos = aplicarFiltrosDimension(params.productosFiltrados, filtros);
 
   const porCod = new Map(productos.map((p) => [p.codTienda, p] as const));
   if (porCod.size === 0) return [];

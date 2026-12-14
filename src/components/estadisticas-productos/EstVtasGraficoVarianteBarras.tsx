@@ -48,6 +48,8 @@ interface Props {
   sinVentasCargadas?: boolean;
   /** Aria del Select de dimensión (distinguir gráfico 1 vs 2). */
   ariaLabelDimension?: string;
+  /** Dimensiones que no se ofrecen (ya las usa el gráfico padre). */
+  excluirDimensiones?: readonly EstVtasDimensionGrafico[];
   /** Desglose del gráfico 1. Solo si se pasa `onDesgloseChange`. */
   desglose?: EstVtasDesglose;
   onDesgloseChange?: (desglose: EstVtasDesglose) => void;
@@ -202,6 +204,7 @@ export default function EstVtasGraficoVarianteBarras({
   vacioPorDependencia = null,
   sinVentasCargadas = false,
   ariaLabelDimension = "Dimensión del eje Y",
+  excluirDimensiones,
   desglose = "ninguno",
   onDesgloseChange,
   className,
@@ -228,7 +231,9 @@ export default function EstVtasGraficoVarianteBarras({
     EST_VTAS_BARRAS_FILAS_VISIBLES * EST_VTAS_BARRAS_FILA_REM +
     (vacio ? 0 : EST_VTAS_ENCABEZADO_REM);
   const conDesglose = typeof onDesgloseChange === "function";
-  const opcionesDimension = opcionesDimensionEstVtas(desglose);
+  const opcionesDimension = opcionesDimensionEstVtas(desglose).filter(
+    (opt) => !excluirDimensiones?.includes(opt.value)
+  );
   const opcionesDesglose = opcionesDesgloseEstVtas(dimension);
 
   /** Índice de color estable por hijoId (orden de primera aparición). */

@@ -40,6 +40,7 @@ import {
 } from "@/lib/estVtasAgregar";
 import {
   esEstVtasEjeY,
+  opcionesDimensionEstVtas,
   type EstVtasDesglose,
   type EstVtasDimensionGrafico,
   type EstVtasFiltroDimension,
@@ -60,6 +61,7 @@ import {
 import { useFiltrosConBusqueda } from "@/lib/hooks/useFiltrosConBusqueda";
 import { cn } from "@/lib/utils";
 import { ChevronDown } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
 const FILTRO_TODOS = "none";
@@ -137,6 +139,16 @@ function etiquetaMesesSeleccionados(mesesSel: number[]): string {
   return sorted.map((n) => etiquetaMesCortoEstPorProd(n)).join(" · ");
 }
 
+/** Primera dimensión que el gráfico 1 no está usando. */
+function dimensionLibreEstVtas(
+  ocupadas: readonly EstVtasDimensionGrafico[]
+): EstVtasDimensionGrafico {
+  const libre = opcionesDimensionEstVtas("ninguno").find(
+    (opt) => !ocupadas.includes(opt.value)
+  );
+  return libre?.value ?? "marca";
+}
+
 export default function EstVtasPageClient({
   filas,
   ventas,
@@ -177,14 +189,19 @@ export default function EstVtasPageClient({
   const mesesMultiRef = useRef<HTMLDivElement>(null);
   const [dimension1, setDimension1] =
     useState<EstVtasDimensionGrafico>("marca");
+  const [dimension2, setDimension2] =
+    useState<EstVtasDimensionGrafico>("rubro");
   const [desglose1, setDesglose1] = useState<EstVtasDesglose>("ninguno");
   const [seleccionGrafico1, setSeleccionGrafico1] = useState<string | null>(null);
   const [seleccionDesglose1, setSeleccionDesglose1] =
     useState<EstVtasSeleccionDesglose | null>(null);
+  const [seleccionGrafico2, setSeleccionGrafico2] = useState<string | null>(null);
   /** `codTienda` del producto elegido en el Top 10. */
   const [seleccionProductoTop, setSeleccionProductoTop] = useState<string | null>(
     null
   );
+  /** Columna 3: unidades por mes, o el Top 10. */
+  const [graficoColumna3, setGraficoColumna3] = useState<"mes" | "top">("mes");
   const [qDebounced, setQDebounced] = useState("");
 
   const periodosConVentas = useMemo(() => {
@@ -546,25 +563,93 @@ export default function EstVtasPageClient({
     dimension1,
   ]);
 
-  const topProductos = useMemo(() => {
-    return agregarTopProductos({
+  const dimensionesOcupadasGrafico1 = useMemo(() => {
+    const ocupadas: EstVtasDimensionGrafico[] = [dimension1];
+    if (desglose1 !== "ninguno") ocupadas.push(desglose1);
+    return ocupadas;
+  }, [dimension1, desglose1]);
+
+  const dimension2Efectiva = dimensionesOcupadasGrafico1.includes(dimension2)
+    ? dimensionLibreEstVtas(dimensionesOcupadasGrafico1)
+    : dimension2;
+
+  /** Sin barra elegida en el gráfico 1, el gráfico 2 no tiene universo. */
+  const universoGrafico1 = seleccionCategoria1Valida != null;
+
+  const barrasGrafico2 = useMemo(() => {
+    if (!universoGrafico1) return [];
+    return agregarUnidadesPorEjeY({
       productosFiltrados: filasFiltradas,
       ventas,
       sucursalId: sucursalIdEfectiva,
       anios: filtAnios,
       meses: filtMeses,
       modoUnidad: filtUnidad,
+      ejeY: dimension2Efectiva,
       filtros: filtrosDimensionG1,
-      topN: 10,
+      sucursales,
     });
   }, [
+    universoGrafico1,
     filasFiltradas,
     ventas,
     sucursalIdEfectiva,
     filtAnios,
     filtMeses,
     filtUnidad,
+    dimension2Efectiva,
     filtrosDimensionG1,
+    sucursales,
+  ]);
+
+  const seleccionGrafico2Valida =
+    seleccionGrafico2 &&
+    barrasGrafico2.some((b) => b.etiqueta === seleccionGrafico2)
+      ? seleccionGrafico2
+      : null;
+
+  const filtrosGrafico2 = useMemo((): EstVtasFiltroDimension[] | null => {
+    if (!seleccionGrafico2Valida || !esEstVtasEjeY(dimension2Efectiva)) return null;
+    return [{ ejeY: dimension2Efectiva, etiqueta: seleccionGrafico2Valida }];
+  }, [seleccionGrafico2Valida, dimension2Efectiva]);
+
+  const filtrosColumna3 = useMemo((): EstVtasFiltroDimension[] | null => {
+    const todos = [...(filtrosDimensionG1 ?? []), ...(filtrosGrafico2 ?? [])];
+    return todos.length > 0 ? todos : null;
+  }, [filtrosDimensionG1, filtrosGrafico2]);
+
+  const sucursalIdColumna3 = useMemo(() => {
+    if (dimension2Efectiva === "sucursal" && seleccionGrafico2Valida) {
+      const barra = barrasGrafico2.find((b) => b.etiqueta === seleccionGrafico2Valida);
+      if (barra?.id) return barra.id;
+    }
+    return sucursalIdEfectiva;
+  }, [
+    dimension2Efectiva,
+    seleccionGrafico2Valida,
+    barrasGrafico2,
+    sucursalIdEfectiva,
+  ]);
+
+  const topProductos = useMemo(() => {
+    return agregarTopProductos({
+      productosFiltrados: filasFiltradas,
+      ventas,
+      sucursalId: sucursalIdColumna3,
+      anios: filtAnios,
+      meses: filtMeses,
+      modoUnidad: filtUnidad,
+      filtros: filtrosColumna3,
+      topN: 10,
+    });
+  }, [
+    filasFiltradas,
+    ventas,
+    sucursalIdColumna3,
+    filtAnios,
+    filtMeses,
+    filtUnidad,
+    filtrosColumna3,
   ]);
 
   const seleccionProductoTopValida =
@@ -578,19 +663,19 @@ export default function EstVtasPageClient({
     return agregarUnidadesMensualesAnio({
       productosFiltrados: filasFiltradas,
       ventas,
-      sucursalId: sucursalIdEfectiva,
+      sucursalId: sucursalIdColumna3,
       modoUnidad: filtUnidad,
       anios: filtAnios,
-      filtros: filtrosDimensionG1,
+      filtros: filtrosColumna3,
       codTienda: seleccionProductoTopValida,
     });
   }, [
     filasFiltradas,
     ventas,
-    sucursalIdEfectiva,
+    sucursalIdColumna3,
     filtUnidad,
     filtAnios,
-    filtrosDimensionG1,
+    filtrosColumna3,
     seleccionProductoTopValida,
   ]);
 
@@ -601,6 +686,7 @@ export default function EstVtasPageClient({
     }
     setSeleccionGrafico1(null);
     setSeleccionDesglose1(null);
+    setSeleccionGrafico2(null);
     setSeleccionProductoTop(null);
   }
 
@@ -611,18 +697,32 @@ export default function EstVtasPageClient({
     );
     setSeleccionGrafico1(null);
     setSeleccionDesglose1(null);
+    setSeleccionGrafico2(null);
     setSeleccionProductoTop(null);
   }
 
   function handleSeleccionarGrafico1(etiqueta: string | null) {
     setSeleccionGrafico1(etiqueta);
     setSeleccionDesglose1(null);
+    setSeleccionGrafico2(null);
     setSeleccionProductoTop(null);
   }
 
   function handleSeleccionarDesglose1(sel: EstVtasSeleccionDesglose | null) {
     setSeleccionDesglose1(sel);
     setSeleccionGrafico1(sel?.categoria ?? null);
+    setSeleccionGrafico2(null);
+    setSeleccionProductoTop(null);
+  }
+
+  function handleDimension2Change(dim: EstVtasDimensionGrafico) {
+    setDimension2(dim);
+    setSeleccionGrafico2(null);
+    setSeleccionProductoTop(null);
+  }
+
+  function handleSeleccionarGrafico2(etiqueta: string | null) {
+    setSeleccionGrafico2(etiqueta);
     setSeleccionProductoTop(null);
   }
 
@@ -1043,23 +1143,59 @@ export default function EstVtasPageClient({
           }
           sinVentasCargadas={ventas.length === 0}
           ariaLabelDimension="Dimensión del eje Y — gráfico 1"
-          className="h-full max-h-full w-[35%] min-w-0 shrink-0 self-start"
+          className="h-full max-h-full min-w-0 flex-1 self-start"
         />
-        <EstVtasGraficoTopProductos
-          filas={topProductos.filas}
-          totalFiltrado={topProductos.totalUnidades}
-          seleccionadoCod={seleccionProductoTopValida}
-          onSeleccionar={setSeleccionProductoTop}
+        <EstVtasGraficoVarianteBarras
+          barras={barrasGrafico2}
+          dimension={dimension2Efectiva}
+          onDimensionChange={handleDimension2Change}
+          excluirDimensiones={dimensionesOcupadasGrafico1}
+          seleccionada={seleccionGrafico2Valida}
+          onSeleccionar={
+            universoGrafico1 ? handleSeleccionarGrafico2 : undefined
+          }
+          vacioPorDependencia={
+            universoGrafico1 ? null : "Elegí una barra en el gráfico 1."
+          }
           sinVentasCargadas={ventas.length === 0}
-          className="h-full max-h-full w-[30%] min-w-0 shrink-0 self-start"
+          ariaLabelDimension="Dimensión del eje Y — gráfico 2"
+          className="h-full max-h-full min-w-0 flex-1 self-start"
         />
-        <EstVtasGraficoBarrasMensual
-          puntos={puntosMensuales}
-          anio={filtAnios.length === 1 ? filtAnios[0]! : null}
-          mesMarca={filtMeses.length === 1 ? filtMeses[0]! : null}
-          sinVentasCargadas={ventas.length === 0}
-          className="h-full max-h-full w-[35%] min-w-0 shrink-0 self-start"
-        />
+        <div className="relative flex h-full max-h-full min-w-0 flex-1 self-start">
+          {graficoColumna3 === "mes" ? (
+            <EstVtasGraficoBarrasMensual
+              puntos={puntosMensuales}
+              anio={filtAnios.length === 1 ? filtAnios[0]! : null}
+              mesMarca={filtMeses.length === 1 ? filtMeses[0]! : null}
+              sinVentasCargadas={ventas.length === 0}
+              className="h-full max-h-full w-full min-w-0"
+            />
+          ) : (
+            <EstVtasGraficoTopProductos
+              filas={topProductos.filas}
+              totalFiltrado={topProductos.totalUnidades}
+              seleccionadoCod={seleccionProductoTopValida}
+              onSeleccionar={setSeleccionProductoTop}
+              sinVentasCargadas={ventas.length === 0}
+              className="h-full max-h-full w-full min-w-0"
+            />
+          )}
+          <Button
+            type="button"
+            variant="outline"
+            className="est-vtas-cambiar-grafico"
+            aria-label={
+              graficoColumna3 === "mes"
+                ? "Ver Top 10 productos"
+                : "Ver unidades vendidas por mes"
+            }
+            onClick={() =>
+              setGraficoColumna3((actual) => (actual === "mes" ? "top" : "mes"))
+            }
+          >
+            {graficoColumna3 === "mes" ? "Top 10" : "Por mes"}
+          </Button>
+        </div>
       </div>
     </ClassicFilteredTableLayout>
   );

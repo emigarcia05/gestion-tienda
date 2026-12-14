@@ -2812,6 +2812,39 @@ main button.est-vtas-select-desglose:hover:not(:disabled) {
 }
 
 /*
+ * Est. Vtas · botón del margen superior derecho de la columna 3.
+ * Alterna Un. vendidas por mes y Top 10. Anula el alto de `main button`.
+ */
+main button.est-vtas-cambiar-grafico,
+main button.est-vtas-cambiar-grafico:hover:not(:disabled),
+main button.est-vtas-cambiar-grafico:focus-visible,
+main button.est-vtas-cambiar-grafico:active:not(:disabled) {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  z-index: 20;
+  height: 1.25rem !important;
+  min-height: 1.25rem !important;
+  max-height: 1.25rem !important;
+  width: auto !important;
+  padding: 0 0.5rem !important;
+  border: 1px solid var(--primary) !important;
+  border-radius: 9999px !important;
+  background-color: var(--card) !important;
+  color: var(--foreground) !important;
+  font-size: 0.625rem !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  box-shadow: none !important;
+}
+
+main button.est-vtas-cambiar-grafico:hover:not(:disabled) {
+  background-color: color-mix(in oklab, var(--primary) 8%, transparent) !important;
+}
+
+/*
  * Est. Vtas · basura para quitar desglose activo (compacta junto al select).
  */
 main button.est-vtas-desglose-clear-btn,
