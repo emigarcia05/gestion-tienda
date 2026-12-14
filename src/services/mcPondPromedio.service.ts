@@ -7,12 +7,12 @@ import {
   MC_GRAFICO_PORC_UTILIDAD_MAX,
   MC_GRAFICO_PORC_UTILIDAD_MIN,
   mcPondPromedioDeMarcacion,
-  resolverParametrosFormulaMargenContribucion,
 } from "@/lib/finAnaMargenContribucion";
 import {
   filasHabilitadasColumnasMargenContribucion,
   todasLasColumnasMargenContribucion,
 } from "@/lib/finAnaMcColumnas";
+import { resolverParametrosFormulaMargenContribucion } from "@/lib/finAnaMcFormulas";
 import { resolverCategoriaMargenPxListas } from "@/lib/pxListasPreciosCategoria";
 import { prisma } from "@/lib/prisma";
 import { listarFinAnaCosFina } from "@/services/finAnaCosFina.service";
