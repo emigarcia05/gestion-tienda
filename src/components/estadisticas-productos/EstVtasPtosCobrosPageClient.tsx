@@ -39,6 +39,7 @@ import {
   dimensionLibreVtasPtos,
   EJES_TIEMPO_VTAS,
   filtrarCeldasVtasPtos,
+  opcionesDesgloseTiempoVtasPtos,
   type CeldaVtasPtosCobros,
   type DesgloseVtasPtos,
   type DimensionVtasPtos,
@@ -128,6 +129,7 @@ export default function EstVtasPtosCobrosPageClient({
   const [categorias, setCategorias] = useState(categoriasMonto);
   const [gestionarMontoOpen, setGestionarMontoOpen] = useState(false);
   const [ejeTiempo, setEjeTiempo] = useState<EjeTiempoVtas>("meses");
+  const [desgloseTiempo, setDesgloseTiempo] = useState<DesgloseVtasPtos>("ninguno");
   const [tiempoExpandido, setTiempoExpandido] = useState(false);
   const [dimension1, setDimension1] = useState<DimensionVtasPtos>("iva");
   const [dimension2, setDimension2] = useState<DimensionVtasPtos>("ptoVta");
@@ -429,7 +431,13 @@ export default function EstVtasPtosCobrosPageClient({
       return true;
     });
     const mesMarca = filtMeses.length === 1 ? filtMeses[0]! : null;
-    return agruparCeldasPorEjeTiempo(acotadas, ejeTiempo, mesMarca);
+    return agruparCeldasPorEjeTiempo(
+      acotadas,
+      ejeTiempo,
+      mesMarca,
+      desgloseTiempo === "ninguno" ? null : desgloseTiempo,
+      categorias
+    );
   }, [
     celdas,
     filtSucursalId,
@@ -450,6 +458,7 @@ export default function EstVtasPtosCobrosPageClient({
     categorias,
     ejeTiempo,
     filtMeses,
+    desgloseTiempo,
   ]);
 
   function limpiarSeleccionGrafico2() {
@@ -538,6 +547,15 @@ export default function EstVtasPtosCobrosPageClient({
           const eje = EJES_TIEMPO_VTAS.find((item) => item.id === id);
           if (eje) setEjeTiempo(eje.id);
         }}
+        desgloses={opcionesDesgloseTiempoVtasPtos().map((opcion) => ({
+          id: opcion.value,
+          etiqueta: opcion.label,
+        }))}
+        desgloseId={desgloseTiempo}
+        onDesgloseChange={(id) => {
+          const opcion = opcionesDesgloseTiempoVtasPtos().find((item) => item.value === id);
+          if (opcion) setDesgloseTiempo(opcion.value);
+        }}
         onExpandir={() => setTiempoExpandido((actual) => !actual)}
         expandido={expandido}
         className={
@@ -552,12 +570,6 @@ export default function EstVtasPtosCobrosPageClient({
       title="ESTADÍSTICAS"
       subtitle="Vtas, Ptos y Cobros"
       contentWidth="full"
-      contentClassName="relative"
-      overlay={
-        tiempoExpandido ? (
-          <div className="absolute inset-0 z-30 flex bg-background p-3">{graficoTiempo(true)}</div>
-        ) : null
-      }
       actions={
         <ToolbarActionButton
           label="Gestionar Categorias Montos"
@@ -822,7 +834,7 @@ export default function EstVtasPtosCobrosPageClient({
         </div>
       }
     >
-      <div className="flex min-h-0 flex-1 gap-4 overflow-hidden">
+      <div className="relative flex min-h-0 flex-1 gap-4 overflow-hidden">
         <EstVtasPtosCobrosGrafico
           barras={barras1}
           grupos={grupos1}
@@ -858,6 +870,9 @@ export default function EstVtasPtosCobrosPageClient({
         <div className="relative flex h-full max-h-full min-w-0 flex-1 self-start">
           {graficoTiempo(false)}
         </div>
+        {tiempoExpandido ? (
+          <div className="absolute inset-0 z-20 flex bg-background">{graficoTiempo(true)}</div>
+        ) : null}
       </div>
       <GestionarCatMontoVtasModal
         open={gestionarMontoOpen}

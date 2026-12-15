@@ -1,6 +1,6 @@
 "use client";
 
-import { Maximize2, Minimize2 } from "lucide-react";
+import { Maximize2, Minimize2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -42,7 +42,11 @@ interface Props {
   ejes?: readonly { id: string; etiqueta: string }[];
   ejeId?: string;
   onEjeChange?: (id: string) => void;
-  /** Agranda el gráfico al contenedor de la página. */
+  /** SIN DESGLOSE y las dimensiones que parten cada barra. */
+  desgloses?: readonly { id: string; etiqueta: string }[];
+  desgloseId?: string;
+  onDesgloseChange?: (id: string) => void;
+  /** Agranda el gráfico a la fila de los tres gráficos. */
   onExpandir?: () => void;
   expandido?: boolean;
   className?: string;
@@ -50,6 +54,18 @@ interface Props {
 
 const SELECT_EJE_CLASS =
   "est-vtas-select-titulo est-vtas-titulo-pildora h-auto max-w-none rounded-full border-0 bg-primary px-3 text-[11px] font-bold uppercase tracking-wide text-primary-foreground shadow-sm hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring/40 [&_svg]:size-3 [&_svg]:opacity-100 [&_svg]:text-primary-foreground";
+
+const SELECT_DESGLOSE_CLASS =
+  "est-vtas-select-desglose h-auto w-auto max-w-full gap-1 rounded-md border border-primary/40 bg-transparent px-2 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground shadow-none hover:bg-primary/5 focus-visible:ring-1 focus-visible:ring-ring/40 [&_svg]:size-3 [&_svg]:opacity-70";
+
+const CAPAS_FILL = ["fill-primary", "fill-primary/70", "fill-primary/45", "fill-primary/25"] as const;
+const CAPAS_BG = ["bg-primary", "bg-primary/70", "bg-primary/45", "bg-primary/25"] as const;
+
+function tresLetras(etiqueta: string): string {
+  const letras = etiqueta.replace(/[^0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/g, "");
+  const base = (letras.length > 0 ? letras : etiqueta.trim()).slice(0, 3);
+  return base.toLocaleUpperCase("es-AR");
+}
 
 const PAD = { top: 22, right: 12, bottom: 28, left: 44 };
 const VIEW_W = 560;
@@ -99,6 +115,9 @@ export default function EstVtasGraficoBarrasMensual({
   ejes,
   ejeId,
   onEjeChange,
+  desgloses,
+  desgloseId = "ninguno",
+  onDesgloseChange,
   onExpandir,
   expandido = false,
   className,
@@ -119,7 +138,35 @@ export default function EstVtasGraficoBarrasMensual({
         marcado: mesMarca === p.mes,
       }));
 
-  const maxData = serie.reduce((m, p) => Math.max(m, p.valor), 0);
+  const ordenHijos = (() => {
+    const mapa = new Map<string, { etiqueta: string; valor: number }>();
+    for (const punto of serie) {
+      for (const hijo of punto.hijos ?? []) {
+        const actual = mapa.get(hijo.id) ?? { etiqueta: hijo.etiqueta, valor: 0 };
+        actual.valor += hijo.valor;
+        mapa.set(hijo.id, actual);
+      }
+    }
+    return [...mapa.entries()]
+      .filter(([, hijo]) => hijo.valor !== 0)
+      .sort(
+        (a, b) =>
+          b[1].valor - a[1].valor ||
+          a[1].etiqueta.localeCompare(b[1].etiqueta, "es", { sensitivity: "base" })
+      )
+      .map(([id, hijo], indice) => ({ id, etiqueta: hijo.etiqueta, indice }));
+  })();
+  const conDesglose = ordenHijos.length > 0;
+  const capaDe = new Map(ordenHijos.map((hijo) => [hijo.id, hijo.indice]));
+
+  const altoBarra = (punto: BarraEjeTiempo) => {
+    const positivos = (punto.hijos ?? []).reduce(
+      (suma, hijo) => (hijo.valor > 0 ? suma + hijo.valor : suma),
+      0
+    );
+    return Math.max(punto.valor, positivos);
+  };
+  const maxData = serie.reduce((m, p) => Math.max(m, altoBarra(p)), 0);
   const yTicks = ticksEjeY(maxData);
   const yMax = yTicks[yTicks.length - 1] ?? 1;
   const plotW = VIEW_W - padLeft - PAD.right;
@@ -165,6 +212,35 @@ export default function EstVtasGraficoBarrasMensual({
             {anio != null ? ` · ${anio}` : ""}
           </h2>
         )}
+        {desgloses && onDesgloseChange ? (
+          <div className="flex items-center gap-1">
+            <Select value={desgloseId} onValueChange={onDesgloseChange}>
+              <SelectTrigger size="sm" className={SELECT_DESGLOSE_CLASS} aria-label="Desglose del gráfico de tiempo">
+                <SelectValue placeholder="SIN DESGLOSE" />
+              </SelectTrigger>
+              <SelectContent>
+                {desgloses.map((opcion) => (
+                  <SelectItem key={opcion.id} value={opcion.id}>
+                    {opcion.etiqueta}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {desgloseId !== "ninguno" ? (
+              <Button
+                type="button"
+                variant="primaryIcon"
+                size="icon-lg"
+                aria-label="Quitar desglose"
+                title="Quitar desglose"
+                className="est-vtas-desglose-clear-btn"
+                onClick={() => onDesgloseChange("ninguno")}
+              >
+                <Trash2 aria-hidden />
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
       </header>
 
       <div className="flex min-h-0 flex-1 flex-col">
@@ -224,9 +300,53 @@ export default function EstVtasGraficoBarrasMensual({
                   anio != null && serie.length === 12 ? ` ${anio}` : ""
                 }: ${formatearValor(p.valor)}`;
 
+                const tramos = conDesglose
+                  ? ordenHijos
+                      .map((cat) => (p.hijos ?? []).find((hijo) => hijo.id === cat.id))
+                      .filter((hijo): hijo is NonNullable<typeof hijo> => hijo != null && hijo.valor > 0)
+                  : [];
+                let yTramo = PAD.top + plotH;
+
                 return (
                   <g key={`t-${p.clave}`}>
-                    {barH > 0 ? (
+                    {conDesglose && tramos.length > 0 ? (
+                      <>
+                        {tramos.map((hijo, i) => {
+                          const alto = Math.max((hijo.valor / yMax) * plotH, 1);
+                          yTramo -= alto;
+                          const capa = capaDe.get(hijo.id) ?? 0;
+                          return (
+                            <rect
+                              key={hijo.id}
+                              x={barX}
+                              y={yTramo}
+                              width={barW}
+                              height={alto}
+                              rx={i === tramos.length - 1 ? 3 : 0}
+                              ry={i === tramos.length - 1 ? 3 : 0}
+                              className={CAPAS_FILL[capa % CAPAS_FILL.length]}
+                            >
+                              <title>
+                                {p.etiqueta} · {hijo.etiqueta}: {formatearValor(hijo.valor)}
+                              </title>
+                            </rect>
+                          );
+                        })}
+                        {mostrarCifra ? (
+                          <text
+                            x={cx}
+                            y={yTramo - 4}
+                            textAnchor="middle"
+                            dominantBaseline="auto"
+                            className="fill-foreground"
+                            fontSize={9}
+                            fontWeight={600}
+                          >
+                            {formatearValor(p.valor)}
+                          </text>
+                        ) : null}
+                      </>
+                    ) : barH > 0 ? (
                       <>
                         <rect
                           x={barX}
@@ -280,14 +400,30 @@ export default function EstVtasGraficoBarrasMensual({
             ) : null}
           </div>
         )}
-        <div className="mt-1.5 flex shrink-0 items-center justify-center gap-1.5">
-          <span
-            className="inline-block h-2.5 w-1.5 rounded-sm bg-primary"
-            aria-hidden
-          />
-          <span className="text-[9px] font-medium uppercase tracking-wide text-muted-foreground">
-            {leyenda}
-          </span>
+        <div className="mt-1.5 flex shrink-0 flex-wrap items-center justify-center gap-x-2 gap-y-1">
+          {conDesglose ? (
+            ordenHijos.map((hijo) => (
+              <span key={hijo.id} className="inline-flex items-center gap-1" title={hijo.etiqueta}>
+                <span
+                  className={cn(
+                    "inline-block h-2.5 w-1.5 rounded-sm",
+                    CAPAS_BG[hijo.indice % CAPAS_BG.length]
+                  )}
+                  aria-hidden
+                />
+                <span className="text-[9px] font-medium uppercase tracking-wide text-muted-foreground">
+                  {tresLetras(hijo.etiqueta)}
+                </span>
+              </span>
+            ))
+          ) : (
+            <>
+              <span className="inline-block h-2.5 w-1.5 rounded-sm bg-primary" aria-hidden />
+              <span className="text-[9px] font-medium uppercase tracking-wide text-muted-foreground">
+                {leyenda}
+              </span>
+            </>
+          )}
         </div>
       </div>
       {onExpandir ? (

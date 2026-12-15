@@ -144,65 +144,106 @@ const ETIQUETAS_DIA_SEM = ["LUN", "MAR", "MIE", "JUE", "VIE", "SAB", "DOM"] as c
 
 const ETIQUETAS_MES = ["", "ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"] as const;
 
+export type TrozoEjeTiempo = {
+  id: string;
+  etiqueta: string;
+  valor: number;
+};
+
 export type BarraEjeTiempo = {
   clave: number;
   etiqueta: string;
   valor: number;
   marcado: boolean;
+  /** Partes del desglose. Vacío si el gráfico está en SIN DESGLOSE. */
+  hijos?: TrozoEjeTiempo[];
 };
 
-function sumarPorClave(
-  celdas: readonly CeldaVtasPtosCobros[],
-  claveDe: (celda: CeldaVtasPtosCobros) => number,
-  claves: readonly number[]
-): Map<number, number> {
-  const totales = new Map<number, number>();
-  for (const clave of claves) totales.set(clave, 0);
-  for (const celda of celdas) {
-    const clave = claveDe(celda);
-    if (!totales.has(clave)) continue;
-    totales.set(clave, (totales.get(clave) ?? 0) + celda.monto);
+/** Desglose del gráfico de tiempo: todas las dimensiones, más SIN DESGLOSE. */
+export function opcionesDesgloseTiempoVtasPtos(): { value: DesgloseVtasPtos; label: string }[] {
+  return [
+    { value: "ninguno", label: "SIN DESGLOSE" },
+    ...DIMENSIONES_VTAS_PTOS.map((d) => ({ value: d.id, label: d.etiqueta })),
+  ];
+}
+
+function slotsEjeTiempo(
+  eje: EjeTiempoVtas,
+  mesMarca: number | null
+): { clave: number; etiqueta: string; marcado: boolean }[] {
+  if (eje === "diaSem") {
+    return ETIQUETAS_DIA_SEM.map((etiqueta, i) => ({
+      clave: i + 1,
+      etiqueta,
+      marcado: false,
+    }));
   }
-  return totales;
+  if (eje === "diaMes") {
+    return Array.from({ length: 31 }, (_, i) => ({
+      clave: i + 1,
+      etiqueta: String(i + 1),
+      marcado: false,
+    }));
+  }
+  return ETIQUETAS_MES.slice(1).map((etiqueta, i) => ({
+    clave: i + 1,
+    etiqueta,
+    marcado: mesMarca === i + 1,
+  }));
+}
+
+function claveTiempo(celda: CeldaVtasPtosCobros, eje: EjeTiempoVtas): number {
+  if (eje === "diaSem") return celda.diaSemana;
+  if (eje === "diaMes") return celda.dia;
+  return celda.mes;
 }
 
 /**
  * Eje X del gráfico de tiempo. No aplica el mes de la página: suma los años
  * ya filtrados. En MESES, `mesMarca` resalta el mes elegido en el filtro.
+ * `desglose` parte cada barra en esa dimensión.
  */
 export function agruparCeldasPorEjeTiempo(
   celdas: readonly CeldaVtasPtosCobros[],
   eje: EjeTiempoVtas,
-  mesMarca: number | null
+  mesMarca: number | null,
+  desglose: DimensionVtasPtos | null = null,
+  categorias: readonly EstVtasMontoCatItem[] = []
 ): BarraEjeTiempo[] {
-  if (eje === "diaSem") {
-    const totales = sumarPorClave(
-      celdas,
-      (celda) => celda.diaSemana,
-      [1, 2, 3, 4, 5, 6, 7]
-    );
-    return ETIQUETAS_DIA_SEM.map((etiqueta, i) => ({
-      clave: i + 1,
-      etiqueta,
-      valor: Math.round(totales.get(i + 1) ?? 0),
-      marcado: false,
-    }));
+  const slots = slotsEjeTiempo(eje, mesMarca);
+  const valores = new Map<number, number>();
+  const hijos = new Map<number, Map<string, { etiqueta: string; valor: number }>>();
+  for (const slot of slots) {
+    valores.set(slot.clave, 0);
+    hijos.set(slot.clave, new Map());
   }
-  if (eje === "diaMes") {
-    const dias = Array.from({ length: 31 }, (_, i) => i + 1);
-    const totales = sumarPorClave(celdas, (celda) => celda.dia, dias);
-    return dias.map((dia) => ({
-      clave: dia,
-      etiqueta: String(dia),
-      valor: Math.round(totales.get(dia) ?? 0),
-      marcado: false,
-    }));
+  for (const celda of celdas) {
+    const clave = claveTiempo(celda, eje);
+    if (!valores.has(clave)) continue;
+    valores.set(clave, (valores.get(clave) ?? 0) + celda.monto);
+    if (!desglose) continue;
+    const parte = claveDimension(celda, desglose, categorias);
+    const mapa = hijos.get(clave);
+    if (!mapa) continue;
+    const actual = mapa.get(parte.id) ?? { etiqueta: parte.etiqueta, valor: 0 };
+    actual.valor += celda.monto;
+    mapa.set(parte.id, actual);
   }
-  return agruparMontosPorMes(celdas).map((punto) => ({
-    clave: punto.mes,
-    etiqueta: ETIQUETAS_MES[punto.mes] ?? String(punto.mes),
-    valor: punto.monto,
-    marcado: mesMarca === punto.mes,
+  return slots.map((slot) => ({
+    ...slot,
+    valor: Math.round((valores.get(slot.clave) ?? 0) * 100) / 100,
+    hijos: desglose
+      ? [...(hijos.get(slot.clave)?.entries() ?? [])]
+          .map(([id, hijo]) => ({
+            id,
+            etiqueta: hijo.etiqueta,
+            valor: Math.round(hijo.valor * 100) / 100,
+          }))
+          .filter((hijo) => hijo.valor !== 0)
+          .sort(
+            (a, b) => b.valor - a.valor || a.etiqueta.localeCompare(b.etiqueta, "es", { sensitivity: "base" })
+          )
+      : undefined,
   }));
 }
 

@@ -110,7 +110,7 @@ const TIPOS_VENTA = [
 ] as const;
 
 /**
- * Unidades vendidas por sucursal, mes y producto.
+ * Unidades vendidas por sucursal, día y producto.
  * Suma `cantidad` de las líneas de comprobantes autorizados (factura y NC, fiscal o no).
  * La NC resta. Misma canasta y piso de fecha que las ventas del balance.
  */
@@ -144,16 +144,21 @@ export async function listarVentasEstVtas(): Promise<EstVtasVentaItem[]> {
       const signo = esFacturaTipoNotaCredito(row.tipoComprobante) ? -1 : 1;
       const anio = row.fecha.getUTCFullYear();
       const mes = row.fecha.getUTCMonth() + 1;
+      const dia = row.fecha.getUTCDate();
+      const diaUtc = row.fecha.getUTCDay();
+      const diaSemana = diaUtc === 0 ? 7 : diaUtc;
       for (const item of row.items) {
         const codTienda = item.codTienda.trim();
         if (codTienda === "") continue;
         const aporte = signo * cantidadDesdePrisma(item.cantidad);
         if (aporte === 0) continue;
-        const clave = `${sucursalId}|${anio}|${mes}|${codTienda}`;
+        const clave = `${sucursalId}|${anio}|${mes}|${dia}|${codTienda}`;
         const actual = porClave.get(clave) ?? {
           sucursalId,
           mes,
           anio,
+          dia,
+          diaSemana,
           codTienda,
           vtasEnUn: 0,
         };

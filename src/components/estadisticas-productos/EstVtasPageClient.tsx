@@ -33,14 +33,17 @@ import { filterItemsBySelectSearch } from "@/lib/selectSearch";
 import SelectSearchInput from "@/components/shared/SelectSearchInput";
 import {
   agregarTopProductos,
-  agregarUnidadesMensualesAnio,
   agregarUnidadesPorDobleDimension,
+  agregarUnidadesPorEjeTiempo,
   agregarUnidadesPorEjeY,
   filtroProductoDesdeDimension,
+  type EjeTiempoUnidades,
 } from "@/lib/estVtasAgregar";
+import { EJES_TIEMPO_VTAS } from "@/lib/estVtasIva";
 import {
   esEstVtasEjeY,
   esEstVtasTipoEnConstruccion,
+  opcionesDesgloseTiempoEstVtas,
   etiquetaEstVtasTipoEnConstruccion,
   opcionesDimensionEstVtas,
   type EstVtasDesglose,
@@ -210,6 +213,9 @@ export default function EstVtasPageClient({
   );
   /** Columna 3: unidades por mes, o el Top 10. */
   const [graficoColumna3, setGraficoColumna3] = useState<"mes" | "top">("mes");
+  const [ejeTiempo, setEjeTiempo] = useState<EjeTiempoUnidades>("meses");
+  const [desgloseTiempo, setDesgloseTiempo] = useState<EstVtasDesglose>("ninguno");
+  const [tiempoExpandido, setTiempoExpandido] = useState(false);
   const [qDebounced, setQDebounced] = useState("");
 
   const periodosConVentas = useMemo(() => {
@@ -786,9 +792,8 @@ export default function EstVtasPageClient({
       ? seleccionProductoTop
       : null;
 
-  const puntosMensuales = useMemo(() => {
-    // G3: ENE…DIC; respeta años seleccionados; ignora filtro Mes de página.
-    return agregarUnidadesMensualesAnio({
+  const barrasTiempo = useMemo(() => {
+    return agregarUnidadesPorEjeTiempo({
       productosFiltrados: filasFiltradas,
       ventas,
       sucursalId: sucursalIdColumna3,
@@ -796,6 +801,10 @@ export default function EstVtasPageClient({
       anios: filtAnios,
       filtros: filtrosColumna3,
       codTienda: seleccionProductoTopValida,
+      eje: ejeTiempo,
+      mesMarca: filtMeses.length === 1 ? filtMeses[0]! : null,
+      desglose:
+        desgloseTiempo !== "ninguno" && esEstVtasEjeY(desgloseTiempo) ? desgloseTiempo : null,
     });
   }, [
     filasFiltradas,
@@ -803,8 +812,11 @@ export default function EstVtasPageClient({
     sucursalIdColumna3,
     modoUnidad,
     filtAnios,
+    filtMeses,
     filtrosColumna3,
     seleccionProductoTopValida,
+    ejeTiempo,
+    desgloseTiempo,
   ]);
 
   function handleDimension1Change(dim: EstVtasDimensionGrafico) {
@@ -1297,7 +1309,7 @@ export default function EstVtasPageClient({
           </p>
         </section>
       ) : (
-      <div className="flex min-h-0 flex-1 gap-4 overflow-hidden">
+      <div className="relative flex min-h-0 flex-1 gap-4 overflow-hidden">
         <EstVtasGraficoVarianteBarras
           barras={barrasCategoria1}
           grupos={gruposGrafico1}
@@ -1347,10 +1359,30 @@ export default function EstVtasPageClient({
         <div className="relative flex h-full max-h-full min-w-0 flex-1 self-start">
           {graficoColumna3 === "mes" ? (
             <EstVtasGraficoBarrasMensual
-              puntos={puntosMensuales}
+              puntos={[]}
+              barras={barrasTiempo}
               anio={filtAnios.length === 1 ? filtAnios[0]! : null}
-              mesMarca={filtMeses.length === 1 ? filtMeses[0]! : null}
               sinVentasCargadas={ventas.length === 0}
+              ejes={EJES_TIEMPO_VTAS}
+              ejeId={ejeTiempo}
+              onEjeChange={(id) => {
+                const eje = EJES_TIEMPO_VTAS.find((item) => item.id === id);
+                if (eje) setEjeTiempo(eje.id);
+              }}
+              desgloses={opcionesDesgloseTiempoEstVtas().map((opcion) => ({
+                id: opcion.value,
+                etiqueta: opcion.label,
+              }))}
+              desgloseId={desgloseTiempo}
+              onDesgloseChange={(id) => {
+                if (id === "ninguno") {
+                  setDesgloseTiempo("ninguno");
+                  return;
+                }
+                if (esEstVtasEjeY(id as EstVtasDimensionGrafico)) setDesgloseTiempo(id as EstVtasDesglose);
+              }}
+              onExpandir={() => setTiempoExpandido((actual) => !actual)}
+              expandido={false}
               className="h-full max-h-full w-full min-w-0"
             />
           ) : (
@@ -1379,6 +1411,37 @@ export default function EstVtasPageClient({
             {graficoColumna3 === "mes" ? "Top 10" : "Por mes"}
           </Button>
         </div>
+        {tiempoExpandido && graficoColumna3 === "mes" ? (
+          <div className="absolute inset-0 z-20 flex bg-background">
+            <EstVtasGraficoBarrasMensual
+              puntos={[]}
+              barras={barrasTiempo}
+              anio={filtAnios.length === 1 ? filtAnios[0]! : null}
+              sinVentasCargadas={ventas.length === 0}
+              ejes={EJES_TIEMPO_VTAS}
+              ejeId={ejeTiempo}
+              onEjeChange={(id) => {
+                const eje = EJES_TIEMPO_VTAS.find((item) => item.id === id);
+                if (eje) setEjeTiempo(eje.id);
+              }}
+              desgloses={opcionesDesgloseTiempoEstVtas().map((opcion) => ({
+                id: opcion.value,
+                etiqueta: opcion.label,
+              }))}
+              desgloseId={desgloseTiempo}
+              onDesgloseChange={(id) => {
+                if (id === "ninguno") {
+                  setDesgloseTiempo("ninguno");
+                  return;
+                }
+                if (esEstVtasEjeY(id as EstVtasDimensionGrafico)) setDesgloseTiempo(id as EstVtasDesglose);
+              }}
+              onExpandir={() => setTiempoExpandido(false)}
+              expandido
+              className="h-full min-h-0 w-full flex-1"
+            />
+          </div>
+        ) : null}
       </div>
       )}
     </ClassicFilteredTableLayout>

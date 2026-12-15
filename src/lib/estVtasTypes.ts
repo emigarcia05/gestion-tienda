@@ -76,6 +76,11 @@ const EST_VTAS_DESGLOSE_NINGUNO = {
   label: "SIN DESGLOSE",
 };
 
+/** Desglose del gráfico de tiempo: SIN DESGLOSE y todas las dimensiones de producto. */
+export function opcionesDesgloseTiempoEstVtas(): readonly { value: EstVtasDesglose; label: string }[] {
+  return [EST_VTAS_DESGLOSE_NINGUNO, ...EST_VTAS_DIMENSION_OPTIONS];
+}
+
 /** Opciones de desglose excluyendo la dimensión ya elegida (sin repetir). */
 export function opcionesDesgloseEstVtas(
   dimension: EstVtasDimensionGrafico
@@ -108,6 +113,10 @@ export type EstVtasVentaItem = {
   sucursalId: string;
   mes: number;
   anio: number;
+  /** Día del mes (1–31), en fecha UTC del comprobante. */
+  dia: number;
+  /** 1 = lunes … 7 = domingo. */
+  diaSemana: number;
   codTienda: string;
   vtasEnUn: number;
 };

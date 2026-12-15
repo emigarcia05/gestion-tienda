@@ -18,7 +18,6 @@ const SIN_PRESENTACION = "SIN PRESENTACION";
 const SIN_COLOR = "SIN COLOR";
 const SIN_TERMINACION = "SIN TERMINACION";
 const SIN_MARCA = "SIN MARCA";
-const SIN_LINEA = "SIN LINEA";
 const SIN_RUBRO = "SIN RUBRO";
 const SIN_SUB_RUBRO = "SIN SUB RUBRO";
 
@@ -439,6 +438,113 @@ export function agregarUnidadesMensualesAnio(params: {
     const mes = i + 1;
     return { mes, unidades: totales.get(mes) ?? 0 };
   });
+}
+
+const ETIQUETAS_DIA_SEM_UN = ["LUN", "MAR", "MIE", "JUE", "VIE", "SAB", "DOM"] as const;
+const ETIQUETAS_MES_UN = [
+  "",
+  "ENE",
+  "FEB",
+  "MAR",
+  "ABR",
+  "MAY",
+  "JUN",
+  "JUL",
+  "AGO",
+  "SEP",
+  "OCT",
+  "NOV",
+  "DIC",
+] as const;
+
+export type EjeTiempoUnidades = "diaSem" | "diaMes" | "meses";
+
+export type BarraUnidadesTiempo = {
+  clave: number;
+  etiqueta: string;
+  valor: number;
+  marcado: boolean;
+  hijos?: { id: string; etiqueta: string; valor: number }[];
+};
+
+/**
+ * Eje X del gráfico de tiempo de Vtas por Prod. Ignora el mes de la página.
+ * En `meses`, `mesMarca` resalta el mes elegido en el filtro.
+ */
+export function agregarUnidadesPorEjeTiempo(
+  params: {
+    productosFiltrados: EstVtasProductoItem[];
+    ventas: EstVtasVentaItem[];
+    sucursalId: string;
+    modoUnidad: EstVtasModoUnidad;
+    anios?: readonly number[] | null;
+    filtros?: EstVtasFiltroDimension[] | null;
+    codTienda?: string | null;
+    eje: EjeTiempoUnidades;
+    mesMarca: number | null;
+    /** Dimensión de producto que parte cada barra. `null` = sin desglose. */
+    desglose?: EstVtasEjeY | null;
+  }
+): BarraUnidadesTiempo[] {
+  const aniosFiltro =
+    params.anios != null && params.anios.length > 0 ? params.anios : null;
+  let productos = aplicarFiltrosDimension(params.productosFiltrados, params.filtros);
+  if (params.codTienda) {
+    productos = productos.filter((p) => p.codTienda === params.codTienda);
+  }
+  const porCod = new Map(productos.map((p) => [p.codTienda, p] as const));
+  const claves =
+    params.eje === "diaSem"
+      ? [1, 2, 3, 4, 5, 6, 7]
+      : params.eje === "diaMes"
+        ? Array.from({ length: 31 }, (_, i) => i + 1)
+        : Array.from({ length: 12 }, (_, i) => i + 1);
+  const totales = new Map<number, number>();
+  const hijos = new Map<number, Map<string, number>>();
+  for (const clave of claves) {
+    totales.set(clave, 0);
+    hijos.set(clave, new Map());
+  }
+
+  if (porCod.size > 0) {
+    for (const v of params.ventas) {
+      if (aniosFiltro != null && !aniosFiltro.includes(v.anio)) continue;
+      if (params.sucursalId !== FILTRO_TODOS && v.sucursalId !== params.sucursalId) continue;
+      const prod = porCod.get(v.codTienda);
+      if (!prod) continue;
+      const clave =
+        params.eje === "diaSem" ? v.diaSemana : params.eje === "diaMes" ? v.dia : v.mes;
+      if (!totales.has(clave)) continue;
+      const factor = params.modoUnidad === "suma" ? prod.factorSuma : 1;
+      const aporte = v.vtasEnUn * factor;
+      totales.set(clave, (totales.get(clave) ?? 0) + aporte);
+      if (!params.desglose) continue;
+      const etiqueta = etiquetaEjeYProducto(prod, params.desglose);
+      const mapa = hijos.get(clave);
+      if (!mapa) continue;
+      mapa.set(etiqueta, (mapa.get(etiqueta) ?? 0) + aporte);
+    }
+  }
+
+  function barra(clave: number, etiqueta: string, marcado: boolean): BarraUnidadesTiempo {
+    const partes = params.desglose
+      ? [...(hijos.get(clave)?.entries() ?? [])]
+          .map(([id, valor]) => ({ id, etiqueta: id, valor }))
+          .filter((hijo) => hijo.valor !== 0)
+          .sort(
+            (a, b) => b.valor - a.valor || a.etiqueta.localeCompare(b.etiqueta, "es", { sensitivity: "base" })
+          )
+      : undefined;
+    return { clave, etiqueta, valor: totales.get(clave) ?? 0, marcado, hijos: partes };
+  }
+
+  if (params.eje === "diaSem") {
+    return ETIQUETAS_DIA_SEM_UN.map((etiqueta, i) => barra(i + 1, etiqueta, false));
+  }
+  if (params.eje === "diaMes") {
+    return claves.map((dia) => barra(dia, String(dia), false));
+  }
+  return claves.map((mes) => barra(mes, ETIQUETAS_MES_UN[mes] ?? String(mes), params.mesMarca === mes));
 }
 
 /**
