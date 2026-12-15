@@ -2868,6 +2868,23 @@ model FinAnaMcMarcacion {
   @@map("fin_ana_mc_marcacion")
 }
 
+/**
+ * Categorías de monto de venta para el filtro MONTO VTA (Vtas, Ptos y Cobros).
+ * Rango `[desde, hasta)` en pesos enteros: el monto igual a `hasta` cae en la
+ * categoría cuyo `desde` es ese valor. CHECK `est_vtas_monto_cat_rango_check`.
+ */
+model EstVtasMontoCat {
+  id        String   @id @default(cuid())
+  nombre    String   @unique(map: "est_vtas_monto_cat_nombre_key") @db.VarChar(80)
+  desde     Int
+  hasta     Int
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([desde], map: "est_vtas_monto_cat_desde_idx")
+  @@map("est_vtas_monto_cat")
+}
+
 // ─── Marketing · Publicaciones (catálogos + hechos) ────────────────────────
 
 /**

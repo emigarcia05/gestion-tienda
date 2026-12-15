@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Tags } from "lucide-react";
 import { toast } from "sonner";
 import FilterBar, {
   FILTER_SELECT_WRAPPER_CLASS,
@@ -12,8 +12,11 @@ import FilterBar, {
 } from "@/components/FilterBar";
 import EstVtasGraficoBarrasMensual from "@/components/estadisticas-productos/EstVtasGraficoBarrasMensual";
 import EstVtasPtosCobrosGrafico from "@/components/estadisticas-productos/EstVtasPtosCobrosGrafico";
+import GestionarCatMontoVtasModal from "@/components/estadisticas-productos/GestionarCatMontoVtasModal";
 import ClassicFilteredTableLayout from "@/components/shared/ClassicFilteredTableLayout";
+import FiltroMultiSelect, { type FiltroMultiSelectOpcion } from "@/components/shared/FiltroMultiSelect";
 import SelectSearchInput from "@/components/shared/SelectSearchInput";
+import ToolbarActionButton from "@/components/shared/ToolbarActionButton";
 import {
   Select,
   SelectContent,
@@ -29,14 +32,19 @@ import {
 } from "@/lib/estPorProdPeriodo";
 import { fmtCx } from "@/lib/balCxMercVend";
 import {
+  agruparCeldasPorDesglose,
   agruparCeldasVtasPtos,
   agruparMontosPorMes,
   celdaCoincideDimension,
   dimensionLibreVtasPtos,
   filtrarCeldasVtasPtos,
   type CeldaVtasPtosCobros,
+  type DesgloseVtasPtos,
   type DimensionVtasPtos,
+  type SeleccionDesgloseVtasPtos,
 } from "@/lib/estVtasIva";
+import { pruneSelected } from "@/lib/estFiltrosMulti";
+import { etiquetaRangoMontoVenta, type EstVtasMontoCatItem } from "@/lib/estVtasMontoCat";
 import { filterItemsBySelectSearch } from "@/lib/selectSearch";
 import { cn } from "@/lib/utils";
 
@@ -47,11 +55,33 @@ const MESES_CALENDARIO: { valor: number; etiqueta: string }[] = Array.from({ len
   return { valor, etiqueta: etiquetaMesEstPorProd(valor).toLocaleUpperCase("es-AR") };
 });
 
+const OPCIONES_IVA: readonly FiltroMultiSelectOpcion[] = [
+  { value: "si", label: "SI" },
+  { value: "no", label: "NO" },
+];
+
 interface Props {
   celdas: CeldaVtasPtosCobros[];
   sucursales: SucursalEstOption[];
+  categoriasMonto: EstVtasMontoCatItem[];
+  esEditor: boolean;
   mesActual: number;
   anioActual: number;
+}
+
+function opcionesDistintas(
+  celdas: readonly CeldaVtasPtosCobros[],
+  idDe: (celda: CeldaVtasPtosCobros) => string,
+  etiquetaDe: (celda: CeldaVtasPtosCobros) => string
+): FiltroMultiSelectOpcion[] {
+  const porId = new Map<string, string>();
+  for (const celda of celdas) {
+    const id = idDe(celda);
+    if (!porId.has(id)) porId.set(id, etiquetaDe(celda));
+  }
+  return [...porId.entries()]
+    .map(([value, label]) => ({ value, label }))
+    .sort((a, b) => a.label.localeCompare(b.label, "es", { sensitivity: "base" }));
 }
 
 function mismosNumeros(a: number[], b: number[]): boolean {
@@ -80,15 +110,29 @@ function etiquetaMesesSeleccionados(mesesSel: number[]): string {
 export default function EstVtasPtosCobrosPageClient({
   celdas,
   sucursales,
+  categoriasMonto,
+  esEditor,
   mesActual,
   anioActual,
 }: Props) {
   const [filtSucursalId, setFiltSucursalId] = useState(FILTRO_TODOS);
   const [filtAnios, setFiltAnios] = useState<number[]>([anioActual]);
   const [filtMeses, setFiltMeses] = useState<number[]>([mesActual]);
+  const [filtFormaPagoHabilitada, setFiltFormaPagoHabilitada] = useState<"si" | "no">("si");
+  const [filtFormaPago, setFiltFormaPago] = useState<string[]>([]);
+  const [filtCuota, setFiltCuota] = useState<string[]>([]);
+  const [filtIva, setFiltIva] = useState<string[]>([]);
+  const [filtMonto, setFiltMonto] = useState<string[]>([]);
+  const [categorias, setCategorias] = useState(categoriasMonto);
+  const [gestionarMontoOpen, setGestionarMontoOpen] = useState(false);
   const [dimension1, setDimension1] = useState<DimensionVtasPtos>("iva");
   const [dimension2, setDimension2] = useState<DimensionVtasPtos>("ptoVta");
+  const [desglose1, setDesglose1] = useState<DesgloseVtasPtos>("ninguno");
+  const [desglose2, setDesglose2] = useState<DesgloseVtasPtos>("ninguno");
   const [seleccion1, setSeleccion1] = useState<string | null>(null);
+  const [seleccionDesglose1, setSeleccionDesglose1] = useState<SeleccionDesgloseVtasPtos | null>(null);
+  const [seleccion2, setSeleccion2] = useState<string | null>(null);
+  const [seleccionDesglose2, setSeleccionDesglose2] = useState<SeleccionDesgloseVtasPtos | null>(null);
   const [aniosOpen, setAniosOpen] = useState(false);
   const [mesesOpen, setMesesOpen] = useState(false);
   const [aniosQuery, setAniosQuery] = useState("");
@@ -158,58 +202,279 @@ export default function EstVtasPtosCobrosPageClient({
     setFiltMeses(tiene ? filtMeses.filter((m) => m !== mesValor) : [...filtMeses, mesValor]);
   }
 
-  const celdasFiltradas = useMemo(
+  useEffect(() => {
+    setCategorias(categoriasMonto);
+  }, [categoriasMonto]);
+
+  const celdasPeriodo = useMemo(
     () =>
       filtrarCeldasVtasPtos(celdas, {
         sucursalId: filtSucursalId === FILTRO_TODOS ? null : filtSucursalId,
         anios: filtAnios,
         meses: filtMeses,
+        formaPagoHabilitada: filtFormaPagoHabilitada === "si",
       }),
-    [celdas, filtSucursalId, filtAnios, filtMeses]
+    [celdas, filtSucursalId, filtAnios, filtMeses, filtFormaPagoHabilitada]
   );
+
+  const opcionesFormaPago = useMemo(
+    () => opcionesDistintas(celdasPeriodo, (celda) => celda.formaPagoId, (celda) => celda.formaPago),
+    [celdasPeriodo]
+  );
+  const opcionesCuota = useMemo(
+    () => opcionesDistintas(celdasPeriodo, (celda) => celda.cuotaId, (celda) => celda.cuota),
+    [celdasPeriodo]
+  );
+  const opcionesMonto = useMemo(
+    () =>
+      categorias.map((cat) => ({
+        value: cat.id,
+        label: `${cat.nombre} · ${etiquetaRangoMontoVenta(cat.desde, cat.hasta)}`,
+      })),
+    [categorias]
+  );
+  const formaPagoAplicada = useMemo(
+    () => pruneSelected(filtFormaPago, opcionesFormaPago.map((opcion) => opcion.value)),
+    [filtFormaPago, opcionesFormaPago]
+  );
+  const cuotaAplicada = useMemo(
+    () => pruneSelected(filtCuota, opcionesCuota.map((opcion) => opcion.value)),
+    [filtCuota, opcionesCuota]
+  );
+  const montoAplicado = useMemo(
+    () => pruneSelected(filtMonto, opcionesMonto.map((opcion) => opcion.value)),
+    [filtMonto, opcionesMonto]
+  );
+  const rangosMonto = useMemo(
+    () =>
+      categorias
+        .filter((cat) => montoAplicado.includes(cat.id))
+        .map((cat) => ({ desde: cat.desde, hasta: cat.hasta })),
+    [categorias, montoAplicado]
+  );
+
+  const celdasFiltradas = useMemo(
+    () =>
+      filtrarCeldasVtasPtos(celdasPeriodo, {
+        sucursalId: null,
+        anios: [],
+        meses: [],
+        formaPagoIds: formaPagoAplicada,
+        cuotaIds: cuotaAplicada,
+        ivas: filtIva.filter((valor): valor is "si" | "no" => valor === "si" || valor === "no"),
+        rangosMonto,
+      }),
+    [celdasPeriodo, formaPagoAplicada, cuotaAplicada, filtIva, rangosMonto]
+  );
+
+  const desglose1Efectivo: DesgloseVtasPtos = desglose1 === dimension1 ? "ninguno" : desglose1;
+  const ocupadasGrafico1: DimensionVtasPtos[] =
+    desglose1Efectivo === "ninguno" ? [dimension1] : [dimension1, desglose1Efectivo];
+  const dimension2Efectiva = ocupadasGrafico1.includes(dimension2)
+    ? dimensionLibreVtasPtos(ocupadasGrafico1)
+    : dimension2;
+  const desglose2Efectivo: DesgloseVtasPtos =
+    desglose2 !== "ninguno" &&
+    desglose2 !== dimension2Efectiva &&
+    !ocupadasGrafico1.includes(desglose2)
+      ? desglose2
+      : "ninguno";
 
   const barras1 = useMemo(
     () => agruparCeldasVtasPtos(celdasFiltradas, dimension1),
     [celdasFiltradas, dimension1]
   );
-  const seleccionValida = barras1.some((barra) => barra.id === seleccion1) ? seleccion1 : null;
+  const grupos1 = useMemo(
+    () =>
+      desglose1Efectivo === "ninguno"
+        ? null
+        : agruparCeldasPorDesglose(celdasFiltradas, dimension1, desglose1Efectivo),
+    [celdasFiltradas, dimension1, desglose1Efectivo]
+  );
+  const seleccionValida =
+    seleccion1 == null
+      ? null
+      : grupos1
+        ? grupos1.some((grupo) => grupo.id === seleccion1)
+          ? seleccion1
+          : null
+        : barras1.some((barra) => barra.id === seleccion1)
+          ? seleccion1
+          : null;
+  const seleccionDesglose1Valida =
+    grupos1 && seleccionDesglose1 && seleccionValida === seleccionDesglose1.categoriaId
+      ? grupos1
+          .find((grupo) => grupo.id === seleccionDesglose1.categoriaId)
+          ?.hijos.some((hijo) => hijo.id === seleccionDesglose1.hijoId)
+        ? seleccionDesglose1
+        : null
+      : null;
   const total1 = barras1.reduce((suma, barra) => suma + barra.monto, 0);
   const celdasGrafico2 = useMemo(() => {
     if (seleccionValida == null) return [];
-    return celdasFiltradas.filter((celda) =>
-      celdaCoincideDimension(celda, dimension1, seleccionValida)
-    );
-  }, [celdasFiltradas, dimension1, seleccionValida]);
+    return celdasFiltradas.filter((celda) => {
+      if (!celdaCoincideDimension(celda, dimension1, seleccionValida)) return false;
+      if (seleccionDesglose1Valida && desglose1Efectivo !== "ninguno") {
+        return celdaCoincideDimension(celda, desglose1Efectivo, seleccionDesglose1Valida.hijoId);
+      }
+      return true;
+    });
+  }, [celdasFiltradas, dimension1, seleccionValida, seleccionDesglose1Valida, desglose1Efectivo]);
+  const barras2 = useMemo(
+    () => (seleccionValida == null ? [] : agruparCeldasVtasPtos(celdasGrafico2, dimension2Efectiva)),
+    [celdasGrafico2, dimension2Efectiva, seleccionValida]
+  );
+  const grupos2 = useMemo(
+    () =>
+      seleccionValida == null || desglose2Efectivo === "ninguno"
+        ? null
+        : agruparCeldasPorDesglose(celdasGrafico2, dimension2Efectiva, desglose2Efectivo),
+    [celdasGrafico2, dimension2Efectiva, desglose2Efectivo, seleccionValida]
+  );
+  const seleccion2Valida =
+    seleccion2 == null
+      ? null
+      : grupos2
+        ? grupos2.some((grupo) => grupo.id === seleccion2)
+          ? seleccion2
+          : null
+        : barras2.some((barra) => barra.id === seleccion2)
+          ? seleccion2
+          : null;
+  const seleccionDesglose2Valida =
+    grupos2 && seleccionDesglose2 && seleccion2Valida === seleccionDesglose2.categoriaId
+      ? grupos2
+          .find((grupo) => grupo.id === seleccionDesglose2.categoriaId)
+          ?.hijos.some((hijo) => hijo.id === seleccionDesglose2.hijoId)
+        ? seleccionDesglose2
+        : null
+      : null;
+  const total2 = barras2.reduce((suma, barra) => suma + barra.monto, 0);
   const puntosMes = useMemo(() => {
     const base = filtrarCeldasVtasPtos(celdas, {
       sucursalId: filtSucursalId === FILTRO_TODOS ? null : filtSucursalId,
       anios: filtAnios,
       meses: [],
+      formaPagoHabilitada: filtFormaPagoHabilitada === "si",
+      formaPagoIds: formaPagoAplicada,
+      cuotaIds: cuotaAplicada,
+      ivas: filtIva.filter((valor): valor is "si" | "no" => valor === "si" || valor === "no"),
+      rangosMonto,
     });
-    const acotadas =
-      seleccionValida == null
-        ? base
-        : base.filter((celda) => celdaCoincideDimension(celda, dimension1, seleccionValida));
+    const acotadas = base.filter((celda) => {
+      if (seleccionValida != null && !celdaCoincideDimension(celda, dimension1, seleccionValida)) {
+        return false;
+      }
+      if (
+        seleccionDesglose1Valida &&
+        desglose1Efectivo !== "ninguno" &&
+        !celdaCoincideDimension(celda, desglose1Efectivo, seleccionDesglose1Valida.hijoId)
+      ) {
+        return false;
+      }
+      if (
+        seleccion2Valida != null &&
+        !celdaCoincideDimension(celda, dimension2Efectiva, seleccion2Valida)
+      ) {
+        return false;
+      }
+      if (
+        seleccionDesglose2Valida &&
+        desglose2Efectivo !== "ninguno" &&
+        !celdaCoincideDimension(celda, desglose2Efectivo, seleccionDesglose2Valida.hijoId)
+      ) {
+        return false;
+      }
+      return true;
+    });
     return agruparMontosPorMes(acotadas).map((punto) => ({
       mes: punto.mes,
       unidades: punto.monto,
     }));
-  }, [celdas, filtSucursalId, filtAnios, dimension1, seleccionValida]);
-  const barras2 = useMemo(
-    () => (seleccionValida == null ? [] : agruparCeldasVtasPtos(celdasGrafico2, dimension2)),
-    [celdasGrafico2, dimension2, seleccionValida]
-  );
-  const total2 = barras2.reduce((suma, barra) => suma + barra.monto, 0);
+  }, [
+    celdas,
+    filtSucursalId,
+    filtFormaPagoHabilitada,
+    formaPagoAplicada,
+    cuotaAplicada,
+    filtIva,
+    rangosMonto,
+    filtAnios,
+    dimension1,
+    desglose1Efectivo,
+    seleccionValida,
+    seleccionDesglose1Valida,
+    dimension2Efectiva,
+    desglose2Efectivo,
+    seleccion2Valida,
+    seleccionDesglose2Valida,
+  ]);
+
+  function limpiarSeleccionGrafico2() {
+    setSeleccion2(null);
+    setSeleccionDesglose2(null);
+  }
 
   function cambiarDimension1(siguiente: DimensionVtasPtos) {
     setDimension1(siguiente);
     setSeleccion1(null);
-    if (siguiente === dimension2) setDimension2(dimensionLibreVtasPtos(siguiente));
+    setSeleccionDesglose1(null);
+    limpiarSeleccionGrafico2();
+    const desglose = desglose1 === siguiente ? "ninguno" : desglose1;
+    if (desglose1 === siguiente) setDesglose1("ninguno");
+    const ocupadas: DimensionVtasPtos[] = desglose === "ninguno" ? [siguiente] : [siguiente, desglose];
+    if (ocupadas.includes(dimension2)) setDimension2(dimensionLibreVtasPtos(ocupadas));
+    if (desglose2 !== "ninguno" && ocupadas.includes(desglose2)) setDesglose2("ninguno");
+  }
+
+  function cambiarDesglose1(siguiente: DesgloseVtasPtos) {
+    const desglose = siguiente === dimension1 ? "ninguno" : siguiente;
+    setDesglose1(desglose);
+    setSeleccion1(null);
+    setSeleccionDesglose1(null);
+    limpiarSeleccionGrafico2();
+    if (desglose !== "ninguno" && desglose === dimension2) {
+      setDimension2(dimensionLibreVtasPtos([dimension1, desglose]));
+    }
+    if (desglose !== "ninguno" && desglose === desglose2) setDesglose2("ninguno");
   }
 
   function cambiarDimension2(siguiente: DimensionVtasPtos) {
-    if (siguiente === dimension1) return;
+    if (ocupadasGrafico1.includes(siguiente)) return;
     setDimension2(siguiente);
+    if (desglose2 === siguiente) setDesglose2("ninguno");
+    limpiarSeleccionGrafico2();
+  }
+
+  function cambiarDesglose2(siguiente: DesgloseVtasPtos) {
+    const desglose =
+      siguiente !== "ninguno" && (siguiente === dimension2Efectiva || ocupadasGrafico1.includes(siguiente))
+        ? "ninguno"
+        : siguiente;
+    setDesglose2(desglose);
+    limpiarSeleccionGrafico2();
+  }
+
+  function elegirBarra1(id: string) {
+    setSeleccion1((actual) => (actual === id ? null : id));
+    setSeleccionDesglose1(null);
+    limpiarSeleccionGrafico2();
+  }
+
+  function elegirDesglose1(sel: SeleccionDesgloseVtasPtos | null) {
+    setSeleccionDesglose1(sel);
+    setSeleccion1(sel?.categoriaId ?? null);
+    limpiarSeleccionGrafico2();
+  }
+
+  function elegirBarra2(id: string) {
+    setSeleccion2((actual) => (actual === id ? null : id));
+    setSeleccionDesglose2(null);
+  }
+
+  function elegirDesglose2(sel: SeleccionDesgloseVtasPtos | null) {
+    setSeleccionDesglose2(sel);
+    setSeleccion2(sel?.categoriaId ?? null);
   }
 
   return (
@@ -217,6 +482,13 @@ export default function EstVtasPtosCobrosPageClient({
       title="ESTADÍSTICAS"
       subtitle="Vtas, Ptos y Cobros"
       contentWidth="full"
+      actions={
+        <ToolbarActionButton
+          label="Gestionar Cat. Monto Vtas"
+          icon={<Tags />}
+          onClick={() => setGestionarMontoOpen(true)}
+        />
+      }
       filters={
         <FilterBar className="filtros-contenedor-tienda bg-card">
           <FilterRowSelection className="w-full min-w-0">
@@ -385,6 +657,84 @@ export default function EstVtasPtosCobrosPageClient({
                 </div>
               </FiltroIndividualContainer>
             </FilaFiltrosDesplegables>
+            <FilaFiltrosDesplegables columnas={7}>
+              <FiltroIndividualContainer
+                className={FILTER_SELECT_WRAPPER_CLASS}
+                activo={filtFormaPagoHabilitada !== "si"}
+                onLimpiar={() => setFiltFormaPagoHabilitada("si")}
+              >
+                <Select
+                  value={filtFormaPagoHabilitada}
+                  onValueChange={(valor) => {
+                    if (valor === "si" || valor === "no") setFiltFormaPagoHabilitada(valor);
+                  }}
+                >
+                  <SelectTrigger className="input-filtro-unificado" aria-label="Forma de pago habilitada">
+                    <SelectValue placeholder="FORMA DE PAGO HABILITADA" />
+                  </SelectTrigger>
+                  <SelectContent position="popper" side="bottom" align="start" className="select-content-filtro">
+                    <SelectItem value="si">SI</SelectItem>
+                    <SelectItem value="no">NO</SelectItem>
+                  </SelectContent>
+                </Select>
+              </FiltroIndividualContainer>
+
+              <FiltroIndividualContainer
+                className={cn(FILTER_SELECT_WRAPPER_CLASS, "relative")}
+                activo={formaPagoAplicada.length > 0}
+                onLimpiar={() => setFiltFormaPago([])}
+              >
+                <FiltroMultiSelect
+                  opciones={opcionesFormaPago}
+                  selected={formaPagoAplicada}
+                  onChange={setFiltFormaPago}
+                  placeholder="FORMA PAGO"
+                  ariaLabel="Forma de pago"
+                />
+              </FiltroIndividualContainer>
+
+              <FiltroIndividualContainer
+                className={cn(FILTER_SELECT_WRAPPER_CLASS, "relative")}
+                activo={cuotaAplicada.length > 0}
+                onLimpiar={() => setFiltCuota([])}
+              >
+                <FiltroMultiSelect
+                  opciones={opcionesCuota}
+                  selected={cuotaAplicada}
+                  onChange={setFiltCuota}
+                  placeholder="CUOTA"
+                  ariaLabel="Cuota"
+                />
+              </FiltroIndividualContainer>
+
+              <FiltroIndividualContainer
+                className={cn(FILTER_SELECT_WRAPPER_CLASS, "relative")}
+                activo={filtIva.length > 0}
+                onLimpiar={() => setFiltIva([])}
+              >
+                <FiltroMultiSelect
+                  opciones={OPCIONES_IVA}
+                  selected={filtIva}
+                  onChange={setFiltIva}
+                  placeholder="IVA"
+                  ariaLabel="IVA"
+                />
+              </FiltroIndividualContainer>
+
+              <FiltroIndividualContainer
+                className={cn(FILTER_SELECT_WRAPPER_CLASS, "relative")}
+                activo={montoAplicado.length > 0}
+                onLimpiar={() => setFiltMonto([])}
+              >
+                <FiltroMultiSelect
+                  opciones={opcionesMonto}
+                  selected={montoAplicado}
+                  onChange={setFiltMonto}
+                  placeholder="MONTO VTA"
+                  ariaLabel="Monto de venta"
+                />
+              </FiltroIndividualContainer>
+            </FilaFiltrosDesplegables>
           </FilterRowSelection>
         </FilterBar>
       }
@@ -392,21 +742,35 @@ export default function EstVtasPtosCobrosPageClient({
       <div className="flex min-h-0 flex-1 gap-4 overflow-hidden">
         <EstVtasPtosCobrosGrafico
           barras={barras1}
+          grupos={grupos1}
           dimension={dimension1}
           onDimensionChange={cambiarDimension1}
+          desglose={desglose1Efectivo}
+          onDesgloseChange={cambiarDesglose1}
           seleccionada={seleccionValida}
-          onSeleccionar={(id) => setSeleccion1((actual) => (actual === id ? null : id))}
+          onSeleccionar={elegirBarra1}
+          seleccionDesglose={seleccionDesglose1Valida}
+          onSeleccionarDesglose={elegirDesglose1}
           totalPct={total1}
           ariaLabelDimension="Dimensión del eje Y — gráfico 1"
+          ariaLabelDesglose="Desglose del gráfico 1"
         />
         <EstVtasPtosCobrosGrafico
           barras={barras2}
-          dimension={dimension2}
+          grupos={grupos2}
+          dimension={dimension2Efectiva}
           onDimensionChange={cambiarDimension2}
-          excluirDimension={dimension1}
+          desglose={desglose2Efectivo}
+          onDesgloseChange={cambiarDesglose2}
+          excluirDimensiones={ocupadasGrafico1}
+          seleccionada={seleccion2Valida}
+          onSeleccionar={seleccionValida ? elegirBarra2 : undefined}
+          seleccionDesglose={seleccionDesglose2Valida}
+          onSeleccionarDesglose={seleccionValida ? elegirDesglose2 : undefined}
           totalPct={total2}
           vacioMensaje={seleccionValida == null ? "Elegí una barra en el gráfico 1." : null}
           ariaLabelDimension="Dimensión del eje Y — gráfico 2"
+          ariaLabelDesglose="Desglose del gráfico 2"
         />
         <div className="relative flex h-full max-h-full min-w-0 flex-1 self-start">
           <EstVtasGraficoBarrasMensual
@@ -424,6 +788,13 @@ export default function EstVtasPtosCobrosPageClient({
           />
         </div>
       </div>
+      <GestionarCatMontoVtasModal
+        open={gestionarMontoOpen}
+        onOpenChange={setGestionarMontoOpen}
+        itemsIniciales={categorias}
+        esEditor={esEditor}
+        onCatalogoChanged={setCategorias}
+      />
     </ClassicFilteredTableLayout>
   );
 }

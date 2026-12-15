@@ -22,12 +22,9 @@ const TIPOS_VENTA = [
   "nota_credito_no_fiscal",
 ] as const;
 
-/** Lo que la venta no cubrió con cobros ni con una nota de crédito. */
-export const FORMA_PAGO_SIN_COBRO_ID = "sin_cobro";
-const FORMA_PAGO_SIN_COBRO = "SIN COBRO";
 /** Imputación o saldo de NC que no salió como devolución en una forma de pago. */
 export const FORMA_PAGO_NOTA_CREDITO_ID = "nota_credito";
-/** Cobro sin fila en `cobros_cuotas` (efectivo, transferencia, saldo sin cobro). */
+/** Cobro sin fila en `cobros_cuotas` (efectivo, transferencia, imputación). */
 const CUOTA_SIN_ID = "sin_cuotas";
 const CUOTA_SIN = "SIN CUOTAS";
 
@@ -42,6 +39,7 @@ function redondear(monto: number): number {
 interface FormaPagoCelda {
   id: string;
   nombre: string;
+  habilitada: boolean;
 }
 
 interface CuotaCelda {
@@ -53,13 +51,21 @@ const CUOTA_VACIA: CuotaCelda = { id: CUOTA_SIN_ID, nombre: CUOTA_SIN };
 
 function formaDeMovimiento(mov: {
   pagoId: string | null;
-  pago: { nombre: string } | null;
+  pago: { nombre: string; habilitada: boolean } | null;
 }): FormaPagoCelda {
   const nombre = mov.pago?.nombre.trim();
-  if (mov.pagoId && nombre) {
-    return { id: mov.pagoId, nombre: nombre.toLocaleUpperCase("es-AR") };
+  if (mov.pagoId && nombre && mov.pago) {
+    return {
+      id: mov.pagoId,
+      nombre: nombre.toLocaleUpperCase("es-AR"),
+      habilitada: mov.pago.habilitada,
+    };
   }
-  return { id: FORMA_PAGO_NOTA_CREDITO_ID, nombre: FACTURA_COBRO_NOTA_CREDITO_LABEL };
+  return {
+    id: FORMA_PAGO_NOTA_CREDITO_ID,
+    nombre: FACTURA_COBRO_NOTA_CREDITO_LABEL,
+    habilitada: false,
+  };
 }
 
 function cuotaDeMovimiento(mov: {
@@ -75,7 +81,7 @@ function cuotaDeMovimiento(mov: {
 
 /**
  * Reparte el neto del comprobante entre sus cobros (COBRO y NOTA_CREDITO).
- * El resto de una venta queda en SIN COBRO. El resto de una NC queda en NOTA DE CRÉDITO
+ * El saldo de una venta que no se cobró no entra. El resto de una NC queda en NOTA DE CRÉDITO
  * para que se netee con la imputación de la venta. No se pasa del neto.
  */
 export function repartirNetoEnFormasPago(
@@ -83,7 +89,7 @@ export function repartirNetoEnFormasPago(
   movimientos: readonly {
     monto: number;
     pagoId: string | null;
-    pago: { nombre: string } | null;
+    pago: { nombre: string; habilitada: boolean } | null;
     cuotaId: string | null;
     cuota: { cuotas: string } | null;
   }[]
@@ -102,12 +108,16 @@ export function repartirNetoEnFormasPago(
     });
     restante -= toma;
   }
-  if (restante > 0.004) {
-    const forma =
-      signo < 0
-        ? { id: FORMA_PAGO_NOTA_CREDITO_ID, nombre: FACTURA_COBRO_NOTA_CREDITO_LABEL }
-        : { id: FORMA_PAGO_SIN_COBRO_ID, nombre: FORMA_PAGO_SIN_COBRO };
-    partes.push({ forma, cuota: CUOTA_VACIA, monto: redondear(signo * restante) });
+  if (signo < 0 && restante > 0.004) {
+    partes.push({
+      forma: {
+        id: FORMA_PAGO_NOTA_CREDITO_ID,
+        nombre: FACTURA_COBRO_NOTA_CREDITO_LABEL,
+        habilitada: false,
+      },
+      cuota: CUOTA_VACIA,
+      monto: redondear(signo * restante),
+    });
   }
   return partes.filter((parte) => parte.monto !== 0);
 }
@@ -138,7 +148,7 @@ export async function listarVtasPtosCobros(): Promise<CeldaVtasPtosCobros[]> {
           select: {
             monto: true,
             pagoId: true,
-            pago: { select: { nombre: true } },
+            pago: { select: { nombre: true, habilitada: true } },
             cuotaId: true,
             cuota: { select: { cuotas: true } },
           },
@@ -161,6 +171,7 @@ export async function listarVtasPtosCobros(): Promise<CeldaVtasPtosCobros[]> {
     const iva = esIvaFiscal(row.tipoComprobante) ? "si" : "no";
     const ptoVta = row.ptoVta.ptoVenta.trim();
     const titular = row.ptoVta.titular.trim();
+    const montoVenta = Math.round(Math.abs(neto));
     for (const parte of partes) {
       const clave = [
         anio,
@@ -171,6 +182,7 @@ export async function listarVtasPtosCobros(): Promise<CeldaVtasPtosCobros[]> {
         titular,
         parte.forma.id,
         parte.cuota.id,
+        montoVenta,
       ].join("|");
       const actual = porClave.get(clave) ?? {
         anio,
@@ -182,8 +194,10 @@ export async function listarVtasPtosCobros(): Promise<CeldaVtasPtosCobros[]> {
         titular,
         formaPagoId: parte.forma.id,
         formaPago: parte.forma.nombre,
+        formaPagoHabilitada: parte.forma.habilitada,
         cuotaId: parte.cuota.id,
         cuota: parte.cuota.nombre,
+        montoVenta,
         monto: 0,
       };
       actual.monto += parte.monto;

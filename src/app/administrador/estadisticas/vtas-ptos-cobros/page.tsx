@@ -2,9 +2,10 @@ import { redirect } from "next/navigation";
 import EstVtasPtosCobrosPageClient from "@/components/estadisticas-productos/EstVtasPtosCobrosPageClient";
 import { GP_ROUTES } from "@/lib/gestionProductosRoutes";
 import { PERMISOS, puede } from "@/lib/permisos";
-import { getRol } from "@/lib/sesion";
+import { esEditor, getRol } from "@/lib/sesion";
 import { listarSucursalesParaEstPorProd } from "@/services/estPorProd.service";
 import { listarVtasPtosCobros } from "@/services/estVtasIva.service";
+import { listarEstVtasMontoCat } from "@/services/estVtasMontoCat.service";
 import { mesAnioCalendarioArgentina } from "@/services/finBalGastoMensualBalance.service";
 
 export const dynamic = "force-dynamic";
@@ -16,9 +17,11 @@ export default async function EstVtasPtosCobrosPage() {
   }
 
   const { mes, anio } = mesAnioCalendarioArgentina();
-  const [celdas, sucursales] = await Promise.all([
+  const [celdas, sucursales, categoriasMonto, editor] = await Promise.all([
     listarVtasPtosCobros(),
     listarSucursalesParaEstPorProd(),
+    listarEstVtasMontoCat(),
+    esEditor(),
   ]);
 
   return (
@@ -26,6 +29,8 @@ export default async function EstVtasPtosCobrosPage() {
       <EstVtasPtosCobrosPageClient
         celdas={celdas}
         sucursales={sucursales}
+        categoriasMonto={categoriasMonto}
+        esEditor={editor}
         mesActual={mes}
         anioActual={anio}
       />

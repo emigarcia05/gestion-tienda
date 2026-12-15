@@ -1,5 +1,7 @@
 "use client";
 
+import { Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
   Select,
   SelectContent,
@@ -11,8 +13,12 @@ import { fmtCx } from "@/lib/balCxMercVend";
 import {
   DIMENSIONES_VTAS_PTOS,
   etiquetaDimensionVtasPtos,
+  opcionesDesgloseVtasPtos,
   type BarraVtasPtos,
+  type DesgloseVtasPtos,
   type DimensionVtasPtos,
+  type GrupoVtasPtos,
+  type SeleccionDesgloseVtasPtos,
 } from "@/lib/estVtasIva";
 import { fmtPctParticipacion } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -27,6 +33,15 @@ const PLOT_HEIGHT_REM = 9 * 2 + 1.25;
 const SELECT_TITULO_CLASS =
   "est-vtas-select-titulo est-vtas-titulo-pildora h-auto max-w-none rounded-full border-0 bg-primary px-3 text-[11px] font-bold uppercase tracking-wide text-primary-foreground shadow-sm hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring/40 [&_svg]:size-3 [&_svg]:opacity-100 [&_svg]:text-primary-foreground";
 
+const SELECT_DESGLOSE_CLASS =
+  "est-vtas-select-desglose h-auto w-auto max-w-full gap-1 rounded-md border border-primary/40 bg-transparent px-2 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground shadow-none hover:bg-primary/5 focus-visible:ring-1 focus-visible:ring-ring/40 [&_svg]:size-3 [&_svg]:opacity-70";
+
+function resumenTresLetras(etiqueta: string): string {
+  const letras = etiqueta.replace(/[^0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/g, "");
+  const base = (letras.length > 0 ? letras : etiqueta.trim()).slice(0, 3);
+  return base.toLocaleUpperCase("es-AR");
+}
+
 function anchoBarra(monto: number, max: number): number {
   if (max <= 0 || monto <= 0) return 0;
   return Math.max((monto / max) * 100, 2);
@@ -34,35 +49,134 @@ function anchoBarra(monto: number, max: number): number {
 
 interface Props {
   barras: readonly BarraVtasPtos[];
+  /** Con desglose, cada barra padre y sus hijos. `null` = barras planas. */
+  grupos?: readonly GrupoVtasPtos[] | null;
   dimension: DimensionVtasPtos;
   onDimensionChange: (dimension: DimensionVtasPtos) => void;
-  /** La dimensión del otro gráfico no se ofrece. */
-  excluirDimension?: DimensionVtasPtos;
+  desglose: DesgloseVtasPtos;
+  onDesgloseChange: (desglose: DesgloseVtasPtos) => void;
+  /** Dimensiones que no se ofrecen (las del otro gráfico). */
+  excluirDimensiones?: readonly DimensionVtasPtos[];
   seleccionada?: string | null;
   onSeleccionar?: (id: string) => void;
+  seleccionDesglose?: SeleccionDesgloseVtasPtos | null;
+  onSeleccionarDesglose?: (sel: SeleccionDesgloseVtasPtos | null) => void;
   /** Denominador del %. En el gráfico 2 es el monto de la barra elegida en el 1. */
   totalPct: number;
   vacioMensaje?: string | null;
   ariaLabelDimension: string;
+  ariaLabelDesglose: string;
   className?: string;
 }
 
 export default function EstVtasPtosCobrosGrafico({
   barras,
+  grupos = null,
   dimension,
   onDimensionChange,
-  excluirDimension,
+  desglose,
+  onDesgloseChange,
+  excluirDimensiones = [],
   seleccionada = null,
   onSeleccionar,
+  seleccionDesglose = null,
+  onSeleccionarDesglose,
   totalPct,
   vacioMensaje = null,
   ariaLabelDimension,
+  ariaLabelDesglose,
   className,
 }: Props) {
-  const opciones = DIMENSIONES_VTAS_PTOS.filter((d) => d.id !== excluirDimension);
-  const max = barras.reduce((m, barra) => Math.max(m, barra.monto), 0);
-  const vacio = vacioMensaje != null || barras.length === 0;
+  const excluidas = new Set(excluirDimensiones);
+  const opciones = DIMENSIONES_VTAS_PTOS.filter(
+    (d) => !excluidas.has(d.id) && (desglose === "ninguno" || d.id !== desglose)
+  );
+  const opcionesDesglose = opcionesDesgloseVtasPtos(dimension, excluirDimensiones);
+  const modoGrupos = grupos != null && desglose !== "ninguno";
+  const fuente = modoGrupos && grupos ? grupos : barras;
+  const max = fuente.reduce((m, barra) => Math.max(m, barra.monto), 0);
+  const vacio = vacioMensaje != null || fuente.length === 0;
   const mensaje = vacioMensaje ?? "No hay ventas en el período.";
+
+  function tituloMonto(etiqueta: string, monto: number): string {
+    const pct = fmtPctParticipacion(monto, totalPct, false);
+    return `${etiqueta}: ${fmtCx(monto)}${pct ? ` (${pct}%)` : ""}`;
+  }
+
+  function pistaBarra(monto: number, fillClass: string) {
+    return (
+      <div className="min-w-0 flex-1 overflow-hidden rounded-full bg-muted/35" aria-hidden>
+        <div
+          className={cn("h-3.5 rounded-full transition-[width] duration-200 ease-out", fillClass)}
+          style={{ width: `${anchoBarra(monto, max)}%` }}
+        />
+      </div>
+    );
+  }
+
+  function valoresMonto(monto: number) {
+    const pct = fmtPctParticipacion(monto, totalPct, false);
+    return (
+      <span className={VALORES_WRAP_CLASS}>
+        <span className={cn(COL_PESOS_CLASS, "text-[11px] text-foreground", monto < 0 && "text-destructive")}>
+          {fmtCx(monto)}
+        </span>
+        <span className={cn(COL_PCT_CLASS, "text-[11px] text-foreground")}>{pct}</span>
+      </span>
+    );
+  }
+
+  function filaBarra(params: {
+    key: string;
+    etiquetaVisible: string;
+    etiquetaCompleta: string;
+    monto: number;
+    activa: boolean;
+    indentada?: boolean;
+    altoRem?: number;
+    fillClass: string;
+    onClick?: () => void;
+  }) {
+    const titulo = tituloMonto(params.etiquetaCompleta, params.monto);
+    const pista = pistaBarra(params.monto, params.fillClass);
+    return (
+      <div
+        key={params.key}
+        className={cn(FILA_GRID_CLASS, params.indentada && "pl-4")}
+        style={{ height: `${params.altoRem ?? 2}rem` }}
+      >
+        <span
+          className="min-w-0 truncate pr-0.5 text-right text-[11px] font-medium uppercase leading-tight text-foreground"
+          title={params.etiquetaCompleta}
+        >
+          {params.etiquetaVisible}
+        </span>
+        <div className="flex min-w-0 items-center gap-2">
+          {params.onClick ? (
+            <button
+              type="button"
+              aria-pressed={params.activa}
+              aria-label={titulo}
+              title={titulo}
+              onClick={params.onClick}
+              className={cn(
+                "est-vtas-barra-btn flex min-w-0 flex-1 items-center border-0 bg-transparent p-0",
+                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-1",
+                params.activa && "rounded-full ring-2 ring-primary/70 ring-offset-1 ring-offset-card"
+              )}
+            >
+              {pista}
+            </button>
+          ) : (
+            <div className="flex min-w-0 flex-1 items-center" role="img" aria-label={titulo} title={titulo}>
+              {pista}
+            </div>
+          )}
+          {valoresMonto(params.monto)}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <section
@@ -95,6 +209,39 @@ export default function EstVtasPtosCobrosGrafico({
             ))}
           </SelectContent>
         </Select>
+        <div className="flex items-center gap-1">
+          <Select
+            value={desglose}
+            onValueChange={(valor) => {
+              const siguiente = opcionesDesglose.find((opcion) => opcion.value === valor);
+              if (siguiente) onDesgloseChange(siguiente.value);
+            }}
+          >
+            <SelectTrigger size="sm" className={SELECT_DESGLOSE_CLASS} aria-label={ariaLabelDesglose}>
+              <SelectValue placeholder="SIN DESGLOSE" />
+            </SelectTrigger>
+            <SelectContent position="popper" side="bottom" align="center" className="select-content-filtro">
+              {opcionesDesglose.map((opcion) => (
+                <SelectItem key={opcion.value} value={opcion.value}>
+                  {opcion.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {desglose !== "ninguno" ? (
+            <Button
+              type="button"
+              variant="primaryIcon"
+              size="icon-lg"
+              aria-label="Quitar desglose"
+              title="Quitar desglose"
+              className="est-vtas-desglose-clear-btn"
+              onClick={() => onDesgloseChange("ninguno")}
+            >
+              <Trash2 aria-hidden />
+            </Button>
+          ) : null}
+        </div>
       </header>
       <div className="flex min-h-0 flex-1 flex-col">
         <div
@@ -133,63 +280,54 @@ export default function EstVtasPtosCobrosGrafico({
                 </div>
               </div>
               <div className="flex flex-col">
-                {barras.map((barra) => {
-                  const pct = fmtPctParticipacion(barra.monto, totalPct, false);
-                  const titulo = `${barra.etiqueta}: ${fmtCx(barra.monto)}${pct ? ` (${pct}%)` : ""}`;
-                  const activa = seleccionada === barra.id;
-                  const pista = (
-                    <div className="min-w-0 flex-1 overflow-hidden rounded-full bg-muted/35" aria-hidden>
-                      <div
-                        className="h-3.5 rounded-full bg-primary transition-[width] duration-200 ease-out"
-                        style={{ width: `${anchoBarra(barra.monto, max)}%` }}
-                      />
-                    </div>
-                  );
-                  return (
-                    <div key={barra.id} className={FILA_GRID_CLASS} style={{ height: "2rem" }}>
-                      <span
-                        className="min-w-0 truncate pr-0.5 text-right text-[11px] font-medium uppercase leading-tight text-foreground"
-                        title={barra.etiqueta}
-                      >
-                        {barra.etiqueta}
-                      </span>
-                      <div className="flex min-w-0 items-center gap-2">
-                        {onSeleccionar ? (
-                          <button
-                            type="button"
-                            aria-pressed={activa}
-                            aria-label={titulo}
-                            title={titulo}
-                            onClick={() => onSeleccionar(barra.id)}
-                            className={cn(
-                              "est-vtas-barra-btn flex min-w-0 flex-1 items-center border-0 bg-transparent p-0",
-                              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-1",
-                              activa && "rounded-full ring-2 ring-primary/70 ring-offset-1 ring-offset-card"
-                            )}
-                          >
-                            {pista}
-                          </button>
-                        ) : (
-                          <div className="flex min-w-0 flex-1 items-center" role="img" aria-label={titulo} title={titulo}>
-                            {pista}
-                          </div>
-                        )}
-                        <span className={VALORES_WRAP_CLASS}>
-                          <span
-                            className={cn(
-                              COL_PESOS_CLASS,
-                              "text-[11px] text-foreground",
-                              barra.monto < 0 && "text-destructive"
-                            )}
-                          >
-                            {fmtCx(barra.monto)}
-                          </span>
-                          <span className={cn(COL_PCT_CLASS, "text-[11px] text-foreground")}>{pct}</span>
-                        </span>
-                      </div>
-                    </div>
-                  );
-                })}
+                {modoGrupos && grupos
+                  ? grupos.map((grupo) => {
+                      const padreActivo =
+                        seleccionada === grupo.id && seleccionDesglose?.categoriaId !== grupo.id;
+                      return (
+                        <div key={grupo.id} className="flex flex-col" role="group" aria-label={grupo.etiqueta}>
+                          {filaBarra({
+                            key: grupo.id,
+                            etiquetaVisible: grupo.etiqueta,
+                            etiquetaCompleta: grupo.etiqueta,
+                            monto: grupo.monto,
+                            activa: padreActivo,
+                            fillClass: "bg-primary",
+                            onClick: onSeleccionar ? () => onSeleccionar(grupo.id) : undefined,
+                          })}
+                          {grupo.hijos.map((hijo) => {
+                            const activa =
+                              seleccionDesglose?.categoriaId === grupo.id &&
+                              seleccionDesglose.hijoId === hijo.id;
+                            const sel = { categoriaId: grupo.id, hijoId: hijo.id };
+                            return filaBarra({
+                              key: `${grupo.id}::${hijo.id}`,
+                              etiquetaVisible: resumenTresLetras(hijo.etiqueta),
+                              etiquetaCompleta: hijo.etiqueta,
+                              monto: hijo.monto,
+                              activa,
+                              indentada: true,
+                              altoRem: 1.5,
+                              fillClass: "bg-primary/40",
+                              onClick: onSeleccionarDesglose
+                                ? () => onSeleccionarDesglose(activa ? null : sel)
+                                : undefined,
+                            });
+                          })}
+                        </div>
+                      );
+                    })
+                  : barras.map((barra) =>
+                      filaBarra({
+                        key: barra.id,
+                        etiquetaVisible: barra.etiqueta,
+                        etiquetaCompleta: barra.etiqueta,
+                        monto: barra.monto,
+                        activa: seleccionada === barra.id,
+                        fillClass: "bg-primary",
+                        onClick: onSeleccionar ? () => onSeleccionar(barra.id) : undefined,
+                      })
+                    )}
               </div>
             </>
           )}
