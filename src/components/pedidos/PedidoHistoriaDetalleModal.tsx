@@ -192,6 +192,8 @@ interface Props {
   /** Recepción de mercadería que no se pidió por el sistema: el proveedor se elige en el modal. */
   recepcionDirecta?: boolean;
   proveedoresMercaderia?: ProveedorRecepcionDirecta[];
+  /** Abre un pedido ya RECEPCIONADO directo en corrección (mismo bloqueo si hay pagos o NC). */
+  correccionAlAbrir?: boolean;
 }
 
 export default function PedidoHistoriaDetalleModal({
@@ -201,6 +203,7 @@ export default function PedidoHistoriaDetalleModal({
   variante = "recepcion",
   recepcionDirecta = false,
   proveedoresMercaderia = PROVEEDORES_RECEPCION_VACIO,
+  correccionAlAbrir = false,
 }: Props) {
   const esNotaCredito = variante === "nota-credito";
   /** Cabecera creada al confirmar una recepción directa; si se cierra sin marcar, se borra. */
@@ -333,7 +336,31 @@ export default function PedidoHistoriaDetalleModal({
 
     void (async () => {
       try {
-        await cargarDetalle(pedidoHistoriaId);
+        const cargado = await cargarDetalle(pedidoHistoriaId);
+        if (
+          correccionAlAbrir &&
+          !esNotaCredito &&
+          cargado?.estado === "RECEPCIONADO"
+        ) {
+          const comp = cargado.comprobanteCompra;
+          if (comp && comp.montoAplicado > 0) {
+            toast.error(
+              "El comprobante de compra ya tiene pagos o notas de crédito aplicadas: no se puede corregir."
+            );
+          } else {
+            if (comp) {
+              setFiscal(comp.tipoComp === TIPO_COMP_COMPRA.FISCAL);
+              if (NUMERO_COMPROBANTE_COMPRA_REGEX.test(comp.numero)) {
+                const [pv, nro] = comp.numero.split("-");
+                setComprobantePv(digitosPuntoVentaComprobante(pv ?? ""));
+                setComprobanteNro(
+                  digitosBloqueComprobante(nro ?? "", COMPROBANTE_COMPRA_NRO_DIGITOS)
+                );
+              }
+            }
+            setModoCorreccionRecepcionado(true);
+          }
+        }
       } catch (e) {
         const raw = mensajeErrorDesconocido(e);
         setErrorMsg(raw);
@@ -341,7 +368,7 @@ export default function PedidoHistoriaDetalleModal({
         setLoading(false);
       }
     })();
-  }, [open, pedidoHistoriaId, cargarDetalle]);
+  }, [open, pedidoHistoriaId, cargarDetalle, correccionAlAbrir, esNotaCredito]);
 
   useEffect(() => {
     if (!open || !recepcionDirecta) return;

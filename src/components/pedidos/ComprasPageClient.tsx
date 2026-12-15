@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Eye, Undo2 } from "lucide-react";
+import { Eye, Pencil, Undo2 } from "lucide-react";
 import { GP_ROUTES } from "@/lib/gestionProductosRoutes";
 import ClassicFilteredTableLayout from "@/components/shared/ClassicFilteredTableLayout";
 import PaginacionTabla from "@/components/shared/PaginacionTabla";
@@ -42,7 +42,7 @@ interface Props {
   q: string;
 }
 
-const COL_WIDTHS_PCT = [10, 20, 12, 16, 7, 11, 11, 13] as const;
+const COL_WIDTHS_PCT = [10, 17, 12, 16, 7, 11, 11, 16] as const;
 
 function fmtPesos(n: number): string {
   return `$ ${n.toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -67,6 +67,7 @@ export default function ComprasPageClient({
   const router = useRouter();
   const [notaCreditoPedidoId, setNotaCreditoPedidoId] = useState<string | null>(null);
   const [verPedidoId, setVerPedidoId] = useState<string | null>(null);
+  const [editarPedidoId, setEditarPedidoId] = useState<string | null>(null);
   const showingEmpty = items.length === 0;
 
   return (
@@ -163,6 +164,22 @@ export default function ComprasPageClient({
                                       variant="ghost"
                                       size="icon"
                                       disabled={!it.pedidoHistoriaId}
+                                      onClick={() => setEditarPedidoId(it.pedidoHistoriaId)}
+                                      aria-label="Editar Recepción"
+                                      className={TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS}
+                                    >
+                                      <Pencil className={TABLE_ROW_ACTION_ICON_CLASS} aria-hidden />
+                                    </Button>
+                                  </TooltipTrigger>
+                                  <TooltipContent side="top">Editar Recepción</TooltipContent>
+                                </Tooltip>
+                                <Tooltip>
+                                  <TooltipTrigger asChild>
+                                    <Button
+                                      type="button"
+                                      variant="ghost"
+                                      size="icon"
+                                      disabled={!it.pedidoHistoriaId}
                                       onClick={() => setVerPedidoId(it.pedidoHistoriaId)}
                                       aria-label="Ver Compra"
                                       className={TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS}
@@ -219,6 +236,18 @@ export default function ComprasPageClient({
             />
           </div>
         ) : null}
+        <PedidoHistoriaDetalleModal
+          key={editarPedidoId ?? "editar-recepcion"}
+          open={editarPedidoId != null}
+          onOpenChange={(v) => {
+            if (!v) {
+              setEditarPedidoId(null);
+              router.refresh();
+            }
+          }}
+          pedidoHistoriaId={editarPedidoId}
+          correccionAlAbrir
+        />
         <PedidoHistoriaDetalleModal
           variante="nota-credito"
           open={notaCreditoPedidoId != null}
