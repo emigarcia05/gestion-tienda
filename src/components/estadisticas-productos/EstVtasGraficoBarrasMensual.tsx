@@ -16,6 +16,17 @@ interface Props {
    */
   vacioPorDependencia?: string | null;
   sinVentasCargadas?: boolean;
+  /** Título de la píldora, sin el año. */
+  titulo?: string;
+  /** Texto de la leyenda, bajo el gráfico. */
+  leyenda?: string;
+  /** Cómo se imprime el eje Y, la cifra sobre la barra y el tooltip. */
+  formatearValor?: (n: number) => string;
+  /** Arranque del eje Y. El default alcanza para unidades; los pesos necesitan más. */
+  padLeft?: number;
+  /** Nombre de la serie en el aria-label. */
+  etiquetaSerie?: string;
+  mensajeSinCargadas?: string;
   className?: string;
 }
 
@@ -57,6 +68,12 @@ export default function EstVtasGraficoBarrasMensual({
   mesMarca = null,
   vacioPorDependencia = null,
   sinVentasCargadas = false,
+  titulo = "Un. Vendidas Por Mes",
+  leyenda = "Un. Vendidas",
+  formatearValor = fmtUnidades,
+  padLeft = PAD.left,
+  etiquetaSerie = "Unidades vendidas",
+  mensajeSinCargadas = "No hay unidades vendidas cargadas.",
   className,
 }: Props) {
   const serie =
@@ -70,12 +87,12 @@ export default function EstVtasGraficoBarrasMensual({
   const maxData = serie.reduce((m, p) => Math.max(m, p.unidades), 0);
   const yTicks = ticksEjeY(maxData);
   const yMax = yTicks[yTicks.length - 1] ?? 1;
-  const plotW = VIEW_W - PAD.left - PAD.right;
+  const plotW = VIEW_W - padLeft - PAD.right;
   const plotH = VIEW_H - PAD.top - PAD.bottom;
   const slotW = plotW / 12;
   const barW = slotW * BAR_SLOT_RATIO;
 
-  const xCenter = (mes: number) => PAD.left + (mes - 0.5) * slotW;
+  const xCenter = (mes: number) => padLeft + (mes - 0.5) * slotW;
   const yPx = (u: number) => PAD.top + plotH - (u / yMax) * plotH;
 
   const bloqueado = Boolean(vacioPorDependencia);
@@ -88,14 +105,13 @@ export default function EstVtasGraficoBarrasMensual({
         className
       )}
       aria-label={
-        anio
-          ? `Unidades vendidas por mes — ${anio}`
-          : "Unidades vendidas por mes"
+        anio ? `${etiquetaSerie} por mes — ${anio}` : `${etiquetaSerie} por mes`
       }
     >
       <header className="flex shrink-0 flex-col items-center gap-0.5">
         <h2 className="est-vtas-titulo-pildora">
-          Un. Vendidas Por Mes{anio != null ? ` · ${anio}` : ""}
+          {titulo}
+          {anio != null ? ` · ${anio}` : ""}
         </h2>
       </header>
 
@@ -106,7 +122,7 @@ export default function EstVtasGraficoBarrasMensual({
               {vacioPorDependencia
                 ? vacioPorDependencia
                 : sinVentasCargadas
-                  ? "No hay unidades vendidas cargadas."
+                  ? mensajeSinCargadas
                   : "No hay ventas para los filtros o el periodo seleccionados."}
             </p>
           </div>
@@ -118,14 +134,14 @@ export default function EstVtasGraficoBarrasMensual({
               role="img"
               aria-label={
                 anio
-                  ? `Barras mensuales de unidades vendidas en ${anio}`
-                  : "Barras mensuales de unidades vendidas"
+                  ? `Barras mensuales de ${etiquetaSerie.toLocaleLowerCase("es-AR")} en ${anio}`
+                  : `Barras mensuales de ${etiquetaSerie.toLocaleLowerCase("es-AR")}`
               }
             >
               {yTicks.map((t) => (
                 <g key={`y-${t}`}>
                   <line
-                    x1={PAD.left}
+                    x1={padLeft}
                     x2={VIEW_W - PAD.right}
                     y1={yPx(t)}
                     y2={yPx(t)}
@@ -134,14 +150,14 @@ export default function EstVtasGraficoBarrasMensual({
                     strokeDasharray={t === 0 ? undefined : "3 3"}
                   />
                   <text
-                    x={PAD.left - 6}
+                    x={padLeft - 6}
                     y={yPx(t)}
                     textAnchor="end"
                     dominantBaseline="middle"
                     className="fill-foreground"
                     fontSize={9}
                   >
-                    {fmtUnidades(t)}
+                    {formatearValor(t)}
                   </text>
                 </g>
               ))}
@@ -174,7 +190,7 @@ export default function EstVtasGraficoBarrasMensual({
                           <title>
                             {etiquetaMesCortoEstPorProd(p.mes)}
                             {anio != null ? ` ${anio}` : ""}:{" "}
-                            {fmtUnidades(p.unidades)}
+                            {formatearValor(p.unidades)}
                           </title>
                         </rect>
                         <text
@@ -186,7 +202,7 @@ export default function EstVtasGraficoBarrasMensual({
                           fontSize={9}
                           fontWeight={600}
                         >
-                          {fmtUnidades(p.unidades)}
+                          {formatearValor(p.unidades)}
                         </text>
                       </>
                     ) : null}
@@ -220,7 +236,7 @@ export default function EstVtasGraficoBarrasMensual({
             aria-hidden
           />
           <span className="text-[9px] font-medium uppercase tracking-wide text-muted-foreground">
-            Un. Vendidas
+            {leyenda}
           </span>
         </div>
       </div>

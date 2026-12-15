@@ -1,6 +1,6 @@
 /**
  * Una celda ya repartida: el neto del comprobante cae en una sola forma de pago
- * y conserva IVA, punto de venta y titular. El cliente la reagrupa.
+ * y conserva IVA, punto de venta, titular, forma de pago y cuota. El cliente la reagrupa.
  */
 export interface CeldaVtasPtosCobros {
   anio: number;
@@ -13,6 +13,10 @@ export interface CeldaVtasPtosCobros {
   titular: string;
   formaPagoId: string;
   formaPago: string;
+  /** Id de `cobros_cuotas`, o `sin_cuotas` si el cobro no tiene cuota. */
+  cuotaId: string;
+  /** Texto de `cobros_cuotas.cuotas`, o SIN CUOTAS. */
+  cuota: string;
   monto: number;
 }
 
@@ -20,6 +24,7 @@ export const DIMENSIONES_VTAS_PTOS = [
   { id: "iva", etiqueta: "IVA" },
   { id: "ptoVta", etiqueta: "PTOS. VTA." },
   { id: "formaPago", etiqueta: "FORMAS DE PAGO" },
+  { id: "cuotas", etiqueta: "CUOTAS" },
   { id: "titular", etiqueta: "TITULAR" },
 ] as const;
 
@@ -38,6 +43,37 @@ export function etiquetaDimensionVtasPtos(dimension: DimensionVtasPtos): string 
 /** Primera dimensión que no está ocupada por el otro gráfico. */
 export function dimensionLibreVtasPtos(ocupada: DimensionVtasPtos): DimensionVtasPtos {
   return DIMENSIONES_VTAS_PTOS.find((d) => d.id !== ocupada)?.id ?? "ptoVta";
+}
+
+export function celdaCoincideDimension(
+  celda: CeldaVtasPtosCobros,
+  dimension: DimensionVtasPtos,
+  id: string
+): boolean {
+  if (dimension === "iva") return celda.iva === id;
+  if (dimension === "ptoVta") return celda.ptoVtaId === id;
+  if (dimension === "formaPago") return celda.formaPagoId === id;
+  if (dimension === "cuotas") return celda.cuotaId === id;
+  return celda.titular === id;
+}
+
+/**
+ * Doce puntos ENE…DIC. Suma el neto en pesos de las celdas ya filtradas.
+ * El mes de página no entra en este corte: el gráfico siempre muestra el año.
+ */
+export function agruparMontosPorMes(
+  celdas: readonly CeldaVtasPtosCobros[]
+): { mes: number; monto: number }[] {
+  const totales = new Map<number, number>();
+  for (let mes = 1; mes <= 12; mes++) totales.set(mes, 0);
+  for (const celda of celdas) {
+    if (celda.mes < 1 || celda.mes > 12) continue;
+    totales.set(celda.mes, (totales.get(celda.mes) ?? 0) + celda.monto);
+  }
+  return Array.from({ length: 12 }, (_, i) => {
+    const mes = i + 1;
+    return { mes, monto: Math.round(totales.get(mes) ?? 0) };
+  });
 }
 
 export function filtrarCeldasVtasPtos(
@@ -62,6 +98,8 @@ function claveDimension(celda: CeldaVtasPtosCobros, dimension: DimensionVtasPtos
       return { id: celda.ptoVtaId, etiqueta: celda.ptoVta, monto: 0 };
     case "formaPago":
       return { id: celda.formaPagoId, etiqueta: celda.formaPago, monto: 0 };
+    case "cuotas":
+      return { id: celda.cuotaId, etiqueta: celda.cuota, monto: 0 };
     case "titular":
       return { id: celda.titular, etiqueta: celda.titular, monto: 0 };
   }

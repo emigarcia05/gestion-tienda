@@ -10,6 +10,7 @@ import FilterBar, {
   FilterRowSelection,
   SELECT_TRIGGER_FILTER_CLASS,
 } from "@/components/FilterBar";
+import EstVtasGraficoBarrasMensual from "@/components/estadisticas-productos/EstVtasGraficoBarrasMensual";
 import EstVtasPtosCobrosGrafico from "@/components/estadisticas-productos/EstVtasPtosCobrosGrafico";
 import ClassicFilteredTableLayout from "@/components/shared/ClassicFilteredTableLayout";
 import SelectSearchInput from "@/components/shared/SelectSearchInput";
@@ -26,8 +27,11 @@ import {
   etiquetaMesEstPorProd,
   listarPeriodosCargaEstPorProd,
 } from "@/lib/estPorProdPeriodo";
+import { fmtCx } from "@/lib/balCxMercVend";
 import {
   agruparCeldasVtasPtos,
+  agruparMontosPorMes,
+  celdaCoincideDimension,
   dimensionLibreVtasPtos,
   filtrarCeldasVtasPtos,
   type CeldaVtasPtosCobros,
@@ -172,13 +176,25 @@ export default function EstVtasPtosCobrosPageClient({
   const total1 = barras1.reduce((suma, barra) => suma + barra.monto, 0);
   const celdasGrafico2 = useMemo(() => {
     if (seleccionValida == null) return [];
-    return celdasFiltradas.filter((celda) => {
-      if (dimension1 === "iva") return celda.iva === seleccionValida;
-      if (dimension1 === "ptoVta") return celda.ptoVtaId === seleccionValida;
-      if (dimension1 === "formaPago") return celda.formaPagoId === seleccionValida;
-      return celda.titular === seleccionValida;
-    });
+    return celdasFiltradas.filter((celda) =>
+      celdaCoincideDimension(celda, dimension1, seleccionValida)
+    );
   }, [celdasFiltradas, dimension1, seleccionValida]);
+  const puntosMes = useMemo(() => {
+    const base = filtrarCeldasVtasPtos(celdas, {
+      sucursalId: filtSucursalId === FILTRO_TODOS ? null : filtSucursalId,
+      anios: filtAnios,
+      meses: [],
+    });
+    const acotadas =
+      seleccionValida == null
+        ? base
+        : base.filter((celda) => celdaCoincideDimension(celda, dimension1, seleccionValida));
+    return agruparMontosPorMes(acotadas).map((punto) => ({
+      mes: punto.mes,
+      unidades: punto.monto,
+    }));
+  }, [celdas, filtSucursalId, filtAnios, dimension1, seleccionValida]);
   const barras2 = useMemo(
     () => (seleccionValida == null ? [] : agruparCeldasVtasPtos(celdasGrafico2, dimension2)),
     [celdasGrafico2, dimension2, seleccionValida]
@@ -373,7 +389,7 @@ export default function EstVtasPtosCobrosPageClient({
         </FilterBar>
       }
     >
-      <div className="flex min-h-0 flex-1 gap-4">
+      <div className="flex min-h-0 flex-1 gap-4 overflow-hidden">
         <EstVtasPtosCobrosGrafico
           barras={barras1}
           dimension={dimension1}
@@ -392,6 +408,21 @@ export default function EstVtasPtosCobrosPageClient({
           vacioMensaje={seleccionValida == null ? "Elegí una barra en el gráfico 1." : null}
           ariaLabelDimension="Dimensión del eje Y — gráfico 2"
         />
+        <div className="relative flex h-full max-h-full min-w-0 flex-1 self-start">
+          <EstVtasGraficoBarrasMensual
+            puntos={puntosMes}
+            anio={filtAnios.length === 1 ? filtAnios[0]! : null}
+            mesMarca={filtMeses.length === 1 ? filtMeses[0]! : null}
+            sinVentasCargadas={celdas.length === 0}
+            titulo="Ventas Por Mes"
+            leyenda="Ventas"
+            formatearValor={fmtCx}
+            padLeft={84}
+            etiquetaSerie="Ventas"
+            mensajeSinCargadas="No hay ventas en el período."
+            className="h-full max-h-full w-full min-w-0"
+          />
+        </div>
       </div>
     </ClassicFilteredTableLayout>
   );
