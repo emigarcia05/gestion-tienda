@@ -1,6 +1,16 @@
 "use client";
 
+import { Maximize2, Minimize2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { etiquetaMesCortoEstPorProd } from "@/lib/estPorProdPeriodo";
+import type { BarraEjeTiempo } from "@/lib/estVtasIva";
 import type { EstVtasPuntoMensual } from "@/lib/estVtasTypes";
 import { cn } from "@/lib/utils";
 
@@ -27,8 +37,19 @@ interface Props {
   /** Nombre de la serie en el aria-label. */
   etiquetaSerie?: string;
   mensajeSinCargadas?: string;
+  /** Si viene, reemplaza los 12 meses (eje de tiempo de Vtas, Ptos y Cobros). */
+  barras?: readonly BarraEjeTiempo[];
+  ejes?: readonly { id: string; etiqueta: string }[];
+  ejeId?: string;
+  onEjeChange?: (id: string) => void;
+  /** Agranda el gráfico al contenedor de la página. */
+  onExpandir?: () => void;
+  expandido?: boolean;
   className?: string;
 }
+
+const SELECT_EJE_CLASS =
+  "est-vtas-select-titulo est-vtas-titulo-pildora h-auto max-w-none rounded-full border-0 bg-primary px-3 text-[11px] font-bold uppercase tracking-wide text-primary-foreground shadow-sm hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring/40 [&_svg]:size-3 [&_svg]:opacity-100 [&_svg]:text-primary-foreground";
 
 const PAD = { top: 22, right: 12, bottom: 28, left: 44 };
 const VIEW_W = 560;
@@ -59,8 +80,8 @@ function ticksEjeY(maxVal: number): number[] {
 }
 
 /**
- * Barras verticales temporales: eje X = 12 meses del año, eje Y = Un. vendidas
- * (filtradas por categorías de los gráficos 1 y 2).
+ * Barras verticales temporales. En Est. Vtas el eje X son los 12 meses.
+ * En Vtas, Ptos y Cobros el eje lo elige la píldora (default: meses).
  */
 export default function EstVtasGraficoBarrasMensual({
   puntos,
@@ -74,25 +95,41 @@ export default function EstVtasGraficoBarrasMensual({
   padLeft = PAD.left,
   etiquetaSerie = "Unidades vendidas",
   mensajeSinCargadas = "No hay unidades vendidas cargadas.",
+  barras,
+  ejes,
+  ejeId,
+  onEjeChange,
+  onExpandir,
+  expandido = false,
   className,
 }: Props) {
-  const serie =
+  const serieMensual =
     puntos.length === 12
       ? puntos
       : Array.from({ length: 12 }, (_, i) => {
           const mes = i + 1;
           return puntos.find((p) => p.mes === mes) ?? { mes, unidades: 0 };
         });
+  const serie: BarraEjeTiempo[] = barras
+    ? [...barras]
+    : serieMensual.map((p) => ({
+        clave: p.mes,
+        etiqueta: etiquetaMesCortoEstPorProd(p.mes),
+        valor: p.unidades,
+        marcado: mesMarca === p.mes,
+      }));
 
-  const maxData = serie.reduce((m, p) => Math.max(m, p.unidades), 0);
+  const maxData = serie.reduce((m, p) => Math.max(m, p.valor), 0);
   const yTicks = ticksEjeY(maxData);
   const yMax = yTicks[yTicks.length - 1] ?? 1;
   const plotW = VIEW_W - padLeft - PAD.right;
   const plotH = VIEW_H - PAD.top - PAD.bottom;
-  const slotW = plotW / 12;
+  const slotW = plotW / Math.max(serie.length, 1);
   const barW = slotW * BAR_SLOT_RATIO;
+  const mostrarCifra = serie.length <= 14;
+  const fontEjeX = serie.length > 14 ? 8 : 9;
 
-  const xCenter = (mes: number) => padLeft + (mes - 0.5) * slotW;
+  const xCenter = (indice: number) => padLeft + (indice + 0.5) * slotW;
   const yPx = (u: number) => PAD.top + plotH - (u / yMax) * plotH;
 
   const bloqueado = Boolean(vacioPorDependencia);
@@ -101,7 +138,7 @@ export default function EstVtasGraficoBarrasMensual({
   return (
     <section
       className={cn(
-        "flex min-h-[22rem] min-w-0 flex-col gap-2 rounded-lg border border-border bg-card p-4 shadow-sm",
+        "relative flex min-h-[22rem] min-w-0 flex-col gap-2 rounded-lg border border-border bg-card p-4 shadow-sm",
         className
       )}
       aria-label={
@@ -109,10 +146,25 @@ export default function EstVtasGraficoBarrasMensual({
       }
     >
       <header className="flex shrink-0 flex-col items-center gap-0.5">
-        <h2 className="est-vtas-titulo-pildora">
-          {titulo}
-          {anio != null ? ` · ${anio}` : ""}
-        </h2>
+        {ejes && ejeId && onEjeChange ? (
+          <Select value={ejeId} onValueChange={onEjeChange}>
+            <SelectTrigger size="sm" className={SELECT_EJE_CLASS} aria-label="Dimensión del eje X">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {ejes.map((eje) => (
+                <SelectItem key={eje.id} value={eje.id}>
+                  {eje.etiqueta}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        ) : (
+          <h2 className="est-vtas-titulo-pildora">
+            {titulo}
+            {anio != null ? ` · ${anio}` : ""}
+          </h2>
+        )}
       </header>
 
       <div className="flex min-h-0 flex-1 flex-col">
@@ -162,18 +214,18 @@ export default function EstVtasGraficoBarrasMensual({
                 </g>
               ))}
 
-              {serie.map((p) => {
-                const marcado = mesMarca === p.mes;
-                const cx = xCenter(p.mes);
+              {serie.map((p, indice) => {
+                const cx = xCenter(indice);
                 const barH =
-                  p.unidades > 0
-                    ? Math.max((p.unidades / yMax) * plotH, 2)
-                    : 0;
+                  p.valor > 0 ? Math.max((p.valor / yMax) * plotH, 2) : 0;
                 const barY = PAD.top + plotH - barH;
                 const barX = cx - barW / 2;
+                const tituloBarra = `${p.etiqueta}${
+                  anio != null && serie.length === 12 ? ` ${anio}` : ""
+                }: ${formatearValor(p.valor)}`;
 
                 return (
-                  <g key={`mes-${p.mes}`}>
+                  <g key={`t-${p.clave}`}>
                     {barH > 0 ? (
                       <>
                         <rect
@@ -184,26 +236,24 @@ export default function EstVtasGraficoBarrasMensual({
                           rx={3}
                           ry={3}
                           className={
-                            marcado ? "fill-primary" : "fill-primary/75"
+                            p.marcado ? "fill-primary" : "fill-primary/75"
                           }
                         >
-                          <title>
-                            {etiquetaMesCortoEstPorProd(p.mes)}
-                            {anio != null ? ` ${anio}` : ""}:{" "}
-                            {formatearValor(p.unidades)}
-                          </title>
+                          <title>{tituloBarra}</title>
                         </rect>
-                        <text
-                          x={cx}
-                          y={barY - 4}
-                          textAnchor="middle"
-                          dominantBaseline="auto"
-                          className="fill-foreground"
-                          fontSize={9}
-                          fontWeight={600}
-                        >
-                          {formatearValor(p.unidades)}
-                        </text>
+                        {mostrarCifra ? (
+                          <text
+                            x={cx}
+                            y={barY - 4}
+                            textAnchor="middle"
+                            dominantBaseline="auto"
+                            className="fill-foreground"
+                            fontSize={9}
+                            fontWeight={600}
+                          >
+                            {formatearValor(p.valor)}
+                          </text>
+                        ) : null}
                       </>
                     ) : null}
                     <text
@@ -211,13 +261,13 @@ export default function EstVtasGraficoBarrasMensual({
                       y={VIEW_H - 8}
                       textAnchor="middle"
                       className={
-                        marcado
+                        p.marcado
                           ? "fill-foreground font-semibold"
                           : "fill-foreground"
                       }
-                      fontSize={9}
+                      fontSize={fontEjeX}
                     >
-                      {etiquetaMesCortoEstPorProd(p.mes)}
+                      {p.etiqueta}
                     </text>
                   </g>
                 );
@@ -240,6 +290,19 @@ export default function EstVtasGraficoBarrasMensual({
           </span>
         </div>
       </div>
+      {onExpandir ? (
+        <Button
+          type="button"
+          variant="outline"
+          size="icon"
+          className="absolute right-2 bottom-2 size-7"
+          aria-label={expandido ? "Achicar gráfico" : "Agrandar gráfico"}
+          aria-pressed={expandido}
+          onClick={onExpandir}
+        >
+          {expandido ? <Minimize2 /> : <Maximize2 />}
+        </Button>
+      ) : null}
     </section>
   );
 }

@@ -2869,21 +2869,21 @@ model FinAnaMcMarcacion {
 }
 
 /**
- * Categorías de monto de venta para el filtro MONTO VTA (Vtas, Ptos y Cobros).
+ * Categorías de monto de venta (filtro y dimensión CAT. MONTO).
  * Rango `[desde, hasta)` en pesos enteros: el monto igual a `hasta` cae en la
- * categoría cuyo `desde` es ese valor. CHECK `est_vtas_monto_cat_rango_check`.
- * `nombre` no se tipea: sale de los límites en miles (`1 - 10` = 1.000–10.000).
+ * categoría cuyo `desde` es ese valor. CHECK `est_vtas_cat_montos_rango_check`.
+ * `nombre` no se tipea: `10Mil - 250Mil`, `1Mill - 2.5 Mill`.
  */
 model EstVtasMontoCat {
   id        String   @id @default(cuid())
-  nombre    String   @unique(map: "est_vtas_monto_cat_nombre_key") @db.VarChar(80)
+  nombre    String   @unique(map: "est_vtas_cat_montos_nombre_key") @db.VarChar(80)
   desde     Int
   hasta     Int
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  @@index([desde], map: "est_vtas_monto_cat_desde_idx")
-  @@map("est_vtas_monto_cat")
+  @@index([desde], map: "est_vtas_cat_montos_desde_idx")
+  @@map("est_vtas_cat_montos")
 }
 
 // ─── Marketing · Publicaciones (catálogos + hechos) ────────────────────────

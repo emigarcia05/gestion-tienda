@@ -167,6 +167,9 @@ export async function listarVtasPtosCobros(): Promise<CeldaVtasPtosCobros[]> {
     if (partes.length === 0) continue;
     const anio = row.fecha.getUTCFullYear();
     const mes = row.fecha.getUTCMonth() + 1;
+    const dia = row.fecha.getUTCDate();
+    const diaUtc = row.fecha.getUTCDay();
+    const diaSemana = diaUtc === 0 ? 7 : diaUtc;
     const sucursalId = sucursalIdDeVenta(row, sucursalIdPorCodigo) ?? null;
     const iva = esIvaFiscal(row.tipoComprobante) ? "si" : "no";
     const ptoVta = row.ptoVta.ptoVenta.trim();
@@ -176,6 +179,7 @@ export async function listarVtasPtosCobros(): Promise<CeldaVtasPtosCobros[]> {
       const clave = [
         anio,
         mes,
+        dia,
         sucursalId ?? "",
         iva,
         row.ptoVtaId,
@@ -187,6 +191,8 @@ export async function listarVtasPtosCobros(): Promise<CeldaVtasPtosCobros[]> {
       const actual = porClave.get(clave) ?? {
         anio,
         mes,
+        dia,
+        diaSemana,
         sucursalId,
         iva,
         ptoVtaId: row.ptoVtaId,

@@ -1,6 +1,6 @@
 import { fmtPrecio } from "@/lib/format";
 
-/** Categoría de monto de venta (`est_vtas_monto_cat`). */
+/** Categoría de monto de venta (`est_vtas_cat_montos`). */
 export interface EstVtasMontoCatItem {
   id: string;
   nombre: string;
@@ -31,16 +31,54 @@ export function rangosMontoSeSolapan(a: RangoMontoVenta, b: RangoMontoVenta): bo
   return a.desde < b.hasta && b.desde < a.hasta;
 }
 
-/**
- * Miles abreviados: 10 = 10.000. Entero si cierra; si no, hasta 3 decimales (`1,5`).
- */
-export function abreviarMilesCatMonto(pesos: number): string {
-  return (pesos / 1000).toLocaleString("es-AR", { maximumFractionDigits: 3 });
+/** Id de las ventas que no caen en ninguna categoría. */
+export const SIN_CAT_MONTO_ID = "sin_categoria";
+
+/** Coeficiente con punto decimal y sin ceros de más (`2.5`, `10`). */
+function coeficienteMonto(pesos: number, unidad: number): { texto: string; entero: boolean } {
+  const valor = Math.round((pesos / unidad) * 1000) / 1000;
+  if (Number.isInteger(valor)) return { texto: String(valor), entero: true };
+  return { texto: valor.toFixed(3).replace(/0+$/, "").replace(/\.$/, ""), entero: false };
 }
 
-/** Nombre de la categoría a partir de los límites: `1 - 10`. */
+/**
+ * Menos de un millón, en miles: 10.000 → `10Mil`, 250.000 → `250Mil`.
+ * Un millón o más: 1.000.000 → `1Mill`, 2.500.000 → `2.5 Mill`. Cero queda `0`.
+ */
+export function abreviarMontoCat(pesos: number): string {
+  if (pesos <= 0) return "0";
+  if (pesos >= 1_000_000) {
+    const mill = coeficienteMonto(pesos, 1_000_000);
+    return mill.entero ? `${mill.texto}Mill` : `${mill.texto} Mill`;
+  }
+  const mil = coeficienteMonto(pesos, 1_000);
+  return `${mil.texto}Mil`;
+}
+
+/** Nombre de la categoría: `10Mil - 250Mil`, `1Mill - 2.5 Mill`. */
 export function nombreDesdeLimitesCatMonto(desde: number, hasta: number): string {
-  return `${abreviarMilesCatMonto(desde)} - ${abreviarMilesCatMonto(hasta)}`;
+  return `${abreviarMontoCat(desde)} - ${abreviarMontoCat(hasta)}`;
+}
+
+/** Categoría del total del comprobante. Fuera de todos los rangos: SIN CATEGORÍA. */
+export function categoriaDeMontoVenta(
+  montoVenta: number,
+  categorias: readonly EstVtasMontoCatItem[]
+): { id: string; etiqueta: string } {
+  const ordenadas = [...categorias].sort((a, b) => a.desde - b.desde || a.hasta - b.hasta);
+  const ultimaId = ordenadas[ordenadas.length - 1]?.id;
+  for (const cat of ordenadas) {
+    if (
+      montoVentaEnRango(montoVenta, {
+        desde: cat.desde,
+        hasta: cat.hasta,
+        incluyeHasta: cat.id === ultimaId,
+      })
+    ) {
+      return { id: cat.id, etiqueta: nombreDesdeLimitesCatMonto(cat.desde, cat.hasta) };
+    }
+  }
+  return { id: SIN_CAT_MONTO_ID, etiqueta: "SIN CATEGORÍA" };
 }
 
 /** Tope del HASTA en pesos enteros. */

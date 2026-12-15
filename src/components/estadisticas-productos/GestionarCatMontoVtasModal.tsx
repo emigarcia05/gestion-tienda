@@ -210,7 +210,7 @@ export default function GestionarCatMontoVtasModal({
   return (
     <Dialog open={open} onOpenChange={(next) => !guardando && onOpenChange(next)}>
       <AppModal
-        title="Gestionar Cat. Monto Vtas"
+        title="Gestionar Categorias Montos"
         size="xl"
         actions={
           <div className="flex w-full items-center justify-end gap-2">

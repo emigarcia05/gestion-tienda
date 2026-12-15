@@ -1,5 +1,10 @@
 import { cumpleFiltroIn } from "@/lib/estFiltrosMulti";
-import { montoVentaEnRango, type RangoMontoVenta } from "@/lib/estVtasMontoCat";
+import {
+  categoriaDeMontoVenta,
+  montoVentaEnRango,
+  type EstVtasMontoCatItem,
+  type RangoMontoVenta,
+} from "@/lib/estVtasMontoCat";
 
 /**
  * Una celda ya repartida: el neto del comprobante cae en una sola forma de pago
@@ -8,6 +13,10 @@ import { montoVentaEnRango, type RangoMontoVenta } from "@/lib/estVtasMontoCat";
 export interface CeldaVtasPtosCobros {
   anio: number;
   mes: number;
+  /** Día del mes (1–31), en fecha UTC del comprobante. */
+  dia: number;
+  /** 1 = lunes … 7 = domingo. */
+  diaSemana: number;
   sucursalId: string | null;
   iva: "si" | "no";
   ptoVtaId: string;
@@ -35,6 +44,7 @@ export const DIMENSIONES_VTAS_PTOS = [
   { id: "ptoVta", etiqueta: "PTOS. VTA." },
   { id: "formaPago", etiqueta: "FORMAS DE PAGO" },
   { id: "cuotas", etiqueta: "CUOTAS" },
+  { id: "catMonto", etiqueta: "CAT. MONTO" },
   { id: "titular", etiqueta: "TITULAR" },
 ] as const;
 
@@ -91,12 +101,14 @@ export function opcionesDesgloseVtasPtos(
 export function celdaCoincideDimension(
   celda: CeldaVtasPtosCobros,
   dimension: DimensionVtasPtos,
-  id: string
+  id: string,
+  categorias: readonly EstVtasMontoCatItem[] = []
 ): boolean {
   if (dimension === "iva") return celda.iva === id;
   if (dimension === "ptoVta") return celda.ptoVtaId === id;
   if (dimension === "formaPago") return celda.formaPagoId === id;
   if (dimension === "cuotas") return celda.cuotaId === id;
+  if (dimension === "catMonto") return categoriaDeMontoVenta(celda.montoVenta, categorias).id === id;
   return celda.titular === id;
 }
 
@@ -117,6 +129,81 @@ export function agruparMontosPorMes(
     const mes = i + 1;
     return { mes, monto: Math.round(totales.get(mes) ?? 0) };
   });
+}
+
+/** Eje X del gráfico de tiempo. El default de la pantalla es `meses`. */
+export const EJES_TIEMPO_VTAS = [
+  { id: "diaSem", etiqueta: "DÍA SEM" },
+  { id: "diaMes", etiqueta: "DÍA MES" },
+  { id: "meses", etiqueta: "MESES" },
+] as const;
+
+export type EjeTiempoVtas = (typeof EJES_TIEMPO_VTAS)[number]["id"];
+
+const ETIQUETAS_DIA_SEM = ["LUN", "MAR", "MIE", "JUE", "VIE", "SAB", "DOM"] as const;
+
+const ETIQUETAS_MES = ["", "ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"] as const;
+
+export type BarraEjeTiempo = {
+  clave: number;
+  etiqueta: string;
+  valor: number;
+  marcado: boolean;
+};
+
+function sumarPorClave(
+  celdas: readonly CeldaVtasPtosCobros[],
+  claveDe: (celda: CeldaVtasPtosCobros) => number,
+  claves: readonly number[]
+): Map<number, number> {
+  const totales = new Map<number, number>();
+  for (const clave of claves) totales.set(clave, 0);
+  for (const celda of celdas) {
+    const clave = claveDe(celda);
+    if (!totales.has(clave)) continue;
+    totales.set(clave, (totales.get(clave) ?? 0) + celda.monto);
+  }
+  return totales;
+}
+
+/**
+ * Eje X del gráfico de tiempo. No aplica el mes de la página: suma los años
+ * ya filtrados. En MESES, `mesMarca` resalta el mes elegido en el filtro.
+ */
+export function agruparCeldasPorEjeTiempo(
+  celdas: readonly CeldaVtasPtosCobros[],
+  eje: EjeTiempoVtas,
+  mesMarca: number | null
+): BarraEjeTiempo[] {
+  if (eje === "diaSem") {
+    const totales = sumarPorClave(
+      celdas,
+      (celda) => celda.diaSemana,
+      [1, 2, 3, 4, 5, 6, 7]
+    );
+    return ETIQUETAS_DIA_SEM.map((etiqueta, i) => ({
+      clave: i + 1,
+      etiqueta,
+      valor: Math.round(totales.get(i + 1) ?? 0),
+      marcado: false,
+    }));
+  }
+  if (eje === "diaMes") {
+    const dias = Array.from({ length: 31 }, (_, i) => i + 1);
+    const totales = sumarPorClave(celdas, (celda) => celda.dia, dias);
+    return dias.map((dia) => ({
+      clave: dia,
+      etiqueta: String(dia),
+      valor: Math.round(totales.get(dia) ?? 0),
+      marcado: false,
+    }));
+  }
+  return agruparMontosPorMes(celdas).map((punto) => ({
+    clave: punto.mes,
+    etiqueta: ETIQUETAS_MES[punto.mes] ?? String(punto.mes),
+    valor: punto.monto,
+    marcado: mesMarca === punto.mes,
+  }));
 }
 
 export function filtrarCeldasVtasPtos(
@@ -164,7 +251,11 @@ export function filtrarCeldasVtasPtos(
   });
 }
 
-function claveDimension(celda: CeldaVtasPtosCobros, dimension: DimensionVtasPtos): BarraVtasPtos {
+function claveDimension(
+  celda: CeldaVtasPtosCobros,
+  dimension: DimensionVtasPtos,
+  categorias: readonly EstVtasMontoCatItem[]
+): BarraVtasPtos {
   switch (dimension) {
     case "iva":
       return celda.iva === "si"
@@ -176,6 +267,10 @@ function claveDimension(celda: CeldaVtasPtosCobros, dimension: DimensionVtasPtos
       return { id: celda.formaPagoId, etiqueta: celda.formaPago, monto: 0 };
     case "cuotas":
       return { id: celda.cuotaId, etiqueta: celda.cuota, monto: 0 };
+    case "catMonto": {
+      const cat = categoriaDeMontoVenta(celda.montoVenta, categorias);
+      return { id: cat.id, etiqueta: cat.etiqueta, monto: 0 };
+    }
     case "titular":
       return { id: celda.titular, etiqueta: celda.titular, monto: 0 };
   }
@@ -184,11 +279,12 @@ function claveDimension(celda: CeldaVtasPtosCobros, dimension: DimensionVtasPtos
 /** Suma las celdas por la dimensión. Omite las que redondean a cero. Mayor monto primero. */
 export function agruparCeldasVtasPtos(
   celdas: readonly CeldaVtasPtosCobros[],
-  dimension: DimensionVtasPtos
+  dimension: DimensionVtasPtos,
+  categorias: readonly EstVtasMontoCatItem[] = []
 ): BarraVtasPtos[] {
   const porId = new Map<string, BarraVtasPtos>();
   for (const celda of celdas) {
-    const base = claveDimension(celda, dimension);
+    const base = claveDimension(celda, dimension, categorias);
     const actual = porId.get(base.id) ?? base;
     actual.monto += celda.monto;
     porId.set(base.id, actual);
@@ -207,12 +303,13 @@ function compararBarrasVtasPtos(a: BarraVtasPtos, b: BarraVtasPtos): number {
 export function agruparCeldasPorDesglose(
   celdas: readonly CeldaVtasPtosCobros[],
   dimension: DimensionVtasPtos,
-  desglose: DimensionVtasPtos
+  desglose: DimensionVtasPtos,
+  categorias: readonly EstVtasMontoCatItem[] = []
 ): GrupoVtasPtos[] {
   const grupos = new Map<string, GrupoVtasPtos & { hijosPorId: Map<string, BarraVtasPtos> }>();
   for (const celda of celdas) {
-    const padre = claveDimension(celda, dimension);
-    const hijo = claveDimension(celda, desglose);
+    const padre = claveDimension(celda, dimension, categorias);
+    const hijo = claveDimension(celda, desglose, categorias);
     let grupo = grupos.get(padre.id);
     if (!grupo) {
       grupo = { id: padre.id, etiqueta: padre.etiqueta, monto: 0, hijos: [], hijosPorId: new Map() };
