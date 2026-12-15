@@ -10,6 +10,7 @@ import FilterBar, {
   FilterRowSelection,
   SELECT_TRIGGER_FILTER_CLASS,
 } from "@/components/FilterBar";
+import EstVtasPtosCobrosGrafico from "@/components/estadisticas-productos/EstVtasPtosCobrosGrafico";
 import ClassicFilteredTableLayout from "@/components/shared/ClassicFilteredTableLayout";
 import SelectSearchInput from "@/components/shared/SelectSearchInput";
 import {
@@ -19,15 +20,19 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { fmtCx } from "@/lib/balCxMercVend";
 import type { SucursalEstOption } from "@/lib/estPorProdTypes";
 import {
   etiquetaMesCortoEstPorProd,
   etiquetaMesEstPorProd,
   listarPeriodosCargaEstPorProd,
 } from "@/lib/estPorProdPeriodo";
-import { sumarVtasIva, type VentaIvaMesSucursal } from "@/lib/estVtasIva";
-import { fmtPctParticipacion } from "@/lib/format";
+import {
+  agruparCeldasVtasPtos,
+  dimensionLibreVtasPtos,
+  filtrarCeldasVtasPtos,
+  type CeldaVtasPtosCobros,
+  type DimensionVtasPtos,
+} from "@/lib/estVtasIva";
 import { filterItemsBySelectSearch } from "@/lib/selectSearch";
 import { cn } from "@/lib/utils";
 
@@ -39,7 +44,7 @@ const MESES_CALENDARIO: { valor: number; etiqueta: string }[] = Array.from({ len
 });
 
 interface Props {
-  filas: VentaIvaMesSucursal[];
+  celdas: CeldaVtasPtosCobros[];
   sucursales: SucursalEstOption[];
   mesActual: number;
   anioActual: number;
@@ -68,13 +73,8 @@ function etiquetaMesesSeleccionados(mesesSel: number[]): string {
   return sorted.map((n) => etiquetaMesCortoEstPorProd(n)).join(" · ");
 }
 
-function anchoBarra(monto: number, max: number): number {
-  if (max <= 0 || monto <= 0) return 0;
-  return Math.max((monto / max) * 100, 2);
-}
-
 export default function EstVtasPtosCobrosPageClient({
-  filas,
+  celdas,
   sucursales,
   mesActual,
   anioActual,
@@ -82,6 +82,9 @@ export default function EstVtasPtosCobrosPageClient({
   const [filtSucursalId, setFiltSucursalId] = useState(FILTRO_TODOS);
   const [filtAnios, setFiltAnios] = useState<number[]>([anioActual]);
   const [filtMeses, setFiltMeses] = useState<number[]>([mesActual]);
+  const [dimension1, setDimension1] = useState<DimensionVtasPtos>("iva");
+  const [dimension2, setDimension2] = useState<DimensionVtasPtos>("ptoVta");
+  const [seleccion1, setSeleccion1] = useState<string | null>(null);
   const [aniosOpen, setAniosOpen] = useState(false);
   const [mesesOpen, setMesesOpen] = useState(false);
   const [aniosQuery, setAniosQuery] = useState("");
@@ -91,11 +94,11 @@ export default function EstVtasPtosCobrosPageClient({
 
   const aniosConDatos = useMemo(() => {
     const set = new Set<number>();
-    for (const fila of filas) {
-      if (fila.iva !== 0 || fila.noIva !== 0) set.add(fila.anio);
+    for (const celda of celdas) {
+      if (celda.monto !== 0) set.add(celda.anio);
     }
     return set;
-  }, [filas]);
+  }, [celdas]);
 
   const aniosOpciones = useMemo(() => {
     const set = new Set(listarPeriodosCargaEstPorProd({ mes: mesActual, anio: anioActual }).map((p) => p.anio));
@@ -151,22 +154,47 @@ export default function EstVtasPtosCobrosPageClient({
     setFiltMeses(tiene ? filtMeses.filter((m) => m !== mesValor) : [...filtMeses, mesValor]);
   }
 
-  const suma = useMemo(
+  const celdasFiltradas = useMemo(
     () =>
-      sumarVtasIva(filas, {
+      filtrarCeldasVtasPtos(celdas, {
         sucursalId: filtSucursalId === FILTRO_TODOS ? null : filtSucursalId,
         anios: filtAnios,
         meses: filtMeses,
       }),
-    [filas, filtSucursalId, filtAnios, filtMeses]
+    [celdas, filtSucursalId, filtAnios, filtMeses]
   );
 
-  const maxBarra = Math.max(suma.iva, suma.noIva, 0);
-  const vacio = suma.iva === 0 && suma.noIva === 0;
-  const filasGrafico = [
-    { etiqueta: "IVA", monto: suma.iva, barra: "bg-primary" },
-    { etiqueta: "NO IVA", monto: suma.noIva, barra: "bg-accent2" },
-  ] as const;
+  const barras1 = useMemo(
+    () => agruparCeldasVtasPtos(celdasFiltradas, dimension1),
+    [celdasFiltradas, dimension1]
+  );
+  const seleccionValida = barras1.some((barra) => barra.id === seleccion1) ? seleccion1 : null;
+  const total1 = barras1.reduce((suma, barra) => suma + barra.monto, 0);
+  const celdasGrafico2 = useMemo(() => {
+    if (seleccionValida == null) return [];
+    return celdasFiltradas.filter((celda) => {
+      if (dimension1 === "iva") return celda.iva === seleccionValida;
+      if (dimension1 === "ptoVta") return celda.ptoVtaId === seleccionValida;
+      if (dimension1 === "formaPago") return celda.formaPagoId === seleccionValida;
+      return celda.titular === seleccionValida;
+    });
+  }, [celdasFiltradas, dimension1, seleccionValida]);
+  const barras2 = useMemo(
+    () => (seleccionValida == null ? [] : agruparCeldasVtasPtos(celdasGrafico2, dimension2)),
+    [celdasGrafico2, dimension2, seleccionValida]
+  );
+  const total2 = barras2.reduce((suma, barra) => suma + barra.monto, 0);
+
+  function cambiarDimension1(siguiente: DimensionVtasPtos) {
+    setDimension1(siguiente);
+    setSeleccion1(null);
+    if (siguiente === dimension2) setDimension2(dimensionLibreVtasPtos(siguiente));
+  }
+
+  function cambiarDimension2(siguiente: DimensionVtasPtos) {
+    if (siguiente === dimension1) return;
+    setDimension2(siguiente);
+  }
 
   return (
     <ClassicFilteredTableLayout
@@ -345,56 +373,26 @@ export default function EstVtasPtosCobrosPageClient({
         </FilterBar>
       }
     >
-      <section
-        className="flex max-w-3xl flex-col gap-3 rounded-lg border border-border bg-card p-4 shadow-sm"
-        aria-label="Total de ventas por IVA y no IVA"
-      >
-        <header className="flex justify-center">
-          <h2 className="est-vtas-titulo-pildora">Total Vtas</h2>
-        </header>
-        {vacio ? (
-          <p className="py-8 text-center text-xs text-muted-foreground">No hay ventas en el período.</p>
-        ) : (
-          <div className="flex flex-col gap-2">
-            <p className="text-center text-sm font-semibold tabular-nums text-foreground">{fmtCx(suma.total)}</p>
-            <div className="grid grid-cols-[5.5rem_minmax(0,1fr)_auto] items-center gap-x-2 text-[9px] font-bold uppercase tracking-wide text-foreground">
-              <span />
-              <span />
-              <span className="flex justify-end gap-2">
-                <span className="w-24 text-center">$</span>
-                <span className="w-10 text-center">%</span>
-              </span>
-            </div>
-            {filasGrafico.map((fila) => (
-              <div
-                key={fila.etiqueta}
-                className="grid grid-cols-[5.5rem_minmax(0,1fr)_auto] items-center gap-x-2"
-              >
-                <span className="text-xs font-medium text-foreground">{fila.etiqueta}</span>
-                <div className="min-w-0 overflow-hidden rounded-full bg-muted/35">
-                  <div
-                    className={cn("h-3.5 rounded-full", fila.barra)}
-                    style={{ width: `${anchoBarra(fila.monto, maxBarra)}%` }}
-                  />
-                </div>
-                <span className="flex justify-end gap-2">
-                  <span
-                    className={cn(
-                      "w-24 text-center text-[11px] tabular-nums text-foreground",
-                      fila.monto < 0 && "text-destructive"
-                    )}
-                  >
-                    {fmtCx(fila.monto)}
-                  </span>
-                  <span className="w-10 text-center text-[11px] tabular-nums text-foreground">
-                    {fmtPctParticipacion(fila.monto, suma.total, false)}
-                  </span>
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
+      <div className="flex min-h-0 flex-1 gap-4">
+        <EstVtasPtosCobrosGrafico
+          barras={barras1}
+          dimension={dimension1}
+          onDimensionChange={cambiarDimension1}
+          seleccionada={seleccionValida}
+          onSeleccionar={(id) => setSeleccion1((actual) => (actual === id ? null : id))}
+          totalPct={total1}
+          ariaLabelDimension="Dimensión del eje Y — gráfico 1"
+        />
+        <EstVtasPtosCobrosGrafico
+          barras={barras2}
+          dimension={dimension2}
+          onDimensionChange={cambiarDimension2}
+          excluirDimension={dimension1}
+          totalPct={total2}
+          vacioMensaje={seleccionValida == null ? "Elegí una barra en el gráfico 1." : null}
+          ariaLabelDimension="Dimensión del eje Y — gráfico 2"
+        />
+      </div>
     </ClassicFilteredTableLayout>
   );
 }
