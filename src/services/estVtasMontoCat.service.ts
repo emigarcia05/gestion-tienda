@@ -1,14 +1,19 @@
 import type { EstVtasMontoCatItem } from "@/lib/estVtasMontoCat";
-import { rangosMontoSeSolapan } from "@/lib/estVtasMontoCat";
+import {
+  normalizarNombreCatMontoVta,
+  rangosMontoSeSolapan,
+  validarContinuidadCatMonto,
+} from "@/lib/estVtasMontoCat";
 import { prisma } from "@/lib/prisma";
 import type {
   CrearEstVtasMontoCatInput,
   EditarEstVtasMontoCatInput,
+  ReemplazarEstVtasMontoCatInput,
 } from "@/lib/validations/estVtasMontoCat";
 import type { ServiceResult } from "@/types";
 
 function normalizarNombre(nombre: string): string {
-  return nombre.trim().replace(/\s+/g, " ").toLocaleUpperCase("es-AR");
+  return normalizarNombreCatMontoVta(nombre);
 }
 
 function mapFila(row: { id: string; nombre: string; desde: number; hasta: number }): EstVtasMontoCatItem {
@@ -105,6 +110,44 @@ export async function editarEstVtasMontoCat(
     return { success: true, data: mapFila(updated) };
   } catch (error) {
     return { success: false, error: mapDbError(error, "No se pudo actualizar la categoría.") };
+  }
+}
+
+/** Reemplaza el catálogo completo. Rangos continuos: el DESDE de una fila es el HASTA de la anterior. */
+export async function reemplazarEstVtasMontoCat(
+  input: ReemplazarEstVtasMontoCatInput
+): Promise<ServiceResult<EstVtasMontoCatItem[]>> {
+  const filas = input.categorias.map((fila) => ({
+    id: fila.id,
+    nombre: normalizarNombre(fila.nombre),
+    desde: fila.desde,
+    hasta: fila.hasta,
+  }));
+  if (filas.some((fila) => !fila.nombre)) {
+    return { success: false, error: "El nombre no puede quedar vacío." };
+  }
+  const nombres = filas.map((fila) => fila.nombre);
+  if (new Set(nombres).size !== nombres.length) {
+    return { success: false, error: "Hay nombres de categoría duplicados." };
+  }
+  const errorContinuidad = validarContinuidadCatMonto(filas);
+  if (errorContinuidad) return { success: false, error: errorContinuidad };
+
+  try {
+    await prisma.$transaction(async (tx) => {
+      await tx.estVtasMontoCat.deleteMany({});
+      await tx.estVtasMontoCat.createMany({
+        data: filas.map((fila) => ({
+          ...(fila.id ? { id: fila.id } : {}),
+          nombre: fila.nombre,
+          desde: fila.desde,
+          hasta: fila.hasta,
+        })),
+      });
+    });
+    return { success: true, data: await listarEstVtasMontoCat() };
+  } catch (error) {
+    return { success: false, error: mapDbError(error, "No se pudieron guardar las categorías.") };
   }
 }
 

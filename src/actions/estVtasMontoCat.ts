@@ -10,12 +10,14 @@ import {
   crearEstVtasMontoCatSchema,
   editarEstVtasMontoCatSchema,
   eliminarEstVtasMontoCatSchema,
+  reemplazarEstVtasMontoCatSchema,
 } from "@/lib/validations/estVtasMontoCat";
 import {
   crearEstVtasMontoCat,
   editarEstVtasMontoCat,
   eliminarEstVtasMontoCat,
   listarEstVtasMontoCat,
+  reemplazarEstVtasMontoCat,
 } from "@/services/estVtasMontoCat.service";
 
 function revalidateMontoCat(): void {
@@ -58,6 +60,21 @@ export async function editarEstVtasMontoCatAction(
     return { ok: false, error: firstZodErrorMessage(parsed.error) };
   }
   const out = fromServiceResult(await editarEstVtasMontoCat(parsed.data));
+  if (!out.ok) return out;
+  revalidateMontoCat();
+  return out;
+}
+
+export async function reemplazarEstVtasMontoCatAction(
+  raw: unknown
+): Promise<ActionResult<EstVtasMontoCatItem[]>> {
+  const gate = await requireEditorEstadisticas();
+  if (gate) return gate;
+  const parsed = reemplazarEstVtasMontoCatSchema.safeParse(raw);
+  if (!parsed.success) {
+    return { ok: false, error: firstZodErrorMessage(parsed.error) };
+  }
+  const out = fromServiceResult(await reemplazarEstVtasMontoCat(parsed.data));
   if (!out.ok) return out;
   revalidateMontoCat();
   return out;

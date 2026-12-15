@@ -47,5 +47,22 @@ export const eliminarEstVtasMontoCatSchema = z.object({
   id: prismaCuidSchema,
 });
 
+export const reemplazarEstVtasMontoCatSchema = z.object({
+  categorias: z
+    .array(
+      z
+        .object({
+          id: prismaCuidSchema.optional(),
+          nombre: nombreSchema,
+          desde: pesosSchema,
+          hasta: pesosSchema,
+        })
+        .superRefine(exigirHastaMayor)
+    )
+    .min(1, "Ingresá al menos una categoría."),
+});
+
+export type ReemplazarEstVtasMontoCatInput = z.infer<typeof reemplazarEstVtasMontoCatSchema>;
+
 export type CrearEstVtasMontoCatInput = z.infer<typeof crearEstVtasMontoCatSchema>;
 export type EditarEstVtasMontoCatInput = z.infer<typeof editarEstVtasMontoCatSchema>;

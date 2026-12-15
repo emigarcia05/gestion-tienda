@@ -135,7 +135,7 @@ export function filtrarCeldasVtasPtos(
     ivas?: readonly ("si" | "no")[];
     /**
      * Vacío = sin corte. Si hay rangos, el total del comprobante tiene que caer
-     * en alguno (`[desde, hasta)`).
+     * en alguno (`[desde, hasta)`; la última categoría incluye su hasta).
      */
     rangosMonto?: readonly RangoMontoVenta[];
   }

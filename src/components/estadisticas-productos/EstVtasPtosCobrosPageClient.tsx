@@ -245,12 +245,21 @@ export default function EstVtasPtosCobrosPageClient({
     () => pruneSelected(filtMonto, opcionesMonto.map((opcion) => opcion.value)),
     [filtMonto, opcionesMonto]
   );
+  const idUltimaCatMonto = useMemo(() => {
+    if (categorias.length === 0) return null;
+    const ordenadas = [...categorias].sort((a, b) => a.desde - b.desde || a.hasta - b.hasta);
+    return ordenadas[ordenadas.length - 1]?.id ?? null;
+  }, [categorias]);
   const rangosMonto = useMemo(
     () =>
       categorias
         .filter((cat) => montoAplicado.includes(cat.id))
-        .map((cat) => ({ desde: cat.desde, hasta: cat.hasta })),
-    [categorias, montoAplicado]
+        .map((cat) => ({
+          desde: cat.desde,
+          hasta: cat.hasta,
+          incluyeHasta: cat.id === idUltimaCatMonto,
+        })),
+    [categorias, montoAplicado, idUltimaCatMonto]
   );
 
   const celdasFiltradas = useMemo(
@@ -490,9 +499,10 @@ export default function EstVtasPtosCobrosPageClient({
         />
       }
       filters={
-        <FilterBar className="filtros-contenedor-tienda bg-card">
-          <FilterRowSelection className="w-full min-w-0">
-            <FilaFiltrosDesplegables>
+        <div className="filtros-doble-bloque-compacto">
+          <FilterBar className="filtros-contenedor-tienda bg-card">
+            <FilterRowSelection className="w-full min-w-0">
+              <FilaFiltrosDesplegables>
               <FiltroIndividualContainer
                 className={FILTER_SELECT_WRAPPER_CLASS}
                 activo={filtSucursalId !== FILTRO_TODOS}
@@ -656,8 +666,13 @@ export default function EstVtasPtosCobrosPageClient({
                   ) : null}
                 </div>
               </FiltroIndividualContainer>
-            </FilaFiltrosDesplegables>
-            <FilaFiltrosDesplegables columnas={7}>
+              </FilaFiltrosDesplegables>
+            </FilterRowSelection>
+          </FilterBar>
+
+          <FilterBar className="filtros-contenedor-tienda bg-card">
+            <FilterRowSelection className="w-full min-w-0">
+              <FilaFiltrosDesplegables columnas={7}>
               <FiltroIndividualContainer
                 className={FILTER_SELECT_WRAPPER_CLASS}
                 activo={filtFormaPagoHabilitada !== "si"}
@@ -734,9 +749,10 @@ export default function EstVtasPtosCobrosPageClient({
                   ariaLabel="Monto de venta"
                 />
               </FiltroIndividualContainer>
-            </FilaFiltrosDesplegables>
-          </FilterRowSelection>
-        </FilterBar>
+              </FilaFiltrosDesplegables>
+            </FilterRowSelection>
+          </FilterBar>
+        </div>
       }
     >
       <div className="flex min-h-0 flex-1 gap-4 overflow-hidden">
