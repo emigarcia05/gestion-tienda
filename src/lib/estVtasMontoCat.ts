@@ -31,9 +31,16 @@ export function rangosMontoSeSolapan(a: RangoMontoVenta, b: RangoMontoVenta): bo
   return a.desde < b.hasta && b.desde < a.hasta;
 }
 
-/** `1 – 10.000`, con el punto de miles de los precios. */
-export function etiquetaRangoMontoVenta(desde: number, hasta: number): string {
-  return `${fmtPrecio(desde)} – ${fmtPrecio(hasta)}`;
+/**
+ * Miles abreviados: 10 = 10.000. Entero si cierra; si no, hasta 3 decimales (`1,5`).
+ */
+export function abreviarMilesCatMonto(pesos: number): string {
+  return (pesos / 1000).toLocaleString("es-AR", { maximumFractionDigits: 3 });
+}
+
+/** Nombre de la categoría a partir de los límites: `1 - 10`. */
+export function nombreDesdeLimitesCatMonto(desde: number, hasta: number): string {
+  return `${abreviarMilesCatMonto(desde)} - ${abreviarMilesCatMonto(hasta)}`;
 }
 
 /** Tope del HASTA en pesos enteros. */
@@ -47,10 +54,6 @@ export type BorradorCatMontoVta = {
   desde: number;
   hasta: number;
 };
-
-export function normalizarNombreCatMontoVta(nombre: string): string {
-  return nombre.trim().replace(/\s+/g, " ").toLocaleUpperCase("es-AR");
-}
 
 export function borradoresDesdeCatMonto(items: readonly EstVtasMontoCatItem[]): BorradorCatMontoVta[] {
   if (items.length === 0) {

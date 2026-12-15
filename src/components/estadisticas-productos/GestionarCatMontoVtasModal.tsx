@@ -7,7 +7,6 @@ import { Dialog } from "@/components/ui/dialog";
 import AppModal from "@/components/shared/AppModal";
 import ModalMicroLabel from "@/components/shared/ModalMicroLabel";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   listarEstVtasMontoCatAction,
   reemplazarEstVtasMontoCatAction,
@@ -19,6 +18,7 @@ import {
   agregarCatMonto,
   borradoresDesdeCatMonto,
   MONTO_VTA_CAT_MAX,
+  nombreDesdeLimitesCatMonto,
   puedeAgregarCatMonto,
   quitarUltimaCatMonto,
   validarContinuidadCatMonto,
@@ -55,8 +55,10 @@ const INPUT_PESO_CLASS = cn(
   "focus-visible:ring-0 focus-visible:outline-none"
 );
 
-const GRILLA_CLASS =
-  "grid grid-cols-[minmax(0,1fr)_8.5rem_8.5rem_2.5rem] items-center gap-2";
+const GRILLA_CLASS = "grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_2.5rem] items-center gap-2";
+
+const SIGNO_PESO_CLASS =
+  "pointer-events-none select-none pl-2 text-xs text-muted-foreground tabular-nums";
 
 function parsePesos(texto: string): number | null {
   const limpio = texto.replace(/\./g, "").replace(/\s/g, "");
@@ -69,6 +71,9 @@ function parsePesos(texto: string): number | null {
 function PesosSoloLectura({ value, ariaLabel }: { value: number; ariaLabel: string }) {
   return (
     <div className={MASCARA_PESO_CLASS}>
+      <span className={SIGNO_PESO_CLASS} aria-hidden>
+        $
+      </span>
       <input
         type="text"
         data-slot="input"
@@ -111,6 +116,9 @@ function PesosEditable({
 
   return (
     <div className={MASCARA_PESO_CLASS}>
+      <span className={SIGNO_PESO_CLASS} aria-hidden>
+        $
+      </span>
       <input
         type="text"
         data-slot="input"
@@ -170,25 +178,17 @@ export default function GestionarCatMontoVtasModal({
   const puedeAgregar = useMemo(() => puedeAgregarCatMonto(filas), [filas]);
   const bloqueado = cargando || guardando;
 
-  function cambiarNombre(key: string, nombre: string) {
-    setFilas((prev) => prev.map((fila) => (fila.key === key ? { ...fila, nombre } : fila)));
-  }
-
   async function handleGuardar() {
     if (!esEditor || bloqueado) return;
     const payload = filas.map((fila) => ({
       ...(fila.id ? { id: fila.id } : {}),
-      nombre: fila.nombre,
+      nombre: nombreDesdeLimitesCatMonto(fila.desde, fila.hasta),
       desde: fila.desde,
       hasta: fila.hasta,
     }));
     const errorLocal = validarContinuidadCatMonto(payload);
     if (errorLocal) {
       toast.error(errorLocal);
-      return;
-    }
-    if (payload.some((fila) => !fila.nombre.trim())) {
-      toast.error("Completá el nombre de cada categoría.");
       return;
     }
     setGuardando(true);
@@ -236,7 +236,6 @@ export default function GestionarCatMontoVtasModal({
       >
         <div className="flex flex-col gap-3">
           <div className={cn(GRILLA_CLASS, "items-end")}>
-            <ModalMicroLabel className="self-end">CATEGORÍA</ModalMicroLabel>
             <div className="col-span-2 flex flex-col items-stretch gap-0.5">
               <ModalMicroLabel align="center">MONTO</ModalMicroLabel>
               <div className="grid grid-cols-2 gap-2">
@@ -250,14 +249,6 @@ export default function GestionarCatMontoVtasModal({
           <div className="flex flex-col gap-2">
             {filas.map((fila, index) => (
               <div key={fila.key} className={GRILLA_CLASS}>
-                <Input
-                  value={fila.nombre}
-                  onChange={(e) => cambiarNombre(fila.key, e.target.value)}
-                  placeholder="CATEGORÍA"
-                  disabled={!esEditor || bloqueado}
-                  className="h-9 uppercase"
-                  aria-label={`Categoría fila ${index + 1}`}
-                />
                 {index === 0 ? (
                   <PesosEditable
                     value={fila.desde}

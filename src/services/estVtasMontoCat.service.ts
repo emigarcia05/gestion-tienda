@@ -1,8 +1,8 @@
-import type { EstVtasMontoCatItem } from "@/lib/estVtasMontoCat";
 import {
-  normalizarNombreCatMontoVta,
+  nombreDesdeLimitesCatMonto,
   rangosMontoSeSolapan,
   validarContinuidadCatMonto,
+  type EstVtasMontoCatItem,
 } from "@/lib/estVtasMontoCat";
 import { prisma } from "@/lib/prisma";
 import type {
@@ -12,14 +12,10 @@ import type {
 } from "@/lib/validations/estVtasMontoCat";
 import type { ServiceResult } from "@/types";
 
-function normalizarNombre(nombre: string): string {
-  return normalizarNombreCatMontoVta(nombre);
-}
-
 function mapFila(row: { id: string; nombre: string; desde: number; hasta: number }): EstVtasMontoCatItem {
   return {
     id: row.id,
-    nombre: row.nombre.toLocaleUpperCase("es-AR"),
+    nombre: nombreDesdeLimitesCatMonto(row.desde, row.hasta),
     desde: row.desde,
     hasta: row.hasta,
   };
@@ -69,8 +65,7 @@ export async function listarEstVtasMontoCat(): Promise<EstVtasMontoCatItem[]> {
 export async function crearEstVtasMontoCat(
   input: CrearEstVtasMontoCatInput
 ): Promise<ServiceResult<EstVtasMontoCatItem>> {
-  const nombre = normalizarNombre(input.nombre);
-  if (!nombre) return { success: false, error: "El nombre no puede quedar vacío." };
+  const nombre = nombreDesdeLimitesCatMonto(input.desde, input.hasta);
   const solapa = await solapeConOtra(input);
   if (solapa) {
     return {
@@ -92,8 +87,7 @@ export async function crearEstVtasMontoCat(
 export async function editarEstVtasMontoCat(
   input: EditarEstVtasMontoCatInput
 ): Promise<ServiceResult<EstVtasMontoCatItem>> {
-  const nombre = normalizarNombre(input.nombre);
-  if (!nombre) return { success: false, error: "El nombre no puede quedar vacío." };
+  const nombre = nombreDesdeLimitesCatMonto(input.desde, input.hasta);
   const solapa = await solapeConOtra(input, input.id);
   if (solapa) {
     return {
@@ -119,13 +113,10 @@ export async function reemplazarEstVtasMontoCat(
 ): Promise<ServiceResult<EstVtasMontoCatItem[]>> {
   const filas = input.categorias.map((fila) => ({
     id: fila.id,
-    nombre: normalizarNombre(fila.nombre),
+    nombre: nombreDesdeLimitesCatMonto(fila.desde, fila.hasta),
     desde: fila.desde,
     hasta: fila.hasta,
   }));
-  if (filas.some((fila) => !fila.nombre)) {
-    return { success: false, error: "El nombre no puede quedar vacío." };
-  }
   const nombres = filas.map((fila) => fila.nombre);
   if (new Set(nombres).size !== nombres.length) {
     return { success: false, error: "Hay nombres de categoría duplicados." };

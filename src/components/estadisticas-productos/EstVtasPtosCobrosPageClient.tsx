@@ -44,7 +44,7 @@ import {
   type SeleccionDesgloseVtasPtos,
 } from "@/lib/estVtasIva";
 import { pruneSelected } from "@/lib/estFiltrosMulti";
-import { etiquetaRangoMontoVenta, type EstVtasMontoCatItem } from "@/lib/estVtasMontoCat";
+import { type EstVtasMontoCatItem } from "@/lib/estVtasMontoCat";
 import { filterItemsBySelectSearch } from "@/lib/selectSearch";
 import { cn } from "@/lib/utils";
 
@@ -229,7 +229,7 @@ export default function EstVtasPtosCobrosPageClient({
     () =>
       categorias.map((cat) => ({
         value: cat.id,
-        label: `${cat.nombre} · ${etiquetaRangoMontoVenta(cat.desde, cat.hasta)}`,
+        label: cat.nombre,
       })),
     [categorias]
   );
