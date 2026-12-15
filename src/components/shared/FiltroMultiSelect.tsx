@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Branch as DismissableLayerBranch } from "@radix-ui/react-dismissable-layer";
+import { FocusScope } from "@radix-ui/react-focus-scope";
 import { ChevronDown } from "lucide-react";
 import { SELECT_TRIGGER_FILTER_CLASS } from "@/components/FilterBar";
 import SelectSearchInput from "@/components/shared/SelectSearchInput";
@@ -35,6 +36,8 @@ function measureTriggerPos(el: HTMLElement | null) {
  * Lista desplegable de selección múltiple (una o más).
  * Trigger `input-filtro-unificado` + panel `role="listbox"` + `SelectSearchInput`.
  * Vacío = placeholder. El panel va en portal (`z-[90]`) para usarse también en `AppModal`.
+ * `FocusScope` pausa la trampa de foco del diálogo: sin eso el buscador no recibe teclas.
+ * El filtro es un substring del texto (`220` encuentra `Nº 220` y `220 gm`).
  */
 export default function FiltroMultiSelect({
   opciones,
@@ -130,7 +133,8 @@ export default function FiltroMultiSelect({
 
   const panel =
     panelOpen && panelPos ? (
-      <DismissableLayerBranch
+      <FocusScope asChild trapped loop>
+        <DismissableLayerBranch
         ref={panelRef}
         className="fixed z-[90] flex max-h-72 min-w-[8rem] flex-col overflow-hidden rounded-md border border-border bg-popover shadow-md"
         style={{
@@ -177,7 +181,8 @@ export default function FiltroMultiSelect({
             })
           )}
         </div>
-      </DismissableLayerBranch>
+        </DismissableLayerBranch>
+      </FocusScope>
     ) : null;
 
   return (
