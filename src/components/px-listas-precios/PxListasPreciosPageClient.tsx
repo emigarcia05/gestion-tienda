@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Save } from "lucide-react";
+import { FileSpreadsheet, Save } from "lucide-react";
 import { toast } from "sonner";
 import { GP_ROUTES } from "@/lib/gestionProductosRoutes";
 import ClassicFilteredTableLayout from "@/components/shared/ClassicFilteredTableLayout";
@@ -116,6 +116,7 @@ export default function PxListasPreciosPageClient({
 }: Props) {
   const router = useRouter();
   const puedeEditar = puede(rol, PERMISOS.cxPxTienda.acceso);
+  const [exportando, setExportando] = useState(false);
   const hayFiltro = hayFiltroActivoPxListas({
     q,
     rubro,
@@ -367,28 +368,64 @@ export default function PxListasPreciosPageClient({
     }
   }
 
+  async function exportarExcel() {
+    if (exportando) return;
+    setExportando(true);
+    try {
+      const res = await fetch("/api/px-listas/exportar");
+      if (!res.ok) {
+        const body = (await res.json().catch(() => null)) as { error?: string } | null;
+        toast.error(body?.error ?? "No se pudo exportar la lista de precios.");
+        return;
+      }
+      const blob = await res.blob();
+      const disposition = res.headers.get("Content-Disposition") ?? "";
+      const nombre = /filename="([^"]+)"/.exec(disposition)?.[1] ?? "px-listas.xlsx";
+      const url = URL.createObjectURL(blob);
+      const enlace = document.createElement("a");
+      enlace.href = url;
+      enlace.download = nombre;
+      enlace.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      toast.error("No se pudo exportar la lista de precios.");
+    } finally {
+      setExportando(false);
+    }
+  }
+
   return (
     <div className="area-page-shell bg-gris">
       <ClassicFilteredTableLayout
         title="Px Listas"
         actions={
-          puedeEditar ? (
+          <>
             <ToolbarActionButton
-              label={
-                totalAGuardar > 0
-                  ? `Guardar Cambios (${totalAGuardar})`
-                  : cantCambios > 0
-                    ? `Guardar Cambios (${cantCambios})`
-                    : "Guardar Cambios"
-              }
-              loadingLabel="Guardando…"
-              loading={guardando}
-              icon={<Save />}
+              label="Exportar Excel"
+              loadingLabel="Exportando…"
+              loading={exportando}
+              icon={<FileSpreadsheet />}
               className="w-full justify-start"
-              disabled={!puedeGuardar}
-              onClick={() => void guardarCambios()}
+              onClick={() => void exportarExcel()}
             />
-          ) : undefined
+            {puedeEditar ? (
+              <ToolbarActionButton
+                label={
+                  totalAGuardar > 0
+                    ? `Guardar Cambios (${totalAGuardar})`
+                    : cantCambios > 0
+                      ? `Guardar Cambios (${cantCambios})`
+                      : "Guardar Cambios"
+                }
+                loadingLabel="Guardando…"
+                loading={guardando}
+                icon={<Save />}
+                className="w-full justify-start"
+                disabled={!puedeGuardar}
+                onClick={() => void guardarCambios()}
+              />
+            ) : null}
+          </>
         }
         filters={
           <FiltrosPxListasPrecios

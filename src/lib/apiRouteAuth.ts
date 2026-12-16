@@ -121,6 +121,15 @@ export async function guardFacturacionOStockLectura(): Promise<NextResponse | nu
   );
 }
 
+/** Descarga del Excel de Px Listas (productos activos). */
+export async function guardPxListasAcceso(): Promise<NextResponse | null> {
+  const rol = await getRol();
+  if (!puede(rol, PERMISOS.cxPxTienda.acceso)) {
+    return NextResponse.json({ ok: false, error: "Sin permisos para Px Listas." }, { status: 403 });
+  }
+  return null;
+}
+
 /** Consulta constancia ARCA (CUIT → nombre / cond. IVA): Envíos o Facturación. */
 export async function guardClientesMutacion(): Promise<NextResponse | null> {
   const rol = await getRol();

@@ -477,6 +477,35 @@ function itemPxVentaVacio(
   };
 }
 
+const EXPORT_PX_LISTAS_LOTE = 400;
+
+/** Todos los productos activos (`habilitado`), sin el filtro ni la página de la grilla. */
+export async function listarItemsPxListasActivos(): Promise<{
+  listas: ListaPrecioPxListasColumna[];
+  idListaGeneral: number | null;
+  categoriasMc: FinAnaMcCategoriaItem[];
+  items: ItemPxListasPreciosTabla[];
+}> {
+  const meta = await cargarMetaEstaticoPxListas();
+  const idListas = meta.listas.map((lista) => lista.idLista);
+  const rows = await prisma.prodPropio.findMany({
+    where: { habilitado: true },
+    select: SELECT_FILA_LISTADO,
+    orderBy: [{ descripcionTienda: "asc" }, { codTienda: "asc" }],
+  });
+  const items: ItemPxListasPreciosTabla[] = [];
+  for (let i = 0; i < rows.length; i += EXPORT_PX_LISTAS_LOTE) {
+    const lote = await enriquecerItemsPxListas(rows.slice(i, i + EXPORT_PX_LISTAS_LOTE), meta.listas, idListas);
+    items.push(...lote);
+  }
+  return {
+    listas: meta.listas,
+    idListaGeneral: meta.idListaGeneral,
+    categoriasMc: meta.categoriasMc,
+    items,
+  };
+}
+
 /** Fila de Px Listas para la sección Tipo & Costo de Nuevo (`codTienda` null) o Editar Item. */
 export async function getPxVentaItemParaModal(codTienda: string | null): Promise<{
   listas: ListaPrecioPxListasColumna[];
