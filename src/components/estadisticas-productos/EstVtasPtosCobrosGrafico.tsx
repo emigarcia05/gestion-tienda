@@ -127,6 +127,10 @@ export default function EstVtasPtosCobrosGrafico({
       ));
   }, [grupos, orden]);
   const excluidas = new Set(excluirDimensiones);
+  /** CAT. MONTO muestra el neto (facturas − notas de crédito), sin las dos líneas de arriba. */
+  function conteoVisible(esCatMonto: boolean, facturas?: number, notasCredito?: number) {
+    return esCatMonto ? {} : { facturas, notasCredito };
+  }
   const opciones = DIMENSIONES_VTAS_PTOS.filter(
     (d) => !excluidas.has(d.id) && (desglose === "ninguno" || d.id !== desglose)
   );
@@ -389,8 +393,7 @@ export default function EstVtasPtosCobrosGrafico({
                             etiquetaVisible: grupo.etiqueta,
                             etiquetaCompleta: grupo.etiqueta,
                             monto: grupo.monto,
-                            facturas: grupo.facturas,
-                            notasCredito: grupo.notasCredito,
+                            ...conteoVisible(dimension === "catMonto", grupo.facturas, grupo.notasCredito),
                             activa: padreActivo,
                             fillClass: "bg-primary",
                             onClick: onSeleccionar ? () => onSeleccionar(grupo.id) : undefined,
@@ -405,8 +408,7 @@ export default function EstVtasPtosCobrosGrafico({
                               etiquetaVisible: resumenTresLetras(hijo.etiqueta),
                               etiquetaCompleta: hijo.etiqueta,
                               monto: hijo.monto,
-                              facturas: hijo.facturas,
-                              notasCredito: hijo.notasCredito,
+                              ...conteoVisible(desglose === "catMonto", hijo.facturas, hijo.notasCredito),
                               activa,
                               indentada: true,
                               altoRem: 1.5,
@@ -425,8 +427,7 @@ export default function EstVtasPtosCobrosGrafico({
                         etiquetaVisible: barra.etiqueta,
                         etiquetaCompleta: barra.etiqueta,
                         monto: barra.monto,
-                        facturas: barra.facturas,
-                        notasCredito: barra.notasCredito,
+                        ...conteoVisible(dimension === "catMonto", barra.facturas, barra.notasCredito),
                         activa: seleccionada === barra.id,
                         fillClass: "bg-primary",
                         onClick: onSeleccionar ? () => onSeleccionar(barra.id) : undefined,

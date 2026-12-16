@@ -341,7 +341,9 @@ export default function EstVtasGraficoBarrasMensual({
                               className={CAPAS_FILL[capa % CAPAS_FILL.length]}
                             >
                               <title>
-                                {hijo?.facturas != null && hijo.notasCredito != null
+                                {desgloseId !== "catMonto" &&
+                                hijo?.facturas != null &&
+                                hijo.notasCredito != null
                                   ? textoNetoComprobantes(
                                       `${p.etiqueta} · ${hijo.etiqueta}`,
                                       hijo.facturas,
