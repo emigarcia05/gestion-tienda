@@ -331,7 +331,13 @@ export function agruparCeldasPorEjeTiempo(
                 notasCredito: parte.notasCredito,
               };
             })
-            .filter((hijo) => quedaMedida(hijo))
+            .filter((hijo) =>
+              quedaMedida({
+                monto: hijo.valor,
+                facturas: hijo.facturas,
+                notasCredito: hijo.notasCredito,
+              })
+            )
             .sort(
               (a, b) => b.valor - a.valor || a.etiqueta.localeCompare(b.etiqueta, "es", { sensitivity: "base" })
             )
