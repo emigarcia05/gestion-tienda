@@ -178,7 +178,8 @@ export function opcionesDesgloseTiempoVtasPtos(): { value: DesgloseVtasPtos; lab
 
 function slotsEjeTiempo(
   eje: EjeTiempoVtas,
-  mesMarca: number | null
+  mesMarca: number | null,
+  meses: readonly number[]
 ): { clave: number; etiqueta: string; marcado: boolean }[] {
   if (eje === "diaSem") {
     return ETIQUETAS_DIA_SEM.map((etiqueta, i) => ({
@@ -194,10 +195,12 @@ function slotsEjeTiempo(
       marcado: false,
     }));
   }
-  return ETIQUETAS_MES.slice(1).map((etiqueta, i) => ({
-    clave: i + 1,
-    etiqueta,
-    marcado: mesMarca === i + 1,
+  const elegidos = [...new Set(meses.filter((mes) => mes >= 1 && mes <= 12))].sort((a, b) => a - b);
+  const lista = elegidos.length > 0 ? elegidos : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+  return lista.map((mes) => ({
+    clave: mes,
+    etiqueta: ETIQUETAS_MES[mes] ?? String(mes),
+    marcado: mesMarca === mes,
   }));
 }
 
@@ -208,18 +211,19 @@ function claveTiempo(celda: CeldaVtasPtosCobros, eje: EjeTiempoVtas): number {
 }
 
 /**
- * Eje X del gráfico de tiempo. No aplica el mes de la página: suma los años
- * ya filtrados. En MESES, `mesMarca` resalta el mes elegido en el filtro.
- * `desglose` parte cada barra en esa dimensión.
+ * Eje X del gráfico de tiempo sobre celdas ya recortadas por año y mes.
+ * En MESES, `meses` deja solo esos meses (vacío = los 12). `mesMarca` resalta
+ * el único mes elegido. `desglose` parte cada barra en esa dimensión.
  */
 export function agruparCeldasPorEjeTiempo(
   celdas: readonly CeldaVtasPtosCobros[],
   eje: EjeTiempoVtas,
   mesMarca: number | null,
   desglose: DimensionVtasPtos | null = null,
-  categorias: readonly EstVtasMontoCatItem[] = []
+  categorias: readonly EstVtasMontoCatItem[] = [],
+  meses: readonly number[] = []
 ): BarraEjeTiempo[] {
-  const slots = slotsEjeTiempo(eje, mesMarca);
+  const slots = slotsEjeTiempo(eje, mesMarca, meses);
   const valores = new Map<number, number>();
   const hijos = new Map<number, Map<string, { etiqueta: string; valor: number }>>();
   for (const slot of slots) {

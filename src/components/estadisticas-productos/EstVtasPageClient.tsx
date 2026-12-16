@@ -907,6 +907,24 @@ export default function EstVtasPageClient({
     setQDebounced("");
   }
 
+  const botonCambiarGrafico = (
+    <Button
+      type="button"
+      variant="outline"
+      className="est-vtas-cambiar-grafico"
+      aria-label={
+        graficoColumna3 === "mes"
+          ? "Ver Top 10 productos"
+          : "Ver unidades vendidas por mes"
+      }
+      onClick={() =>
+        setGraficoColumna3((actual) => (actual === "mes" ? "top" : "mes"))
+      }
+    >
+      {graficoColumna3 === "mes" ? "Top 10" : "Por mes"}
+    </Button>
+  );
+
   return (
     <ClassicFilteredTableLayout
       title="ESTADÍSTICAS PRODUCTOS"
@@ -1383,6 +1401,7 @@ export default function EstVtasPageClient({
               }}
               onExpandir={() => setTiempoExpandido((actual) => !actual)}
               expandido={false}
+              accionTitulo={botonCambiarGrafico}
               className="h-full max-h-full w-full min-w-0"
             />
           ) : (
@@ -1392,24 +1411,10 @@ export default function EstVtasPageClient({
               seleccionadoCod={seleccionProductoTopValida}
               onSeleccionar={setSeleccionProductoTop}
               sinVentasCargadas={ventas.length === 0}
+              accionTitulo={botonCambiarGrafico}
               className="h-full max-h-full w-full min-w-0"
             />
           )}
-          <Button
-            type="button"
-            variant="outline"
-            className="est-vtas-cambiar-grafico"
-            aria-label={
-              graficoColumna3 === "mes"
-                ? "Ver Top 10 productos"
-                : "Ver unidades vendidas por mes"
-            }
-            onClick={() =>
-              setGraficoColumna3((actual) => (actual === "mes" ? "top" : "mes"))
-            }
-          >
-            {graficoColumna3 === "mes" ? "Top 10" : "Por mes"}
-          </Button>
         </div>
         {tiempoExpandido && graficoColumna3 === "mes" ? (
           <div className="absolute inset-0 z-20 flex bg-background">

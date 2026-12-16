@@ -311,7 +311,30 @@ export default function EstVtasGraficoVarianteBarras({
       }
     >
       <header className="grid w-full shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-y-0.5">
-        <span aria-hidden />
+        <div className="flex justify-start">
+          <Select
+            value={orden}
+            onValueChange={(valor) => {
+              const siguiente = ORDENES_BARRAS_VTAS.find((item) => item.id === valor);
+              if (siguiente) setOrden(siguiente.id);
+            }}
+          >
+            <SelectTrigger
+              size="sm"
+              className="est-vtas-ordenar gap-1 [&_svg]:size-3 [&_svg]:opacity-70"
+              aria-label="Orden de las barras"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent position="popper" side="bottom" align="start" className="select-content-filtro">
+              {ORDENES_BARRAS_VTAS.map((item) => (
+                <SelectItem key={item.id} value={item.id}>
+                  {item.etiqueta}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
         <div className="flex min-w-0 flex-col items-center gap-0.5">
         <Select
           value={dimension}
@@ -380,30 +403,7 @@ export default function EstVtasGraficoVarianteBarras({
         </div>
       ) : null}
         </div>
-        <div className="flex justify-end">
-          <Select
-            value={orden}
-            onValueChange={(valor) => {
-              const siguiente = ORDENES_BARRAS_VTAS.find((item) => item.id === valor);
-              if (siguiente) setOrden(siguiente.id);
-            }}
-          >
-            <SelectTrigger
-              size="sm"
-              className="est-vtas-ordenar gap-1 [&_svg]:size-3 [&_svg]:opacity-70"
-              aria-label="Orden de las barras"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent position="popper" side="bottom" align="end" className="select-content-filtro">
-              {ORDENES_BARRAS_VTAS.map((item) => (
-                <SelectItem key={item.id} value={item.id}>
-                  {item.etiqueta}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+        <span aria-hidden />
       </header>
 
       <div className="flex min-h-0 flex-1 flex-col">

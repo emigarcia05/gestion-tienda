@@ -401,7 +401,7 @@ export default function EstVtasPtosCobrosPageClient({
     const base = filtrarCeldasVtasPtos(celdasMedida, {
       sucursalId: filtSucursalId === FILTRO_TODOS ? null : filtSucursalId,
       anios: filtAnios,
-      meses: [],
+      meses: filtMeses,
       formaPagoHabilitada: filtFormaPagoHabilitada === "si",
       formaPagoIds: formaPagoAplicada,
       cuotaIds: cuotaAplicada,
@@ -448,7 +448,8 @@ export default function EstVtasPtosCobrosPageClient({
       ejeTiempo,
       mesMarca,
       desgloseTiempo === "ninguno" ? null : desgloseTiempo,
-      categorias
+      categorias,
+      filtMeses
     );
   }, [
     celdasMedida,
@@ -594,6 +595,30 @@ export default function EstVtasPtosCobrosPageClient({
           <FilterBar className="filtros-contenedor-tienda bg-card">
             <FilterRowSelection className="w-full min-w-0">
               <FilaFiltrosDesplegables>
+              <FiltroIndividualContainer
+                className={FILTER_SELECT_WRAPPER_CLASS}
+                activo={medida !== "pesos"}
+                onLimpiar={() => setMedida("pesos")}
+              >
+                <Select
+                  value={medida}
+                  onValueChange={(valor) => setMedida(valor === "unidades" ? "unidades" : "pesos")}
+                >
+                  <SelectTrigger className="input-filtro-unificado" aria-label="Medida">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent
+                    position="popper"
+                    side="bottom"
+                    align="start"
+                    className="select-content-filtro"
+                  >
+                    <SelectItem value="pesos">VTAS. EN $</SelectItem>
+                    <SelectItem value="unidades">VTAS EN UN.</SelectItem>
+                  </SelectContent>
+                </Select>
+              </FiltroIndividualContainer>
+
               <FiltroIndividualContainer
                 className={FILTER_SELECT_WRAPPER_CLASS}
                 activo={filtSucursalId !== FILTRO_TODOS}
@@ -756,30 +781,6 @@ export default function EstVtasPtosCobrosPageClient({
                     </div>
                   ) : null}
                 </div>
-              </FiltroIndividualContainer>
-
-              <FiltroIndividualContainer
-                className={FILTER_SELECT_WRAPPER_CLASS}
-                activo={medida !== "pesos"}
-                onLimpiar={() => setMedida("pesos")}
-              >
-                <Select
-                  value={medida}
-                  onValueChange={(valor) => setMedida(valor === "unidades" ? "unidades" : "pesos")}
-                >
-                  <SelectTrigger className="input-filtro-unificado" aria-label="Medida">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent
-                    position="popper"
-                    side="bottom"
-                    align="start"
-                    className="select-content-filtro"
-                  >
-                    <SelectItem value="pesos">VTAS. EN $</SelectItem>
-                    <SelectItem value="unidades">VTAS EN UN.</SelectItem>
-                  </SelectContent>
-                </Select>
               </FiltroIndividualContainer>
               </FilaFiltrosDesplegables>
             </FilterRowSelection>

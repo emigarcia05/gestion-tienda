@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import {
   Table,
   TableBody,
@@ -21,6 +22,8 @@ interface Props {
   onSeleccionar?: (codTienda: string | null) => void;
   vacioPorDependencia?: string | null;
   sinVentasCargadas?: boolean;
+  /** Botón del borde izquierdo de la fila del título (cambia de gráfico). */
+  accionTitulo?: ReactNode;
   className?: string;
 }
 
@@ -43,6 +46,7 @@ export default function EstVtasGraficoTopProductos({
   onSeleccionar,
   vacioPorDependencia = null,
   sinVentasCargadas = false,
+  accionTitulo,
   className,
 }: Props) {
   const vacio = filas.length === 0;
@@ -61,8 +65,12 @@ export default function EstVtasGraficoTopProductos({
       )}
       aria-label="Top 10 productos por unidades vendidas"
     >
-      <header className="flex shrink-0 flex-col items-center gap-0.5">
-        <h2 className="est-vtas-titulo-pildora">Top 10 Productos</h2>
+      <header className="grid w-full shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-y-0.5">
+        <div className="flex justify-start">{accionTitulo}</div>
+        <div className="flex min-w-0 flex-col items-center gap-0.5">
+          <h2 className="est-vtas-titulo-pildora">Top 10 Productos</h2>
+        </div>
+        <span aria-hidden />
       </header>
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">

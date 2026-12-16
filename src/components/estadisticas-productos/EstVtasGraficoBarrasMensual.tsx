@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { Maximize2, Minimize2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -48,6 +49,8 @@ interface Props {
   onDesgloseChange?: (id: string) => void;
   /** Agranda el gráfico a la fila de los tres gráficos. */
   onExpandir?: () => void;
+  /** Botón del borde izquierdo de la fila del título (cambia de gráfico). */
+  accionTitulo?: ReactNode;
   expandido?: boolean;
   className?: string;
 }
@@ -119,6 +122,7 @@ export default function EstVtasGraficoBarrasMensual({
   desgloseId = "ninguno",
   onDesgloseChange,
   onExpandir,
+  accionTitulo,
   expandido = false,
   className,
 }: Props) {
@@ -190,7 +194,9 @@ export default function EstVtasGraficoBarrasMensual({
         anio ? `${etiquetaSerie} por mes — ${anio}` : `${etiquetaSerie} por mes`
       }
     >
-      <header className="flex shrink-0 flex-col items-center gap-0.5">
+      <header className="grid w-full shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-y-0.5">
+        <div className="flex justify-start">{accionTitulo}</div>
+        <div className="flex min-w-0 flex-col items-center gap-0.5">
         {ejes && ejeId && onEjeChange ? (
           <Select value={ejeId} onValueChange={onEjeChange}>
             <SelectTrigger size="sm" className={SELECT_EJE_CLASS} aria-label="Dimensión del eje X">
@@ -239,6 +245,8 @@ export default function EstVtasGraficoBarrasMensual({
             ) : null}
           </div>
         ) : null}
+        </div>
+        <span aria-hidden />
       </header>
 
       <div className="flex min-h-0 flex-1 flex-col">
