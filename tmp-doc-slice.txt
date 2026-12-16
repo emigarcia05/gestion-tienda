@@ -1,0 +1,28 @@
+docs/FRONTEND_GUIDELINES.md | PTOS. VTA. @ 179996
+Dimensiones: **IVA** (filas SI / NO), **PTOS. VTA.** (n° de 5 dígitos), **FORMAS DE PAGO** (sin **SIN COBRO**: solo entra lo cobrado, en todos los gráficos), **CUOTAS** (texto de `cobros_cuotas`; sin cuota = SIN CUOTAS), **CAT. MONTO**, **TITULAR**. El gráfico
+
+docs/FRONTEND_GUIDELINES.md | FORMAS DE PAGO @ 180030
+O), **PTOS. VTA.** (n° de 5 dígitos), **FORMAS DE PAGO** (sin **SIN COBRO**: solo entra lo cobrado, en todos los gráficos), **CUOTAS** (texto de `cobros_cuotas`; sin cuota = SIN CUOTAS), **CAT. MONTO**, **TITULAR**. El gráfico 1 abre en IVA y el 2 en PTOS. VTA
+
+docs/FRONTEND_GUIDELINES.md | El gráfico 1 abre @ 180206
+N CUOTAS), **CAT. MONTO**, **TITULAR**. El gráfico 1 abre en IVA y el 2 en PTOS. VTA.; el 2 no repite la dimensión del 1. Click en una barra del 1 (anillo; otro click la suelta) y el 2 muestra esa dimensión sobre esa barra. Sin barra: «Elegí una barra en el gr
+
+docs/FRONTEND_GUIDELINES.md | Debajo, el desglose (SIN DESGLOSE e IVA @ 180832
+A SEM** (LUN…DOM) o **DÍA MES** (1…31). Debajo, el desglose (SIN DESGLOSE e IVA, PTOS. VTA., FORMAS DE PAGO, CUOTAS, CAT. MONTO, TITULAR; el tacho lo quita). Con desglose, cada barra se apila: el tramo mayor en `fill-primary` y los siguientes más claros. La le
+
+docs/FRONTEND_GUIDELINES.md | las dimensiones **IVA** @ -1
+docs/FRONTEND_GUIDELINES.md | Dimensiones: @ 179956
+ hijo recorta el otro gráfico y el mes. Dimensiones: **IVA** (filas SI / NO), **PTOS. VTA.** (n° de 5 dígitos), **FORMAS DE PAGO** (sin **SIN COBRO**: solo entra lo cobrado, en todos los gráficos), **CUOTAS** (texto de `cobros_cuotas`; sin cuota = SIN CUOTAS),
+
+docs/BACKEND_GUIDELINES.md | PTOS. VTA. @ 198038
+IVA** `si`/`no` (fiscal / no fiscal), **PTOS. VTA.** (`pto_vta_id` + n° `pto_venta`), **TITULAR** (`ptos_vtas.titular`), **FORMA DE PAGO** (`formaPagoHabilitada` = `cobros_forma_pago.habilitada`; la nota de crédito sintética queda en false) y **CUOTAS** (`teso
+
+docs/BACKEND_GUIDELINES.md | FORMAS DE PAGO @ 174651
+ENTO VÁLIDO ABONANDO CON**. La grilla **FORMAS DE PAGO** (`listarFormasPagoPresupuesto`) lista todas las formas de `DESCUENTO` y `CUOTAS_SIN_INTERES`, con las líneas de **FORMA DE PAGO EN PRESUPUESTO** de ese % si hay alguna, y si no, el nombre de la forma o l
+
+docs/BACKEND_GUIDELINES.md | El gráfico 1 abre @ -1
+docs/BACKEND_GUIDELINES.md | Debajo, el desglose (SIN DESGLOSE e IVA @ -1
+docs/BACKEND_GUIDELINES.md | las dimensiones **IVA** @ 197980
+`diaSemana`, 1 = lunes … 7 = domingo) y las dimensiones **IVA** `si`/`no` (fiscal / no fiscal), **PTOS. VTA.** (`pto_vta_id` + n° `pto_venta`), **TITULAR** (`ptos_vtas.titular`), **FORMA DE PAGO** (`formaPagoHabilitada` = `cobros_forma_pago.habilitada`; la not
+
+docs/BACKEND_GUIDELINES.md | Dimensiones: @ -1

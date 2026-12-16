@@ -2818,7 +2818,11 @@ main button.est-vtas-select-desglose:hover:not(:disabled) {
 main button.est-vtas-cambiar-grafico,
 main button.est-vtas-cambiar-grafico:hover:not(:disabled),
 main button.est-vtas-cambiar-grafico:focus-visible,
-main button.est-vtas-cambiar-grafico:active:not(:disabled) {
+main button.est-vtas-cambiar-grafico:active:not(:disabled),
+main button.est-vtas-ordenar,
+main button.est-vtas-ordenar:hover:not(:disabled),
+main button.est-vtas-ordenar:focus-visible,
+main button.est-vtas-ordenar:active:not(:disabled) {
   position: absolute;
   top: 0.65rem;
   right: 0.65rem;
@@ -2840,7 +2844,8 @@ main button.est-vtas-cambiar-grafico:active:not(:disabled) {
   box-shadow: none !important;
 }
 
-main button.est-vtas-cambiar-grafico:hover:not(:disabled) {
+main button.est-vtas-cambiar-grafico:hover:not(:disabled),
+main button.est-vtas-ordenar:hover:not(:disabled) {
   background-color: color-mix(in oklab, var(--primary) 8%, transparent) !important;
 }
 

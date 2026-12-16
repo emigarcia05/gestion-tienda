@@ -18,6 +18,8 @@ export interface CeldaVtasPtosCobros {
   /** 1 = lunes … 7 = domingo. */
   diaSemana: number;
   sucursalId: string | null;
+  /** Nombre de la sucursal. SIN SUCURSAL si la venta no tiene. */
+  sucursal: string;
   iva: "si" | "no";
   ptoVtaId: string;
   /** N° de 5 dígitos (`ptos_vtas.pto_venta`). */
@@ -37,14 +39,20 @@ export interface CeldaVtasPtosCobros {
    */
   montoVenta: number;
   monto: number;
+  /**
+   * Unidades del comprobante (`cantidad` de los ítems, la NC resta),
+   * en la misma proporción que `monto` sobre el neto.
+   */
+  unidades: number;
 }
 
 export const DIMENSIONES_VTAS_PTOS = [
-  { id: "iva", etiqueta: "IVA" },
-  { id: "ptoVta", etiqueta: "PTOS. VTA." },
-  { id: "formaPago", etiqueta: "FORMAS DE PAGO" },
+  { id: "sucursal", etiqueta: "SUCURSAL" },
+  { id: "formaPago", etiqueta: "FORMA PAGO" },
   { id: "cuotas", etiqueta: "CUOTAS" },
   { id: "catMonto", etiqueta: "CAT. MONTO" },
+  { id: "iva", etiqueta: "IVA" },
+  { id: "ptoVta", etiqueta: "PTO. VTA." },
   { id: "titular", etiqueta: "TITULAR" },
 ] as const;
 
@@ -104,6 +112,7 @@ export function celdaCoincideDimension(
   id: string,
   categorias: readonly EstVtasMontoCatItem[] = []
 ): boolean {
+  if (dimension === "sucursal") return (celda.sucursalId ?? "sin_sucursal") === id;
   if (dimension === "iva") return celda.iva === id;
   if (dimension === "ptoVta") return celda.ptoVtaId === id;
   if (dimension === "formaPago") return celda.formaPagoId === id;
@@ -298,6 +307,12 @@ function claveDimension(
   categorias: readonly EstVtasMontoCatItem[]
 ): BarraVtasPtos {
   switch (dimension) {
+    case "sucursal":
+      return {
+        id: celda.sucursalId ?? "sin_sucursal",
+        etiqueta: celda.sucursal,
+        monto: 0,
+      };
     case "iva":
       return celda.iva === "si"
         ? { id: "si", etiqueta: "SI", monto: 0 }

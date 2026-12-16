@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -47,6 +48,25 @@ function anchoBarra(monto: number, max: number): number {
   return Math.max((monto / max) * 100, 2);
 }
 
+type OrdenBarras = "mayor" | "menor" | "abc";
+
+const ORDENES: { id: OrdenBarras; etiqueta: string }[] = [
+  { id: "mayor", etiqueta: "MAYOR" },
+  { id: "menor", etiqueta: "MENOR" },
+  { id: "abc", etiqueta: "ABC" },
+];
+
+function compararPorOrden(
+  a: { monto: number; etiqueta: string },
+  b: { monto: number; etiqueta: string },
+  orden: OrdenBarras
+): number {
+  const alfa = a.etiqueta.localeCompare(b.etiqueta, "es", { sensitivity: "base" });
+  if (orden === "abc") return alfa || b.monto - a.monto;
+  const porMonto = orden === "menor" ? a.monto - b.monto : b.monto - a.monto;
+  return porMonto || alfa;
+}
+
 interface Props {
   barras: readonly BarraVtasPtos[];
   /** Con desglose, cada barra padre y sus hijos. `null` = barras planas. */
@@ -66,6 +86,10 @@ interface Props {
   vacioMensaje?: string | null;
   ariaLabelDimension: string;
   ariaLabelDesglose: string;
+  /** Importe o unidades, según el filtro de medida. */
+  formatearValor?: (n: number) => string;
+  /** Encabezado de la columna de valor. `$` o `UN`. */
+  etiquetaColumna?: string;
   className?: string;
 }
 
@@ -85,22 +109,38 @@ export default function EstVtasPtosCobrosGrafico({
   vacioMensaje = null,
   ariaLabelDimension,
   ariaLabelDesglose,
+  formatearValor = fmtCx,
+  etiquetaColumna = "$",
   className,
 }: Props) {
+  const [orden, setOrden] = useState<OrdenBarras>("mayor");
+  const barrasOrdenadas = useMemo(
+    () => [...barras].sort((a, b) => compararPorOrden(a, b, orden)),
+    [barras, orden]
+  );
+  const gruposOrdenados = useMemo(() => {
+    if (!grupos) return null;
+    return [...grupos]
+      .map((grupo) => ({
+        ...grupo,
+        hijos: [...grupo.hijos].sort((a, b) => compararPorOrden(a, b, orden)),
+      }))
+      .sort((a, b) => compararPorOrden(a, b, orden));
+  }, [grupos, orden]);
   const excluidas = new Set(excluirDimensiones);
   const opciones = DIMENSIONES_VTAS_PTOS.filter(
     (d) => !excluidas.has(d.id) && (desglose === "ninguno" || d.id !== desglose)
   );
   const opcionesDesglose = opcionesDesgloseVtasPtos(dimension, excluirDimensiones);
-  const modoGrupos = grupos != null && desglose !== "ninguno";
-  const fuente = modoGrupos && grupos ? grupos : barras;
+  const modoGrupos = gruposOrdenados != null && desglose !== "ninguno";
+  const fuente = modoGrupos && gruposOrdenados ? gruposOrdenados : barrasOrdenadas;
   const max = fuente.reduce((m, barra) => Math.max(m, barra.monto), 0);
   const vacio = vacioMensaje != null || fuente.length === 0;
   const mensaje = vacioMensaje ?? "No hay ventas en el período.";
 
   function tituloMonto(etiqueta: string, monto: number): string {
     const pct = fmtPctParticipacion(monto, totalPct, false);
-    return `${etiqueta}: ${fmtCx(monto)}${pct ? ` (${pct}%)` : ""}`;
+    return `${etiqueta}: ${formatearValor(monto)}${pct ? ` (${pct}%)` : ""}`;
   }
 
   function pistaBarra(monto: number, fillClass: string) {
@@ -119,7 +159,7 @@ export default function EstVtasPtosCobrosGrafico({
     return (
       <span className={VALORES_WRAP_CLASS}>
         <span className={cn(COL_PESOS_CLASS, "text-[11px] text-foreground", monto < 0 && "text-destructive")}>
-          {fmtCx(monto)}
+          {formatearValor(monto)}
         </span>
         <span className={cn(COL_PCT_CLASS, "text-[11px] text-foreground")}>{pct}</span>
       </span>
@@ -181,11 +221,33 @@ export default function EstVtasPtosCobrosGrafico({
   return (
     <section
       className={cn(
-        "flex h-full max-h-full min-h-0 min-w-0 flex-1 flex-col gap-2 self-start rounded-lg border border-border bg-card p-4 shadow-sm",
+        "relative flex h-full max-h-full min-h-0 min-w-0 flex-1 flex-col gap-2 self-start rounded-lg border border-border bg-card p-4 shadow-sm",
         className
       )}
       aria-label={etiquetaDimensionVtasPtos(dimension)}
     >
+      <Select
+        value={orden}
+        onValueChange={(valor) => {
+          const siguiente = ORDENES.find((item) => item.id === valor);
+          if (siguiente) setOrden(siguiente.id);
+        }}
+      >
+        <SelectTrigger
+          size="sm"
+          className="est-vtas-ordenar gap-1 [&_svg]:size-3 [&_svg]:opacity-70"
+          aria-label="Orden de las barras"
+        >
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent position="popper" side="bottom" align="end" className="select-content-filtro">
+          {ORDENES.map((item) => (
+            <SelectItem key={item.id} value={item.id}>
+              {item.etiqueta}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
       <header className="flex shrink-0 flex-col items-center gap-0.5">
         <Select
           value={dimension}
@@ -266,7 +328,7 @@ export default function EstVtasPtosCobrosGrafico({
                         "text-[9px] font-bold uppercase tracking-wide text-foreground"
                       )}
                     >
-                      $
+                      {etiquetaColumna}
                     </span>
                     <span
                       className={cn(
@@ -280,8 +342,8 @@ export default function EstVtasPtosCobrosGrafico({
                 </div>
               </div>
               <div className="flex flex-col">
-                {modoGrupos && grupos
-                  ? grupos.map((grupo) => {
+                {modoGrupos && gruposOrdenados
+                  ? gruposOrdenados.map((grupo) => {
                       const padreActivo =
                         seleccionada === grupo.id && seleccionDesglose?.categoriaId !== grupo.id;
                       return (
@@ -317,7 +379,7 @@ export default function EstVtasPtosCobrosGrafico({
                         </div>
                       );
                     })
-                  : barras.map((barra) =>
+                  : barrasOrdenadas.map((barra) =>
                       filaBarra({
                         key: barra.id,
                         etiquetaVisible: barra.etiqueta,

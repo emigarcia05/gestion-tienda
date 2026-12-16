@@ -1,9 +1,11 @@
 /**
  * Estadísticas · Vtas, Ptos y Cobros.
  * Misma canasta que el balance: `imp_total × cotizacion`, NC restan, solo `autorizado`,
- * desde `VENTAS_MENSUALES_DESDE_ISO`. Cada peso neto queda en una celda con IVA,
- * punto de venta, titular, una sola forma de pago y su cuota.
+ * desde `VENTAS_MENSUALES_DESDE_ISO`. Cada peso neto queda en una celda con sucursal, IVA,
+ * punto de venta, titular, una sola forma de pago y su cuota. Las unidades del comprobante
+ * (`cantidad` de los ítems, la NC resta) se reparten en la misma proporción.
  */
+import { cantidadDesdePrisma, redondearCantidadUnDecimal } from "@/lib/cantidadUnDecimal";
 import { esFacturaTipo, esFacturaTipoNotaCredito, FACTURA_COBRO_NOTA_CREDITO_LABEL } from "@/lib/factura";
 import type { CeldaVtasPtosCobros } from "@/lib/estVtasIva";
 import { prismaDateOnlyFromIsoYmd } from "@/lib/fechaArgentina";
@@ -122,12 +124,12 @@ export function repartirNetoEnFormasPago(
   return partes.filter((parte) => parte.monto !== 0);
 }
 
-/** Celdas por mes, sucursal y las cinco dimensiones, desde el piso de ventas hasta hoy. */
+/** Celdas por mes y sucursal, desde el piso de ventas hasta hoy. */
 export async function listarVtasPtosCobros(): Promise<CeldaVtasPtosCobros[]> {
   const desde = prismaDateOnlyFromIsoYmd(VENTAS_MENSUALES_DESDE_ISO);
   if (!desde) return [];
 
-  const [rows, sucursalIdPorCodigo] = await Promise.all([
+  const [rows, sucursalIdPorCodigo, sucursales] = await Promise.all([
     prisma.comprobanteVta.findMany({
       where: {
         tipoComprobante: { in: [...TIPOS_VENTA] },
@@ -141,6 +143,7 @@ export async function listarVtasPtosCobros(): Promise<CeldaVtasPtosCobros[]> {
         cotizacion: true,
         ptoVtaId: true,
         ptoVta: { select: { ptoVenta: true, titular: true } },
+        items: { select: { cantidad: true } },
         ...SELECT_SUCURSAL_VENTA,
         movimientosCobro: {
           where: { catMovimiento: { in: ["COBRO", "NOTA_CREDITO"] } },
@@ -156,7 +159,11 @@ export async function listarVtasPtosCobros(): Promise<CeldaVtasPtosCobros[]> {
       },
     }),
     mapaSucursalIdPorCodigo(),
+    prisma.sucursal.findMany({ select: { id: true, nombre: true } }),
   ]);
+  const sucursalNombrePorId = new Map(
+    sucursales.map((sucursal) => [sucursal.id, sucursal.nombre.trim()])
+  );
 
   const porClave = new Map<string, CeldaVtasPtosCobros>();
   for (const row of rows) {
@@ -165,17 +172,29 @@ export async function listarVtasPtosCobros(): Promise<CeldaVtasPtosCobros[]> {
     const neto = redondear(signo * Number(row.impTotal) * Number(row.cotizacion));
     const partes = repartirNetoEnFormasPago(neto, row.movimientosCobro);
     if (partes.length === 0) continue;
+    const unidadesComprobante = redondearCantidadUnDecimal(
+      signo * row.items.reduce((suma, item) => suma + cantidadDesdePrisma(item.cantidad), 0)
+    );
+    let unidadesRepartidas = 0;
     const anio = row.fecha.getUTCFullYear();
     const mes = row.fecha.getUTCMonth() + 1;
     const dia = row.fecha.getUTCDate();
     const diaUtc = row.fecha.getUTCDay();
     const diaSemana = diaUtc === 0 ? 7 : diaUtc;
     const sucursalId = sucursalIdDeVenta(row, sucursalIdPorCodigo) ?? null;
+    const sucursal =
+      (sucursalId ? sucursalNombrePorId.get(sucursalId) : undefined) || "SIN SUCURSAL";
     const iva = esIvaFiscal(row.tipoComprobante) ? "si" : "no";
     const ptoVta = row.ptoVta.ptoVenta.trim();
     const titular = row.ptoVta.titular.trim();
     const montoVenta = Math.round(Math.abs(neto));
-    for (const parte of partes) {
+    partes.forEach((parte, indice) => {
+      const esUltima = indice === partes.length - 1;
+      const unidades =
+        esUltima || neto === 0
+          ? redondearCantidadUnDecimal(unidadesComprobante - unidadesRepartidas)
+          : redondearCantidadUnDecimal((parte.monto / neto) * unidadesComprobante);
+      unidadesRepartidas += unidades;
       const clave = [
         anio,
         mes,
@@ -194,6 +213,7 @@ export async function listarVtasPtosCobros(): Promise<CeldaVtasPtosCobros[]> {
         dia,
         diaSemana,
         sucursalId,
+        sucursal,
         iva,
         ptoVtaId: row.ptoVtaId,
         ptoVta,
@@ -205,13 +225,19 @@ export async function listarVtasPtosCobros(): Promise<CeldaVtasPtosCobros[]> {
         cuota: parte.cuota.nombre,
         montoVenta,
         monto: 0,
+        unidades: 0,
       };
       actual.monto += parte.monto;
+      actual.unidades += unidades;
       porClave.set(clave, actual);
-    }
+    });
   }
 
   return [...porClave.values()]
-    .map((celda) => ({ ...celda, monto: redondear(celda.monto) }))
-    .filter((celda) => celda.monto !== 0);
+    .map((celda) => ({
+      ...celda,
+      monto: redondear(celda.monto),
+      unidades: redondearCantidadUnDecimal(celda.unidades),
+    }))
+    .filter((celda) => celda.monto !== 0 || celda.unidades !== 0);
 }

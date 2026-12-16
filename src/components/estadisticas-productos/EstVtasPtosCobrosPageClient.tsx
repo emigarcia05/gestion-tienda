@@ -31,6 +31,7 @@ import {
   listarPeriodosCargaEstPorProd,
 } from "@/lib/estPorProdPeriodo";
 import { fmtCx } from "@/lib/balCxMercVend";
+import { fmtCantidad } from "@/lib/cantidadUnDecimal";
 import {
   agruparCeldasPorDesglose,
   agruparCeldasPorEjeTiempo,
@@ -118,6 +119,7 @@ export default function EstVtasPtosCobrosPageClient({
   mesActual,
   anioActual,
 }: Props) {
+  const [medida, setMedida] = useState<"pesos" | "unidades">("pesos");
   const [filtSucursalId, setFiltSucursalId] = useState(FILTRO_TODOS);
   const [filtAnios, setFiltAnios] = useState<number[]>([anioActual]);
   const [filtMeses, setFiltMeses] = useState<number[]>([mesActual]);
@@ -212,15 +214,25 @@ export default function EstVtasPtosCobrosPageClient({
     setCategorias(categoriasMonto);
   }, [categoriasMonto]);
 
+  const celdasMedida = useMemo(
+    () =>
+      medida === "pesos"
+        ? celdas
+        : celdas.map((celda) => ({ ...celda, monto: celda.unidades })),
+    [celdas, medida]
+  );
+  const formatearMedida = medida === "pesos" ? fmtCx : fmtCantidad;
+  const etiquetaMedida = medida === "pesos" ? "$" : "UN";
+
   const celdasPeriodo = useMemo(
     () =>
-      filtrarCeldasVtasPtos(celdas, {
+      filtrarCeldasVtasPtos(celdasMedida, {
         sucursalId: filtSucursalId === FILTRO_TODOS ? null : filtSucursalId,
         anios: filtAnios,
         meses: filtMeses,
         formaPagoHabilitada: filtFormaPagoHabilitada === "si",
       }),
-    [celdas, filtSucursalId, filtAnios, filtMeses, filtFormaPagoHabilitada]
+    [celdasMedida, filtSucursalId, filtAnios, filtMeses, filtFormaPagoHabilitada]
   );
 
   const opcionesFormaPago = useMemo(
@@ -386,7 +398,7 @@ export default function EstVtasPtosCobrosPageClient({
       : null;
   const total2 = barras2.reduce((suma, barra) => suma + barra.monto, 0);
   const barrasTiempo = useMemo(() => {
-    const base = filtrarCeldasVtasPtos(celdas, {
+    const base = filtrarCeldasVtasPtos(celdasMedida, {
       sucursalId: filtSucursalId === FILTRO_TODOS ? null : filtSucursalId,
       anios: filtAnios,
       meses: [],
@@ -439,7 +451,7 @@ export default function EstVtasPtosCobrosPageClient({
       categorias
     );
   }, [
-    celdas,
+    celdasMedida,
     filtSucursalId,
     filtFormaPagoHabilitada,
     formaPagoAplicada,
@@ -536,10 +548,10 @@ export default function EstVtasPtosCobrosPageClient({
         anio={filtAnios.length === 1 ? filtAnios[0]! : null}
         sinVentasCargadas={celdas.length === 0}
         titulo="Ventas"
-        leyenda="Ventas"
-        formatearValor={fmtCx}
-        padLeft={84}
-        etiquetaSerie="Ventas"
+        leyenda={medida === "pesos" ? "Ventas" : "Unidades"}
+        formatearValor={formatearMedida}
+        padLeft={medida === "pesos" ? 84 : 52}
+        etiquetaSerie={medida === "pesos" ? "Ventas" : "Unidades"}
         mensajeSinCargadas="No hay ventas en el período."
         ejes={EJES_TIEMPO_VTAS}
         ejeId={ejeTiempo}
@@ -745,6 +757,30 @@ export default function EstVtasPtosCobrosPageClient({
                   ) : null}
                 </div>
               </FiltroIndividualContainer>
+
+              <FiltroIndividualContainer
+                className={FILTER_SELECT_WRAPPER_CLASS}
+                activo={medida !== "pesos"}
+                onLimpiar={() => setMedida("pesos")}
+              >
+                <Select
+                  value={medida}
+                  onValueChange={(valor) => setMedida(valor === "unidades" ? "unidades" : "pesos")}
+                >
+                  <SelectTrigger className="input-filtro-unificado" aria-label="Medida">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent
+                    position="popper"
+                    side="bottom"
+                    align="start"
+                    className="select-content-filtro"
+                  >
+                    <SelectItem value="pesos">VTAS. EN $</SelectItem>
+                    <SelectItem value="unidades">VTAS EN UN.</SelectItem>
+                  </SelectContent>
+                </Select>
+              </FiltroIndividualContainer>
               </FilaFiltrosDesplegables>
             </FilterRowSelection>
           </FilterBar>
@@ -849,6 +885,8 @@ export default function EstVtasPtosCobrosPageClient({
           totalPct={total1}
           ariaLabelDimension="Dimensión del eje Y — gráfico 1"
           ariaLabelDesglose="Desglose del gráfico 1"
+          formatearValor={formatearMedida}
+          etiquetaColumna={etiquetaMedida}
         />
         <EstVtasPtosCobrosGrafico
           barras={barras2}
@@ -866,6 +904,8 @@ export default function EstVtasPtosCobrosPageClient({
           vacioMensaje={seleccionValida == null ? "Elegí una barra en el gráfico 1." : null}
           ariaLabelDimension="Dimensión del eje Y — gráfico 2"
           ariaLabelDesglose="Desglose del gráfico 2"
+          formatearValor={formatearMedida}
+          etiquetaColumna={etiquetaMedida}
         />
         <div className="relative flex h-full max-h-full min-w-0 flex-1 self-start">
           {graficoTiempo(false)}
