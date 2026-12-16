@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { toast } from "sonner";
 import { buscarClientesFacturaAction } from "@/actions/factura";
+import { consultaListadoEsNumero } from "@/lib/busquedaListadoComprobante";
 import { INPUT_FILTER_CLASS } from "@/components/FilterBar";
 import { Input } from "@/components/ui/input";
 import {
@@ -41,7 +42,10 @@ interface Props {
   seleccionado: ClienteListaItem | null;
   /** Elegir de la lista o `null` cuando el usuario vuelve a escribir. */
   onSeleccionar: (item: ClienteListaItem | null) => void;
+  /** Texto ya quieto (300 ms). Un N° no abre el listado de clientes. */
+  onTextoChange?: (value: string) => void;
   placeholder?: string;
+  ariaLabel?: string;
   className?: string;
 }
 
@@ -53,7 +57,9 @@ export default function FacturaClienteTypeahead({
   id,
   seleccionado,
   onSeleccionar,
+  onTextoChange,
   placeholder = "BUSCAR CLIENTE...",
+  ariaLabel = "Cliente",
   className,
 }: Props) {
   const listboxId = useId();
@@ -96,6 +102,13 @@ export default function FacturaClienteTypeahead({
     qActual: seleccionado ? etiquetaClienteListado(seleccionado) : "",
     debounceMs: 300,
     onDebouncedSearch: (value) => {
+      onTextoChange?.(value);
+      if (consultaListadoEsNumero(value)) {
+        setSugerencias([]);
+        setAbierto(false);
+        setLoading(false);
+        return;
+      }
       void fetchSugerencias(value);
     },
   });
@@ -127,7 +140,7 @@ export default function FacturaClienteTypeahead({
       onSeleccionar(null);
     }
     handleQChange(value);
-    if (value.trim().length < FACTURA_BUSQUEDA_CLIENTES_MIN_CHARS) {
+    if (consultaListadoEsNumero(value) || value.trim().length < FACTURA_BUSQUEDA_CLIENTES_MIN_CHARS) {
       setAbierto(false);
       setSugerencias([]);
       setLoading(false);
@@ -154,7 +167,7 @@ export default function FacturaClienteTypeahead({
         aria-expanded={listaVisible}
         aria-controls={listboxId}
         aria-autocomplete="list"
-        aria-label="Cliente"
+        aria-label={ariaLabel}
         placeholder={placeholder}
         value={q}
         onChange={(e) => onQChange(e.target.value)}

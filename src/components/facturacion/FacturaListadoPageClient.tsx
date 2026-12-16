@@ -2,7 +2,20 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Copy, CircleDollarSign, Eye, FilePlus2, FileText, Loader2, Stamp, Trash2, Truck, Undo2 } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronUp,
+  CircleDollarSign,
+  Copy,
+  Eye,
+  FilePlus2,
+  FileText,
+  Loader2,
+  Stamp,
+  Trash2,
+  Truck,
+  Undo2,
+} from "lucide-react";
 import { toast } from "sonner";
 import {
   convertirComprobanteNoFiscalEnFiscalAction,
@@ -66,7 +79,7 @@ import {
 } from "@/lib/fechaArgentina";
 import { ultimosDigitosNroComprobante } from "@/lib/facturaFiscal";
 import { fmtCelda, fmtPrecio } from "@/lib/format";
-import { matchByMultiTerm } from "@/lib/busqueda";
+import { coincideBusquedaListadoComprobante } from "@/lib/busquedaListadoComprobante";
 import { EVENTO_USUARIO_SESION, leerUsuarioSesion } from "@/lib/usuarioSesion";
 import { useAplicarSucursalPreferidaSiVacia } from "@/lib/hooks/useAplicarSucursalPreferidaSiVacia";
 import { useFiltrosConBusqueda } from "@/lib/hooks/useFiltrosConBusqueda";
@@ -105,6 +118,43 @@ const FILTRO_CLIENTE_PROYECTO_ANCHO_CLASS = "w-[20rem] shrink-0 flex-none";
 const CELDA_TEXTO_CLASS = "text-center whitespace-normal";
 const PILA_CELDA_CLASS =
   "flex w-full flex-col items-center justify-center text-center leading-tight";
+
+type ColumnaOrdenListado = "fecha" | "total";
+type SentidoOrdenListado = "asc" | "desc";
+
+/** Facturas abre en fecha descendente (más reciente arriba). */
+const ORDEN_LISTADO_DEFECTO: {
+  columna: ColumnaOrdenListado;
+  sentido: SentidoOrdenListado;
+} = { columna: "fecha", sentido: "desc" };
+
+function compararIso(a: string, b: string): number {
+  if (a < b) return -1;
+  if (a > b) return 1;
+  return 0;
+}
+
+function compararListadoFacturas(
+  a: FacturaComprobanteListItem,
+  b: FacturaComprobanteListItem,
+  orden: { columna: ColumnaOrdenListado; sentido: SentidoOrdenListado }
+): number {
+  const porFecha =
+    compararIso(a.fechaIso, b.fechaIso) || compararIso(a.createdAtIso, b.createdAtIso);
+  if (orden.columna === "fecha") {
+    return orden.sentido === "asc" ? porFecha : -porFecha;
+  }
+  const porTotal = a.impTotal - b.impTotal;
+  if (porTotal !== 0) return orden.sentido === "asc" ? porTotal : -porTotal;
+  return -porFecha;
+}
+
+function proximoEsDescendente(
+  columna: ColumnaOrdenListado,
+  orden: { columna: ColumnaOrdenListado; sentido: SentidoOrdenListado }
+): boolean {
+  return orden.columna !== columna || orden.sentido === "asc";
+}
 
 /** Anchos `%` Lista Comprobantes (`colgroup`; suman 100). */
 const LISTADO_FACTURAS_COLGROUP = (
@@ -190,6 +240,8 @@ export default function FacturaListadoPageClient({
   const [filtroFiscal, setFiltroFiscal] = useState("");
   const [filtroPendiente, setFiltroPendiente] = useState("");
   const [filtroCliente, setFiltroCliente] = useState<ClienteListaItem | null>(null);
+  const [textoBusquedaFacturas, setTextoBusquedaFacturas] = useState("");
+  const [ordenListado, setOrdenListado] = useState(ORDEN_LISTADO_DEFECTO);
   /** Remonta el buscador de cliente para vaciar texto escrito sin elegir. */
   const [filtroClienteKey, setFiltroClienteKey] = useState(0);
   const [filtroProyectoId, setFiltroProyectoId] = useState("");
@@ -238,7 +290,7 @@ export default function FacturaListadoPageClient({
   const ayerIso = addDaysToIsoYmdArgentina(hoyIso, -1);
 
   const itemsFiltrados = useMemo(() => {
-    return items.filter((item) => {
+    const filtrados = items.filter((item) => {
       if (periodo === "hoy" && item.fechaIso !== hoyIso) return false;
       if (periodo === "ayer" && item.fechaIso !== ayerIso) return false;
       if (periodo === "mes" && item.fechaIso.slice(0, 7) !== hoyIso.slice(0, 7)) {
@@ -297,24 +349,31 @@ export default function FacturaListadoPageClient({
         ) {
           return false;
         }
+        if (!filtroClienteId && textoBusquedaFacturas.trim()) {
+          return coincideBusquedaListadoComprobante(
+            [item.cliente],
+            item.nroComprobante,
+            textoBusquedaFacturas
+          );
+        }
         return true;
       }
       if (!qDebounced.trim()) return true;
-      return matchByMultiTerm(
+      return coincideBusquedaListadoComprobante(
         [
           item.cliente,
-          item.nroComprobante,
           item.cae ?? "",
           etiquetaTipoListaComprobantes(item.tipo),
           item.letra ?? "",
           item.sucursalNombres.join(" "),
           item.usuarioNombre,
-          item.saldoPendiente != null ? String(item.saldoPendiente) : "",
-          item.diasVencido != null ? String(item.diasVencido) : "",
         ],
+        item.nroComprobante,
         qDebounced
       );
     });
+    if (variant !== "facturas") return filtrados;
+    return [...filtrados].sort((a, b) => compararListadoFacturas(a, b, ordenListado));
   }, [
     items,
     qDebounced,
@@ -329,10 +388,19 @@ export default function FacturaListadoPageClient({
     filtroFiscal,
     filtroPendiente,
     filtroClienteId,
+    textoBusquedaFacturas,
     filtroProyectoId,
     muestraProyecto,
     variant,
+    ordenListado,
   ]);
+
+  function alternarOrdenListado(columna: ColumnaOrdenListado) {
+    setOrdenListado((actual) => ({
+      columna,
+      sentido: proximoEsDescendente(columna, actual) ? "desc" : "asc",
+    }));
+  }
 
   function onPeriodoChange(value: string) {
     if (value === PERIODO_RANGO) {
@@ -361,6 +429,7 @@ export default function FacturaListadoPageClient({
     setFiltroFiscal("");
     setFiltroPendiente("");
     setFiltroCliente(null);
+    setTextoBusquedaFacturas("");
     setFiltroClienteKey((k) => k + 1);
     setFiltroProyectoId("");
   }
@@ -694,9 +763,11 @@ export default function FacturaListadoPageClient({
                       <FacturaClienteTypeahead
                         key={filtroClienteKey}
                         id="filtro-facturas-busqueda"
-                        placeholder="BUSCAR POR CLIENTE..."
+                        placeholder="BUSCAR POR CLIENTE O N°..."
+                        ariaLabel="Cliente o número de comprobante"
                         seleccionado={filtroCliente}
                         onSeleccionar={onFiltroClienteChange}
+                        onTextoChange={setTextoBusquedaFacturas}
                       />
                     </FiltroIndividualContainer>
                   </FilterRowSearch>
@@ -739,7 +810,7 @@ export default function FacturaListadoPageClient({
             <FilterRowSearch className="flex-1">
               <FiltroBusquedaInput
                     id="filtro-presupuestos-busqueda"
-                placeholder="BUSCAR POR CLIENTE, N°, CAE…"
+                placeholder="BUSCAR POR CLIENTE O N°..."
                 value={q}
                 onChange={handleQChange}
                 isDebouncing={isDebouncing}
@@ -763,7 +834,41 @@ export default function FacturaListadoPageClient({
           </colgroup>
           <TableHeader>
             <TableRow>
-              <TableHead className="text-center">FECHA</TableHead>
+              <TableHead
+                className="text-center"
+                aria-sort={
+                  !esFacturas
+                    ? undefined
+                    : ordenListado.columna === "fecha"
+                      ? ordenListado.sentido === "desc"
+                        ? "descending"
+                        : "ascending"
+                      : "none"
+                }
+              >
+                {esFacturas ? (
+                  <button
+                    type="button"
+                    className="tabla-orden-columna"
+                    aria-pressed={ordenListado.columna === "fecha"}
+                    aria-label={
+                      proximoEsDescendente("fecha", ordenListado)
+                        ? "Ordenar por fecha, de más reciente a más antiguo"
+                        : "Ordenar por fecha, de más antiguo a más reciente"
+                    }
+                    onClick={() => alternarOrdenListado("fecha")}
+                  >
+                    FECHA
+                    {ordenListado.columna === "fecha" && ordenListado.sentido === "asc" ? (
+                      <ChevronUp aria-hidden />
+                    ) : (
+                      <ChevronDown aria-hidden />
+                    )}
+                  </button>
+                ) : (
+                  "FECHA"
+                )}
+              </TableHead>
               {esFacturas ? (
                 <TableHead className="text-center">TIPO</TableHead>
               ) : null}
@@ -771,8 +876,40 @@ export default function FacturaListadoPageClient({
               <TableHead className="text-center">N°</TableHead>
               <TableHead className="text-center">SUCURSAL</TableHead>
               <TableHead className="text-center">PERSONAL</TableHead>
-              <TableHead className="tabla-bloque-secundario-head-divider text-center">
-                TOTAL
+              <TableHead
+                className="tabla-bloque-secundario-head-divider text-center"
+                aria-sort={
+                  !esFacturas
+                    ? undefined
+                    : ordenListado.columna === "total"
+                      ? ordenListado.sentido === "desc"
+                        ? "descending"
+                        : "ascending"
+                      : "none"
+                }
+              >
+                {esFacturas ? (
+                  <button
+                    type="button"
+                    className="tabla-orden-columna"
+                    aria-pressed={ordenListado.columna === "total"}
+                    aria-label={
+                      proximoEsDescendente("total", ordenListado)
+                        ? "Ordenar por total, de mayor a menor"
+                        : "Ordenar por total, de menor a mayor"
+                    }
+                    onClick={() => alternarOrdenListado("total")}
+                  >
+                    TOTAL
+                    {ordenListado.columna === "total" && ordenListado.sentido === "asc" ? (
+                      <ChevronUp aria-hidden />
+                    ) : (
+                      <ChevronDown aria-hidden />
+                    )}
+                  </button>
+                ) : (
+                  "TOTAL"
+                )}
               </TableHead>
               {esFacturas ? (
                 <TableHead className="tabla-bloque-secundario-head text-center">

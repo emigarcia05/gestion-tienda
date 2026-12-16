@@ -1155,6 +1155,38 @@
   gap: 0.25rem !important;
   margin-inline: auto;
 }
+/* Flecha de orden en FECHA / TOTAL de Facturas. No pinta el CTA de `main button`. */
+.tabla-gestion-compacta thead th button.tabla-orden-columna,
+.tabla-gestion-compacta thead th button.tabla-orden-columna:hover:not(:disabled),
+.tabla-gestion-compacta thead th button.tabla-orden-columna:focus-visible,
+.tabla-gestion-compacta thead th button.tabla-orden-columna:active:not(:disabled) {
+  width: auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  gap: 0.2rem !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+  color: var(--primary-foreground) !important;
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  line-height: inherit !important;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+.tabla-gestion-compacta thead th button.tabla-orden-columna svg {
+  width: 0.7rem;
+  height: 0.7rem;
+  opacity: 0.4;
+}
+.tabla-gestion-compacta thead th button.tabla-orden-columna[aria-pressed="true"] svg {
+  opacity: 0.75;
+}
 .tabla-gestion-compacta thead th button {
   height: 100% !important;
   min-height: 0 !important;
