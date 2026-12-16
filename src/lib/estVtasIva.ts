@@ -27,7 +27,7 @@ export interface CeldaVtasPtosCobros {
   titular: string;
   formaPagoId: string;
   formaPago: string;
-  /** `cobros_forma_pago.habilitada`. La nota de crédito sintética queda en false. */
+  /** `cobros_forma_pago.habilitada`. En esta estadística solo entran las true. */
   formaPagoHabilitada: boolean;
   /** Id de `cobros_cuotas`, o `sin_cuotas` si el cobro no tiene cuota. */
   cuotaId: string;
@@ -365,11 +365,6 @@ export function filtrarCeldasVtasPtos(
      * en alguno (`[desde, hasta)`; la última categoría incluye su hasta).
      */
     rangosMonto?: readonly RangoMontoVenta[];
-    /**
-     * La nota de crédito sintética no está habilitada. Con este flag igual
-     * entra en el conteo, sin arrastrar facturas de una forma deshabilitada.
-     */
-    conservarNotasCredito?: boolean;
   }
 ): CeldaVtasPtosCobros[] {
   const formas = filtro.formaPagoIds ?? [];
@@ -386,12 +381,13 @@ export function filtrarCeldasVtasPtos(
     if (rangos.length > 0 && !rangos.some((rango) => montoVentaEnRango(celda.montoVenta, rango))) {
       return [];
     }
-    const fallaHabilitada =
+    if (
       filtro.formaPagoHabilitada != null &&
-      celda.formaPagoHabilitada !== filtro.formaPagoHabilitada;
-    if (!fallaHabilitada) return [celda];
-    if (!filtro.conservarNotasCredito || celda.notaCreditoIds.length === 0) return [];
-    return [{ ...celda, facturaIds: [] }];
+      celda.formaPagoHabilitada !== filtro.formaPagoHabilitada
+    ) {
+      return [];
+    }
+    return [celda];
   });
 }
 

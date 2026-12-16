@@ -4,9 +4,10 @@
  * desde `VENTAS_MENSUALES_DESDE_ISO`. Cada peso neto queda en una celda con sucursal, IVA,
  * punto de venta, titular, una sola forma de pago y su cuota. Las unidades del comprobante
  * (`cantidad` de los ítems, la NC resta) se reparten en la misma proporción.
+ * No entra la forma NOTA DE CRÉDITO ni una forma apagada: solo `cobros_forma_pago.habilitada`.
  */
 import { cantidadDesdePrisma, redondearCantidadUnDecimal } from "@/lib/cantidadUnDecimal";
-import { esFacturaTipo, esFacturaTipoNotaCredito, FACTURA_COBRO_NOTA_CREDITO_LABEL } from "@/lib/factura";
+import { esCobroNotaCreditoNombre, esFacturaTipo, esFacturaTipoNotaCredito } from "@/lib/factura";
 import type { CeldaVtasPtosCobros } from "@/lib/estVtasIva";
 import { prismaDateOnlyFromIsoYmd } from "@/lib/fechaArgentina";
 import { prisma } from "@/lib/prisma";
@@ -24,9 +25,7 @@ const TIPOS_VENTA = [
   "nota_credito_no_fiscal",
 ] as const;
 
-/** Imputación o saldo de NC que no salió como devolución en una forma de pago. */
-export const FORMA_PAGO_NOTA_CREDITO_ID = "nota_credito";
-/** Cobro sin fila en `cobros_cuotas` (efectivo, transferencia, imputación). */
+/** Cobro sin fila en `cobros_cuotas` (efectivo, transferencia). */
 const CUOTA_SIN_ID = "sin_cuotas";
 const CUOTA_SIN = "SIN CUOTAS";
 
@@ -51,22 +50,18 @@ interface CuotaCelda {
 
 const CUOTA_VACIA: CuotaCelda = { id: CUOTA_SIN_ID, nombre: CUOTA_SIN };
 
+/** Forma activa de `cobros_forma_pago`. La nota de crédito y las apagadas quedan afuera. */
 function formaDeMovimiento(mov: {
   pagoId: string | null;
   pago: { nombre: string; habilitada: boolean } | null;
-}): FormaPagoCelda {
+}): FormaPagoCelda | null {
   const nombre = mov.pago?.nombre.trim();
-  if (mov.pagoId && nombre && mov.pago) {
-    return {
-      id: mov.pagoId,
-      nombre: nombre.toLocaleUpperCase("es-AR"),
-      habilitada: mov.pago.habilitada,
-    };
-  }
+  if (!mov.pagoId || !nombre || !mov.pago || !mov.pago.habilitada) return null;
+  if (esCobroNotaCreditoNombre(nombre)) return null;
   return {
-    id: FORMA_PAGO_NOTA_CREDITO_ID,
-    nombre: FACTURA_COBRO_NOTA_CREDITO_LABEL,
-    habilitada: false,
+    id: mov.pagoId,
+    nombre: nombre.toLocaleUpperCase("es-AR"),
+    habilitada: true,
   };
 }
 
@@ -82,9 +77,9 @@ function cuotaDeMovimiento(mov: {
 }
 
 /**
- * Reparte el neto del comprobante entre sus cobros (COBRO y NOTA_CREDITO).
- * El saldo de una venta que no se cobró no entra. El resto de una NC queda en NOTA DE CRÉDITO
- * para que se netee con la imputación de la venta. No se pasa del neto.
+ * Reparte el neto del comprobante entre cobros de formas activas.
+ * No entra NOTA DE CRÉDITO ni una forma con `habilitada` en false.
+ * El saldo que no se cobró por una forma activa no entra. No se pasa del neto.
  */
 export function repartirNetoEnFormasPago(
   neto: number,
@@ -103,22 +98,13 @@ export function repartirNetoEnFormasPago(
   for (const mov of movimientos) {
     if (restante <= 0.004 || mov.monto <= 0) continue;
     const toma = Math.min(restante, mov.monto);
+    restante -= toma;
+    const forma = formaDeMovimiento(mov);
+    if (!forma) continue;
     partes.push({
-      forma: formaDeMovimiento(mov),
+      forma,
       cuota: cuotaDeMovimiento(mov),
       monto: redondear(signo * toma),
-    });
-    restante -= toma;
-  }
-  if (signo < 0 && restante > 0.004) {
-    partes.push({
-      forma: {
-        id: FORMA_PAGO_NOTA_CREDITO_ID,
-        nombre: FACTURA_COBRO_NOTA_CREDITO_LABEL,
-        habilitada: false,
-      },
-      cuota: CUOTA_VACIA,
-      monto: redondear(signo * restante),
     });
   }
   return partes.filter((parte) => parte.monto !== 0);
@@ -190,10 +176,12 @@ export async function listarVtasPtosCobros(): Promise<CeldaVtasPtosCobros[]> {
     const ptoVta = row.ptoVta.ptoVenta.trim();
     const titular = row.ptoVta.titular.trim();
     const montoVenta = Math.round(Math.abs(neto));
+    const cubierto = partes.reduce((suma, parte) => suma + Math.abs(parte.monto), 0);
+    const cubreTodo = Math.abs(cubierto - Math.abs(neto)) < 0.02;
     partes.forEach((parte, indice) => {
       const esUltima = indice === partes.length - 1;
       const unidades =
-        esUltima || neto === 0
+        (esUltima && cubreTodo) || neto === 0
           ? redondearCantidadUnDecimal(unidadesComprobante - unidadesRepartidas)
           : redondearCantidadUnDecimal((parte.monto / neto) * unidadesComprobante);
       unidadesRepartidas += unidades;

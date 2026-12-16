@@ -51,6 +51,8 @@ interface Props {
   onExpandir?: () => void;
   /** Botón del borde izquierdo de la fila del título (cambia de gráfico). */
   accionTitulo?: ReactNode;
+  /** Control del borde derecho de la fila del título. */
+  accionDerecha?: ReactNode;
   expandido?: boolean;
   className?: string;
 }
@@ -123,6 +125,7 @@ export default function EstVtasGraficoBarrasMensual({
   onDesgloseChange,
   onExpandir,
   accionTitulo,
+  accionDerecha,
   expandido = false,
   className,
 }: Props) {
@@ -246,7 +249,7 @@ export default function EstVtasGraficoBarrasMensual({
           </div>
         ) : null}
         </div>
-        <span aria-hidden />
+        <div className="flex justify-end">{accionDerecha}</div>
       </header>
 
       <div className="flex min-h-0 flex-1 flex-col">

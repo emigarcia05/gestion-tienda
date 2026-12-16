@@ -24,6 +24,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import type { SucursalEstOption } from "@/lib/estPorProdTypes";
 import {
   etiquetaMesCortoEstPorProd,
@@ -131,6 +132,7 @@ export default function EstVtasPtosCobrosPageClient({
   const [categorias, setCategorias] = useState(categoriasMonto);
   const [gestionarMontoOpen, setGestionarMontoOpen] = useState(false);
   const [ejeTiempo, setEjeTiempo] = useState<EjeTiempoVtas>("meses");
+  const [tiempoSigueFiltros, setTiempoSigueFiltros] = useState(false);
   const [desgloseTiempo, setDesgloseTiempo] = useState<DesgloseVtasPtos>("ninguno");
   const [tiempoExpandido, setTiempoExpandido] = useState(false);
   const [dimension1, setDimension1] = useState<DimensionVtasPtos>("iva");
@@ -225,7 +227,6 @@ export default function EstVtasPtosCobrosPageClient({
         anios: filtAnios,
         meses: filtMeses,
         formaPagoHabilitada: filtFormaPagoHabilitada === "si",
-        conservarNotasCredito: true,
       }),
     [celdas, filtSucursalId, filtAnios, filtMeses, filtFormaPagoHabilitada]
   );
@@ -399,13 +400,26 @@ export default function EstVtasPtosCobrosPageClient({
         : null
       : null;
   const total2 = barras2.reduce((suma, barra) => suma + barra.monto, 0);
+  const periodoTiempo = useMemo(
+    () =>
+      tiempoSigueFiltros
+        ? {
+            anios: filtAnios,
+            meses: filtMeses,
+            mesMarca: filtMeses.length === 1 ? filtMeses[0]! : null,
+          }
+        : ejeTiempo === "meses"
+          ? { anios: [anioActual], meses: [] as number[], mesMarca: mesActual }
+          : { anios: [anioActual], meses: [mesActual], mesMarca: null },
+    [tiempoSigueFiltros, filtAnios, filtMeses, ejeTiempo, anioActual, mesActual]
+  );
+
   const barrasTiempo = useMemo(() => {
     const base = filtrarCeldasVtasPtos(celdas, {
       sucursalId: filtSucursalId === FILTRO_TODOS ? null : filtSucursalId,
-      anios: filtAnios,
-      meses: filtMeses,
+      anios: periodoTiempo.anios,
+      meses: periodoTiempo.meses,
       formaPagoHabilitada: filtFormaPagoHabilitada === "si",
-      conservarNotasCredito: true,
       formaPagoIds: formaPagoAplicada,
       cuotaIds: cuotaAplicada,
       ivas: filtIva.filter((valor): valor is "si" | "no" => valor === "si" || valor === "no"),
@@ -445,14 +459,13 @@ export default function EstVtasPtosCobrosPageClient({
       }
       return true;
     });
-    const mesMarca = filtMeses.length === 1 ? filtMeses[0]! : null;
     return agruparCeldasPorEjeTiempo(
       acotadas,
       ejeTiempo,
-      mesMarca,
+      periodoTiempo.mesMarca,
       desgloseTiempo === "ninguno" ? null : desgloseTiempo,
       categorias,
-      filtMeses,
+      periodoTiempo.meses,
       contarComprobantes
     );
   }, [
@@ -463,7 +476,7 @@ export default function EstVtasPtosCobrosPageClient({
     cuotaAplicada,
     filtIva,
     rangosMonto,
-    filtAnios,
+    periodoTiempo,
     dimension1,
     desglose1Efectivo,
     seleccionValida,
@@ -474,7 +487,6 @@ export default function EstVtasPtosCobrosPageClient({
     seleccionDesglose2Valida,
     categorias,
     ejeTiempo,
-    filtMeses,
     desgloseTiempo,
     contarComprobantes,
   ]);
@@ -551,7 +563,20 @@ export default function EstVtasPtosCobrosPageClient({
       <EstVtasGraficoBarrasMensual
         puntos={[]}
         barras={barrasTiempo}
-        anio={filtAnios.length === 1 ? filtAnios[0]! : null}
+        anio={
+          tiempoSigueFiltros ? (filtAnios.length === 1 ? filtAnios[0]! : null) : anioActual
+        }
+        accionDerecha={
+          <label className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+            Filtros
+            <Switch
+              size="sm"
+              checked={tiempoSigueFiltros}
+              onCheckedChange={setTiempoSigueFiltros}
+              aria-label="Usar los filtros de año y mes"
+            />
+          </label>
+        }
         sinVentasCargadas={celdas.length === 0}
         titulo="Ventas"
         leyenda={medida === "pesos" ? "Ventas" : "Comprobantes"}
