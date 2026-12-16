@@ -94,7 +94,11 @@ export function textoNetoComprobantes(
 export interface GrupoVtasPtos {
   id: string;
   etiqueta: string;
+  /** Pesos, o facturas menos notas de crédito. */
   monto: number;
+  /** Solo con VTAS. CANT. COMPR. */
+  facturas?: number;
+  notasCredito?: number;
   hijos: BarraVtasPtos[];
 }
 
