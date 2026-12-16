@@ -42,7 +42,7 @@ interface Props {
   ejes?: readonly { id: string; etiqueta: string }[];
   ejeId?: string;
   onEjeChange?: (id: string) => void;
-  /** SIN DESGLOSE y las dimensiones que parten cada barra. */
+  /** SIN DESGLOSE y las dimensiones. Cada parte es una barra aparte, no un tramo. */
   desgloses?: readonly { id: string; etiqueta: string }[];
   desgloseId?: string;
   onDesgloseChange?: (id: string) => void;
@@ -159,14 +159,12 @@ export default function EstVtasGraficoBarrasMensual({
   const conDesglose = ordenHijos.length > 0;
   const capaDe = new Map(ordenHijos.map((hijo) => [hijo.id, hijo.indice]));
 
-  const altoBarra = (punto: BarraEjeTiempo) => {
-    const positivos = (punto.hijos ?? []).reduce(
-      (suma, hijo) => (hijo.valor > 0 ? suma + hijo.valor : suma),
-      0
-    );
-    return Math.max(punto.valor, positivos);
-  };
-  const maxData = serie.reduce((m, p) => Math.max(m, altoBarra(p)), 0);
+  const maxData = conDesglose
+    ? serie.reduce((m, p) => {
+        const local = (p.hijos ?? []).reduce((mm, hijo) => Math.max(mm, hijo.valor), 0);
+        return Math.max(m, local);
+      }, 0)
+    : serie.reduce((m, p) => Math.max(m, p.valor), 0);
   const yTicks = ticksEjeY(maxData);
   const yMax = yTicks[yTicks.length - 1] ?? 1;
   const plotW = VIEW_W - padLeft - PAD.right;
@@ -300,52 +298,56 @@ export default function EstVtasGraficoBarrasMensual({
                   anio != null && serie.length === 12 ? ` ${anio}` : ""
                 }: ${formatearValor(p.valor)}`;
 
-                const tramos = conDesglose
-                  ? ordenHijos
-                      .map((cat) => (p.hijos ?? []).find((hijo) => hijo.id === cat.id))
-                      .filter((hijo): hijo is NonNullable<typeof hijo> => hijo != null && hijo.valor > 0)
-                  : [];
-                let yTramo = PAD.top + plotH;
+                const nDesglose = ordenHijos.length;
+                const hueco = nDesglose > 1 ? 1.5 : 0;
+                const grupoW = slotW * (nDesglose <= 1 ? BAR_SLOT_RATIO : 0.9);
+                const eachW = Math.max((grupoW - hueco * Math.max(nDesglose - 1, 0)) / Math.max(nDesglose, 1), 1.2);
+                const grupoLeft = cx - (eachW * nDesglose + hueco * Math.max(nDesglose - 1, 0)) / 2;
+                const mostrarCadaCifra = mostrarCifra && nDesglose <= 3 && eachW >= 16;
 
                 return (
                   <g key={`t-${p.clave}`}>
-                    {conDesglose && tramos.length > 0 ? (
-                      <>
-                        {tramos.map((hijo, i) => {
-                          const alto = Math.max((hijo.valor / yMax) * plotH, 1);
-                          yTramo -= alto;
-                          const capa = capaDe.get(hijo.id) ?? 0;
-                          return (
+                    {conDesglose ? (
+                      ordenHijos.map((cat, i) => {
+                        const hijo = (p.hijos ?? []).find((item) => item.id === cat.id);
+                        const valor = hijo?.valor ?? 0;
+                        if (valor <= 0) return null;
+                        const alto = Math.max((valor / yMax) * plotH, 1.5);
+                        const x = grupoLeft + i * (eachW + hueco);
+                        const y = PAD.top + plotH - alto;
+                        const capa = capaDe.get(cat.id) ?? 0;
+                        const radio = eachW >= 6 ? 2 : 0;
+                        return (
+                          <g key={cat.id}>
                             <rect
-                              key={hijo.id}
-                              x={barX}
-                              y={yTramo}
-                              width={barW}
+                              x={x}
+                              y={y}
+                              width={eachW}
                               height={alto}
-                              rx={i === tramos.length - 1 ? 3 : 0}
-                              ry={i === tramos.length - 1 ? 3 : 0}
+                              rx={radio}
+                              ry={radio}
                               className={CAPAS_FILL[capa % CAPAS_FILL.length]}
                             >
                               <title>
-                                {p.etiqueta} · {hijo.etiqueta}: {formatearValor(hijo.valor)}
+                                {p.etiqueta} · {hijo?.etiqueta ?? cat.etiqueta}: {formatearValor(valor)}
                               </title>
                             </rect>
-                          );
-                        })}
-                        {mostrarCifra ? (
-                          <text
-                            x={cx}
-                            y={yTramo - 4}
-                            textAnchor="middle"
-                            dominantBaseline="auto"
-                            className="fill-foreground"
-                            fontSize={9}
-                            fontWeight={600}
-                          >
-                            {formatearValor(p.valor)}
-                          </text>
-                        ) : null}
-                      </>
+                            {mostrarCadaCifra ? (
+                              <text
+                                x={x + eachW / 2}
+                                y={y - 3}
+                                textAnchor="middle"
+                                dominantBaseline="auto"
+                                className="fill-foreground"
+                                fontSize={8}
+                                fontWeight={600}
+                              >
+                                {formatearValor(valor)}
+                              </text>
+                            ) : null}
+                          </g>
+                        );
+                      })
                     ) : barH > 0 ? (
                       <>
                         <rect

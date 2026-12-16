@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import {
   Select,
   SelectContent,
@@ -20,6 +21,11 @@ import {
   type EstVtasGrupoDimension,
   type EstVtasSeleccionDesglose,
 } from "@/lib/estVtasTypes";
+import {
+  ORDENES_BARRAS_VTAS,
+  compararBarrasVtas,
+  type OrdenBarrasVtas,
+} from "@/lib/estVtasOrdenBarras";
 import { fmtNumero, fmtPctParticipacion } from "@/lib/format";
 import { Trash2 } from "lucide-react";
 
@@ -202,17 +208,43 @@ export default function EstVtasGraficoVarianteBarras({
   ariaLabelDesglose = "Desglose",
   className,
 }: Props) {
-  const modoGrupos = Boolean(grupos && grupos.length > 0);
-  const filasPlanas = modoGrupos ? [] : barras;
+  const [orden, setOrden] = useState<OrdenBarrasVtas>("mayor");
+  const barrasOrdenadas = useMemo(
+    () => [...barras].sort((a, b) => compararBarrasVtas(
+      { valor: a.unidades, etiqueta: a.etiqueta },
+      { valor: b.unidades, etiqueta: b.etiqueta },
+      orden
+    )),
+    [barras, orden]
+  );
+  const gruposOrdenados = useMemo(() => {
+    if (!grupos) return null;
+    return [...grupos]
+      .map((grupo) => ({
+        ...grupo,
+        hijos: [...grupo.hijos].sort((a, b) => compararBarrasVtas(
+          { valor: a.unidades, etiqueta: a.etiqueta },
+          { valor: b.unidades, etiqueta: b.etiqueta },
+          orden
+        )),
+      }))
+      .sort((a, b) => compararBarrasVtas(
+        { valor: a.unidades, etiqueta: a.etiqueta },
+        { valor: b.unidades, etiqueta: b.etiqueta },
+        orden
+      ));
+  }, [grupos, orden]);
+  const modoGrupos = Boolean(gruposOrdenados && gruposOrdenados.length > 0);
+  const filasPlanas = modoGrupos ? [] : barrasOrdenadas;
   const max = modoGrupos
-    ? (grupos ?? []).reduce((m, g) => Math.max(m, g.unidades), 0)
+    ? (gruposOrdenados ?? []).reduce((m, g) => Math.max(m, g.unidades), 0)
     : filasPlanas.reduce((m, b) => Math.max(m, b.unidades), 0);
   const totalFiltrado = totalUnidadesGraficoEstVtas({
     barras: filasPlanas,
-    grupos: modoGrupos ? grupos : null,
+    grupos: modoGrupos ? gruposOrdenados : null,
   });
   const vacio = modoGrupos
-    ? !grupos || grupos.length === 0
+    ? !gruposOrdenados || gruposOrdenados.length === 0
     : filasPlanas.length === 0;
   const labelDimension = etiquetaEstVtasDimension(dimension);
   const seleccionablePlano = typeof onSeleccionar === "function";
@@ -278,7 +310,9 @@ export default function EstVtasGraficoVarianteBarras({
           : `Unidades vendidas por ${labelDimension.toLowerCase()}`
       }
     >
-      <header className="flex shrink-0 flex-col items-center gap-0.5">
+      <header className="grid w-full shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-y-0.5">
+        <span aria-hidden />
+        <div className="flex min-w-0 flex-col items-center gap-0.5">
         <Select
           value={dimension}
           onValueChange={(v) => onDimensionChange(v as EstVtasDimensionGrafico)}
@@ -342,9 +376,34 @@ export default function EstVtasGraficoVarianteBarras({
               >
                 <Trash2 aria-hidden />
               </Button>
-            ) : null}
-          </div>
-        ) : null}
+          ) : null}
+        </div>
+      ) : null}
+        </div>
+        <div className="flex justify-end">
+          <Select
+            value={orden}
+            onValueChange={(valor) => {
+              const siguiente = ORDENES_BARRAS_VTAS.find((item) => item.id === valor);
+              if (siguiente) setOrden(siguiente.id);
+            }}
+          >
+            <SelectTrigger
+              size="sm"
+              className="est-vtas-ordenar gap-1 [&_svg]:size-3 [&_svg]:opacity-70"
+              aria-label="Orden de las barras"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent position="popper" side="bottom" align="end" className="select-content-filtro">
+              {ORDENES_BARRAS_VTAS.map((item) => (
+                <SelectItem key={item.id} value={item.id}>
+                  {item.etiqueta}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
       </header>
 
       <div className="flex min-h-0 flex-1 flex-col">
@@ -366,9 +425,9 @@ export default function EstVtasGraficoVarianteBarras({
           ) : (
             <>
               {renderEncabezadosUnPct()}
-              {modoGrupos && grupos ? (
+              {modoGrupos && gruposOrdenados ? (
             <div className="flex flex-col py-0.5">
-              {grupos.map((g) => {
+              {gruposOrdenados.map((g) => {
                 const padreActivo =
                   seleccionada === g.etiqueta &&
                   seleccionDesglose?.categoriaId !== g.id;

@@ -2818,11 +2818,7 @@ main button.est-vtas-select-desglose:hover:not(:disabled) {
 main button.est-vtas-cambiar-grafico,
 main button.est-vtas-cambiar-grafico:hover:not(:disabled),
 main button.est-vtas-cambiar-grafico:focus-visible,
-main button.est-vtas-cambiar-grafico:active:not(:disabled),
-main button.est-vtas-ordenar,
-main button.est-vtas-ordenar:hover:not(:disabled),
-main button.est-vtas-ordenar:focus-visible,
-main button.est-vtas-ordenar:active:not(:disabled) {
+main button.est-vtas-cambiar-grafico:active:not(:disabled) {
   position: absolute;
   top: 0.65rem;
   right: 0.65rem;
@@ -2844,7 +2840,40 @@ main button.est-vtas-ordenar:active:not(:disabled) {
   box-shadow: none !important;
 }
 
-main button.est-vtas-cambiar-grafico:hover:not(:disabled),
+main button.est-vtas-cambiar-grafico:hover:not(:disabled) {
+  background-color: color-mix(in oklab, var(--primary) 8%, transparent) !important;
+}
+
+/*
+ * Est. Vtas · orden del eje Y en gráficos 1 y 2. Vive en la celda derecha
+ * de la fila del título (no absoluto: si no, queda pegado a la píldora).
+ */
+main button.est-vtas-ordenar,
+main button.est-vtas-ordenar:hover:not(:disabled),
+main button.est-vtas-ordenar:focus-visible,
+main button.est-vtas-ordenar:active:not(:disabled) {
+  position: static !important;
+  top: auto !important;
+  right: auto !important;
+  left: auto !important;
+  z-index: 20;
+  height: 1.25rem !important;
+  min-height: 1.25rem !important;
+  max-height: 1.25rem !important;
+  width: auto !important;
+  padding: 0 0.5rem !important;
+  border: 1px solid var(--primary) !important;
+  border-radius: 9999px !important;
+  background-color: var(--card) !important;
+  color: var(--foreground) !important;
+  font-size: 0.625rem !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  box-shadow: none !important;
+}
+
 main button.est-vtas-ordenar:hover:not(:disabled) {
   background-color: color-mix(in oklab, var(--primary) 8%, transparent) !important;
 }

@@ -2,6 +2,11 @@
 
 import { useMemo, useState } from "react";
 import { Trash2 } from "lucide-react";
+import {
+  ORDENES_BARRAS_VTAS,
+  compararBarrasVtas,
+  type OrdenBarrasVtas,
+} from "@/lib/estVtasOrdenBarras";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -46,25 +51,6 @@ function resumenTresLetras(etiqueta: string): string {
 function anchoBarra(monto: number, max: number): number {
   if (max <= 0 || monto <= 0) return 0;
   return Math.max((monto / max) * 100, 2);
-}
-
-type OrdenBarras = "mayor" | "menor" | "abc";
-
-const ORDENES: { id: OrdenBarras; etiqueta: string }[] = [
-  { id: "mayor", etiqueta: "MAYOR" },
-  { id: "menor", etiqueta: "MENOR" },
-  { id: "abc", etiqueta: "ABC" },
-];
-
-function compararPorOrden(
-  a: { monto: number; etiqueta: string },
-  b: { monto: number; etiqueta: string },
-  orden: OrdenBarras
-): number {
-  const alfa = a.etiqueta.localeCompare(b.etiqueta, "es", { sensitivity: "base" });
-  if (orden === "abc") return alfa || b.monto - a.monto;
-  const porMonto = orden === "menor" ? a.monto - b.monto : b.monto - a.monto;
-  return porMonto || alfa;
 }
 
 interface Props {
@@ -113,9 +99,13 @@ export default function EstVtasPtosCobrosGrafico({
   etiquetaColumna = "$",
   className,
 }: Props) {
-  const [orden, setOrden] = useState<OrdenBarras>("mayor");
+  const [orden, setOrden] = useState<OrdenBarrasVtas>("mayor");
   const barrasOrdenadas = useMemo(
-    () => [...barras].sort((a, b) => compararPorOrden(a, b, orden)),
+    () => [...barras].sort((a, b) => compararBarrasVtas(
+      { valor: a.monto, etiqueta: a.etiqueta },
+      { valor: b.monto, etiqueta: b.etiqueta },
+      orden
+    )),
     [barras, orden]
   );
   const gruposOrdenados = useMemo(() => {
@@ -123,9 +113,17 @@ export default function EstVtasPtosCobrosGrafico({
     return [...grupos]
       .map((grupo) => ({
         ...grupo,
-        hijos: [...grupo.hijos].sort((a, b) => compararPorOrden(a, b, orden)),
+        hijos: [...grupo.hijos].sort((a, b) => compararBarrasVtas(
+          { valor: a.monto, etiqueta: a.etiqueta },
+          { valor: b.monto, etiqueta: b.etiqueta },
+          orden
+        )),
       }))
-      .sort((a, b) => compararPorOrden(a, b, orden));
+      .sort((a, b) => compararBarrasVtas(
+        { valor: a.monto, etiqueta: a.etiqueta },
+        { valor: b.monto, etiqueta: b.etiqueta },
+        orden
+      ));
   }, [grupos, orden]);
   const excluidas = new Set(excluirDimensiones);
   const opciones = DIMENSIONES_VTAS_PTOS.filter(
@@ -226,29 +224,9 @@ export default function EstVtasPtosCobrosGrafico({
       )}
       aria-label={etiquetaDimensionVtasPtos(dimension)}
     >
-      <Select
-        value={orden}
-        onValueChange={(valor) => {
-          const siguiente = ORDENES.find((item) => item.id === valor);
-          if (siguiente) setOrden(siguiente.id);
-        }}
-      >
-        <SelectTrigger
-          size="sm"
-          className="est-vtas-ordenar gap-1 [&_svg]:size-3 [&_svg]:opacity-70"
-          aria-label="Orden de las barras"
-        >
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent position="popper" side="bottom" align="end" className="select-content-filtro">
-          {ORDENES.map((item) => (
-            <SelectItem key={item.id} value={item.id}>
-              {item.etiqueta}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-      <header className="flex shrink-0 flex-col items-center gap-0.5">
+      <header className="grid w-full shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-y-0.5">
+        <span aria-hidden />
+        <div className="flex min-w-0 flex-col items-center gap-0.5">
         <Select
           value={dimension}
           onValueChange={(valor) => {
@@ -303,6 +281,31 @@ export default function EstVtasPtosCobrosGrafico({
               <Trash2 aria-hidden />
             </Button>
           ) : null}
+        </div>
+        </div>
+        <div className="flex justify-end">
+          <Select
+            value={orden}
+            onValueChange={(valor) => {
+              const siguiente = ORDENES_BARRAS_VTAS.find((item) => item.id === valor);
+              if (siguiente) setOrden(siguiente.id);
+            }}
+          >
+            <SelectTrigger
+              size="sm"
+              className="est-vtas-ordenar gap-1 [&_svg]:size-3 [&_svg]:opacity-70"
+              aria-label="Orden de las barras"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent position="popper" side="bottom" align="end" className="select-content-filtro">
+              {ORDENES_BARRAS_VTAS.map((item) => (
+                <SelectItem key={item.id} value={item.id}>
+                  {item.etiqueta}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
       </header>
       <div className="flex min-h-0 flex-1 flex-col">
