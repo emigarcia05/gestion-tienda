@@ -169,7 +169,8 @@ export async function listarVtasPtosCobros(): Promise<CeldaVtasPtosCobros[]> {
   const porClave = new Map<string, CeldaVtasPtosCobros>();
   for (const row of rows) {
     if (!esFacturaTipo(row.tipoComprobante)) continue;
-    const signo = esFacturaTipoNotaCredito(row.tipoComprobante) ? -1 : 1;
+    const tipoComprobante = row.tipoComprobante;
+    const signo = esFacturaTipoNotaCredito(tipoComprobante) ? -1 : 1;
     const neto = redondear(signo * Number(row.impTotal) * Number(row.cotizacion));
     const partes = repartirNetoEnFormasPago(neto, row.movimientosCobro);
     if (partes.length === 0) continue;
@@ -185,7 +186,7 @@ export async function listarVtasPtosCobros(): Promise<CeldaVtasPtosCobros[]> {
     const sucursalId = sucursalIdDeVenta(row, sucursalIdPorCodigo) ?? null;
     const sucursal =
       (sucursalId ? sucursalNombrePorId.get(sucursalId) : undefined) || "SIN SUCURSAL";
-    const iva = esIvaFiscal(row.tipoComprobante) ? "si" : "no";
+    const iva = esIvaFiscal(tipoComprobante) ? "si" : "no";
     const ptoVta = row.ptoVta.ptoVenta.trim();
     const titular = row.ptoVta.titular.trim();
     const montoVenta = Math.round(Math.abs(neto));
@@ -230,7 +231,7 @@ export async function listarVtasPtosCobros(): Promise<CeldaVtasPtosCobros[]> {
         facturaIds: [],
         notaCreditoIds: [],
       };
-      const listaIds = esFacturaTipoNotaCredito(row.tipoComprobante)
+      const listaIds = esFacturaTipoNotaCredito(tipoComprobante)
         ? actual.notaCreditoIds
         : actual.facturaIds;
       if (!listaIds.includes(row.id)) listaIds.push(row.id);
