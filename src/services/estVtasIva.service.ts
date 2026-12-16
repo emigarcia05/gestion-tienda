@@ -137,6 +137,7 @@ export async function listarVtasPtosCobros(): Promise<CeldaVtasPtosCobros[]> {
         fecha: { gte: desde },
       },
       select: {
+        id: true,
         fecha: true,
         tipoComprobante: true,
         impTotal: true,
@@ -226,7 +227,13 @@ export async function listarVtasPtosCobros(): Promise<CeldaVtasPtosCobros[]> {
         montoVenta,
         monto: 0,
         unidades: 0,
+        facturaIds: [],
+        notaCreditoIds: [],
       };
+      const listaIds = esFacturaTipoNotaCredito(row.tipoComprobante)
+        ? actual.notaCreditoIds
+        : actual.facturaIds;
+      if (!listaIds.includes(row.id)) listaIds.push(row.id);
       actual.monto += parte.monto;
       actual.unidades += unidades;
       porClave.set(clave, actual);

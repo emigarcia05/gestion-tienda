@@ -20,6 +20,7 @@ import {
   DIMENSIONES_VTAS_PTOS,
   etiquetaDimensionVtasPtos,
   opcionesDesgloseVtasPtos,
+  textoNetoComprobantes,
   type BarraVtasPtos,
   type DesgloseVtasPtos,
   type DimensionVtasPtos,
@@ -136,7 +137,15 @@ export default function EstVtasPtosCobrosGrafico({
   const vacio = vacioMensaje != null || fuente.length === 0;
   const mensaje = vacioMensaje ?? "No hay ventas en el período.";
 
-  function tituloMonto(etiqueta: string, monto: number): string {
+  function tituloMonto(
+    etiqueta: string,
+    monto: number,
+    facturas?: number,
+    notasCredito?: number
+  ): string {
+    if (facturas != null && notasCredito != null) {
+      return textoNetoComprobantes(etiqueta, facturas, notasCredito);
+    }
     const pct = fmtPctParticipacion(monto, totalPct, false);
     return `${etiqueta}: ${formatearValor(monto)}${pct ? ` (${pct}%)` : ""}`;
   }
@@ -152,13 +161,29 @@ export default function EstVtasPtosCobrosGrafico({
     );
   }
 
-  function valoresMonto(monto: number) {
+  function valoresMonto(monto: number, facturas?: number, notasCredito?: number) {
     const pct = fmtPctParticipacion(monto, totalPct, false);
+    const conNeto = facturas != null && notasCredito != null;
     return (
       <span className={VALORES_WRAP_CLASS}>
-        <span className={cn(COL_PESOS_CLASS, "text-[11px] text-foreground", monto < 0 && "text-destructive")}>
-          {formatearValor(monto)}
-        </span>
+        {conNeto ? (
+          <span
+            className={cn(
+              COL_PESOS_CLASS,
+              "flex flex-col items-center gap-px text-[10px] text-foreground"
+            )}
+          >
+            <span>{facturas}</span>
+            <span>{notasCredito} NC</span>
+            <span className={cn("border-t border-border pt-px", monto < 0 && "text-destructive")}>
+              {formatearValor(monto)}
+            </span>
+          </span>
+        ) : (
+          <span className={cn(COL_PESOS_CLASS, "text-[11px] text-foreground", monto < 0 && "text-destructive")}>
+            {formatearValor(monto)}
+          </span>
+        )}
         <span className={cn(COL_PCT_CLASS, "text-[11px] text-foreground")}>{pct}</span>
       </span>
     );
@@ -169,19 +194,27 @@ export default function EstVtasPtosCobrosGrafico({
     etiquetaVisible: string;
     etiquetaCompleta: string;
     monto: number;
+    facturas?: number;
+    notasCredito?: number;
     activa: boolean;
     indentada?: boolean;
     altoRem?: number;
     fillClass: string;
     onClick?: () => void;
   }) {
-    const titulo = tituloMonto(params.etiquetaCompleta, params.monto);
+    const titulo = tituloMonto(
+      params.etiquetaCompleta,
+      params.monto,
+      params.facturas,
+      params.notasCredito
+    );
+    const conNeto = params.facturas != null && params.notasCredito != null;
     const pista = pistaBarra(params.monto, params.fillClass);
     return (
       <div
         key={params.key}
         className={cn(FILA_GRID_CLASS, params.indentada && "pl-4")}
-        style={{ height: `${params.altoRem ?? 2}rem` }}
+        style={{ height: `${conNeto ? 2.75 : (params.altoRem ?? 2)}rem` }}
       >
         <span
           className="min-w-0 truncate pr-0.5 text-right text-[11px] font-medium uppercase leading-tight text-foreground"
@@ -210,7 +243,7 @@ export default function EstVtasPtosCobrosGrafico({
               {pista}
             </div>
           )}
-          {valoresMonto(params.monto)}
+          {valoresMonto(params.monto, params.facturas, params.notasCredito)}
         </div>
       </div>
     );
@@ -356,6 +389,8 @@ export default function EstVtasPtosCobrosGrafico({
                             etiquetaVisible: grupo.etiqueta,
                             etiquetaCompleta: grupo.etiqueta,
                             monto: grupo.monto,
+                            facturas: grupo.facturas,
+                            notasCredito: grupo.notasCredito,
                             activa: padreActivo,
                             fillClass: "bg-primary",
                             onClick: onSeleccionar ? () => onSeleccionar(grupo.id) : undefined,
@@ -370,6 +405,8 @@ export default function EstVtasPtosCobrosGrafico({
                               etiquetaVisible: resumenTresLetras(hijo.etiqueta),
                               etiquetaCompleta: hijo.etiqueta,
                               monto: hijo.monto,
+                              facturas: hijo.facturas,
+                              notasCredito: hijo.notasCredito,
                               activa,
                               indentada: true,
                               altoRem: 1.5,
@@ -388,6 +425,8 @@ export default function EstVtasPtosCobrosGrafico({
                         etiquetaVisible: barra.etiqueta,
                         etiquetaCompleta: barra.etiqueta,
                         monto: barra.monto,
+                        facturas: barra.facturas,
+                        notasCredito: barra.notasCredito,
                         activa: seleccionada === barra.id,
                         fillClass: "bg-primary",
                         onClick: onSeleccionar ? () => onSeleccionar(barra.id) : undefined,

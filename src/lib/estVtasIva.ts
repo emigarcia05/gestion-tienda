@@ -44,6 +44,10 @@ export interface CeldaVtasPtosCobros {
    * en la misma proporción que `monto` sobre el neto.
    */
   unidades: number;
+  /** Facturas de esta celda. Un id no se repite. */
+  facturaIds: string[];
+  /** Notas de crédito de esta celda. Un id no se repite. */
+  notaCreditoIds: string[];
 }
 
 export const DIMENSIONES_VTAS_PTOS = [
@@ -64,7 +68,27 @@ export type DesgloseVtasPtos = "ninguno" | DimensionVtasPtos;
 export interface BarraVtasPtos {
   id: string;
   etiqueta: string;
+  /** Pesos, o facturas menos notas de crédito. */
   monto: number;
+  /** Solo con VTAS. CANT. COMPR. */
+  facturas?: number;
+  notasCredito?: number;
+}
+
+/** `5 — Comprobantes entre 1Mill - 5Mill` y el neto de abajo. */
+export function textoNetoComprobantes(
+  etiqueta: string,
+  facturas: number,
+  notasCredito: number
+): string {
+  const donde = etiqueta.trim();
+  const nexo = donde.includes("-") ? "entre" : "en";
+  const neto = facturas - notasCredito;
+  return [
+    `${facturas} — Comprobantes ${nexo} ${donde}`,
+    `${notasCredito} — Nota de crédito ${nexo} ${donde}`,
+    `Total comprobantes ${nexo} ${donde} = ${neto}`,
+  ].join("\n");
 }
 
 export interface GrupoVtasPtos {
@@ -157,6 +181,8 @@ export type TrozoEjeTiempo = {
   id: string;
   etiqueta: string;
   valor: number;
+  facturas?: number;
+  notasCredito?: number;
 };
 
 export type BarraEjeTiempo = {
@@ -164,6 +190,8 @@ export type BarraEjeTiempo = {
   etiqueta: string;
   valor: number;
   marcado: boolean;
+  facturas?: number;
+  notasCredito?: number;
   /** Partes del desglose. Vacío si el gráfico está en SIN DESGLOSE. */
   hijos?: TrozoEjeTiempo[];
 };
@@ -215,49 +243,97 @@ function claveTiempo(celda: CeldaVtasPtosCobros, eje: EjeTiempoVtas): number {
  * En MESES, `meses` deja solo esos meses (vacío = los 12). `mesMarca` resalta
  * el único mes elegido. `desglose` parte cada barra en esa dimensión.
  */
+type AcumuladoMedida = { suma: number; facturas: Set<string>; notas: Set<string> };
+
+function acumuladoVacio(): AcumuladoMedida {
+  return { suma: 0, facturas: new Set(), notas: new Set() };
+}
+
+function acumularMedida(
+  acum: AcumuladoMedida,
+  celda: CeldaVtasPtosCobros,
+  contarComprobantes: boolean
+) {
+  if (!contarComprobantes) {
+    acum.suma += celda.monto;
+    return;
+  }
+  for (const id of celda.facturaIds) acum.facturas.add(id);
+  for (const id of celda.notaCreditoIds) acum.notas.add(id);
+}
+
+function detalleMedida(
+  acum: AcumuladoMedida,
+  contarComprobantes: boolean
+): { monto: number; facturas?: number; notasCredito?: number } {
+  if (!contarComprobantes) return { monto: Math.round(acum.suma * 100) / 100 };
+  const facturas = acum.facturas.size;
+  const notasCredito = acum.notas.size;
+  return { monto: facturas - notasCredito, facturas, notasCredito };
+}
+
+function quedaMedida(detalle: { monto: number; facturas?: number; notasCredito?: number }): boolean {
+  if (detalle.facturas != null || detalle.notasCredito != null) {
+    return (detalle.facturas ?? 0) > 0 || (detalle.notasCredito ?? 0) > 0;
+  }
+  return detalle.monto !== 0;
+}
+
 export function agruparCeldasPorEjeTiempo(
   celdas: readonly CeldaVtasPtosCobros[],
   eje: EjeTiempoVtas,
   mesMarca: number | null,
   desglose: DimensionVtasPtos | null = null,
   categorias: readonly EstVtasMontoCatItem[] = [],
-  meses: readonly number[] = []
+  meses: readonly number[] = [],
+  contarComprobantes = false
 ): BarraEjeTiempo[] {
   const slots = slotsEjeTiempo(eje, mesMarca, meses);
-  const valores = new Map<number, number>();
-  const hijos = new Map<number, Map<string, { etiqueta: string; valor: number }>>();
+  const valores = new Map<number, AcumuladoMedida>();
+  const hijos = new Map<number, Map<string, { etiqueta: string; acum: AcumuladoMedida }>>();
   for (const slot of slots) {
-    valores.set(slot.clave, 0);
+    valores.set(slot.clave, acumuladoVacio());
     hijos.set(slot.clave, new Map());
   }
   for (const celda of celdas) {
     const clave = claveTiempo(celda, eje);
-    if (!valores.has(clave)) continue;
-    valores.set(clave, (valores.get(clave) ?? 0) + celda.monto);
+    const acum = valores.get(clave);
+    if (!acum) continue;
+    acumularMedida(acum, celda, contarComprobantes);
     if (!desglose) continue;
     const parte = claveDimension(celda, desglose, categorias);
     const mapa = hijos.get(clave);
     if (!mapa) continue;
-    const actual = mapa.get(parte.id) ?? { etiqueta: parte.etiqueta, valor: 0 };
-    actual.valor += celda.monto;
+    const actual = mapa.get(parte.id) ?? { etiqueta: parte.etiqueta, acum: acumuladoVacio() };
+    acumularMedida(actual.acum, celda, contarComprobantes);
     mapa.set(parte.id, actual);
   }
-  return slots.map((slot) => ({
-    ...slot,
-    valor: Math.round((valores.get(slot.clave) ?? 0) * 100) / 100,
-    hijos: desglose
-      ? [...(hijos.get(slot.clave)?.entries() ?? [])]
-          .map(([id, hijo]) => ({
-            id,
-            etiqueta: hijo.etiqueta,
-            valor: Math.round(hijo.valor * 100) / 100,
-          }))
-          .filter((hijo) => hijo.valor !== 0)
-          .sort(
-            (a, b) => b.valor - a.valor || a.etiqueta.localeCompare(b.etiqueta, "es", { sensitivity: "base" })
-          )
-      : undefined,
-  }));
+  return slots.map((slot) => {
+    const detalle = detalleMedida(valores.get(slot.clave) ?? acumuladoVacio(), contarComprobantes);
+    return {
+      ...slot,
+      valor: detalle.monto,
+      facturas: detalle.facturas,
+      notasCredito: detalle.notasCredito,
+      hijos: desglose
+        ? [...(hijos.get(slot.clave)?.entries() ?? [])]
+            .map(([id, hijo]) => {
+              const parte = detalleMedida(hijo.acum, contarComprobantes);
+              return {
+                id,
+                etiqueta: hijo.etiqueta,
+                valor: parte.monto,
+                facturas: parte.facturas,
+                notasCredito: parte.notasCredito,
+              };
+            })
+            .filter((hijo) => quedaMedida(hijo))
+            .sort(
+              (a, b) => b.valor - a.valor || a.etiqueta.localeCompare(b.etiqueta, "es", { sensitivity: "base" })
+            )
+        : undefined,
+    };
+  });
 }
 
 export function filtrarCeldasVtasPtos(
@@ -279,29 +355,33 @@ export function filtrarCeldasVtasPtos(
      * en alguno (`[desde, hasta)`; la última categoría incluye su hasta).
      */
     rangosMonto?: readonly RangoMontoVenta[];
+    /**
+     * La nota de crédito sintética no está habilitada. Con este flag igual
+     * entra en el conteo, sin arrastrar facturas de una forma deshabilitada.
+     */
+    conservarNotasCredito?: boolean;
   }
 ): CeldaVtasPtosCobros[] {
   const formas = filtro.formaPagoIds ?? [];
   const cuotas = filtro.cuotaIds ?? [];
   const ivas = filtro.ivas ?? [];
   const rangos = filtro.rangosMonto ?? [];
-  return celdas.filter((celda) => {
-    if (filtro.sucursalId != null && celda.sucursalId !== filtro.sucursalId) return false;
-    if (filtro.anios.length > 0 && !filtro.anios.includes(celda.anio)) return false;
-    if (filtro.meses.length > 0 && !filtro.meses.includes(celda.mes)) return false;
-    if (
-      filtro.formaPagoHabilitada != null &&
-      celda.formaPagoHabilitada !== filtro.formaPagoHabilitada
-    ) {
-      return false;
-    }
-    if (!cumpleFiltroIn(formas, celda.formaPagoId)) return false;
-    if (!cumpleFiltroIn(cuotas, celda.cuotaId)) return false;
-    if (!cumpleFiltroIn(ivas, celda.iva)) return false;
+  return celdas.flatMap((celda) => {
+    if (filtro.sucursalId != null && celda.sucursalId !== filtro.sucursalId) return [];
+    if (filtro.anios.length > 0 && !filtro.anios.includes(celda.anio)) return [];
+    if (filtro.meses.length > 0 && !filtro.meses.includes(celda.mes)) return [];
+    if (!cumpleFiltroIn(formas, celda.formaPagoId)) return [];
+    if (!cumpleFiltroIn(cuotas, celda.cuotaId)) return [];
+    if (!cumpleFiltroIn(ivas, celda.iva)) return [];
     if (rangos.length > 0 && !rangos.some((rango) => montoVentaEnRango(celda.montoVenta, rango))) {
-      return false;
+      return [];
     }
-    return true;
+    const fallaHabilitada =
+      filtro.formaPagoHabilitada != null &&
+      celda.formaPagoHabilitada !== filtro.formaPagoHabilitada;
+    if (!fallaHabilitada) return [celda];
+    if (!filtro.conservarNotasCredito || celda.notaCreditoIds.length === 0) return [];
+    return [{ ...celda, facturaIds: [] }];
   });
 }
 
@@ -340,18 +420,23 @@ function claveDimension(
 export function agruparCeldasVtasPtos(
   celdas: readonly CeldaVtasPtosCobros[],
   dimension: DimensionVtasPtos,
-  categorias: readonly EstVtasMontoCatItem[] = []
+  categorias: readonly EstVtasMontoCatItem[] = [],
+  contarComprobantes = false
 ): BarraVtasPtos[] {
-  const porId = new Map<string, BarraVtasPtos>();
+  const porId = new Map<string, BarraVtasPtos & { acum: AcumuladoMedida }>();
   for (const celda of celdas) {
     const base = claveDimension(celda, dimension, categorias);
-    const actual = porId.get(base.id) ?? base;
-    actual.monto += celda.monto;
+    const actual = porId.get(base.id) ?? { ...base, acum: acumuladoVacio() };
+    acumularMedida(actual.acum, celda, contarComprobantes);
     porId.set(base.id, actual);
   }
   return [...porId.values()]
-    .map((barra) => ({ ...barra, monto: Math.round(barra.monto * 100) / 100 }))
-    .filter((barra) => barra.monto !== 0)
+    .map((barra) => ({
+      id: barra.id,
+      etiqueta: barra.etiqueta,
+      ...detalleMedida(barra.acum, contarComprobantes),
+    }))
+    .filter((barra) => quedaMedida(barra))
     .sort(compararBarrasVtasPtos);
 }
 
@@ -364,22 +449,39 @@ export function agruparCeldasPorDesglose(
   celdas: readonly CeldaVtasPtosCobros[],
   dimension: DimensionVtasPtos,
   desglose: DimensionVtasPtos,
-  categorias: readonly EstVtasMontoCatItem[] = []
+  categorias: readonly EstVtasMontoCatItem[] = [],
+  contarComprobantes = false
 ): GrupoVtasPtos[] {
-  const grupos = new Map<string, GrupoVtasPtos & { hijosPorId: Map<string, BarraVtasPtos> }>();
+  const grupos = new Map<
+    string,
+    {
+      id: string;
+      etiqueta: string;
+      acum: AcumuladoMedida;
+      hijos: { id: string; etiqueta: string; acum: AcumuladoMedida }[];
+      hijosPorId: Map<string, { id: string; etiqueta: string; acum: AcumuladoMedida }>;
+    }
+  >();
   for (const celda of celdas) {
     const padre = claveDimension(celda, dimension, categorias);
     const hijo = claveDimension(celda, desglose, categorias);
     let grupo = grupos.get(padre.id);
     if (!grupo) {
-      grupo = { id: padre.id, etiqueta: padre.etiqueta, monto: 0, hijos: [], hijosPorId: new Map() };
+      grupo = {
+        id: padre.id,
+        etiqueta: padre.etiqueta,
+        acum: acumuladoVacio(),
+        hijos: [],
+        hijosPorId: new Map(),
+      };
       grupos.set(padre.id, grupo);
     }
-    grupo.monto += celda.monto;
+    acumularMedida(grupo.acum, celda, contarComprobantes);
     const actual = grupo.hijosPorId.get(hijo.id);
-    if (actual) actual.monto += celda.monto;
+    if (actual) acumularMedida(actual.acum, celda, contarComprobantes);
     else {
-      const barra = { id: hijo.id, etiqueta: hijo.etiqueta, monto: celda.monto };
+      const barra = { id: hijo.id, etiqueta: hijo.etiqueta, acum: acumuladoVacio() };
+      acumularMedida(barra.acum, celda, contarComprobantes);
       grupo.hijosPorId.set(hijo.id, barra);
       grupo.hijos.push(barra);
     }
@@ -388,12 +490,16 @@ export function agruparCeldasPorDesglose(
     .map((grupo) => ({
       id: grupo.id,
       etiqueta: grupo.etiqueta,
-      monto: Math.round(grupo.monto * 100) / 100,
+      ...detalleMedida(grupo.acum, contarComprobantes),
       hijos: grupo.hijos
-        .map((hijo) => ({ ...hijo, monto: Math.round(hijo.monto * 100) / 100 }))
-        .filter((hijo) => hijo.monto !== 0)
+        .map((hijo) => ({
+          id: hijo.id,
+          etiqueta: hijo.etiqueta,
+          ...detalleMedida(hijo.acum, contarComprobantes),
+        }))
+        .filter((hijo) => quedaMedida(hijo))
         .sort(compararBarrasVtasPtos),
     }))
-    .filter((grupo) => grupo.monto !== 0)
+    .filter((grupo) => quedaMedida(grupo))
     .sort(compararBarrasVtasPtos);
 }

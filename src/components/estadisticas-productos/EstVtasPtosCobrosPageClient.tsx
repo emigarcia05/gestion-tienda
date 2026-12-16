@@ -31,7 +31,7 @@ import {
   listarPeriodosCargaEstPorProd,
 } from "@/lib/estPorProdPeriodo";
 import { fmtCx } from "@/lib/balCxMercVend";
-import { fmtCantidad } from "@/lib/cantidadUnDecimal";
+import { fmtNumero } from "@/lib/format";
 import {
   agruparCeldasPorDesglose,
   agruparCeldasPorEjeTiempo,
@@ -119,7 +119,7 @@ export default function EstVtasPtosCobrosPageClient({
   mesActual,
   anioActual,
 }: Props) {
-  const [medida, setMedida] = useState<"pesos" | "unidades">("pesos");
+  const [medida, setMedida] = useState<"pesos" | "comprobantes">("pesos");
   const [filtSucursalId, setFiltSucursalId] = useState(FILTRO_TODOS);
   const [filtAnios, setFiltAnios] = useState<number[]>([anioActual]);
   const [filtMeses, setFiltMeses] = useState<number[]>([mesActual]);
@@ -214,25 +214,20 @@ export default function EstVtasPtosCobrosPageClient({
     setCategorias(categoriasMonto);
   }, [categoriasMonto]);
 
-  const celdasMedida = useMemo(
-    () =>
-      medida === "pesos"
-        ? celdas
-        : celdas.map((celda) => ({ ...celda, monto: celda.unidades })),
-    [celdas, medida]
-  );
-  const formatearMedida = medida === "pesos" ? fmtCx : fmtCantidad;
-  const etiquetaMedida = medida === "pesos" ? "$" : "UN";
+  const contarComprobantes = medida === "comprobantes";
+  const formatearMedida = medida === "pesos" ? fmtCx : fmtNumero;
+  const etiquetaMedida = medida === "pesos" ? "$" : "COMP";
 
   const celdasPeriodo = useMemo(
     () =>
-      filtrarCeldasVtasPtos(celdasMedida, {
+      filtrarCeldasVtasPtos(celdas, {
         sucursalId: filtSucursalId === FILTRO_TODOS ? null : filtSucursalId,
         anios: filtAnios,
         meses: filtMeses,
         formaPagoHabilitada: filtFormaPagoHabilitada === "si",
+        conservarNotasCredito: true,
       }),
-    [celdasMedida, filtSucursalId, filtAnios, filtMeses, filtFormaPagoHabilitada]
+    [celdas, filtSucursalId, filtAnios, filtMeses, filtFormaPagoHabilitada]
   );
 
   const opcionesFormaPago = useMemo(
@@ -308,15 +303,21 @@ export default function EstVtasPtosCobrosPageClient({
       : "ninguno";
 
   const barras1 = useMemo(
-    () => agruparCeldasVtasPtos(celdasFiltradas, dimension1, categorias),
-    [celdasFiltradas, dimension1, categorias]
+    () => agruparCeldasVtasPtos(celdasFiltradas, dimension1, categorias, contarComprobantes),
+    [celdasFiltradas, dimension1, categorias, contarComprobantes]
   );
   const grupos1 = useMemo(
     () =>
       desglose1Efectivo === "ninguno"
         ? null
-        : agruparCeldasPorDesglose(celdasFiltradas, dimension1, desglose1Efectivo, categorias),
-    [celdasFiltradas, dimension1, desglose1Efectivo, categorias]
+        : agruparCeldasPorDesglose(
+            celdasFiltradas,
+            dimension1,
+            desglose1Efectivo,
+            categorias,
+            contarComprobantes
+          ),
+    [celdasFiltradas, dimension1, desglose1Efectivo, categorias, contarComprobantes]
   );
   const seleccionValida =
     seleccion1 == null
@@ -363,8 +364,8 @@ export default function EstVtasPtosCobrosPageClient({
     () =>
       seleccionValida == null
         ? []
-        : agruparCeldasVtasPtos(celdasGrafico2, dimension2Efectiva, categorias),
-    [celdasGrafico2, dimension2Efectiva, seleccionValida, categorias]
+        : agruparCeldasVtasPtos(celdasGrafico2, dimension2Efectiva, categorias, contarComprobantes),
+    [celdasGrafico2, dimension2Efectiva, seleccionValida, categorias, contarComprobantes]
   );
   const grupos2 = useMemo(
     () =>
@@ -374,9 +375,10 @@ export default function EstVtasPtosCobrosPageClient({
             celdasGrafico2,
             dimension2Efectiva,
             desglose2Efectivo,
-            categorias
+            categorias,
+            contarComprobantes
           ),
-    [celdasGrafico2, dimension2Efectiva, desglose2Efectivo, seleccionValida, categorias]
+    [celdasGrafico2, dimension2Efectiva, desglose2Efectivo, seleccionValida, categorias, contarComprobantes]
   );
   const seleccion2Valida =
     seleccion2 == null
@@ -398,11 +400,12 @@ export default function EstVtasPtosCobrosPageClient({
       : null;
   const total2 = barras2.reduce((suma, barra) => suma + barra.monto, 0);
   const barrasTiempo = useMemo(() => {
-    const base = filtrarCeldasVtasPtos(celdasMedida, {
+    const base = filtrarCeldasVtasPtos(celdas, {
       sucursalId: filtSucursalId === FILTRO_TODOS ? null : filtSucursalId,
       anios: filtAnios,
       meses: filtMeses,
       formaPagoHabilitada: filtFormaPagoHabilitada === "si",
+      conservarNotasCredito: true,
       formaPagoIds: formaPagoAplicada,
       cuotaIds: cuotaAplicada,
       ivas: filtIva.filter((valor): valor is "si" | "no" => valor === "si" || valor === "no"),
@@ -449,10 +452,11 @@ export default function EstVtasPtosCobrosPageClient({
       mesMarca,
       desgloseTiempo === "ninguno" ? null : desgloseTiempo,
       categorias,
-      filtMeses
+      filtMeses,
+      contarComprobantes
     );
   }, [
-    celdasMedida,
+    celdas,
     filtSucursalId,
     filtFormaPagoHabilitada,
     formaPagoAplicada,
@@ -472,6 +476,7 @@ export default function EstVtasPtosCobrosPageClient({
     ejeTiempo,
     filtMeses,
     desgloseTiempo,
+    contarComprobantes,
   ]);
 
   function limpiarSeleccionGrafico2() {
@@ -549,10 +554,10 @@ export default function EstVtasPtosCobrosPageClient({
         anio={filtAnios.length === 1 ? filtAnios[0]! : null}
         sinVentasCargadas={celdas.length === 0}
         titulo="Ventas"
-        leyenda={medida === "pesos" ? "Ventas" : "Unidades"}
+        leyenda={medida === "pesos" ? "Ventas" : "Comprobantes"}
         formatearValor={formatearMedida}
         padLeft={medida === "pesos" ? 84 : 52}
-        etiquetaSerie={medida === "pesos" ? "Ventas" : "Unidades"}
+        etiquetaSerie={medida === "pesos" ? "Ventas" : "Comprobantes"}
         mensajeSinCargadas="No hay ventas en el período."
         ejes={EJES_TIEMPO_VTAS}
         ejeId={ejeTiempo}
@@ -602,7 +607,9 @@ export default function EstVtasPtosCobrosPageClient({
               >
                 <Select
                   value={medida}
-                  onValueChange={(valor) => setMedida(valor === "unidades" ? "unidades" : "pesos")}
+                  onValueChange={(valor) =>
+                    setMedida(valor === "comprobantes" ? "comprobantes" : "pesos")
+                  }
                 >
                   <SelectTrigger className="input-filtro-unificado" aria-label="Medida">
                     <SelectValue />
@@ -614,7 +621,7 @@ export default function EstVtasPtosCobrosPageClient({
                     className="select-content-filtro"
                   >
                     <SelectItem value="pesos">VTAS. EN $</SelectItem>
-                    <SelectItem value="unidades">VTAS EN UN.</SelectItem>
+                    <SelectItem value="comprobantes">VTAS. CANT. COMPR.</SelectItem>
                   </SelectContent>
                 </Select>
               </FiltroIndividualContainer>

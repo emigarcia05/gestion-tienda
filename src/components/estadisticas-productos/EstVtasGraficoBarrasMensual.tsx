@@ -11,7 +11,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { etiquetaMesCortoEstPorProd } from "@/lib/estPorProdPeriodo";
-import type { BarraEjeTiempo } from "@/lib/estVtasIva";
+import { textoNetoComprobantes, type BarraEjeTiempo } from "@/lib/estVtasIva";
 import type { EstVtasPuntoMensual } from "@/lib/estVtasTypes";
 import { cn } from "@/lib/utils";
 
@@ -302,9 +302,13 @@ export default function EstVtasGraficoBarrasMensual({
                   p.valor > 0 ? Math.max((p.valor / yMax) * plotH, 2) : 0;
                 const barY = PAD.top + plotH - barH;
                 const barX = cx - barW / 2;
-                const tituloBarra = `${p.etiqueta}${
+                const etiquetaBarra = `${p.etiqueta}${
                   anio != null && serie.length === 12 ? ` ${anio}` : ""
-                }: ${formatearValor(p.valor)}`;
+                }`;
+                const tituloBarra =
+                  p.facturas != null && p.notasCredito != null
+                    ? textoNetoComprobantes(etiquetaBarra, p.facturas, p.notasCredito)
+                    : `${etiquetaBarra}: ${formatearValor(p.valor)}`;
 
                 const nDesglose = ordenHijos.length;
                 const hueco = nDesglose > 1 ? 1.5 : 0;
@@ -337,7 +341,13 @@ export default function EstVtasGraficoBarrasMensual({
                               className={CAPAS_FILL[capa % CAPAS_FILL.length]}
                             >
                               <title>
-                                {p.etiqueta} · {hijo?.etiqueta ?? cat.etiqueta}: {formatearValor(valor)}
+                                {hijo?.facturas != null && hijo.notasCredito != null
+                                  ? textoNetoComprobantes(
+                                      `${p.etiqueta} · ${hijo.etiqueta}`,
+                                      hijo.facturas,
+                                      hijo.notasCredito
+                                    )
+                                  : `${p.etiqueta} · ${hijo?.etiqueta ?? cat.etiqueta}: ${formatearValor(valor)}`}
                               </title>
                             </rect>
                             {mostrarCadaCifra ? (
@@ -397,6 +407,7 @@ export default function EstVtasGraficoBarrasMensual({
                       }
                       fontSize={fontEjeX}
                     >
+                      {p.facturas != null ? <title>{tituloBarra}</title> : null}
                       {p.etiqueta}
                     </text>
                   </g>
