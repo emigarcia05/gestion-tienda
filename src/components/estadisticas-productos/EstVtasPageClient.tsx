@@ -75,7 +75,6 @@ const FILTRO_SIN_COLOR = "__SIN_COLOR__";
 const FILTRO_SIN_TERMINACION = "__SIN_TERMINACION__";
 const FILTRO_SIN_PRESENTACION = "__SIN_PRESENTACION__";
 const FILTRO_SIN_LINEA = "__SIN_LINEA__";
-const FILTRO_SIN_UN_MEDIDA = "__SIN_UN_MEDIDA__";
 const EXTRA_SIN_COLOR = [{ value: FILTRO_SIN_COLOR, label: "SIN COLOR" }] as const;
 const EXTRA_SIN_TERMINACION = [
   { value: FILTRO_SIN_TERMINACION, label: "SIN TERMINACION" },
@@ -84,9 +83,6 @@ const EXTRA_SIN_PRESENTACION = [
   { value: FILTRO_SIN_PRESENTACION, label: "SIN PRESENTACION" },
 ] as const;
 const EXTRA_SIN_LINEA = [{ value: FILTRO_SIN_LINEA, label: "SIN LINEA" }] as const;
-const EXTRA_SIN_UN_MEDIDA = [
-  { value: FILTRO_SIN_UN_MEDIDA, label: "SIN UN. MEDIDA" },
-] as const;
 
 const FOCUS_KEY = "filtros-est-vtas-focus";
 
@@ -177,7 +173,6 @@ export default function EstVtasPageClient({
 
   const [filtMarca, setFiltMarca] = useState<string[]>([]);
   const [filtLinea, setFiltLinea] = useState<string[]>([]);
-  const [filtUnMedida, setFiltUnMedida] = useState<string[]>([]);
   const [filtRubro, setFiltRubro] = useState<string[]>([]);
   const [filtSubRubro, setFiltSubRubro] = useState<string[]>([]);
   const [filtColor, setFiltColor] = useState<string[]>([]);
@@ -339,11 +334,6 @@ export default function EstVtasPageClient({
     return opcionesOrdenadas(base.map((f) => f.linea));
   }, [filas, filtMarca]);
 
-  const unidadesMedida = useMemo(
-    () => opcionesOrdenadas(filas.map((f) => f.unidadMedidaEtiqueta)),
-    [filas]
-  );
-
   const colores = useMemo(() => {
     const names = filas.flatMap((f) => f.colores);
     return opcionesOrdenadas(names);
@@ -405,14 +395,7 @@ export default function EstVtasPageClient({
       );
     });
     if (filtUnidad === "suma") {
-      out = out.filter((f) => {
-        const unidad = f.unidadMedidaEtiqueta.trim();
-        return cumpleFiltroListaOSentinel(
-          filtUnMedida,
-          unidad === "" ? [] : [unidad],
-          FILTRO_SIN_UN_MEDIDA
-        );
-      });
+      out = out.filter((f) => f.factorLitros != null);
     }
     out = out.filter((f) =>
       cumpleFiltroListaOSentinel(filtColor, f.colores, FILTRO_SIN_COLOR)
@@ -441,7 +424,6 @@ export default function EstVtasPageClient({
     filas,
     filtMarca,
     filtLinea,
-    filtUnMedida,
     filtUnidad,
     filtRubro,
     filtSubRubro,
@@ -893,7 +875,6 @@ export default function EstVtasPageClient({
   function limpiarFiltros() {
     setFiltMarca([]);
     setFiltLinea([]);
-    setFiltUnMedida([]);
     setFiltRubro([]);
     setFiltSubRubro([]);
     setFiltColor([]);
@@ -938,17 +919,14 @@ export default function EstVtasPageClient({
                 <FiltroIndividualContainer
                   className={FILTER_SELECT_WRAPPER_CLASS}
                   activo={filtUnidad !== "unidad"}
-                  onLimpiar={() => {
-                    setFiltUnidad("unidad");
-                    setFiltUnMedida([]);
-                  }}
+                  onLimpiar={() => setFiltUnidad("unidad")}
                 >
                   <Select
                     value={filtUnidad}
                     onValueChange={(v) => {
-                      const next = v as EstVtasTipoVista;
-                      setFiltUnidad(next);
-                      if (next !== "suma") setFiltUnMedida([]);
+                      if (v === "unidad" || v === "suma" || v === "ingresos" || v === "mc") {
+                        setFiltUnidad(v);
+                      }
                     }}
                   >
                     <SelectTrigger
@@ -963,28 +941,12 @@ export default function EstVtasPageClient({
                       align="start"
                       className="select-content-filtro"
                     >
-                      <SelectItem value="unidad">UNIDAD</SelectItem>
-                      <SelectItem value="suma">UN. MEDIDA</SelectItem>
-                      <SelectItem value="pesos">PESOS $</SelectItem>
-                      <SelectItem value="ingresosTotal">INGRESOS TOTAL</SelectItem>
-                      <SelectItem value="mcNeto">M.C NETO</SelectItem>
+                      <SelectItem value="unidad">UNIDADES</SelectItem>
+                      <SelectItem value="suma">LITROS</SelectItem>
+                      <SelectItem value="ingresos">INGRESOS</SelectItem>
+                      <SelectItem value="mc">M.C.</SelectItem>
                     </SelectContent>
                   </Select>
-                </FiltroIndividualContainer>
-
-                <FiltroIndividualContainer
-                  className={cn(FILTER_SELECT_WRAPPER_CLASS, "relative")}
-                  activo={filtUnMedida.length > 0}
-                  onLimpiar={() => setFiltUnMedida([])}
-                >
-                  <FiltroMultiSelect
-                    opciones={filtUnidad === "suma" ? unidadesMedida : []}
-                    extras={filtUnidad === "suma" ? EXTRA_SIN_UN_MEDIDA : []}
-                    selected={filtUnMedida}
-                    onChange={setFiltUnMedida}
-                    placeholder="UN. MEDIDA"
-                    ariaLabel="Unidad de medida"
-                  />
                 </FiltroIndividualContainer>
 
                 <FiltroIndividualContainer

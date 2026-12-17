@@ -18,32 +18,39 @@ function upperOrEmpty(value: string | null | undefined): string {
   return (value ?? "").trim().toLocaleUpperCase("es-AR");
 }
 
+const UNIDAD_LITROS = "LTS";
+
 type PresentacionVinculada = {
-  texto: string;
   presentacionNumerica: { toString(): string };
   conversionAUnidadPresentacion: { toString(): string } | null;
   conversionAUnidadId: string | null;
-  unidadMedida: { suma: boolean };
+  unidadMedida: { unidad: string };
+  conversionAUnidad: { unidad: string } | null;
 };
 
+function esUnidadLitros(unidad: string | null | undefined): boolean {
+  return upperOrEmpty(unidad) === UNIDAD_LITROS;
+}
+
 /**
- * Factor para el tipo **UN. MEDIDA**, desde la presentación de `prod_lista`:
- * 1) si hay conversión a unidad → `conversion_a_unidad_presentacion`
- * 2) si no, y la unidad medida tiene `suma` → `presentacion_numerica`
- * 3) si no → 1
+ * Litros por unidad vendida. Entra si la presentación está en LTS
+ * (`presentacion_numerica`) o si convierte a LTS (`conversion_a_unidad_presentacion`).
  */
-function factorSumaDesdePresentacion(presentacion: PresentacionVinculada | null): number {
-  if (!presentacion) return 1;
+function factorLitrosDesdePresentacion(presentacion: PresentacionVinculada | null): number | null {
+  if (!presentacion) return null;
+  if (esUnidadLitros(presentacion.unidadMedida.unidad)) {
+    const litros = Number(presentacion.presentacionNumerica);
+    return Number.isFinite(litros) && litros > 0 ? litros : 1;
+  }
   if (
-    presentacion.conversionAUnidadPresentacion != null &&
-    presentacion.conversionAUnidadId != null
+    presentacion.conversionAUnidad != null &&
+    esUnidadLitros(presentacion.conversionAUnidad.unidad) &&
+    presentacion.conversionAUnidadPresentacion != null
   ) {
-    return Number(presentacion.conversionAUnidadPresentacion);
+    const litros = Number(presentacion.conversionAUnidadPresentacion);
+    return Number.isFinite(litros) && litros > 0 ? litros : null;
   }
-  if (presentacion.unidadMedida.suma) {
-    return Number(presentacion.presentacionNumerica);
-  }
-  return 1;
+  return null;
 }
 
 /**
@@ -66,7 +73,8 @@ export async function listarProductosEstVtas(): Promise<EstVtasProductoItem[]> {
             presentacionNumerica: true,
             conversionAUnidadPresentacion: true,
             conversionAUnidadId: true,
-            unidadMedida: { select: { unidad: true, suma: true } },
+            unidadMedida: { select: { unidad: true } },
+            conversionAUnidad: { select: { unidad: true } },
           },
         },
       },
@@ -93,7 +101,7 @@ export async function listarProductosEstVtas(): Promise<EstVtasProductoItem[]> {
         terminaciones: terminacion === "" ? [] : [terminacion],
         terminacionEtiqueta: terminacion,
         presentacionEtiqueta,
-        factorSuma: factorSumaDesdePresentacion(r.presentacion),
+        factorLitros: factorLitrosDesdePresentacion(r.presentacion),
       };
     });
   } catch (e: unknown) {

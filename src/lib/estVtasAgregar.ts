@@ -158,7 +158,7 @@ export function agregarUnidadesPorEjeY(params: {
     const prod = porCod.get(v.codTienda);
     if (!prod) continue;
 
-    const factor = params.modoUnidad === "suma" ? prod.factorSuma : 1;
+    const factor = params.modoUnidad === "suma" ? (prod.factorLitros ?? 0) : 1;
     const aporte = v.vtasEnUn * factor;
     if (aporte <= 0) continue;
 
@@ -226,7 +226,7 @@ export function agregarUnidadesPorSucursal(params: {
     if (!prod) continue;
 
     const etiqueta = nombreSucursal(v.sucursalId, nombrePorId);
-    const factor = params.modoUnidad === "suma" ? prod.factorSuma : 1;
+    const factor = params.modoUnidad === "suma" ? (prod.factorLitros ?? 0) : 1;
     const aporte = v.vtasEnUn * factor;
     totales.set(etiqueta, (totales.get(etiqueta) ?? 0) + aporte);
   }
@@ -305,7 +305,7 @@ export function agregarUnidadesPorDobleDimension(params: {
     const prod = porCod.get(v.codTienda);
     if (!prod) continue;
 
-    const factor = params.modoUnidad === "suma" ? prod.factorSuma : 1;
+    const factor = params.modoUnidad === "suma" ? (prod.factorLitros ?? 0) : 1;
     const aporte = v.vtasEnUn * factor;
     if (aporte <= 0) continue;
 
@@ -428,7 +428,7 @@ export function agregarUnidadesMensualesAnio(params: {
       if (!prod) continue;
       if (v.mes < 1 || v.mes > 12) continue;
 
-      const factor = params.modoUnidad === "suma" ? prod.factorSuma : 1;
+      const factor = params.modoUnidad === "suma" ? (prod.factorLitros ?? 0) : 1;
       const aporte = v.vtasEnUn * factor;
       totales.set(v.mes, (totales.get(v.mes) ?? 0) + aporte);
     }
@@ -515,7 +515,7 @@ export function agregarUnidadesPorEjeTiempo(
       const clave =
         params.eje === "diaSem" ? v.diaSemana : params.eje === "diaMes" ? v.dia : v.mes;
       if (!totales.has(clave)) continue;
-      const factor = params.modoUnidad === "suma" ? prod.factorSuma : 1;
+      const factor = params.modoUnidad === "suma" ? (prod.factorLitros ?? 0) : 1;
       const aporte = v.vtasEnUn * factor;
       totales.set(clave, (totales.get(clave) ?? 0) + aporte);
       if (!params.desglose) continue;
@@ -604,7 +604,7 @@ export function agregarTopProductos(params: {
     const prod = porCod.get(v.codTienda);
     if (!prod) continue;
 
-    const factor = params.modoUnidad === "suma" ? prod.factorSuma : 1;
+    const factor = params.modoUnidad === "suma" ? (prod.factorLitros ?? 0) : 1;
     const aporte = v.vtasEnUn * factor;
     if (aporte <= 0) continue;
 

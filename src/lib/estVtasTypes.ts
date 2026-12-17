@@ -5,22 +5,17 @@ export type EstVtasModoUnidad = "unidad" | "suma";
 
 /**
  * Valor del filtro TIPO.
- * `pesos`, `ingresosTotal` y `mcNeto` se listan y quedan en construcción.
+ * `ingresos` y `mc` se listan y quedan en construcción.
  */
-export type EstVtasTipoVista =
-  | EstVtasModoUnidad
-  | "pesos"
-  | "ingresosTotal"
-  | "mcNeto";
+export type EstVtasTipoVista = EstVtasModoUnidad | "ingresos" | "mc";
 
 export function esEstVtasTipoEnConstruccion(tipo: EstVtasTipoVista): boolean {
-  return tipo === "pesos" || tipo === "ingresosTotal" || tipo === "mcNeto";
+  return tipo === "ingresos" || tipo === "mc";
 }
 
 export function etiquetaEstVtasTipoEnConstruccion(tipo: EstVtasTipoVista): string {
-  if (tipo === "pesos") return "PESOS $";
-  if (tipo === "ingresosTotal") return "INGRESOS TOTAL";
-  if (tipo === "mcNeto") return "M.C NETO";
+  if (tipo === "ingresos") return "INGRESOS";
+  if (tipo === "mc") return "M.C.";
   return "";
 }
 
@@ -102,10 +97,10 @@ export function opcionesDimensionEstVtas(
 /** Producto tipado para Estadísticas Vtas (categorización + factor de suma). */
 export type EstVtasProductoItem = EstCategorizacionItem & {
   /**
-   * Multiplicador para el tipo **UN. MEDIDA**:
-   * conversión a unidad con suma, o presentación numérica si la unidad medida suma; si no, 1.
+   * Litros por unidad vendida. La presentación está en LTS o convierte a LTS.
+   * `null` si el ítem no se mide en litros.
    */
-  factorSuma: number;
+  factorLitros: number | null;
 };
 
 /** Unidades netas de un producto, sucursal y mes (NC restan). Salen de las líneas de comprobantes. */
