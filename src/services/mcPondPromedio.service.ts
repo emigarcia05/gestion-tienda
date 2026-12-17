@@ -102,6 +102,17 @@ export async function simularMcPondPromedio(
     return { success: false, error: "Hace falta al menos una forma de pago habilitada." };
   }
 
+  const sumaParticipacion = columnas.reduce(
+    (suma, columna) => suma + (participaciones[columna.id] ?? 0),
+    0
+  );
+  if (sumaParticipacion !== 100) {
+    return {
+      success: false,
+      error: "La suma de los % de las formas de pago tiene que ser 100.",
+    };
+  }
+
   const formulaParams = resolverParametrosFormulaMargenContribucion(formulas);
   const participacionConIvaPct = input.participacionConIvaPct;
   const participacionSinIvaPct = 100 - participacionConIvaPct;

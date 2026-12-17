@@ -2122,6 +2122,14 @@ main button.busqueda-prioridad-info:active:not(:disabled) {
   height: calc(var(--tabla-body-row-min-height) - 2px) !important;
   max-height: calc(var(--tabla-body-row-min-height) - 2px) !important;
 }
+/* % de participación: más chico que el alto de la fila para que el hover no recorte el borde. */
+.tabla-fin-ana-margen-contribucion tbody td.tabla-mc-celda-participacion .input-mascara-sufijo {
+  width: 3.25rem !important;
+  max-width: 100%;
+  height: 1.5rem !important;
+  max-height: 1.5rem !important;
+  margin-inline: auto;
+}
 .tabla-fin-ana-margen-contribucion tbody td .input-mascara-sufijo input,
 .tabla-fin-ana-margen-contribucion tbody td.tabla-mc-celda-descuento .input-mascara-sufijo input {
   color: #000 !important;

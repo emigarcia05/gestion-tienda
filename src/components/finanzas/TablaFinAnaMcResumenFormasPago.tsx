@@ -395,7 +395,7 @@ export default function TablaFinAnaMcResumenFormasPago({
           ) : (
             filas.map(({ columna, descuentoPct, participacionPct, conIva, sinIva, ponderado }) => (
               <TableRow key={columna.id} className="tabla-fila-altura-auto">
-                <TableCell className="celda-datos px-1 py-1">
+                <TableCell className="celda-datos tabla-mc-celda-participacion">
                   <PorcentajeEnteroMaskInput
                     value={participacionPct}
                     min={0}
@@ -403,7 +403,6 @@ export default function TablaFinAnaMcResumenFormasPago({
                     onValueChange={(siguiente) =>
                       onParticipacionColumnaChange(columna.id, siguiente)
                     }
-                    className="mx-auto w-[4.25rem]"
                     inputClassName="text-center text-sm font-semibold"
                     aria-label={`Participación de ${columna.etiqueta}`}
                     title="Peso de esta forma en el PROM. de M.C POND. Entero de 0 a 100."

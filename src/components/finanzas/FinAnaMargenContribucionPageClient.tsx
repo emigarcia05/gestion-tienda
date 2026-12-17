@@ -74,9 +74,9 @@ interface Props {
   esEditor: boolean;
 }
 
-/** Seis columnas iguales: etiqueta, recuadro, etiqueta, recuadro, etiqueta, recuadro. */
+/** Ocho columnas iguales: etiqueta, recuadro, y así con los cuatro datos. */
 const GRILLA_FILTROS_MC_CLASS =
-  "grid w-max grid-cols-[repeat(6,8rem)] items-center gap-x-3";
+  "grid w-max grid-cols-[repeat(8,8rem)] items-center gap-x-3";
 
 function EtiquetaFiltroMc({ arriba, abajo }: { arriba: string; abajo: string }) {
   return (
@@ -195,6 +195,16 @@ export default function FinAnaMargenContribucionPageClient({
     () => todasLasColumnasMargenContribucion(filasHabilitadas),
     [filasHabilitadas]
   );
+  /** Suma del % de cada forma habilitada. Actualizar solo corre si es 100. */
+  const participacionFormasPct = useMemo(
+    () =>
+      todasLasColumnas.reduce(
+        (suma, columna) => suma + (participacionPorColumna[columna.id] ?? 0),
+        0
+      ),
+    [todasLasColumnas, participacionPorColumna]
+  );
+  const participacionFormasCompleta = participacionFormasPct === 100;
   const contextoCategorias = useMemo(
     () => ({
       columnas: todasLasColumnas,
@@ -206,7 +216,7 @@ export default function FinAnaMargenContribucionPageClient({
   );
 
   async function confirmarActualizarMarcacion() {
-    if (!esEditor || actualizandoMarcacion) return;
+    if (!esEditor || actualizandoMarcacion || !participacionFormasCompleta) return;
     const escala = escalaCategoriaDesdeMcBrutoConIva(contextoCategorias);
     if (!escala) {
       toast.error("Hace falta al menos una forma de pago habilitada.");
@@ -489,26 +499,22 @@ export default function FinAnaMargenContribucionPageClient({
               onClick={ordenarFormasPago}
             />
             {esEditor ? (
-              <div className="flex w-full items-center gap-2">
-                <PorcentajeEnteroMaskInput
-                  value={participacionConIvaPct}
-                  min={0}
-                  max={100}
-                  onValueChange={cambiarParticipacionConIva}
-                  className="input-filtro-unificado w-[4.75rem] shrink-0 rounded-md border border-primary bg-transparent"
-                  inputClassName="text-center text-sm font-semibold"
-                  aria-label="Porcentaje de ventas con IVA"
-                  title="Parte de las ventas con IVA. Actualizar usa este % y la participación de cada forma."
-                  disabled={actualizandoMarcacion}
-                />
-                <ToolbarActionButton
-                  label="Actualizar"
-                  icon={<RefreshCw />}
-                  className="min-w-0 flex-1 justify-start"
-                  disabled={actualizandoMarcacion || todasLasColumnas.length === 0}
-                  onClick={() => setConfirmarActualizar(true)}
-                />
-              </div>
+              <ToolbarActionButton
+                label="Actualizar"
+                icon={<RefreshCw />}
+                className="w-full justify-start"
+                disabled={
+                  actualizandoMarcacion ||
+                  todasLasColumnas.length === 0 ||
+                  !participacionFormasCompleta
+                }
+                title={
+                  participacionFormasCompleta
+                    ? "Reescribe la marcación con el % de IVA y la participación de cada forma."
+                    : "La suma de los % de las formas de pago tiene que ser 100."
+                }
+                onClick={() => setConfirmarActualizar(true)}
+              />
             ) : null}
           </>
         }
@@ -595,6 +601,14 @@ export default function FinAnaMargenContribucionPageClient({
                   >
                     {participacionSinIvaPct}%
                   </div>
+                  <EtiquetaFiltroMc arriba="% FORMA" abajo="DE PAGO" />
+                  <div
+                    className="input-filtro-unificado flex items-center justify-center text-center text-sm font-semibold tabular-nums"
+                    aria-label="Porcentaje de formas de pago"
+                    title="Suma del % de cada forma de pago. Actualizar solo corre si es 100."
+                  >
+                    {participacionFormasPct}%
+                  </div>
                 </div>
               </div>
               <div className={cn(FILTER_INLINE_ACTION_SLOT_CLASS, "shrink-0 gap-2")}>
@@ -660,7 +674,7 @@ export default function FinAnaMargenContribucionPageClient({
               </Button>
               <Button
                 type="button"
-                disabled={actualizandoMarcacion}
+                disabled={actualizandoMarcacion || !participacionFormasCompleta}
                 onClick={() => void confirmarActualizarMarcacion()}
               >
                 {actualizandoMarcacion ? "Actualizando..." : "Actualizar"}
