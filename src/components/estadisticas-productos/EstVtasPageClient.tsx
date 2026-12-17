@@ -20,6 +20,7 @@ import FilterBar, {
 import FiltroBusquedaInput from "@/components/shared/FiltroBusquedaInput";
 import FiltroMultiSelect from "@/components/shared/FiltroMultiSelect";
 import ClassicFilteredTableLayout from "@/components/shared/ClassicFilteredTableLayout";
+import EstVtasFiltroTiempoSelect from "@/components/estadisticas-productos/EstVtasFiltroTiempoSelect";
 import EstVtasGraficoBarrasMensual from "@/components/estadisticas-productos/EstVtasGraficoBarrasMensual";
 import EstVtasGraficoTopProductos from "@/components/estadisticas-productos/EstVtasGraficoTopProductos";
 import EstVtasGraficoVarianteBarras from "@/components/estadisticas-productos/EstVtasGraficoVarianteBarras";
@@ -209,6 +210,7 @@ export default function EstVtasPageClient({
   /** Columna 3: unidades por mes, o el Top 10. */
   const [graficoColumna3, setGraficoColumna3] = useState<"mes" | "top">("mes");
   const [ejeTiempo, setEjeTiempo] = useState<EjeTiempoUnidades>("meses");
+  const [tiempoSigueFiltros, setTiempoSigueFiltros] = useState(false);
   const [desgloseTiempo, setDesgloseTiempo] = useState<EstVtasDesglose>("ninguno");
   const [tiempoExpandido, setTiempoExpandido] = useState(false);
   const [qDebounced, setQDebounced] = useState("");
@@ -774,17 +776,32 @@ export default function EstVtasPageClient({
       ? seleccionProductoTop
       : null;
 
+  const periodoTiempo = useMemo(
+    () =>
+      tiempoSigueFiltros
+        ? {
+            anios: filtAnios,
+            meses: filtMeses,
+            mesMarca: filtMeses.length === 1 ? filtMeses[0]! : null,
+          }
+        : ejeTiempo === "meses"
+          ? { anios: [anioActual], meses: [] as number[], mesMarca: mesActual }
+          : { anios: [anioActual], meses: [mesActual], mesMarca: null },
+    [tiempoSigueFiltros, filtAnios, filtMeses, ejeTiempo, anioActual, mesActual]
+  );
+
   const barrasTiempo = useMemo(() => {
     return agregarUnidadesPorEjeTiempo({
       productosFiltrados: filasFiltradas,
       ventas,
       sucursalId: sucursalIdColumna3,
       modoUnidad,
-      anios: filtAnios,
+      anios: periodoTiempo.anios,
+      meses: periodoTiempo.meses,
       filtros: filtrosColumna3,
       codTienda: seleccionProductoTopValida,
       eje: ejeTiempo,
-      mesMarca: filtMeses.length === 1 ? filtMeses[0]! : null,
+      mesMarca: periodoTiempo.mesMarca,
       desglose:
         desgloseTiempo !== "ninguno" && esEstVtasEjeY(desgloseTiempo) ? desgloseTiempo : null,
     });
@@ -793,8 +810,7 @@ export default function EstVtasPageClient({
     ventas,
     sucursalIdColumna3,
     modoUnidad,
-    filtAnios,
-    filtMeses,
+    periodoTiempo,
     filtrosColumna3,
     seleccionProductoTopValida,
     ejeTiempo,
@@ -904,6 +920,10 @@ export default function EstVtasPageClient({
     >
       {graficoColumna3 === "mes" ? "Top 10" : "Por mes"}
     </Button>
+  );
+
+  const botonFiltroTiempo = (
+    <EstVtasFiltroTiempoSelect activo={tiempoSigueFiltros} onChange={setTiempoSigueFiltros} />
   );
 
   return (
@@ -1341,7 +1361,9 @@ export default function EstVtasPageClient({
             <EstVtasGraficoBarrasMensual
               puntos={[]}
               barras={barrasTiempo}
-              anio={filtAnios.length === 1 ? filtAnios[0]! : null}
+              anio={
+                tiempoSigueFiltros ? (filtAnios.length === 1 ? filtAnios[0]! : null) : anioActual
+              }
               sinVentasCargadas={ventas.length === 0}
               ejes={EJES_TIEMPO_VTAS}
               ejeId={ejeTiempo}
@@ -1364,6 +1386,7 @@ export default function EstVtasPageClient({
               onExpandir={() => setTiempoExpandido((actual) => !actual)}
               expandido={false}
               accionTitulo={botonCambiarGrafico}
+              accionDerecha={botonFiltroTiempo}
               className="h-full max-h-full w-full min-w-0"
             />
           ) : (
@@ -1383,7 +1406,9 @@ export default function EstVtasPageClient({
             <EstVtasGraficoBarrasMensual
               puntos={[]}
               barras={barrasTiempo}
-              anio={filtAnios.length === 1 ? filtAnios[0]! : null}
+              anio={
+                tiempoSigueFiltros ? (filtAnios.length === 1 ? filtAnios[0]! : null) : anioActual
+              }
               sinVentasCargadas={ventas.length === 0}
               ejes={EJES_TIEMPO_VTAS}
               ejeId={ejeTiempo}
@@ -1405,6 +1430,7 @@ export default function EstVtasPageClient({
               }}
               onExpandir={() => setTiempoExpandido(false)}
               expandido
+              accionDerecha={botonFiltroTiempo}
               className="h-full min-h-0 w-full flex-1"
             />
           </div>

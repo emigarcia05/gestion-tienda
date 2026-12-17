@@ -670,9 +670,10 @@ export function escalaCategoriaDesdeMcBrutoConIva(
 }
 
 /**
- * M.C. POND. PROM. de una marcación: promedio del M.C. PONDERADO de todas las formas
- * habilitadas, con el % de venta con IVA / sin IVA. Un decimal, igual que el PROM. de la grilla.
- * `null` si ninguna forma tiene ponderado.
+ * M.C. POND. PROM. de una marcación: promedio del M.C. PONDERADO de las formas
+ * habilitadas, pesado por el % de participación de cada una, y con el % de venta
+ * con IVA / sin IVA. Un decimal, igual que el PROM. de la grilla.
+ * `null` si ninguna forma tiene ponderado o si todos los % están en 0.
  */
 export function mcPondPromedioDeMarcacion(params: {
   porcUtilidadPct: number;
@@ -681,14 +682,15 @@ export function mcPondPromedioDeMarcacion(params: {
     cxFinPctPorTipo: Record<TipoComprobanteVentaMargenContribucion, number>;
   }[];
   descuentoPctPorColumna: Readonly<Record<string, number>>;
+  participacionPctPorColumna: Readonly<Record<string, number>>;
   pxLista: number;
   formulas: ParametrosFormulaMargenContribucion;
   participacionConIvaPct: number;
   participacionSinIvaPct: number;
 }): number | null {
-  const prom = mcFinalPromedioPct(
-    params.columnas.map((columna) =>
-      mcPonderadoEnPorcUtilidadMargenContribucion({
+  const prom = mcPonderadoPromedioPorParticipacion(
+    params.columnas.map((columna) => ({
+      valor: mcPonderadoEnPorcUtilidadMargenContribucion({
         pxLista: params.pxLista,
         descuentoPct: params.descuentoPctPorColumna[columna.id] ?? 0,
         porcUtilidadPct: params.porcUtilidadPct,
@@ -697,8 +699,9 @@ export function mcPondPromedioDeMarcacion(params: {
         formulas: params.formulas,
         participacionConIvaPct: params.participacionConIvaPct,
         participacionSinIvaPct: params.participacionSinIvaPct,
-      })
-    )
+      }),
+      participacionPct: params.participacionPctPorColumna[columna.id] ?? 0,
+    }))
   );
   if (prom == null) return null;
   return Math.round(prom * 10) / 10;
@@ -709,6 +712,25 @@ export function mcFinalPromedioPct(valores: readonly (number | null)[]): number 
   const validos = valores.filter((valor): valor is number => valor != null && Number.isFinite(valor));
   if (validos.length === 0) return null;
   return validos.reduce((acc, valor) => acc + valor, 0) / validos.length;
+}
+
+/**
+ * PROM. de M.C. POND. con el % de cada forma.
+ * Suma (% × M.C. POND.) / suma de los %. Un 0 no entra. Si el total es 0, `null`.
+ */
+export function mcPonderadoPromedioPorParticipacion(
+  filas: readonly { valor: number | null; participacionPct: number }[]
+): number | null {
+  let peso = 0;
+  let suma = 0;
+  for (const fila of filas) {
+    if (fila.valor == null || !Number.isFinite(fila.valor)) continue;
+    if (!Number.isFinite(fila.participacionPct) || fila.participacionPct <= 0) continue;
+    peso += fila.participacionPct;
+    suma += fila.valor * fila.participacionPct;
+  }
+  if (peso <= 0) return null;
+  return suma / peso;
 }
 
 /** Porcentaje con hasta un decimal (`22,6%`). */

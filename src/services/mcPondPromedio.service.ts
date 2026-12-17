@@ -18,7 +18,8 @@ import { prisma } from "@/lib/prisma";
 import { listarFinAnaCosFina } from "@/services/finAnaCosFina.service";
 import { listarFinAnaMcCategorias } from "@/services/finAnaMcCategorias.service";
 import { listarFormulasMargenContribucion } from "@/services/finAnaMcFormulas.service";
-import { listarDescuentosMargenContribucion } from "@/services/margenContribucionDesc.service";
+import { listarAjustesMargenContribucion } from "@/services/margenContribucionDesc.service";
+import type { SimularMcPondPromedioInput } from "@/lib/validations/margenContribucionDesc";
 import type { ServiceResult } from "@/types";
 
 /** No entra en el editor de fórmulas: es el mix de ventas, no un coeficiente. */
@@ -35,7 +36,33 @@ function participacionValida(valor: number): boolean {
   return Number.isInteger(valor) && valor >= 0 && valor <= 100;
 }
 
-/** % de venta con IVA de la última actualización. Sin fila, 50. */
+/** Guarda el % de venta con IVA sin reescribir la tabla de marcaciones. */
+export async function guardarParticipacionConIvaPct(
+  participacionConIvaPct: number
+): Promise<ServiceResult<{ participacionConIvaPct: number }>> {
+  if (!participacionValida(participacionConIvaPct)) {
+    return { success: false, error: "El % de venta con IVA tiene que ser un entero de 0 a 100." };
+  }
+  try {
+    await prisma.finAnaMcFormula.upsert({
+      where: { codigo: CODIGO_PARTICIPACION_CON_IVA },
+      create: {
+        id: "fin_mc_form_participacion_con_iva",
+        codigo: CODIGO_PARTICIPACION_CON_IVA,
+        etiqueta: "PARTICIPACION VTA CON IVA",
+        valor: participacionConIvaPct,
+        orden: 40,
+      },
+      update: { valor: participacionConIvaPct },
+    });
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : "Error al guardar el % de IVA.";
+    return { success: false, error: msg };
+  }
+  return { success: true, data: { participacionConIvaPct } };
+}
+
+/** % de venta con IVA guardado. Sin fila, 50. */
 export async function leerParticipacionConIvaPct(): Promise<number> {
   const row = await prisma.finAnaMcFormula.findUnique({
     where: { codigo: CODIGO_PARTICIPACION_CON_IVA },
@@ -50,18 +77,23 @@ export async function leerParticipacionConIvaPct(): Promise<number> {
  * Reescribe categoría y M.C. POND. PROM. de cada marcación 0…300 y guarda el % de venta.
  */
 export async function simularMcPondPromedio(
-  participacionConIvaPct: number
+  input: SimularMcPondPromedioInput
 ): Promise<ServiceResult<ResultadoSimulacionMcPondProm>> {
-  if (!participacionValida(participacionConIvaPct)) {
+  if (!participacionValida(input.participacionConIvaPct)) {
     return { success: false, error: "El % de venta con IVA tiene que ser un entero de 0 a 100." };
   }
 
-  const [filasCx, descuentos, formulas, categorias] = await Promise.all([
+  const [filasCx, ajustes, formulas, categorias] = await Promise.all([
     listarFinAnaCosFina(),
-    listarDescuentosMargenContribucion(),
+    listarAjustesMargenContribucion(),
     listarFormulasMargenContribucion(),
     listarFinAnaMcCategorias(),
   ]);
+
+  const participaciones = { ...ajustes.participaciones };
+  for (const fila of input.participaciones) {
+    participaciones[fila.cxFinId] = fila.participacionPct;
+  }
 
   const columnas = todasLasColumnasMargenContribucion(
     filasHabilitadasColumnasMargenContribucion(filasCx)
@@ -71,6 +103,7 @@ export async function simularMcPondPromedio(
   }
 
   const formulaParams = resolverParametrosFormulaMargenContribucion(formulas);
+  const participacionConIvaPct = input.participacionConIvaPct;
   const participacionSinIvaPct = 100 - participacionConIvaPct;
   const filas: { marcacion: number; categoria: string | null; mcPondProm: number | null }[] = [];
 
@@ -83,7 +116,8 @@ export async function simularMcPondPromedio(
     const mc = mcPondPromedioDeMarcacion({
       porcUtilidadPct: marcacion,
       columnas,
-      descuentoPctPorColumna: descuentos,
+      descuentoPctPorColumna: ajustes.descuentos,
+      participacionPctPorColumna: participaciones,
       pxLista: formulaParams.pxListaCIva,
       formulas: formulaParams,
       participacionConIvaPct,
@@ -97,6 +131,13 @@ export async function simularMcPondPromedio(
   }
 
   await prisma.$transaction(async (tx) => {
+    for (const fila of input.participaciones) {
+      await tx.margenContribucionDesc.upsert({
+        where: { cxFinId: fila.cxFinId },
+        create: { cxFinId: fila.cxFinId, participacionPct: fila.participacionPct },
+        update: { participacionPct: fila.participacionPct },
+      });
+    }
     await tx.finAnaMcFormula.upsert({
       where: { codigo: CODIGO_PARTICIPACION_CON_IVA },
       create: {

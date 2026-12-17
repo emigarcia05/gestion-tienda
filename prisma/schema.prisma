@@ -2804,14 +2804,16 @@ model CobrosPorSucursal {
 }
 
 /**
- * DESC. % (entero −100…100, CHECK en SQL) de Margen Contribución por combinación
- * forma × entidad × cuota (`cobros_cx_fin`). Sin fila = 0.
+ * DESC. % (entero −100…100) y participación del PROM. (entero 0…100).
+ * CHECK en SQL. Por combinación forma × entidad × cuota (`cobros_cx_fin`). Sin fila = 0.
  */
 model MargenContribucionDesc {
   id           String        @id @default(cuid())
   cxFinId      String        @unique @map("cx_fin_id")
   cxFin        FinAnaCosFina @relation(fields: [cxFinId], references: [id], onDelete: Cascade)
   descuentoPct Int           @default(0) @map("descuento_pct")
+  /** Participación de la fila en el PROM. de M.C. POND. Entero 0…100. Sin fila = 0. */
+  participacionPct Int      @default(0) @map("participacion_pct")
   createdAt    DateTime      @default(now()) @map("created_at")
   updatedAt    DateTime      @updatedAt @map("updated_at")
 

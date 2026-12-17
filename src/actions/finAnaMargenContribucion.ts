@@ -3,13 +3,18 @@
 import { revalidatePath } from "next/cache";
 import { requireEditorFinanzas, requireFinanzasLectura } from "@/lib/actionGates";
 import type { ActionResult } from "@/lib/types";
-import { guardarDescuentoMargenContribucion } from "@/services/margenContribucionDesc.service";
+import { guardarDescuentoMargenContribucion, guardarParticipacionMargenContribucion } from "@/services/margenContribucionDesc.service";
 import {
   guardarDescuentoMargenContribucionSchema,
+  guardarParticipacionConIvaSchema,
+  guardarParticipacionMargenContribucionSchema,
   simularMcPondPromedioSchema,
   type GuardarDescuentoMargenContribucionInput,
+  type GuardarParticipacionConIvaInput,
+  type GuardarParticipacionMargenContribucionInput,
 } from "@/lib/validations/margenContribucionDesc";
 import {
+  guardarParticipacionConIvaPct,
   simularMcPondPromedio,
   type ResultadoSimulacionMcPondProm,
 } from "@/services/mcPondPromedio.service";
@@ -44,6 +49,38 @@ export async function guardarDescuentoMargenContribucionAction(
   if (!parsed.success) return { ok: false, error: "Datos inválidos." };
 
   const res = await guardarDescuentoMargenContribucion(parsed.data);
+  if (!res.success) return { ok: false, error: res.error };
+
+  return { ok: true, data: res.data };
+}
+
+/** Cualquier usuario con acceso a la pantalla puede guardar el % de ventas con IVA. */
+export async function guardarParticipacionConIvaAction(
+  params: unknown
+): Promise<ActionResult<GuardarParticipacionConIvaInput>> {
+  const gate = await requireFinanzasLectura();
+  if (gate) return gate;
+
+  const parsed = guardarParticipacionConIvaSchema.safeParse(params);
+  if (!parsed.success) return { ok: false, error: "Datos inválidos." };
+
+  const res = await guardarParticipacionConIvaPct(parsed.data.participacionConIvaPct);
+  if (!res.success) return { ok: false, error: res.error };
+
+  return { ok: true, data: parsed.data };
+}
+
+/** Cualquier usuario con acceso a la pantalla puede guardar el % de una columna. */
+export async function guardarParticipacionMargenContribucionAction(
+  params: unknown
+): Promise<ActionResult<GuardarParticipacionMargenContribucionInput>> {
+  const gate = await requireFinanzasLectura();
+  if (gate) return gate;
+
+  const parsed = guardarParticipacionMargenContribucionSchema.safeParse(params);
+  if (!parsed.success) return { ok: false, error: "Datos inválidos." };
+
+  const res = await guardarParticipacionMargenContribucion(parsed.data);
   if (!res.success) return { ok: false, error: res.error };
 
   return { ok: true, data: res.data };
@@ -85,7 +122,7 @@ export async function simularMcPondPromedioAction(
   const parsed = simularMcPondPromedioSchema.safeParse(params);
   if (!parsed.success) return { ok: false, error: "Datos inválidos." };
 
-  const res = await simularMcPondPromedio(parsed.data.participacionConIvaPct);
+  const res = await simularMcPondPromedio(parsed.data);
   if (!res.success) return { ok: false, error: res.error };
 
   revalidatePath(RUTA_MARGEN_CONTRIBUCION);

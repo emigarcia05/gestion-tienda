@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Info } from "lucide-react";
 import AppModal from "@/components/shared/AppModal";
 import { BotoneraStepperVertical } from "@/components/shared/EnteroStepperInput";
+import PorcentajeEnteroMaskInput from "@/components/shared/PorcentajeEnteroMaskInput";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import {
@@ -23,10 +24,10 @@ import {
   cxFinancieroRatioMargenContribucion,
   fmtParEscenariosMargenContribucion,
   fmtPctHastaUnDecimalMargenContribucion,
-  mcFinalPromedioPct,
   mcMargenContribucionPorFormaPago,
   mcMezclaVentasPct,
   mcPonderadoMargenContribucionPorFormaPago,
+  mcPonderadoPromedioPorParticipacion,
   sumaCostosRatioMargenContribucionPorFormaPago,
   type ParametrosFormulaMargenContribucion,
   type ValoresCalculadosMargenContribucion,
@@ -45,9 +46,11 @@ const AYUDA_COLUMNA_MC: Record<AyudaColumnaMc, { titulo: string; lineas: readonl
     titulo: "M.C POND.",
     lineas: [
       "Toma el M.C BRUTO de CON IVA y el de SIN IVA, cada uno al entero hacia abajo.",
-      "M.C POND. = (% C/ IVA × M.C CON IVA + % S/ IVA × M.C SIN IVA) / 100.",
+      "M.C POND. de la fila = (% C/ IVA × M.C CON IVA + % S/ IVA × M.C SIN IVA) / 100.",
       "% C/ IVA es el filtro. % S/ IVA es 100 − % C/ IVA.",
-      "PROM. es el promedio de los M.C POND. de las formas de pago habilitadas, aunque el filtro de la grilla oculte alguna.",
+      "El % de la izquierda es el peso de esa forma. PROM. = suma (% × M.C POND.) / suma de los %.",
+      "Un % en 0 no entra. Si todos están en 0, el PROM. queda vacío.",
+      "El PROM. usa las formas habilitadas, aunque el filtro de la grilla oculte alguna.",
     ],
   },
   neto: {
@@ -128,6 +131,8 @@ interface Props {
   columnasParaPromedio: ColumnaMargenContribucion[];
   descuentoPctPorColumna: Record<string, number>;
   onDescuentoColumnaChange: (columnaId: string, descuentoPct: number) => void;
+  participacionPctPorColumna: Record<string, number>;
+  onParticipacionColumnaChange: (columnaId: string, participacionPct: number) => void;
   porcUtilidadPct: number | null;
   pxLista: number;
   formulaParams: ParametrosFormulaMargenContribucion;
@@ -201,6 +206,8 @@ export default function TablaFinAnaMcResumenFormasPago({
   columnasParaPromedio,
   descuentoPctPorColumna,
   onDescuentoColumnaChange,
+  participacionPctPorColumna,
+  onParticipacionColumnaChange,
   porcUtilidadPct,
   pxLista,
   formulaParams,
@@ -215,6 +222,7 @@ export default function TablaFinAnaMcResumenFormasPago({
       return lista
         .map((columna) => {
           const descuentoPct = descuentoPctPorColumna[columna.id] ?? 0;
+          const participacionPct = participacionPctPorColumna[columna.id] ?? 0;
           const base = {
             pxLista,
             descuentoPct,
@@ -235,7 +243,7 @@ export default function TablaFinAnaMcResumenFormasPago({
             participacionConIvaPct,
             participacionSinIvaPct
           );
-          return { columna, descuentoPct, conIva, sinIva, ponderado };
+          return { columna, descuentoPct, participacionPct, conIva, sinIva, ponderado };
         });
     }
 
@@ -255,12 +263,15 @@ export default function TablaFinAnaMcResumenFormasPago({
       : enVista;
     return {
       filas,
-      promPonderado: mcFinalPromedioPct(todas.map((fila) => fila.ponderado)),
+      promPonderado: mcPonderadoPromedioPorParticipacion(
+        todas.map((fila) => ({ valor: fila.ponderado, participacionPct: fila.participacionPct }))
+      ),
     };
   }, [
     columnas,
     columnasParaPromedio,
     descuentoPctPorColumna,
+    participacionPctPorColumna,
     porcUtilidadPct,
     pxLista,
     formulaParams,
@@ -285,6 +296,7 @@ export default function TablaFinAnaMcResumenFormasPago({
     <div className="contenedor-tabla-gestion min-w-0 w-full">
       <Table variant="compact" scrollX={false} className="tabla-fin-ana-mc-resumen">
         <colgroup>
+          <col className="w-[4.75rem]" />
           <col />
           <col className="w-[7.5rem]" />
           <col className={ANCHO_COL_PAR_MC} />
@@ -296,6 +308,9 @@ export default function TablaFinAnaMcResumenFormasPago({
         </colgroup>
         <TableHeader>
           <TableRow>
+            <TableHead rowSpan={3} className="font-bold">
+              %
+            </TableHead>
             <TableHead rowSpan={3} className="font-bold">
               FORMA DE PAGO
             </TableHead>
@@ -376,10 +391,24 @@ export default function TablaFinAnaMcResumenFormasPago({
         </TableHeader>
         <TableBody>
           {filas.length === 0 ? (
-            <EmptyTableRow colSpan={8} message="Sin formas de pago habilitadas" />
+            <EmptyTableRow colSpan={9} message="Sin formas de pago habilitadas" />
           ) : (
-            filas.map(({ columna, descuentoPct, conIva, sinIva, ponderado }) => (
+            filas.map(({ columna, descuentoPct, participacionPct, conIva, sinIva, ponderado }) => (
               <TableRow key={columna.id} className="tabla-fila-altura-auto">
+                <TableCell className="celda-datos px-1 py-1">
+                  <PorcentajeEnteroMaskInput
+                    value={participacionPct}
+                    min={0}
+                    max={100}
+                    onValueChange={(siguiente) =>
+                      onParticipacionColumnaChange(columna.id, siguiente)
+                    }
+                    className="mx-auto w-[4.25rem]"
+                    inputClassName="text-center text-sm font-semibold"
+                    aria-label={`Participación de ${columna.etiqueta}`}
+                    title="Peso de esta forma en el PROM. de M.C POND. Entero de 0 a 100."
+                  />
+                </TableCell>
                 <TableCell className="celda-datos px-2 py-1 leading-tight" title={columna.etiqueta}>
                   <div className="flex min-w-0 items-center gap-1.5">
                     <span

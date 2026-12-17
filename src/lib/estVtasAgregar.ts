@@ -468,8 +468,9 @@ export type BarraUnidadesTiempo = {
 };
 
 /**
- * Eje X del gráfico de tiempo de Vtas por Prod. Ignora el mes de la página.
- * En `meses`, `mesMarca` resalta el mes elegido en el filtro.
+ * Eje X del gráfico de tiempo de Vtas por Prod.
+ * `meses` vacío ignora el mes: en MESES se dibujan los 12 y `mesMarca` resalta uno.
+ * Con meses, la serie se recorta; en MESES solo quedan esos meses.
  */
 export function agregarUnidadesPorEjeTiempo(
   params: {
@@ -478,6 +479,8 @@ export function agregarUnidadesPorEjeTiempo(
     sucursalId: string;
     modoUnidad: EstVtasModoUnidad;
     anios?: readonly number[] | null;
+    /** Vacío = todos los meses. */
+    meses?: readonly number[] | null;
     filtros?: EstVtasFiltroDimension[] | null;
     codTienda?: string | null;
     eje: EjeTiempoUnidades;
@@ -488,6 +491,9 @@ export function agregarUnidadesPorEjeTiempo(
 ): BarraUnidadesTiempo[] {
   const aniosFiltro =
     params.anios != null && params.anios.length > 0 ? params.anios : null;
+  const mesesFiltro = [
+    ...new Set((params.meses ?? []).filter((mes) => mes >= 1 && mes <= 12)),
+  ].sort((a, b) => a - b);
   let productos = aplicarFiltrosDimension(params.productosFiltrados, params.filtros);
   if (params.codTienda) {
     productos = productos.filter((p) => p.codTienda === params.codTienda);
@@ -498,7 +504,9 @@ export function agregarUnidadesPorEjeTiempo(
       ? [1, 2, 3, 4, 5, 6, 7]
       : params.eje === "diaMes"
         ? Array.from({ length: 31 }, (_, i) => i + 1)
-        : Array.from({ length: 12 }, (_, i) => i + 1);
+        : mesesFiltro.length > 0
+          ? mesesFiltro
+          : Array.from({ length: 12 }, (_, i) => i + 1);
   const totales = new Map<number, number>();
   const hijos = new Map<number, Map<string, number>>();
   for (const clave of claves) {
@@ -509,6 +517,7 @@ export function agregarUnidadesPorEjeTiempo(
   if (porCod.size > 0) {
     for (const v of params.ventas) {
       if (aniosFiltro != null && !aniosFiltro.includes(v.anio)) continue;
+      if (mesesFiltro.length > 0 && !mesesFiltro.includes(v.mes)) continue;
       if (params.sucursalId !== FILTRO_TODOS && v.sucursalId !== params.sucursalId) continue;
       const prod = porCod.get(v.codTienda);
       if (!prod) continue;

@@ -17,6 +17,7 @@ export default async function FinAnaMargenContribucionPage() {
   const {
     filasCostosFinancieros,
     descuentosPorColumna,
+    participacionPctPorColumna,
     formulas,
     categoriasMc,
     participacionConIvaPct,
@@ -26,6 +27,7 @@ export default async function FinAnaMargenContribucionPage() {
     <FinAnaMargenContribucionPageClient
       filasCostosFinancieros={filasCostosFinancieros}
       descuentosPorColumna={descuentosPorColumna}
+      participacionPctPorColumna={participacionPctPorColumna}
       formulas={formulas}
       categoriasMc={categoriasMc}
       participacionConIvaPctInicial={participacionConIvaPct}

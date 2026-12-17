@@ -40,6 +40,8 @@ import {
 } from "@/lib/finAnaMcCategorias";
 import {
   guardarDescuentoMargenContribucionAction,
+  guardarParticipacionConIvaAction,
+  guardarParticipacionMargenContribucionAction,
   listarFinAnaMcCategoriasAction,
   reemplazarFinAnaMcCategoriasAction,
   simularMcPondPromedioAction,
@@ -58,13 +60,14 @@ import {
 } from "@/lib/finAnaMcFormulas";
 import type { FinAnaMcCategoriaItem } from "@/lib/finAnaMcCategorias";
 import type { FinAnaCosFinaItem } from "@/services/finAnaCosFina.service";
-import type { DescuentosMargenContribucionMap } from "@/services/margenContribucionDesc.service";
+import type { DescuentosMargenContribucionMap, ParticipacionMargenContribucionMap } from "@/services/margenContribucionDesc.service";
 /** Espera tras el último dígito antes de guardar el DESC. (evita guardar cada tecla). */
 const DESCUENTO_GUARDADO_DEBOUNCE_MS = 500;
 
 interface Props {
   filasCostosFinancieros: FinAnaCosFinaItem[];
   descuentosPorColumna: DescuentosMargenContribucionMap;
+  participacionPctPorColumna: ParticipacionMargenContribucionMap;
   formulas: FinAnaMcFormulaItem[];
   categoriasMc: FinAnaMcCategoriaItem[];
   participacionConIvaPctInicial: number;
@@ -95,6 +98,7 @@ function soloDisponibles(
 export default function FinAnaMargenContribucionPageClient({
   filasCostosFinancieros,
   descuentosPorColumna,
+  participacionPctPorColumna,
   formulas,
   categoriasMc,
   participacionConIvaPctInicial,
@@ -109,18 +113,42 @@ export default function FinAnaMargenContribucionPageClient({
     ...inputsMargenContribucionDesdeNumeros({ pxLista: formulaParams.pxListaCIva }),
     descuentoPctPorColumna: descuentosPorColumna,
   }));
+  const [participacionPorColumna, setParticipacionPorColumna] = useState(
+    participacionPctPorColumna
+  );
   const guardadosPendientesRef = useRef(
     new Map<string, { timer: ReturnType<typeof setTimeout>; descuentoPct: number }>()
   );
+  const participacionPendienteRef = useRef(
+    new Map<string, { timer: ReturnType<typeof setTimeout>; participacionPct: number }>()
+  );
+  const ivaPendienteRef = useRef<{
+    timer: ReturnType<typeof setTimeout>;
+    participacionConIvaPct: number;
+  } | null>(null);
 
   useEffect(() => {
     const pendientes = guardadosPendientesRef.current;
+    const participaciones = participacionPendienteRef.current;
     return () => {
       for (const [cxFinId, { timer, descuentoPct }] of pendientes) {
         clearTimeout(timer);
         void guardarDescuentoMargenContribucionAction({ cxFinId, descuentoPct });
       }
       pendientes.clear();
+      for (const [cxFinId, { timer, participacionPct }] of participaciones) {
+        clearTimeout(timer);
+        void guardarParticipacionMargenContribucionAction({ cxFinId, participacionPct });
+      }
+      participaciones.clear();
+      const iva = ivaPendienteRef.current;
+      if (iva) {
+        clearTimeout(iva.timer);
+        ivaPendienteRef.current = null;
+        void guardarParticipacionConIvaAction({
+          participacionConIvaPct: iva.participacionConIvaPct,
+        });
+      }
     };
   }, []);
   const [modalCxFormulasAbierto, setModalCxFormulasAbierto] = useState(false);
@@ -128,7 +156,6 @@ export default function FinAnaMargenContribucionPageClient({
   const [graficoAbierto, setGraficoAbierto] = useState(false);
   const [confirmarActualizar, setConfirmarActualizar] = useState(false);
   const [actualizandoMarcacion, setActualizandoMarcacion] = useState(false);
-  const [participacionModal, setParticipacionModal] = useState(participacionConIvaPctInicial);
 
   /** Filtros sin valor por defecto. */
   const [porcUtilidadPct, setPorcUtilidadPct] = useState<number | null>(null);
@@ -207,14 +234,25 @@ export default function FinAnaMargenContribucionPageClient({
         toast.error(guardado.error ?? "No se pudo guardar la marcación.");
         return;
       }
+      for (const { timer } of participacionPendienteRef.current.values()) {
+        clearTimeout(timer);
+      }
+      participacionPendienteRef.current.clear();
+      if (ivaPendienteRef.current) {
+        clearTimeout(ivaPendienteRef.current.timer);
+        ivaPendienteRef.current = null;
+      }
       const simulado = await simularMcPondPromedioAction({
-        participacionConIvaPct: participacionModal,
+        participacionConIvaPct,
+        participaciones: todasLasColumnas.map((columna) => ({
+          cxFinId: columna.id,
+          participacionPct: participacionPorColumna[columna.id] ?? 0,
+        })),
       });
       if (!simulado.ok) {
         toast.error(simulado.error ?? "No se pudo guardar el M.C. POND. PROM.");
         return;
       }
-      setParticipacionConIvaPct(participacionModal);
       toast.success(
         `Marcación actualizada. Quedaron ${simulado.data.filas} filas de M.C. POND. PROM.`
       );
@@ -373,6 +411,33 @@ export default function FinAnaMargenContribucionPageClient({
     pendientes.set(columnaId, { timer, descuentoPct });
   }
 
+  function cambiarParticipacionConIva(participacionConIvaPct: number) {
+    setParticipacionConIvaPct(participacionConIvaPct);
+    if (ivaPendienteRef.current) clearTimeout(ivaPendienteRef.current.timer);
+    const timer = setTimeout(async () => {
+      ivaPendienteRef.current = null;
+      const res = await guardarParticipacionConIvaAction({ participacionConIvaPct });
+      if (!res.ok) toast.error(res.error ?? "No se pudo guardar el % de IVA.");
+    }, DESCUENTO_GUARDADO_DEBOUNCE_MS);
+    ivaPendienteRef.current = { timer, participacionConIvaPct };
+  }
+
+  function cambiarParticipacionColumna(columnaId: string, participacionPct: number) {
+    setParticipacionPorColumna((prev) => ({ ...prev, [columnaId]: participacionPct }));
+    const pendientes = participacionPendienteRef.current;
+    const anterior = pendientes.get(columnaId);
+    if (anterior) clearTimeout(anterior.timer);
+    const timer = setTimeout(async () => {
+      pendientes.delete(columnaId);
+      const res = await guardarParticipacionMargenContribucionAction({
+        cxFinId: columnaId,
+        participacionPct,
+      });
+      if (!res.ok) toast.error(res.error ?? "No se pudo guardar la participación.");
+    }, DESCUENTO_GUARDADO_DEBOUNCE_MS);
+    pendientes.set(columnaId, { timer, participacionPct });
+  }
+
   return (
     <>
       <ClassicFilteredTableLayout
@@ -424,16 +489,26 @@ export default function FinAnaMargenContribucionPageClient({
               onClick={ordenarFormasPago}
             />
             {esEditor ? (
-              <ToolbarActionButton
-                label="Actualizar"
-                icon={<RefreshCw />}
-                className="w-full justify-start"
-                disabled={actualizandoMarcacion || todasLasColumnas.length === 0}
-                onClick={() => {
-                  setParticipacionModal(participacionConIvaPct);
-                  setConfirmarActualizar(true);
-                }}
-              />
+              <div className="flex w-full items-center gap-2">
+                <PorcentajeEnteroMaskInput
+                  value={participacionConIvaPct}
+                  min={0}
+                  max={100}
+                  onValueChange={cambiarParticipacionConIva}
+                  className="input-filtro-unificado w-[4.75rem] shrink-0 rounded-md border border-primary bg-transparent"
+                  inputClassName="text-center text-sm font-semibold"
+                  aria-label="Porcentaje de ventas con IVA"
+                  title="Parte de las ventas con IVA. Actualizar usa este % y la participación de cada forma."
+                  disabled={actualizandoMarcacion}
+                />
+                <ToolbarActionButton
+                  label="Actualizar"
+                  icon={<RefreshCw />}
+                  className="min-w-0 flex-1 justify-start"
+                  disabled={actualizandoMarcacion || todasLasColumnas.length === 0}
+                  onClick={() => setConfirmarActualizar(true)}
+                />
+              </div>
             ) : null}
           </>
         }
@@ -505,7 +580,7 @@ export default function FinAnaMargenContribucionPageClient({
                     value={participacionConIvaPct}
                     min={0}
                     max={100}
-                    onValueChange={setParticipacionConIvaPct}
+                    onValueChange={cambiarParticipacionConIva}
                     sufijoEnTexto
                     className="input-filtro-unificado flex items-center justify-center rounded-md border border-primary bg-transparent"
                     inputClassName="text-center text-sm font-semibold"
@@ -537,6 +612,8 @@ export default function FinAnaMargenContribucionPageClient({
               columnasParaPromedio={todasLasColumnas}
               descuentoPctPorColumna={inputs.descuentoPctPorColumna}
               onDescuentoColumnaChange={cambiarDescuentoColumna}
+              participacionPctPorColumna={participacionPorColumna}
+              onParticipacionColumnaChange={cambiarParticipacionColumna}
               porcUtilidadPct={porcUtilidadPct}
               pxLista={formulaParams.pxListaCIva}
               formulaParams={formulaParams}
@@ -591,39 +668,16 @@ export default function FinAnaMargenContribucionPageClient({
             </>
           }
         >
-          <div className="flex flex-col gap-4">
-            <div className="grid grid-cols-[auto_8rem] items-center gap-x-3 gap-y-3">
-              <EtiquetaFiltroMc arriba="% VTA." abajo="(CON IVA)" />
-              <PorcentajeEnteroMaskInput
-                value={participacionModal}
-                min={0}
-                max={100}
-                onValueChange={setParticipacionModal}
-                sufijoEnTexto
-                className="input-filtro-unificado flex items-center justify-center rounded-md border border-primary bg-transparent"
-                inputClassName="text-center text-sm font-semibold"
-                aria-label="Porcentaje de ventas con IVA"
-                title="Parte de las ventas con IVA. Sin IVA es el complemento a 100."
-                disabled={actualizandoMarcacion}
-              />
-              <EtiquetaFiltroMc arriba="% VTA." abajo="(SIN IVA)" />
-              <div
-                className="input-filtro-unificado flex h-10 items-center justify-center text-center text-sm font-semibold tabular-nums"
-                aria-label="Porcentaje de ventas sin IVA"
-                title="100 − % C/ IVA"
-              >
-                {100 - participacionModal}%
-              </div>
-            </div>
-            <p className="text-sm text-foreground">
-              Con ese porcentaje se guarda una fila por marcación, de 0 a 300,
-              con su categoría y el M.C. POND. PROM. El ítem queda vinculado por
-              su marcación: si la cambiás, usa la fila de ese número. También se
-              recalculan la marcación mínima y máxima de las categorías. Si
-              cambia un descuento, el costo financiero, las categorías o este %,
-              hay que actualizar de nuevo.
-            </p>
-          </div>
+          <p className="text-sm text-foreground">
+            Se usa el % de IVA de esta pantalla ({participacionConIvaPct}% con
+            IVA, {participacionSinIvaPct}% sin IVA) y la participación de cada
+            forma de pago. Con eso se guarda una fila por marcación, de 0 a
+            300, con su categoría y el M.C. POND. PROM. El ítem queda vinculado
+            por su marcación: si la cambiás, usa la fila de ese número. También
+            se recalculan la marcación mínima y máxima de las categorías. Si
+            cambia un descuento, el costo financiero, las categorías, el % de
+            IVA o la participación de una forma, hay que actualizar de nuevo.
+          </p>
         </AppModal>
       </Dialog>
 

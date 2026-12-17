@@ -24,7 +24,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
+import EstVtasFiltroTiempoSelect from "@/components/estadisticas-productos/EstVtasFiltroTiempoSelect";
 import type { SucursalEstOption } from "@/lib/estPorProdTypes";
 import {
   etiquetaMesCortoEstPorProd,
@@ -567,15 +567,7 @@ export default function EstVtasPtosCobrosPageClient({
           tiempoSigueFiltros ? (filtAnios.length === 1 ? filtAnios[0]! : null) : anioActual
         }
         accionDerecha={
-          <label className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-            Filtros
-            <Switch
-              size="sm"
-              checked={tiempoSigueFiltros}
-              onCheckedChange={setTiempoSigueFiltros}
-              aria-label="Usar los filtros de año y mes"
-            />
-          </label>
+          <EstVtasFiltroTiempoSelect activo={tiempoSigueFiltros} onChange={setTiempoSigueFiltros} />
         }
         sinVentasCargadas={celdas.length === 0}
         titulo="Ventas"
