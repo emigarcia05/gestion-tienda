@@ -499,7 +499,7 @@ export default function EstVtasPageClient({
     () =>
       agregarUnidadesPorEjeY({
         productosFiltrados: filasFiltradas,
-        ventasGrafico,
+        ventas: ventasGrafico,
         sucursalId: filtSucursalId,
         anios: aniosGrafico,
         meses: mesesGrafico,
@@ -523,7 +523,7 @@ export default function EstVtasPageClient({
     if (desglose1 === "ninguno") return null;
     return agregarUnidadesPorDobleDimension({
       productosFiltrados: filasFiltradas,
-      ventasGrafico,
+      ventas: ventasGrafico,
       anios: aniosGrafico,
       meses: mesesGrafico,
       modoUnidad,
@@ -664,7 +664,7 @@ export default function EstVtasPageClient({
     if (!universoGrafico1 || desglose2Efectivo === "ninguno") return null;
     return agregarUnidadesPorDobleDimension({
       productosFiltrados: filasFiltradas,
-      ventasGrafico,
+      ventas: ventasGrafico,
       anios: aniosGrafico,
       meses: mesesGrafico,
       modoUnidad,
@@ -692,7 +692,7 @@ export default function EstVtasPageClient({
     if (!universoGrafico1 || desglose2Efectivo !== "ninguno") return [];
     return agregarUnidadesPorEjeY({
       productosFiltrados: filasFiltradas,
-      ventasGrafico,
+      ventas: ventasGrafico,
       sucursalId: sucursalIdEfectiva,
       anios: aniosGrafico,
       meses: mesesGrafico,
@@ -810,7 +810,7 @@ export default function EstVtasPageClient({
   const topProductos = useMemo(() => {
     return agregarTopProductos({
       productosFiltrados: filasFiltradas,
-      ventasGrafico,
+      ventas: ventasGrafico,
       sucursalId: sucursalIdColumna3,
       anios: aniosGrafico,
       meses: mesesGrafico,
@@ -852,7 +852,7 @@ export default function EstVtasPageClient({
   const barrasTiempo = useMemo(() => {
     return agregarUnidadesPorEjeTiempo({
       productosFiltrados: filasFiltradas,
-      ventasGrafico,
+      ventas: ventasGrafico,
       sucursalId: sucursalIdColumna3,
       modoUnidad,
       anios: periodoTiempo.anios,
@@ -1223,7 +1223,11 @@ export default function EstVtasPageClient({
                 </FiltroIndividualContainer>
 
                 {esProyeccion ? (
-                  <FiltroIndividualContainer className={FILTER_SELECT_WRAPPER_CLASS}>
+                  <FiltroIndividualContainer
+                    className={FILTER_SELECT_WRAPPER_CLASS}
+                    activo={baseDatos !== "1"}
+                    onLimpiar={() => setBaseDatos("1")}
+                  >
                     <Select
                       value={baseDatos}
                       onValueChange={(valor) => {
