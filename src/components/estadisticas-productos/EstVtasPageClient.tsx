@@ -1004,7 +1004,11 @@ export default function EstVtasPageClient({
                   <Select
                     value={filtUnidad}
                     onValueChange={(v) => {
-                      if (v === "unidad" || v === "suma" || v === "ingresos" || v === "mc") {
+                      if (v === "unidad" || v === "suma") {
+                        setFiltUnidad(v);
+                        return;
+                      }
+                      if (esProyeccion && (v === "ingresos" || v === "mc")) {
                         setFiltUnidad(v);
                       }
                     }}
@@ -1023,8 +1027,12 @@ export default function EstVtasPageClient({
                     >
                       <SelectItem value="unidad">UNIDADES</SelectItem>
                       <SelectItem value="suma">LITROS</SelectItem>
-                      <SelectItem value="ingresos">INGRESOS</SelectItem>
-                      <SelectItem value="mc">M.C.</SelectItem>
+                      {esProyeccion ? (
+                        <>
+                          <SelectItem value="ingresos">INGRESOS</SelectItem>
+                          <SelectItem value="mc">M.C.</SelectItem>
+                        </>
+                      ) : null}
                     </SelectContent>
                   </Select>
                 </FiltroIndividualContainer>

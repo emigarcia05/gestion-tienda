@@ -345,6 +345,7 @@ export default function EstVtasGraficoBarrasMensual({
                             >
                               <title>
                                 {desgloseId !== "catMonto" &&
+                                desgloseId !== "iva" &&
                                 hijo?.facturas != null &&
                                 hijo.notasCredito != null
                                   ? textoNetoComprobantes(

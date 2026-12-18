@@ -127,9 +127,12 @@ export default function EstVtasPtosCobrosGrafico({
       ));
   }, [grupos, orden]);
   const excluidas = new Set(excluirDimensiones);
-  /** CAT. MONTO muestra el neto (facturas − notas de crédito), sin las dos líneas de arriba. */
-  function conteoVisible(esCatMonto: boolean, facturas?: number, notasCredito?: number) {
-    return esCatMonto ? {} : { facturas, notasCredito };
+  /** CAT. MONTO e IVA muestran el neto (facturas − notas de crédito), sin las dos líneas de arriba. */
+  function conteoVisible(soloNeto: boolean, facturas?: number, notasCredito?: number) {
+    return soloNeto ? {} : { facturas, notasCredito };
+  }
+  function soloNetoDimension(id: string): boolean {
+    return id === "catMonto" || id === "iva";
   }
   const opciones = DIMENSIONES_VTAS_PTOS.filter(
     (d) => !excluidas.has(d.id) && (desglose === "ninguno" || d.id !== desglose)
@@ -393,7 +396,7 @@ export default function EstVtasPtosCobrosGrafico({
                             etiquetaVisible: grupo.etiqueta,
                             etiquetaCompleta: grupo.etiqueta,
                             monto: grupo.monto,
-                            ...conteoVisible(dimension === "catMonto", grupo.facturas, grupo.notasCredito),
+                            ...conteoVisible(soloNetoDimension(dimension), grupo.facturas, grupo.notasCredito),
                             activa: padreActivo,
                             fillClass: "bg-primary",
                             onClick: onSeleccionar ? () => onSeleccionar(grupo.id) : undefined,
@@ -408,7 +411,7 @@ export default function EstVtasPtosCobrosGrafico({
                               etiquetaVisible: resumenTresLetras(hijo.etiqueta),
                               etiquetaCompleta: hijo.etiqueta,
                               monto: hijo.monto,
-                              ...conteoVisible(desglose === "catMonto", hijo.facturas, hijo.notasCredito),
+                              ...conteoVisible(soloNetoDimension(desglose), hijo.facturas, hijo.notasCredito),
                               activa,
                               indentada: true,
                               altoRem: 1.5,
@@ -427,7 +430,7 @@ export default function EstVtasPtosCobrosGrafico({
                         etiquetaVisible: barra.etiqueta,
                         etiquetaCompleta: barra.etiqueta,
                         monto: barra.monto,
-                        ...conteoVisible(dimension === "catMonto", barra.facturas, barra.notasCredito),
+                        ...conteoVisible(soloNetoDimension(dimension), barra.facturas, barra.notasCredito),
                         activa: seleccionada === barra.id,
                         fillClass: "bg-primary",
                         onClick: onSeleccionar ? () => onSeleccionar(barra.id) : undefined,

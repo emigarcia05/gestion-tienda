@@ -5,7 +5,8 @@ export type EstVtasModoUnidad = "unidad" | "suma";
 
 /**
  * Valor del filtro TIPO.
- * `ingresos` y `mc` se listan y quedan en construcción.
+ * Vtas por Prod. solo usa `unidad` y `suma`.
+ * En Proyecciones, `ingresos` y `mc` se listan y quedan en construcción.
  */
 export type EstVtasTipoVista = EstVtasModoUnidad | "ingresos" | "mc";
 
