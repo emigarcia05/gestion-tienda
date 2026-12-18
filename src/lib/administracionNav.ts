@@ -305,6 +305,13 @@ const estadisticasScreens: AdmScreenDef[] = [
     icon: "pie-chart",
     permiso: PERMISOS.estadisticasProductos.acceso,
   },
+  {
+    id: "estadisticas-proyecciones",
+    label: "Proyecciones",
+    href: A.estadisticas.proyecciones,
+    icon: "calendar-clock",
+    permiso: PERMISOS.estadisticasProductos.acceso,
+  },
 ];
 
 const usuariosScreens: AdmScreenDef[] = [

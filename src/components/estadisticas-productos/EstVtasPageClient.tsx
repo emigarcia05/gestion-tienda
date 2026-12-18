@@ -66,12 +66,23 @@ import {
   parseClavePeriodoEstPorProd,
 } from "@/lib/estPorProdPeriodo";
 import { useFiltrosConBusqueda } from "@/lib/hooks/useFiltrosConBusqueda";
+import {
+  aniosSimulablesProyeccion,
+  BASES_DATOS_PROYECCION,
+  esBaseDatosProyeccion,
+  mesesDeBaseProyeccion,
+  mesesSimulablesProyeccion,
+  mesSimulableProyeccion,
+  periodosBaseProyeccion,
+  type BaseDatosProyeccionId,
+} from "@/lib/estProyecciones";
 import { cn } from "@/lib/utils";
 import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
 const FILTRO_TODOS = "none";
+const PERIODO_GRAFICO_VACIO: number[] = [];
 const FILTRO_SIN_COLOR = "__SIN_COLOR__";
 const FILTRO_SIN_TERMINACION = "__SIN_TERMINACION__";
 const FILTRO_SIN_PRESENTACION = "__SIN_PRESENTACION__";
@@ -108,6 +119,8 @@ interface Props {
   sucursales: SucursalEstOption[];
   mesActual: number;
   anioActual: number;
+  /** Proyecciones: meses desde el actual y cantidades de la base histórica. */
+  modo?: "ventas" | "proyecciones";
 }
 
 function opcionesOrdenadas(valores: string[]): string[] {
@@ -158,8 +171,11 @@ export default function EstVtasPageClient({
   sucursales,
   mesActual,
   anioActual,
+  modo = "ventas",
 }: Props) {
+  const esProyeccion = modo === "proyecciones";
   const periodoDefault = useMemo(() => {
+    if (esProyeccion) return { mes: mesActual, anio: anioActual };
     const clave = clavePeriodoMasRecienteConVentas(ventas, {
       mes: mesActual,
       anio: anioActual,
@@ -170,7 +186,7 @@ export default function EstVtasPageClient({
         anio: anioActual,
       }
     );
-  }, [ventas, mesActual, anioActual]);
+  }, [esProyeccion, ventas, mesActual, anioActual]);
 
   const [filtMarca, setFiltMarca] = useState<string[]>([]);
   const [filtLinea, setFiltLinea] = useState<string[]>([]);
@@ -182,6 +198,7 @@ export default function EstVtasPageClient({
   const [filtSucursalId, setFiltSucursalId] = useState(FILTRO_TODOS);
   const [filtAnios, setFiltAnios] = useState<number[]>([periodoDefault.anio]);
   const [filtMeses, setFiltMeses] = useState<number[]>([periodoDefault.mes]);
+  const [baseDatos, setBaseDatos] = useState<BaseDatosProyeccionId>("1");
   const [filtUnidad, setFiltUnidad] = useState<EstVtasTipoVista>("unidad");
   const modoUnidad: EstVtasModoUnidad = filtUnidad === "suma" ? "suma" : "unidad";
   const tipoEnConstruccion = esEstVtasTipoEnConstruccion(filtUnidad);
@@ -256,14 +273,21 @@ export default function EstVtasPageClient({
   });
 
   const periodos = useMemo(
-    () => listarPeriodosCargaEstPorProd({ mes: mesActual, anio: anioActual }),
-    [mesActual, anioActual]
+    () =>
+      esProyeccion
+        ? aniosSimulablesProyeccion(anioActual).flatMap((anio) =>
+            MESES_CALENDARIO.filter((m) =>
+              mesSimulableProyeccion(m.valor, [anio], { mes: mesActual, anio: anioActual })
+            ).map((m) => ({ mes: m.valor, anio }))
+          )
+        : listarPeriodosCargaEstPorProd({ mes: mesActual, anio: anioActual }),
+    [esProyeccion, mesActual, anioActual]
   );
 
   const aniosOpciones = useMemo(() => {
     const set = new Set(periodos.map((p) => p.anio));
-    return [...set].sort((a, b) => b - a);
-  }, [periodos]);
+    return [...set].sort((a, b) => (esProyeccion ? a - b : b - a));
+  }, [periodos, esProyeccion]);
 
   const aniosFiltrados = useMemo(
     () =>
@@ -274,10 +298,14 @@ export default function EstVtasPageClient({
     [aniosOpciones, aniosQuery, periodosConVentas]
   );
 
-  const mesesFiltrados = useMemo(
-    () => filterItemsBySelectSearch(MESES_CALENDARIO, mesesQuery, (m) => m.etiqueta),
-    [mesesQuery]
-  );
+  const mesesFiltrados = useMemo(() => {
+    const calendario = esProyeccion
+      ? MESES_CALENDARIO.filter((m) =>
+          mesSimulableProyeccion(m.valor, filtAnios, { mes: mesActual, anio: anioActual })
+        )
+      : MESES_CALENDARIO;
+    return filterItemsBySelectSearch(calendario, mesesQuery, (m) => m.etiqueta);
+  }, [esProyeccion, filtAnios, mesActual, anioActual, mesesQuery]);
 
   const labelAnios = etiquetaAniosSeleccionados(filtAnios);
   const labelMeses = etiquetaMesesSeleccionados(filtMeses);
@@ -290,14 +318,24 @@ export default function EstVtasPageClient({
       toast.info("Dejá al menos un año seleccionado.");
       return;
     }
-    setFiltAnios(
-      tiene
-        ? filtAnios.filter((a) => a !== anioValor)
-        : [...filtAnios, anioValor]
-    );
+    const siguiente = tiene
+      ? filtAnios.filter((a) => a !== anioValor)
+      : [...filtAnios, anioValor];
+    setFiltAnios(siguiente);
+    if (esProyeccion) {
+      setFiltMeses(
+        mesesSimulablesProyeccion(filtMeses, siguiente, { mes: mesActual, anio: anioActual })
+      );
+    }
   }
 
   function toggleMes(mesValor: number) {
+    if (
+      esProyeccion &&
+      !mesSimulableProyeccion(mesValor, filtAnios, { mes: mesActual, anio: anioActual })
+    ) {
+      return;
+    }
     const tiene = filtMeses.includes(mesValor);
     if (tiene && filtMeses.length === 1) {
       toast.info("Dejá al menos un mes seleccionado.");
@@ -435,26 +473,46 @@ export default function EstVtasPageClient({
     qDebounced,
   ]);
 
+  const periodosBase = useMemo(
+    () =>
+      periodosBaseProyeccion(mesesDeBaseProyeccion(baseDatos), {
+        mes: mesActual,
+        anio: anioActual,
+      }),
+    [baseDatos, mesActual, anioActual]
+  );
+  const ventasGrafico = useMemo(
+    () =>
+      esProyeccion
+        ? ventas.filter((venta) =>
+            periodosBase.some((p) => p.mes === venta.mes && p.anio === venta.anio)
+          )
+        : ventas,
+    [esProyeccion, ventas, periodosBase]
+  );
+  const aniosGrafico = esProyeccion ? PERIODO_GRAFICO_VACIO : filtAnios;
+  const mesesGrafico = esProyeccion ? PERIODO_GRAFICO_VACIO : filtMeses;
+
   const desgloseActivo = desglose1 !== "ninguno";
 
   const barrasCategoria1 = useMemo(
     () =>
       agregarUnidadesPorEjeY({
         productosFiltrados: filasFiltradas,
-        ventas,
+        ventasGrafico,
         sucursalId: filtSucursalId,
-        anios: filtAnios,
-        meses: filtMeses,
+        anios: aniosGrafico,
+        meses: mesesGrafico,
         modoUnidad,
         ejeY: dimension1,
         sucursales,
       }),
     [
       filasFiltradas,
-      ventas,
+      ventasGrafico,
       filtSucursalId,
-      filtAnios,
-      filtMeses,
+      aniosGrafico,
+      mesesGrafico,
       modoUnidad,
       dimension1,
       sucursales,
@@ -465,9 +523,9 @@ export default function EstVtasPageClient({
     if (desglose1 === "ninguno") return null;
     return agregarUnidadesPorDobleDimension({
       productosFiltrados: filasFiltradas,
-      ventas,
-      anios: filtAnios,
-      meses: filtMeses,
+      ventasGrafico,
+      anios: aniosGrafico,
+      meses: mesesGrafico,
       modoUnidad,
       dimension: dimension1,
       desglose: desglose1,
@@ -476,9 +534,9 @@ export default function EstVtasPageClient({
   }, [
     desglose1,
     filasFiltradas,
-    ventas,
-    filtAnios,
-    filtMeses,
+    ventasGrafico,
+    aniosGrafico,
+    mesesGrafico,
     modoUnidad,
     dimension1,
     sucursales,
@@ -606,9 +664,9 @@ export default function EstVtasPageClient({
     if (!universoGrafico1 || desglose2Efectivo === "ninguno") return null;
     return agregarUnidadesPorDobleDimension({
       productosFiltrados: filasFiltradas,
-      ventas,
-      anios: filtAnios,
-      meses: filtMeses,
+      ventasGrafico,
+      anios: aniosGrafico,
+      meses: mesesGrafico,
       modoUnidad,
       dimension: dimension2Efectiva,
       desglose: desglose2Efectivo,
@@ -620,9 +678,9 @@ export default function EstVtasPageClient({
     universoGrafico1,
     desglose2Efectivo,
     filasFiltradas,
-    ventas,
-    filtAnios,
-    filtMeses,
+    ventasGrafico,
+    aniosGrafico,
+    mesesGrafico,
     modoUnidad,
     dimension2Efectiva,
     sucursales,
@@ -634,10 +692,10 @@ export default function EstVtasPageClient({
     if (!universoGrafico1 || desglose2Efectivo !== "ninguno") return [];
     return agregarUnidadesPorEjeY({
       productosFiltrados: filasFiltradas,
-      ventas,
+      ventasGrafico,
       sucursalId: sucursalIdEfectiva,
-      anios: filtAnios,
-      meses: filtMeses,
+      anios: aniosGrafico,
+      meses: mesesGrafico,
       modoUnidad,
       ejeY: dimension2Efectiva,
       filtros: filtrosDimensionG1,
@@ -646,10 +704,10 @@ export default function EstVtasPageClient({
   }, [
     universoGrafico1,
     filasFiltradas,
-    ventas,
+    ventasGrafico,
     sucursalIdEfectiva,
-    filtAnios,
-    filtMeses,
+    aniosGrafico,
+    mesesGrafico,
     modoUnidad,
     dimension2Efectiva,
     filtrosDimensionG1,
@@ -752,20 +810,20 @@ export default function EstVtasPageClient({
   const topProductos = useMemo(() => {
     return agregarTopProductos({
       productosFiltrados: filasFiltradas,
-      ventas,
+      ventasGrafico,
       sucursalId: sucursalIdColumna3,
-      anios: filtAnios,
-      meses: filtMeses,
+      anios: aniosGrafico,
+      meses: mesesGrafico,
       modoUnidad,
       filtros: filtrosColumna3,
       topN: 10,
     });
   }, [
     filasFiltradas,
-    ventas,
+    ventasGrafico,
     sucursalIdColumna3,
-    filtAnios,
-    filtMeses,
+    aniosGrafico,
+    mesesGrafico,
     modoUnidad,
     filtrosColumna3,
   ]);
@@ -776,24 +834,25 @@ export default function EstVtasPageClient({
       ? seleccionProductoTop
       : null;
 
-  const periodoTiempo = useMemo(
-    () =>
-      tiempoSigueFiltros
-        ? {
-            anios: filtAnios,
-            meses: filtMeses,
-            mesMarca: filtMeses.length === 1 ? filtMeses[0]! : null,
-          }
-        : ejeTiempo === "meses"
-          ? { anios: [anioActual], meses: [] as number[], mesMarca: mesActual }
-          : { anios: [anioActual], meses: [mesActual], mesMarca: null },
-    [tiempoSigueFiltros, filtAnios, filtMeses, ejeTiempo, anioActual, mesActual]
-  );
+  const periodoTiempo = useMemo(() => {
+    if (esProyeccion) {
+      return { anios: PERIODO_GRAFICO_VACIO, meses: PERIODO_GRAFICO_VACIO, mesMarca: null };
+    }
+    return tiempoSigueFiltros
+      ? {
+          anios: aniosGrafico,
+          meses: mesesGrafico,
+          mesMarca: filtMeses.length === 1 ? filtMeses[0]! : null,
+        }
+      : ejeTiempo === "meses"
+        ? { anios: [anioActual], meses: [] as number[], mesMarca: mesActual }
+        : { anios: [anioActual], meses: [mesActual], mesMarca: null };
+  }, [esProyeccion, tiempoSigueFiltros, aniosGrafico, mesesGrafico, filtMeses, ejeTiempo, anioActual, mesActual]);
 
   const barrasTiempo = useMemo(() => {
     return agregarUnidadesPorEjeTiempo({
       productosFiltrados: filasFiltradas,
-      ventas,
+      ventasGrafico,
       sucursalId: sucursalIdColumna3,
       modoUnidad,
       anios: periodoTiempo.anios,
@@ -807,7 +866,7 @@ export default function EstVtasPageClient({
     });
   }, [
     filasFiltradas,
-    ventas,
+    ventasGrafico,
     sucursalIdColumna3,
     modoUnidad,
     periodoTiempo,
@@ -899,6 +958,7 @@ export default function EstVtasPageClient({
     setFiltSucursalId(FILTRO_TODOS);
     setFiltAnios([periodoDefault.anio]);
     setFiltMeses([periodoDefault.mes]);
+    setBaseDatos("1");
     setFiltUnidad("unidad");
     setQ("");
     setQDebounced("");
@@ -928,8 +988,8 @@ export default function EstVtasPageClient({
 
   return (
     <ClassicFilteredTableLayout
-      title="ESTADÍSTICAS PRODUCTOS"
-      subtitle="Vtas por Prod."
+      title={esProyeccion ? "ESTADÍSTICAS" : "ESTADÍSTICAS PRODUCTOS"}
+      subtitle={esProyeccion ? "Proyecciones" : "Vtas por Prod."}
       contentWidth="full"
       filters={
         <div className="filtros-doble-bloque-compacto">
@@ -1020,7 +1080,7 @@ export default function EstVtasPageClient({
                       )}
                       aria-expanded={mesesOpen}
                       aria-haspopup="listbox"
-                      aria-label="Mes (selección múltiple)"
+                      aria-label={esProyeccion ? "Mes a proyectar (selección múltiple)" : "Mes (selección múltiple)"}
                     >
                       <span className="truncate">{labelMeses}</span>
                       <ChevronDown
@@ -1100,7 +1160,7 @@ export default function EstVtasPageClient({
                       )}
                       aria-expanded={aniosOpen}
                       aria-haspopup="listbox"
-                      aria-label="Año (selección múltiple)"
+                      aria-label={esProyeccion ? "Año a proyectar (selección múltiple)" : "Año (selección múltiple)"}
                     >
                       <span className="truncate">{labelAnios}</span>
                       <ChevronDown
@@ -1150,7 +1210,7 @@ export default function EstVtasPageClient({
                                     aria-label={String(a)}
                                   />
                                   <span>
-                                    {conDatos ? a : `${a} (SIN DATOS)`}
+                                    {esProyeccion || conDatos ? a : `${a} (SIN DATOS)`}
                                   </span>
                                 </label>
                               );
@@ -1162,6 +1222,36 @@ export default function EstVtasPageClient({
                   </div>
                 </FiltroIndividualContainer>
 
+                {esProyeccion ? (
+                  <FiltroIndividualContainer className={FILTER_SELECT_WRAPPER_CLASS}>
+                    <Select
+                      value={baseDatos}
+                      onValueChange={(valor) => {
+                        if (esBaseDatosProyeccion(valor)) setBaseDatos(valor);
+                      }}
+                    >
+                      <SelectTrigger
+                        className="input-filtro-unificado"
+                        aria-label="Base de datos"
+                        title="Meses históricos cerrados de los que salen las cantidades."
+                      >
+                        <SelectValue placeholder="BASE DE DATOS" />
+                      </SelectTrigger>
+                      <SelectContent
+                        position="popper"
+                        side="bottom"
+                        align="start"
+                        className="select-content-filtro"
+                      >
+                        {BASES_DATOS_PROYECCION.map((base) => (
+                          <SelectItem key={base.id} value={base.id}>
+                            {base.etiqueta}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </FiltroIndividualContainer>
+                ) : null}
 
               </FilaFiltrosDesplegables>
             </FilterRowSelection>
@@ -1323,7 +1413,7 @@ export default function EstVtasPageClient({
           onSeleccionarDesglose={
             desgloseActivo ? handleSeleccionarDesglose1 : undefined
           }
-          sinVentasCargadas={ventas.length === 0}
+          sinVentasCargadas={ventasGrafico.length === 0}
           ariaLabelDimension="Dimensión del eje Y — gráfico 1"
           ariaLabelDesglose="Desglose del gráfico 1"
           className="h-full max-h-full min-w-0 flex-1 self-start"
@@ -1351,7 +1441,7 @@ export default function EstVtasPageClient({
           vacioPorDependencia={
             universoGrafico1 ? null : "Elegí una barra en el gráfico 1."
           }
-          sinVentasCargadas={ventas.length === 0}
+          sinVentasCargadas={ventasGrafico.length === 0}
           ariaLabelDimension="Dimensión del eje Y — gráfico 2"
           ariaLabelDesglose="Desglose del gráfico 2"
           className="h-full max-h-full min-w-0 flex-1 self-start"
@@ -1364,7 +1454,7 @@ export default function EstVtasPageClient({
               anio={
                 tiempoSigueFiltros ? (filtAnios.length === 1 ? filtAnios[0]! : null) : anioActual
               }
-              sinVentasCargadas={ventas.length === 0}
+              sinVentasCargadas={ventasGrafico.length === 0}
               ejes={EJES_TIEMPO_VTAS}
               ejeId={ejeTiempo}
               onEjeChange={(id) => {
@@ -1395,7 +1485,7 @@ export default function EstVtasPageClient({
               totalFiltrado={topProductos.totalUnidades}
               seleccionadoCod={seleccionProductoTopValida}
               onSeleccionar={setSeleccionProductoTop}
-              sinVentasCargadas={ventas.length === 0}
+              sinVentasCargadas={ventasGrafico.length === 0}
               accionTitulo={botonCambiarGrafico}
               className="h-full max-h-full w-full min-w-0"
             />
@@ -1409,7 +1499,7 @@ export default function EstVtasPageClient({
               anio={
                 tiempoSigueFiltros ? (filtAnios.length === 1 ? filtAnios[0]! : null) : anioActual
               }
-              sinVentasCargadas={ventas.length === 0}
+              sinVentasCargadas={ventasGrafico.length === 0}
               ejes={EJES_TIEMPO_VTAS}
               ejeId={ejeTiempo}
               onEjeChange={(id) => {
