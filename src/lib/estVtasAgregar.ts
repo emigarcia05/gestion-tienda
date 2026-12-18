@@ -5,13 +5,19 @@ import type {
   EstVtasEjeY,
   EstVtasFiltroDimension,
   EstVtasGrupoDimension,
-  EstVtasModoUnidad,
+  EstVtasModoMedida,
   EstVtasProductoItem,
   EstVtasPuntoMensual,
   EstVtasVentaItem,
 } from "@/lib/estVtasTypes";
 import { esEstVtasEjeY } from "@/lib/estVtasTypes";
 import { parseClavePeriodoEstPorProd } from "@/lib/estPorProdPeriodo";
+
+function factorMedida(prod: EstVtasProductoItem, modo: EstVtasModoMedida): number {
+  if (modo === "suma") return prod.factorLitros ?? 0;
+  if (modo === "ingresos") return prod.factorIngresos ?? 0;
+  return 1;
+}
 
 const FILTRO_TODOS = "none";
 const SIN_PRESENTACION = "SIN PRESENTACION";
@@ -116,7 +122,7 @@ export function agregarUnidadesPorEjeY(params: {
   productosFiltrados: EstVtasProductoItem[];
   ventas: EstVtasVentaItem[];
   sucursalId: string;
-  modoUnidad: EstVtasModoUnidad;
+  modoUnidad: EstVtasModoMedida;
   ejeY: EstVtasDimensionGrafico;
   /** Años seleccionados (multi). Preferir sobre `fechaClave`. */
   anios?: readonly number[];
@@ -158,9 +164,9 @@ export function agregarUnidadesPorEjeY(params: {
     const prod = porCod.get(v.codTienda);
     if (!prod) continue;
 
-    const factor = params.modoUnidad === "suma" ? (prod.factorLitros ?? 0) : 1;
+    const factor = factorMedida(prod, params.modoUnidad);
     const aporte = v.vtasEnUn * factor;
-    if (aporte <= 0) continue;
+    if (params.modoUnidad === "ingresos" ? aporte === 0 : aporte <= 0) continue;
 
     if (params.ejeY === "sucursal") {
       const id = v.sucursalId;
@@ -199,7 +205,7 @@ export function agregarUnidadesPorEjeY(params: {
 export function agregarUnidadesPorSucursal(params: {
   productosFiltrados: EstVtasProductoItem[];
   ventas: EstVtasVentaItem[];
-  modoUnidad: EstVtasModoUnidad;
+  modoUnidad: EstVtasModoMedida;
   filtroPadre: EstVtasFiltroDimension;
   sucursales: readonly { id: string; nombre: string }[];
   anios?: readonly number[];
@@ -226,7 +232,7 @@ export function agregarUnidadesPorSucursal(params: {
     if (!prod) continue;
 
     const etiqueta = nombreSucursal(v.sucursalId, nombrePorId);
-    const factor = params.modoUnidad === "suma" ? (prod.factorLitros ?? 0) : 1;
+    const factor = factorMedida(prod, params.modoUnidad);
     const aporte = v.vtasEnUn * factor;
     totales.set(etiqueta, (totales.get(etiqueta) ?? 0) + aporte);
   }
@@ -247,7 +253,7 @@ export function agregarUnidadesPorSucursal(params: {
 export function agregarUnidadesPorDobleDimension(params: {
   productosFiltrados: EstVtasProductoItem[];
   ventas: EstVtasVentaItem[];
-  modoUnidad: EstVtasModoUnidad;
+  modoUnidad: EstVtasModoMedida;
   dimension: EstVtasDimensionGrafico;
   desglose: EstVtasDimensionGrafico;
   sucursales: readonly { id: string; nombre: string }[];
@@ -305,9 +311,9 @@ export function agregarUnidadesPorDobleDimension(params: {
     const prod = porCod.get(v.codTienda);
     if (!prod) continue;
 
-    const factor = params.modoUnidad === "suma" ? (prod.factorLitros ?? 0) : 1;
+    const factor = factorMedida(prod, params.modoUnidad);
     const aporte = v.vtasEnUn * factor;
-    if (aporte <= 0) continue;
+    if (params.modoUnidad === "ingresos" ? aporte === 0 : aporte <= 0) continue;
 
     const cat = claveYEtiqueta(params.dimension, prod, v.sucursalId);
     const hijo = claveYEtiqueta(params.desglose, prod, v.sucursalId);
@@ -358,7 +364,7 @@ export function agregarUnidadesPorDobleDimension(params: {
 export function agregarUnidadesPorEjeYDesgloseSucursal(params: {
   productosFiltrados: EstVtasProductoItem[];
   ventas: EstVtasVentaItem[];
-  modoUnidad: EstVtasModoUnidad;
+  modoUnidad: EstVtasModoMedida;
   ejeY: EstVtasEjeY;
   sucursales: readonly { id: string; nombre: string }[];
   anios?: readonly number[];
@@ -387,7 +393,7 @@ export function agregarUnidadesMensualesAnio(params: {
   productosFiltrados: EstVtasProductoItem[];
   ventas: EstVtasVentaItem[];
   sucursalId: string;
-  modoUnidad: EstVtasModoUnidad;
+  modoUnidad: EstVtasModoMedida;
   /** @deprecated Preferir `anios`. Un solo año; `null` = todos. */
   anio?: number | null;
   /** Años a incluir (multi). Tiene prioridad sobre `anio` / `fechaClave`. */
@@ -428,7 +434,7 @@ export function agregarUnidadesMensualesAnio(params: {
       if (!prod) continue;
       if (v.mes < 1 || v.mes > 12) continue;
 
-      const factor = params.modoUnidad === "suma" ? (prod.factorLitros ?? 0) : 1;
+      const factor = factorMedida(prod, params.modoUnidad);
       const aporte = v.vtasEnUn * factor;
       totales.set(v.mes, (totales.get(v.mes) ?? 0) + aporte);
     }
@@ -477,7 +483,7 @@ export function agregarUnidadesPorEjeTiempo(
     productosFiltrados: EstVtasProductoItem[];
     ventas: EstVtasVentaItem[];
     sucursalId: string;
-    modoUnidad: EstVtasModoUnidad;
+    modoUnidad: EstVtasModoMedida;
     anios?: readonly number[] | null;
     /** Vacío = todos los meses. */
     meses?: readonly number[] | null;
@@ -524,7 +530,7 @@ export function agregarUnidadesPorEjeTiempo(
       const clave =
         params.eje === "diaSem" ? v.diaSemana : params.eje === "diaMes" ? v.dia : v.mes;
       if (!totales.has(clave)) continue;
-      const factor = params.modoUnidad === "suma" ? (prod.factorLitros ?? 0) : 1;
+      const factor = factorMedida(prod, params.modoUnidad);
       const aporte = v.vtasEnUn * factor;
       totales.set(clave, (totales.get(clave) ?? 0) + aporte);
       if (!params.desglose) continue;
@@ -583,7 +589,7 @@ export function agregarTopProductos(params: {
   productosFiltrados: EstVtasProductoItem[];
   ventas: EstVtasVentaItem[];
   sucursalId: string;
-  modoUnidad: EstVtasModoUnidad;
+  modoUnidad: EstVtasModoMedida;
   anios?: readonly number[];
   meses?: readonly number[];
   /** @deprecated Usar `anios` + `meses`. */
@@ -613,9 +619,9 @@ export function agregarTopProductos(params: {
     const prod = porCod.get(v.codTienda);
     if (!prod) continue;
 
-    const factor = params.modoUnidad === "suma" ? (prod.factorLitros ?? 0) : 1;
+    const factor = factorMedida(prod, params.modoUnidad);
     const aporte = v.vtasEnUn * factor;
-    if (aporte <= 0) continue;
+    if (params.modoUnidad === "ingresos" ? aporte === 0 : aporte <= 0) continue;
 
     totalPeriodo.set(
       v.codTienda,
@@ -652,7 +658,7 @@ export function agregarUnidadesPorVariante(params: {
   productosFiltrados: EstVtasProductoItem[];
   ventas: EstVtasVentaItem[];
   sucursalId: string;
-  modoUnidad: EstVtasModoUnidad;
+  modoUnidad: EstVtasModoMedida;
   anios?: readonly number[];
   meses?: readonly number[];
   fechaClave?: string;

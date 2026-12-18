@@ -2,12 +2,14 @@ import { redirect } from "next/navigation";
 import { GP_ROUTES } from "@/lib/gestionProductosRoutes";
 import { PERMISOS, puede } from "@/lib/permisos";
 import { getRol } from "@/lib/sesion";
+import { dateToIsoYmdArgentina } from "@/lib/fechaArgentina";
 import { mesAnioCalendarioArgentina } from "@/services/finBalGastoMensualBalance.service";
 import { listarSucursalesParaEstPorProd } from "@/services/estPorProd.service";
 import {
   listarProductosEstVtas,
   listarVentasEstVtas,
 } from "@/services/estVtas.service";
+import { listarBaseIngresosProyeccion } from "@/services/estProyeccionIngresos.service";
 import EstVtasPageClient from "@/components/estadisticas-productos/EstVtasPageClient";
 
 export const dynamic = "force-dynamic";
@@ -19,10 +21,12 @@ export default async function ProyeccionesPage() {
   }
 
   const { mes: mesActual, anio: anioActual } = mesAnioCalendarioArgentina();
-  const [filas, ventas, sucursales] = await Promise.all([
+  const diaActual = Number(dateToIsoYmdArgentina(new Date()).slice(8, 10));
+  const [filas, ventas, sucursales, baseIngresos] = await Promise.all([
     listarProductosEstVtas(),
     listarVentasEstVtas(),
     listarSucursalesParaEstPorProd(),
+    listarBaseIngresosProyeccion({ mes: mesActual, anio: anioActual, dia: diaActual }),
   ]);
 
   return (
@@ -34,6 +38,8 @@ export default async function ProyeccionesPage() {
         sucursales={sucursales}
         mesActual={mesActual}
         anioActual={anioActual}
+        diaActual={diaActual}
+        baseIngresos={baseIngresos}
       />
     </div>
   );

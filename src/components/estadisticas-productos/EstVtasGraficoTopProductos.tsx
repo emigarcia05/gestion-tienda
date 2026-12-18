@@ -24,6 +24,8 @@ interface Props {
   sinVentasCargadas?: boolean;
   /** Botón del borde izquierdo de la fila del título (cambia de gráfico). */
   accionTitulo?: ReactNode;
+  /** INGRESOS de Proyecciones: los números son pesos. */
+  enPesos?: boolean;
   className?: string;
 }
 
@@ -47,6 +49,7 @@ export default function EstVtasGraficoTopProductos({
   vacioPorDependencia = null,
   sinVentasCargadas = false,
   accionTitulo,
+  enPesos = false,
   className,
 }: Props) {
   const vacio = filas.length === 0;
@@ -63,7 +66,7 @@ export default function EstVtasGraficoTopProductos({
         "flex min-h-0 min-w-0 flex-col gap-2 rounded-lg border border-border bg-card p-4 shadow-sm",
         className
       )}
-      aria-label="Top 10 productos por unidades vendidas"
+      aria-label={enPesos ? "Top 10 productos por ingresos" : "Top 10 productos por unidades vendidas"}
     >
       <header className="grid w-full shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-y-0.5">
         <div className="flex justify-start">{accionTitulo}</div>
@@ -80,7 +83,9 @@ export default function EstVtasGraficoTopProductos({
               {vacioPorDependencia
                 ? vacioPorDependencia
                 : sinVentasCargadas
-                  ? "No hay unidades vendidas cargadas."
+                  ? enPesos
+                    ? "No hay ingresos para la base."
+                    : "No hay unidades vendidas cargadas."
                   : "No hay ventas para los filtros o el periodo seleccionados. Probá otra fecha con datos cargados."}
             </p>
           </div>

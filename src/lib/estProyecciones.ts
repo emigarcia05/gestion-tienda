@@ -1,42 +1,135 @@
-/** Cuántos meses cerrados, anteriores al mes calendario, alimentan la proyección. */
-export const BASES_DATOS_PROYECCION = [
-  { id: "1", meses: 1, etiqueta: "ULT. MES" },
-  { id: "2", meses: 2, etiqueta: "ULT. 2 MESES" },
-  { id: "3", meses: 3, etiqueta: "ULT. 3 MESES" },
-] as const;
-
-export type BaseDatosProyeccionId = (typeof BASES_DATOS_PROYECCION)[number]["id"];
+import type { EstVtasVentaItem } from "@/lib/estVtasTypes";
 
 /** Años que se pueden simular, desde el año calendario inclusive. */
 export const ANIOS_PROYECCION_ADELANTE = 3;
 
-export function esBaseDatosProyeccion(valor: string): valor is BaseDatosProyeccionId {
-  return BASES_DATOS_PROYECCION.some((base) => base.id === valor);
+export type HoyProyeccion = { mes: number; anio: number; dia: number };
+
+export type TramoBaseProyeccion = { mes: number; anio: number; diaHasta: number };
+
+/** Días del mes civil. Febrero usa 28 o 29. */
+export function diasDelMesProyeccion(anio: number, mes: number): number {
+  return new Date(Date.UTC(anio, mes, 0)).getUTCDate();
 }
 
-export function mesesDeBaseProyeccion(id: BaseDatosProyeccionId): 1 | 2 | 3 {
-  const base = BASES_DATOS_PROYECCION.find((item) => item.id === id);
-  return base?.meses ?? 1;
+function retrocederMes(mes: number, anio: number, pasos: number): { mes: number; anio: number } {
+  let mesCursor = mes;
+  let anioCursor = anio;
+  for (let i = 0; i < pasos; i += 1) {
+    mesCursor -= 1;
+    if (mesCursor < 1) {
+      mesCursor = 12;
+      anioCursor -= 1;
+    }
+  }
+  return { mes: mesCursor, anio: anioCursor };
 }
 
 /**
- * Meses cerrados inmediatamente anteriores a `hoy`, del más reciente al más viejo.
- * En diciembre de 2026, ULT. MES es noviembre de 2026.
+ * Base fija de la proyección: el mes en curso hasta el día de hoy
+ * y los dos meses anteriores completos.
+ * En diciembre, son diciembre (hasta hoy), noviembre y octubre.
  */
-export function periodosBaseProyeccion(
-  meses: 1 | 2 | 3,
+export function tramosBaseProyeccion(hoy: HoyProyeccion): TramoBaseProyeccion[] {
+  const diasCurso = diasDelMesProyeccion(hoy.anio, hoy.mes);
+  const dia = Math.min(Math.max(Math.trunc(hoy.dia), 1), diasCurso);
+  const uno = retrocederMes(hoy.mes, hoy.anio, 1);
+  const dos = retrocederMes(hoy.mes, hoy.anio, 2);
+  return [
+    { mes: hoy.mes, anio: hoy.anio, diaHasta: dia },
+    { mes: uno.mes, anio: uno.anio, diaHasta: diasDelMesProyeccion(uno.anio, uno.mes) },
+    { mes: dos.mes, anio: dos.anio, diaHasta: diasDelMesProyeccion(dos.anio, dos.mes) },
+  ];
+}
+
+/**
+ * Meses equivalentes de la base. Los dos meses cerrados valen 1 cada uno.
+ * El mes en curso vale la fracción de días ya transcurridos.
+ */
+export function mesesEquivalentesBaseProyeccion(hoy: HoyProyeccion): number {
+  const curso = tramosBaseProyeccion(hoy)[0];
+  if (!curso) return 2;
+  return 2 + curso.diaHasta / diasDelMesProyeccion(curso.anio, curso.mes);
+}
+
+/** Pares año × mes elegidos que no son anteriores al mes calendario. */
+export function destinosProyeccion(
+  anios: readonly number[],
+  meses: readonly number[],
   hoy: { mes: number; anio: number }
 ): { mes: number; anio: number }[] {
   const out: { mes: number; anio: number }[] = [];
-  let mes = hoy.mes;
-  let anio = hoy.anio;
-  for (let i = 0; i < meses; i += 1) {
-    mes -= 1;
-    if (mes < 1) {
-      mes = 12;
-      anio -= 1;
+  for (const anio of anios) {
+    for (const mes of meses) {
+      if (anio > hoy.anio || (anio === hoy.anio && mes >= hoy.mes)) {
+        out.push({ mes, anio });
+      }
     }
-    out.push({ mes, anio });
+  }
+  return out;
+}
+
+function ventaEnBase(venta: EstVtasVentaItem, tramos: readonly TramoBaseProyeccion[]): boolean {
+  return tramos.some(
+    (tramo) =>
+      tramo.anio === venta.anio &&
+      tramo.mes === venta.mes &&
+      venta.dia >= 1 &&
+      venta.dia <= tramo.diaHasta
+  );
+}
+
+/**
+ * Cada mes destino recibe el promedio mensual de la base.
+ * El mes en curso entra solo por los días ya transcurridos.
+ * Dentro del mes, ese promedio se reparte parejo en cada día.
+ */
+export function proyectarVentasEst(params: {
+  ventas: readonly EstVtasVentaItem[];
+  hoy: HoyProyeccion;
+  destinos: readonly { mes: number; anio: number }[];
+}): EstVtasVentaItem[] {
+  if (params.destinos.length === 0) return [];
+  const tramos = tramosBaseProyeccion(params.hoy);
+  const mesesEquivalentes = mesesEquivalentesBaseProyeccion(params.hoy);
+  if (!(mesesEquivalentes > 0)) return [];
+
+  const tasas = new Map<string, { sucursalId: string; codTienda: string; unidades: number }>();
+  for (const venta of params.ventas) {
+    if (!ventaEnBase(venta, tramos)) continue;
+    const key = `${venta.sucursalId}|${venta.codTienda}`;
+    const prev = tasas.get(key);
+    if (prev) prev.unidades += venta.vtasEnUn;
+    else {
+      tasas.set(key, {
+        sucursalId: venta.sucursalId,
+        codTienda: venta.codTienda,
+        unidades: venta.vtasEnUn,
+      });
+    }
+  }
+
+  const out: EstVtasVentaItem[] = [];
+  for (const destino of params.destinos) {
+    const diasMes = diasDelMesProyeccion(destino.anio, destino.mes);
+    if (diasMes <= 0) continue;
+    for (const tasa of tasas.values()) {
+      const promedio = tasa.unidades / mesesEquivalentes;
+      if (promedio === 0) continue;
+      const porDia = promedio / diasMes;
+      for (let dia = 1; dia <= diasMes; dia += 1) {
+        const dow = new Date(Date.UTC(destino.anio, destino.mes - 1, dia)).getUTCDay();
+        out.push({
+          sucursalId: tasa.sucursalId,
+          codTienda: tasa.codTienda,
+          anio: destino.anio,
+          mes: destino.mes,
+          dia,
+          diaSemana: dow === 0 ? 7 : dow,
+          vtasEnUn: porDia,
+        });
+      }
+    }
   }
   return out;
 }

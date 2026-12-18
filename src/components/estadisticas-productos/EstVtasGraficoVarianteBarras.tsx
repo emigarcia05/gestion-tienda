@@ -61,6 +61,8 @@ interface Props {
   onDesgloseChange?: (desglose: EstVtasDesglose) => void;
   /** Aria del Select de desglose. */
   ariaLabelDesglose?: string;
+  /** INGRESOS de Proyecciones: la columna muestra pesos, no unidades. */
+  enPesos?: boolean;
   className?: string;
 }
 
@@ -70,10 +72,11 @@ const EST_VTAS_FILA_GRID_CLASS =
 const EST_VTAS_VALORES_WRAP_CLASS =
   "flex shrink-0 items-center justify-end gap-1";
 const EST_VTAS_COL_UN_CLASS = "w-10 text-center leading-none tabular-nums";
+const EST_VTAS_COL_PESOS_CLASS = "w-[5.5rem] text-center leading-none tabular-nums";
 const EST_VTAS_COL_PCT_CLASS = "w-9 text-center leading-none tabular-nums";
 
 /** Encabezados Un. / % alineados a las columnas de valor (sticky sobre el scroll). */
-function renderEncabezadosUnPct() {
+function renderEncabezadosUnPct(enPesos = false) {
   return (
     <div
       className={cn(
@@ -88,11 +91,11 @@ function renderEncabezadosUnPct() {
         <span className={EST_VTAS_VALORES_WRAP_CLASS}>
           <span
             className={cn(
-              EST_VTAS_COL_UN_CLASS,
+              enPesos ? EST_VTAS_COL_PESOS_CLASS : EST_VTAS_COL_UN_CLASS,
               "text-[9px] font-bold uppercase tracking-wide text-foreground"
             )}
           >
-            Un.
+            {enPesos ? "$" : "Un."}
           </span>
           <span
             className={cn(
@@ -109,12 +112,15 @@ function renderEncabezadosUnPct() {
 }
 
 /** Un. + participación (sin sufijo `%`: va en el encabezado de columna). */
-function renderValorConPct(unidades: number, totalFiltrado: number) {
+function renderValorConPct(unidades: number, totalFiltrado: number, enPesos = false) {
   const pct = fmtPctParticipacion(unidades, totalFiltrado, false);
   return (
     <span className={EST_VTAS_VALORES_WRAP_CLASS}>
       <span
-        className={cn(EST_VTAS_COL_UN_CLASS, "text-[11px] text-foreground")}
+        className={cn(
+          enPesos ? EST_VTAS_COL_PESOS_CLASS : EST_VTAS_COL_UN_CLASS,
+          "text-[11px] text-foreground"
+        )}
       >
         {fmtNumero(unidades)}
       </span>
@@ -130,10 +136,12 @@ function renderValorConPct(unidades: number, totalFiltrado: number) {
 function ariaUnidadesConPct(
   unidades: number,
   totalFiltrado: number,
-  prefijo: string
+  prefijo: string,
+  enPesos = false
 ): string {
   const pct = fmtPctParticipacion(unidades, totalFiltrado);
-  const base = `${prefijo}: ${fmtNumero(unidades)} unidades vendidas`;
+  const medida = enPesos ? "pesos" : "unidades vendidas";
+  const base = `${prefijo}: ${fmtNumero(unidades)} ${medida}`;
   return pct ? `${base} (${pct})` : base;
 }
 
@@ -206,6 +214,7 @@ export default function EstVtasGraficoVarianteBarras({
   desglose = "ninguno",
   onDesgloseChange,
   ariaLabelDesglose = "Desglose",
+  enPesos = false,
   className,
 }: Props) {
   const [orden, setOrden] = useState<OrdenBarrasVtas>("mayor");
@@ -419,12 +428,14 @@ export default function EstVtasGraficoVarianteBarras({
               {vacioPorDependencia
                 ? vacioPorDependencia
                 : sinVentasCargadas
-                  ? "No hay unidades vendidas cargadas."
+                  ? enPesos
+                    ? "No hay ingresos para la base."
+                    : "No hay unidades vendidas cargadas."
                   : "No hay ventas para los filtros o el periodo seleccionados. Probá otra fecha con datos cargados."}
             </p>
           ) : (
             <>
-              {renderEncabezadosUnPct()}
+              {renderEncabezadosUnPct(enPesos)}
               {modoGrupos && gruposOrdenados ? (
             <div className="flex flex-col py-0.5">
               {gruposOrdenados.map((g) => {
@@ -462,7 +473,8 @@ export default function EstVtasGraficoVarianteBarras({
                             aria-label={ariaUnidadesConPct(
                               g.unidades,
                               totalFiltrado,
-                              g.etiqueta
+                              g.etiqueta,
+                              enPesos
                             )}
                             title={titleUnidadesConPct(
                               g.etiqueta,
@@ -486,7 +498,8 @@ export default function EstVtasGraficoVarianteBarras({
                             aria-label={ariaUnidadesConPct(
                               g.unidades,
                               totalFiltrado,
-                              g.etiqueta
+                              g.etiqueta,
+                              enPesos
                             )}
                             title={titleUnidadesConPct(
                               g.etiqueta,
@@ -497,7 +510,7 @@ export default function EstVtasGraficoVarianteBarras({
                             {pistaPadre}
                           </div>
                         )}
-                        {renderValorConPct(g.unidades, totalFiltrado)}
+                        {renderValorConPct(g.unidades, totalFiltrado, enPesos)}
                       </div>
                     </div>
                     {g.hijos.map((h) => {
@@ -539,7 +552,8 @@ export default function EstVtasGraficoVarianteBarras({
                                 aria-label={ariaUnidadesConPct(
                                   h.unidades,
                                   totalFiltrado,
-                                  `${g.etiqueta}, ${h.etiqueta}`
+                                  `${g.etiqueta}, ${h.etiqueta}`,
+                                  enPesos
                                 )}
                                 title={tituloHijo}
                                 onClick={() =>
@@ -566,14 +580,15 @@ export default function EstVtasGraficoVarianteBarras({
                                 aria-label={ariaUnidadesConPct(
                                   h.unidades,
                                   totalFiltrado,
-                                  `${g.etiqueta}, ${h.etiqueta}`
+                                  `${g.etiqueta}, ${h.etiqueta}`,
+                                  enPesos
                                 )}
                                 title={tituloHijo}
                               >
                                 {pista}
                               </div>
                             )}
-                            {renderValorConPct(h.unidades, totalFiltrado)}
+                            {renderValorConPct(h.unidades, totalFiltrado, enPesos)}
                           </div>
                         </div>
                       );
@@ -612,7 +627,8 @@ export default function EstVtasGraficoVarianteBarras({
                           aria-label={ariaUnidadesConPct(
                             b.unidades,
                             totalFiltrado,
-                            b.etiqueta
+                            b.etiqueta,
+                            enPesos
                           )}
                           onClick={() => handleBarraPlanaClick(b.etiqueta)}
                           className={cn(
@@ -631,14 +647,15 @@ export default function EstVtasGraficoVarianteBarras({
                           aria-label={ariaUnidadesConPct(
                             b.unidades,
                             totalFiltrado,
-                            b.etiqueta
+                            b.etiqueta,
+                            enPesos
                           )}
                         >
                           {pista}
                         </div>
                       )}
 
-                      {renderValorConPct(b.unidades, totalFiltrado)}
+                      {renderValorConPct(b.unidades, totalFiltrado, enPesos)}
                     </div>
                   </div>
                 );
