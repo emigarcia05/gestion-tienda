@@ -79,23 +79,27 @@ function ventaEnBase(venta: EstVtasVentaItem, tramos: readonly TramoBaseProyecci
   );
 }
 
+export type PromedioMensualProyeccion = {
+  sucursalId: string;
+  codTienda: string;
+  promedioMensual: number;
+};
+
 /**
- * Cada mes destino recibe el promedio mensual de la base.
- * El mes en curso entra solo por los días ya transcurridos.
- * Dentro del mes, ese promedio se reparte parejo en cada día.
+ * Único cálculo del promedio mensual de Proyecciones.
+ * Unidades de la base (mes en curso hasta hoy + dos meses completos)
+ * divididas por los meses equivalentes. Pedido a Fábrica usa este mismo promedio.
  */
-export function proyectarVentasEst(params: {
-  ventas: readonly EstVtasVentaItem[];
-  hoy: HoyProyeccion;
-  destinos: readonly { mes: number; anio: number }[];
-}): EstVtasVentaItem[] {
-  if (params.destinos.length === 0) return [];
-  const tramos = tramosBaseProyeccion(params.hoy);
-  const mesesEquivalentes = mesesEquivalentesBaseProyeccion(params.hoy);
+export function promediosMensualesProyeccion(
+  ventas: readonly EstVtasVentaItem[],
+  hoy: HoyProyeccion
+): PromedioMensualProyeccion[] {
+  const tramos = tramosBaseProyeccion(hoy);
+  const mesesEquivalentes = mesesEquivalentesBaseProyeccion(hoy);
   if (!(mesesEquivalentes > 0)) return [];
 
   const tasas = new Map<string, { sucursalId: string; codTienda: string; unidades: number }>();
-  for (const venta of params.ventas) {
+  for (const venta of ventas) {
     if (!ventaEnBase(venta, tramos)) continue;
     const key = `${venta.sucursalId}|${venta.codTienda}`;
     const prev = tasas.get(key);
@@ -109,14 +113,58 @@ export function proyectarVentasEst(params: {
     }
   }
 
+  const out: PromedioMensualProyeccion[] = [];
+  for (const tasa of tasas.values()) {
+    const promedioMensual = tasa.unidades / mesesEquivalentes;
+    if (promedioMensual === 0) continue;
+    out.push({
+      sucursalId: tasa.sucursalId,
+      codTienda: tasa.codTienda,
+      promedioMensual,
+    });
+  }
+  return out;
+}
+
+/**
+ * Promedio diario de un mes: el promedio mensual repartido en cada día del calendario.
+ * Pedido a Fábrica usa el mes en curso como referencia.
+ */
+export function promedioDiarioProyeccion(
+  promedioMensual: number,
+  anio: number,
+  mes: number
+): number {
+  const diasMes = diasDelMesProyeccion(anio, mes);
+  if (!(diasMes > 0) || !Number.isFinite(promedioMensual)) return 0;
+  return promedioMensual / diasMes;
+}
+
+/**
+ * Cada mes destino recibe el promedio mensual de la base.
+ * El mes en curso entra solo por los días ya transcurridos.
+ * Dentro del mes, ese promedio se reparte parejo en cada día.
+ */
+export function proyectarVentasEst(params: {
+  ventas: readonly EstVtasVentaItem[];
+  hoy: HoyProyeccion;
+  destinos: readonly { mes: number; anio: number }[];
+}): EstVtasVentaItem[] {
+  if (params.destinos.length === 0) return [];
+  const promedios = promediosMensualesProyeccion(params.ventas, params.hoy);
+  if (promedios.length === 0) return [];
+
   const out: EstVtasVentaItem[] = [];
   for (const destino of params.destinos) {
     const diasMes = diasDelMesProyeccion(destino.anio, destino.mes);
     if (diasMes <= 0) continue;
-    for (const tasa of tasas.values()) {
-      const promedio = tasa.unidades / mesesEquivalentes;
-      if (promedio === 0) continue;
-      const porDia = promedio / diasMes;
+    for (const tasa of promedios) {
+      const porDia = promedioDiarioProyeccion(
+        tasa.promedioMensual,
+        destino.anio,
+        destino.mes
+      );
+      if (porDia === 0) continue;
       for (let dia = 1; dia <= diasMes; dia += 1) {
         const dow = new Date(Date.UTC(destino.anio, destino.mes - 1, dia)).getUTCDay();
         out.push({

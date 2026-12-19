@@ -1,8 +1,8 @@
 /**
- * Cálculo de **PROM. VTA.** (Pedido A Fáb.).
- *
- * Ventas de los **2 meses calendario completos** anteriores al mes actual (AR),
- * divididas por **48** (24 días de venta × 2 meses) y redondeadas a **1 decimal**.
+ * Cobertura de Pedido A Fáb. (fechas, stock y cant. sugerida).
+ * El promedio diario sale de `promediosMensualesProyeccion`: el mismo promedio
+ * mensual de Proyecciones, dividido por los días del mes en curso.
+ * Cada día del calendario cuenta como día de venta.
  */
 
 import {
@@ -10,63 +10,13 @@ import {
   dateToIsoYmdArgentina,
   diasNumericosAcreditacionMenosHoyArgentina,
 } from "@/lib/fechaArgentina";
-import { etiquetaMesEstPorProd } from "@/lib/estPorProdPeriodo";
 import type { ReposicionFormaPedidoFabrica } from "@/lib/validations/reposicion";
-
-/** Días de venta contables (hábiles) por mes. */
-export const PEDIDO_A_FABRICA_DIAS_VENTA_POR_MES = 24;
-
-/**
- * Días calendario de referencia por mes.
- * **TIEMPO STOCKEO** se carga en calendario: 30 calendario = 24 hábiles.
- */
-export const PEDIDO_A_FABRICA_DIAS_CALENDARIO_POR_MES = 30;
-
-/** Cantidad de meses previos completos que entran en el promedio. */
-export const PEDIDO_A_FABRICA_MESES_PROM_VTA = 2;
-
-/** Denominador fijo: 24 × 2 = 48. */
-export const PEDIDO_A_FABRICA_DIAS_PROM_VTA =
-  PEDIDO_A_FABRICA_DIAS_VENTA_POR_MES * PEDIDO_A_FABRICA_MESES_PROM_VTA;
 
 /** STOCK / UN. ACT.: cada sucursal es depósito. */
 export function sucursalPedidoAFabricaTieneDeposito(_s: {
   idDeposito: number | null;
 }): boolean {
   return true;
-}
-
-export type PeriodoMesAnio = { mes: number; anio: number };
-
-export function mesAnioActualArgentinaPedidoAFabrica(
-  ahora: Date = new Date()
-): PeriodoMesAnio {
-  const ymd = dateToIsoYmdArgentina(ahora);
-  const [y, m] = ymd.split("-").map(Number);
-  return { mes: m!, anio: y! };
-}
-
-export function mesAnteriorPeriodo(periodo: PeriodoMesAnio): PeriodoMesAnio {
-  if (periodo.mes <= 1) return { mes: 12, anio: periodo.anio - 1 };
-  return { mes: periodo.mes - 1, anio: periodo.anio };
-}
-
-/**
- * Los 2 meses completos previos al mes calendario actual (AR).
- * Ej.: en agosto → junio (anterior) y julio (reciente).
- */
-export function periodosUltimosDosMesesCompletos(
-  ahora: Date = new Date()
-): { anterior: PeriodoMesAnio; reciente: PeriodoMesAnio; actual: PeriodoMesAnio } {
-  const actual = mesAnioActualArgentinaPedidoAFabrica(ahora);
-  const reciente = mesAnteriorPeriodo(actual);
-  const anterior = mesAnteriorPeriodo(reciente);
-  return { anterior, reciente, actual };
-}
-
-/** Etiqueta legible: «Junio 2026». */
-export function etiquetaPeriodoMesAnio(p: PeriodoMesAnio): string {
-  return `${etiquetaMesEstPorProd(p.mes)} ${p.anio}`;
 }
 
 /** Normaliza `YYYY-MM-DD` de FECHA PEDIDO; vacío/inválido → hoy (AR). */
@@ -113,20 +63,6 @@ export function calcularDiasProvisionHastaLlegadaPedidoAFabrica(
 }
 
 /**
- * Convierte días **calendario** (input TIEMPO STOCKEO) a días **hábiles de venta**.
- * 30 calendario = 24 hábiles.
- */
-export function diasHabilesVentaDesdeCalendarioPedidoAFabrica(
-  diasCalendario: number
-): number {
-  if (!Number.isFinite(diasCalendario) || diasCalendario <= 0) return 0;
-  return (
-    (diasCalendario * PEDIDO_A_FABRICA_DIAS_VENTA_POR_MES) /
-    PEDIDO_A_FABRICA_DIAS_CALENDARIO_POR_MES
-  );
-}
-
-/**
  * Fecha Stockeo = Fecha Llegada + Tiempo Stockeo (días **calendario**).
  * `null` si no hay Tiempo Stockeo válido.
  */
@@ -149,18 +85,9 @@ export function calcularFechaStockeoPedidoIso(
   return addDaysToIsoYmdArgentina(llegada, Math.trunc(tiempoStockeo));
 }
 
-/** Redondeo half-up a 1 decimal (1,35 → 1,4; 0,83 → 0,8). */
+/** Redondeo half-up a 1 decimal, solo para mostrar PROM. VTA. */
 export function redondearPromVtaUnDecimal(n: number): number {
   return Math.round(n * 10) / 10;
-}
-
-/**
- * Promedio diario: total vendido en los 2 meses / 48, redondeo a **1 decimal**.
- * Ej.: 65/48 ≈ 1,35 → 1,4; 40/48 ≈ 0,83 → 0,8; 96/48 → 2.
- */
-export function calcularPromVtaDiariaDesdeTotal(totalDosMeses: number): number {
-  if (!Number.isFinite(totalDosMeses) || totalDosMeses <= 0) return 0;
-  return redondearPromVtaUnDecimal(totalDosMeses / PEDIDO_A_FABRICA_DIAS_PROM_VTA);
 }
 
 /**
@@ -184,7 +111,7 @@ export function calcularStockEnDiasPedidoAFabrica(
 }
 
 /**
- * Stock proyectado al llegar el pedido: stock − (entrega × prom).
+ * Stock proyectado al llegar el pedido: stock − (días hasta la llegada × prom).
  * No requiere **TIEMPO STOCKEO**. `null` si no hay stock numérico.
  */
 export function calcularStockAFechaLlegadaPedidoAFabrica(
@@ -248,11 +175,14 @@ export type InputsCantSugeridaPedidoAFabrica = {
   stockActual: number;
   /** Promedio de venta diario total (suma sucursales). */
   promVtaTotal: number;
-  /** Días de entrega del proveedor (`tiempo_entrega_en_dias`); null/undefined → 0. */
+  /**
+   * Días calendario desde hoy hasta la llegada del pedido.
+   * null/undefined → 0.
+   */
   tiempoEntregaEnDias: number | null | undefined;
   /**
    * Días **calendario** del filtro **TIEMPO STOCKEO**.
-   * En cantidad se convierten a hábiles (30 → 24). null/undefined/negativo → sin cálculo.
+   * Cada día cuenta como día de venta. null/undefined/negativo → sin cálculo.
    */
   tiempoStockeo: number | null | undefined;
 };
@@ -260,7 +190,7 @@ export type InputsCantSugeridaPedidoAFabrica = {
 export type ResultadoCantSugeridaPedidoAFabrica = {
   /** Stock proyectado al llegar el pedido: stock − (entrega × prom). */
   stockAFechaLlegadaPedido: number;
-  /** Cobertura deseada al stockear: días hábiles de stockeo × prom. */
+  /** Cobertura deseada al stockear: días calendario de stockeo × prom. */
   stockParaTiempoStockeo: number;
   /**
    * Cantidad cruda (≥ 0, sin redondeo de forma).
@@ -274,8 +204,8 @@ export type ResultadoCantSugeridaPedidoAFabrica = {
  *
  * - Fecha Llegada Pedido = FECHA PEDIDO + `tiempo_entrega_en_dias`
  * - Fecha Stockeo = Fecha Llegada + Tiempo Stockeo (calendario)
- * - Stock a Fecha Llegada = Stock Actual − (entrega × prom vta. total)
- * - Stock Para Tiempo Stockeo = (Tiempo Stockeo × 24 / 30) × prom vta. total
+ * - Stock a Fecha Llegada = Stock Actual − (días hasta la llegada × prom vta. total)
+ * - Stock Para Tiempo Stockeo = Tiempo Stockeo × prom vta. total
  */
 export function calcularCantSugeridaPedidoAFabrica(
   input: InputsCantSugeridaPedidoAFabrica
@@ -294,8 +224,6 @@ export function calcularCantSugeridaPedidoAFabrica(
   }
 
   const stockeoCalendario = Math.max(0, tiempoStockeo);
-  const stockeoHabiles =
-    diasHabilesVentaDesdeCalendarioPedidoAFabrica(stockeoCalendario);
   const prom = Math.max(0, promVtaTotal);
   const stockAFechaLlegadaPedido =
     calcularStockAFechaLlegadaPedidoAFabrica(
@@ -303,7 +231,7 @@ export function calcularCantSugeridaPedidoAFabrica(
       promVtaTotal,
       tiempoEntregaEnDias
     ) ?? 0;
-  const stockParaTiempoStockeo = stockeoHabiles * prom;
+  const stockParaTiempoStockeo = stockeoCalendario * prom;
 
   const crudo =
     stockAFechaLlegadaPedido <= 0

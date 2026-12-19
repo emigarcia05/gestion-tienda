@@ -18,6 +18,13 @@ import {
   claveSaldoStock,
 } from "@/services/stockMovimientos.service";
 import type { ReposicionFormaPedidoFabrica } from "@/lib/validations/reposicion";
+import { dateToIsoYmdArgentina } from "@/lib/fechaArgentina";
+import {
+  promedioDiarioProyeccion,
+  promediosMensualesProyeccion,
+  type HoyProyeccion,
+} from "@/lib/estProyecciones";
+import { listarVentasEstVtas } from "@/services/estVtas.service";
 
 export type SucursalPedidoAFabrica = {
   id: string;
@@ -31,7 +38,8 @@ export type DatosSucursalProductoPedidoAFabrica = {
   /** Saldo `stock_movimientos`; `null` sin vínculo. */
   stockActual: number | null;
   /**
-   * Promedio diario de venta. Queda `null`: la tabla `est_por_prod` se eliminó con Carga de Datos.
+   * Promedio diario de venta: promedio mensual de Proyecciones / días del mes en curso.
+   * `null` sin vínculo a tienda.
    */
   promVta: number | null;
 };
@@ -125,14 +133,34 @@ function emptyPorSucursal(
   return out;
 }
 
+function hoyProyeccionArgentina(ahora: Date = new Date()): HoyProyeccion {
+  const iso = dateToIsoYmdArgentina(ahora);
+  const [anio, mes, dia] = iso.split("-").map(Number);
+  return { anio: anio ?? 0, mes: mes ?? 0, dia: dia ?? 1 };
+}
+
 /**
- * PROM. VTA. diario. Vacío: `est_por_prod` se eliminó con Carga de Datos.
+ * PROM. VTA. diario por `codTienda` + sucursal.
+ * Usa el mismo promedio mensual que Proyecciones y lo divide por los días del mes en curso.
  */
 async function buildMapPromVtaDiaria(
-  _codTiendas: string[],
-  _sucursalIds: string[]
+  codTiendas: string[],
+  sucursalIds: string[]
 ): Promise<Map<string, number>> {
-  return new Map();
+  const out = new Map<string, number>();
+  if (codTiendas.length === 0 || sucursalIds.length === 0) return out;
+
+  const hoy = hoyProyeccionArgentina();
+  const ventas = await listarVentasEstVtas();
+  const codSet = new Set(codTiendas);
+  const sucSet = new Set(sucursalIds);
+
+  for (const fila of promediosMensualesProyeccion(ventas, hoy)) {
+    if (!codSet.has(fila.codTienda) || !sucSet.has(fila.sucursalId)) continue;
+    const diario = promedioDiarioProyeccion(fila.promedioMensual, hoy.anio, hoy.mes);
+    out.set(`${fila.codTienda}\0${fila.sucursalId}`, diario);
+  }
+  return out;
 }
 
 /** Búsqueda por descripción tienda (vínculo) o descripción proveedor. */

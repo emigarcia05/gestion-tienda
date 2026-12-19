@@ -6,8 +6,6 @@ import { Dialog } from "@/components/ui/dialog";
 import AppModal from "@/components/shared/AppModal";
 import { formatIsoYmdDdMmYyyyArgentina } from "@/lib/fechaArgentina";
 import {
-  PEDIDO_A_FABRICA_DIAS_CALENDARIO_POR_MES,
-  PEDIDO_A_FABRICA_DIAS_VENTA_POR_MES,
   calcularFechaLlegadaPedidoIso,
   calcularFechaStockeoPedidoIso,
   normalizarFechaPedidoPedidoAFabrica,
@@ -76,8 +74,12 @@ export default function InfoPromedioPedidoAFabricaModal({
               PROM. VTA.
             </h3>
             <p className="rounded-md border border-border bg-muted/40 px-3 py-2 text-xs">
-              PROM. VTA. queda vacío. Se eliminó la tabla de unidades vendidas por
-              sucursal (`est_por_prod`) junto con Carga de Datos.
+              PROM. VTA. es el promedio diario de Proyecciones. La base es el mes
+              en curso hasta hoy y los dos meses anteriores completos. El promedio
+              mensual es esa suma dividida por 2 + día/días del mes. El promedio
+              diario es ese promedio mensual dividido por los días del mes en
+              curso. Cada día del calendario cuenta como día de venta. El detalle
+              muestra 1 decimal; CANT. SUG. usa el promedio sin redondear.
             </p>
           </section>
 
@@ -163,23 +165,11 @@ export default function InfoPromedioPedidoAFabricaModal({
               />
               <FormulaLine
                 left="Tiempo Stockeo"
-                right={
-                  <>
-                    días calendario (filtro TIEMPO STOCKEO).{" "}
-                    {PEDIDO_A_FABRICA_DIAS_CALENDARIO_POR_MES} calendario ={" "}
-                    {PEDIDO_A_FABRICA_DIAS_VENTA_POR_MES} hábiles de venta
-                  </>
-                }
+                right="días calendario (filtro TIEMPO STOCKEO). Cada día cuenta como día de venta"
               />
               <FormulaLine
                 left="Stock Para Tiempo Stockeo"
-                right={
-                  <>
-                    (Tiempo Stockeo × {PEDIDO_A_FABRICA_DIAS_VENTA_POR_MES} /{" "}
-                    {PEDIDO_A_FABRICA_DIAS_CALENDARIO_POR_MES}) × Prom. Vta.
-                    total
-                  </>
-                }
+                right="Tiempo Stockeo × Prom. Vta. total"
               />
             </ul>
             <div className="flex flex-col gap-1">

@@ -27,7 +27,6 @@ import {
   calcularDiasProvisionHastaLlegadaPedidoAFabrica,
   calcularStockAFechaLlegadaPedidoAFabrica,
   esStockQuebradoPedidoAFabrica,
-  redondearPromVtaUnDecimal,
   resolverCantSugeridaPedidoAFabrica,
   sucursalPedidoAFabricaTieneDeposito,
   cantPedidaPedidoAFabricaEsPositiva,
@@ -121,7 +120,7 @@ export function totalPorSucursalesPedidoAFabrica(
   }
   return {
     stockActual: tieneStock ? stock : null,
-    promVta: tieneProm ? redondearPromVtaUnDecimal(prom) : null,
+    promVta: tieneProm ? prom : null,
   };
 }
 
@@ -322,11 +321,16 @@ export default function TablaPedidoAFabrica({
                 const promVtaTotal = total.promVta;
                 const formaPedir =
                   formaPedirByCodExt[p.codExt] ?? "UNIDADES_FIJAS";
+                const diasProvisionHastaLlegada =
+                  calcularDiasProvisionHastaLlegadaPedidoAFabrica(
+                    fechaPedidoIso,
+                    tiempoEntregaEnDias
+                  );
                 const cantSugerida = resolverCantSugeridaPedidoAFabrica(
                   {
                     stockActual: stockUnidades ?? 0,
                     promVtaTotal: promVtaTotal ?? 0,
-                    tiempoEntregaEnDias,
+                    tiempoEntregaEnDias: diasProvisionHastaLlegada,
                     tiempoStockeo,
                   },
                   formaPedir,
