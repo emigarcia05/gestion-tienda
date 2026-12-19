@@ -470,8 +470,76 @@ export type BarraUnidadesTiempo = {
   etiqueta: string;
   valor: number;
   marcado: boolean;
-  hijos?: { id: string; etiqueta: string; valor: number }[];
+  /** Parte histórica de la barra. En Proyecciones, el resto es `proyectado`. */
+  historico?: number;
+  proyectado?: number;
+  hijos?: {
+    id: string;
+    etiqueta: string;
+    valor: number;
+    historico?: number;
+    proyectado?: number;
+  }[];
 };
+
+/**
+ * Junta la serie histórica con la proyectada.
+ * El valor de la barra es la suma de las dos partes.
+ */
+export function combinarBarrasHistoricoProyectado(
+  historico: readonly BarraUnidadesTiempo[],
+  proyectado: readonly BarraUnidadesTiempo[]
+): BarraUnidadesTiempo[] {
+  const proyectadoPorClave = new Map(proyectado.map((barra) => [barra.clave, barra]));
+  const claves = new Set<number>();
+  const orden: BarraUnidadesTiempo[] = [];
+  for (const barra of historico) {
+    claves.add(barra.clave);
+    orden.push(barra);
+  }
+  for (const barra of proyectado) {
+    if (claves.has(barra.clave)) continue;
+    orden.push(barra);
+  }
+
+  return orden.map((base) => {
+    const hist = historico.find((barra) => barra.clave === base.clave);
+    const proy = proyectadoPorClave.get(base.clave);
+    const historicoValor = hist?.valor ?? 0;
+    const proyectadoValor = proy?.valor ?? 0;
+    const ids = new Set<string>();
+    const hijosHist = hist?.hijos ?? [];
+    const hijosProy = proy?.hijos ?? [];
+    for (const hijo of hijosHist) ids.add(hijo.id);
+    for (const hijo of hijosProy) ids.add(hijo.id);
+    const hijos =
+      hijosHist.length > 0 || hijosProy.length > 0
+        ? [...ids].map((id) => {
+            const h = hijosHist.find((hijo) => hijo.id === id);
+            const p = hijosProy.find((hijo) => hijo.id === id);
+            const historicoHijo = h?.valor ?? 0;
+            const proyectadoHijo = p?.valor ?? 0;
+            return {
+              id,
+              etiqueta: h?.etiqueta ?? p?.etiqueta ?? id,
+              valor: historicoHijo + proyectadoHijo,
+              historico: historicoHijo,
+              proyectado: proyectadoHijo,
+            };
+          })
+        : undefined;
+    return {
+      clave: base.clave,
+      etiqueta: hist?.etiqueta ?? proy?.etiqueta ?? base.etiqueta,
+      marcado: Boolean(hist?.marcado || proy?.marcado),
+      valor: historicoValor + proyectadoValor,
+      historico: historicoValor,
+      proyectado: proyectadoValor,
+      hijos,
+    };
+  });
+}
+
 
 /**
  * Eje X del gráfico de tiempo de Vtas por Prod.

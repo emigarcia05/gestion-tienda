@@ -5,6 +5,16 @@ export const ANIOS_PROYECCION_ADELANTE = 3;
 
 export type HoyProyeccion = { mes: number; anio: number; dia: number };
 
+/** La venta es histórica si su día es hoy o anterior. */
+export function ventaHastaHoyProyeccion(
+  venta: { anio: number; mes: number; dia: number },
+  hoy: HoyProyeccion
+): boolean {
+  if (venta.anio !== hoy.anio) return venta.anio < hoy.anio;
+  if (venta.mes !== hoy.mes) return venta.mes < hoy.mes;
+  return venta.dia <= hoy.dia;
+}
+
 export type TramoBaseProyeccion = { mes: number; anio: number; diaHasta: number };
 
 /** Días del mes civil. Febrero usa 28 o 29. */

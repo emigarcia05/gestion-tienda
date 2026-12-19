@@ -85,6 +85,14 @@ function fmtUnidades(n: number): string {
   });
 }
 
+function parteVisible(n: number | undefined): number {
+  return n != null && Number.isFinite(n) && n > 0 ? n : 0;
+}
+
+function barraPartida(p: BarraEjeTiempo): boolean {
+  return p.historico != null || p.proyectado != null;
+}
+
 function ticksEjeY(maxVal: number): number[] {
   if (!Number.isFinite(maxVal) || maxVal <= 0) return [0];
   const rough = maxVal / 4;
@@ -168,10 +176,22 @@ export default function EstVtasGraficoBarrasMensual({
 
   const maxData = conDesglose
     ? serie.reduce((m, p) => {
-        const local = (p.hijos ?? []).reduce((mm, hijo) => Math.max(mm, hijo.valor), 0);
+        const local = (p.hijos ?? []).reduce((mm, hijo) => {
+          const visible =
+            hijo.historico != null || hijo.proyectado != null
+              ? parteVisible(hijo.historico) + parteVisible(hijo.proyectado)
+              : hijo.valor;
+          return Math.max(mm, visible);
+        }, 0);
         return Math.max(m, local);
       }, 0)
-    : serie.reduce((m, p) => Math.max(m, p.valor), 0);
+    : serie.reduce((m, p) => {
+        const visible = barraPartida(p)
+          ? parteVisible(p.historico) + parteVisible(p.proyectado)
+          : p.valor;
+        return Math.max(m, visible);
+      }, 0);
+  const haySeriePartida = serie.some(barraPartida);
   const yTicks = ticksEjeY(maxData);
   const yMax = yTicks[yTicks.length - 1] ?? 1;
   const plotW = VIEW_W - padLeft - PAD.right;
@@ -308,8 +328,9 @@ export default function EstVtasGraficoBarrasMensual({
                 const etiquetaBarra = `${p.etiqueta}${
                   anio != null && serie.length === 12 ? ` ${anio}` : ""
                 }`;
-                const tituloBarra =
-                  p.facturas != null && p.notasCredito != null
+                const tituloBarra = barraPartida(p)
+                  ? `${etiquetaBarra}: histórico ${formatearValor(p.historico ?? 0)} · proyectado ${formatearValor(p.proyectado ?? 0)}`
+                  : p.facturas != null && p.notasCredito != null
                     ? textoNetoComprobantes(etiquetaBarra, p.facturas, p.notasCredito)
                     : `${etiquetaBarra}: ${formatearValor(p.valor)}`;
 
@@ -325,37 +346,72 @@ export default function EstVtasGraficoBarrasMensual({
                     {conDesglose ? (
                       ordenHijos.map((cat, i) => {
                         const hijo = (p.hijos ?? []).find((item) => item.id === cat.id);
-                        const valor = hijo?.valor ?? 0;
+                        const partido = hijo?.historico != null || hijo?.proyectado != null;
+                        const historicoHijo = parteVisible(hijo?.historico);
+                        const proyectadoHijo = parteVisible(hijo?.proyectado);
+                        const valor = partido
+                          ? historicoHijo + proyectadoHijo
+                          : (hijo?.valor ?? 0);
                         if (valor <= 0) return null;
                         const alto = Math.max((valor / yMax) * plotH, 1.5);
                         const x = grupoLeft + i * (eachW + hueco);
                         const y = PAD.top + plotH - alto;
                         const capa = capaDe.get(cat.id) ?? 0;
                         const radio = eachW >= 6 ? 2 : 0;
+                        const altoHist = partido ? (historicoHijo / valor) * alto : 0;
+                        const altoProy = partido ? alto - altoHist : 0;
                         return (
                           <g key={cat.id}>
-                            <rect
-                              x={x}
-                              y={y}
-                              width={eachW}
-                              height={alto}
-                              rx={radio}
-                              ry={radio}
-                              className={CAPAS_FILL[capa % CAPAS_FILL.length]}
-                            >
-                              <title>
-                                {desgloseId !== "catMonto" &&
-                                desgloseId !== "iva" &&
-                                hijo?.facturas != null &&
-                                hijo.notasCredito != null
+                            {partido ? (
+                              <>
+                                {altoHist > 0 ? (
+                                  <rect
+                                    x={x}
+                                    y={PAD.top + plotH - altoHist}
+                                    width={eachW}
+                                    height={altoHist}
+                                    rx={altoProy > 0 ? 0 : radio}
+                                    ry={altoProy > 0 ? 0 : radio}
+                                    className="fill-primary"
+                                  />
+                                ) : null}
+                                {altoProy > 0 ? (
+                                  <rect
+                                    x={x}
+                                    y={y}
+                                    width={eachW}
+                                    height={altoProy}
+                                    rx={radio}
+                                    ry={radio}
+                                    className="fill-accent2"
+                                  />
+                                ) : null}
+                              </>
+                            ) : (
+                              <rect
+                                x={x}
+                                y={y}
+                                width={eachW}
+                                height={alto}
+                                rx={radio}
+                                ry={radio}
+                                className={CAPAS_FILL[capa % CAPAS_FILL.length]}
+                              />
+                            )}
+                            <title>
+                              {partido
+                                ? `${p.etiqueta} · ${hijo?.etiqueta ?? cat.etiqueta}: histórico ${formatearValor(hijo?.historico ?? 0)} · proyectado ${formatearValor(hijo?.proyectado ?? 0)}`
+                                : desgloseId !== "catMonto" &&
+                                    desgloseId !== "iva" &&
+                                    hijo?.facturas != null &&
+                                    hijo.notasCredito != null
                                   ? textoNetoComprobantes(
                                       `${p.etiqueta} · ${hijo.etiqueta}`,
                                       hijo.facturas,
                                       hijo.notasCredito
                                     )
                                   : `${p.etiqueta} · ${hijo?.etiqueta ?? cat.etiqueta}: ${formatearValor(valor)}`}
-                              </title>
-                            </rect>
+                            </title>
                             {mostrarCadaCifra ? (
                               <text
                                 x={x + eachW / 2}
@@ -372,6 +428,60 @@ export default function EstVtasGraficoBarrasMensual({
                           </g>
                         );
                       })
+                    ) : barraPartida(p) ? (
+                      (() => {
+                        const historico = parteVisible(p.historico);
+                        const proyectado = parteVisible(p.proyectado);
+                        const total = historico + proyectado;
+                        if (total <= 0) return null;
+                        const alto = Math.max((total / yMax) * plotH, 2);
+                        const altoHist = (historico / total) * alto;
+                        const altoProy = alto - altoHist;
+                        const yTope = PAD.top + plotH - alto;
+                        return (
+                          <>
+                            {altoHist > 0 ? (
+                              <rect
+                                x={barX}
+                                y={PAD.top + plotH - altoHist}
+                                width={barW}
+                                height={altoHist}
+                                rx={altoProy > 0 ? 0 : 3}
+                                ry={altoProy > 0 ? 0 : 3}
+                                className="fill-primary"
+                              >
+                                <title>{tituloBarra}</title>
+                              </rect>
+                            ) : null}
+                            {altoProy > 0 ? (
+                              <rect
+                                x={barX}
+                                y={yTope}
+                                width={barW}
+                                height={altoProy}
+                                rx={3}
+                                ry={3}
+                                className="fill-accent2"
+                              >
+                                <title>{tituloBarra}</title>
+                              </rect>
+                            ) : null}
+                            {mostrarCifra ? (
+                              <text
+                                x={cx}
+                                y={yTope - 4}
+                                textAnchor="middle"
+                                dominantBaseline="auto"
+                                className="fill-foreground"
+                                fontSize={9}
+                                fontWeight={600}
+                              >
+                                {formatearValor(p.valor)}
+                              </text>
+                            ) : null}
+                          </>
+                        );
+                      })()
                     ) : barH > 0 ? (
                       <>
                         <rect
@@ -428,7 +538,19 @@ export default function EstVtasGraficoBarrasMensual({
           </div>
         )}
         <div className="mt-1.5 flex shrink-0 flex-wrap items-center justify-center gap-x-2 gap-y-1">
-          {conDesglose ? (
+          {haySeriePartida ? (
+            <>
+              <span className="inline-block h-2.5 w-1.5 rounded-sm bg-primary" aria-hidden />
+              <span className="text-[9px] font-medium uppercase tracking-wide text-muted-foreground">
+                Histórico
+              </span>
+              <span className="inline-block h-2.5 w-1.5 rounded-sm bg-accent2" aria-hidden />
+              <span className="text-[9px] font-medium uppercase tracking-wide text-muted-foreground">
+                Proyectados
+              </span>
+            </>
+          ) : null}
+          {conDesglose && !haySeriePartida ? (
             ordenHijos.map((hijo) => (
               <span key={hijo.id} className="inline-flex items-center gap-1" title={hijo.etiqueta}>
                 <span
@@ -443,14 +565,14 @@ export default function EstVtasGraficoBarrasMensual({
                 </span>
               </span>
             ))
-          ) : (
+          ) : !haySeriePartida ? (
             <>
               <span className="inline-block h-2.5 w-1.5 rounded-sm bg-primary" aria-hidden />
               <span className="text-[9px] font-medium uppercase tracking-wide text-muted-foreground">
                 {leyenda}
               </span>
             </>
-          )}
+          ) : null}
         </div>
       </div>
       {onExpandir ? (

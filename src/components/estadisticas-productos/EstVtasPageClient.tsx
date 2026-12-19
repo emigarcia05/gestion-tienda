@@ -37,6 +37,7 @@ import {
   agregarUnidadesPorDobleDimension,
   agregarUnidadesPorEjeTiempo,
   agregarUnidadesPorEjeY,
+  combinarBarrasHistoricoProyectado,
   filtroProductoDesdeDimension,
   type EjeTiempoUnidades,
 } from "@/lib/estVtasAgregar";
@@ -73,6 +74,7 @@ import {
   mesSimulableProyeccion,
   proyectarVentasEst,
   tramosBaseProyeccion,
+  ventaHastaHoyProyeccion,
 } from "@/lib/estProyecciones";
 import {
   factorMezclaIngresos,
@@ -868,9 +870,28 @@ export default function EstVtasPageClient({
 
   const periodoTiempo = useMemo(() => {
     if (esProyeccion) {
+      const anioVista = filtAnios.length === 1 ? filtAnios[0]! : null;
+      if (tiempoSigueFiltros) {
+        return {
+          anios: filtAnios,
+          meses: destinos.map((p) => p.mes),
+          mesMarca: destinos.length === 1 ? destinos[0]!.mes : null,
+        };
+      }
+      if (ejeTiempo === "meses") {
+        return {
+          anios: anioVista != null ? [anioVista] : filtAnios,
+          meses: [] as number[],
+          mesMarca: anioVista === anioActual ? mesActual : null,
+        };
+      }
+      const mesesDia =
+        anioVista === anioActual || anioVista == null
+          ? [mesActual]
+          : destinos.filter((p) => p.anio === anioVista).map((p) => p.mes);
       return {
-        anios: PERIODO_GRAFICO_VACIO,
-        meses: destinos.map((p) => p.mes),
+        anios: anioVista != null ? [anioVista] : filtAnios,
+        meses: mesesDia.length > 0 ? mesesDia : [mesActual],
         mesMarca: null,
       };
     }
@@ -883,12 +904,13 @@ export default function EstVtasPageClient({
       : ejeTiempo === "meses"
         ? { anios: [anioActual], meses: [] as number[], mesMarca: mesActual }
         : { anios: [anioActual], meses: [mesActual], mesMarca: null };
-  }, [esProyeccion, destinos, tiempoSigueFiltros, aniosGrafico, mesesGrafico, filtMeses, ejeTiempo, anioActual, mesActual]);
+  }, [esProyeccion, destinos, tiempoSigueFiltros, filtAnios, aniosGrafico, mesesGrafico, filtMeses, ejeTiempo, anioActual, mesActual]);
 
   const barrasTiempo = useMemo(() => {
-    return agregarUnidadesPorEjeTiempo({
+    const desglose =
+      desgloseTiempo !== "ninguno" && esEstVtasEjeY(desgloseTiempo) ? desgloseTiempo : null;
+    const base = {
       productosFiltrados: filasParaGraficos,
-      ventas: ventasGrafico,
       sucursalId: sucursalIdColumna3,
       modoUnidad,
       anios: periodoTiempo.anios,
@@ -897,12 +919,26 @@ export default function EstVtasPageClient({
       codTienda: seleccionProductoTopValida,
       eje: ejeTiempo,
       mesMarca: periodoTiempo.mesMarca,
-      desglose:
-        desgloseTiempo !== "ninguno" && esEstVtasEjeY(desgloseTiempo) ? desgloseTiempo : null,
+      desglose,
+    };
+    if (!esProyeccion) {
+      return agregarUnidadesPorEjeTiempo({ ...base, ventas: ventasGrafico });
+    }
+    const historico = agregarUnidadesPorEjeTiempo({
+      ...base,
+      ventas: ventas.filter((venta) => ventaHastaHoyProyeccion(venta, hoyProyeccion)),
     });
+    const proyectado = agregarUnidadesPorEjeTiempo({
+      ...base,
+      ventas: ventasGrafico.filter((venta) => !ventaHastaHoyProyeccion(venta, hoyProyeccion)),
+    });
+    return combinarBarrasHistoricoProyectado(historico, proyectado);
   }, [
+    esProyeccion,
     filasParaGraficos,
+    ventas,
     ventasGrafico,
+    hoyProyeccion,
     sucursalIdColumna3,
     modoUnidad,
     periodoTiempo,
@@ -1476,9 +1512,21 @@ export default function EstVtasPageClient({
               puntos={[]}
               barras={barrasTiempo}
               anio={
-                tiempoSigueFiltros ? (filtAnios.length === 1 ? filtAnios[0]! : null) : anioActual
+                esProyeccion
+                  ? filtAnios.length === 1
+                    ? filtAnios[0]!
+                    : null
+                  : tiempoSigueFiltros
+                    ? filtAnios.length === 1
+                      ? filtAnios[0]!
+                      : null
+                    : anioActual
               }
-              sinVentasCargadas={ventasGrafico.length === 0}
+              sinVentasCargadas={
+                esProyeccion
+                  ? ventas.length === 0 && ventasGrafico.length === 0
+                  : ventasGrafico.length === 0
+              }
               {...graficoIngresos}
               ejes={EJES_TIEMPO_VTAS}
               ejeId={ejeTiempo}
@@ -1523,9 +1571,21 @@ export default function EstVtasPageClient({
               puntos={[]}
               barras={barrasTiempo}
               anio={
-                tiempoSigueFiltros ? (filtAnios.length === 1 ? filtAnios[0]! : null) : anioActual
+                esProyeccion
+                  ? filtAnios.length === 1
+                    ? filtAnios[0]!
+                    : null
+                  : tiempoSigueFiltros
+                    ? filtAnios.length === 1
+                      ? filtAnios[0]!
+                      : null
+                    : anioActual
               }
-              sinVentasCargadas={ventasGrafico.length === 0}
+              sinVentasCargadas={
+                esProyeccion
+                  ? ventas.length === 0 && ventasGrafico.length === 0
+                  : ventasGrafico.length === 0
+              }
               {...graficoIngresos}
               ejes={EJES_TIEMPO_VTAS}
               ejeId={ejeTiempo}

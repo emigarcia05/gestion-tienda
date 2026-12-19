@@ -187,6 +187,8 @@ export type TrozoEjeTiempo = {
   valor: number;
   facturas?: number;
   notasCredito?: number;
+  historico?: number;
+  proyectado?: number;
 };
 
 export type BarraEjeTiempo = {
@@ -196,6 +198,9 @@ export type BarraEjeTiempo = {
   marcado: boolean;
   facturas?: number;
   notasCredito?: number;
+  /** Parte histórica. En Proyecciones, el resto de la barra es `proyectado`. */
+  historico?: number;
+  proyectado?: number;
   /** Partes del desglose. Vacío si el gráfico está en SIN DESGLOSE. */
   hijos?: TrozoEjeTiempo[];
 };
