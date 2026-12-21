@@ -37,6 +37,7 @@ import {
   agregarUnidadesPorDobleDimension,
   agregarUnidadesPorEjeTiempo,
   agregarUnidadesPorEjeY,
+  agregarUnidadesPorMesAnio,
   combinarBarrasHistoricoProyectado,
   filtroProductoDesdeDimension,
   type EjeTiempoUnidades,
@@ -70,6 +71,7 @@ import { useFiltrosConBusqueda } from "@/lib/hooks/useFiltrosConBusqueda";
 import {
   aniosSimulablesProyeccion,
   destinosProyeccion,
+  mesesEjeProyeccion,
   mesesSimulablesProyeccion,
   mesSimulableProyeccion,
   proyectarVentasEst,
@@ -78,6 +80,7 @@ import {
 } from "@/lib/estProyecciones";
 import {
   factorMezclaIngresos,
+  mcPesosDesdeIngreso,
   type BaseIngresosProyeccion,
 } from "@/lib/estProyeccionIngresos";
 import { fmtNumero } from "@/lib/format";
@@ -128,7 +131,7 @@ interface Props {
   diaActual?: number;
   /** Proyecciones: meses desde el actual y cantidades de la base histórica. */
   modo?: "ventas" | "proyecciones";
-  /** PX actual y mix de formas de pago. Solo lo carga Proyecciones. */
+  /** PX actual, M.C. promedio de la marcación y mix de formas de pago. Solo lo carga Proyecciones. */
   baseIngresos?: BaseIngresosProyeccion | null;
 }
 
@@ -211,11 +214,15 @@ export default function EstVtasPageClient({
   const [filtMeses, setFiltMeses] = useState<number[]>([periodoDefault.mes]);
   const [filtUnidad, setFiltUnidad] = useState<EstVtasTipoVista>("unidad");
   const mideIngresos = esProyeccion && filtUnidad === "ingresos";
-  const modoUnidad: EstVtasModoMedida = mideIngresos
-    ? "ingresos"
-    : filtUnidad === "suma"
-      ? "suma"
-      : "unidad";
+  const mideMc = esProyeccion && filtUnidad === "mc";
+  const midePesos = mideIngresos || mideMc;
+  const modoUnidad: EstVtasModoMedida = mideMc
+    ? "mc"
+    : mideIngresos
+      ? "ingresos"
+      : filtUnidad === "suma"
+        ? "suma"
+        : "unidad";
   const tipoEnConstruccion = esEstVtasTipoEnConstruccion(filtUnidad);
   const [aniosOpen, setAniosOpen] = useState(false);
   const [mesesOpen, setMesesOpen] = useState(false);
@@ -510,20 +517,31 @@ export default function EstVtasPageClient({
         : ventas,
     [esProyeccion, ventas, hoyProyeccion, destinos]
   );
+  const periodosEjeProyeccion = useMemo(
+    () => (esProyeccion ? mesesEjeProyeccion(hoyProyeccion, destinos) : []),
+    [esProyeccion, hoyProyeccion, destinos]
+  );
   const aniosGrafico = esProyeccion ? PERIODO_GRAFICO_VACIO : filtAnios;
   const mesesGrafico = esProyeccion ? PERIODO_GRAFICO_VACIO : filtMeses;
   const filasParaGraficos = useMemo(() => {
-    if (!mideIngresos || baseIngresos == null) return filasFiltradas;
+    if (!midePesos || baseIngresos == null) return filasFiltradas;
     const mezcla = factorMezclaIngresos({
       periodos: periodosBase,
       formas: baseIngresos.formas,
       descuentosActuales: baseIngresos.descuentosActuales,
     });
-    return filasFiltradas.map((fila) => ({
-      ...fila,
-      factorIngresos: (baseIngresos.pxPorCod[fila.codTienda] ?? 0) * mezcla,
-    }));
-  }, [mideIngresos, baseIngresos, filasFiltradas, periodosBase]);
+    return filasFiltradas.map((fila) => {
+      const factorIngresos = (baseIngresos.pxPorCod[fila.codTienda] ?? 0) * mezcla;
+      return {
+        ...fila,
+        factorIngresos,
+        factorMc: mcPesosDesdeIngreso(
+          factorIngresos,
+          baseIngresos.mcPondPromPorCod[fila.codTienda]
+        ),
+      };
+    });
+  }, [midePesos, baseIngresos, filasFiltradas, periodosBase]);
 
   const desgloseActivo = desglose1 !== "ninguno";
 
@@ -924,6 +942,30 @@ export default function EstVtasPageClient({
     if (!esProyeccion) {
       return agregarUnidadesPorEjeTiempo({ ...base, ventas: ventasGrafico });
     }
+    if (ejeTiempo === "meses") {
+      const aniosEje = new Set(periodosEjeProyeccion.map((periodo) => periodo.anio));
+      const ejeMes = {
+        productosFiltrados: filasParaGraficos,
+        sucursalId: sucursalIdColumna3,
+        modoUnidad,
+        periodos: periodosEjeProyeccion,
+        filtros: filtrosColumna3,
+        codTienda: seleccionProductoTopValida,
+        desglose,
+        conAnioEnEtiqueta: aniosEje.size > 1,
+      };
+      const historico = agregarUnidadesPorMesAnio({
+        ...ejeMes,
+        ventas: ventas.filter((venta) => ventaHastaHoyProyeccion(venta, hoyProyeccion)),
+      });
+      const proyectado = agregarUnidadesPorMesAnio({
+        ...ejeMes,
+        ventas: ventasGrafico.filter(
+          (venta) => !ventaHastaHoyProyeccion(venta, hoyProyeccion)
+        ),
+      });
+      return combinarBarrasHistoricoProyectado(historico, proyectado);
+    }
     const historico = agregarUnidadesPorEjeTiempo({
       ...base,
       ventas: ventas.filter((venta) => ventaHastaHoyProyeccion(venta, hoyProyeccion)),
@@ -938,6 +980,7 @@ export default function EstVtasPageClient({
     filasParaGraficos,
     ventas,
     ventasGrafico,
+    periodosEjeProyeccion,
     hoyProyeccion,
     sucursalIdColumna3,
     modoUnidad,
@@ -1056,12 +1099,15 @@ export default function EstVtasPageClient({
   const botonFiltroTiempo = (
     <EstVtasFiltroTiempoSelect activo={tiempoSigueFiltros} onChange={setTiempoSigueFiltros} />
   );
-  const graficoIngresos = mideIngresos
+  const mensajeSinPesos = mideMc
+    ? "No hay M.C. para la base."
+    : "No hay ingresos para la base.";
+  const graficoPesos = midePesos
     ? {
-        titulo: "Ingresos",
-        leyenda: "Ingresos",
-        etiquetaSerie: "Ingresos",
-        mensajeSinCargadas: "No hay ingresos para la base.",
+        titulo: mideMc ? "M.C." : "Ingresos",
+        leyenda: mideMc ? "M.C." : "Ingresos",
+        etiquetaSerie: mideMc ? "M.C." : "Ingresos",
+        mensajeSinCargadas: mensajeSinPesos,
         formatearValor: fmtNumero,
         padLeft: 72,
       }
@@ -1472,7 +1518,8 @@ export default function EstVtasPageClient({
             desgloseActivo ? handleSeleccionarDesglose1 : undefined
           }
           sinVentasCargadas={ventasGrafico.length === 0}
-          enPesos={mideIngresos}
+          enPesos={midePesos}
+          mensajeSinCargadas={midePesos ? mensajeSinPesos : undefined}
           ariaLabelDimension="Dimensión del eje Y — gráfico 1"
           ariaLabelDesglose="Desglose del gráfico 1"
           className="h-full max-h-full min-w-0 flex-1 self-start"
@@ -1501,7 +1548,8 @@ export default function EstVtasPageClient({
             universoGrafico1 ? null : "Elegí una barra en el gráfico 1."
           }
           sinVentasCargadas={ventasGrafico.length === 0}
-          enPesos={mideIngresos}
+          enPesos={midePesos}
+          mensajeSinCargadas={midePesos ? mensajeSinPesos : undefined}
           ariaLabelDimension="Dimensión del eje Y — gráfico 2"
           ariaLabelDesglose="Desglose del gráfico 2"
           className="h-full max-h-full min-w-0 flex-1 self-start"
@@ -1513,8 +1561,11 @@ export default function EstVtasPageClient({
               barras={barrasTiempo}
               anio={
                 esProyeccion
-                  ? filtAnios.length === 1
-                    ? filtAnios[0]!
+                  ? periodosEjeProyeccion.length > 0 &&
+                    periodosEjeProyeccion.every(
+                      (periodo) => periodo.anio === periodosEjeProyeccion[0]!.anio
+                    )
+                    ? periodosEjeProyeccion[0]!.anio
                     : null
                   : tiempoSigueFiltros
                     ? filtAnios.length === 1
@@ -1527,7 +1578,7 @@ export default function EstVtasPageClient({
                   ? ventas.length === 0 && ventasGrafico.length === 0
                   : ventasGrafico.length === 0
               }
-              {...graficoIngresos}
+              {...graficoPesos}
               ejes={EJES_TIEMPO_VTAS}
               ejeId={ejeTiempo}
               onEjeChange={(id) => {
@@ -1559,7 +1610,8 @@ export default function EstVtasPageClient({
               seleccionadoCod={seleccionProductoTopValida}
               onSeleccionar={setSeleccionProductoTop}
               sinVentasCargadas={ventasGrafico.length === 0}
-              enPesos={mideIngresos}
+              enPesos={midePesos}
+              mensajeSinCargadas={midePesos ? mensajeSinPesos : undefined}
               accionTitulo={botonCambiarGrafico}
               className="h-full max-h-full w-full min-w-0"
             />
@@ -1572,8 +1624,11 @@ export default function EstVtasPageClient({
               barras={barrasTiempo}
               anio={
                 esProyeccion
-                  ? filtAnios.length === 1
-                    ? filtAnios[0]!
+                  ? periodosEjeProyeccion.length > 0 &&
+                    periodosEjeProyeccion.every(
+                      (periodo) => periodo.anio === periodosEjeProyeccion[0]!.anio
+                    )
+                    ? periodosEjeProyeccion[0]!.anio
                     : null
                   : tiempoSigueFiltros
                     ? filtAnios.length === 1
@@ -1586,7 +1641,7 @@ export default function EstVtasPageClient({
                   ? ventas.length === 0 && ventasGrafico.length === 0
                   : ventasGrafico.length === 0
               }
-              {...graficoIngresos}
+              {...graficoPesos}
               ejes={EJES_TIEMPO_VTAS}
               ejeId={ejeTiempo}
               onEjeChange={(id) => {

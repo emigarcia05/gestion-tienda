@@ -199,7 +199,7 @@ export default function EstVtasGraficoBarrasMensual({
   const slotW = plotW / Math.max(serie.length, 1);
   const barW = slotW * BAR_SLOT_RATIO;
   const mostrarCifra = serie.length <= 14;
-  const fontEjeX = serie.length > 14 ? 8 : 9;
+  const fontEjeX = serie.length > 18 ? 7 : serie.length > 14 ? 8 : 9;
 
   const xCenter = (indice: number) => padLeft + (indice + 0.5) * slotW;
   const yPx = (u: number) => PAD.top + plotH - (u / yMax) * plotH;

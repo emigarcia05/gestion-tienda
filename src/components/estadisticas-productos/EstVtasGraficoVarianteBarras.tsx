@@ -61,8 +61,10 @@ interface Props {
   onDesgloseChange?: (desglose: EstVtasDesglose) => void;
   /** Aria del Select de desglose. */
   ariaLabelDesglose?: string;
-  /** INGRESOS de Proyecciones: la columna muestra pesos, no unidades. */
+  /** INGRESOS o M.C. de Proyecciones: la columna muestra pesos, no unidades. */
   enPesos?: boolean;
+  /** Vacío cuando no hay pesos de la base. Si falta, usa el de ingresos. */
+  mensajeSinCargadas?: string;
   className?: string;
 }
 
@@ -215,6 +217,7 @@ export default function EstVtasGraficoVarianteBarras({
   onDesgloseChange,
   ariaLabelDesglose = "Desglose",
   enPesos = false,
+  mensajeSinCargadas,
   className,
 }: Props) {
   const [orden, setOrden] = useState<OrdenBarrasVtas>("mayor");
@@ -429,7 +432,7 @@ export default function EstVtasGraficoVarianteBarras({
                 ? vacioPorDependencia
                 : sinVentasCargadas
                   ? enPesos
-                    ? "No hay ingresos para la base."
+                    ? (mensajeSinCargadas ?? "No hay ingresos para la base.")
                     : "No hay unidades vendidas cargadas."
                   : "No hay ventas para los filtros o el periodo seleccionados. Probá otra fecha con datos cargados."}
             </p>

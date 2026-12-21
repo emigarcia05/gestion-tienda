@@ -1,6 +1,7 @@
 /**
- * Base de INGRESOS en Proyecciones.
+ * Base de INGRESOS y M.C. en Proyecciones.
  * PX actual de la lista 1 - GENERAL (marcación vigente × costo vigente).
+ * M.C. POND. PROM. sale de `fin_ana_mc_marcacion` por el PORC. UTILIDAD de esa lista.
  * El mix es la participación en pesos cobrados del mes en curso (hasta hoy)
  * y de los dos meses anteriores completos, la misma canasta que Vtas, Ptos y Cobros. El descuento de cada forma es el
  * actual de `margen_contribucion_desc` (negativo baja el precio).
@@ -9,6 +10,7 @@ import { esFacturaTipo, esFacturaTipoNotaCredito } from "@/lib/factura";
 import {
   BASE_INGRESOS_PROYECCION_VACIA,
   CUOTA_SIN_FORMA_PROYECCION,
+  marcacionDePorcUtilidadProyeccion,
   type BaseIngresosProyeccion,
   type DescuentoActualFormaProyeccion,
   type FormaMesIngresoProyeccion,
@@ -43,31 +45,53 @@ function redondear(monto: number): number {
   return Math.round(monto * 100) / 100;
 }
 
-async function mapPxActualListaGeneral(): Promise<Record<string, number>> {
+async function mapPxYMcListaGeneral(): Promise<{
+  pxPorCod: Record<string, number>;
+  mcPondPromPorCod: Record<string, number>;
+}> {
   const listas = await prisma.prodPropioListaPrecioNombre.findMany({
     select: { idLista: true, nombreLista: true },
   });
   const idLista = encontrarIdListaGeneralPxListas(listas);
-  if (idLista == null) return {};
+  if (idLista == null) return { pxPorCod: {}, mcPondPromPorCod: {} };
 
-  const [precios, costos] = await Promise.all([
+  const [precios, costos, marcaciones] = await Promise.all([
     prisma.prodPropioListaPrecio.findMany({
       where: { idLista },
       select: { codTienda: true, precio: true, porcUtilidad: true },
     }),
     mapCostoCompraPorCodTienda(),
+    prisma.finAnaMcMarcacion.findMany({
+      select: { marcacion: true, mcPondProm: true },
+    }),
   ]);
 
+  const mcPorMarcacion = new Map<number, number>();
+  for (const fila of marcaciones) {
+    if (fila.mcPondProm == null) continue;
+    const mc = Number(fila.mcPondProm);
+    if (!Number.isFinite(mc)) continue;
+    mcPorMarcacion.set(fila.marcacion, mc);
+  }
+
   const pxPorCod: Record<string, number> = {};
+  const mcPondPromPorCod: Record<string, number> = {};
   for (const row of precios) {
+    const porcUtilidad = row.porcUtilidad == null ? null : Number(row.porcUtilidad);
     const px = pxVentaVigente(
-      row.porcUtilidad == null ? null : Number(row.porcUtilidad),
+      porcUtilidad,
       Number(row.precio),
       costos.get(row.codTienda) ?? 0
     );
     if (px != null && px > 0) pxPorCod[row.codTienda] = px;
+
+    const marcacion = marcacionDePorcUtilidadProyeccion(porcUtilidad);
+    if (marcacion == null) continue;
+    const mc = mcPorMarcacion.get(marcacion);
+    if (mc == null) continue;
+    mcPondPromPorCod[row.codTienda] = mc;
   }
-  return pxPorCod;
+  return { pxPorCod, mcPondPromPorCod };
 }
 
 async function descuentosActualesPorForma(): Promise<DescuentoActualFormaProyeccion[]> {
@@ -175,19 +199,24 @@ async function formasDeLaBase(hoy: {
   return [...porClave.values()];
 }
 
-/** PX actual, descuentos actuales y mix del mes en curso más los dos meses completos. */
+/** PX actual, M.C. promedio de la marcación, descuentos actuales y mix de la base. */
 export async function listarBaseIngresosProyeccion(hoy: {
   mes: number;
   anio: number;
   dia: number;
 }): Promise<BaseIngresosProyeccion> {
   try {
-    const [pxPorCod, descuentosActuales, formas] = await Promise.all([
-      mapPxActualListaGeneral(),
+    const [pxYMc, descuentosActuales, formas] = await Promise.all([
+      mapPxYMcListaGeneral(),
       descuentosActualesPorForma(),
       formasDeLaBase(hoy),
     ]);
-    return { pxPorCod, descuentosActuales, formas };
+    return {
+      pxPorCod: pxYMc.pxPorCod,
+      mcPondPromPorCod: pxYMc.mcPondPromPorCod,
+      descuentosActuales,
+      formas,
+    };
   } catch {
     return BASE_INGRESOS_PROYECCION_VACIA;
   }

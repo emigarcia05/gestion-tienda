@@ -10,13 +10,19 @@ import type {
   EstVtasPuntoMensual,
   EstVtasVentaItem,
 } from "@/lib/estVtasTypes";
-import { esEstVtasEjeY } from "@/lib/estVtasTypes";
+import { esEstVtasEjeY, esEstVtasModoPesos } from "@/lib/estVtasTypes";
 import { parseClavePeriodoEstPorProd } from "@/lib/estPorProdPeriodo";
 
 function factorMedida(prod: EstVtasProductoItem, modo: EstVtasModoMedida): number {
   if (modo === "suma") return prod.factorLitros ?? 0;
   if (modo === "ingresos") return prod.factorIngresos ?? 0;
+  if (modo === "mc") return prod.factorMc ?? 0;
   return 1;
+}
+
+function aporteDescartable(aporte: number, modo: EstVtasModoMedida): boolean {
+  if (esEstVtasModoPesos(modo)) return aporte === 0;
+  return aporte <= 0;
 }
 
 const FILTRO_TODOS = "none";
@@ -166,7 +172,7 @@ export function agregarUnidadesPorEjeY(params: {
 
     const factor = factorMedida(prod, params.modoUnidad);
     const aporte = v.vtasEnUn * factor;
-    if (params.modoUnidad === "ingresos" ? aporte === 0 : aporte <= 0) continue;
+    if (aporteDescartable(aporte, params.modoUnidad)) continue;
 
     if (params.ejeY === "sucursal") {
       const id = v.sucursalId;
@@ -313,7 +319,7 @@ export function agregarUnidadesPorDobleDimension(params: {
 
     const factor = factorMedida(prod, params.modoUnidad);
     const aporte = v.vtasEnUn * factor;
-    if (params.modoUnidad === "ingresos" ? aporte === 0 : aporte <= 0) continue;
+    if (aporteDescartable(aporte, params.modoUnidad)) continue;
 
     const cat = claveYEtiqueta(params.dimension, prod, v.sucursalId);
     const hijo = claveYEtiqueta(params.desglose, prod, v.sucursalId);
@@ -542,6 +548,72 @@ export function combinarBarrasHistoricoProyectado(
 
 
 /**
+ * Barras de Proyecciones por año y mes.
+ * La clave es año × 12 + mes, para que diciembre 2026 y diciembre 2027 no se mezclen.
+ */
+export function agregarUnidadesPorMesAnio(params: {
+  productosFiltrados: EstVtasProductoItem[];
+  ventas: EstVtasVentaItem[];
+  sucursalId: string;
+  modoUnidad: EstVtasModoMedida;
+  periodos: readonly { mes: number; anio: number }[];
+  filtros?: EstVtasFiltroDimension[] | null;
+  codTienda?: string | null;
+  desglose?: EstVtasEjeY | null;
+  conAnioEnEtiqueta: boolean;
+}): BarraUnidadesTiempo[] {
+  let productos = aplicarFiltrosDimension(params.productosFiltrados, params.filtros);
+  if (params.codTienda) {
+    productos = productos.filter((p) => p.codTienda === params.codTienda);
+  }
+  const porCod = new Map(productos.map((p) => [p.codTienda, p] as const));
+  const totales = new Map<number, number>();
+  const hijos = new Map<number, Map<string, number>>();
+  for (const periodo of params.periodos) {
+    const clave = periodo.anio * 12 + periodo.mes;
+    totales.set(clave, 0);
+    hijos.set(clave, new Map());
+  }
+
+  if (porCod.size > 0) {
+    for (const v of params.ventas) {
+      if (params.sucursalId !== FILTRO_TODOS && v.sucursalId !== params.sucursalId) continue;
+      const clave = v.anio * 12 + v.mes;
+      if (!totales.has(clave)) continue;
+      const prod = porCod.get(v.codTienda);
+      if (!prod) continue;
+      const aporte = v.vtasEnUn * factorMedida(prod, params.modoUnidad);
+      totales.set(clave, (totales.get(clave) ?? 0) + aporte);
+      if (!params.desglose) continue;
+      const etiqueta = etiquetaEjeYProducto(prod, params.desglose);
+      const mapa = hijos.get(clave);
+      if (!mapa) continue;
+      mapa.set(etiqueta, (mapa.get(etiqueta) ?? 0) + aporte);
+    }
+  }
+
+  return params.periodos.map((periodo) => {
+    const clave = periodo.anio * 12 + periodo.mes;
+    const mes = ETIQUETAS_MES_UN[periodo.mes] ?? String(periodo.mes);
+    const partes = params.desglose
+      ? [...(hijos.get(clave)?.entries() ?? [])]
+          .map(([id, valor]) => ({ id, etiqueta: id, valor }))
+          .filter((hijo) => hijo.valor !== 0)
+          .sort(
+            (a, b) => b.valor - a.valor || a.etiqueta.localeCompare(b.etiqueta, "es", { sensitivity: "base" })
+          )
+      : undefined;
+    return {
+      clave,
+      etiqueta: params.conAnioEnEtiqueta ? `${mes} ${String(periodo.anio).slice(-2)}` : mes,
+      valor: totales.get(clave) ?? 0,
+      marcado: false,
+      hijos: partes,
+    };
+  });
+}
+
+/**
  * Eje X del gráfico de tiempo de Vtas por Prod.
  * `meses` vacío ignora el mes: en MESES se dibujan los 12 y `mesMarca` resalta uno.
  * Con meses, la serie se recorta; en MESES solo quedan esos meses.
@@ -689,7 +761,7 @@ export function agregarTopProductos(params: {
 
     const factor = factorMedida(prod, params.modoUnidad);
     const aporte = v.vtasEnUn * factor;
-    if (params.modoUnidad === "ingresos" ? aporte === 0 : aporte <= 0) continue;
+    if (aporteDescartable(aporte, params.modoUnidad)) continue;
 
     totalPeriodo.set(
       v.codTienda,

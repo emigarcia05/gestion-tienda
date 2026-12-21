@@ -23,15 +23,47 @@ export type DescuentoActualFormaProyeccion = {
 /** PX actual por `cod_tienda` y la mezcla histórica de formas de pago. */
 export type BaseIngresosProyeccion = {
   pxPorCod: Record<string, number>;
+  /**
+   * M.C. POND. PROM. de la marcación del producto (PORC. UTILIDAD de 1 - GENERAL).
+   * Puntos porcentuales: 22,6 = 22,6 %. Sin fila o sin promedio, el producto no entra.
+   */
+  mcPondPromPorCod: Record<string, number>;
   formas: FormaMesIngresoProyeccion[];
   descuentosActuales: DescuentoActualFormaProyeccion[];
 };
 
 export const BASE_INGRESOS_PROYECCION_VACIA: BaseIngresosProyeccion = {
   pxPorCod: {},
+  mcPondPromPorCod: {},
   formas: [],
   descuentosActuales: [],
 };
+
+/**
+ * Clave entera 0…300 de `fin_ana_mc_marcacion`.
+ * PORC. UTILIDAD publicado se redondea al entero más cercano.
+ */
+export function marcacionDePorcUtilidadProyeccion(
+  porcUtilidad: number | null
+): number | null {
+  if (porcUtilidad == null || !Number.isFinite(porcUtilidad)) return null;
+  const marcacion = Math.round(porcUtilidad);
+  if (marcacion < 0 || marcacion > 300) return null;
+  return marcacion;
+}
+
+/**
+ * M.C. en pesos de un ingreso.
+ * `mcPondProm` está en puntos porcentuales (22,6 → 22,6 %).
+ */
+export function mcPesosDesdeIngreso(
+  ingreso: number,
+  mcPondProm: number | null | undefined
+): number {
+  if (!Number.isFinite(ingreso)) return 0;
+  if (mcPondProm == null || !Number.isFinite(mcPondProm)) return 0;
+  return ingreso * (mcPondProm / 100);
+}
 
 /**
  * Factor que multiplica el PX actual.

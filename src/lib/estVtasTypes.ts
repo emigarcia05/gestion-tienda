@@ -6,15 +6,20 @@ export type EstVtasModoUnidad = "unidad" | "suma";
 /**
  * Valor del filtro TIPO.
  * Vtas por Prod. solo usa `unidad` y `suma`.
- * En Proyecciones, `ingresos` se calcula y `mc` queda en construcción.
+ * En Proyecciones, `ingresos` y `mc` se calculan en pesos.
  */
 export type EstVtasTipoVista = EstVtasModoUnidad | "ingresos" | "mc";
 
-/** Unidad, litros, o pesos de INGRESOS en Proyecciones. */
-export type EstVtasModoMedida = EstVtasModoUnidad | "ingresos";
+/** Unidad, litros, pesos de INGRESOS o pesos de M.C. en Proyecciones. */
+export type EstVtasModoMedida = EstVtasModoUnidad | "ingresos" | "mc";
 
-export function esEstVtasTipoEnConstruccion(tipo: EstVtasTipoVista): boolean {
-  return tipo === "mc";
+/** Pesos: el aporte 0 se descarta y el negativo (NC) se conserva. */
+export function esEstVtasModoPesos(modo: EstVtasModoMedida): boolean {
+  return modo === "ingresos" || modo === "mc";
+}
+
+export function esEstVtasTipoEnConstruccion(_tipo: EstVtasTipoVista): boolean {
+  return false;
 }
 
 export function etiquetaEstVtasTipoEnConstruccion(tipo: EstVtasTipoVista): string {
@@ -110,6 +115,11 @@ export type EstVtasProductoItem = EstCategorizacionItem & {
    * PX actual de 1 - GENERAL × mezcla de descuentos actuales.
    */
   factorIngresos?: number;
+  /**
+   * Pesos de M.C. por unidad en Proyecciones · M.C.
+   * Ingreso por unidad × M.C. POND. PROM. de la marcación / 100.
+   */
+  factorMc?: number;
 };
 
 /** Unidades netas de un producto, sucursal y mes (NC restan). Salen de las líneas de comprobantes. */

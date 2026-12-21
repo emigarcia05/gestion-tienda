@@ -22,6 +22,11 @@ export function diasDelMesProyeccion(anio: number, mes: number): number {
   return new Date(Date.UTC(anio, mes, 0)).getUTCDate();
 }
 
+function avanzarMes(mes: number, anio: number): { mes: number; anio: number } {
+  if (mes >= 12) return { mes: 1, anio: anio + 1 };
+  return { mes: mes + 1, anio };
+}
+
 function retrocederMes(mes: number, anio: number, pasos: number): { mes: number; anio: number } {
   let mesCursor = mes;
   let anioCursor = anio;
@@ -60,6 +65,44 @@ export function mesesEquivalentesBaseProyeccion(hoy: HoyProyeccion): number {
   const curso = tramosBaseProyeccion(hoy)[0];
   if (!curso) return 2;
   return 2 + curso.diaHasta / diasDelMesProyeccion(curso.anio, curso.mes);
+}
+
+function compararMesAnio(
+  a: { mes: number; anio: number },
+  b: { mes: number; anio: number }
+): number {
+  if (a.anio !== b.anio) return a.anio - b.anio;
+  return a.mes - b.mes;
+}
+
+/**
+ * Meses del gráfico de tiempo.
+ * Arranca en enero del año en curso, o antes si la base de dos meses cae en el año anterior.
+ * Termina en el último mes elegido para proyectar.
+ * Puede cruzar de un año al otro: no queda atado a enero–diciembre.
+ */
+export function mesesEjeProyeccion(
+  hoy: HoyProyeccion,
+  destinos: readonly { mes: number; anio: number }[]
+): { mes: number; anio: number }[] {
+  const baseDesde = retrocederMes(hoy.mes, hoy.anio, 2);
+  const eneroCurso = { mes: 1, anio: hoy.anio };
+  const inicio = compararMesAnio(baseDesde, eneroCurso) < 0 ? baseDesde : eneroCurso;
+  let fin = { mes: hoy.mes, anio: hoy.anio };
+  for (const destino of destinos) {
+    if (compararMesAnio(destino, fin) > 0) fin = { mes: destino.mes, anio: destino.anio };
+  }
+  const out: { mes: number; anio: number }[] = [];
+  let cursor = inicio;
+  while (compararMesAnio(cursor, fin) <= 0) {
+    out.push(cursor);
+    cursor = avanzarMes(cursor.mes, cursor.anio);
+  }
+  return out;
+}
+
+export function claveMesAnioProyeccion(anio: number, mes: number): number {
+  return anio * 12 + mes;
 }
 
 /** Pares año × mes elegidos que no son anteriores al mes calendario. */
@@ -197,17 +240,17 @@ export function aniosSimulablesProyeccion(anioActual: number): number[] {
 }
 
 /**
- * Un mes del filtro solo entra si no arma un par anterior al mes calendario.
- * Con el año actual elegido, enero no se puede simular en diciembre.
- * Con solo años futuros, entran los doce meses.
+ * Un mes del filtro entra si, con algún año elegido, ese año × mes no es anterior al mes calendario.
+ * En diciembre de 2026, enero se puede elegir si también está 2027: se proyecta enero 2027.
+ * Enero 2026 no se proyecta. Con solo el año actual, los meses previos no aparecen.
  */
 export function mesSimulableProyeccion(
   mes: number,
   anios: readonly number[],
   hoy: { mes: number; anio: number }
 ): boolean {
-  if (anios.length > 0 && anios.every((anio) => anio > hoy.anio)) return true;
-  return mes >= hoy.mes;
+  if (anios.length === 0) return mes >= hoy.mes;
+  return anios.some((anio) => anio > hoy.anio || (anio === hoy.anio && mes >= hoy.mes));
 }
 
 export function mesesSimulablesProyeccion(
@@ -217,6 +260,6 @@ export function mesesSimulablesProyeccion(
 ): number[] {
   const validos = meses.filter((mes) => mesSimulableProyeccion(mes, anios, hoy));
   if (validos.length > 0) return validos;
-  if (anios.length > 0 && anios.every((anio) => anio > hoy.anio)) return [1];
+  if (anios.some((anio) => anio > hoy.anio)) return [1];
   return [hoy.mes];
 }
