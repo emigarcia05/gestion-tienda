@@ -74,12 +74,15 @@ export default function InfoPromedioPedidoAFabricaModal({
               PROM. VTA.
             </h3>
             <p className="rounded-md border border-border bg-muted/40 px-3 py-2 text-xs">
-              PROM. VTA. es el promedio diario de Proyecciones. La base es el mes
-              en curso hasta hoy y los dos meses anteriores completos. El promedio
-              mensual es esa suma dividida por 2 + día/días del mes. El promedio
-              diario es ese promedio mensual dividido por los días del mes en
-              curso. Cada día del calendario cuenta como día de venta. El detalle
-              muestra 1 decimal; CANT. SUG. usa el promedio sin redondear.
+              PROM. VTA. es el promedio diario de Proyecciones. Los datos válidos
+              empiezan en noviembre 2026. La base es el mes en curso hasta hoy y
+              los dos meses anteriores completos, solo si ese mes es válido. El
+              promedio mensual es esa suma dividida por los meses equivalentes:
+              cada mes cerrado vale 1 y el mes en curso vale día/días del mes.
+              El promedio diario es ese promedio mensual dividido por los días
+              del mes en curso. Cada día del calendario cuenta como día de venta.
+              El detalle muestra 1 decimal; CANT. SUG. usa el promedio sin
+              redondear.
             </p>
           </section>
 

@@ -85,9 +85,12 @@ import {
 } from "@/lib/estProyeccionIngresos";
 import { fmtNumero } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { ChevronDown } from "lucide-react";
+import { CalendarDays, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import ToolbarActionButton from "@/components/shared/ToolbarActionButton";
+import GestionarDiasFeriadosProyeccionModal from "@/components/estadisticas-productos/GestionarDiasFeriadosProyeccionModal";
+import type { FeriadoProyeccion } from "@/lib/estProyeccionCalendario";
 
 const FILTRO_TODOS = "none";
 const PERIODO_GRAFICO_VACIO: number[] = [];
@@ -105,6 +108,7 @@ const EXTRA_SIN_PRESENTACION = [
 const EXTRA_SIN_LINEA = [{ value: FILTRO_SIN_LINEA, label: "SIN LINEA" }] as const;
 
 const FOCUS_KEY = "filtros-est-vtas-focus";
+const FERIADOS_PROYECCION_VACIOS: FeriadoProyeccion[] = [];
 
 const MESES_CALENDARIO: { valor: number; etiqueta: string }[] = [
   { valor: 1, etiqueta: "ENERO" },
@@ -133,6 +137,9 @@ interface Props {
   modo?: "ventas" | "proyecciones";
   /** PX actual, M.C. promedio de la marcación y mix de formas de pago. Solo lo carga Proyecciones. */
   baseIngresos?: BaseIngresosProyeccion | null;
+  /** Feriados que pisan el peso del día. Solo Proyecciones. */
+  feriados?: FeriadoProyeccion[];
+  esEditor?: boolean;
 }
 
 function opcionesOrdenadas(valores: string[]): string[] {
@@ -186,6 +193,8 @@ export default function EstVtasPageClient({
   diaActual = 1,
   modo = "ventas",
   baseIngresos = null,
+  feriados: feriadosIniciales = FERIADOS_PROYECCION_VACIOS,
+  esEditor = false,
 }: Props) {
   const esProyeccion = modo === "proyecciones";
   const periodoDefault = useMemo(() => {
@@ -510,12 +519,14 @@ export default function EstVtasPageClient({
         : [],
     [esProyeccion, filtAnios, filtMeses, mesActual, anioActual]
   );
+  const [feriados, setFeriados] = useState<FeriadoProyeccion[]>(feriadosIniciales);
+  const [feriadosOpen, setFeriadosOpen] = useState(false);
   const ventasGrafico = useMemo(
     () =>
       esProyeccion
-        ? proyectarVentasEst({ ventas, hoy: hoyProyeccion, destinos })
+        ? proyectarVentasEst({ ventas, hoy: hoyProyeccion, destinos, feriados })
         : ventas,
-    [esProyeccion, ventas, hoyProyeccion, destinos]
+    [esProyeccion, ventas, hoyProyeccion, destinos, feriados]
   );
   const periodosEjeProyeccion = useMemo(
     () => (esProyeccion ? mesesEjeProyeccion(hoyProyeccion, destinos) : []),
@@ -1118,6 +1129,15 @@ export default function EstVtasPageClient({
       title={esProyeccion ? "ESTADÍSTICAS" : "ESTADÍSTICAS PRODUCTOS"}
       subtitle={esProyeccion ? "Proyecciones" : "Vtas por Prod."}
       contentWidth="full"
+      actions={
+        esProyeccion ? (
+          <ToolbarActionButton
+            label="Gestionar Días Feriados"
+            icon={<CalendarDays />}
+            onClick={() => setFeriadosOpen(true)}
+          />
+        ) : undefined
+      }
       filters={
         <div className="filtros-doble-bloque-compacto">
           <FilterBar className="filtros-contenedor-tienda bg-card">
@@ -1669,6 +1689,15 @@ export default function EstVtasPageClient({
         ) : null}
       </div>
       )}
+      {esProyeccion ? (
+        <GestionarDiasFeriadosProyeccionModal
+          open={feriadosOpen}
+          onOpenChange={setFeriadosOpen}
+          itemsIniciales={feriados}
+          esEditor={esEditor}
+          onFeriadosChanged={setFeriados}
+        />
+      ) : null}
     </ClassicFilteredTableLayout>
   );
 }

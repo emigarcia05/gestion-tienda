@@ -27,6 +27,7 @@ Cuando pidan la lista o un prompt para copiar:
 |---|--------|----------|---------|
 | 1.1 | FULL STACK | Modificar y crear código de punta a punta, guiado por las guías, y dejar la documentación al día | [full-stack.md](./full-stack.md) |
 | 1.2 | SCRIPTS BD | Scripts de una sola corrida para cambios masivos de datos. No se guardan en el código. Primero simula y solo escribe con `--execute` | [scripts-bd.md](./scripts-bd.md) |
+| 1.3 | CIENCIA DE DATOS | Audita Proyecciones, busca errores de cálculo y propone mejoras de estadística. Explica cada hallazgo en lenguaje simple, con un ejemplo | [ciencia-de-datos.md](./ciencia-de-datos.md) |
 
 ## 2. Agentes de API
 

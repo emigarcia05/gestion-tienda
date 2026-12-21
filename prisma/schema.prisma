@@ -2871,6 +2871,30 @@ model FinAnaMcMarcacion {
 }
 
 /**
+ * Apertura de un feriado en Proyecciones.
+ * MEDIO_DIA pesa 0,5. CERRADO pesa 0.
+ */
+enum AperturaFeriadoProyeccion {
+  MEDIO_DIA
+  CERRADO
+}
+
+/**
+ * Feriado de Proyecciones (`est_proy_feriados`).
+ * Pisa el peso del día de semana: lunes a viernes 1, sábado 0,5, domingo 0.
+ */
+model EstProyFeriado {
+  id        String                     @id @default(cuid())
+  fecha     DateTime                   @unique @db.Date
+  nombre    String                     @db.VarChar(80)
+  apertura  AperturaFeriadoProyeccion
+  createdAt DateTime                   @default(now()) @map("created_at")
+  updatedAt DateTime                   @updatedAt @map("updated_at")
+
+  @@map("est_proy_feriados")
+}
+
+/**
  * Categorías de monto de venta (filtro y dimensión CAT. MONTO).
  * Rango `[desde, hasta)` en pesos enteros: el monto igual a `hasta` cae en la
  * categoría cuyo `desde` es ese valor. CHECK `est_vtas_cat_montos_rango_check`.

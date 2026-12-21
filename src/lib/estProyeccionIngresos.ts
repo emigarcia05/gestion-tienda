@@ -1,31 +1,27 @@
-/** Cuota ausente en el cobro y en la fila de Margen Contribución. */
-export const CUOTA_SIN_FORMA_PROYECCION = "sin_cuotas";
-
-/** Pesos cobrados de una forma × cuota en un mes de la base. */
+/** Pesos netos cobrados de una columna de Margen Contribución en un mes de la base. */
 export type FormaMesIngresoProyeccion = {
   anio: number;
   mes: number;
-  formaId: string;
-  cuotaId: string;
+  /** Fila `cobros_cx_fin`: forma × entidad × cuota. */
+  cxFinId: string;
   monto: number;
 };
 
 /**
- * Descuento actual de la forma × cuota en Margen Contribución.
+ * Descuento actual de la columna en Margen Contribución.
  * Negativo baja el precio (−25 → se cobra el 75 %).
  */
 export type DescuentoActualFormaProyeccion = {
-  formaId: string;
-  cuotaId: string;
+  cxFinId: string;
   descuentoPct: number;
 };
 
-/** PX actual por `cod_tienda` y la mezcla histórica de formas de pago. */
+/** PX actual por `cod_tienda` y la mezcla cobrada de la base. */
 export type BaseIngresosProyeccion = {
   pxPorCod: Record<string, number>;
   /**
-   * M.C. POND. PROM. de la marcación del producto (PORC. UTILIDAD de 1 - GENERAL).
-   * Puntos porcentuales: 22,6 = 22,6 %. Sin fila o sin promedio, el producto no entra.
+   * M.C. de la marcación del producto, recalculado con la misma mezcla cobrada.
+   * Puntos porcentuales: 22,6 = 22,6 %. Sin marcación o sin mezcla, el producto no entra.
    */
   mcPondPromPorCod: Record<string, number>;
   formas: FormaMesIngresoProyeccion[];
@@ -66,34 +62,49 @@ export function mcPesosDesdeIngreso(
 }
 
 /**
+ * Pesos netos por columna en los meses de la base.
+ * La nota de crédito resta. Una columna con neto ≤ 0 no entra.
+ */
+export function pesosNetosPorColumnaIngresos(params: {
+  periodos: readonly { mes: number; anio: number }[];
+  formas: readonly FormaMesIngresoProyeccion[];
+}): Record<string, number> {
+  const periodosSet = new Set(params.periodos.map((p) => `${p.anio}-${p.mes}`));
+  const montos = new Map<string, number>();
+  for (const fila of params.formas) {
+    if (!periodosSet.has(`${fila.anio}-${fila.mes}`)) continue;
+    if (!Number.isFinite(fila.monto) || fila.monto === 0) continue;
+    montos.set(fila.cxFinId, (montos.get(fila.cxFinId) ?? 0) + fila.monto);
+  }
+  const out: Record<string, number> = {};
+  for (const [cxFinId, monto] of montos) {
+    if (monto > 0) out[cxFinId] = monto;
+  }
+  return out;
+}
+
+/**
  * Factor que multiplica el PX actual.
- * Cada forma pesa según los pesos cobrados en los meses de la base.
- * El descuento es el actual de esa forma (tabla de Margen Contribución).
- * Sin cobros en la base, el factor es 0.
+ * Cada columna pesa según los pesos netos cobrados en la base.
+ * El descuento es el actual de esa columna.
+ * Sin cobros netos en la base, el factor es 0.
  */
 export function factorMezclaIngresos(params: {
   periodos: readonly { mes: number; anio: number }[];
   formas: readonly FormaMesIngresoProyeccion[];
   descuentosActuales: readonly DescuentoActualFormaProyeccion[];
 }): number {
-  const periodosSet = new Set(params.periodos.map((p) => `${p.anio}-${p.mes}`));
-  const montos = new Map<string, number>();
-  for (const fila of params.formas) {
-    if (!periodosSet.has(`${fila.anio}-${fila.mes}`)) continue;
-    if (!(fila.monto > 0)) continue;
-    const key = `${fila.formaId}|${fila.cuotaId}`;
-    montos.set(key, (montos.get(key) ?? 0) + fila.monto);
-  }
+  const montos = pesosNetosPorColumnaIngresos(params);
   let total = 0;
-  for (const monto of montos.values()) total += monto;
+  for (const monto of Object.values(montos)) total += monto;
   if (!(total > 0)) return 0;
 
   const desc = new Map<string, number>(
-    params.descuentosActuales.map((d) => [`${d.formaId}|${d.cuotaId}`, d.descuentoPct])
+    params.descuentosActuales.map((d) => [d.cxFinId, d.descuentoPct])
   );
   let mezcla = 0;
-  for (const [key, monto] of montos) {
-    const descuento = desc.get(key) ?? 0;
+  for (const [cxFinId, monto] of Object.entries(montos)) {
+    const descuento = desc.get(cxFinId) ?? 0;
     const factor = Math.max(0, 1 + descuento / 100);
     mezcla += (monto / total) * factor;
   }
