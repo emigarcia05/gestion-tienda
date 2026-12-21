@@ -27,6 +27,111 @@ export function diaSemanaProyeccion(anio: number, mes: number, dia: number): num
   return dow === 0 ? 7 : dow;
 }
 
+/** Número de semana del día dentro del mes: 1 = primera vez que aparece ese día de semana. */
+export function semanaDelDiaMesProyeccion(anio: number, mes: number, dia: number): number {
+  const objetivo = diaSemanaProyeccion(anio, mes, dia);
+  let semana = 0;
+  for (let cursor = 1; cursor <= dia; cursor += 1) {
+    if (diaSemanaProyeccion(anio, mes, cursor) === objetivo) semana += 1;
+  }
+  return semana;
+}
+
+/** Día del mes de la semana pedida. Si esa semana no existe, devuelve null. */
+export function diaDeSemanaEnMesProyeccion(
+  anio: number,
+  mes: number,
+  diaSemana: number,
+  semana: number
+): number | null {
+  let n = 0;
+  const diasMes = new Date(Date.UTC(anio, mes, 0)).getUTCDate();
+  for (let dia = 1; dia <= diasMes; dia += 1) {
+    if (diaSemanaProyeccion(anio, mes, dia) !== diaSemana) continue;
+    n += 1;
+    if (n === semana) return dia;
+  }
+  return null;
+}
+
+function retrocederMesCalendario(
+  mes: number,
+  anio: number,
+  pasos: number
+): { mes: number; anio: number } {
+  let mesCursor = mes;
+  let anioCursor = anio;
+  for (let i = 0; i < pasos; i += 1) {
+    mesCursor -= 1;
+    if (mesCursor < 1) {
+      mesCursor = 12;
+      anioCursor -= 1;
+    }
+  }
+  return { mes: mesCursor, anio: anioCursor };
+}
+
+function fechaSemanaEnMes(params: {
+  anio: number;
+  mes: number;
+  diaSemana: number;
+  semana: number;
+}): { anio: number; mes: number; dia: number } | null {
+  const diaExacto = diaDeSemanaEnMesProyeccion(
+    params.anio,
+    params.mes,
+    params.diaSemana,
+    params.semana
+  );
+  if (diaExacto != null) {
+    return { anio: params.anio, mes: params.mes, dia: diaExacto };
+  }
+  if (params.semana !== 5) return null;
+  const diaSemana4 = diaDeSemanaEnMesProyeccion(params.anio, params.mes, params.diaSemana, 4);
+  if (diaSemana4 == null) return null;
+  return { anio: params.anio, mes: params.mes, dia: diaSemana4 };
+}
+
+/**
+ * Día comparable de la misma semana y el mismo día de semana, en el mes anterior.
+ * Si ese día es feriado, busca el mismo día de semana y semana dos meses atrás.
+ * Si el mes no tiene semana 5, usa la semana 4.
+ */
+export function fechaComparacionSemanalProyeccion(params: {
+  anio: number;
+  mes: number;
+  dia: number;
+  feriados: ReadonlyMap<string, AperturaFeriadoProyeccion>;
+  mesValido: (anio: number, mes: number) => boolean;
+}): { anio: number; mes: number; dia: number } | null {
+  const diaSemana = diaSemanaProyeccion(params.anio, params.mes, params.dia);
+  const semana = semanaDelDiaMesProyeccion(params.anio, params.mes, params.dia);
+  const anterior = retrocederMesCalendario(params.mes, params.anio, 1);
+  if (!params.mesValido(anterior.anio, anterior.mes)) return null;
+  const candidata = fechaSemanaEnMes({
+    anio: anterior.anio,
+    mes: anterior.mes,
+    diaSemana,
+    semana,
+  });
+  if (candidata == null) return null;
+  const iso = isoDiaProyeccion(candidata.anio, candidata.mes, candidata.dia);
+  if (!params.feriados.has(iso)) return candidata;
+
+  const dosAtras = retrocederMesCalendario(params.mes, params.anio, 2);
+  if (!params.mesValido(dosAtras.anio, dosAtras.mes)) return null;
+  const alternativa = fechaSemanaEnMes({
+    anio: dosAtras.anio,
+    mes: dosAtras.mes,
+    diaSemana,
+    semana,
+  });
+  if (alternativa == null) return null;
+  const isoAlternativa = isoDiaProyeccion(alternativa.anio, alternativa.mes, alternativa.dia);
+  if (params.feriados.has(isoAlternativa)) return null;
+  return alternativa;
+}
+
 /**
  * Peso relativo de cada día de semana con la historia de días abiertos.
  * El promedio de un día de semana se compara con el promedio de todos los días abiertos.
@@ -59,6 +164,81 @@ export function pesosDiaSemanaDesdeHistoria(
     pesos.set(diaSemana, Number.isFinite(peso) && peso > 0 ? peso : PESO_DIA_COMPLETO_PROYECCION);
   }
   return pesos;
+}
+
+/**
+ * Peso de un día hábil para el ritmo de unidades y litros.
+ * Domingo y feriado cerrado: 0. Sábado y feriado a medio día: 0,5.
+ * Lunes a viernes abierto: 1. El feriado pisa el día de semana.
+ */
+export function pesoDiaHabilProyeccion(params: {
+  anio: number;
+  mes: number;
+  dia: number;
+  feriados: ReadonlyMap<string, AperturaFeriadoProyeccion>;
+}): number {
+  const feriado = params.feriados.get(isoDiaProyeccion(params.anio, params.mes, params.dia));
+  if (feriado === "cerrado") return PESO_DIA_CERRADO_PROYECCION;
+  if (feriado === "medio_dia") return PESO_MEDIO_DIA_PROYECCION;
+  const diaSemana = diaSemanaProyeccion(params.anio, params.mes, params.dia);
+  if (diaSemana === 7) return PESO_DIA_CERRADO_PROYECCION;
+  if (diaSemana === 6) return PESO_MEDIO_DIA_PROYECCION;
+  return PESO_DIA_COMPLETO_PROYECCION;
+}
+
+/** Suma de pesos hábiles del día 1 al `diaHasta` inclusive. */
+export function sumaDiasHabilesMesProyeccion(params: {
+  anio: number;
+  mes: number;
+  diaHasta: number;
+  feriados: ReadonlyMap<string, AperturaFeriadoProyeccion>;
+}): number {
+  const diasMes = new Date(Date.UTC(params.anio, params.mes, 0)).getUTCDate();
+  const hasta = Math.min(Math.max(Math.trunc(params.diaHasta), 0), diasMes);
+  let suma = 0;
+  for (let dia = 1; dia <= hasta; dia += 1) {
+    suma += pesoDiaHabilProyeccion({
+      anio: params.anio,
+      mes: params.mes,
+      dia,
+      feriados: params.feriados,
+    });
+  }
+  return suma;
+}
+
+/**
+ * Suma de pesos hábiles de los `diasCalendario` días posteriores a `desdeIso`.
+ * `desdeIso` no entra. Si `diasCalendario` es 0, la suma es 0.
+ */
+export function sumaDiasHabilesSiguientesProyeccion(params: {
+  desdeIso: string;
+  diasCalendario: number;
+  feriados: ReadonlyMap<string, AperturaFeriadoProyeccion>;
+}): number {
+  const dias = Math.max(0, Math.trunc(params.diasCalendario));
+  if (dias === 0) return 0;
+  const [anio0, mes0, dia0] = params.desdeIso.split("-").map(Number);
+  if (![anio0, mes0, dia0].every((n) => Number.isFinite(n))) return 0;
+  let anio = anio0 ?? 0;
+  let mes = mes0 ?? 1;
+  let dia = dia0 ?? 1;
+  let suma = 0;
+  for (let i = 0; i < dias; i += 1) {
+    const diasMes = new Date(Date.UTC(anio, mes, 0)).getUTCDate();
+    if (dia < diasMes) {
+      dia += 1;
+    } else {
+      dia = 1;
+      mes += 1;
+      if (mes > 12) {
+        mes = 1;
+        anio += 1;
+      }
+    }
+    suma += pesoDiaHabilProyeccion({ anio, mes, dia, feriados: params.feriados });
+  }
+  return suma;
 }
 
 /**

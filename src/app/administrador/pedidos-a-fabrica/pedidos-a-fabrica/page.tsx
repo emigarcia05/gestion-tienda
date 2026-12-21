@@ -4,6 +4,7 @@ import { PERMISOS, puede } from "@/lib/permisos";
 import { getRol } from "@/lib/sesion";
 import { getProveedoresFabrica } from "@/actions/proveedores";
 import { getSucursalesPedidoAFabricaAction } from "@/actions/pedidoAFabrica";
+import { listarEstProyFeriados } from "@/services/estProyFeriado.service";
 import PedidoAFabricaPageClient from "@/components/pedido-a-fabrica/PedidoAFabricaPageClient";
 
 export const dynamic = "force-dynamic";
@@ -14,9 +15,10 @@ export default async function PedidoAFabricaPage() {
     redirect(GP_ROUTES.defaultEntry);
   }
 
-  const [proveedores, sucursalesPedido] = await Promise.all([
+  const [proveedores, sucursalesPedido, feriados] = await Promise.all([
     getProveedoresFabrica(),
     getSucursalesPedidoAFabricaAction(),
+    listarEstProyFeriados(),
   ]);
   const proveedoresFabrica = proveedores.map((p) => ({
     id: p.id,
@@ -30,6 +32,7 @@ export default async function PedidoAFabricaPage() {
       <PedidoAFabricaPageClient
         proveedoresFabrica={proveedoresFabrica}
         sucursalesPedido={sucursalesPedido}
+        feriados={feriados}
       />
     </div>
   );

@@ -1,9 +1,10 @@
 import {
   diaSemanaProyeccion,
+  fechaComparacionSemanalProyeccion,
   isoDiaProyeccion,
   mapaFeriadosProyeccion,
-  pesosDiaSemanaDesdeHistoria,
-  pesosDiasMesProyeccion,
+  pesoDiaHabilProyeccion,
+  sumaDiasHabilesMesProyeccion,
   type FeriadoProyeccion,
 } from "@/lib/estProyeccionCalendario";
 import type { EstVtasVentaItem } from "@/lib/estVtasTypes";
@@ -234,9 +235,11 @@ export type PromedioMensualProyeccion = {
 };
 
 /**
- * Único cálculo del promedio mensual de Proyecciones.
+ * Promedio mensual de la base histórica.
  * Unidades de la base (mes en curso hasta hoy + meses anteriores válidos)
- * divididas por los meses equivalentes. Pedido a Fábrica usa este mismo promedio.
+ * divididas por los meses equivalentes.
+ * La proyección de unidades y Pedido a Fábrica ya no usan este promedio:
+ * usan el ritmo por día hábil.
  */
 export function promediosMensualesProyeccion(
   ventas: readonly EstVtasVentaItem[],
@@ -276,7 +279,7 @@ export function promediosMensualesProyeccion(
 
 /**
  * Promedio diario de un mes: el promedio mensual repartido en cada día del calendario.
- * Pedido a Fábrica usa el mes en curso como referencia.
+ * Queda para cuentas que todavía dividen por días civiles.
  */
 export function promedioDiarioProyeccion(
   promedioMensual: number,
@@ -296,18 +299,6 @@ type UnidadesMesProyeccion = {
 
 function claveTasaProyeccion(sucursalId: string, codTienda: string): string {
   return `${sucursalId}|${codTienda}`;
-}
-
-function diaHastaMesProyeccion(
-  anio: number,
-  mes: number,
-  hoy: HoyProyeccion
-): number {
-  const diasMes = diasDelMesProyeccion(anio, mes);
-  if (anio === hoy.anio && mes === hoy.mes) {
-    return Math.min(Math.max(Math.trunc(hoy.dia), 1), diasMes);
-  }
-  return diasMes;
 }
 
 function mesTieneVentasProyeccion(
@@ -367,10 +358,7 @@ function mesesCadenaProyeccion(
       fin = { mes: destino.mes, anio: destino.anio };
     }
   }
-  const out: { mes: number; anio: number }[] = [];
-  if (destinos.some((destino) => destino.mes === hoy.mes && destino.anio === hoy.anio)) {
-    out.push({ mes: hoy.mes, anio: hoy.anio });
-  }
+  const out: { mes: number; anio: number }[] = [{ mes: hoy.mes, anio: hoy.anio }];
   let cursor = avanzarMes(hoy.mes, hoy.anio);
   while (compararMesAnio(cursor, fin) <= 0) {
     out.push(cursor);
@@ -379,92 +367,193 @@ function mesesCadenaProyeccion(
   return out;
 }
 
+function claveDiaProductoProyeccion(
+  sucursalId: string,
+  codTienda: string,
+  anio: number,
+  mes: number,
+  dia: number
+): string {
+  return `${sucursalId}|${codTienda}|${anio}|${mes}|${dia}`;
+}
+
+function ultimoMesCompletoProyeccion(hoy: HoyProyeccion): { mes: number; anio: number } {
+  return retrocederMes(hoy.mes, hoy.anio, 1);
+}
+
+type TotalesMesProyeccion = Map<string, number>;
+
+function sumarTotalesMes(
+  destino: TotalesMesProyeccion,
+  clave: string,
+  valor: number
+): void {
+  destino.set(clave, (destino.get(clave) ?? 0) + valor);
+}
+
+function totalTiendaMes(totales: TotalesMesProyeccion): number {
+  let suma = 0;
+  for (const valor of totales.values()) suma += valor;
+  return suma;
+}
+
 /**
- * Unidades del mes anterior al destino, para medir el crecimiento.
- * Si ese mes es el actual, solo entran los días hasta hoy.
- * Si ese mes todavía no ocurrió, usa el total ya proyectado.
+ * Crecimiento del ítem: último mes completo contra ese mes del año anterior.
+ * Si el ítem no puede medirlo, usa el crecimiento del total de la tienda.
+ * Si tampoco se puede medir, el factor es 1.
  */
-function unidadesMesAnteriorProyeccion(params: {
+function factorCrecimientoProyeccion(params: {
+  actualItem: number | undefined;
+  anteriorItem: number | undefined;
+  actualTienda: number;
+  anteriorTienda: number;
+  hayCrecimiento: boolean;
+}): number {
+  if (!params.hayCrecimiento) return 1;
+  const actualItem = params.actualItem;
+  const anteriorItem = params.anteriorItem;
+  if (
+    actualItem != null &&
+    actualItem > 0 &&
+    anteriorItem != null &&
+    anteriorItem > 0
+  ) {
+    return actualItem / anteriorItem;
+  }
+  if (params.actualTienda > 0 && params.anteriorTienda > 0) {
+    return params.actualTienda / params.anteriorTienda;
+  }
+  return 1;
+}
+
+function diaHastaMesBaseProyeccion(
+  mes: { mes: number; anio: number },
+  hoy: HoyProyeccion
+): number {
+  const diasMes = diasDelMesProyeccion(mes.anio, mes.mes);
+  if (mes.anio === hoy.anio && mes.mes === hoy.mes) {
+    return Math.min(Math.max(Math.trunc(hoy.dia), 1), diasMes);
+  }
+  return diasMes;
+}
+
+function mesCerradoOHastaHoy(
+  mes: { mes: number; anio: number },
+  hoy: HoyProyeccion
+): boolean {
+  if (compararMesAnio(mes, { mes: hoy.mes, anio: hoy.anio }) < 0) return true;
+  return mes.anio === hoy.anio && mes.mes === hoy.mes;
+}
+
+/**
+ * Ritmo por día hábil de un ítem para Pedido a Fábrica.
+ * Usa el mes en curso hasta hoy. Si el ítem no vendió, usa el mes anterior.
+ * Si tampoco vendió, el ritmo es 0.
+ */
+export function ritmosDiariosHabilesProyeccion(params: {
   ventas: readonly EstVtasVentaItem[];
   hoy: HoyProyeccion;
-  anterior: { mes: number; anio: number };
-  proyectado: ReadonlyMap<string, number>;
-}): { unidades: Map<string, number>; hayDato: boolean; diaHastaAnioPrevio: number } {
-  const { ventas, hoy, anterior, proyectado } = params;
-  const previo = compararMesAnio(anterior, hoy) < 0;
-  const actual = anterior.anio === hoy.anio && anterior.mes === hoy.mes;
-  if (previo || actual) {
-    const diaHasta = diaHastaMesProyeccion(anterior.anio, anterior.mes, hoy);
-    if (!mesDatoValidoProyeccion(anterior.anio, anterior.mes)) {
-      return {
-        unidades: new Map(),
-        hayDato: false,
-        diaHastaAnioPrevio: diaHasta,
-      };
+  feriados?: readonly Pick<FeriadoProyeccion, "fechaIso" | "apertura">[];
+}): { sucursalId: string; codTienda: string; ritmoDiario: number }[] {
+  const feriados = mapaFeriadosProyeccion(params.feriados ?? []);
+  const diasCurso = sumaDiasHabilesMesProyeccion({
+    anio: params.hoy.anio,
+    mes: params.hoy.mes,
+    diaHasta: params.hoy.dia,
+    feriados,
+  });
+  const actual = sumarUnidadesMesProyeccion(
+    params.ventas,
+    params.hoy.anio,
+    params.hoy.mes,
+    params.hoy.dia
+  );
+  const previo = retrocederMes(params.hoy.mes, params.hoy.anio, 1);
+  const diasPrevio = diasDelMesProyeccion(previo.anio, previo.mes);
+  const diasHabilesPrevio = sumaDiasHabilesMesProyeccion({
+    anio: previo.anio,
+    mes: previo.mes,
+    diaHasta: diasPrevio,
+    feriados,
+  });
+  const anterior = sumarUnidadesMesProyeccion(
+    params.ventas,
+    previo.anio,
+    previo.mes,
+    diasPrevio
+  );
+  const claves = new Set<string>([...actual.keys(), ...anterior.keys()]);
+  const out: { sucursalId: string; codTienda: string; ritmoDiario: number }[] = [];
+  for (const key of claves) {
+    const fila = actual.get(key) ?? anterior.get(key);
+    if (!fila) continue;
+    const unidadesActual = actual.get(key)?.unidades ?? 0;
+    let ritmo = 0;
+    if (unidadesActual > 0 && diasCurso > 0) {
+      ritmo = unidadesActual / diasCurso;
+    } else {
+      const unidadesPrevio = anterior.get(key)?.unidades ?? 0;
+      if (unidadesPrevio > 0 && diasHabilesPrevio > 0) {
+        ritmo = unidadesPrevio / diasHabilesPrevio;
+      }
     }
-    const sumas = sumarUnidadesMesProyeccion(ventas, anterior.anio, anterior.mes, diaHasta);
-    const unidades = new Map<string, number>();
-    for (const [key, fila] of sumas) unidades.set(key, fila.unidades);
+    if (!(ritmo > 0) || !Number.isFinite(ritmo)) continue;
+    out.push({
+      sucursalId: fila.sucursalId,
+      codTienda: fila.codTienda,
+      ritmoDiario: ritmo,
+    });
+  }
+  return out;
+}
+
+type BaseRitmoItem = {
+  cantidad: number;
+  diasHabiles: number;
+  aplicarCrecimiento: boolean;
+};
+
+function baseRitmoItem(params: {
+  cantidadAnioAnterior: number | undefined;
+  hayAnioAnterior: boolean;
+  diasHabilesAnioAnterior: number;
+  cantidadMesPrevio: number | undefined;
+  diasHabilesMesPrevio: number;
+}): BaseRitmoItem | null {
+  if (
+    params.hayAnioAnterior &&
+    params.cantidadAnioAnterior != null &&
+    params.cantidadAnioAnterior > 0 &&
+    params.diasHabilesAnioAnterior > 0
+  ) {
     return {
-      unidades,
-      hayDato: mesTieneVentasProyeccion(ventas, anterior.anio, anterior.mes, diaHasta),
-      diaHastaAnioPrevio: diaHasta,
+      cantidad: params.cantidadAnioAnterior,
+      diasHabiles: params.diasHabilesAnioAnterior,
+      aplicarCrecimiento: true,
     };
   }
-  return {
-    unidades: new Map(proyectado),
-    hayDato: proyectado.size > 0,
-    diaHastaAnioPrevio: diasDelMesProyeccion(anterior.anio - 1, anterior.mes),
-  };
+  if (
+    params.cantidadMesPrevio != null &&
+    params.cantidadMesPrevio > 0 &&
+    params.diasHabilesMesPrevio > 0
+  ) {
+    return {
+      cantidad: params.cantidadMesPrevio,
+      diasHabiles: params.diasHabilesMesPrevio,
+      aplicarCrecimiento: false,
+    };
+  }
+  return null;
 }
 
 /**
- * Proyección de un producto en un mes.
- * Mismo mes del año anterior × (1 + crecimiento del mes previo).
- * El crecimiento solo entra si los dos meses previos son mayores que cero.
- * Si hay venta el mismo mes del año anterior y no se puede medir el crecimiento,
- * queda esa venta del año anterior. Si tampoco hay esa venta, queda el promedio.
- */
-function unidadesProyectadasMes(params: {
-  baseAnterior: number | undefined;
-  hayBase: boolean;
-  previoActual: number | undefined;
-  previoAnterior: number | undefined;
-  hayCrecimiento: boolean;
-  promedio: number | undefined;
-}): number | null {
-  const promedio = params.promedio;
-  const respaldo =
-    promedio != null && Number.isFinite(promedio) && promedio > 0 ? promedio : null;
-  const base = params.baseAnterior;
-  const hayBaseProducto =
-    params.hayBase && base != null && Number.isFinite(base) && base > 0;
-  if (!hayBaseProducto) return respaldo;
-
-  const previoAnterior = params.previoAnterior;
-  const previoActual = params.previoActual;
-  const puedeMedirCrecimiento =
-    params.hayCrecimiento &&
-    previoAnterior != null &&
-    previoAnterior > 0 &&
-    previoActual != null &&
-    previoActual > 0;
-  if (!puedeMedirCrecimiento) return base;
-
-  const crecimiento = previoActual / previoAnterior - 1;
-  const proyectado = base * (1 + crecimiento);
-  if (!Number.isFinite(proyectado) || !(proyectado > 0)) return respaldo;
-  return proyectado;
-}
-
-/**
- * Cada mes destino se proyecta con el mismo mes del año anterior
- * y el crecimiento del mes previo. Un mes anterior a noviembre 2026 no entra.
- * Si hay venta el año anterior y no se puede medir el crecimiento, queda esa venta.
- * Si falta el año anterior, recibe el promedio de la base.
- * Dentro del mes, el total se reparte por el peso histórico de cada día de semana.
- * Domingo y feriado cerrado pesan 0. Un feriado a medio día pesa la mitad.
- * Pedido a Fábrica no usa esta cuenta: sigue con `promediosMensualesProyeccion`.
+ * Unidades y litros: cantidad del mes base dividida por sus días hábiles.
+ * Si existe el mismo mes del año anterior, esa cantidad se ajusta con el
+ * crecimiento del ítem en el último mes completo. Si no, la base es el mes
+ * anterior. Si ese mes anterior no cerró, usa lo vendido hasta hoy.
+ * Los días que faltan del mes en curso usan el ritmo de ese mes hasta hoy.
+ * Si el ítem no vendió en ninguna base, proyecta 0.
+ * Domingo y feriado cerrado pesan 0. Sábado y feriado a medio día pesan 0,5.
  */
 export function proyectarVentasEst(params: {
   ventas: readonly EstVtasVentaItem[];
@@ -473,122 +562,488 @@ export function proyectarVentasEst(params: {
   feriados?: readonly Pick<FeriadoProyeccion, "fechaIso" | "apertura">[];
 }): EstVtasVentaItem[] {
   if (params.destinos.length === 0) return [];
-  const promedios = promediosMensualesProyeccion(params.ventas, params.hoy);
-  const promedioPorClave = new Map(
-    promedios.map((fila) => [
-      claveTasaProyeccion(fila.sucursalId, fila.codTienda),
-      fila,
-    ])
-  );
-
   const destinos = new Set(
     params.destinos.map((destino) => claveMesAnioProyeccion(destino.anio, destino.mes))
   );
   const feriados = mapaFeriadosProyeccion(params.feriados ?? []);
-  const pesosPorDiaSemana = pesosDiaSemanaDesdeHistoria(
-    diasAbiertosHistoriaProyeccion({
-      ventas: params.ventas,
-      hoy: params.hoy,
-      feriados,
-    })
+
+  const clavesProducto = new Map<string, { sucursalId: string; codTienda: string }>();
+  for (const venta of params.ventas) {
+    if (!mesDatoValidoProyeccion(venta.anio, venta.mes)) continue;
+    const key = claveTasaProyeccion(venta.sucursalId, venta.codTienda);
+    clavesProducto.set(key, { sucursalId: venta.sucursalId, codTienda: venta.codTienda });
+  }
+
+  const ultimoCompleto = ultimoMesCompletoProyeccion(params.hoy);
+  const diasUltimoCompleto = diasDelMesProyeccion(ultimoCompleto.anio, ultimoCompleto.mes);
+  const hayCrecimiento =
+    mesDatoValidoProyeccion(ultimoCompleto.anio, ultimoCompleto.mes) &&
+    mesTieneVentasProyeccion(
+      params.ventas,
+      ultimoCompleto.anio,
+      ultimoCompleto.mes,
+      diasUltimoCompleto
+    ) &&
+    mesTieneVentasProyeccion(
+      params.ventas,
+      ultimoCompleto.anio - 1,
+      ultimoCompleto.mes,
+      diasDelMesProyeccion(ultimoCompleto.anio - 1, ultimoCompleto.mes)
+    );
+  const ultimoActual = sumarUnidadesMesProyeccion(
+    params.ventas,
+    ultimoCompleto.anio,
+    ultimoCompleto.mes,
+    diasUltimoCompleto
   );
-  const proyectadoPorMes = new Map<number, Map<string, number>>();
+  const ultimoAnterior = sumarUnidadesMesProyeccion(
+    params.ventas,
+    ultimoCompleto.anio - 1,
+    ultimoCompleto.mes,
+    diasDelMesProyeccion(ultimoCompleto.anio - 1, ultimoCompleto.mes)
+  );
+  const ultimoActualTienda = totalTiendaMes(
+    new Map([...ultimoActual].map(([clave, fila]) => [clave, fila.unidades]))
+  );
+  const ultimoAnteriorTienda = totalTiendaMes(
+    new Map([...ultimoAnterior].map(([clave, fila]) => [clave, fila.unidades]))
+  );
+
+  const proyectadoPorMes = new Map<number, TotalesMesProyeccion>();
   const out: EstVtasVentaItem[] = [];
+
+  const totalesHistoricos = (
+    anio: number,
+    mes: number,
+    diaHasta: number
+  ): TotalesMesProyeccion => {
+    const mapa = sumarUnidadesMesProyeccion(params.ventas, anio, mes, diaHasta);
+    const outTotales: TotalesMesProyeccion = new Map();
+    for (const [clave, fila] of mapa) outTotales.set(clave, fila.unidades);
+    return outTotales;
+  };
+
+    const totalesMes = (anio: number, mes: number): TotalesMesProyeccion | null => {
+    const clave = claveMesAnioProyeccion(anio, mes);
+    if (anio === params.hoy.anio && mes === params.hoy.mes) {
+      return totalesHistoricos(anio, mes, params.hoy.dia);
+    }
+    const proyectado = proyectadoPorMes.get(clave);
+    if (proyectado) return proyectado;
+    if (!mesCerradoOHastaHoy({ anio, mes }, params.hoy)) return null;
+    if (!mesDatoValidoProyeccion(anio, mes)) return null;
+    return totalesHistoricos(anio, mes, diaHastaMesBaseProyeccion({ anio, mes }, params.hoy));
+  };
 
   for (const mesDestino of mesesCadenaProyeccion(params.hoy, params.destinos)) {
     const diasMes = diasDelMesProyeccion(mesDestino.anio, mesDestino.mes);
     if (diasMes <= 0) continue;
-    const calendario = pesosDiasMesProyeccion({
-      anio: mesDestino.anio,
-      mes: mesDestino.mes,
-      diasMes,
-      feriados,
-      pesosPorDiaSemana,
-    });
-
-    const mismoMesAnterior = { mes: mesDestino.mes, anio: mesDestino.anio - 1 };
-    const diaHastaBase = diasDelMesProyeccion(mismoMesAnterior.anio, mismoMesAnterior.mes);
-    const hayBase = mesTieneVentasProyeccion(
-      params.ventas,
-      mismoMesAnterior.anio,
-      mismoMesAnterior.mes,
-      diaHastaBase
-    );
-    const basePorClave = sumarUnidadesMesProyeccion(
-      params.ventas,
-      mismoMesAnterior.anio,
-      mismoMesAnterior.mes,
-      diaHastaBase
-    );
-
-    const anterior = retrocederMes(mesDestino.mes, mesDestino.anio, 1);
-    const claveAnterior = claveMesAnioProyeccion(anterior.anio, anterior.mes);
-    const previo = unidadesMesAnteriorProyeccion({
-      ventas: params.ventas,
-      hoy: params.hoy,
-      anterior,
-      proyectado: proyectadoPorMes.get(claveAnterior) ?? new Map(),
-    });
-    const previoAnteriorPorClave = sumarUnidadesMesProyeccion(
-      params.ventas,
-      anterior.anio - 1,
-      anterior.mes,
-      previo.diaHastaAnioPrevio
-    );
-    const hayCrecimiento =
-      previo.hayDato &&
+    const emitir = destinos.has(claveMesAnioProyeccion(mesDestino.anio, mesDestino.mes));
+    const esMesCurso =
+      mesDestino.anio === params.hoy.anio && mesDestino.mes === params.hoy.mes;
+    const mismoAnioAnterior = { mes: mesDestino.mes, anio: mesDestino.anio - 1 };
+    const hayAnioAnterior =
+      !esMesCurso &&
       mesTieneVentasProyeccion(
         params.ventas,
-        anterior.anio - 1,
-        anterior.mes,
-        previo.diaHastaAnioPrevio
+        mismoAnioAnterior.anio,
+        mismoAnioAnterior.mes,
+        diasDelMesProyeccion(mismoAnioAnterior.anio, mismoAnioAnterior.mes)
       );
+    const totalesAnioAnterior = hayAnioAnterior
+      ? totalesHistoricos(
+          mismoAnioAnterior.anio,
+          mismoAnioAnterior.mes,
+          diasDelMesProyeccion(mismoAnioAnterior.anio, mismoAnioAnterior.mes)
+        )
+      : new Map<string, number>();
+    const diasHabilesAnioAnterior = hayAnioAnterior
+      ? sumaDiasHabilesMesProyeccion({
+          anio: mismoAnioAnterior.anio,
+          mes: mismoAnioAnterior.mes,
+          diaHasta: diasDelMesProyeccion(mismoAnioAnterior.anio, mismoAnioAnterior.mes),
+          feriados,
+        })
+      : 0;
+
+    const mesPrevio = retrocederMes(mesDestino.mes, mesDestino.anio, 1);
+    const totalesPrevio = esMesCurso
+      ? totalesHistoricos(params.hoy.anio, params.hoy.mes, params.hoy.dia)
+      : (totalesMes(mesPrevio.anio, mesPrevio.mes) ?? new Map<string, number>());
+    const diaHastaPrevio = esMesCurso
+      ? params.hoy.dia
+      : diaHastaMesBaseProyeccion(mesPrevio, params.hoy);
+    const mesParaDiasPrevio = esMesCurso
+      ? { anio: params.hoy.anio, mes: params.hoy.mes }
+      : mesPrevio;
+    const diasHabilesPrevio = sumaDiasHabilesMesProyeccion({
+      anio: mesParaDiasPrevio.anio,
+      mes: mesParaDiasPrevio.mes,
+      diaHasta: diaHastaPrevio,
+      feriados,
+    });
 
     const claves = new Set<string>([
-      ...promedioPorClave.keys(),
-      ...basePorClave.keys(),
+      ...clavesProducto.keys(),
+      ...totalesAnioAnterior.keys(),
+      ...totalesPrevio.keys(),
     ]);
-    const totales = new Map<string, number>();
+    const ritmoPorClave = new Map<string, number>();
     for (const key of claves) {
-      const base = basePorClave.get(key);
-      const promedio = promedioPorClave.get(key);
-      const unidades = unidadesProyectadasMes({
-        baseAnterior: base?.unidades,
-        hayBase,
-        previoActual: previo.unidades.get(key),
-        previoAnterior: previoAnteriorPorClave.get(key)?.unidades,
-        hayCrecimiento,
-        promedio: promedio?.promedioMensual,
+      const base = baseRitmoItem({
+        cantidadAnioAnterior: totalesAnioAnterior.get(key),
+        hayAnioAnterior,
+        diasHabilesAnioAnterior,
+        cantidadMesPrevio: totalesPrevio.get(key),
+        diasHabilesMesPrevio: diasHabilesPrevio,
       });
-      if (unidades == null || unidades === 0) continue;
-      totales.set(key, unidades);
+      if (base == null) continue;
+      const factor = base.aplicarCrecimiento
+        ? factorCrecimientoProyeccion({
+            actualItem: ultimoActual.get(key)?.unidades,
+            anteriorItem: ultimoAnterior.get(key)?.unidades,
+            actualTienda: ultimoActualTienda,
+            anteriorTienda: ultimoAnteriorTienda,
+            hayCrecimiento,
+          })
+        : 1;
+      const ritmo = (base.cantidad / base.diasHabiles) * factor;
+      if (!Number.isFinite(ritmo) || !(ritmo > 0)) continue;
+      ritmoPorClave.set(key, ritmo);
     }
-    proyectadoPorMes.set(claveMesAnioProyeccion(mesDestino.anio, mesDestino.mes), totales);
 
-    if (!destinos.has(claveMesAnioProyeccion(mesDestino.anio, mesDestino.mes))) continue;
-
-    for (const [key, unidades] of totales) {
-      const base = basePorClave.get(key);
-      const promedio = promedioPorClave.get(key);
-      const sucursalId = base?.sucursalId ?? promedio?.sucursalId;
-      const codTienda = base?.codTienda ?? promedio?.codTienda;
-      if (!sucursalId || !codTienda) continue;
-      if (!(calendario.suma > 0)) continue;
-      for (const diaCal of calendario.dias) {
-        if (!(diaCal.peso > 0)) continue;
-        const vtasEnUn = (unidades * diaCal.peso) / calendario.suma;
-        if (vtasEnUn === 0) continue;
+    const totalesProyectados: TotalesMesProyeccion = new Map();
+    for (let dia = 1; dia <= diasMes; dia += 1) {
+      const fecha = { anio: mesDestino.anio, mes: mesDestino.mes, dia };
+      const yaOcurrido = compararFechaProyeccion(fecha, params.hoy) <= 0;
+      if (yaOcurrido) continue;
+      const peso = pesoDiaHabilProyeccion({
+        anio: mesDestino.anio,
+        mes: mesDestino.mes,
+        dia,
+        feriados,
+      });
+      if (!(peso > 0)) continue;
+      for (const [key, ritmo] of ritmoPorClave) {
+        const producto = clavesProducto.get(key);
+        if (!producto) continue;
+        const vtasEnUn = ritmo * peso;
+        if (!Number.isFinite(vtasEnUn) || !(vtasEnUn > 0)) continue;
+        sumarTotalesMes(totalesProyectados, key, vtasEnUn);
+        if (!emitir) continue;
         out.push({
-          sucursalId,
-          codTienda,
+          sucursalId: producto.sucursalId,
+          codTienda: producto.codTienda,
           anio: mesDestino.anio,
           mes: mesDestino.mes,
-          dia: diaCal.dia,
-          diaSemana: diaCal.diaSemana,
+          dia,
+          diaSemana: diaSemanaProyeccion(mesDestino.anio, mesDestino.mes, dia),
           vtasEnUn,
         });
       }
     }
+    proyectadoPorMes.set(
+      claveMesAnioProyeccion(mesDestino.anio, mesDestino.mes),
+      totalesProyectados
+    );
+  }
+  return out;
+}
+
+/**
+ * Ingresos en pesos actuales: compara el mismo día de semana y la misma semana
+ * del mes anterior. Si ese día es feriado, busca dos meses atrás.
+ * Si hay semana 5 y el mes comparable no la tiene, usa la semana 4.
+ * Si el ítem no vendió ese día, usa su ritmo: pesos del mes base / días hábiles.
+ * Si el neto del día comparable es negativo, proyecta 0.
+ * El crecimiento es del ítem en pesos actuales; si no se puede medir, usa el de la tienda.
+ * Un feriado a medio día deja la mitad. El total del mes es la suma de los días.
+ */
+export function proyectarIngresosEst(params: {
+  ventas: readonly EstVtasVentaItem[];
+  hoy: HoyProyeccion;
+  destinos: readonly { mes: number; anio: number }[];
+  feriados?: readonly Pick<FeriadoProyeccion, "fechaIso" | "apertura">[];
+  factorPorCod: Readonly<Record<string, number>>;
+}): EstVtasVentaItem[] {
+  if (params.destinos.length === 0) return [];
+  const destinos = new Set(
+    params.destinos.map((destino) => claveMesAnioProyeccion(destino.anio, destino.mes))
+  );
+  const feriados = mapaFeriadosProyeccion(params.feriados ?? []);
+
+  const pesosPorDia = new Map<string, number>();
+  const clavesProducto = new Map<string, { sucursalId: string; codTienda: string }>();
+  const pesosHistoricosMes = (
+    anio: number,
+    mes: number,
+    diaHasta: number
+  ): TotalesMesProyeccion => {
+    const outTotales: TotalesMesProyeccion = new Map();
+    if (!mesDatoValidoProyeccion(anio, mes)) return outTotales;
+    for (const venta of params.ventas) {
+      if (venta.anio !== anio || venta.mes !== mes) continue;
+      if (venta.dia < 1 || venta.dia > diaHasta) continue;
+      const factor = params.factorPorCod[venta.codTienda] ?? 0;
+      const pesos = venta.vtasEnUn * factor;
+      if (!Number.isFinite(pesos) || pesos === 0) continue;
+      const key = claveTasaProyeccion(venta.sucursalId, venta.codTienda);
+      sumarTotalesMes(outTotales, key, pesos);
+    }
+    return outTotales;
+  };
+
+  for (const venta of params.ventas) {
+    if (!mesDatoValidoProyeccion(venta.anio, venta.mes)) continue;
+    const factor = params.factorPorCod[venta.codTienda] ?? 0;
+    const pesos = venta.vtasEnUn * factor;
+    const key = claveTasaProyeccion(venta.sucursalId, venta.codTienda);
+    clavesProducto.set(key, { sucursalId: venta.sucursalId, codTienda: venta.codTienda });
+    const claveDia = claveDiaProductoProyeccion(
+      venta.sucursalId,
+      venta.codTienda,
+      venta.anio,
+      venta.mes,
+      venta.dia
+    );
+    pesosPorDia.set(claveDia, (pesosPorDia.get(claveDia) ?? 0) + pesos);
+  }
+
+  const ultimoCompleto = ultimoMesCompletoProyeccion(params.hoy);
+  const diasUltimoCompleto = diasDelMesProyeccion(ultimoCompleto.anio, ultimoCompleto.mes);
+  const ultimoActual = pesosHistoricosMes(
+    ultimoCompleto.anio,
+    ultimoCompleto.mes,
+    diasUltimoCompleto
+  );
+  const ultimoAnterior = pesosHistoricosMes(
+    ultimoCompleto.anio - 1,
+    ultimoCompleto.mes,
+    diasDelMesProyeccion(ultimoCompleto.anio - 1, ultimoCompleto.mes)
+  );
+  const hayCrecimiento =
+    mesDatoValidoProyeccion(ultimoCompleto.anio, ultimoCompleto.mes) &&
+    mesTieneVentasProyeccion(
+      params.ventas,
+      ultimoCompleto.anio,
+      ultimoCompleto.mes,
+      diasUltimoCompleto
+    ) &&
+    mesTieneVentasProyeccion(
+      params.ventas,
+      ultimoCompleto.anio - 1,
+      ultimoCompleto.mes,
+      diasDelMesProyeccion(ultimoCompleto.anio - 1, ultimoCompleto.mes)
+    );
+  const ultimoActualTienda = totalTiendaMes(ultimoActual);
+  const ultimoAnteriorTienda = totalTiendaMes(ultimoAnterior);
+
+  const proyectadoPorDia = new Map<string, number>();
+  const proyectadoPorMes = new Map<number, TotalesMesProyeccion>();
+  const mesesProyectados = new Set<number>();
+  const out: EstVtasVentaItem[] = [];
+
+  const pesosEnFecha = (
+    sucursalId: string,
+    codTienda: string,
+    fecha: { anio: number; mes: number; dia: number }
+  ): number | null => {
+    const claveDia = claveDiaProductoProyeccion(
+      sucursalId,
+      codTienda,
+      fecha.anio,
+      fecha.mes,
+      fecha.dia
+    );
+    const ocurrida = compararFechaProyeccion(fecha, params.hoy) <= 0;
+    if (ocurrida) return pesosPorDia.get(claveDia) ?? 0;
+    if (
+      !proyectadoPorDia.has(claveDia) &&
+      !mesesProyectados.has(claveMesAnioProyeccion(fecha.anio, fecha.mes))
+    ) {
+      return null;
+    }
+    return proyectadoPorDia.get(claveDia) ?? 0;
+  };
+
+  const totalesMesPesos = (anio: number, mes: number): TotalesMesProyeccion | null => {
+    const clave = claveMesAnioProyeccion(anio, mes);
+    if (anio === params.hoy.anio && mes === params.hoy.mes) {
+      return pesosHistoricosMes(anio, mes, params.hoy.dia);
+    }
+    const proyectado = proyectadoPorMes.get(clave);
+    if (proyectado) return proyectado;
+    if (!mesCerradoOHastaHoy({ anio, mes }, params.hoy)) return null;
+    if (!mesDatoValidoProyeccion(anio, mes)) return null;
+    return pesosHistoricosMes(anio, mes, diaHastaMesBaseProyeccion({ anio, mes }, params.hoy));
+  };
+
+  for (const mesDestino of mesesCadenaProyeccion(params.hoy, params.destinos)) {
+    const diasMes = diasDelMesProyeccion(mesDestino.anio, mesDestino.mes);
+    if (diasMes <= 0) continue;
+    const emitir = destinos.has(claveMesAnioProyeccion(mesDestino.anio, mesDestino.mes));
+    const esMesCurso =
+      mesDestino.anio === params.hoy.anio && mesDestino.mes === params.hoy.mes;
+    const mismoAnioAnterior = { mes: mesDestino.mes, anio: mesDestino.anio - 1 };
+    const hayAnioAnterior =
+      !esMesCurso &&
+      mesTieneVentasProyeccion(
+        params.ventas,
+        mismoAnioAnterior.anio,
+        mismoAnioAnterior.mes,
+        diasDelMesProyeccion(mismoAnioAnterior.anio, mismoAnioAnterior.mes)
+      );
+    const pesosAnioAnterior = hayAnioAnterior
+      ? pesosHistoricosMes(
+          mismoAnioAnterior.anio,
+          mismoAnioAnterior.mes,
+          diasDelMesProyeccion(mismoAnioAnterior.anio, mismoAnioAnterior.mes)
+        )
+      : new Map<string, number>();
+    const diasHabilesAnioAnterior = hayAnioAnterior
+      ? sumaDiasHabilesMesProyeccion({
+          anio: mismoAnioAnterior.anio,
+          mes: mismoAnioAnterior.mes,
+          diaHasta: diasDelMesProyeccion(mismoAnioAnterior.anio, mismoAnioAnterior.mes),
+          feriados,
+        })
+      : 0;
+    const mesPrevio = retrocederMes(mesDestino.mes, mesDestino.anio, 1);
+    const pesosPrevio = esMesCurso
+      ? pesosHistoricosMes(params.hoy.anio, params.hoy.mes, params.hoy.dia)
+      : (totalesMesPesos(mesPrevio.anio, mesPrevio.mes) ?? new Map<string, number>());
+    const diaHastaPrevio = esMesCurso
+      ? params.hoy.dia
+      : diaHastaMesBaseProyeccion(mesPrevio, params.hoy);
+    const mesParaDiasPrevio = esMesCurso
+      ? { anio: params.hoy.anio, mes: params.hoy.mes }
+      : mesPrevio;
+    const diasHabilesPrevio = sumaDiasHabilesMesProyeccion({
+      anio: mesParaDiasPrevio.anio,
+      mes: mesParaDiasPrevio.mes,
+      diaHasta: diaHastaPrevio,
+      feriados,
+    });
+
+    const claves = new Set<string>([
+      ...clavesProducto.keys(),
+      ...pesosAnioAnterior.keys(),
+      ...pesosPrevio.keys(),
+    ]);
+    const ritmoPorClave = new Map<string, number>();
+    for (const key of claves) {
+      const base = baseRitmoItem({
+        cantidadAnioAnterior: pesosAnioAnterior.get(key),
+        hayAnioAnterior,
+        diasHabilesAnioAnterior,
+        cantidadMesPrevio: pesosPrevio.get(key),
+        diasHabilesMesPrevio: diasHabilesPrevio,
+      });
+      if (base == null) continue;
+      const factor = base.aplicarCrecimiento
+        ? factorCrecimientoProyeccion({
+            actualItem: ultimoActual.get(key),
+            anteriorItem: ultimoAnterior.get(key),
+            actualTienda: ultimoActualTienda,
+            anteriorTienda: ultimoAnteriorTienda,
+            hayCrecimiento,
+          })
+        : 1;
+      const ritmo = (base.cantidad / base.diasHabiles) * factor;
+      if (!Number.isFinite(ritmo) || !(ritmo > 0)) continue;
+      ritmoPorClave.set(key, ritmo);
+    }
+
+    const totalesProyectados: TotalesMesProyeccion = new Map();
+    for (let dia = 1; dia <= diasMes; dia += 1) {
+      const fecha = { anio: mesDestino.anio, mes: mesDestino.mes, dia };
+      const yaOcurrido = compararFechaProyeccion(fecha, params.hoy) <= 0;
+      if (yaOcurrido) continue;
+      const peso = pesoDiaHabilProyeccion({
+        anio: mesDestino.anio,
+        mes: mesDestino.mes,
+        dia,
+        feriados,
+      });
+      if (!(peso > 0)) continue;
+
+      const comparacion = fechaComparacionSemanalProyeccion({
+        anio: mesDestino.anio,
+        mes: mesDestino.mes,
+        dia,
+        feriados,
+        mesValido: mesDatoValidoProyeccion,
+      });
+      const comparacionLista =
+        comparacion != null &&
+        (compararFechaProyeccion(comparacion, params.hoy) <= 0
+          ? mesDatoValidoProyeccion(comparacion.anio, comparacion.mes)
+          : mesesProyectados.has(
+              claveMesAnioProyeccion(comparacion.anio, comparacion.mes)
+            ));
+
+      for (const key of claves) {
+        const producto = clavesProducto.get(key);
+        if (!producto) continue;
+        const factorCrecimiento = factorCrecimientoProyeccion({
+          actualItem: ultimoActual.get(key),
+          anteriorItem: ultimoAnterior.get(key),
+          actualTienda: ultimoActualTienda,
+          anteriorTienda: ultimoAnteriorTienda,
+          hayCrecimiento,
+        });
+        let pesosDia: number | null = null;
+        if (comparacionLista && comparacion != null) {
+          const baseDia = pesosEnFecha(
+            producto.sucursalId,
+            producto.codTienda,
+            comparacion
+          );
+          if (baseDia != null) {
+            if (baseDia < 0) {
+              pesosDia = 0;
+            } else if (baseDia > 0) {
+              pesosDia = baseDia * factorCrecimiento;
+              const feriadoDestino = feriados.get(
+                isoDiaProyeccion(mesDestino.anio, mesDestino.mes, dia)
+              );
+              if (feriadoDestino === "medio_dia") pesosDia *= 0.5;
+            }
+          }
+        }
+        if (pesosDia == null) {
+          const ritmo = ritmoPorClave.get(key);
+          if (ritmo == null) continue;
+          pesosDia = ritmo * peso;
+        }
+        if (!Number.isFinite(pesosDia) || !(pesosDia > 0)) continue;
+        const claveDia = claveDiaProductoProyeccion(
+          producto.sucursalId,
+          producto.codTienda,
+          mesDestino.anio,
+          mesDestino.mes,
+          dia
+        );
+        proyectadoPorDia.set(claveDia, pesosDia);
+        sumarTotalesMes(totalesProyectados, key, pesosDia);
+        if (!emitir) continue;
+        out.push({
+          sucursalId: producto.sucursalId,
+          codTienda: producto.codTienda,
+          anio: mesDestino.anio,
+          mes: mesDestino.mes,
+          dia,
+          diaSemana: diaSemanaProyeccion(mesDestino.anio, mesDestino.mes, dia),
+          vtasEnUn: pesosDia,
+        });
+      }
+    }
+
+    proyectadoPorMes.set(
+      claveMesAnioProyeccion(mesDestino.anio, mesDestino.mes),
+      totalesProyectados
+    );
+    mesesProyectados.add(claveMesAnioProyeccion(mesDestino.anio, mesDestino.mes));
   }
   return out;
 }

@@ -74,13 +74,11 @@ export default function InfoPromedioPedidoAFabricaModal({
               PROM. VTA.
             </h3>
             <p className="rounded-md border border-border bg-muted/40 px-3 py-2 text-xs">
-              PROM. VTA. es el promedio diario de Proyecciones. Los datos válidos
-              empiezan en noviembre 2026. La base es el mes en curso hasta hoy y
-              los dos meses anteriores completos, solo si ese mes es válido. El
-              promedio mensual es esa suma dividida por los meses equivalentes:
-              cada mes cerrado vale 1 y el mes en curso vale día/días del mes.
-              El promedio diario es ese promedio mensual dividido por los días
-              del mes en curso. Cada día del calendario cuenta como día de venta.
+              PROM. VTA. es el ritmo por día hábil del ítem. Los datos válidos
+              empiezan en noviembre 2026. El mes en curso hasta hoy se divide
+              por los días hábiles ya transcurridos. Si el ítem no vendió, usa
+              el mes anterior. Domingo y feriado cerrado pesan 0. Sábado y
+              feriado a medio día pesan 0,5. Lunes a viernes pesan 1.
               El detalle muestra 1 decimal; CANT. SUG. usa el promedio sin
               redondear.
             </p>
@@ -148,11 +146,11 @@ export default function InfoPromedioPedidoAFabricaModal({
             <ul className="list-none space-y-1 pl-0">
               <FormulaLine
                 left="Stock Actual En Días"
-                right="Stock Actual En Unidades / Prom. Vta. P/ Día (redondeo; vacío si prom = 0)"
+                right="Stock Actual En Unidades / Prom. Vta. P/ Día hábil (redondeo; vacío si prom = 0)"
               />
               <FormulaLine
                 left="Stock Hasta Llegada De Pedido"
-                right="Stock Actual − (Días Provisión Hasta Llegada × Prom. Vta.)"
+                right="Stock Actual − (Días hábiles hasta la llegada × Prom. Vta.)"
               />
               <FormulaLine
                 left="Stock Quebrado"
@@ -168,11 +166,11 @@ export default function InfoPromedioPedidoAFabricaModal({
               />
               <FormulaLine
                 left="Tiempo Stockeo"
-                right="días calendario (filtro TIEMPO STOCKEO). Cada día cuenta como día de venta"
+                right="días calendario (filtro TIEMPO STOCKEO). La demanda cuenta el peso hábil de esos días"
               />
               <FormulaLine
                 left="Stock Para Tiempo Stockeo"
-                right="Tiempo Stockeo × Prom. Vta. total"
+                right="Días hábiles de Tiempo Stockeo × Prom. Vta. total"
               />
             </ul>
             <div className="flex flex-col gap-1">

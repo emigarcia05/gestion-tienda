@@ -74,6 +74,7 @@ import {
   mesesEjeProyeccion,
   mesesSimulablesProyeccion,
   mesSimulableProyeccion,
+  proyectarIngresosEst,
   proyectarVentasEst,
   tramosBaseProyeccion,
   ventaHastaHoyProyeccion,
@@ -521,13 +522,38 @@ export default function EstVtasPageClient({
   );
   const [feriados, setFeriados] = useState<FeriadoProyeccion[]>(feriadosIniciales);
   const [feriadosOpen, setFeriadosOpen] = useState(false);
-  const ventasGrafico = useMemo(
-    () =>
-      esProyeccion
-        ? proyectarVentasEst({ ventas, hoy: hoyProyeccion, destinos, feriados })
-        : ventas,
-    [esProyeccion, ventas, hoyProyeccion, destinos, feriados]
-  );
+  const ventasGrafico = useMemo(() => {
+    if (!esProyeccion) return ventas;
+    if (midePesos && baseIngresos != null) {
+      const mezcla = factorMezclaIngresos({
+        periodos: periodosBase,
+        formas: baseIngresos.formas,
+        descuentosActuales: baseIngresos.descuentosActuales,
+      });
+      const factorPorCod: Record<string, number> = {};
+      for (const fila of filas) {
+        factorPorCod[fila.codTienda] = (baseIngresos.pxPorCod[fila.codTienda] ?? 0) * mezcla;
+      }
+      return proyectarIngresosEst({
+        ventas,
+        hoy: hoyProyeccion,
+        destinos,
+        feriados,
+        factorPorCod,
+      });
+    }
+    return proyectarVentasEst({ ventas, hoy: hoyProyeccion, destinos, feriados });
+  }, [
+    esProyeccion,
+    midePesos,
+    baseIngresos,
+    filas,
+    ventas,
+    hoyProyeccion,
+    destinos,
+    feriados,
+    periodosBase,
+  ]);
   const periodosEjeProyeccion = useMemo(
     () => (esProyeccion ? mesesEjeProyeccion(hoyProyeccion, destinos) : []),
     [esProyeccion, hoyProyeccion, destinos]
@@ -553,13 +579,21 @@ export default function EstVtasPageClient({
       };
     });
   }, [midePesos, baseIngresos, filasFiltradas, periodosBase]);
+  const filasProyectadas = useMemo(() => {
+    if (!esProyeccion || !midePesos || baseIngresos == null) return filasParaGraficos;
+    return filasFiltradas.map((fila) => ({
+      ...fila,
+      factorIngresos: 1,
+      factorMc: mcPesosDesdeIngreso(1, baseIngresos.mcPondPromPorCod[fila.codTienda]),
+    }));
+  }, [esProyeccion, midePesos, baseIngresos, filasFiltradas, filasParaGraficos]);
 
   const desgloseActivo = desglose1 !== "ninguno";
 
   const barrasCategoria1 = useMemo(
     () =>
       agregarUnidadesPorEjeY({
-        productosFiltrados: filasParaGraficos,
+        productosFiltrados: filasProyectadas,
         ventas: ventasGrafico,
         sucursalId: filtSucursalId,
         anios: aniosGrafico,
@@ -569,7 +603,7 @@ export default function EstVtasPageClient({
         sucursales,
       }),
     [
-      filasParaGraficos,
+      filasProyectadas,
       ventasGrafico,
       filtSucursalId,
       aniosGrafico,
@@ -583,7 +617,7 @@ export default function EstVtasPageClient({
   const gruposGrafico1 = useMemo(() => {
     if (desglose1 === "ninguno") return null;
     return agregarUnidadesPorDobleDimension({
-      productosFiltrados: filasParaGraficos,
+      productosFiltrados: filasProyectadas,
       ventas: ventasGrafico,
       anios: aniosGrafico,
       meses: mesesGrafico,
@@ -594,7 +628,7 @@ export default function EstVtasPageClient({
     });
   }, [
     desglose1,
-    filasParaGraficos,
+    filasProyectadas,
     ventasGrafico,
     aniosGrafico,
     mesesGrafico,
@@ -724,7 +758,7 @@ export default function EstVtasPageClient({
   const gruposGrafico2 = useMemo(() => {
     if (!universoGrafico1 || desglose2Efectivo === "ninguno") return null;
     return agregarUnidadesPorDobleDimension({
-      productosFiltrados: filasParaGraficos,
+      productosFiltrados: filasProyectadas,
       ventas: ventasGrafico,
       anios: aniosGrafico,
       meses: mesesGrafico,
@@ -738,7 +772,7 @@ export default function EstVtasPageClient({
   }, [
     universoGrafico1,
     desglose2Efectivo,
-    filasParaGraficos,
+    filasProyectadas,
     ventasGrafico,
     aniosGrafico,
     mesesGrafico,
@@ -752,7 +786,7 @@ export default function EstVtasPageClient({
   const barrasGrafico2 = useMemo(() => {
     if (!universoGrafico1 || desglose2Efectivo !== "ninguno") return [];
     return agregarUnidadesPorEjeY({
-      productosFiltrados: filasParaGraficos,
+      productosFiltrados: filasProyectadas,
       ventas: ventasGrafico,
       sucursalId: sucursalIdEfectiva,
       anios: aniosGrafico,
@@ -764,7 +798,7 @@ export default function EstVtasPageClient({
     });
   }, [
     universoGrafico1,
-    filasParaGraficos,
+    filasProyectadas,
     ventasGrafico,
     sucursalIdEfectiva,
     aniosGrafico,
@@ -870,7 +904,7 @@ export default function EstVtasPageClient({
 
   const topProductos = useMemo(() => {
     return agregarTopProductos({
-      productosFiltrados: filasParaGraficos,
+      productosFiltrados: filasProyectadas,
       ventas: ventasGrafico,
       sucursalId: sucursalIdColumna3,
       anios: aniosGrafico,
@@ -881,7 +915,7 @@ export default function EstVtasPageClient({
     });
   }, [
     esProyeccion,
-    filasParaGraficos,
+    filasProyectadas,
     ventasGrafico,
     sucursalIdColumna3,
     aniosGrafico,
@@ -971,6 +1005,7 @@ export default function EstVtasPageClient({
       });
       const proyectado = agregarUnidadesPorMesAnio({
         ...ejeMes,
+        productosFiltrados: filasProyectadas,
         ventas: ventasGrafico.filter(
           (venta) => !ventaHastaHoyProyeccion(venta, hoyProyeccion)
         ),
@@ -983,12 +1018,14 @@ export default function EstVtasPageClient({
     });
     const proyectado = agregarUnidadesPorEjeTiempo({
       ...base,
+      productosFiltrados: filasProyectadas,
       ventas: ventasGrafico.filter((venta) => !ventaHastaHoyProyeccion(venta, hoyProyeccion)),
     });
     return combinarBarrasHistoricoProyectado(historico, proyectado);
   }, [
     esProyeccion,
     filasParaGraficos,
+    filasProyectadas,
     ventas,
     ventasGrafico,
     periodosEjeProyeccion,

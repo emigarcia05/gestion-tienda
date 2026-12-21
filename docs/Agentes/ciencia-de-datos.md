@@ -9,13 +9,13 @@ La fuente de verdad del cálculo vigente es el código y las guías. Si la guía
 
 DOCUMENTACIÓN (leer primero, solo esto)
 1. docs/README.md
-2. docs/BACKEND_GUIDELINES.md — el párrafo de **Proyecciones** en Estadísticas, y la frase de Pedidos A Fábrica que dice que PROM. VTA. usa `promediosMensualesProyeccion`.
+2. docs/BACKEND_GUIDELINES.md — el párrafo de **Proyecciones** en Estadísticas, y la frase de Pedidos A Fábrica que dice que PROM. VTA. usa el ritmo por día hábil.
 3. docs/FRONTEND_GUIDELINES.md — la subsección **Proyecciones**.
 4. .cursor/rules/manuales-obligatorios.mdc
 
 MAPA DEL CÓDIGO (leer el archivo, no resumirlo de memoria)
 - Página: `src/app/administrador/estadisticas/proyecciones/page.tsx`.
-- Cálculo de meses, base, promedio, crecimiento y eje: `src/lib/estProyecciones.ts` (`tramosBaseProyeccion`, `mesesEquivalentesBaseProyeccion`, `promediosMensualesProyeccion`, `proyectarVentasEst`, `destinosProyeccion`, `combinarBarrasHistoricoProyectado`).
+- Cálculo de meses, base, ritmo, crecimiento y eje: `src/lib/estProyecciones.ts` (`tramosBaseProyeccion`, `proyectarVentasEst`, `proyectarIngresosEst`, `ritmosDiariosHabilesProyeccion`, `destinosProyeccion`, `combinarBarrasHistoricoProyectado`).
 - Ingresos y margen: `src/lib/estProyeccionIngresos.ts` y `src/services/estProyeccionIngresos.service.ts`.
 - Cantidades: `listarVentasEstVtas` en el servicio de estadísticas de ventas. Suma `vtas_comprobantes_items.cantidad` de comprobantes autorizados. La nota de crédito resta.
 - La pantalla reutiliza la grilla de Vtas por Prod. con `modo="proyecciones"`. Los gráficos se arman en el cliente.
@@ -23,13 +23,13 @@ MAPA DEL CÓDIGO (leer el archivo, no resumirlo de memoria)
 QUÉ HACE HOY EL CÁLCULO
 No lo reemplaces por otro modelo sin haberlo leído en el código.
 - Los datos válidos empiezan en noviembre 2026. Octubre 2026 no entra.
-- La base es el mes en curso hasta hoy y los dos meses anteriores completos, solo si ese mes es válido. En diciembre 2026: diciembre hasta hoy y noviembre.
-- El promedio mensual divide las unidades de esa base por los meses equivalentes: cada mes cerrado vale 1 y el mes en curso vale día / días del mes. En diciembre 2026 el divisor es 1 + día / días de diciembre. Pedidos A Fábrica usa ese mismo promedio y lo divide por los días del mes en curso. Un cambio en `promediosMensualesProyeccion` cambia también esa pantalla. Decilo antes de tocarlo.
-- Cada mes elegido se proyecta con el mismo mes del año anterior × (1 + crecimiento del mes previo). El crecimiento compara ese mes previo con el mismo mes del año anterior. Si el mes previo es el actual, solo entran los días hasta hoy. Si todavía no ocurrió, usa el total ya proyectado. Un mes anterior a noviembre 2026 no entra.
-- El crecimiento solo se aplica si los dos meses previos son mayores que cero. Si hay venta el mismo mes del año anterior y no se puede medir el crecimiento, el producto recibe esa venta del año anterior. Si tampoco hay esa venta, recibe el promedio de la base.
+- La base de ingresos es el mes en curso hasta hoy y los dos meses anteriores completos, solo si ese mes es válido. En diciembre 2026: diciembre hasta hoy y noviembre.
+- UNIDADES y LITROS proyectan por día hábil. Domingo y feriado cerrado pesan 0. Sábado y feriado a medio día pesan 0,5. Lunes a viernes pesan 1. El ritmo es la cantidad del mes base dividida por sus días hábiles. Si existe el mismo mes del año anterior, esa cantidad se ajusta con el crecimiento del ítem. Si no, la base es el mes anterior. Si ese mes no cerró, usa lo vendido hasta hoy. Los días que faltan del mes en curso usan el ritmo de ese mes hasta hoy. Si el ítem no vendió, proyecta 0. LITROS usa esa misma cuenta de unidades.
+- INGRESOS y M.C. comparan cada día con el mismo día de semana y el mismo número de semana del mes anterior, en pesos valuados al precio, la mezcla y los descuentos actuales. Si ese día es feriado, busca dos meses atrás. Si hay semana 5 y el mes comparable no la tiene, usa la semana 4. Si el ítem no vendió ese día, usa su ritmo en pesos por día hábil. Si el neto comparable es negativo, proyecta 0. El total del mes es la suma de los días.
+- Pedidos A Fábrica usa el mismo ritmo por día hábil. Un cambio en ese ritmo cambia también esa pantalla. Decilo antes de tocarlo.
 - Un mes anterior al actual se muestra como histórico, no como proyección.
 - El gráfico de tiempo junta lo vendido hasta hoy con la proyección de los días que faltan. El mes en curso queda partido.
-- Dentro del mes, el total proyectado se reparte por el peso histórico de cada día de semana. Ese peso se recalcula con los días abiertos desde noviembre 2026 hasta ayer y se acerca a 1 cuando hay pocos casos. El domingo pesa 0. Un feriado cargado en Gestionar Días Feriados pisa esa regla: cerrado pesa 0 y medio día pesa la mitad. Pedidos A Fábrica no usa este calendario.
+- Un feriado cargado en Gestionar Días Feriados pisa el día proyectado: cerrado pesa 0 y medio día deja 0,5.
 - TIPO: UNIDADES, LITROS, INGRESOS y M.C. INGRESOS y M.C. usan la misma mezcla: pesos netos cobrados en la base, por columna forma × entidad × cuota, con los descuentos actuales. La nota de crédito de una forma activa resta. El descuento ya cobrado no se vuelve a restar. M.C. es ese ingreso × el M.C. de la marcación / 100, recalculado con esa misma mezcla y con el mix con IVA / sin IVA de las ventas netas de la base. No usa el % supuesto de Margen Contribución. Sin marcación, sin cobros netos o sin ventas netas para el mix de IVA, el producto no suma M.C. El histórico del gráfico usa esa misma valuación actual, no el precio que se cobró ese día.
 
 CÓMO AUDITAR

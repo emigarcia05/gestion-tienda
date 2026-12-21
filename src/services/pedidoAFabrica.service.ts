@@ -20,11 +20,11 @@ import {
 import type { ReposicionFormaPedidoFabrica } from "@/lib/validations/reposicion";
 import { dateToIsoYmdArgentina } from "@/lib/fechaArgentina";
 import {
-  promedioDiarioProyeccion,
-  promediosMensualesProyeccion,
+  ritmosDiariosHabilesProyeccion,
   type HoyProyeccion,
 } from "@/lib/estProyecciones";
 import { listarVentasEstVtas } from "@/services/estVtas.service";
+import { listarEstProyFeriados } from "@/services/estProyFeriado.service";
 
 export type SucursalPedidoAFabrica = {
   id: string;
@@ -38,7 +38,7 @@ export type DatosSucursalProductoPedidoAFabrica = {
   /** Saldo `stock_movimientos`; `null` sin vínculo. */
   stockActual: number | null;
   /**
-   * Promedio diario de venta: promedio mensual de Proyecciones / días del mes en curso.
+   * Promedio diario de venta: ritmo por día hábil del ítem.
    * `null` sin vínculo a tienda.
    */
   promVta: number | null;
@@ -141,7 +141,8 @@ function hoyProyeccionArgentina(ahora: Date = new Date()): HoyProyeccion {
 
 /**
  * PROM. VTA. diario por `codTienda` + sucursal.
- * Usa el mismo promedio mensual que Proyecciones y lo divide por los días del mes en curso.
+ * Ritmo por día hábil: mes en curso hasta hoy / días hábiles transcurridos.
+ * Si el ítem no vendió, usa el mes anterior.
  */
 async function buildMapPromVtaDiaria(
   codTiendas: string[],
@@ -151,14 +152,16 @@ async function buildMapPromVtaDiaria(
   if (codTiendas.length === 0 || sucursalIds.length === 0) return out;
 
   const hoy = hoyProyeccionArgentina();
-  const ventas = await listarVentasEstVtas();
+  const [ventas, feriados] = await Promise.all([
+    listarVentasEstVtas(),
+    listarEstProyFeriados(),
+  ]);
   const codSet = new Set(codTiendas);
   const sucSet = new Set(sucursalIds);
 
-  for (const fila of promediosMensualesProyeccion(ventas, hoy)) {
+  for (const fila of ritmosDiariosHabilesProyeccion({ ventas, hoy, feriados })) {
     if (!codSet.has(fila.codTienda) || !sucSet.has(fila.sucursalId)) continue;
-    const diario = promedioDiarioProyeccion(fila.promedioMensual, hoy.anio, hoy.mes);
-    out.set(`${fila.codTienda}\0${fila.sucursalId}`, diario);
+    out.set(`${fila.codTienda}\0${fila.sucursalId}`, fila.ritmoDiario);
   }
   return out;
 }

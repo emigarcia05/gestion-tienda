@@ -44,6 +44,7 @@ import TablaPedidoAFabrica, {
 import InfoPromedioPedidoAFabricaModal from "@/components/pedido-a-fabrica/InfoPromedioPedidoAFabricaModal";
 import GenerarPedidoToolbarButton from "@/components/pedidos/GenerarPedidoToolbarButton";
 import type { SucursalPedido } from "@/lib/pedidos";
+import type { FeriadoProyeccion } from "@/lib/estProyeccionCalendario";
 import { toast } from "sonner";
 
 export type ProveedorFabricaOption = {
@@ -57,6 +58,7 @@ export type ProveedorFabricaOption = {
 interface Props {
   proveedoresFabrica: ProveedorFabricaOption[];
   sucursalesPedido: SucursalPedidoAFabrica[];
+  feriados: FeriadoProyeccion[];
 }
 
 const FILTRO_TODOS = "none";
@@ -91,6 +93,7 @@ function abrirSelectorFechaPedidoNativo(el: HTMLInputElement | null) {
 export default function PedidoAFabricaPageClient({
   proveedoresFabrica,
   sucursalesPedido,
+  feriados,
 }: Props) {
   const fechaPedidoPickerRef = useRef<HTMLInputElement>(null);
   const [proveedorId, setProveedorId] = useState<string>("");
@@ -786,6 +789,7 @@ export default function PedidoAFabricaPageClient({
             fechaPedidoIso={fechaPedidoIsoParseada}
             tiempoEntregaEnDias={tiempoEntregaEnDias}
             tiempoStockeo={tiempoStockeoValor}
+            feriados={feriados}
             filtroProdVinculado={prodVinculado}
             filtroStockQuebrado={stockQuebrado}
             filtroPedido={pedido}

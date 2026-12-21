@@ -24,13 +24,15 @@ import {
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
 } from "@/lib/ui-classes";
 import {
-  calcularDiasProvisionHastaLlegadaPedidoAFabrica,
+  calcularDiasHabilesProvisionHastaLlegadaPedidoAFabrica,
+  calcularDiasHabilesStockeoPedidoAFabrica,
   calcularStockAFechaLlegadaPedidoAFabrica,
   esStockQuebradoPedidoAFabrica,
   resolverCantSugeridaPedidoAFabrica,
   sucursalPedidoAFabricaTieneDeposito,
   cantPedidaPedidoAFabricaEsPositiva,
 } from "@/lib/pedidoAFabricaPromVta";
+import type { FeriadoProyeccion } from "@/lib/estProyeccionCalendario";
 import { SELECT_TRIGGER_FILTER_CLASS } from "@/components/FilterBar";
 import {
   Select,
@@ -67,6 +69,8 @@ interface Props {
   fechaPedidoIso: string;
   /** Días **calendario** del filtro **TIEMPO STOCKEO** (null si vacío). */
   tiempoStockeo: number | null;
+  /** Feriados que cambian el peso hábil de la cobertura. */
+  feriados: readonly Pick<FeriadoProyeccion, "fechaIso" | "apertura">[];
   /** Filtro **PROD. VINCULADO** (`cod_tienda` en lista proveedor). */
   filtroProdVinculado: FiltroSiNoPedidoAFabrica;
   /** Filtro **STOCK QUEBRADO** (stock hasta llegada ≤ 0). */
@@ -132,7 +136,8 @@ function productoPasaFiltrosDerivados(
   filtroProdVinculado: FiltroSiNoPedidoAFabrica,
   filtroStockQuebrado: FiltroSiNoPedidoAFabrica,
   filtroPedido: FiltroSiNoPedidoAFabrica,
-  cantAPedirByCodExt: Record<string, string>
+  cantAPedirByCodExt: Record<string, string>,
+  feriados: readonly Pick<FeriadoProyeccion, "fechaIso" | "apertura">[]
 ): boolean {
   if (!filtroProdVinculado && !filtroStockQuebrado && !filtroPedido) return true;
 
@@ -148,9 +153,10 @@ function productoPasaFiltrosDerivados(
 
   if (!filtroStockQuebrado) return true;
   const total = totalPorSucursalesPedidoAFabrica(producto, sucursales);
-  const diasProvisionHastaLlegada = calcularDiasProvisionHastaLlegadaPedidoAFabrica(
+  const diasProvisionHastaLlegada = calcularDiasHabilesProvisionHastaLlegadaPedidoAFabrica(
     fechaPedidoIso,
-    tiempoEntregaEnDias
+    tiempoEntregaEnDias,
+    feriados
   );
   const stockHastaLlegada = calcularStockAFechaLlegadaPedidoAFabrica(
     total.stockActual,
@@ -183,6 +189,7 @@ export default function TablaPedidoAFabrica({
   fechaPedidoIso,
   tiempoEntregaEnDias,
   tiempoStockeo,
+  feriados,
   filtroProdVinculado,
   filtroStockQuebrado,
   filtroPedido,
@@ -209,7 +216,8 @@ export default function TablaPedidoAFabrica({
           filtroProdVinculado,
           filtroStockQuebrado,
           filtroPedido,
-          cantAPedirByCodExt
+          cantAPedirByCodExt,
+          feriados
         )
       ),
     [
@@ -221,6 +229,7 @@ export default function TablaPedidoAFabrica({
       filtroStockQuebrado,
       filtroPedido,
       cantAPedirByCodExt,
+      feriados,
     ]
   );
 
@@ -322,16 +331,23 @@ export default function TablaPedidoAFabrica({
                 const formaPedir =
                   formaPedirByCodExt[p.codExt] ?? "UNIDADES_FIJAS";
                 const diasProvisionHastaLlegada =
-                  calcularDiasProvisionHastaLlegadaPedidoAFabrica(
+                  calcularDiasHabilesProvisionHastaLlegadaPedidoAFabrica(
                     fechaPedidoIso,
-                    tiempoEntregaEnDias
+                    tiempoEntregaEnDias,
+                    feriados
                   );
+                const diasHabilesStockeo = calcularDiasHabilesStockeoPedidoAFabrica(
+                  fechaPedidoIso,
+                  tiempoEntregaEnDias,
+                  tiempoStockeo,
+                  feriados
+                );
                 const cantSugerida = resolverCantSugeridaPedidoAFabrica(
                   {
                     stockActual: stockUnidades ?? 0,
                     promVtaTotal: promVtaTotal ?? 0,
                     tiempoEntregaEnDias: diasProvisionHastaLlegada,
-                    tiempoStockeo,
+                    tiempoStockeo: diasHabilesStockeo,
                   },
                   formaPedir,
                   p.bulto

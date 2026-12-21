@@ -1,8 +1,9 @@
 /**
  * Cobertura de Pedido A Fáb. (fechas, stock y cant. sugerida).
- * El promedio diario sale de `promediosMensualesProyeccion`: el mismo promedio
- * mensual de Proyecciones, dividido por los días del mes en curso.
- * Cada día del calendario cuenta como día de venta.
+ * El promedio diario es el ritmo por día hábil de cada ítem.
+ * Las fechas de llegada y stockeo siguen en días calendario.
+ * La demanda de esos días cuenta el peso hábil: domingo y feriado cerrado 0,
+ * sábado y feriado a medio día 0,5, lunes a viernes 1.
  */
 
 import {
@@ -10,6 +11,11 @@ import {
   dateToIsoYmdArgentina,
   diasNumericosAcreditacionMenosHoyArgentina,
 } from "@/lib/fechaArgentina";
+import {
+  mapaFeriadosProyeccion,
+  sumaDiasHabilesSiguientesProyeccion,
+  type FeriadoProyeccion,
+} from "@/lib/estProyeccionCalendario";
 import type { ReposicionFormaPedidoFabrica } from "@/lib/validations/reposicion";
 
 /** STOCK / UN. ACT.: cada sucursal es depósito. */
@@ -63,6 +69,56 @@ export function calcularDiasProvisionHastaLlegadaPedidoAFabrica(
 }
 
 /**
+ * Días hábiles desde mañana hasta la llegada del pedido.
+ * El promedio diario es por día hábil, así que la cobertura usa estos pesos.
+ */
+export function calcularDiasHabilesProvisionHastaLlegadaPedidoAFabrica(
+  fechaPedidoIso: string | null | undefined,
+  tiempoEntregaEnDias: number | null | undefined,
+  feriados: readonly Pick<FeriadoProyeccion, "fechaIso" | "apertura">[],
+  ahora: Date = new Date()
+): number {
+  const diasCalendario = calcularDiasProvisionHastaLlegadaPedidoAFabrica(
+    fechaPedidoIso,
+    tiempoEntregaEnDias,
+    ahora
+  );
+  return sumaDiasHabilesSiguientesProyeccion({
+    desdeIso: dateToIsoYmdArgentina(ahora),
+    diasCalendario,
+    feriados: mapaFeriadosProyeccion(feriados),
+  });
+}
+
+/**
+ * Días hábiles de **TIEMPO STOCKEO**: los días calendario posteriores a la llegada.
+ * `null` si no hay Tiempo Stockeo válido.
+ */
+export function calcularDiasHabilesStockeoPedidoAFabrica(
+  fechaPedidoIso: string,
+  tiempoEntregaEnDias: number | null | undefined,
+  tiempoStockeo: number | null | undefined,
+  feriados: readonly Pick<FeriadoProyeccion, "fechaIso" | "apertura">[]
+): number | null {
+  if (
+    tiempoStockeo == null ||
+    !Number.isFinite(tiempoStockeo) ||
+    tiempoStockeo < 0
+  ) {
+    return null;
+  }
+  const llegada = calcularFechaLlegadaPedidoIso(
+    fechaPedidoIso,
+    tiempoEntregaEnDias
+  );
+  return sumaDiasHabilesSiguientesProyeccion({
+    desdeIso: llegada,
+    diasCalendario: Math.trunc(tiempoStockeo),
+    feriados: mapaFeriadosProyeccion(feriados),
+  });
+}
+
+/**
  * Fecha Stockeo = Fecha Llegada + Tiempo Stockeo (días **calendario**).
  * `null` si no hay Tiempo Stockeo válido.
  */
@@ -91,7 +147,7 @@ export function redondearPromVtaUnDecimal(n: number): number {
 }
 
 /**
- * Stock actual expresado en días de venta: stock / prom. vta. diario.
+ * Stock actual expresado en días hábiles de venta: stock / prom. vta. diario.
  * `null` si no hay promedio positivo.
  */
 export function calcularStockEnDiasPedidoAFabrica(
@@ -111,20 +167,20 @@ export function calcularStockEnDiasPedidoAFabrica(
 }
 
 /**
- * Stock proyectado al llegar el pedido: stock − (días hasta la llegada × prom).
+ * Stock proyectado al llegar el pedido: stock − (días hábiles hasta la llegada × prom).
  * No requiere **TIEMPO STOCKEO**. `null` si no hay stock numérico.
  */
 export function calcularStockAFechaLlegadaPedidoAFabrica(
   stockActual: number | null | undefined,
   promVta: number | null | undefined,
-  tiempoEntregaEnDias: number | null | undefined
+  diasHabilesHastaLlegada: number | null | undefined
 ): number | null {
   if (stockActual == null || !Number.isFinite(stockActual)) return null;
   const prom =
     promVta != null && Number.isFinite(promVta) ? Math.max(0, promVta) : 0;
   const entrega =
-    tiempoEntregaEnDias != null && Number.isFinite(tiempoEntregaEnDias)
-      ? Math.max(0, tiempoEntregaEnDias)
+    diasHabilesHastaLlegada != null && Number.isFinite(diasHabilesHastaLlegada)
+      ? Math.max(0, diasHabilesHastaLlegada)
       : 0;
   return Math.max(0, stockActual) - entrega * prom;
 }
@@ -176,13 +232,14 @@ export type InputsCantSugeridaPedidoAFabrica = {
   /** Promedio de venta diario total (suma sucursales). */
   promVtaTotal: number;
   /**
-   * Días calendario desde hoy hasta la llegada del pedido.
+   * Días hábiles desde hoy hasta la llegada del pedido.
    * null/undefined → 0.
    */
   tiempoEntregaEnDias: number | null | undefined;
   /**
-   * Días **calendario** del filtro **TIEMPO STOCKEO**.
-   * Cada día cuenta como día de venta. null/undefined/negativo → sin cálculo.
+   * Días hábiles de **TIEMPO STOCKEO**.
+   * El filtro sigue en días calendario; acá entra la suma de pesos hábiles.
+   * null/undefined/negativo → sin cálculo.
    */
   tiempoStockeo: number | null | undefined;
 };
@@ -190,7 +247,7 @@ export type InputsCantSugeridaPedidoAFabrica = {
 export type ResultadoCantSugeridaPedidoAFabrica = {
   /** Stock proyectado al llegar el pedido: stock − (entrega × prom). */
   stockAFechaLlegadaPedido: number;
-  /** Cobertura deseada al stockear: días calendario de stockeo × prom. */
+  /** Cobertura deseada al stockear: días hábiles de stockeo × prom. */
   stockParaTiempoStockeo: number;
   /**
    * Cantidad cruda (≥ 0, sin redondeo de forma).
@@ -204,8 +261,8 @@ export type ResultadoCantSugeridaPedidoAFabrica = {
  *
  * - Fecha Llegada Pedido = FECHA PEDIDO + `tiempo_entrega_en_dias`
  * - Fecha Stockeo = Fecha Llegada + Tiempo Stockeo (calendario)
- * - Stock a Fecha Llegada = Stock Actual − (días hasta la llegada × prom vta. total)
- * - Stock Para Tiempo Stockeo = Tiempo Stockeo × prom vta. total
+ * - Stock a Fecha Llegada = Stock Actual − (días hábiles hasta la llegada × prom vta. total)
+ * - Stock Para Tiempo Stockeo = días hábiles de Tiempo Stockeo × prom vta. total
  */
 export function calcularCantSugeridaPedidoAFabrica(
   input: InputsCantSugeridaPedidoAFabrica
