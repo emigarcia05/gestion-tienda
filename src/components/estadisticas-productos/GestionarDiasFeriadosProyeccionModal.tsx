@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog } from "@/components/ui/dialog";
@@ -69,6 +69,8 @@ export default function GestionarDiasFeriadosProyeccionModal({
   const [apertura, setApertura] = useState<string>(APERTURA_VACIA);
   const [cargando, setCargando] = useState(false);
   const [guardando, setGuardando] = useState(false);
+  const itemsInicialesRef = useRef(itemsIniciales);
+  itemsInicialesRef.current = itemsIniciales;
 
   const bloqueado = cargando || guardando;
 
@@ -80,10 +82,10 @@ export default function GestionarDiasFeriadosProyeccionModal({
   }, []);
 
   const publicar = useCallback(
-    (items: FeriadoProyeccion[]) => {
+    (items: FeriadoProyeccion[], avisarPadre: boolean) => {
       const ordenadas = ordenarFeriados(items);
       setFilas(ordenadas);
-      onFeriadosChanged?.(ordenadas);
+      if (avisarPadre) onFeriadosChanged?.(ordenadas);
     },
     [onFeriadosChanged]
   );
@@ -94,21 +96,21 @@ export default function GestionarDiasFeriadosProyeccionModal({
       const res = await listarEstProyFeriadosAction();
       if (!res.ok) {
         toast.error(res.error ?? "No se pudieron cargar los feriados.");
-        setFilas(ordenarFeriados(itemsIniciales));
+        setFilas(ordenarFeriados(itemsInicialesRef.current));
         return;
       }
-      publicar(res.data);
+      publicar(res.data, false);
     } finally {
       setCargando(false);
     }
-  }, [itemsIniciales, publicar]);
+  }, [publicar]);
 
   useEffect(() => {
     if (!open) return;
     limpiarFormulario();
-    setFilas(ordenarFeriados(itemsIniciales));
+    setFilas(ordenarFeriados(itemsInicialesRef.current));
     void cargar();
-  }, [open, cargar, itemsIniciales, limpiarFormulario]);
+  }, [open, cargar, limpiarFormulario]);
 
   function empezarEdicion(fila: FeriadoProyeccion) {
     setEditandoId(fila.id);
@@ -141,7 +143,8 @@ export default function GestionarDiasFeriadosProyeccionModal({
       publicar(
         editandoId
           ? filas.map((fila) => (fila.id === res.data.id ? res.data : fila))
-          : [...filas, res.data]
+          : [...filas, res.data],
+        true
       );
       limpiarFormulario();
     } finally {
@@ -159,7 +162,7 @@ export default function GestionarDiasFeriadosProyeccionModal({
         return;
       }
       toast.success("Feriado borrado.");
-      publicar(filas.filter((fila) => fila.id !== id));
+      publicar(filas.filter((fila) => fila.id !== id), true);
       if (editandoId === id) limpiarFormulario();
     } finally {
       setGuardando(false);

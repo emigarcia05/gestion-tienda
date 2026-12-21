@@ -1,5 +1,8 @@
 import {
+  diaSemanaProyeccion,
+  isoDiaProyeccion,
   mapaFeriadosProyeccion,
+  pesosDiaSemanaDesdeHistoria,
   pesosDiasMesProyeccion,
   type FeriadoProyeccion,
 } from "@/lib/estProyeccionCalendario";
@@ -82,6 +85,72 @@ export function mesesEquivalentesBaseProyeccion(hoy: HoyProyeccion): number {
     equivalentes += tramo.diaHasta / diasMes;
   }
   return equivalentes;
+}
+
+function diaAnteriorProyeccion(hoy: HoyProyeccion): HoyProyeccion {
+  if (hoy.dia > 1) return { anio: hoy.anio, mes: hoy.mes, dia: hoy.dia - 1 };
+  const previo = retrocederMes(hoy.mes, hoy.anio, 1);
+  return {
+    anio: previo.anio,
+    mes: previo.mes,
+    dia: diasDelMesProyeccion(previo.anio, previo.mes),
+  };
+}
+
+function compararFechaProyeccion(a: HoyProyeccion, b: HoyProyeccion): number {
+  if (a.anio !== b.anio) return a.anio - b.anio;
+  if (a.mes !== b.mes) return a.mes - b.mes;
+  return a.dia - b.dia;
+}
+
+/**
+ * Días abiertos desde noviembre 2026 hasta ayer.
+ * Domingo, feriado cerrado y feriado a medio día no entran.
+ * Un día abierto sin venta cuenta como 0.
+ */
+export function diasAbiertosHistoriaProyeccion(params: {
+  ventas: readonly EstVtasVentaItem[];
+  hoy: HoyProyeccion;
+  feriados: ReadonlyMap<string, "medio_dia" | "cerrado">;
+}): { diaSemana: number; unidades: number }[] {
+  const hasta = diaAnteriorProyeccion(params.hoy);
+  const inicio: HoyProyeccion = {
+    anio: MES_DATOS_VALIDOS_PROYECCION.anio,
+    mes: MES_DATOS_VALIDOS_PROYECCION.mes,
+    dia: 1,
+  };
+  let cursor: HoyProyeccion = inicio;
+  if (compararFechaProyeccion(hasta, inicio) < 0) return [];
+
+  const unidadesPorDia = new Map<string, number>();
+  for (const venta of params.ventas) {
+    if (!mesDatoValidoProyeccion(venta.anio, venta.mes)) continue;
+    const fecha = { anio: venta.anio, mes: venta.mes, dia: venta.dia };
+    if (compararFechaProyeccion(fecha, hasta) > 0) continue;
+    const iso = isoDiaProyeccion(venta.anio, venta.mes, venta.dia);
+    unidadesPorDia.set(iso, (unidadesPorDia.get(iso) ?? 0) + venta.vtasEnUn);
+  }
+
+  const out: { diaSemana: number; unidades: number }[] = [];
+  while (compararFechaProyeccion(cursor, hasta) <= 0) {
+    const iso = isoDiaProyeccion(cursor.anio, cursor.mes, cursor.dia);
+    const diaSemana = diaSemanaProyeccion(cursor.anio, cursor.mes, cursor.dia);
+    const feriado = params.feriados.get(iso);
+    if (diaSemana !== 7 && feriado == null) {
+      out.push({
+        diaSemana,
+        unidades: unidadesPorDia.get(iso) ?? 0,
+      });
+    }
+    const diasMes = diasDelMesProyeccion(cursor.anio, cursor.mes);
+    if (cursor.dia < diasMes) {
+      cursor = { ...cursor, dia: cursor.dia + 1 };
+    } else {
+      const siguiente = avanzarMes(cursor.mes, cursor.anio);
+      cursor = { anio: siguiente.anio, mes: siguiente.mes, dia: 1 };
+    }
+  }
+  return out;
 }
 
 function compararMesAnio(
@@ -393,8 +462,8 @@ function unidadesProyectadasMes(params: {
  * y el crecimiento del mes previo. Un mes anterior a noviembre 2026 no entra.
  * Si hay venta el año anterior y no se puede medir el crecimiento, queda esa venta.
  * Si falta el año anterior, recibe el promedio de la base.
- * Dentro del mes, el total se reparte por peso del día:
- * lunes a viernes 1, sábado 0,5, domingo 0. Un feriado pisa esa regla.
+ * Dentro del mes, el total se reparte por el peso histórico de cada día de semana.
+ * Domingo y feriado cerrado pesan 0. Un feriado a medio día pesa la mitad.
  * Pedido a Fábrica no usa esta cuenta: sigue con `promediosMensualesProyeccion`.
  */
 export function proyectarVentasEst(params: {
@@ -416,6 +485,13 @@ export function proyectarVentasEst(params: {
     params.destinos.map((destino) => claveMesAnioProyeccion(destino.anio, destino.mes))
   );
   const feriados = mapaFeriadosProyeccion(params.feriados ?? []);
+  const pesosPorDiaSemana = pesosDiaSemanaDesdeHistoria(
+    diasAbiertosHistoriaProyeccion({
+      ventas: params.ventas,
+      hoy: params.hoy,
+      feriados,
+    })
+  );
   const proyectadoPorMes = new Map<number, Map<string, number>>();
   const out: EstVtasVentaItem[] = [];
 
@@ -427,6 +503,7 @@ export function proyectarVentasEst(params: {
       mes: mesDestino.mes,
       diasMes,
       feriados,
+      pesosPorDiaSemana,
     });
 
     const mismoMesAnterior = { mes: mesDestino.mes, anio: mesDestino.anio - 1 };
