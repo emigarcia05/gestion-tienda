@@ -6,9 +6,10 @@ export type EstVtasModoUnidad = "unidad" | "suma";
 /**
  * Valor del filtro TIPO.
  * Vtas por Prod. solo usa `unidad` y `suma`.
- * En Proyecciones, `ingresos` y `mc` se calculan en pesos.
+ * En Proyecciones, `ingresos`, `mc` y `mcPesos` se calculan en pesos.
+ * `mc` se muestra en porcentaje. `mcPesos` se muestra en pesos.
  */
-export type EstVtasTipoVista = EstVtasModoUnidad | "ingresos" | "mc";
+export type EstVtasTipoVista = EstVtasModoUnidad | "ingresos" | "mc" | "mcPesos";
 
 /** Unidad, litros, pesos de INGRESOS o pesos de M.C. en Proyecciones. */
 export type EstVtasModoMedida = EstVtasModoUnidad | "ingresos" | "mc";
@@ -24,7 +25,8 @@ export function esEstVtasTipoEnConstruccion(_tipo: EstVtasTipoVista): boolean {
 
 export function etiquetaEstVtasTipoEnConstruccion(tipo: EstVtasTipoVista): string {
   if (tipo === "ingresos") return "INGRESOS";
-  if (tipo === "mc") return "M.C.";
+  if (tipo === "mc") return "M.C. EN %";
+  if (tipo === "mcPesos") return "M.C. EN $";
   return "";
 }
 
