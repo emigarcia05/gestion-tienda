@@ -117,17 +117,24 @@ const TIPOS_VENTA = [
   "nota_credito_no_fiscal",
 ] as const;
 
+/** Ingreso sin IVA de la línea. El precio cobrado incluye IVA cuando la alícuota es mayor que 0. */
+function ingresoSinIvaLinea(importe: number, alicuotaIva: number): number {
+  if (!(alicuotaIva > 0)) return importe;
+  return importe / (1 + alicuotaIva / 100);
+}
+
 /**
- * Unidades vendidas por sucursal, día y producto.
- * Suma `cantidad` de las líneas de comprobantes autorizados (factura y NC, fiscal o no).
- * La NC resta. Misma canasta y piso de fecha que las ventas del balance.
+ * Unidades, pesos e M.C. registrados por sucursal, día y producto.
+ * Suma `cantidad` e `importe × cotizacion` de las líneas de comprobantes autorizados
+ * (factura y NC, fiscal o no). La NC resta. El M.C. resta el costo congelado
+ * de `bal_cx_mercaderia`. Misma canasta y piso de fecha que las ventas del balance.
  */
 export async function listarVentasEstVtas(): Promise<EstVtasVentaItem[]> {
   const desde = prismaDateOnlyFromIsoYmd(VENTAS_MENSUALES_DESDE_ISO);
   if (!desde) return [];
 
   try {
-    const [rows, sucursalIdPorCodigo] = await Promise.all([
+    const [rows, costos, sucursalIdPorCodigo] = await Promise.all([
       prisma.comprobanteVta.findMany({
         where: {
           tipoComprobante: { in: [...TIPOS_VENTA] },
@@ -135,31 +142,61 @@ export async function listarVentasEstVtas(): Promise<EstVtasVentaItem[]> {
           fecha: { gte: desde },
         },
         select: {
+          id: true,
           fecha: true,
           tipoComprobante: true,
-          items: { select: { codTienda: true, cantidad: true } },
+          cotizacion: true,
+          items: {
+            select: { codTienda: true, cantidad: true, importe: true, alicuotaIva: true },
+          },
           ...SELECT_SUCURSAL_VENTA,
+        },
+      }),
+      prisma.balCxMercaderia.findMany({
+        where: { fecha: { gte: desde } },
+        select: {
+          comprobanteVtaId: true,
+          codItem: true,
+          costoTotal: true,
+          tipoMovimiento: true,
         },
       }),
       mapaSucursalIdPorCodigo(),
     ]);
 
+    const costoPorComprobante = new Map<string, number>();
+    for (const costo of costos) {
+      const codTienda = costo.codItem.trim();
+      if (codTienda === "") continue;
+      const signoCosto = costo.tipoMovimiento === "INGRESO" ? -1 : 1;
+      const claveCosto = `${costo.comprobanteVtaId}|${codTienda}`;
+      costoPorComprobante.set(
+        claveCosto,
+        (costoPorComprobante.get(claveCosto) ?? 0) + signoCosto * Number(costo.costoTotal)
+      );
+    }
+
     const porClave = new Map<string, EstVtasVentaItem>();
+    const sinIvaPorClave = new Map<string, number>();
+    const costoPorClave = new Map<string, number>();
     for (const row of rows) {
       if (!esFacturaTipo(row.tipoComprobante)) continue;
       const sucursalId = sucursalIdDeVenta(row, sucursalIdPorCodigo);
       if (!sucursalId) continue;
       const signo = esFacturaTipoNotaCredito(row.tipoComprobante) ? -1 : 1;
+      const cotizacion = Number(row.cotizacion);
       const anio = row.fecha.getUTCFullYear();
       const mes = row.fecha.getUTCMonth() + 1;
       const dia = row.fecha.getUTCDate();
       const diaUtc = row.fecha.getUTCDay();
       const diaSemana = diaUtc === 0 ? 7 : diaUtc;
+      const codigos = new Set<string>();
       for (const item of row.items) {
         const codTienda = item.codTienda.trim();
         if (codTienda === "") continue;
-        const aporte = signo * cantidadDesdePrisma(item.cantidad);
-        if (aporte === 0) continue;
+        const unidades = signo * cantidadDesdePrisma(item.cantidad);
+        const pesos = signo * Number(item.importe) * cotizacion;
+        if (unidades === 0 && pesos === 0) continue;
         const clave = `${sucursalId}|${anio}|${mes}|${dia}|${codTienda}`;
         const actual = porClave.get(clave) ?? {
           sucursalId,
@@ -169,18 +206,39 @@ export async function listarVentasEstVtas(): Promise<EstVtasVentaItem[]> {
           diaSemana,
           codTienda,
           vtasEnUn: 0,
+          vtasEnPesos: 0,
+          vtasEnMc: 0,
         };
-        actual.vtasEnUn += aporte;
+        actual.vtasEnUn += unidades;
+        actual.vtasEnPesos = (actual.vtasEnPesos ?? 0) + pesos;
+        sinIvaPorClave.set(
+          clave,
+          (sinIvaPorClave.get(clave) ?? 0) +
+            signo * ingresoSinIvaLinea(Number(item.importe), Number(item.alicuotaIva)) * cotizacion
+        );
         porClave.set(clave, actual);
+        codigos.add(codTienda);
+      }
+      for (const codTienda of codigos) {
+        const clave = `${sucursalId}|${anio}|${mes}|${dia}|${codTienda}`;
+        if (!porClave.has(clave)) continue;
+        const costo = costoPorComprobante.get(`${row.id}|${codTienda}`) ?? 0;
+        costoPorClave.set(clave, (costoPorClave.get(clave) ?? 0) + costo);
       }
     }
 
-    return [...porClave.values()]
-      .map((fila) => ({
+    return [...porClave.entries()]
+      .map(([clave, fila]) => ({
         ...fila,
         vtasEnUn: redondearCantidadUnDecimal(fila.vtasEnUn),
+        vtasEnPesos: Math.round((fila.vtasEnPesos ?? 0) * 100) / 100,
+        vtasEnMc:
+          Math.round(((sinIvaPorClave.get(clave) ?? 0) - (costoPorClave.get(clave) ?? 0)) * 100) /
+          100,
       }))
-      .filter((fila) => fila.vtasEnUn !== 0);
+      .filter(
+        (fila) => fila.vtasEnUn !== 0 || (fila.vtasEnPesos ?? 0) !== 0 || (fila.vtasEnMc ?? 0) !== 0
+      );
   } catch (e: unknown) {
     console.error("[estVtas.service] listarVentasEstVtas:", e);
     return [];

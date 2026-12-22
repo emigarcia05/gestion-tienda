@@ -111,13 +111,13 @@ export type EstVtasProductoItem = EstCategorizacionItem & {
    */
   factorLitros: number | null;
   /**
-   * Pesos por unidad en Proyecciones · INGRESOS.
-   * PX actual de 1 - GENERAL × mezcla de descuentos actuales.
+   * Pesos por unidad de la proyección de INGRESOS.
+   * En la fila proyectada vale 1: `vtasEnUn` ya trae los pesos estimados.
    */
   factorIngresos?: number;
   /**
-   * Pesos de M.C. por unidad en Proyecciones · M.C.
-   * Ingreso por unidad × M.C. POND. PROM. de la marcación / 100.
+   * Pesos de M.C. por peso de ingreso proyectado.
+   * M.C. POND. PROM. de la marcación / 100. El histórico no usa este factor.
    */
   factorMc?: number;
 };
@@ -133,6 +133,16 @@ export type EstVtasVentaItem = {
   diaSemana: number;
   codTienda: string;
   vtasEnUn: number;
+  /**
+   * Pesos registrados de la línea: `importe × cotizacion`. La NC resta.
+   * En una fila proyectada no viene: ahí `vtasEnUn` ya trae los pesos estimados.
+   */
+  vtasEnPesos?: number;
+  /**
+   * M.C. registrado: ingreso sin IVA de la línea menos el costo congelado
+   * en `bal_cx_mercaderia`. La NC resta. En una fila proyectada no viene.
+   */
+  vtasEnMc?: number;
 };
 
 /** Punto del gráfico dimensión (eje Y) × Un. vendidas (eje X). */

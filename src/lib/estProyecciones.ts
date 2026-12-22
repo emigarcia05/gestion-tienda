@@ -762,12 +762,27 @@ export function proyectarVentasEst(params: {
 }
 
 /**
- * Ingresos en pesos actuales: compara el mismo día de semana y la misma semana
- * del mes anterior. Si ese día es feriado, busca dos meses atrás.
+ * Pesos históricos de una venta: el importe registrado.
+ * Si la fila no trae ese importe, usa la cantidad por el factor recibido.
+ */
+function pesosRegistradosProyeccion(
+  venta: EstVtasVentaItem,
+  factorPorCod: Readonly<Record<string, number>>
+): number {
+  if (venta.vtasEnPesos != null && Number.isFinite(venta.vtasEnPesos)) {
+    return venta.vtasEnPesos;
+  }
+  return venta.vtasEnUn * (factorPorCod[venta.codTienda] ?? 0);
+}
+
+/**
+ * Ingresos: compara el mismo día de semana y la misma semana
+ * del mes anterior, con los pesos registrados de ese día.
+ * Si ese día es feriado, busca dos meses atrás.
  * Si hay semana 5 y el mes comparable no la tiene, usa la semana 4.
- * Si el ítem no vendió ese día, usa su ritmo: pesos del mes base / días hábiles.
+ * Si el ítem no vendió ese día, usa su ritmo: pesos registrados del mes base / días hábiles.
  * Si el neto del día comparable es negativo, proyecta 0.
- * El crecimiento es del ítem en pesos actuales; si no se puede medir, usa el de la tienda.
+ * El crecimiento es del ítem en pesos registrados; si no se puede medir, usa el de la tienda.
  * Un feriado a medio día deja la mitad. El total del mes es la suma de los días.
  */
 export function proyectarIngresosEst(params: {
@@ -795,8 +810,7 @@ export function proyectarIngresosEst(params: {
     for (const venta of params.ventas) {
       if (venta.anio !== anio || venta.mes !== mes) continue;
       if (venta.dia < 1 || venta.dia > diaHasta) continue;
-      const factor = params.factorPorCod[venta.codTienda] ?? 0;
-      const pesos = venta.vtasEnUn * factor;
+      const pesos = pesosRegistradosProyeccion(venta, params.factorPorCod);
       if (!Number.isFinite(pesos) || pesos === 0) continue;
       const key = claveTasaProyeccion(venta.sucursalId, venta.codTienda);
       sumarTotalesMes(outTotales, key, pesos);
@@ -806,8 +820,7 @@ export function proyectarIngresosEst(params: {
 
   for (const venta of params.ventas) {
     if (!mesDatoValidoProyeccion(venta.anio, venta.mes)) continue;
-    const factor = params.factorPorCod[venta.codTienda] ?? 0;
-    const pesos = venta.vtasEnUn * factor;
+    const pesos = pesosRegistradosProyeccion(venta, params.factorPorCod);
     const key = claveTasaProyeccion(venta.sucursalId, venta.codTienda);
     clavesProducto.set(key, { sucursalId: venta.sucursalId, codTienda: venta.codTienda });
     const claveDia = claveDiaProductoProyeccion(

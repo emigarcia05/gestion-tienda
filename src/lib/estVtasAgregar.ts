@@ -20,6 +20,21 @@ function factorMedida(prod: EstVtasProductoItem, modo: EstVtasModoMedida): numbe
   return 1;
 }
 
+/**
+ * Aporte de una venta.
+ * El histórico de INGRESOS y M.C. usa los pesos registrados.
+ * La proyección no trae esos pesos: multiplica la cantidad estimada por el factor.
+ */
+function aporteVenta(
+  venta: EstVtasVentaItem,
+  prod: EstVtasProductoItem,
+  modo: EstVtasModoMedida
+): number {
+  if (modo === "ingresos" && venta.vtasEnPesos != null) return venta.vtasEnPesos;
+  if (modo === "mc" && venta.vtasEnMc != null) return venta.vtasEnMc;
+  return venta.vtasEnUn * factorMedida(prod, modo);
+}
+
 function aporteDescartable(aporte: number, modo: EstVtasModoMedida): boolean {
   if (esEstVtasModoPesos(modo)) return aporte === 0;
   return aporte <= 0;
@@ -170,8 +185,7 @@ export function agregarUnidadesPorEjeY(params: {
     const prod = porCod.get(v.codTienda);
     if (!prod) continue;
 
-    const factor = factorMedida(prod, params.modoUnidad);
-    const aporte = v.vtasEnUn * factor;
+    const aporte = aporteVenta(v, prod, params.modoUnidad);
     if (aporteDescartable(aporte, params.modoUnidad)) continue;
 
     if (params.ejeY === "sucursal") {
@@ -238,8 +252,7 @@ export function agregarUnidadesPorSucursal(params: {
     if (!prod) continue;
 
     const etiqueta = nombreSucursal(v.sucursalId, nombrePorId);
-    const factor = factorMedida(prod, params.modoUnidad);
-    const aporte = v.vtasEnUn * factor;
+    const aporte = aporteVenta(v, prod, params.modoUnidad);
     totales.set(etiqueta, (totales.get(etiqueta) ?? 0) + aporte);
   }
 
@@ -317,8 +330,7 @@ export function agregarUnidadesPorDobleDimension(params: {
     const prod = porCod.get(v.codTienda);
     if (!prod) continue;
 
-    const factor = factorMedida(prod, params.modoUnidad);
-    const aporte = v.vtasEnUn * factor;
+    const aporte = aporteVenta(v, prod, params.modoUnidad);
     if (aporteDescartable(aporte, params.modoUnidad)) continue;
 
     const cat = claveYEtiqueta(params.dimension, prod, v.sucursalId);
@@ -440,8 +452,7 @@ export function agregarUnidadesMensualesAnio(params: {
       if (!prod) continue;
       if (v.mes < 1 || v.mes > 12) continue;
 
-      const factor = factorMedida(prod, params.modoUnidad);
-      const aporte = v.vtasEnUn * factor;
+      const aporte = aporteVenta(v, prod, params.modoUnidad);
       totales.set(v.mes, (totales.get(v.mes) ?? 0) + aporte);
     }
   }
@@ -582,7 +593,7 @@ export function agregarUnidadesPorMesAnio(params: {
       if (!totales.has(clave)) continue;
       const prod = porCod.get(v.codTienda);
       if (!prod) continue;
-      const aporte = v.vtasEnUn * factorMedida(prod, params.modoUnidad);
+      const aporte = aporteVenta(v, prod, params.modoUnidad);
       totales.set(clave, (totales.get(clave) ?? 0) + aporte);
       if (!params.desglose) continue;
       const etiqueta = etiquetaEjeYProducto(prod, params.desglose);
@@ -670,8 +681,7 @@ export function agregarUnidadesPorEjeTiempo(
       const clave =
         params.eje === "diaSem" ? v.diaSemana : params.eje === "diaMes" ? v.dia : v.mes;
       if (!totales.has(clave)) continue;
-      const factor = factorMedida(prod, params.modoUnidad);
-      const aporte = v.vtasEnUn * factor;
+      const aporte = aporteVenta(v, prod, params.modoUnidad);
       totales.set(clave, (totales.get(clave) ?? 0) + aporte);
       if (!params.desglose) continue;
       const etiqueta = etiquetaEjeYProducto(prod, params.desglose);
@@ -759,8 +769,7 @@ export function agregarTopProductos(params: {
     const prod = porCod.get(v.codTienda);
     if (!prod) continue;
 
-    const factor = factorMedida(prod, params.modoUnidad);
-    const aporte = v.vtasEnUn * factor;
+    const aporte = aporteVenta(v, prod, params.modoUnidad);
     if (aporteDescartable(aporte, params.modoUnidad)) continue;
 
     totalPeriodo.set(
