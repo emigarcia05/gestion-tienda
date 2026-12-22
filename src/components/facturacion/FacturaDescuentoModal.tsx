@@ -641,6 +641,7 @@ export default function FacturaDescuentoModal({
                   valueNormalized={totalNorm}
                   onValueNormalizedChange={handleTotalChange}
                   treatEmptyNormalizedAsBlank
+                  soloPesosEnteros
                   className={cn(INPUT_CONTROL_CLASS, "h-9")}
                   aria-label="Descuento total factura"
                 />

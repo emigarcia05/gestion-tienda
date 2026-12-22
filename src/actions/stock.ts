@@ -128,15 +128,15 @@ export async function getControlStock(
     return parts;
   }
 
-  const whereItems: Prisma.ProdPropioWhereInput =
-    baseWhere().length > 0 ? { AND: baseWhere() } : {};
-
   try {
     if (soloNegativo) {
       const sucursalParaSaldo = await obtenerSucursalIdPorCodigo(sucursal);
       if (!sucursalParaSaldo) return emptyControlStock;
       codsNegativos = await listarCodItemsSaldoNegativo(sucursalParaSaldo);
     }
+
+    const whereItems: Prisma.ProdPropioWhereInput =
+      baseWhere().length > 0 ? { AND: baseWhere() } : {};
 
     const [rows, total, rubros, subRubros, marcas, lineas, colores] = await Promise.all([
       prisma.prodPropio.findMany({
@@ -166,17 +166,19 @@ export async function getControlStock(
         )
       : new Map<string, number>();
 
-    const items: ItemStock[] = rows.map((r) => {
-      const { marca: marcaItem, rubro: rubroItem } = nombresCatalogoProdPropio(r);
-      return {
-        id: r.codTienda,
-        codItem: r.codTienda,
-        descripcion: r.descripcionTienda ?? "",
-        marca: marcaItem,
-        rubro: rubroItem,
-        stock: saldos.get(r.codTienda) ?? 0,
-      };
-    });
+    const items: ItemStock[] = rows
+      .map((r) => {
+        const { marca: marcaItem, rubro: rubroItem } = nombresCatalogoProdPropio(r);
+        return {
+          id: r.codTienda,
+          codItem: r.codTienda,
+          descripcion: r.descripcionTienda ?? "",
+          marca: marcaItem,
+          rubro: rubroItem,
+          stock: saldos.get(r.codTienda) ?? 0,
+        };
+      })
+      .filter((item) => !soloNegativo || item.stock < 0);
 
     const totalPaginas = total <= 0 ? 1 : Math.ceil(total / PAGE_SIZE);
 

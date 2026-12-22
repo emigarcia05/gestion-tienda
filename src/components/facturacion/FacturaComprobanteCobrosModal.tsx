@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus } from "lucide-react";
+import { CalendarDays, Plus } from "lucide-react";
 import { toast } from "sonner";
 import {
   asignarNotaCreditoComoCobroAction,
@@ -18,6 +18,7 @@ import AppModal from "@/components/shared/AppModal";
 import ModalMicroLabel from "@/components/shared/ModalMicroLabel";
 import MontoArInput from "@/components/shared/MontoArInput";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Dialog } from "@/components/ui/dialog";
 import {
   EmptyTableRow,
@@ -40,8 +41,11 @@ import {
   type FacturaNcCobroVista,
 } from "@/lib/factura";
 import {
+  dateToIsoYmdArgentina,
   formatInstanteDdMmYyHhMmArgentina,
   formatIsoYmdDdMmYyyyArgentina,
+  maskDigitsToDdMmYyyyDisplay,
+  parseDdMmYyyyToIsoYmdArgentina,
 } from "@/lib/fechaArgentina";
 import { fmtCelda, fmtPrecio } from "@/lib/format";
 import {
@@ -69,6 +73,35 @@ const COMPROBANTE_LINK_CLASS = cn(
   "h-auto min-h-0 px-0 py-0 font-semibold tabular-nums underline",
   "!h-auto !min-h-0 !p-0"
 );
+const SECCION_MODAL_CLASS =
+  "flex flex-col gap-3 rounded-lg border border-border bg-muted/20 p-4";
+const COBRO_RESUMEN_FILA_CLASS =
+  "grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-2 py-2";
+const COBRO_RESUMEN_LINEA_SUAVE_CLASS = "border-b border-primary/40";
+const COBRO_RESUMEN_LINEA_GRUESA_CLASS = "border-b-2 border-primary";
+
+function etiquetaFormaPagoCobroItem(cobro: FacturaComprobanteCobroItem): string {
+  return [
+    cobro.pagoNombre,
+    cobro.entidadNombre,
+    cobro.cuotaEtiqueta,
+    cobro.metodoNombre,
+    cobro.esCuentaCorriente && cobro.plazoDias != null
+      ? `${cobro.plazoDias} DÍAS`
+      : null,
+  ]
+    .filter((parte): parte is string => Boolean(parte?.trim()))
+    .join(" · ");
+}
+
+function abrirSelectorFechaNativo(el: HTMLInputElement | null) {
+  if (!el) return;
+  try {
+    void el.showPicker?.();
+  } catch {
+    el.click();
+  }
+}
 
 type Props = {
   open: boolean;
@@ -97,7 +130,6 @@ export default function FacturaComprobanteCobrosModal({
   const [saldoPendiente, setSaldoPendiente] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
   const [guardando, setGuardando] = useState(false);
-  const [formAbierto, setFormAbierto] = useState(false);
   const [pagos, setPagos] = useState<FinAnaCosFinaPagoItem[]>([]);
   const [descuento, setDescuento] = useState<FacturaDescuentoEstado | null>(null);
   const [cuotas, setCuotas] = useState<CobrosCuotaItem[]>([]);
@@ -106,7 +138,9 @@ export default function FacturaComprobanteCobrosModal({
   const [cuotaId, setCuotaId] = useState("");
   const [metodoId, setMetodoId] = useState("");
   const [pasoSelector, setPasoSelector] = useState<PasoFormaPagoId>("forma");
+  const [fechaAcreditacionDdMmYyyy, setFechaAcreditacionDdMmYyyy] = useState("");
   const [montoNorm, setMontoNorm] = useState("");
+  const hiddenFechaAcreditacionRef = useRef<HTMLInputElement>(null);
   const [vistaNc, setVistaNc] = useState<FacturaNcCobroVista | null>(null);
   const [asignandoVentaId, setAsignandoVentaId] = useState<string | null>(null);
   const [previewComprobanteId, setPreviewComprobanteId] = useState<string | null>(
@@ -136,6 +170,14 @@ export default function FacturaComprobanteCobrosModal({
       cuotas,
       filtrarCuotasCobro
     ) === null;
+  const fechaAcreditacionIso = useMemo(
+    () => parseDdMmYyyyToIsoYmdArgentina(fechaAcreditacionDdMmYyyy),
+    [fechaAcreditacionDdMmYyyy]
+  );
+  const fechaAcreditacionIsoParaPicker = useMemo(
+    () => (fechaAcreditacionIso !== "" ? fechaAcreditacionIso : dateToIsoYmdArgentina(new Date())),
+    [fechaAcreditacionIso]
+  );
   const historialNc = useMemo(() => {
     const asign = (vistaNc?.asignaciones ?? []).map((fila) => ({
       kind: "asig" as const,
@@ -165,6 +207,7 @@ export default function FacturaComprobanteCobrosModal({
     setCuotaId("");
     setMetodoId("");
     setPasoSelector("forma");
+    setFechaAcreditacionDdMmYyyy("");
     setMontoNorm(
       pendiente != null && pendiente > 0
         ? montoArCentsToNormalizedString(
@@ -198,7 +241,6 @@ export default function FacturaComprobanteCobrosModal({
     let cancelled = false;
     queueMicrotask(() => {
       setLoading(true);
-      setFormAbierto(false);
     });
     void listarCobrosComprobanteFacturaAction({ id }).then((res) => {
       if (cancelled) return;
@@ -279,7 +321,9 @@ export default function FacturaComprobanteCobrosModal({
 
   useEffect(() => {
     if (!open) return;
-    const cargarCatalogo = formAbierto || (esNotaCredito && puedeDevolverNc);
+    const cargarCatalogo =
+      (!esNotaCredito && !soloLectura && haySaldo) ||
+      (esNotaCredito && puedeDevolverNc);
     if (!cargarCatalogo) return;
     let cancelled = false;
     const sucursalCodigo = leerUsuarioSesion()?.sucursalPorDefecto;
@@ -322,22 +366,37 @@ export default function FacturaComprobanteCobrosModal({
         setCuotaId(resultado.seleccion.cuotaId);
         setMetodoId(resultado.seleccion.metodoId);
         setPasoSelector(resultado.paso);
+        setFechaAcreditacionDdMmYyyy(
+          unico.fechaAcreditacionVariable
+            ? formatIsoYmdDdMmYyyyArgentina(dateToIsoYmdArgentina(new Date()))
+            : ""
+        );
       }
     });
     return () => {
       cancelled = true;
     };
-  }, [open, formAbierto, esNotaCredito, puedeDevolverNc, descuento]);
+  }, [open, haySaldo, saldoPendiente, soloLectura, esNotaCredito, puedeDevolverNc, descuento]);
 
   const onSeleccionCobro = useCallback(
     (sel: SeleccionPasosFormaPago, paso: PasoFormaPagoId) => {
-      setPagoId(sel.pagoId);
+      setPagoId((prev) => {
+        if (prev !== sel.pagoId) {
+          const next = pagosDisponibles.find((p) => p.id === sel.pagoId);
+          setFechaAcreditacionDdMmYyyy(
+            next?.fechaAcreditacionVariable
+              ? formatIsoYmdDdMmYyyyArgentina(dateToIsoYmdArgentina(new Date()))
+              : ""
+          );
+        }
+        return sel.pagoId;
+      });
       setEntidadId(sel.opcionEntidadId);
       setCuotaId(sel.cuotaId);
       setMetodoId(sel.metodoId);
       setPasoSelector(paso);
     },
-    []
+    [pagosDisponibles]
   );
 
   async function persistirCobro() {
@@ -356,6 +415,10 @@ export default function FacturaComprobanteCobrosModal({
     );
     if (errorSeleccion || !pagoSel) {
       toast.error(errorSeleccion ?? "Seleccioná una forma de pago.");
+      return;
+    }
+    if (pagoSel.fechaAcreditacionVariable && !fechaAcreditacionIso) {
+      toast.error("Ingresá la fecha de acreditación.");
       return;
     }
     const montoCents = montoArNormalizedStringToCents(montoNorm);
@@ -387,6 +450,9 @@ export default function FacturaComprobanteCobrosModal({
       alias: opcion?.alias ?? "",
       cuotaEtiqueta: cuota?.cuotas ?? null,
       metodoNombre: nombreMetodoCobro(pagoSel, cuotaId, metodoId),
+      fechaAcreditacionIso: pagoSel.fechaAcreditacionVariable
+        ? fechaAcreditacionIso
+        : undefined,
       montoCents,
     });
     setGuardando(false);
@@ -395,7 +461,6 @@ export default function FacturaComprobanteCobrosModal({
       return;
     }
     toast.success(esNotaCredito ? "Devolución registrada." : "Cobro registrado.");
-    setFormAbierto(false);
     onActualizado?.();
     if (esNotaCredito) {
       await cargarVistaNc(comprobanteId);
@@ -415,9 +480,8 @@ export default function FacturaComprobanteCobrosModal({
       }}
     >
       <AppModal
-        size="lg"
+        size="xl"
         padding="sm"
-        className="max-w-[43.2rem]"
         title={`COBROS ${nroComprobante}`.trim()}
         actions={
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
@@ -428,7 +492,7 @@ export default function FacturaComprobanteCobrosModal({
         {loading ? (
           <p className="text-sm text-muted-foreground">Cargando…</p>
         ) : esNotaCredito ? (
-          <div className="flex min-h-0 flex-col gap-3">
+          <section className={SECCION_MODAL_CLASS}>
             <p className="shrink-0 text-center text-xl font-bold uppercase tracking-wide tabular-nums text-foreground">
               SALDO DISPONIBLE:{" "}
               {montoArCentsToDisplayPesoEntero(
@@ -594,6 +658,62 @@ export default function FacturaComprobanteCobrosModal({
                       aria-label="Monto a devolver"
                     />
                   </label>
+                  {pagoSel?.fechaAcreditacionVariable ? (
+                    <label className="flex w-[10.5rem] shrink-0 flex-col gap-1">
+                      <ModalMicroLabel>FECHA ACREDITACIÓN</ModalMicroLabel>
+                      <div className="relative w-full">
+                        <Input
+                          type="text"
+                          inputMode="numeric"
+                          autoComplete="off"
+                          placeholder="dd/mm/aaaa"
+                          value={fechaAcreditacionDdMmYyyy}
+                          onChange={(e) =>
+                            setFechaAcreditacionDdMmYyyy(
+                              maskDigitsToDdMmYyyyDisplay(e.target.value)
+                            )
+                          }
+                          onDoubleClick={(e) => {
+                            e.preventDefault();
+                            abrirSelectorFechaNativo(hiddenFechaAcreditacionRef.current);
+                          }}
+                          disabled={guardando}
+                          className="h-9 pr-10 tabular-nums"
+                          aria-label="Fecha de acreditación (dd/mm/aaaa). Ícono de calendario o doble clic para calendario."
+                          title="Ícono de calendario o doble clic para abrir el calendario"
+                        />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          disabled={guardando}
+                          className={cn(
+                            "absolute right-0 top-0 h-9 w-9 shrink-0 rounded-r-md text-muted-foreground hover:bg-muted hover:text-foreground"
+                          )}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            abrirSelectorFechaNativo(hiddenFechaAcreditacionRef.current);
+                          }}
+                          aria-label="Abrir calendario para fecha de acreditación"
+                          title="Abrir calendario"
+                        >
+                          <CalendarDays className="h-4 w-4 shrink-0" aria-hidden />
+                        </Button>
+                      </div>
+                      <input
+                        ref={hiddenFechaAcreditacionRef}
+                        type="date"
+                        tabIndex={-1}
+                        aria-hidden
+                        className="sr-only"
+                        value={fechaAcreditacionIsoParaPicker}
+                        onChange={(e) => {
+                          const v = e.target.value;
+                          if (v) setFechaAcreditacionDdMmYyyy(formatIsoYmdDdMmYyyyArgentina(v));
+                        }}
+                      />
+                    </label>
+                  ) : null}
                   <Button
                     type="button"
                     className="h-9 shrink-0 gap-2"
@@ -606,97 +726,18 @@ export default function FacturaComprobanteCobrosModal({
                 </div>
               </div>
             ) : null}
-          </div>
+          </section>
         ) : (
-          <div className="flex min-h-0 flex-col gap-3">
-            {haySaldo ? (
-              <p className="shrink-0 text-center text-xl font-bold uppercase tracking-wide tabular-nums text-foreground">
-                SALDO PENDIENTE:{" "}
-                {montoArCentsToDisplayPesoEntero(
-                  Math.round((saldoPendiente ?? 0) * 100),
-                  "$"
-                )}
-              </p>
-            ) : null}
-            <div className="contenedor-tabla-gestion min-h-0 max-h-[50vh] overflow-auto">
-              <Table className="w-full table-fixed">
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="w-[7.5rem]">FECHA</TableHead>
-                    <TableHead>FORMA PAGO</TableHead>
-                    <TableHead className="w-[6.5rem] text-right">MONTO</TableHead>
-                    <TableHead className="w-[8rem]">PERSONAL</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {items.length === 0 ? (
-                    <EmptyTableRow colSpan={4} message="No hay cobros registrados." />
-                  ) : (
-                    items.map((cobro) => {
-                      const { linea1, linea2 } = lineasFormaPagoCobro(cobro);
-                      const previewNcId =
-                        esCobroNotaCreditoNombre(cobro.pagoNombre)
-                          ? cobro.notaCreditoId
-                          : null;
-                      return (
-                        <TableRow key={cobro.id}>
-                          <TableCell className="celda-datos tabular-nums">
-                            {formatInstanteDdMmYyHhMmArgentina(new Date(cobro.createdAtIso))}
-                          </TableCell>
-                          <TableCell className="celda-datos text-left">
-                            <span className="flex flex-col gap-0.5">
-                              {previewNcId ? (
-                                <Button
-                                  type="button"
-                                  variant="link"
-                                  aria-label={`Ver ${cobro.entidadNombre.trim()}`}
-                                  className={cn(
-                                    COMPROBANTE_LINK_CLASS,
-                                    "justify-start text-left"
-                                  )}
-                                  onClick={() => setPreviewComprobanteId(previewNcId)}
-                                >
-                                  {linea1}
-                                </Button>
-                              ) : (
-                                <span>{linea1}</span>
-                              )}
-                              {linea2 ? (
-                                <span className="font-normal">{linea2}</span>
-                              ) : null}
-                            </span>
-                          </TableCell>
-                          <TableCell className="celda-datos text-right tabular-nums">
-                            {montoArCentsToDisplayPesoEntero(cobro.montoCents, "$")}
-                          </TableCell>
-                          <TableCell className="celda-datos text-left">
-                            {fmtCelda(cobro.personalNombre)}
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })
-                  )}
-                </TableBody>
-              </Table>
-            </div>
-            {puedeAgregarCobro && !formAbierto ? (
-              <div className="flex shrink-0 justify-center">
-                <Button
-                  type="button"
-                  size="icon"
-                  aria-label="Agregar cobro"
-                  disabled={guardando}
-                  onClick={() => {
-                    resetFormulario(saldoPendiente);
-                    setFormAbierto(true);
-                  }}
-                >
-                  <Plus className="size-5 shrink-0" aria-hidden />
-                </Button>
-              </div>
-            ) : null}
-            {puedeAgregarCobro && formAbierto ? (
-              <div className="flex shrink-0 flex-col gap-3">
+          <section className={SECCION_MODAL_CLASS}>
+            <p className="text-center text-xl font-bold uppercase tracking-wide tabular-nums text-foreground">
+              SALDO PENDIENTE:{" "}
+              {montoArCentsToDisplayPesoEntero(
+                Math.round((saldoPendiente ?? 0) * 100),
+                "$"
+              )}
+            </p>
+            {puedeAgregarCobro ? (
+              <div className="flex flex-col gap-3">
                 {pagosDisponibles.length === 0 ? (
                   <p className="text-center text-sm text-muted-foreground">
                     {descuento
@@ -717,7 +758,6 @@ export default function FacturaComprobanteCobrosModal({
                     onChange={onSeleccionCobro}
                     filtrarCuotas={filtrarCuotasCobro}
                     disabled={guardando}
-                    onVolverRaiz={() => setFormAbierto(false)}
                   />
                 )}
                 <div className="flex items-end justify-center gap-2">
@@ -731,6 +771,62 @@ export default function FacturaComprobanteCobrosModal({
                       aria-label="Monto a pagar"
                     />
                   </label>
+                  {pagoSel?.fechaAcreditacionVariable ? (
+                    <label className="flex w-[10.5rem] shrink-0 flex-col gap-1">
+                      <ModalMicroLabel>FECHA ACREDITACIÓN</ModalMicroLabel>
+                      <div className="relative w-full">
+                        <Input
+                          type="text"
+                          inputMode="numeric"
+                          autoComplete="off"
+                          placeholder="dd/mm/aaaa"
+                          value={fechaAcreditacionDdMmYyyy}
+                          onChange={(e) =>
+                            setFechaAcreditacionDdMmYyyy(
+                              maskDigitsToDdMmYyyyDisplay(e.target.value)
+                            )
+                          }
+                          onDoubleClick={(e) => {
+                            e.preventDefault();
+                            abrirSelectorFechaNativo(hiddenFechaAcreditacionRef.current);
+                          }}
+                          disabled={guardando}
+                          className="h-9 pr-10 tabular-nums"
+                          aria-label="Fecha de acreditación (dd/mm/aaaa). Ícono de calendario o doble clic para calendario."
+                          title="Ícono de calendario o doble clic para abrir el calendario"
+                        />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          disabled={guardando}
+                          className={cn(
+                            "absolute right-0 top-0 h-9 w-9 shrink-0 rounded-r-md text-muted-foreground hover:bg-muted hover:text-foreground"
+                          )}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            abrirSelectorFechaNativo(hiddenFechaAcreditacionRef.current);
+                          }}
+                          aria-label="Abrir calendario para fecha de acreditación"
+                          title="Abrir calendario"
+                        >
+                          <CalendarDays className="h-4 w-4 shrink-0" aria-hidden />
+                        </Button>
+                      </div>
+                      <input
+                        ref={hiddenFechaAcreditacionRef}
+                        type="date"
+                        tabIndex={-1}
+                        aria-hidden
+                        className="sr-only"
+                        value={fechaAcreditacionIsoParaPicker}
+                        onChange={(e) => {
+                          const v = e.target.value;
+                          if (v) setFechaAcreditacionDdMmYyyy(formatIsoYmdDdMmYyyyArgentina(v));
+                        }}
+                      />
+                    </label>
+                  ) : null}
                   <Button
                     type="button"
                     className="h-9 shrink-0 gap-2"
@@ -743,7 +839,74 @@ export default function FacturaComprobanteCobrosModal({
                 </div>
               </div>
             ) : null}
-          </div>
+            {items.length > 0 ? (
+              <div
+                className="mx-auto flex w-full max-w-md flex-col px-4"
+                role="table"
+                aria-label="Cobros y saldo pendiente"
+              >
+                {items.map((cobro, i) => {
+                  const etiquetaFormaPago = etiquetaFormaPagoCobroItem(cobro);
+                  const previewNcId = esCobroNotaCreditoNombre(cobro.pagoNombre)
+                    ? cobro.notaCreditoId
+                    : null;
+                  const esUltimo = i === items.length - 1;
+                  return (
+                    <div
+                      key={cobro.id}
+                      role="row"
+                      className={cn(
+                        COBRO_RESUMEN_FILA_CLASS,
+                        esUltimo
+                          ? COBRO_RESUMEN_LINEA_GRUESA_CLASS
+                          : COBRO_RESUMEN_LINEA_SUAVE_CLASS
+                      )}
+                    >
+                      {previewNcId ? (
+                        <Button
+                          type="button"
+                          variant="link"
+                          aria-label={`Ver ${cobro.entidadNombre.trim()}`}
+                          className={cn(
+                            COMPROBANTE_LINK_CLASS,
+                            "min-w-0 justify-center truncate text-center text-sm font-medium uppercase"
+                          )}
+                          title={etiquetaFormaPago}
+                          onClick={() => setPreviewComprobanteId(previewNcId)}
+                        >
+                          {etiquetaFormaPago}
+                        </Button>
+                      ) : (
+                        <span
+                          className="min-w-0 truncate text-center text-sm font-medium uppercase"
+                          title={etiquetaFormaPago}
+                        >
+                          {etiquetaFormaPago}
+                        </span>
+                      )}
+                      <span className="text-center text-sm font-medium tabular-nums">
+                        {montoArCentsToDisplayPesoEntero(cobro.montoCents, "$")}
+                      </span>
+                    </div>
+                  );
+                })}
+                <div
+                  role="row"
+                  className={cn(COBRO_RESUMEN_FILA_CLASS, "font-semibold")}
+                >
+                  <span className="min-w-0 truncate text-center text-sm uppercase">
+                    SALDO PENDIENTE
+                  </span>
+                  <span className="text-center text-sm tabular-nums">
+                    {montoArCentsToDisplayPesoEntero(
+                      Math.round((saldoPendiente ?? 0) * 100),
+                      "$"
+                    )}
+                  </span>
+                </div>
+              </div>
+            ) : null}
+          </section>
         )}
       </AppModal>
     </Dialog>

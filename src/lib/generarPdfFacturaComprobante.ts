@@ -97,8 +97,9 @@ export type FacturaComprobantePdfInput = {
   /** Presupuesto con el interruptor apagado: no imprime formas de pago. */
   ocultarFormasPago?: boolean;
   /**
-   * Presupuesto `opciones`: cada ítem va seguido de sus formas de pago
-   * (el cliente elige una). `clasico` es la tabla única.
+   * Presupuesto `opciones`: encabezado de columnas una vez, luego cada ítem
+   * como OPCIÓN N con sus formas de pago (el cliente elige una).
+   * `clasico` es la tabla única.
    */
   formatoPresupuesto?: FormatoPresupuesto;
   /**
@@ -227,8 +228,8 @@ function lineaCeldaFormaPago(
   return { trazos: [{ texto, font, size }] };
 }
 
-function pasoCeldaFormaPago(size: number): number {
-  return Math.max(3.15, size * 0.42);
+function pasoCeldaFormaPago(size: number, compacto = false): number {
+  return compacto ? Math.max(2.7, size * 0.36) : Math.max(3.15, size * 0.42);
 }
 
 function partirCeldaFormaPago(
@@ -304,23 +305,41 @@ function armarCeldaFormaPago(
   };
 }
 
-function altoLineasCeldaFormaPago(lineas: readonly LineaCeldaFormaPago[]): number {
-  return lineas.reduce((suma, linea) => suma + pasoCeldaFormaPago(sizeLineaCeldaFormaPago(linea)), 0);
+function altoLineasCeldaFormaPago(
+  lineas: readonly LineaCeldaFormaPago[],
+  compacto = false
+): number {
+  return lineas.reduce(
+    (suma, linea) => suma + pasoCeldaFormaPago(sizeLineaCeldaFormaPago(linea), compacto),
+    0
+  );
 }
 
 type BandasCeldaFormaPago = { titulo: number; medios: number; pie: number; alto: number };
 
 /** La fila comparte la altura de cada banda para que los títulos, las formas y los totales coincidan. */
-function bandasFilaFormasPago(fila: readonly CeldaFormasPago[]): BandasCeldaFormaPago {
-  const altoTitulo = Math.max(...fila.map((celda) => altoLineasCeldaFormaPago(celda.titulo)), 4);
+function bandasFilaFormasPago(
+  fila: readonly CeldaFormasPago[],
+  compacto = false
+): BandasCeldaFormaPago {
+  const altoTitulo = Math.max(
+    ...fila.map((celda) => altoLineasCeldaFormaPago(celda.titulo, compacto)),
+    4
+  );
   const descuentos = fila.filter((celda) => celda.pie.length > 0);
   const cuotas = fila.filter((celda) => celda.pie.length === 0);
   const altoMedios =
-    descuentos.length > 0 ? Math.max(...descuentos.map((celda) => altoLineasCeldaFormaPago(celda.cuerpo))) : 0;
+    descuentos.length > 0
+      ? Math.max(...descuentos.map((celda) => altoLineasCeldaFormaPago(celda.cuerpo, compacto)))
+      : 0;
   const altoPie =
-    descuentos.length > 0 ? Math.max(...descuentos.map((celda) => altoLineasCeldaFormaPago(celda.pie))) : 0;
+    descuentos.length > 0
+      ? Math.max(...descuentos.map((celda) => altoLineasCeldaFormaPago(celda.pie, compacto)))
+      : 0;
   const altoCuotas =
-    cuotas.length > 0 ? Math.max(...cuotas.map((celda) => altoLineasCeldaFormaPago(celda.cuerpo))) : 0;
+    cuotas.length > 0
+      ? Math.max(...cuotas.map((celda) => altoLineasCeldaFormaPago(celda.cuerpo, compacto)))
+      : 0;
   let medios = altoMedios;
   let pie = altoPie;
   if (medios + pie < altoCuotas) {
@@ -331,14 +350,16 @@ function bandasFilaFormasPago(fila: readonly CeldaFormasPago[]): BandasCeldaForm
       medios = altoCuotas - pie;
     }
   }
-  const bandaTitulo = altoTitulo + 1.4;
-  const bandaMedios = medios + (medios > 0 ? 1.6 : 0);
-  const bandaPie = pie + (pie > 0 ? 1.2 : 0);
+  const bandaTitulo = altoTitulo + (compacto ? 0.6 : 1.4);
+  const bandaMedios = medios + (medios > 0 ? (compacto ? 0.6 : 1.6) : 0);
+  const bandaPie = pie + (pie > 0 ? (compacto ? 0.4 : 1.2) : 0);
+  const margenTitulo = compacto ? 1.6 : FORMAS_MARGEN_TITULO;
+  const padInferior = compacto ? 0.5 : FORMAS_PAD_Y / 2;
   return {
     titulo: bandaTitulo,
     medios: bandaMedios,
     pie: bandaPie,
-    alto: bandaTitulo + bandaMedios + bandaPie + FORMAS_MARGEN_TITULO + FORMAS_PAD_Y / 2,
+    alto: bandaTitulo + bandaMedios + bandaPie + margenTitulo + padInferior,
   };
 }
 
@@ -377,6 +398,7 @@ function dibujarLineaCeldaFormaPago(
 /**
  * FORMAS DE PAGO debajo de la tabla, en filas de 3 columnas.
  * El total a precio de lista queda en el pie de la tabla.
+ * `compacto`: presupuesto OPCIONES; sin título FORMAS DE PAGO y con menos aire.
  */
 function dibujarBloqueFormasPago(
   doc: jsPDF,
@@ -384,7 +406,9 @@ function dibujarBloqueFormasPago(
   y0: number,
   contentWidth: number,
   totalLista: number,
-  yMax: number
+  yMax: number,
+  compacto = false,
+  alNuevaPagina?: () => number
 ): number {
   const { filas } = filasCajaFormasPago(lineas);
   const grupos = ordenarGruposCajaFormasPago(gruposCajaFormasPago(filas));
@@ -393,8 +417,10 @@ function dibujarBloqueFormasPago(
   const colSlot = contentWidth / FORMAS_COLS;
   const anchoTexto = Math.max(8, colSlot - FORMAS_PAD_X * 2);
   const celdas = grupos.map((grupo) => armarCeldaFormaPago(doc, grupo, totalLista, anchoTexto));
+  const margenTitulo = compacto ? 1.6 : FORMAS_MARGEN_TITULO;
+  const altoCabezal = compacto ? 0 : FORMAS_TITULO_H;
 
-  let y = y0 + 3;
+  let y = y0 + (compacto ? 1.2 : 3);
   let indice = 0;
 
   function cerrarCaja(yTop: number, yBottom: number, cortes: readonly number[]) {
@@ -405,7 +431,7 @@ function dibujarBloqueFormasPago(
     for (const corte of cortes) {
       doc.line(MARGIN, corte, MARGIN + contentWidth, corte);
     }
-    const yLineas = yTop + FORMAS_TITULO_H;
+    const yLineas = yTop + altoCabezal;
     for (let columna = 1; columna < FORMAS_COLS; columna += 1) {
       const x = MARGIN + columna * colSlot;
       doc.line(x, yLineas, x, yBottom);
@@ -419,12 +445,12 @@ function dibujarBloqueFormasPago(
     altoBanda: number,
     alinear: "inicio" | "centro"
   ) {
-    const alto = altoLineasCeldaFormaPago(lineas);
+    const alto = altoLineasCeldaFormaPago(lineas, compacto);
     let cursor = alinear === "centro" ? yTop + Math.max(0, (altoBanda - alto) / 2) : yTop;
     doc.setTextColor(INK.r, INK.g, INK.b);
     for (const linea of lineas) {
       const size = sizeLineaCeldaFormaPago(linea);
-      const paso = pasoCeldaFormaPago(size);
+      const paso = pasoCeldaFormaPago(size, compacto);
       dibujarLineaCeldaFormaPago(doc, linea, centroX, cursor + size * 0.352778 * 0.72);
       cursor += paso;
     }
@@ -432,7 +458,7 @@ function dibujarBloqueFormasPago(
 
   function dibujarCelda(celda: CeldaFormasPago, columna: number, yFila: number, bandas: BandasCeldaFormaPago) {
     const centroX = MARGIN + columna * colSlot + colSlot / 2;
-    const yTitulo = yFila + FORMAS_MARGEN_TITULO;
+    const yTitulo = yFila + margenTitulo;
     dibujarLineasCelda(celda.titulo, centroX, yTitulo, bandas.titulo, "inicio");
     const ySeccion = yTitulo + bandas.titulo;
     if (celda.pie.length > 0) {
@@ -445,19 +471,21 @@ function dibujarBloqueFormasPago(
 
   while (indice < celdas.length) {
     const filaInicial = celdas.slice(indice, indice + FORMAS_COLS);
-    const altoInicial = bandasFilaFormasPago(filaInicial).alto;
-    if (y + FORMAS_TITULO_H + altoInicial > yMax && y > MARGIN) {
+    const altoInicial = bandasFilaFormasPago(filaInicial, compacto).alto;
+    if (y + altoCabezal + altoInicial > yMax && y > MARGIN) {
       doc.addPage();
-      y = MARGIN;
+      y = alNuevaPagina ? alNuevaPagina() : MARGIN;
     }
     const yTop = y;
-    dibujarCabezalPie(doc, y, contentWidth, "FORMAS DE PAGO");
-    y += FORMAS_TITULO_H;
+    if (!compacto) {
+      dibujarCabezalPie(doc, y, contentWidth, "FORMAS DE PAGO");
+      y += FORMAS_TITULO_H;
+    }
     const cortes: number[] = [];
     let filasEnCaja = 0;
     while (indice < celdas.length) {
       const fila = celdas.slice(indice, indice + FORMAS_COLS);
-      const bandas = bandasFilaFormasPago(fila);
+      const bandas = bandasFilaFormasPago(fila, compacto);
       if (filasEnCaja > 0 && y + bandas.alto > yMax) break;
       if (filasEnCaja > 0) cortes.push(y);
       fila.forEach((celda, columna) => {
@@ -475,6 +503,26 @@ function dibujarBloqueFormasPago(
   doc.setFont("helvetica", "normal");
   doc.setTextColor(INK.r, INK.g, INK.b);
   return y;
+}
+
+/** Alto mínimo para no dejar el ítem en una hoja y sus formas de pago en la siguiente. */
+function altoMinimoBloqueFormasPago(
+  doc: jsPDF,
+  lineas: readonly LineaFormaPagoPdf[],
+  contentWidth: number,
+  totalLista: number,
+  compacto: boolean
+): number {
+  const { filas } = filasCajaFormasPago(lineas);
+  const grupos = ordenarGruposCajaFormasPago(gruposCajaFormasPago(filas));
+  if (grupos.length === 0) return 0;
+  const colSlot = contentWidth / FORMAS_COLS;
+  const anchoTexto = Math.max(8, colSlot - FORMAS_PAD_X * 2);
+  const celdas = grupos
+    .slice(0, FORMAS_COLS)
+    .map((grupo) => armarCeldaFormaPago(doc, grupo, totalLista, anchoTexto));
+  const altoCabezal = compacto ? 0 : FORMAS_TITULO_H;
+  return (compacto ? 1.2 : 3) + altoCabezal + bandasFilaFormasPago(celdas, compacto).alto;
 }
 
 function textosEstadoCobro(estado: EstadoCobroComprobantePdf): {
@@ -733,6 +781,28 @@ export function generarPdfFacturaComprobante(
     doc.setFont("helvetica", "normal");
   }
 
+  function altoFilaItem(linea: FacturaLineaLocal): number {
+    const descLines = doc.splitTextToSize(
+      descripcionConCodColor(linea.descripcion, linea.codColor),
+      col.desc - 2
+    );
+    const comentario = linea.comentario.trim();
+    const comentarioLines = comentario
+      ? doc.splitTextToSize(comentario, col.desc - 2)
+      : [];
+    return Math.max(6, descLines.length * 3.2 + comentarioLines.length * 3 + 2);
+  }
+
+  function dibujarSubtituloOpcion(nro: number): void {
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(7);
+    doc.setTextColor(PRIMARY.r, PRIMARY.g, PRIMARY.b);
+    doc.text(`OPCIÓN ${nro}`, MARGIN, y + 3.2);
+    y += 4.6;
+    doc.setTextColor(INK.r, INK.g, INK.b);
+    doc.setFont("helvetica", "normal");
+  }
+
   function dibujarFilaItem(linea: FacturaLineaLocal): void {
     const pct = porcentajeDescuentoLinea(linea, pctGlobal);
     const pxDesc = pxConDescuento(linea.pxLista, pct);
@@ -745,7 +815,7 @@ export function generarPdfFacturaComprobante(
     const comentarioLines = comentario
       ? doc.splitTextToSize(comentario, col.desc - 2)
       : [];
-    const rowH = Math.max(6, descLines.length * 3.2 + comentarioLines.length * 3 + 2);
+    const rowH = altoFilaItem(linea);
 
     let x = MARGIN;
     const ty = y + 3.5;
@@ -776,19 +846,37 @@ export function generarPdfFacturaComprobante(
     input.tipo === "presupuesto" && input.formatoPresupuesto === "opciones";
 
   if (esOpciones) {
+    drawHeader();
     if (input.lineas.length === 0) {
-      drawHeader();
       doc.setFontSize(9);
       doc.text("Sin ítems.", MARGIN, y + 6);
       y += 8;
     } else {
+      let hayOpcionEnPagina = false;
       for (let idx = 0; idx < input.lineas.length; idx += 1) {
         const linea = input.lineas[idx]!;
-        if (y + headerDetalleH + 8 > topeCuerpo && y > MARGIN) {
+        const nroOpcion = idx + 1;
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(7.5);
+        const altoPago =
+          lineasFormas.length > 0
+            ? altoMinimoBloqueFormasPago(
+                doc,
+                lineasFormas,
+                contentWidth,
+                linea.cantidad * linea.pxLista,
+                true
+              )
+            : 0;
+        if (hayOpcionEnPagina && y + 4.6 + altoFilaItem(linea) + altoPago > topeCuerpo) {
           doc.addPage();
           y = MARGIN;
+          drawHeader();
+          hayOpcionEnPagina = false;
+          doc.setFont("helvetica", "normal");
+          doc.setFontSize(7.5);
         }
-        drawHeader();
+        dibujarSubtituloOpcion(nroOpcion);
         doc.setFont("helvetica", "normal");
         doc.setFontSize(7.5);
         dibujarFilaItem(linea);
@@ -799,10 +887,18 @@ export function generarPdfFacturaComprobante(
             y,
             contentWidth,
             linea.cantidad * linea.pxLista,
-            topeCuerpo
+            topeCuerpo,
+            true,
+            () => {
+              y = MARGIN;
+              drawHeader();
+              dibujarSubtituloOpcion(nroOpcion);
+              return y;
+            }
           );
         }
-        if (idx < input.lineas.length - 1) y += 5;
+        hayOpcionEnPagina = true;
+        if (idx < input.lineas.length - 1) y += 3;
       }
     }
   } else {
