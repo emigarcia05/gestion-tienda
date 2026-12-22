@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Select,
   SelectContent,
@@ -71,6 +71,7 @@ import { useFiltrosConBusqueda } from "@/lib/hooks/useFiltrosConBusqueda";
 import {
   aniosSimulablesProyeccion,
   destinosProyeccion,
+  destinosVentanaEjeProyeccion,
   mesesEjeProyeccion,
   mesesSimulablesProyeccion,
   mesSimulableProyeccion,
@@ -84,7 +85,7 @@ import {
   mcPesosDesdeIngreso,
   type BaseIngresosProyeccion,
 } from "@/lib/estProyeccionIngresos";
-import { fmtNumero } from "@/lib/format";
+import { fmtMillonesGraficoTiempo } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { CalendarDays, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -522,8 +523,9 @@ export default function EstVtasPageClient({
   );
   const [feriados, setFeriados] = useState<FeriadoProyeccion[]>(feriadosIniciales);
   const [feriadosOpen, setFeriadosOpen] = useState(false);
-  const ventasGrafico = useMemo(() => {
-    if (!esProyeccion) return ventas;
+  const proyectarDestinos = useCallback((
+    destinosMes: readonly { mes: number; anio: number }[]
+  ): EstVtasVentaItem[] => {
     if (midePesos && baseIngresos != null) {
       const mezcla = factorMezclaIngresos({
         periodos: periodosBase,
@@ -537,26 +539,33 @@ export default function EstVtasPageClient({
       return proyectarIngresosEst({
         ventas,
         hoy: hoyProyeccion,
-        destinos,
+        destinos: destinosMes,
         feriados,
         factorPorCod,
       });
     }
-    return proyectarVentasEst({ ventas, hoy: hoyProyeccion, destinos, feriados });
-  }, [
-    esProyeccion,
-    midePesos,
-    baseIngresos,
-    filas,
-    ventas,
-    hoyProyeccion,
-    destinos,
-    feriados,
-    periodosBase,
-  ]);
+    return proyectarVentasEst({
+      ventas,
+      hoy: hoyProyeccion,
+      destinos: destinosMes,
+      feriados,
+    });
+  }, [midePesos, baseIngresos, periodosBase, filas, ventas, hoyProyeccion, feriados]);
+  const ventasGrafico = useMemo(() => {
+    if (!esProyeccion) return ventas;
+    return proyectarDestinos(destinos);
+  }, [esProyeccion, destinos, proyectarDestinos, ventas]);
+  const destinosVentana = useMemo(
+    () => (esProyeccion ? destinosVentanaEjeProyeccion(hoyProyeccion) : []),
+    [esProyeccion, hoyProyeccion]
+  );
+  const ventasGraficoVentana = useMemo(() => {
+    if (!esProyeccion) return ventas;
+    return proyectarDestinos(destinosVentana);
+  }, [esProyeccion, destinosVentana, proyectarDestinos, ventas]);
   const periodosEjeProyeccion = useMemo(
-    () => (esProyeccion ? mesesEjeProyeccion(hoyProyeccion, destinos) : []),
-    [esProyeccion, hoyProyeccion, destinos]
+    () => (esProyeccion ? mesesEjeProyeccion(hoyProyeccion) : []),
+    [esProyeccion, hoyProyeccion]
   );
   const aniosGrafico = esProyeccion ? PERIODO_GRAFICO_VACIO : filtAnios;
   const mesesGrafico = esProyeccion ? PERIODO_GRAFICO_VACIO : filtMeses;
@@ -1006,7 +1015,7 @@ export default function EstVtasPageClient({
       const proyectado = agregarUnidadesPorMesAnio({
         ...ejeMes,
         productosFiltrados: filasProyectadas,
-        ventas: ventasGrafico.filter(
+        ventas: ventasGraficoVentana.filter(
           (venta) => !ventaHastaHoyProyeccion(venta, hoyProyeccion)
         ),
       });
@@ -1028,6 +1037,7 @@ export default function EstVtasPageClient({
     filasProyectadas,
     ventas,
     ventasGrafico,
+    ventasGraficoVentana,
     periodosEjeProyeccion,
     hoyProyeccion,
     sucursalIdColumna3,
@@ -1156,8 +1166,8 @@ export default function EstVtasPageClient({
         leyenda: mideMc ? "M.C." : "Ingresos",
         etiquetaSerie: mideMc ? "M.C." : "Ingresos",
         mensajeSinCargadas: mensajeSinPesos,
-        formatearValor: fmtNumero,
-        padLeft: 72,
+        formatearValor: fmtMillonesGraficoTiempo,
+        padLeft: 52,
       }
     : {};
 

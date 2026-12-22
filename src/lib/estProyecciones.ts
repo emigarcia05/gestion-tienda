@@ -167,32 +167,43 @@ export function mesDatoValidoProyeccion(anio: number, mes: number): boolean {
   return compararMesAnio({ anio, mes }, MES_DATOS_VALIDOS_PROYECCION) >= 0;
 }
 
+/** Meses hacia atrás del gráfico de tiempo, sin contar el mes actual. */
+export const MESES_EJE_PROYECCION_ATRAS = 6;
+/** Meses hacia adelante del gráfico de tiempo, sin contar el mes actual. */
+export const MESES_EJE_PROYECCION_ADELANTE = 5;
+
 /**
- * Meses del gráfico de tiempo.
- * Arranca en enero del año en curso, o antes si la base de dos meses cae en el año anterior.
- * No arranca antes de noviembre 2026: los meses previos no tienen datos válidos.
- * Termina en el último mes elegido para proyectar.
- * Puede cruzar de un año al otro: no queda atado a enero–diciembre.
+ * Meses del gráfico de tiempo: siempre 12.
+ * El mes actual, 6 meses atrás y 5 meses adelante.
+ * En diciembre 2026: junio 2026 a mayo 2027.
+ * Puede cruzar de un año al otro. Un mes anterior a noviembre 2026 entra en el eje
+ * aunque no tenga datos válidos para proyectar.
  */
 export function mesesEjeProyeccion(
-  hoy: HoyProyeccion,
-  destinos: readonly { mes: number; anio: number }[]
+  hoy: HoyProyeccion
 ): { mes: number; anio: number }[] {
-  const baseDesde = retrocederMes(hoy.mes, hoy.anio, 2);
-  const eneroCurso = { mes: 1, anio: hoy.anio };
-  let inicio = compararMesAnio(baseDesde, eneroCurso) < 0 ? baseDesde : eneroCurso;
-  if (compararMesAnio(inicio, MES_DATOS_VALIDOS_PROYECCION) < 0) {
-    inicio = { mes: MES_DATOS_VALIDOS_PROYECCION.mes, anio: MES_DATOS_VALIDOS_PROYECCION.anio };
-  }
-  let fin = { mes: hoy.mes, anio: hoy.anio };
-  for (const destino of destinos) {
-    if (compararMesAnio(destino, fin) > 0) fin = { mes: destino.mes, anio: destino.anio };
-  }
+  const inicio = retrocederMes(hoy.mes, hoy.anio, MESES_EJE_PROYECCION_ATRAS);
   const out: { mes: number; anio: number }[] = [];
   let cursor = inicio;
-  while (compararMesAnio(cursor, fin) <= 0) {
+  for (let i = 0; i < MESES_EJE_PROYECCION_ATRAS + 1 + MESES_EJE_PROYECCION_ADELANTE; i += 1) {
     out.push(cursor);
     cursor = avanzarMes(cursor.mes, cursor.anio);
+  }
+  return out;
+}
+
+/**
+ * Meses que el gráfico de tiempo proyecta: el mes actual y los 5 siguientes.
+ * No depende de los filtros MES y AÑO.
+ */
+export function destinosVentanaEjeProyeccion(
+  hoy: HoyProyeccion
+): { mes: number; anio: number }[] {
+  const out: { mes: number; anio: number }[] = [{ mes: hoy.mes, anio: hoy.anio }];
+  let cursor = { mes: hoy.mes, anio: hoy.anio };
+  for (let i = 0; i < MESES_EJE_PROYECCION_ADELANTE; i += 1) {
+    cursor = avanzarMes(cursor.mes, cursor.anio);
+    out.push(cursor);
   }
   return out;
 }

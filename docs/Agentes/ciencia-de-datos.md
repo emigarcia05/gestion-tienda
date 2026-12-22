@@ -15,7 +15,7 @@ DOCUMENTACIÓN (leer primero, solo esto)
 
 MAPA DEL CÓDIGO (leer el archivo, no resumirlo de memoria)
 - Página: `src/app/administrador/estadisticas/proyecciones/page.tsx`.
-- Cálculo de meses, base, ritmo, crecimiento y eje: `src/lib/estProyecciones.ts` (`tramosBaseProyeccion`, `proyectarVentasEst`, `proyectarIngresosEst`, `ritmosDiariosHabilesProyeccion`, `destinosProyeccion`, `combinarBarrasHistoricoProyectado`).
+- Cálculo de meses, base, ritmo, crecimiento y eje: `src/lib/estProyecciones.ts` (`tramosBaseProyeccion`, `proyectarVentasEst`, `proyectarIngresosEst`, `ritmosDiariosHabilesProyeccion`, `destinosProyeccion`, `mesesEjeProyeccion`, `destinosVentanaEjeProyeccion`, `combinarBarrasHistoricoProyectado`).
 - Ingresos y margen: `src/lib/estProyeccionIngresos.ts` y `src/services/estProyeccionIngresos.service.ts`.
 - Cantidades: `listarVentasEstVtas` en el servicio de estadísticas de ventas. Suma `vtas_comprobantes_items.cantidad` de comprobantes autorizados. La nota de crédito resta.
 - La pantalla reutiliza la grilla de Vtas por Prod. con `modo="proyecciones"`. Los gráficos se arman en el cliente.
@@ -29,6 +29,8 @@ No lo reemplaces por otro modelo sin haberlo leído en el código.
 - Pedidos A Fábrica usa el mismo ritmo por día hábil. Un cambio en ese ritmo cambia también esa pantalla. Decilo antes de tocarlo.
 - Un mes anterior al actual se muestra como histórico, no como proyección.
 - El gráfico de tiempo junta lo vendido hasta hoy con la proyección de los días que faltan. El mes en curso queda partido.
+- El eje MESES muestra siempre 12 meses: el mes actual, 6 atrás y 5 adelante. En diciembre 2026 va de junio 2026 a mayo 2027. El gráfico proyecta esos 5 meses siguientes aunque MES y AÑO dejen solo el mes en curso.
+- En INGRESOS y M.C., las cifras del gráfico de tiempo van en millones con un decimal recortado hacia abajo: 32.456.324 se lee `32,4 M`.
 - Un feriado cargado en Gestionar Días Feriados pisa el día proyectado: cerrado pesa 0 y medio día deja 0,5.
 - TIPO: UNIDADES, LITROS, INGRESOS y M.C. INGRESOS y M.C. usan la misma mezcla: pesos netos cobrados en la base, por columna forma × entidad × cuota, con los descuentos actuales. La nota de crédito de una forma activa resta. El descuento ya cobrado no se vuelve a restar. M.C. es ese ingreso × el M.C. de la marcación / 100, recalculado con esa misma mezcla y con el mix con IVA / sin IVA de las ventas netas de la base. No usa el % supuesto de Margen Contribución. Sin marcación, sin cobros netos o sin ventas netas para el mix de IVA, el producto no suma M.C. El histórico del gráfico usa esa misma valuación actual, no el precio que se cobró ese día.
 

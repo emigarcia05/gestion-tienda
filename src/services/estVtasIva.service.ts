@@ -4,11 +4,15 @@
  * desde `VENTAS_MENSUALES_DESDE_ISO`. Cada peso neto queda en una celda con sucursal, IVA,
  * punto de venta, titular, una sola forma de pago y su cuota. Las unidades del comprobante
  * (`cantidad` de los ítems, la NC resta) se reparten en la misma proporción.
- * No entra la forma NOTA DE CRÉDITO ni una forma apagada: solo `cobros_forma_pago.habilitada`.
+ * El saldo de una factura sin cobro ni imputación queda en SIN PAGO.
  */
 import { cantidadDesdePrisma, redondearCantidadUnDecimal } from "@/lib/cantidadUnDecimal";
 import { esCobroNotaCreditoNombre, esFacturaTipo, esFacturaTipoNotaCredito } from "@/lib/factura";
-import type { CeldaVtasPtosCobros } from "@/lib/estVtasIva";
+import {
+  FORMA_PAGO_SIN_PAGO_ETIQUETA,
+  FORMA_PAGO_SIN_PAGO_ID,
+  type CeldaVtasPtosCobros,
+} from "@/lib/estVtasIva";
 import { prismaDateOnlyFromIsoYmd } from "@/lib/fechaArgentina";
 import { prisma } from "@/lib/prisma";
 import {
@@ -50,18 +54,32 @@ interface CuotaCelda {
 
 const CUOTA_VACIA: CuotaCelda = { id: CUOTA_SIN_ID, nombre: CUOTA_SIN };
 
-/** Forma activa de `cobros_forma_pago`. La nota de crédito y las apagadas quedan afuera. */
+/** Saldo de una factura que no cubre ningún cobro ni imputación. */
+const FORMA_SIN_PAGO: FormaPagoCelda = {
+  id: FORMA_PAGO_SIN_PAGO_ID,
+  nombre: FORMA_PAGO_SIN_PAGO_ETIQUETA,
+  habilitada: true,
+};
+
+/** Imputación de NC en la venta, o el tramo de la NC que no se devolvió con una forma. */
+const FORMA_NOTA_CREDITO: FormaPagoCelda = {
+  id: "nota_credito",
+  nombre: "NOTA DE CRÉDITO",
+  habilitada: true,
+};
+
+/** Forma real del movimiento. La nota de crédito y un cobro sin forma quedan afuera. */
 function formaDeMovimiento(mov: {
   pagoId: string | null;
   pago: { nombre: string; habilitada: boolean } | null;
 }): FormaPagoCelda | null {
   const nombre = mov.pago?.nombre.trim();
-  if (!mov.pagoId || !nombre || !mov.pago || !mov.pago.habilitada) return null;
+  if (!mov.pagoId || !nombre || !mov.pago) return null;
   if (esCobroNotaCreditoNombre(nombre)) return null;
   return {
     id: mov.pagoId,
     nombre: nombre.toLocaleUpperCase("es-AR"),
-    habilitada: true,
+    habilitada: mov.pago.habilitada,
   };
 }
 
@@ -77,9 +95,10 @@ function cuotaDeMovimiento(mov: {
 }
 
 /**
- * Reparte el neto del comprobante entre cobros de formas activas.
- * No entra NOTA DE CRÉDITO ni una forma con `habilitada` en false.
- * El saldo que no se cobró por una forma activa no entra. No se pasa del neto.
+ * Reparte el neto del comprobante. Entra el total de la venta, cobrado o no.
+ * Una forma apagada sigue en su nombre. La imputación de NC va a NOTA DE CRÉDITO.
+ * El resto de una factura es SIN PAGO. El resto de una NC es NOTA DE CRÉDITO.
+ * No se pasa del neto.
  */
 export function repartirNetoEnFormasPago(
   neto: number,
@@ -99,12 +118,18 @@ export function repartirNetoEnFormasPago(
     if (restante <= 0.004 || mov.monto <= 0) continue;
     const toma = Math.min(restante, mov.monto);
     restante -= toma;
-    const forma = formaDeMovimiento(mov);
-    if (!forma) continue;
+    const forma = formaDeMovimiento(mov) ?? FORMA_NOTA_CREDITO;
     partes.push({
       forma,
-      cuota: cuotaDeMovimiento(mov),
+      cuota: forma.id === FORMA_NOTA_CREDITO.id ? CUOTA_VACIA : cuotaDeMovimiento(mov),
       monto: redondear(signo * toma),
+    });
+  }
+  if (restante > 0.004) {
+    partes.push({
+      forma: signo < 0 ? FORMA_NOTA_CREDITO : FORMA_SIN_PAGO,
+      cuota: CUOTA_VACIA,
+      monto: redondear(signo * restante),
     });
   }
   return partes.filter((parte) => parte.monto !== 0);

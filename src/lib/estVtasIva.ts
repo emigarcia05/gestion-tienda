@@ -27,7 +27,7 @@ export interface CeldaVtasPtosCobros {
   titular: string;
   formaPagoId: string;
   formaPago: string;
-  /** `cobros_forma_pago.habilitada`. En esta estadística solo entran las true. */
+  /** `cobros_forma_pago.habilitada`. SIN PAGO y NOTA DE CRÉDITO van en true. */
   formaPagoHabilitada: boolean;
   /** Id de `cobros_cuotas`, o `sin_cuotas` si el cobro no tiene cuota. */
   cuotaId: string;
@@ -49,6 +49,10 @@ export interface CeldaVtasPtosCobros {
   /** Notas de crédito de esta celda. Un id no se repite. */
   notaCreditoIds: string[];
 }
+
+/** Filtro y barra de FORMA PAGO: saldo de factura sin cobro ni imputación. */
+export const FORMA_PAGO_SIN_PAGO_ID = "sin_pago";
+export const FORMA_PAGO_SIN_PAGO_ETIQUETA = "SIN PAGO";
 
 export const DIMENSIONES_VTAS_PTOS = [
   { id: "sucursal", etiqueta: "SUCURSAL" },

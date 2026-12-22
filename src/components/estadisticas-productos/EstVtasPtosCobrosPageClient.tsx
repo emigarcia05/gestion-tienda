@@ -32,6 +32,7 @@ import {
   listarPeriodosCargaEstPorProd,
 } from "@/lib/estPorProdPeriodo";
 import { fmtCx } from "@/lib/balCxMercVend";
+import { fmtMillonesGraficoTiempo } from "@/lib/format";
 import { fmtNumero } from "@/lib/format";
 import {
   agruparCeldasPorDesglose,
@@ -41,6 +42,8 @@ import {
   dimensionLibreVtasPtos,
   EJES_TIEMPO_VTAS,
   filtrarCeldasVtasPtos,
+  FORMA_PAGO_SIN_PAGO_ETIQUETA,
+  FORMA_PAGO_SIN_PAGO_ID,
   opcionesDesgloseTiempoVtasPtos,
   type CeldaVtasPtosCobros,
   type DesgloseVtasPtos,
@@ -226,15 +229,29 @@ export default function EstVtasPtosCobrosPageClient({
         sucursalId: filtSucursalId === FILTRO_TODOS ? null : filtSucursalId,
         anios: filtAnios,
         meses: filtMeses,
-        formaPagoHabilitada: filtFormaPagoHabilitada === "si",
+        formaPagoHabilitada: filtFormaPagoHabilitada === "no" ? false : undefined,
       }),
     [celdas, filtSucursalId, filtAnios, filtMeses, filtFormaPagoHabilitada]
   );
 
-  const opcionesFormaPago = useMemo(
-    () => opcionesDistintas(celdasPeriodo, (celda) => celda.formaPagoId, (celda) => celda.formaPago),
-    [celdasPeriodo]
-  );
+  const opcionesFormaPago = useMemo(() => {
+    const opciones = opcionesDistintas(
+      celdasPeriodo,
+      (celda) => celda.formaPagoId,
+      (celda) => celda.formaPago
+    );
+    if (
+      filtFormaPagoHabilitada !== "no" &&
+      !opciones.some((opcion) => opcion.value === FORMA_PAGO_SIN_PAGO_ID)
+    ) {
+      opciones.push({
+        value: FORMA_PAGO_SIN_PAGO_ID,
+        label: FORMA_PAGO_SIN_PAGO_ETIQUETA,
+      });
+      opciones.sort((a, b) => a.label.localeCompare(b.label, "es", { sensitivity: "base" }));
+    }
+    return opciones;
+  }, [celdasPeriodo, filtFormaPagoHabilitada]);
   const opcionesCuota = useMemo(
     () => opcionesDistintas(celdasPeriodo, (celda) => celda.cuotaId, (celda) => celda.cuota),
     [celdasPeriodo]
@@ -419,7 +436,7 @@ export default function EstVtasPtosCobrosPageClient({
       sucursalId: filtSucursalId === FILTRO_TODOS ? null : filtSucursalId,
       anios: periodoTiempo.anios,
       meses: periodoTiempo.meses,
-      formaPagoHabilitada: filtFormaPagoHabilitada === "si",
+      formaPagoHabilitada: filtFormaPagoHabilitada === "no" ? false : undefined,
       formaPagoIds: formaPagoAplicada,
       cuotaIds: cuotaAplicada,
       ivas: filtIva.filter((valor): valor is "si" | "no" => valor === "si" || valor === "no"),
@@ -572,8 +589,8 @@ export default function EstVtasPtosCobrosPageClient({
         sinVentasCargadas={celdas.length === 0}
         titulo="Ventas"
         leyenda={medida === "pesos" ? "Ventas" : "Comprobantes"}
-        formatearValor={formatearMedida}
-        padLeft={medida === "pesos" ? 84 : 52}
+        formatearValor={medida === "pesos" ? fmtMillonesGraficoTiempo : formatearMedida}
+        padLeft={52}
         etiquetaSerie={medida === "pesos" ? "Ventas" : "Comprobantes"}
         mensajeSinCargadas="No hay ventas en el período."
         ejes={EJES_TIEMPO_VTAS}
