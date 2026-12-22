@@ -307,7 +307,7 @@ const estadisticasScreens: AdmScreenDef[] = [
   },
   {
     id: "estadisticas-proyecciones",
-    label: "Proyecciones",
+    label: "Vtas & Proyecciones",
     href: A.estadisticas.proyecciones,
     icon: "calendar-clock",
     permiso: PERMISOS.estadisticasProductos.acceso,

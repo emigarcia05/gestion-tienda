@@ -1328,7 +1328,7 @@ export default function EstVtasPageClient({
   return (
     <ClassicFilteredTableLayout
       title={esProyeccion ? "ESTADÍSTICAS" : "ESTADÍSTICAS PRODUCTOS"}
-      subtitle={esProyeccion ? "Proyecciones" : "Vtas por Prod."}
+      subtitle={esProyeccion ? "Vtas & Proyecciones" : "Vtas por Prod."}
       contentWidth="full"
       actions={
         esProyeccion ? (
