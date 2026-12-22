@@ -11,7 +11,12 @@ import {
 } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import type { EstVtasBarraProducto } from "@/lib/estVtasTypes";
-import { fmtNumero, fmtPctParticipacion } from "@/lib/format";
+import {
+  fmtCantidadEstadistica,
+  fmtIngresosEstadistica,
+  fmtPctMcProyeccion,
+  fmtPctParticipacion,
+} from "@/lib/format";
 
 interface Props {
   filas: EstVtasBarraProducto[];
@@ -24,18 +29,19 @@ interface Props {
   sinVentasCargadas?: boolean;
   /** Botón del borde izquierdo de la fila del título (cambia de gráfico). */
   accionTitulo?: ReactNode;
-  /** INGRESOS o M.C. de Proyecciones: los números son pesos. */
+  /** INGRESOS de Proyecciones: los números son pesos. */
   enPesos?: boolean;
+  /** M.C. de Proyecciones: TO. muestra el porcentaje. */
+  enPorcentaje?: boolean;
   /** Vacío cuando no hay pesos de la base. Si falta, usa el de ingresos. */
   mensajeSinCargadas?: string;
   className?: string;
 }
 
-function fmtUnidades(n: number): string {
-  return n.toLocaleString("es-AR", {
-    maximumFractionDigits: 2,
-    minimumFractionDigits: 0,
-  });
+function fmtTo(n: number, enPesos: boolean, enPorcentaje: boolean): string {
+  if (enPorcentaje) return fmtPctMcProyeccion(n);
+  if (enPesos) return fmtIngresosEstadistica(n);
+  return fmtCantidadEstadistica(n);
 }
 
 /**
@@ -52,6 +58,7 @@ export default function EstVtasGraficoTopProductos({
   sinVentasCargadas = false,
   accionTitulo,
   enPesos = false,
+  enPorcentaje = false,
   mensajeSinCargadas,
   className,
 }: Props) {
@@ -69,7 +76,13 @@ export default function EstVtasGraficoTopProductos({
         "flex min-h-0 min-w-0 flex-col gap-2 rounded-lg border border-border bg-card p-4 shadow-sm",
         className
       )}
-      aria-label={enPesos ? "Top 10 productos por pesos" : "Top 10 productos por unidades vendidas"}
+      aria-label={
+        enPorcentaje
+          ? "Top 10 productos por M.C. %"
+          : enPesos
+            ? "Top 10 productos por pesos"
+            : "Top 10 productos por unidades vendidas"
+      }
     >
       <header className="grid w-full shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-y-0.5">
         <div className="flex justify-start">{accionTitulo}</div>
@@ -86,7 +99,7 @@ export default function EstVtasGraficoTopProductos({
               {vacioPorDependencia
                 ? vacioPorDependencia
                 : sinVentasCargadas
-                  ? enPesos
+                  ?                   enPorcentaje || enPesos
                     ? (mensajeSinCargadas ?? "No hay ingresos para la base.")
                     : "No hay unidades vendidas cargadas."
                   : "No hay ventas para los filtros o el periodo seleccionados. Probá otra fecha con datos cargados."}
@@ -96,29 +109,36 @@ export default function EstVtasGraficoTopProductos({
           <div className="min-h-0 flex-1 overflow-auto border border-border">
             <Table className="tabla-gestion-compacta w-full table-fixed">
               <colgroup>
-                <col className="w-[61%]" />
-                <col className="w-[13%]" />
-                <col className="w-[13%]" />
-                <col className="w-[13%]" />
+                <col className={enPorcentaje ? "w-[78%]" : "w-[61%]"} />
+                <col className={enPorcentaje ? "w-[22%]" : "w-[13%]"} />
+                {enPorcentaje ? null : <col className="w-[13%]" />}
+                {enPorcentaje ? null : <col className="w-[13%]" />}
               </colgroup>
               <TableHeader>
                 <TableRow>
                   <TableHead className="text-left">DESCRIPCION</TableHead>
-                  <TableHead className="text-center" title="Total (filtros activos)">
-                    TO.
-                  </TableHead>
                   <TableHead
                     className="text-center"
-                    title="Promedio = Total / (años × meses filtrados)"
+                    title={enPorcentaje ? "M.C. % = M.C. / ingresos" : "Total (filtros activos)"}
                   >
-                    PM.
+                    {enPorcentaje ? "%" : enPesos ? "M" : "TO."}
                   </TableHead>
-                  <TableHead
-                    className="text-center"
-                    title="Participación = TO. / Un. total de los filtros"
-                  >
-                    %
-                  </TableHead>
+                  {enPorcentaje ? null : (
+                    <TableHead
+                      className="text-center"
+                      title="Promedio = Total / (años × meses filtrados)"
+                    >
+                      PM.
+                    </TableHead>
+                  )}
+                  {enPorcentaje ? null : (
+                    <TableHead
+                      className="text-center"
+                      title="Participación = TO. / Un. total de los filtros"
+                    >
+                      %
+                    </TableHead>
+                  )}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -160,14 +180,18 @@ export default function EstVtasGraficoTopProductos({
                         )}
                       </TableCell>
                       <TableCell className="celda-datos text-center text-[11px] tabular-nums !py-1">
-                        {fmtNumero(f.totalPeriodo)}
+                        {fmtTo(f.totalPeriodo, enPesos, enPorcentaje)}
                       </TableCell>
-                      <TableCell className="celda-datos text-center text-[11px] tabular-nums !py-1">
-                        {fmtUnidades(f.promedioMensual)}
-                      </TableCell>
-                      <TableCell className="celda-datos text-center text-[11px] tabular-nums text-muted-foreground !py-1">
-                        {fmtPctParticipacion(f.totalPeriodo, totalFiltrado, false)}
-                      </TableCell>
+                      {enPorcentaje ? null : (
+                        <TableCell className="celda-datos text-center text-[11px] tabular-nums !py-1">
+                          {fmtTo(f.promedioMensual, enPesos, false)}
+                        </TableCell>
+                      )}
+                      {enPorcentaje ? null : (
+                        <TableCell className="celda-datos text-center text-[11px] tabular-nums text-muted-foreground !py-1">
+                          {fmtPctParticipacion(f.totalPeriodo, totalFiltrado, false)}
+                        </TableCell>
+                      )}
                     </TableRow>
                   );
                 })}

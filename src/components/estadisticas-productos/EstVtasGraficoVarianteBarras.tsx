@@ -26,7 +26,12 @@ import {
   compararBarrasVtas,
   type OrdenBarrasVtas,
 } from "@/lib/estVtasOrdenBarras";
-import { fmtNumero, fmtPctParticipacion } from "@/lib/format";
+import {
+  fmtCantidadEstadistica,
+  fmtIngresosEstadistica,
+  fmtPctMcProyeccion,
+  fmtPctParticipacion,
+} from "@/lib/format";
 import { Trash2 } from "lucide-react";
 
 interface Props {
@@ -61,8 +66,10 @@ interface Props {
   onDesgloseChange?: (desglose: EstVtasDesglose) => void;
   /** Aria del Select de desglose. */
   ariaLabelDesglose?: string;
-  /** INGRESOS o M.C. de Proyecciones: la columna muestra pesos, no unidades. */
+  /** INGRESOS de Proyecciones: la columna muestra pesos, no unidades. */
   enPesos?: boolean;
+  /** M.C. de Proyecciones: la columna muestra el porcentaje, no los pesos. */
+  enPorcentaje?: boolean;
   /** Vacío cuando no hay pesos de la base. Si falta, usa el de ingresos. */
   mensajeSinCargadas?: string;
   className?: string;
@@ -73,12 +80,25 @@ const EST_VTAS_FILA_GRID_CLASS =
   "grid grid-cols-[minmax(0,15%)_minmax(0,1fr)] items-center gap-x-2";
 const EST_VTAS_VALORES_WRAP_CLASS =
   "flex shrink-0 items-center justify-end gap-1";
-const EST_VTAS_COL_UN_CLASS = "w-10 text-center leading-none tabular-nums";
-const EST_VTAS_COL_PESOS_CLASS = "w-[5.5rem] text-center leading-none tabular-nums";
+const EST_VTAS_COL_UN_CLASS = "w-12 text-center leading-none tabular-nums";
+const EST_VTAS_COL_PESOS_CLASS = "w-[3.75rem] text-center leading-none tabular-nums";
+const EST_VTAS_COL_MC_PCT_CLASS = "w-[3.25rem] text-center leading-none tabular-nums";
 const EST_VTAS_COL_PCT_CLASS = "w-9 text-center leading-none tabular-nums";
 
+function claseColumnaValor(enPesos: boolean, enPorcentaje: boolean): string {
+  if (enPorcentaje) return EST_VTAS_COL_MC_PCT_CLASS;
+  if (enPesos) return EST_VTAS_COL_PESOS_CLASS;
+  return EST_VTAS_COL_UN_CLASS;
+}
+
+function textoValor(unidades: number, enPesos: boolean, enPorcentaje: boolean): string {
+  if (enPorcentaje) return fmtPctMcProyeccion(unidades);
+  if (enPesos) return fmtIngresosEstadistica(unidades);
+  return fmtCantidadEstadistica(unidades);
+}
+
 /** Encabezados Un. / % alineados a las columnas de valor (sticky sobre el scroll). */
-function renderEncabezadosUnPct(enPesos = false) {
+function renderEncabezadosUnPct(enPesos = false, enPorcentaje = false) {
   return (
     <div
       className={cn(
@@ -93,20 +113,22 @@ function renderEncabezadosUnPct(enPesos = false) {
         <span className={EST_VTAS_VALORES_WRAP_CLASS}>
           <span
             className={cn(
-              enPesos ? EST_VTAS_COL_PESOS_CLASS : EST_VTAS_COL_UN_CLASS,
+              claseColumnaValor(enPesos, enPorcentaje),
               "text-[9px] font-bold uppercase tracking-wide text-foreground"
             )}
           >
-            {enPesos ? "$" : "Un."}
+            {enPorcentaje ? "%" : enPesos ? "M" : "Un."}
           </span>
-          <span
-            className={cn(
-              EST_VTAS_COL_PCT_CLASS,
-              "text-[9px] font-bold uppercase tracking-wide text-foreground"
-            )}
-          >
-            %
-          </span>
+          {enPorcentaje ? null : (
+            <span
+              className={cn(
+                EST_VTAS_COL_PCT_CLASS,
+                "text-[9px] font-bold uppercase tracking-wide text-foreground"
+              )}
+            >
+              %
+            </span>
+          )}
         </span>
       </div>
     </div>
@@ -114,23 +136,30 @@ function renderEncabezadosUnPct(enPesos = false) {
 }
 
 /** Un. + participación (sin sufijo `%`: va en el encabezado de columna). */
-function renderValorConPct(unidades: number, totalFiltrado: number, enPesos = false) {
+function renderValorConPct(
+  unidades: number,
+  totalFiltrado: number,
+  enPesos = false,
+  enPorcentaje = false
+) {
   const pct = fmtPctParticipacion(unidades, totalFiltrado, false);
   return (
     <span className={EST_VTAS_VALORES_WRAP_CLASS}>
       <span
         className={cn(
-          enPesos ? EST_VTAS_COL_PESOS_CLASS : EST_VTAS_COL_UN_CLASS,
+          claseColumnaValor(enPesos, enPorcentaje),
           "text-[11px] text-foreground"
         )}
       >
-        {fmtNumero(unidades)}
+        {textoValor(unidades, enPesos, enPorcentaje)}
       </span>
-      <span
-        className={cn(EST_VTAS_COL_PCT_CLASS, "text-[11px] text-foreground")}
-      >
-        {pct}
-      </span>
+      {enPorcentaje ? null : (
+        <span
+          className={cn(EST_VTAS_COL_PCT_CLASS, "text-[11px] text-foreground")}
+        >
+          {pct}
+        </span>
+      )}
     </span>
   );
 }
@@ -139,21 +168,30 @@ function ariaUnidadesConPct(
   unidades: number,
   totalFiltrado: number,
   prefijo: string,
-  enPesos = false
+  enPesos = false,
+  enPorcentaje = false
 ): string {
+  if (enPorcentaje) {
+    return `${prefijo}: ${fmtPctMcProyeccion(unidades)} %`;
+  }
   const pct = fmtPctParticipacion(unidades, totalFiltrado);
-  const medida = enPesos ? "pesos" : "unidades vendidas";
-  const base = `${prefijo}: ${fmtNumero(unidades)} ${medida}`;
+  const medida = enPesos ? "millones" : "unidades vendidas";
+  const base = `${prefijo}: ${textoValor(unidades, enPesos, false)} ${medida}`;
   return pct ? `${base} (${pct})` : base;
 }
 
 function titleUnidadesConPct(
   etiqueta: string,
   unidades: number,
-  totalFiltrado: number
+  totalFiltrado: number,
+  enPorcentaje = false,
+  enPesos = false
 ): string {
+  if (enPorcentaje) {
+    return `${etiqueta}: ${fmtPctMcProyeccion(unidades)} %`;
+  }
   const pct = fmtPctParticipacion(unidades, totalFiltrado);
-  const base = `${etiqueta}: ${fmtNumero(unidades)}`;
+  const base = `${etiqueta}: ${textoValor(unidades, enPesos, false)}`;
   return pct ? `${base} (${pct})` : base;
 }
 
@@ -217,6 +255,7 @@ export default function EstVtasGraficoVarianteBarras({
   onDesgloseChange,
   ariaLabelDesglose = "Desglose",
   enPesos = false,
+  enPorcentaje = false,
   mensajeSinCargadas,
   className,
 }: Props) {
@@ -431,14 +470,14 @@ export default function EstVtasGraficoVarianteBarras({
               {vacioPorDependencia
                 ? vacioPorDependencia
                 : sinVentasCargadas
-                  ? enPesos
+                  ? enPorcentaje || enPesos
                     ? (mensajeSinCargadas ?? "No hay ingresos para la base.")
                     : "No hay unidades vendidas cargadas."
                   : "No hay ventas para los filtros o el periodo seleccionados. Probá otra fecha con datos cargados."}
             </p>
           ) : (
             <>
-              {renderEncabezadosUnPct(enPesos)}
+              {renderEncabezadosUnPct(enPesos, enPorcentaje)}
               {modoGrupos && gruposOrdenados ? (
             <div className="flex flex-col py-0.5">
               {gruposOrdenados.map((g) => {
@@ -477,12 +516,15 @@ export default function EstVtasGraficoVarianteBarras({
                               g.unidades,
                               totalFiltrado,
                               g.etiqueta,
-                              enPesos
+                              enPesos,
+                              enPorcentaje
                             )}
                             title={titleUnidadesConPct(
                               g.etiqueta,
                               g.unidades,
-                              totalFiltrado
+                              totalFiltrado,
+                              enPorcentaje,
+                              enPesos
                             )}
                             onClick={() => handleBarraPlanaClick(g.etiqueta)}
                             className={cn(
@@ -502,18 +544,21 @@ export default function EstVtasGraficoVarianteBarras({
                               g.unidades,
                               totalFiltrado,
                               g.etiqueta,
-                              enPesos
+                              enPesos,
+                              enPorcentaje
                             )}
                             title={titleUnidadesConPct(
                               g.etiqueta,
                               g.unidades,
-                              totalFiltrado
+                              totalFiltrado,
+                              enPorcentaje,
+                              enPesos
                             )}
                           >
                             {pistaPadre}
                           </div>
                         )}
-                        {renderValorConPct(g.unidades, totalFiltrado, enPesos)}
+                        {renderValorConPct(g.unidades, totalFiltrado, enPesos, enPorcentaje)}
                       </div>
                     </div>
                     {g.hijos.map((h) => {
@@ -531,7 +576,9 @@ export default function EstVtasGraficoVarianteBarras({
                       const tituloHijo = titleUnidadesConPct(
                         h.etiqueta,
                         h.unidades,
-                        totalFiltrado
+                        totalFiltrado,
+                        enPorcentaje,
+                        enPesos
                       );
                       return (
                         <div
@@ -556,7 +603,8 @@ export default function EstVtasGraficoVarianteBarras({
                                   h.unidades,
                                   totalFiltrado,
                                   `${g.etiqueta}, ${h.etiqueta}`,
-                                  enPesos
+                                  enPesos,
+                                  enPorcentaje
                                 )}
                                 title={tituloHijo}
                                 onClick={() =>
@@ -584,14 +632,15 @@ export default function EstVtasGraficoVarianteBarras({
                                   h.unidades,
                                   totalFiltrado,
                                   `${g.etiqueta}, ${h.etiqueta}`,
-                                  enPesos
+                                  enPesos,
+                                  enPorcentaje
                                 )}
                                 title={tituloHijo}
                               >
                                 {pista}
                               </div>
                             )}
-                            {renderValorConPct(h.unidades, totalFiltrado, enPesos)}
+                            {renderValorConPct(h.unidades, totalFiltrado, enPesos, enPorcentaje)}
                           </div>
                         </div>
                       );
@@ -631,7 +680,8 @@ export default function EstVtasGraficoVarianteBarras({
                             b.unidades,
                             totalFiltrado,
                             b.etiqueta,
-                            enPesos
+                            enPesos,
+                            enPorcentaje
                           )}
                           onClick={() => handleBarraPlanaClick(b.etiqueta)}
                           className={cn(
@@ -651,14 +701,15 @@ export default function EstVtasGraficoVarianteBarras({
                             b.unidades,
                             totalFiltrado,
                             b.etiqueta,
-                            enPesos
+                            enPesos,
+                            enPorcentaje
                           )}
                         >
                           {pista}
                         </div>
                       )}
 
-                      {renderValorConPct(b.unidades, totalFiltrado, enPesos)}
+                      {renderValorConPct(b.unidades, totalFiltrado, enPesos, enPorcentaje)}
                     </div>
                   </div>
                 );

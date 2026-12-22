@@ -15,7 +15,7 @@ DOCUMENTACIÓN (leer primero, solo esto)
 
 MAPA DEL CÓDIGO (leer el archivo, no resumirlo de memoria)
 - Página: `src/app/administrador/estadisticas/proyecciones/page.tsx`.
-- Cálculo de meses, base, ritmo, crecimiento y eje: `src/lib/estProyecciones.ts` (`tramosBaseProyeccion`, `proyectarVentasEst`, `proyectarIngresosEst`, `ritmosDiariosHabilesProyeccion`, `destinosProyeccion`, `mesesEjeProyeccion`, `destinosVentanaEjeProyeccion`, `combinarBarrasHistoricoProyectado`).
+- Cálculo de meses, base, ritmo, crecimiento y eje: `src/lib/estProyecciones.ts` (`tramosBaseProyeccion`, `proyectarVentasEst`, `proyectarIngresosEst`, `ritmosDiariosHabilesProyeccion`, `destinosProyeccion`, `mesesEjeProyeccion`, `destinosVentanaEjeProyeccion`, `combinarBarrasHistoricoProyectado`). El porcentaje de M.C. está en `src/lib/estVtasMcPct.ts`.
 - Ingresos y margen: `src/lib/estProyeccionIngresos.ts` y `src/services/estProyeccionIngresos.service.ts`.
 - Cantidades: `listarVentasEstVtas` en el servicio de estadísticas de ventas. Suma `vtas_comprobantes_items.cantidad` de comprobantes autorizados. La nota de crédito resta.
 - La pantalla reutiliza la grilla de Vtas por Prod. con `modo="proyecciones"`. Los gráficos se arman en el cliente.
@@ -28,10 +28,12 @@ No lo reemplaces por otro modelo sin haberlo leído en el código.
 - El histórico no se estima. INGRESOS suma el importe registrado de cada línea. M.C. histórico es ese ingreso sin IVA menos el costo congelado de la mercadería vendida. UNIDADES usa la cantidad registrada.
 - INGRESOS proyectados comparan cada día con el mismo día de semana y el mismo número de semana del mes anterior, en los pesos registrados de ese día. Si ese día es feriado, busca dos meses atrás. Si hay semana 5 y el mes comparable no la tiene, usa la semana 4. Si el día comparable existe y el ítem no vendió, o el neto comparable es negativo, proyecta 0. El ritmo en pesos por día hábil solo se usa cuando no hay un día comparable. El total del mes es la suma de los días.
 - Pedidos A Fábrica usa el mismo ritmo por día hábil. Un cambio en ese ritmo cambia también esa pantalla. Decilo antes de tocarlo.
-- Un mes anterior al actual se muestra como histórico, no como proyección.
+- En los gráficos 1 y 2 y en el Top 10: un mes anterior al actual muestra solo lo histórico registrado; el mes actual suma lo histórico registrado hasta hoy y la proyección de los días que faltan; un mes futuro muestra solo la proyección.
 - El gráfico de tiempo junta lo vendido hasta hoy con la proyección de los días que faltan. El mes en curso queda partido.
 - El eje MESES muestra siempre 12 meses: el mes actual, 6 atrás y 5 adelante. En diciembre 2026 va de junio 2026 a mayo 2027. El gráfico proyecta esos 5 meses siguientes aunque MES y AÑO dejen solo el mes en curso.
-- En INGRESOS y M.C., las cifras del gráfico de tiempo van en millones con un decimal recortado hacia abajo: 32.456.324 se lee `32,4 M`.
+- UNIDADES y LITROS: desde 1, entero recortado hacia abajo (`1.245,58` → `1.245`); menor que 1, un decimal recortado hacia abajo (`0,456` → `0,4`).
+- En INGRESOS, todas las cifras van en millones con 2 decimales recortados hacia abajo y la letra M: `$5.000.000` se lee `5M` y `156.000` se lee `0,15M`.
+- En M.C., la pantalla muestra el porcentaje, no los pesos: suma del M.C. / suma de INGRESOS × 100. El denominador son los ingresos con IVA. Noviembre 2026, LATEX: 2.570.725 / 12.425.939 se lee `20,6`. El decimal se recorta hacia abajo. El porcentaje de un grupo usa las sumas. El mes en curso suma primero los pesos registrados hasta hoy y los proyectados, y después divide.
 - Un feriado cargado en Gestionar Días Feriados pisa el día proyectado: cerrado pesa 0 y medio día deja 0,5.
 - TIPO: UNIDADES, LITROS, INGRESOS y M.C. INGRESOS y M.C. usan la misma mezcla: pesos netos cobrados en la base, por columna forma × entidad × cuota, con los descuentos actuales. La nota de crédito de una forma activa resta. El descuento ya cobrado no se vuelve a restar. La proyección de M.C. es el ingreso proyectado × el M.C. de la marcación / 100, recalculado con esa misma mezcla y con el mix con IVA / sin IVA de las ventas netas de la base. No usa el % supuesto de Margen Contribución. Sin marcación, sin cobros netos o sin ventas netas para el mix de IVA, el producto no suma M.C. proyectado. El histórico del gráfico no usa esa valuación: muestra lo registrado.
 

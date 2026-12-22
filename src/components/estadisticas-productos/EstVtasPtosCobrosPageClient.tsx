@@ -31,9 +31,7 @@ import {
   etiquetaMesEstPorProd,
   listarPeriodosCargaEstPorProd,
 } from "@/lib/estPorProdPeriodo";
-import { fmtCx } from "@/lib/balCxMercVend";
-import { fmtMillonesGraficoTiempo } from "@/lib/format";
-import { fmtNumero } from "@/lib/format";
+import { fmtCantidadEstadistica, fmtIngresosEstadistica } from "@/lib/format";
 import {
   agruparCeldasPorDesglose,
   agruparCeldasPorEjeTiempo,
@@ -220,8 +218,8 @@ export default function EstVtasPtosCobrosPageClient({
   }, [categoriasMonto]);
 
   const contarComprobantes = medida === "comprobantes";
-  const formatearMedida = medida === "pesos" ? fmtCx : fmtNumero;
-  const etiquetaMedida = medida === "pesos" ? "$" : "COMP";
+  const formatearMedida = medida === "pesos" ? fmtIngresosEstadistica : fmtCantidadEstadistica;
+  const etiquetaMedida = medida === "pesos" ? "M" : "COMP";
 
   const celdasPeriodo = useMemo(
     () =>
@@ -589,7 +587,7 @@ export default function EstVtasPtosCobrosPageClient({
         sinVentasCargadas={celdas.length === 0}
         titulo="Ventas"
         leyenda={medida === "pesos" ? "Ventas" : "Comprobantes"}
-        formatearValor={medida === "pesos" ? fmtMillonesGraficoTiempo : formatearMedida}
+        formatearValor={formatearMedida}
         padLeft={52}
         etiquetaSerie={medida === "pesos" ? "Ventas" : "Comprobantes"}
         mensajeSinCargadas="No hay ventas en el período."

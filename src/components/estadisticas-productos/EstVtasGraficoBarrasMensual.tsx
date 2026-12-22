@@ -13,6 +13,7 @@ import {
 import { etiquetaMesCortoEstPorProd } from "@/lib/estPorProdPeriodo";
 import { textoNetoComprobantes, type BarraEjeTiempo } from "@/lib/estVtasIva";
 import type { EstVtasPuntoMensual } from "@/lib/estVtasTypes";
+import { fmtCantidadEstadistica } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 /** Contorno punteado de lo proyectado, sin relleno: laterales y superior, como el tablero de ventas. */
@@ -112,10 +113,7 @@ const VIEW_H = 240;
 const BAR_SLOT_RATIO = 0.58;
 
 function fmtUnidades(n: number): string {
-  return n.toLocaleString("es-AR", {
-    maximumFractionDigits: 2,
-    minimumFractionDigits: 0,
-  });
+  return fmtCantidadEstadistica(n);
 }
 
 function parteVisible(n: number | undefined): number {

@@ -1098,7 +1098,10 @@ export function mesesSimulablesProyeccion(
   return [hoy.mes];
 }
 
-/** Pares año × mes elegidos que son anteriores al mes calendario. */
+/**
+ * Pares año × mes elegidos que ya empezaron: anteriores al mes calendario, o el mes en curso.
+ * El mes en curso aporta solo lo registrado hasta hoy.
+ */
 export function paresHistoricosProyeccion(
   anios: readonly number[],
   meses: readonly number[],
@@ -1107,7 +1110,7 @@ export function paresHistoricosProyeccion(
   const out: { mes: number; anio: number }[] = [];
   for (const anio of anios) {
     for (const mes of meses) {
-      if (anio < hoy.anio || (anio === hoy.anio && mes < hoy.mes)) {
+      if (anio < hoy.anio || (anio === hoy.anio && mes <= hoy.mes)) {
         out.push({ mes, anio });
       }
     }
@@ -1115,12 +1118,17 @@ export function paresHistoricosProyeccion(
   return out;
 }
 
-/** Ventas históricas de los pares año × mes anteriores al mes calendario. */
+/** Ventas históricas de esos pares, hasta hoy. Un mes futuro no entra. */
 export function ventasHistoricasParesProyeccion(
   ventas: readonly EstVtasVentaItem[],
-  pares: readonly { mes: number; anio: number }[]
+  pares: readonly { mes: number; anio: number }[],
+  hoy: HoyProyeccion
 ): EstVtasVentaItem[] {
   if (pares.length === 0) return [];
   const claves = new Set(pares.map((par) => claveMesAnioProyeccion(par.anio, par.mes)));
-  return ventas.filter((venta) => claves.has(claveMesAnioProyeccion(venta.anio, venta.mes)));
+  return ventas.filter(
+    (venta) =>
+      claves.has(claveMesAnioProyeccion(venta.anio, venta.mes)) &&
+      ventaHastaHoyProyeccion(venta, hoy)
+  );
 }

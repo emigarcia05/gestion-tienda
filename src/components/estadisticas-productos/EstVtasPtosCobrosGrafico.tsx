@@ -15,7 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { fmtCx } from "@/lib/balCxMercVend";
+import { fmtIngresosEstadistica } from "@/lib/format";
 import {
   DIMENSIONES_VTAS_PTOS,
   etiquetaDimensionVtasPtos,
@@ -32,7 +32,7 @@ import { cn } from "@/lib/utils";
 
 const FILA_GRID_CLASS = "grid grid-cols-[minmax(0,15%)_minmax(0,1fr)] items-center gap-x-2";
 const VALORES_WRAP_CLASS = "flex shrink-0 items-center justify-end gap-1";
-const COL_PESOS_CLASS = "w-[5.25rem] text-center leading-none tabular-nums";
+const COL_PESOS_CLASS = "w-[3.75rem] text-center leading-none tabular-nums";
 const COL_PCT_CLASS = "w-9 text-center leading-none tabular-nums";
 /** Viewport de 9 filas, igual que el gráfico de unidades por rubro. */
 const PLOT_HEIGHT_REM = 9 * 2 + 1.25;
@@ -75,7 +75,7 @@ interface Props {
   ariaLabelDesglose: string;
   /** Importe o unidades, según el filtro de medida. */
   formatearValor?: (n: number) => string;
-  /** Encabezado de la columna de valor. `$` o `UN`. */
+  /** Encabezado de la columna de valor. `M` o `COMP`. */
   etiquetaColumna?: string;
   className?: string;
 }
@@ -96,8 +96,8 @@ export default function EstVtasPtosCobrosGrafico({
   vacioMensaje = null,
   ariaLabelDimension,
   ariaLabelDesglose,
-  formatearValor = fmtCx,
-  etiquetaColumna = "$",
+  formatearValor = fmtIngresosEstadistica,
+  etiquetaColumna = "M",
   className,
 }: Props) {
   const [orden, setOrden] = useState<OrdenBarrasVtas>("mayor");

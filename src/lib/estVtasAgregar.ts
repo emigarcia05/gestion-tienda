@@ -103,7 +103,7 @@ export function etiquetaEjeYProducto(
   }
 }
 
-function aplicarFiltrosDimension(
+export function aplicarFiltrosDimension(
   productos: EstVtasProductoItem[],
   filtros: readonly EstVtasFiltroDimension[] | null | undefined
 ): EstVtasProductoItem[] {

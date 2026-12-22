@@ -87,7 +87,15 @@ import {
   mcPesosDesdeIngreso,
   type BaseIngresosProyeccion,
 } from "@/lib/estProyeccionIngresos";
-import { fmtMillonesGraficoTiempo } from "@/lib/format";
+import { fmtIngresosEstadistica, fmtPctMcProyeccion } from "@/lib/format";
+import {
+  agregarMcPctPorDobleDimension,
+  agregarMcPctPorEjeY,
+  agregarMcPesosPorEjeTiempo,
+  agregarMcPesosPorMesAnio,
+  agregarTopProductosMcPct,
+  combinarMcPctHistoricoProyectado,
+} from "@/lib/estVtasMcPct";
 import { cn } from "@/lib/utils";
 import { CalendarDays, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -563,10 +571,10 @@ export default function EstVtasPageClient({
   const ventasGrafico = useMemo(() => {
     if (!esProyeccion) return ventas;
     return [
-      ...ventasHistoricasParesProyeccion(ventas, paresHistoricos),
+      ...ventasHistoricasParesProyeccion(ventas, paresHistoricos, hoyProyeccion),
       ...proyectarDestinos(destinos),
     ];
-  }, [esProyeccion, destinos, paresHistoricos, proyectarDestinos, ventas]);
+  }, [esProyeccion, destinos, paresHistoricos, proyectarDestinos, ventas, hoyProyeccion]);
   const destinosVentana = useMemo(
     () => (esProyeccion ? destinosVentanaEjeProyeccion(hoyProyeccion) : []),
     [esProyeccion, hoyProyeccion]
@@ -611,32 +619,53 @@ export default function EstVtasPageClient({
 
   const desgloseActivo = desglose1 !== "ninguno";
 
-  const barrasCategoria1 = useMemo(
-    () =>
-      agregarUnidadesPorEjeY({
+  const barrasCategoria1 = useMemo(() => {
+    if (mideMc) {
+      return agregarMcPctPorEjeY({
         productosFiltrados: filasProyectadas,
         ventas: ventasGrafico,
         sucursalId: filtSucursalId,
         anios: aniosGrafico,
         meses: mesesGrafico,
-        modoUnidad,
         ejeY: dimension1,
         sucursales,
-      }),
-    [
-      filasProyectadas,
-      ventasGrafico,
-      filtSucursalId,
-      aniosGrafico,
-      mesesGrafico,
+      });
+    }
+    return agregarUnidadesPorEjeY({
+      productosFiltrados: filasProyectadas,
+      ventas: ventasGrafico,
+      sucursalId: filtSucursalId,
+      anios: aniosGrafico,
+      meses: mesesGrafico,
       modoUnidad,
-      dimension1,
+      ejeY: dimension1,
       sucursales,
-    ]
-  );
+    });
+  }, [
+    mideMc,
+    filasProyectadas,
+    ventasGrafico,
+    filtSucursalId,
+    aniosGrafico,
+    mesesGrafico,
+    modoUnidad,
+    dimension1,
+    sucursales,
+  ]);
 
   const gruposGrafico1 = useMemo(() => {
     if (desglose1 === "ninguno") return null;
+    if (mideMc) {
+      return agregarMcPctPorDobleDimension({
+        productosFiltrados: filasProyectadas,
+        ventas: ventasGrafico,
+        anios: aniosGrafico,
+        meses: mesesGrafico,
+        dimension: dimension1,
+        desglose: desglose1,
+        sucursales,
+      });
+    }
     return agregarUnidadesPorDobleDimension({
       productosFiltrados: filasProyectadas,
       ventas: ventasGrafico,
@@ -648,6 +677,7 @@ export default function EstVtasPageClient({
       sucursales,
     });
   }, [
+    mideMc,
     desglose1,
     filasProyectadas,
     ventasGrafico,
@@ -778,6 +808,19 @@ export default function EstVtasPageClient({
 
   const gruposGrafico2 = useMemo(() => {
     if (!universoGrafico1 || desglose2Efectivo === "ninguno") return null;
+    if (mideMc) {
+      return agregarMcPctPorDobleDimension({
+        productosFiltrados: filasProyectadas,
+        ventas: ventasGrafico,
+        anios: aniosGrafico,
+        meses: mesesGrafico,
+        dimension: dimension2Efectiva,
+        desglose: desglose2Efectivo,
+        sucursales,
+        filtros: filtrosDimensionG1,
+        sucursalId: sucursalIdEfectiva,
+      });
+    }
     return agregarUnidadesPorDobleDimension({
       productosFiltrados: filasProyectadas,
       ventas: ventasGrafico,
@@ -792,6 +835,7 @@ export default function EstVtasPageClient({
     });
   }, [
     universoGrafico1,
+    mideMc,
     desglose2Efectivo,
     filasProyectadas,
     ventasGrafico,
@@ -806,6 +850,18 @@ export default function EstVtasPageClient({
 
   const barrasGrafico2 = useMemo(() => {
     if (!universoGrafico1 || desglose2Efectivo !== "ninguno") return [];
+    if (mideMc) {
+      return agregarMcPctPorEjeY({
+        productosFiltrados: filasProyectadas,
+        ventas: ventasGrafico,
+        sucursalId: sucursalIdEfectiva,
+        anios: aniosGrafico,
+        meses: mesesGrafico,
+        ejeY: dimension2Efectiva,
+        filtros: filtrosDimensionG1,
+        sucursales,
+      });
+    }
     return agregarUnidadesPorEjeY({
       productosFiltrados: filasProyectadas,
       ventas: ventasGrafico,
@@ -819,6 +875,7 @@ export default function EstVtasPageClient({
     });
   }, [
     universoGrafico1,
+    mideMc,
     filasProyectadas,
     ventasGrafico,
     sucursalIdEfectiva,
@@ -924,6 +981,17 @@ export default function EstVtasPageClient({
   ]);
 
   const topProductos = useMemo(() => {
+    if (mideMc) {
+      return agregarTopProductosMcPct({
+        productosFiltrados: filasProyectadas,
+        ventas: ventasGrafico,
+        sucursalId: sucursalIdColumna3,
+        anios: esProyeccion ? filtAnios : aniosGrafico,
+        meses: esProyeccion ? filtMeses : mesesGrafico,
+        filtros: filtrosColumna3,
+        topN: 10,
+      });
+    }
     return agregarTopProductos({
       productosFiltrados: filasProyectadas,
       ventas: ventasGrafico,
@@ -935,6 +1003,7 @@ export default function EstVtasPageClient({
       topN: 10,
     });
   }, [
+    mideMc,
     esProyeccion,
     filasProyectadas,
     ventasGrafico,
@@ -1009,6 +1078,55 @@ export default function EstVtasPageClient({
     if (!esProyeccion) {
       return agregarUnidadesPorEjeTiempo({ ...base, ventas: ventasGrafico });
     }
+    if (mideMc) {
+      if (ejeTiempo === "meses") {
+        const aniosEje = new Set(periodosEjeProyeccion.map((periodo) => periodo.anio));
+        const ejeMes = {
+          productosFiltrados: filasParaGraficos,
+          sucursalId: sucursalIdColumna3,
+          periodos: periodosEjeProyeccion,
+          filtros: filtrosColumna3,
+          codTienda: seleccionProductoTopValida,
+          desglose,
+          sucursales,
+          conAnioEnEtiqueta: aniosEje.size > 1,
+        };
+        const historico = agregarMcPesosPorMesAnio({
+          ...ejeMes,
+          ventas: ventas.filter((venta) => ventaHastaHoyProyeccion(venta, hoyProyeccion)),
+        });
+        const proyectado = agregarMcPesosPorMesAnio({
+          ...ejeMes,
+          productosFiltrados: filasProyectadas,
+          ventas: ventasGraficoVentana.filter(
+            (venta) => !ventaHastaHoyProyeccion(venta, hoyProyeccion)
+          ),
+        });
+        return combinarMcPctHistoricoProyectado(historico, proyectado);
+      }
+      const baseMc = {
+        productosFiltrados: filasParaGraficos,
+        sucursalId: sucursalIdColumna3,
+        anios: periodoTiempo.anios,
+        meses: periodoTiempo.meses,
+        filtros: filtrosColumna3,
+        codTienda: seleccionProductoTopValida,
+        eje: ejeTiempo,
+        mesMarca: periodoTiempo.mesMarca,
+        desglose,
+        sucursales,
+      };
+      const historico = agregarMcPesosPorEjeTiempo({
+        ...baseMc,
+        ventas: ventas.filter((venta) => ventaHastaHoyProyeccion(venta, hoyProyeccion)),
+      });
+      const proyectado = agregarMcPesosPorEjeTiempo({
+        ...baseMc,
+        productosFiltrados: filasProyectadas,
+        ventas: ventasGrafico.filter((venta) => !ventaHastaHoyProyeccion(venta, hoyProyeccion)),
+      });
+      return combinarMcPctHistoricoProyectado(historico, proyectado);
+    }
     if (ejeTiempo === "meses") {
       const aniosEje = new Set(periodosEjeProyeccion.map((periodo) => periodo.anio));
       const ejeMes = {
@@ -1047,6 +1165,7 @@ export default function EstVtasPageClient({
     return combinarBarrasHistoricoProyectado(historico, proyectado);
   }, [
     esProyeccion,
+    mideMc,
     filasParaGraficos,
     filasProyectadas,
     ventas,
@@ -1175,16 +1294,25 @@ export default function EstVtasPageClient({
   const mensajeSinPesos = mideMc
     ? "No hay M.C. para la base."
     : "No hay ingresos para la base.";
-  const graficoPesos = midePesos
+  const graficoPesos = mideMc
     ? {
-        titulo: mideMc ? "M.C." : "Ingresos",
-        leyenda: mideMc ? "M.C." : "Ingresos",
-        etiquetaSerie: mideMc ? "M.C." : "Ingresos",
+        titulo: "M.C. %",
+        leyenda: "M.C. %",
+        etiquetaSerie: "M.C. %",
         mensajeSinCargadas: mensajeSinPesos,
-        formatearValor: fmtMillonesGraficoTiempo,
-        padLeft: 52,
+        formatearValor: fmtPctMcProyeccion,
+        padLeft: 44,
       }
-    : {};
+    : mideIngresos
+      ? {
+          titulo: "Ingresos",
+          leyenda: "Ingresos",
+          etiquetaSerie: "Ingresos",
+          mensajeSinCargadas: mensajeSinPesos,
+          formatearValor: fmtIngresosEstadistica,
+          padLeft: 52,
+        }
+      : {};
 
   return (
     <ClassicFilteredTableLayout
@@ -1600,7 +1728,8 @@ export default function EstVtasPageClient({
             desgloseActivo ? handleSeleccionarDesglose1 : undefined
           }
           sinVentasCargadas={ventasGrafico.length === 0}
-          enPesos={midePesos}
+          enPesos={mideIngresos}
+          enPorcentaje={mideMc}
           mensajeSinCargadas={midePesos ? mensajeSinPesos : undefined}
           ariaLabelDimension="Dimensión del eje Y — gráfico 1"
           ariaLabelDesglose="Desglose del gráfico 1"
@@ -1630,7 +1759,8 @@ export default function EstVtasPageClient({
             universoGrafico1 ? null : "Elegí una barra en el gráfico 1."
           }
           sinVentasCargadas={ventasGrafico.length === 0}
-          enPesos={midePesos}
+          enPesos={mideIngresos}
+          enPorcentaje={mideMc}
           mensajeSinCargadas={midePesos ? mensajeSinPesos : undefined}
           ariaLabelDimension="Dimensión del eje Y — gráfico 2"
           ariaLabelDesglose="Desglose del gráfico 2"
@@ -1694,7 +1824,8 @@ export default function EstVtasPageClient({
               seleccionadoCod={seleccionProductoTopValida}
               onSeleccionar={setSeleccionProductoTop}
               sinVentasCargadas={ventasGrafico.length === 0}
-              enPesos={midePesos}
+              enPesos={mideIngresos}
+              enPorcentaje={mideMc}
               mensajeSinCargadas={midePesos ? mensajeSinPesos : undefined}
               accionTitulo={botonCambiarGrafico}
               className="h-full max-h-full w-full min-w-0"

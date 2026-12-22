@@ -13,6 +13,43 @@ export function fmtNumero(n: number | null | undefined): string {
 }
 
 /**
+ * Unidades y litros de Estadísticas.
+ * Desde 1: entero recortado hacia abajo (`1.245,58` → `1.245`).
+ * Menor que 1: un decimal recortado hacia abajo (`0,456` → `0,4`).
+ * El 0 se lee `0`.
+ */
+export function fmtCantidadEstadistica(n: number): string {
+  if (!Number.isFinite(n)) return "";
+  if (n === 0) return "0";
+  const signo = n < 0 ? "-" : "";
+  const abs = Math.abs(n);
+  if (abs >= 1) {
+    return `${signo}${Math.floor(abs + 1e-9).toLocaleString("es-AR", OPCIONES_ENTERO)}`;
+  }
+  const decima = Math.floor(abs * 10 + 1e-9) / 10;
+  return `${signo}${decima.toLocaleString("es-AR", {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  })}`;
+}
+
+/**
+ * Ingresos de Estadísticas en millones, con 2 decimales recortados hacia abajo.
+ * `5.000.000` → `5M`; `156.000` → `0,15M`.
+ */
+export function fmtIngresosEstadistica(n: number): string {
+  if (!Number.isFinite(n)) return "";
+  const signo = n < 0 ? "-" : "";
+  const centesimas = Math.floor((Math.abs(n) / 1_000_000) * 100 + 1e-9);
+  const entero = Math.floor(centesimas / 100);
+  const decimal = centesimas % 100;
+  if (decimal === 0) {
+    return `${signo}${entero.toLocaleString("es-AR")}M`;
+  }
+  return `${signo}${entero.toLocaleString("es-AR")},${String(decimal).padStart(2, "0")}M`;
+}
+
+/**
  * Cifra de un gráfico de tiempo en pesos.
  * Un millón o más se muestra en millones, con un decimal recortado hacia abajo:
  * 32.456.324 → `32,4 M`; 28.241.368 → `28,2 M`.
@@ -91,6 +128,19 @@ export function fmtPctDeTotal(numerador: number, denominador: number): string {
   if (numerador === 0) return "0,0 %";
   const p = (numerador / denominador) * 100;
   return `${p.toLocaleString("es-AR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`;
+}
+
+/**
+ * M.C. % de Estadísticas: un decimal recortado hacia abajo.
+ * 45,55 se lee `45,5`. 20,688 se lee `20,6`.
+ */
+export function fmtPctMcProyeccion(n: number): string {
+  if (!Number.isFinite(n)) return "";
+  const signo = n < 0 ? "-" : "";
+  const decimas = Math.floor(Math.abs(n) * 10 + 1e-9);
+  const entero = Math.floor(decimas / 10);
+  const decimal = decimas % 10;
+  return `${signo}${entero.toLocaleString("es-AR")},${decimal}`;
 }
 
 /**
