@@ -780,8 +780,8 @@ function pesosRegistradosProyeccion(
  * del mes anterior, con los pesos registrados de ese día.
  * Si ese día es feriado, busca dos meses atrás.
  * Si hay semana 5 y el mes comparable no la tiene, usa la semana 4.
- * Si el ítem no vendió ese día, usa su ritmo: pesos registrados del mes base / días hábiles.
- * Si el neto del día comparable es negativo, proyecta 0.
+ * Si el día comparable existe y el ítem no vendió, o el neto es negativo, proyecta 0.
+ * El ritmo (pesos registrados del mes base / días hábiles) solo entra cuando no hay día comparable.
  * El crecimiento es del ítem en pesos registrados; si no se puede medir, usa el de la tienda.
  * Un feriado a medio día deja la mitad. El total del mes es la suma de los días.
  */
@@ -1024,14 +1024,14 @@ export function proyectarIngresosEst(params: {
             comparacion
           );
           if (baseDia != null) {
-            if (baseDia < 0) {
-              pesosDia = 0;
-            } else if (baseDia > 0) {
+            if (baseDia > 0) {
               pesosDia = baseDia * factorCrecimiento;
               const feriadoDestino = feriados.get(
                 isoDiaProyeccion(mesDestino.anio, mesDestino.mes, dia)
               );
               if (feriadoDestino === "medio_dia") pesosDia *= 0.5;
+            } else {
+              pesosDia = 0;
             }
           }
         }
