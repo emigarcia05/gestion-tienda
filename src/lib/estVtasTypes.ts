@@ -38,17 +38,18 @@ export type EstVtasEjeY =
   | "color"
   | "terminacion";
 
-/** Dimensión usable en los gráficos. `sucursal` queda en el tipo por el filtro de página. */
+/** Dimensión usable en los gráficos, incluida sucursal. */
 export type EstVtasDimensionGrafico = EstVtasEjeY | "sucursal";
 
 /**
  * Orden único de Dimensión y Desglose.
- * `variante` se muestra como PRESENTACION.
+ * SUCURSAL va siempre primera. `variante` se muestra como PRESENTACION.
  */
 const EST_VTAS_DIMENSION_OPTIONS: readonly {
-  value: EstVtasEjeY;
+  value: EstVtasDimensionGrafico;
   label: string;
 }[] = [
+  { value: "sucursal", label: "SUCURSAL" },
   { value: "rubro", label: "RUBRO" },
   { value: "subRubro", label: "SUBRUBRO" },
   { value: "marca", label: "MARCA" },
@@ -71,7 +72,7 @@ export function esEstVtasEjeY(d: EstVtasDimensionGrafico): d is EstVtasEjeY {
 
 /**
  * Desglose del gráfico 1: sin desglose, o cualquier dimensión distinta
- * de la elegida en el select Dimensión (eje Y).
+ * de la elegida en el select Dimensión, incluida sucursal.
  */
 export type EstVtasDesglose = "ninguno" | EstVtasDimensionGrafico;
 
@@ -80,19 +81,29 @@ const EST_VTAS_DESGLOSE_NINGUNO = {
   label: "SIN DESGLOSE",
 };
 
-/** Desglose del gráfico de tiempo: SIN DESGLOSE y todas las dimensiones de producto. */
-export function opcionesDesgloseTiempoEstVtas(): readonly { value: EstVtasDesglose; label: string }[] {
-  return [EST_VTAS_DESGLOSE_NINGUNO, ...EST_VTAS_DIMENSION_OPTIONS];
+function opcionesDesgloseConSucursalPrimero(
+  excluir: readonly EstVtasDimensionGrafico[]
+): { value: EstVtasDesglose; label: string }[] {
+  const dimensiones = EST_VTAS_DIMENSION_OPTIONS.filter((o) => !excluir.includes(o.value));
+  const sucursal = dimensiones.find((o) => o.value === "sucursal");
+  const resto = dimensiones.filter((o) => o.value !== "sucursal");
+  return [
+    ...(sucursal ? [{ value: sucursal.value, label: sucursal.label }] : []),
+    EST_VTAS_DESGLOSE_NINGUNO,
+    ...resto,
+  ];
 }
 
-/** Opciones de desglose excluyendo la dimensión ya elegida (sin repetir). */
+/** Desglose del gráfico de tiempo: SUCURSAL primero, después SIN DESGLOSE y el resto. */
+export function opcionesDesgloseTiempoEstVtas(): readonly { value: EstVtasDesglose; label: string }[] {
+  return opcionesDesgloseConSucursalPrimero([]);
+}
+
+/** Opciones de desglose excluyendo la dimensión ya elegida (sin repetir). SUCURSAL va primera si entra. */
 export function opcionesDesgloseEstVtas(
   dimension: EstVtasDimensionGrafico
 ): readonly { value: EstVtasDesglose; label: string }[] {
-  return [
-    EST_VTAS_DESGLOSE_NINGUNO,
-    ...EST_VTAS_DIMENSION_OPTIONS.filter((o) => o.value !== dimension),
-  ];
+  return opcionesDesgloseConSucursalPrimero([dimension]);
 }
 
 /** Opciones de dimensión (eje Y) excluyendo el desglose activo (si no es ninguno). */

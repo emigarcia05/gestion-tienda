@@ -123,18 +123,19 @@ export function dimensionLibreVtasPtos(
   return DIMENSIONES_VTAS_PTOS.find((d) => !ocupadas.has(d.id))?.id ?? "ptoVta";
 }
 
-/** SIN DESGLOSE y el resto de dimensiones, sin la del gráfico ni las ya usadas. */
+/** SUCURSAL primero si entra, después SIN DESGLOSE y el resto, sin la del gráfico ni las ya usadas. */
 export function opcionesDesgloseVtasPtos(
   dimension: DimensionVtasPtos,
   excluir: readonly DimensionVtasPtos[] = []
 ): { value: DesgloseVtasPtos; label: string }[] {
   const ocupadas = new Set<DimensionVtasPtos>([dimension, ...excluir]);
+  const libres = DIMENSIONES_VTAS_PTOS.filter((d) => !ocupadas.has(d.id));
+  const sucursal = libres.find((d) => d.id === "sucursal");
+  const resto = libres.filter((d) => d.id !== "sucursal");
   return [
+    ...(sucursal ? [{ value: sucursal.id, label: sucursal.etiqueta }] : []),
     { value: "ninguno", label: "SIN DESGLOSE" },
-    ...DIMENSIONES_VTAS_PTOS.filter((d) => !ocupadas.has(d.id)).map((d) => ({
-      value: d.id,
-      label: d.etiqueta,
-    })),
+    ...resto.map((d) => ({ value: d.id, label: d.etiqueta })),
   ];
 }
 
@@ -209,11 +210,14 @@ export type BarraEjeTiempo = {
   hijos?: TrozoEjeTiempo[];
 };
 
-/** Desglose del gráfico de tiempo: todas las dimensiones, más SIN DESGLOSE. */
+/** Desglose del gráfico de tiempo: SUCURSAL primero, después SIN DESGLOSE y el resto. */
 export function opcionesDesgloseTiempoVtasPtos(): { value: DesgloseVtasPtos; label: string }[] {
+  const sucursal = DIMENSIONES_VTAS_PTOS.find((d) => d.id === "sucursal");
+  const resto = DIMENSIONES_VTAS_PTOS.filter((d) => d.id !== "sucursal");
   return [
+    ...(sucursal ? [{ value: sucursal.id, label: sucursal.etiqueta }] : []),
     { value: "ninguno", label: "SIN DESGLOSE" },
-    ...DIMENSIONES_VTAS_PTOS.map((d) => ({ value: d.id, label: d.etiqueta })),
+    ...resto.map((d) => ({ value: d.id, label: d.etiqueta })),
   ];
 }
 

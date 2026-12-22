@@ -1077,17 +1077,15 @@ export function aniosSimulablesProyeccion(anioActual: number): number[] {
 }
 
 /**
- * Un mes del filtro entra si, con algún año elegido, ese año × mes no es anterior al mes calendario.
- * En diciembre de 2026, enero se puede elegir si también está 2027: se proyecta enero 2027.
- * Enero 2026 no se proyecta. Con solo el año actual, los meses previos no aparecen.
+ * El filtro MES lista los 12 meses, incluidos los anteriores al actual.
+ * Un mes anterior no se proyecta: los gráficos lo muestran como histórico.
  */
 export function mesSimulableProyeccion(
   mes: number,
-  anios: readonly number[],
-  hoy: { mes: number; anio: number }
+  _anios: readonly number[],
+  _hoy: { mes: number; anio: number }
 ): boolean {
-  if (anios.length === 0) return mes >= hoy.mes;
-  return anios.some((anio) => anio > hoy.anio || (anio === hoy.anio && mes >= hoy.mes));
+  return mes >= 1 && mes <= 12;
 }
 
 export function mesesSimulablesProyeccion(
@@ -1097,6 +1095,32 @@ export function mesesSimulablesProyeccion(
 ): number[] {
   const validos = meses.filter((mes) => mesSimulableProyeccion(mes, anios, hoy));
   if (validos.length > 0) return validos;
-  if (anios.some((anio) => anio > hoy.anio)) return [1];
   return [hoy.mes];
+}
+
+/** Pares año × mes elegidos que son anteriores al mes calendario. */
+export function paresHistoricosProyeccion(
+  anios: readonly number[],
+  meses: readonly number[],
+  hoy: { mes: number; anio: number }
+): { mes: number; anio: number }[] {
+  const out: { mes: number; anio: number }[] = [];
+  for (const anio of anios) {
+    for (const mes of meses) {
+      if (anio < hoy.anio || (anio === hoy.anio && mes < hoy.mes)) {
+        out.push({ mes, anio });
+      }
+    }
+  }
+  return out;
+}
+
+/** Ventas históricas de los pares año × mes anteriores al mes calendario. */
+export function ventasHistoricasParesProyeccion(
+  ventas: readonly EstVtasVentaItem[],
+  pares: readonly { mes: number; anio: number }[]
+): EstVtasVentaItem[] {
+  if (pares.length === 0) return [];
+  const claves = new Set(pares.map((par) => claveMesAnioProyeccion(par.anio, par.mes)));
+  return ventas.filter((venta) => claves.has(claveMesAnioProyeccion(venta.anio, venta.mes)));
 }

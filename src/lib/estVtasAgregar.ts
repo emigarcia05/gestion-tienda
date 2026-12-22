@@ -120,6 +120,37 @@ function nombreSucursal(
   return nombrePorId.get(sucursalId) ?? sucursalId;
 }
 
+function mapaNombreSucursal(
+  sucursales: readonly { id: string; nombre: string }[] | undefined
+): Map<string, string> {
+  return new Map((sucursales ?? []).map((s) => [s.id, s.nombre.trim() || s.id] as const));
+}
+
+/** Parte de un desglose de tiempo: sucursal o dimensión de producto. */
+function parteDesgloseTiempo(
+  desglose: EstVtasDimensionGrafico,
+  prod: EstVtasProductoItem,
+  sucursalId: string,
+  nombrePorId: Map<string, string>
+): { id: string; etiqueta: string } {
+  if (desglose === "sucursal") {
+    return { id: sucursalId, etiqueta: nombreSucursal(sucursalId, nombrePorId) };
+  }
+  const etiqueta = etiquetaEjeYProducto(prod, desglose);
+  return { id: etiqueta, etiqueta };
+}
+
+function hijosDesgloseTiempo(
+  mapa: Map<string, { etiqueta: string; valor: number }> | undefined
+): { id: string; etiqueta: string; valor: number }[] {
+  return [...(mapa?.entries() ?? [])]
+    .map(([id, parte]) => ({ id, etiqueta: parte.etiqueta, valor: parte.valor }))
+    .filter((hijo) => hijo.valor !== 0)
+    .sort(
+      (a, b) => b.valor - a.valor || a.etiqueta.localeCompare(b.etiqueta, "es", { sensitivity: "base" })
+    );
+}
+
 function resolverPeriodo(params: {
   anios?: readonly number[];
   meses?: readonly number[];
@@ -570,7 +601,8 @@ export function agregarUnidadesPorMesAnio(params: {
   periodos: readonly { mes: number; anio: number }[];
   filtros?: EstVtasFiltroDimension[] | null;
   codTienda?: string | null;
-  desglose?: EstVtasEjeY | null;
+  desglose?: EstVtasDimensionGrafico | null;
+  sucursales?: readonly { id: string; nombre: string }[];
   conAnioEnEtiqueta: boolean;
 }): BarraUnidadesTiempo[] {
   let productos = aplicarFiltrosDimension(params.productosFiltrados, params.filtros);
@@ -578,8 +610,9 @@ export function agregarUnidadesPorMesAnio(params: {
     productos = productos.filter((p) => p.codTienda === params.codTienda);
   }
   const porCod = new Map(productos.map((p) => [p.codTienda, p] as const));
+  const nombrePorId = mapaNombreSucursal(params.sucursales);
   const totales = new Map<number, number>();
-  const hijos = new Map<number, Map<string, number>>();
+  const hijos = new Map<number, Map<string, { etiqueta: string; valor: number }>>();
   for (const periodo of params.periodos) {
     const clave = periodo.anio * 12 + periodo.mes;
     totales.set(clave, 0);
@@ -596,24 +629,21 @@ export function agregarUnidadesPorMesAnio(params: {
       const aporte = aporteVenta(v, prod, params.modoUnidad);
       totales.set(clave, (totales.get(clave) ?? 0) + aporte);
       if (!params.desglose) continue;
-      const etiqueta = etiquetaEjeYProducto(prod, params.desglose);
+      const parte = parteDesgloseTiempo(params.desglose, prod, v.sucursalId, nombrePorId);
       const mapa = hijos.get(clave);
       if (!mapa) continue;
-      mapa.set(etiqueta, (mapa.get(etiqueta) ?? 0) + aporte);
+      const prev = mapa.get(parte.id);
+      mapa.set(parte.id, {
+        etiqueta: parte.etiqueta,
+        valor: (prev?.valor ?? 0) + aporte,
+      });
     }
   }
 
   return params.periodos.map((periodo) => {
     const clave = periodo.anio * 12 + periodo.mes;
     const mes = ETIQUETAS_MES_UN[periodo.mes] ?? String(periodo.mes);
-    const partes = params.desglose
-      ? [...(hijos.get(clave)?.entries() ?? [])]
-          .map(([id, valor]) => ({ id, etiqueta: id, valor }))
-          .filter((hijo) => hijo.valor !== 0)
-          .sort(
-            (a, b) => b.valor - a.valor || a.etiqueta.localeCompare(b.etiqueta, "es", { sensitivity: "base" })
-          )
-      : undefined;
+    const partes = params.desglose ? hijosDesgloseTiempo(hijos.get(clave)) : undefined;
     return {
       clave,
       etiqueta: params.conAnioEnEtiqueta ? `${mes} ${String(periodo.anio).slice(-2)}` : mes,
@@ -642,8 +672,9 @@ export function agregarUnidadesPorEjeTiempo(
     codTienda?: string | null;
     eje: EjeTiempoUnidades;
     mesMarca: number | null;
-    /** Dimensión de producto que parte cada barra. `null` = sin desglose. */
-    desglose?: EstVtasEjeY | null;
+    /** Dimensión que parte cada barra, incluida sucursal. `null` = sin desglose. */
+    desglose?: EstVtasDimensionGrafico | null;
+    sucursales?: readonly { id: string; nombre: string }[];
   }
 ): BarraUnidadesTiempo[] {
   const aniosFiltro =
@@ -656,6 +687,7 @@ export function agregarUnidadesPorEjeTiempo(
     productos = productos.filter((p) => p.codTienda === params.codTienda);
   }
   const porCod = new Map(productos.map((p) => [p.codTienda, p] as const));
+  const nombrePorId = mapaNombreSucursal(params.sucursales);
   const claves =
     params.eje === "diaSem"
       ? [1, 2, 3, 4, 5, 6, 7]
@@ -665,7 +697,7 @@ export function agregarUnidadesPorEjeTiempo(
           ? mesesFiltro
           : Array.from({ length: 12 }, (_, i) => i + 1);
   const totales = new Map<number, number>();
-  const hijos = new Map<number, Map<string, number>>();
+  const hijos = new Map<number, Map<string, { etiqueta: string; valor: number }>>();
   for (const clave of claves) {
     totales.set(clave, 0);
     hijos.set(clave, new Map());
@@ -684,22 +716,19 @@ export function agregarUnidadesPorEjeTiempo(
       const aporte = aporteVenta(v, prod, params.modoUnidad);
       totales.set(clave, (totales.get(clave) ?? 0) + aporte);
       if (!params.desglose) continue;
-      const etiqueta = etiquetaEjeYProducto(prod, params.desglose);
+      const parte = parteDesgloseTiempo(params.desglose, prod, v.sucursalId, nombrePorId);
       const mapa = hijos.get(clave);
       if (!mapa) continue;
-      mapa.set(etiqueta, (mapa.get(etiqueta) ?? 0) + aporte);
+      const prev = mapa.get(parte.id);
+      mapa.set(parte.id, {
+        etiqueta: parte.etiqueta,
+        valor: (prev?.valor ?? 0) + aporte,
+      });
     }
   }
 
   function barra(clave: number, etiqueta: string, marcado: boolean): BarraUnidadesTiempo {
-    const partes = params.desglose
-      ? [...(hijos.get(clave)?.entries() ?? [])]
-          .map(([id, valor]) => ({ id, etiqueta: id, valor }))
-          .filter((hijo) => hijo.valor !== 0)
-          .sort(
-            (a, b) => b.valor - a.valor || a.etiqueta.localeCompare(b.etiqueta, "es", { sensitivity: "base" })
-          )
-      : undefined;
+    const partes = params.desglose ? hijosDesgloseTiempo(hijos.get(clave)) : undefined;
     return { clave, etiqueta, valor: totales.get(clave) ?? 0, marcado, hijos: partes };
   }
 
