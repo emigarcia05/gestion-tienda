@@ -3,6 +3,8 @@ import {
   FACTURA_CLIENTE_CONSUMIDOR_FINAL,
   FACTURA_TIPOS,
   FORMATOS_PRESUPUESTO,
+  MENSAJE_PRESUPUESTO_OPCIONES_MAX_ITEMS,
+  PRESUPUESTO_OPCIONES_MAX_ITEMS,
   esCobroNotaCreditoNombre,
   mensajeClienteFacturaNoSeleccionado,
 } from "@/lib/factura";
@@ -286,6 +288,17 @@ export const emitirFacturaComprobanteSchema = z
         code: "custom",
         path: ["proyectoId"],
         message: "El proyecto requiere un cliente de catálogo.",
+      });
+    }
+    if (
+      data.tipo === "presupuesto" &&
+      data.formatoPresupuesto === "opciones" &&
+      data.lineas.length > PRESUPUESTO_OPCIONES_MAX_ITEMS
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["lineas"],
+        message: MENSAJE_PRESUPUESTO_OPCIONES_MAX_ITEMS,
       });
     }
   });

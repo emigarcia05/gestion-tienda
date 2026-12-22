@@ -43,6 +43,8 @@ import {
   FACTURA_BUSQUEDA_PRODUCTOS_MIN_CHARS,
   FACTURA_BUSQUEDA_PRODUCTOS_TAKE,
   FACTURA_DESCUENTO_MAX_CENTS,
+  MENSAJE_PRESUPUESTO_OPCIONES_MAX_ITEMS,
+  PRESUPUESTO_OPCIONES_MAX_ITEMS,
   porcentajeDescuentoGlobal,
   porcentajeDescuentoLinea,
   prepararDescuentoAlAgregarLinea,
@@ -140,12 +142,15 @@ interface FacturaCrearLineasBlockProps {
   /** Al enfocar el buscador de productos (p. ej. colapsar cabecera). */
   onBusquedaProductoFocus?: () => void;
   initialRemito?: FacturaRemitoSnapshot | null;
+  /** Presupuesto OPCIONES: no admite más de 5 ítems. */
+  limitarItemsOpciones?: boolean;
 }
 
 export default function FacturaCrearLineasBlock({
   onRemitoChange,
   onBusquedaProductoFocus,
   initialRemito = null,
+  limitarItemsOpciones = false,
 }: FacturaCrearLineasBlockProps) {
   const listboxId = useId();
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -344,11 +349,15 @@ export default function FacturaCrearLineasBlock({
       enfocarCantidad?: boolean;
     },
     tintometrico?: { codColor: string; codColorIdMarca: string; pxLista: number }
-  ) {
+  ): boolean {
+    if (limitarItemsOpciones && lineas.length >= PRESUPUESTO_OPCIONES_MAX_ITEMS) {
+      toast.error(MENSAJE_PRESUPUESTO_OPCIONES_MAX_ITEMS);
+      return false;
+    }
     if (item.tintometrico && !tintometrico && !opts?.omitirTintometrico) {
       setAbierto(false);
       setTintometricoPendiente({ item, mantenerBusqueda: opts?.mantenerBusqueda ?? false });
-      return;
+      return true;
     }
     const keyFoco = nuevaKeyLinea();
     pendingScrollAlFinalRef.current = true;
@@ -388,6 +397,7 @@ export default function FacturaCrearLineasBlock({
     if (opts?.enfocarCantidad !== false) {
       pendingFocusCantidadKeyRef.current = keyFoco;
     }
+    return true;
   }
 
   function elegirProductoBusqueda(
@@ -452,12 +462,13 @@ export default function FacturaCrearLineasBlock({
         producto = res.data;
         productoPxSugeridoRef.current = producto;
       }
-      agregarItem(producto, {
+      const agregado = agregarItem(producto, {
         mantenerBusqueda: true,
         comentario,
         pxLista: px,
         omitirTintometrico: true,
       });
+      if (!agregado) return;
       setPxSugeridosOpen(false);
       toast.success("Ítem cargado en el comprobante.");
     } finally {

@@ -1011,6 +1011,9 @@ export type FacturaDescuentoEstado = {
 };
 
 /** PDF de presupuesto. `clasico` es el de siempre. `opciones` repite ítem + formas de pago. */
+export const PRESUPUESTO_OPCIONES_MAX_ITEMS = 5;
+export const MENSAJE_PRESUPUESTO_OPCIONES_MAX_ITEMS =
+  'El presupuesto de "OPCIONES" no puedo tener más de 5 item';
 export const FORMATOS_PRESUPUESTO = ["clasico", "opciones"] as const;
 export type FormatoPresupuesto = (typeof FORMATOS_PRESUPUESTO)[number];
 export const FORMATO_PRESUPUESTO_DEFAULT: FormatoPresupuesto = "clasico";

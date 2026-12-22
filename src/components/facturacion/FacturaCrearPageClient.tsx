@@ -54,6 +54,8 @@ import {
   FACTURA_TIPO_DEFAULT,
   FORMATOS_PRESUPUESTO,
   FORMATO_PRESUPUESTO_LABELS,
+  MENSAJE_PRESUPUESTO_OPCIONES_MAX_ITEMS,
+  PRESUPUESTO_OPCIONES_MAX_ITEMS,
   MENSAJE_CLIENTE_FACTURA_NO_SELECCIONADO,
   MENSAJE_CLIENTE_TOPE_CTA_CORRIENTE,
   MENSAJE_PERSONAL_SESION_REQUERIDO,
@@ -463,6 +465,14 @@ export default function FacturaCrearPageClient({
 
   function aplicarClase(clase: FacturaClase) {
     if (clase === "presupuesto") {
+      if (
+        formatoPresupuestoRef.current === "opciones" &&
+        remitoRef.current.lineas.length > PRESUPUESTO_OPCIONES_MAX_ITEMS
+      ) {
+        toast.error(MENSAJE_PRESUPUESTO_OPCIONES_MAX_ITEMS);
+        formatoPresupuestoRef.current = "clasico";
+        setFormatoPresupuesto("clasico");
+      }
       setTipo("presupuesto");
       return;
     }
@@ -524,6 +534,14 @@ export default function FacturaCrearPageClient({
     const { lineas, descuento } = remitoRef.current;
     if (lineas.length === 0) {
       toast.error("Agregá al menos un ítem antes de generar el comprobante.");
+      return;
+    }
+    if (
+      tipo === "presupuesto" &&
+      formatoPresupuestoRef.current === "opciones" &&
+      lineas.length > PRESUPUESTO_OPCIONES_MAX_ITEMS
+    ) {
+      toast.error(MENSAJE_PRESUPUESTO_OPCIONES_MAX_ITEMS);
       return;
     }
     const clienteNoSel = mensajeClienteFacturaNoSeleccionado(cliente, clienteId);
@@ -857,10 +875,16 @@ export default function FacturaCrearPageClient({
                 <Select
                   value={formatoPresupuesto}
                   onValueChange={(value) => {
-                    if (value === "clasico" || value === "opciones") {
-                      formatoPresupuestoRef.current = value;
-                      setFormatoPresupuesto(value);
+                    if (value !== "clasico" && value !== "opciones") return;
+                    if (
+                      value === "opciones" &&
+                      remitoRef.current.lineas.length > PRESUPUESTO_OPCIONES_MAX_ITEMS
+                    ) {
+                      toast.error(MENSAJE_PRESUPUESTO_OPCIONES_MAX_ITEMS);
+                      return;
                     }
+                    formatoPresupuestoRef.current = value;
+                    setFormatoPresupuesto(value);
                   }}
                 >
                   <SelectTrigger
@@ -1270,6 +1294,9 @@ export default function FacturaCrearPageClient({
                 : null
             }
             onRemitoChange={handleRemitoChange}
+            limitarItemsOpciones={
+              claseActual === "presupuesto" && formatoPresupuesto === "opciones"
+            }
             onBusquedaProductoFocus={() => {
               setClientesAbierto(false);
             }}

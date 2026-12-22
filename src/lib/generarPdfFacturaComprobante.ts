@@ -398,7 +398,8 @@ function dibujarLineaCeldaFormaPago(
 /**
  * FORMAS DE PAGO debajo de la tabla, en filas de 3 columnas.
  * El total a precio de lista queda en el pie de la tabla.
- * `compacto`: presupuesto OPCIONES; sin título FORMAS DE PAGO y con menos aire.
+ * `compacto`: presupuesto OPCIONES; sin título FORMAS DE PAGO, con menos aire
+ * y solo la línea inferior, que separa una opción de la siguiente.
  */
 function dibujarBloqueFormasPago(
   doc: jsPDF,
@@ -425,6 +426,11 @@ function dibujarBloqueFormasPago(
 
   function cerrarCaja(yTop: number, yBottom: number, cortes: readonly number[]) {
     doc.setDrawColor(PRIMARY.r, PRIMARY.g, PRIMARY.b);
+    if (compacto) {
+      doc.setLineWidth(0.35);
+      doc.line(MARGIN, yBottom, MARGIN + contentWidth, yBottom);
+      return;
+    }
     doc.setLineWidth(0.35);
     doc.rect(MARGIN, yTop, contentWidth, yBottom - yTop);
     doc.setLineWidth(0.2);
