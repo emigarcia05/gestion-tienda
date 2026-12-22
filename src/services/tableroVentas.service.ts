@@ -4,12 +4,8 @@
  */
 
 import { etiquetaClienteListado } from "@/lib/envios";
+import { proyectarIngresosEst } from "@/lib/estProyecciones";
 import { esSucursalCorporativo } from "@/lib/sucursalCorporativo";
-import {
-  horarioSucursalParaDiasHabiles,
-  pesoDiaHabilFijo,
-  pesoDiaHabilSucursal,
-} from "@/lib/horarioSucursal";
 import { esFacturaTipo, esFacturaTipoNotaCredito, montoSaldoVencidoVenta } from "@/lib/factura";
 import {
   addDaysToIsoYmdArgentina,
@@ -18,6 +14,8 @@ import {
   prismaDateOnlyFromIsoYmd,
 } from "@/lib/fechaArgentina";
 import { prisma } from "@/lib/prisma";
+import { listarEstProyFeriados } from "@/services/estProyFeriado.service";
+import { listarVentasEstVtas } from "@/services/estVtas.service";
 import { sucursalCodigoSesion } from "@/services/facturaSucursalAutorizada.service";
 import { getProveedoresConPedidoActivo } from "@/services/pedidosEnvio.service";
 import { TIPOS_PEDIDO } from "@/lib/pedidos";
@@ -80,7 +78,7 @@ const ETIQUETAS_MES = [
   "DIC",
 ] as const;
 
-/** Mes del gráfico. `proyectado` solo en el mes en curso: vendido hasta hoy + promedio de cada día hábil que queda. */
+/** Mes del gráfico. `proyectado` solo en el mes en curso: vendido hasta hoy + proyección de ingresos de Proyecciones. */
 export interface TableroVentasMesGrafico {
   mes: number;
   etiqueta: string;
@@ -201,30 +199,16 @@ export function pctCobradoSobreVentas(cobrado: number, ventas: number): number |
   return Math.round((cobrado / ventas) * 100);
 }
 
-/**
- * Vendido hasta hoy más el promedio de cada día hábil que queda.
- * Un día cerrado no suma. Uno que abre suma el promedio entero de ese día de la semana.
- */
-function proyectadoConDiasRestantes(
-  vendido: number,
-  promedios: readonly number[],
-  pesoDeDia: (iso: string) => number,
-  desdeIso: string,
-  hastaIso: string
-): number {
-  let extra = 0;
-  if (desdeIso <= hastaIso) {
-    let cursor = desdeIso;
-    for (let i = 0; i < 31 && cursor <= hastaIso; i += 1) {
-      if (pesoDeDia(cursor) > 0) {
-        const indice = indiceDiaSemanaLunes(cursor);
-        if (indice != null) extra += promedios[indice] ?? 0;
-      }
-      if (cursor === hastaIso) break;
-      cursor = addDaysToIsoYmdArgentina(cursor, 1);
-    }
+/** Suma, por sucursal, los pesos proyectados del mes en curso. */
+function restoProyectadoPorSucursal(
+  filas: readonly { sucursalId: string; vtasEnUn: number }[]
+): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const fila of filas) {
+    if (!Number.isFinite(fila.vtasEnUn) || fila.vtasEnUn === 0) continue;
+    out.set(fila.sucursalId, (out.get(fila.sucursalId) ?? 0) + fila.vtasEnUn);
   }
-  return redondear2(vendido + extra);
+  return out;
 }
 
 function mesesDelAnio(
@@ -461,7 +445,7 @@ export async function obtenerTableroVentas(): Promise<ServiceResult<TableroVenta
     const [sucursalIdPorCodigo, sucursalesTodas] = await Promise.all([
       mapaSucursalIdPorCodigo(),
       prisma.sucursal.findMany({
-        select: { id: true, nombre: true, codigo: true, horario: true },
+        select: { id: true, nombre: true, codigo: true },
       }),
     ]);
     const sucursales = sucursalesTodas.filter((s) => !esSucursalCorporativo(s));
@@ -509,7 +493,7 @@ export async function obtenerTableroVentas(): Promise<ServiceResult<TableroVenta
         })
       : Promise.resolve([]);
 
-    const [ventas, vencidas, cobradoMes, cobradoDia, cobradoMesSuc, cobradoDiaSuc] =
+    const [ventas, vencidas, cobradoMes, cobradoDia, cobradoMesSuc, cobradoDiaSuc, ventasEst, feriados] =
       await Promise.all([
         ventasPromise,
         vencidasPromise,
@@ -517,6 +501,8 @@ export async function obtenerTableroVentas(): Promise<ServiceResult<TableroVenta
         sumarCobrado(desdeDia, hastaDia),
         sucursalId ? sumarCobrado(desdeMesCalendario, hastaMes, sucursalId) : Promise.resolve(0),
         sucursalId ? sumarCobrado(desdeDia, hastaDia, sucursalId) : Promise.resolve(0),
+        listarVentasEstVtas(),
+        listarEstProyFeriados(),
       ]);
 
     let ventasMes = 0;
@@ -664,15 +650,16 @@ export async function obtenerTableroVentas(): Promise<ServiceResult<TableroVenta
         return a.nombre.localeCompare(b.nombre, "es");
       });
 
-    const finMesIso = `${anio}-${String(mes).padStart(2, "0")}-${String(diasDelMes(anio, mes)).padStart(2, "0")}`;
-    const horarioPorSucursal = new Map(
-      sucursales.map((s) => [s.id, horarioSucursalParaDiasHabiles(s.horario)] as const)
+    const idsSerie = new Set(sucursales.map((s) => s.id));
+    const restoPorSucursal = restoProyectadoPorSucursal(
+      proyectarIngresosEst({
+        ventas: ventasEst,
+        hoy: { anio, mes, dia: diaHoy },
+        destinos: [{ mes, anio }],
+        feriados,
+        factorPorCod: {},
+      }).filter((fila) => idsSerie.has(fila.sucursalId))
     );
-    const pesoSucursal = (id: string, iso: string) => {
-      const horario = horarioPorSucursal.get(id);
-      return horario ? pesoDiaHabilSucursal(horario, iso) : pesoDiaHabilFijo(iso);
-    };
-    const mananaIso = addDaysToIsoYmdArgentina(hoyIso, 1);
     let proyectadoSucursales = 0;
     let vendidoConSucursal = 0;
     const seriesSemana: TableroVentasSerieSemana[] = [];
@@ -686,13 +673,7 @@ export async function obtenerTableroVentas(): Promise<ServiceResult<TableroVenta
         const semana = serieSemanaDe(s.id, etiqueta, ventasPorDiaSucursal.get(s.id), hoyIso);
         seriesSemana.push(semana);
         vendidoConSucursal += vendidoRaw;
-        const proyectado = proyectadoConDiasRestantes(
-          vendido,
-          semana.dias.map((dia) => dia.promedio ?? 0),
-          (iso) => pesoSucursal(s.id, iso),
-          mananaIso,
-          finMesIso
-        );
+        const proyectado = redondear2(vendido + (restoPorSucursal.get(s.id) ?? 0));
         proyectadoSucursales += proyectado;
         return {
           id: s.id,

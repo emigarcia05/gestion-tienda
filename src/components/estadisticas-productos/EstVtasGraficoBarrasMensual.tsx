@@ -15,6 +15,39 @@ import { textoNetoComprobantes, type BarraEjeTiempo } from "@/lib/estVtasIva";
 import type { EstVtasPuntoMensual } from "@/lib/estVtasTypes";
 import { cn } from "@/lib/utils";
 
+/** Contorno punteado de lo proyectado, sin relleno: laterales y superior, como el tablero de ventas. */
+function ContornoProyectado({
+  x,
+  y,
+  width,
+  height,
+  titulo,
+}: {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  titulo: string;
+}) {
+  if (!(height > 0) || !(width > 0)) return null;
+  const inset = 1;
+  const left = x + inset;
+  const right = x + width - inset;
+  const top = y + inset;
+  const bottom = y + height;
+  return (
+    <path
+      d={`M ${left} ${bottom} L ${left} ${top} L ${right} ${top} L ${right} ${bottom}`}
+      fill="none"
+      className="stroke-foreground"
+      strokeWidth={2}
+      strokeDasharray="2 2"
+    >
+      <title>{titulo}</title>
+    </path>
+  );
+}
+
 interface Props {
   puntos: EstVtasPuntoMensual[];
   /** Año de la serie (del filtro FECHA). */
@@ -376,14 +409,12 @@ export default function EstVtasGraficoBarrasMensual({
                                   />
                                 ) : null}
                                 {altoProy > 0 ? (
-                                  <rect
+                                  <ContornoProyectado
                                     x={x}
                                     y={y}
                                     width={eachW}
-                                    height={altoProy}
-                                    rx={radio}
-                                    ry={radio}
-                                    className="fill-accent2"
+                                    height={alto}
+                                    titulo={`${p.etiqueta} · ${hijo?.etiqueta ?? cat.etiqueta}: histórico ${formatearValor(hijo?.historico ?? 0)} · proyectado ${formatearValor(hijo?.proyectado ?? 0)}`}
                                   />
                                 ) : null}
                               </>
@@ -454,17 +485,13 @@ export default function EstVtasGraficoBarrasMensual({
                               </rect>
                             ) : null}
                             {altoProy > 0 ? (
-                              <rect
+                              <ContornoProyectado
                                 x={barX}
                                 y={yTope}
                                 width={barW}
-                                height={altoProy}
-                                rx={3}
-                                ry={3}
-                                className="fill-accent2"
-                              >
-                                <title>{tituloBarra}</title>
-                              </rect>
+                                height={alto}
+                                titulo={tituloBarra}
+                              />
                             ) : null}
                             {mostrarCifra ? (
                               <text
@@ -544,7 +571,10 @@ export default function EstVtasGraficoBarrasMensual({
               <span className="text-[9px] font-medium uppercase tracking-wide text-muted-foreground">
                 Histórico
               </span>
-              <span className="inline-block h-2.5 w-1.5 rounded-sm bg-accent2" aria-hidden />
+              <span
+                className="inline-block h-2.5 w-2.5 border-x-2 border-t-2 border-dotted border-foreground"
+                aria-hidden
+              />
               <span className="text-[9px] font-medium uppercase tracking-wide text-muted-foreground">
                 Proyectados
               </span>
