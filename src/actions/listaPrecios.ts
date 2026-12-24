@@ -32,12 +32,7 @@ import {
 } from "@/lib/validations/listaPrecios";
 
 export type { ActualizacionMasivaListaPrecios, FilaListaPrecioParaCliente } from "@/services/listaPrecios.service";
-export type {
-  ListaPreciosFiltrosLecturaInput,
-  ListaPreciosFiltrosExportInput,
-  CrearProductoListaPrecioInput,
-  AplicarVariacionPxListaMasivaInput,
-} from "@/lib/validations/listaPrecios";
+export type { ListaPreciosFiltrosLecturaInput } from "@/lib/validations/listaPrecios";
 
 export interface ListaPreciosConOpcionesResult {
   filas: FilaListaPrecioParaCliente[];

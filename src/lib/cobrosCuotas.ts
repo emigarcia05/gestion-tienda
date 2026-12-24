@@ -17,14 +17,6 @@ export type CobrosCuotaItem = {
   vinculos: CobrosCuotaVinculoItem[];
 };
 
-/** Primer entero ≥ 0 del texto de la cuota. */
-export function numeroDeTextoCuota(texto: string): number | null {
-  const match = /(\d+)/.exec(texto);
-  if (!match?.[1]) return null;
-  const numero = Number.parseInt(match[1], 10);
-  return Number.isFinite(numero) && numero >= 0 ? numero : null;
-}
-
 /** Cuotas que incluyen el par seleccionado. Sin forma o sin entidad, no hay opciones. */
 export function cuotasParaFormaYEntidad(
   cuotas: readonly CobrosCuotaItem[],

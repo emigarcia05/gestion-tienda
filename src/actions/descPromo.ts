@@ -25,7 +25,6 @@ import {
   crearDescPromo,
   editarDescPromo,
   eliminarDescPromo,
-  listarDescPromos,
   listarCuotasCatalogoDescPromo,
   listarDescPromosPorFormaPago,
   listarFormasPagoPresupuesto,
@@ -35,17 +34,6 @@ import type { FilaFormaPagoPresupuestoPdf } from "@/lib/facturaFormasPagoPdf";
 
 function revalidateDescPromos() {
   revalidatePath(DESC_PROMOS_PATH);
-}
-
-export async function listarDescPromosAction(): Promise<ActionResult<DescPromoFila[]>> {
-  const gate = await requireDescPromosLectura();
-  if (gate) return gate;
-  try {
-    return { ok: true, data: await listarDescPromos() };
-  } catch (e) {
-    console.error("[listarDescPromosAction]", e);
-    return { ok: false, error: "No se pudieron listar los descuentos." };
-  }
 }
 
 /** Formas de pago del recuadro de presupuesto. Facturación o Descuentos. */

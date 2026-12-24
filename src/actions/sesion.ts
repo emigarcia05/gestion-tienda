@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getSesion } from "@/lib/sesion";
 import { rolDesdeModulosPermitidos } from "@/lib/ingreso";
-import { firstZodErrorMessage, fromServiceResult } from "@/lib/actionResult";
+import { firstZodErrorMessage } from "@/lib/actionResult";
 import type { ActionResult } from "@/lib/types";
 import type { UsuarioSesion } from "@/lib/usuarioSesion";
 import {
@@ -13,8 +13,6 @@ import {
 import {
   crearContrasenaInicial,
   ingresarUsuario,
-  listarUsuariosIngreso,
-  type UsuarioIngresoItem,
 } from "@/services/ingreso.service";
 
 async function abrirSesion(usuario: UsuarioSesion): Promise<void> {
@@ -23,13 +21,6 @@ async function abrirSesion(usuario: UsuarioSesion): Promise<void> {
   sesion.rol = rolDesdeModulosPermitidos(usuario.modulosPermitidos);
   await sesion.save();
   revalidatePath("/", "layout");
-}
-
-/** Pantalla de ingreso: pública (todavía no hay sesión). No expone hashes. */
-export async function listarUsuariosIngresoAction(): Promise<
-  ActionResult<UsuarioIngresoItem[]>
-> {
-  return fromServiceResult(await listarUsuariosIngreso());
 }
 
 export async function ingresarUsuarioAction(

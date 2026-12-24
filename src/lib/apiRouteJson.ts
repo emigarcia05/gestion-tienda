@@ -3,10 +3,6 @@ import type { z } from "zod";
 import { firstZodErrorMessage } from "@/lib/actionResult";
 import type { ServiceResult } from "@/types";
 
-export type ApiJsonResult<T> =
-  | { ok: true; data: T }
-  | { ok: false; error: string; supportId?: string };
-
 /** Lee y valida el body JSON; devuelve la respuesta 400 si falla. */
 export async function parseJsonBody<S extends z.ZodType>(
   req: Request,

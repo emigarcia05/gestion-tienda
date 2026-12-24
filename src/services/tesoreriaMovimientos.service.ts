@@ -1491,24 +1491,6 @@ export async function crearMovimientosCobroPreparados(
 }
 
 /**
- * Resuelve y crea movimientos COBRO/INGRESO a partir de los snapshots de cobro de factura.
- */
-export async function registrarMovimientosDesdeCobrosFactura(
-  args: {
-    cobros: readonly CobroSnapshotParaTesoreria[];
-    sucursalCodigo: string;
-    fechaIso: string;
-    personalId: number;
-    observacion?: string;
-  },
-  db: DbClient = prisma
-): Promise<ServiceResult<{ ids: string[] }>> {
-  const prep = await prepararMovimientosCobroDesdeSnapshots(args, db);
-  if (!prep.success) return prep;
-  return crearMovimientosCobroPreparados(prep.data, db);
-}
-
-/**
  * Lleva el saldo de la caja a `montoObjetivo` con un movimiento AJUSTE_CAJA.
  * Ejemplo: saldo 100 → objetivo 40 ⇒ egreso 60.
  */

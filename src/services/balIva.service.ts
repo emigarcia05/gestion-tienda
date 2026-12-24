@@ -9,7 +9,6 @@ import { etiquetaMesEstPorProd } from "@/lib/estPorProdPeriodo";
 import { isoYmdFromPrismaDateOnly, prismaDateOnlyFromIsoYmd } from "@/lib/fechaArgentina";
 import {
   balIvaParamsSchema,
-  type CrearAjusteBalIvaInput,
   type AjustarSaldoBalIvaInput,
   type GuardarRelacionObjetivoBalIvaInput,
   type RegistrarPagoIvaArcaInput,
@@ -305,27 +304,6 @@ export async function calcularSaldoAcumuladoBalIva(): Promise<number> {
     _sum: { debito: true, credito: true },
   });
   return saldoDesdeSumas(sumas);
-}
-
-/** AJUSTE SALDO: fila manual (sin origen) en DÉBITO o CRÉDITO por un monto entero positivo. */
-export async function crearAjusteBalIva(
-  input: CrearAjusteBalIvaInput
-): Promise<ServiceResult<{ id: string }>> {
-  const fecha = prismaDateOnlyFromIsoYmd(input.fechaIso);
-  if (!fecha) return { success: false, error: "Fecha inválida." };
-  const monto = new Prisma.Decimal(input.monto);
-  const cero = new Prisma.Decimal(0);
-  const row = await prisma.balIva.create({
-    data: {
-      origen: "AJUSTE",
-      fecha,
-      descripcion: "",
-      debito: input.columna === "DEBITO" ? monto : cero,
-      credito: input.columna === "CREDITO" ? monto : cero,
-    },
-    select: { id: true },
-  });
-  return { success: true, data: { id: row.id } };
 }
 
 /**

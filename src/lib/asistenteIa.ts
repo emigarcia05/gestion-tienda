@@ -8,11 +8,6 @@ import type { RgbColor } from "@/lib/colorMuestraImagen";
 import { formatRgbTuple } from "@/lib/colorMuestraImagen";
 import { sentenceCaseTextoCatalogo } from "@/lib/prodIaDisenoCatalogos";
 
-export { sentenceCaseTextoCatalogo } from "@/lib/prodIaDisenoCatalogos";
-
-/** Base de conocimiento oficial (capa 3 IA_DISEÑO). */
-export const ASISTENTE_IA_BASE_COLORES = "colores_alba_ia" as const;
-
 /** Nombre canónico del submódulo (columna `submodulo`, único). */
 export const ASISTENTE_IA_SUBMODULO_BUSCAR_CODIGO_IMAGEN =
   "Buscar Código Desde Imagen" as const;
@@ -20,10 +15,6 @@ export const ASISTENTE_IA_SUBMODULO_BUSCAR_CODIGO_IMAGEN =
 /** Nombre legacy en filas ya sembradas (antes del rename). */
 export const ASISTENTE_IA_SUBMODULO_BUSCAR_COLOR_IMAGEN_LEGACY =
   "Buscar Color Desde Imagen" as const;
-
-/** @deprecated Preferir ASISTENTE_IA_SUBMODULO_BUSCAR_CODIGO_IMAGEN. */
-export const ASISTENTE_IA_SUBMODULO_BUSCAR_COLOR_IMAGEN =
-  ASISTENTE_IA_SUBMODULO_BUSCAR_CODIGO_IMAGEN;
 
 /** Submódulo de recomendaciones guiadas por formulario. */
 export const ASISTENTE_IA_SUBMODULO_DISENAR_COLORES =
@@ -139,32 +130,6 @@ export function letraColorDesdeIndice(
 export function etiquetaColorDesdeIndice(index: number): string {
   return `Color ${letraColorDesdeIndice(index)}`;
 }
-
-/** Opciones seed de iluminación natural (catálogo `luz_natural`). */
-export const ASISTENTE_IA_ILUMINACION_NATURAL_OPCIONES = [
-  "INTERIOR - NULA",
-  "INTERIOR - LEVE",
-  "INTERIOR - BUENA",
-  "INTERIOR - MUY BUENA",
-  "EXTERIOR - SOL DIRECTO",
-  "EXTERIOR - SOL INDIRECTO",
-] as const;
-
-export type AsistenteIaIluminacionNatural =
-  (typeof ASISTENTE_IA_ILUMINACION_NATURAL_OPCIONES)[number];
-
-/** Opciones seed de iluminación artificial (catálogo `luz_artificial`). */
-export const ASISTENTE_IA_ILUMINACION_ARTIFICIAL_OPCIONES = [
-  "FRIA - LEVE",
-  "FRIA - MEDIA",
-  "FRIA - MUCHA",
-  "CÁLIDA - LEVE",
-  "CÁLIDA - MEDIA",
-  "CÁLIDA - MUCHA",
-] as const;
-
-export type AsistenteIaIluminacionArtificial =
-  (typeof ASISTENTE_IA_ILUMINACION_ARTIFICIAL_OPCIONES)[number];
 
 export interface AsistenteIaSuperficieConColor {
   superficieId: string;
@@ -710,20 +675,6 @@ export function getDefaultConfigDisenarColores(): AsistenteIaConfigSubmodulo {
     urlRedireccion: ASISTENTE_IA_CHATGPT_BUSCAR_COLOR_URL_DEFAULT,
     plantillaSuperficies: ASISTENTE_IA_PLANTILLA_SUPERFICIE_DEFAULT,
   };
-}
-
-/**
- * Sentence case para texto de catálogo / superficie en plantilla.
- * Reexportado desde `@/lib/prodIaDisenoCatalogos`.
- *
- * @deprecated Preferir import directo de `sentenceCaseTextoCatalogo`.
- * Title Case legacy: `LEFT WALL` → `Left Wall`.
- */
-export function titleCaseSuperficieParaPrompt(nombre: string): string {
-  return nombre
-    .trim()
-    .toLocaleLowerCase("en-US")
-    .replace(/\b\w/g, (c) => c.toLocaleUpperCase("en-US"));
 }
 
 function reemplazarTokenPlantilla(

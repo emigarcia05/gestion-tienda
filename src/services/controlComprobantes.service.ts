@@ -177,23 +177,6 @@ export async function listarControlComprobantes(): Promise<ControlComprobanteFil
   });
 }
 
-export async function actualizarControladoComprobante(
-  id: string,
-  controlado: boolean
-): Promise<ServiceResult<void>> {
-  try {
-    await prisma.comprobanteProveedor.update({
-      where: { id },
-      data: { controlado },
-    });
-    return { success: true, data: undefined };
-  } catch (error: unknown) {
-    const message =
-      error instanceof Error ? error.message : "No se pudo actualizar el estado de controlado.";
-    return { success: false, error: message };
-  }
-}
-
 export async function actualizarPlazoPagoComprobante(
   id: string,
   plan: PlanPlazosPago | null

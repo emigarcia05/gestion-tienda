@@ -9,8 +9,6 @@ import { resolverDescripcionesProductosDescEspecial } from "@/lib/descEspecialPr
 import type { ProductoVinculadoReglaDescEspecial } from "@/lib/descEspecialProductosUi";
 import type { FilaListaPrecioParaCliente } from "@/services/listaPrecios.service";
 
-export type { ProductoVinculadoReglaDescEspecial } from "@/lib/descEspecialProductosUi";
-
 export interface FiltrosReglaDescEspecialProductos {
   proveedorId?: string;
   marcaNombre?: string;

@@ -17,8 +17,6 @@ import {
   saldosPorCajaDesdeMovimientos,
 } from "@/services/tesoreriaMovimientos.service";
 
-export type { FinTesoreriaEntidadItem } from "@/lib/cajasTesoreriaEntidades";
-
 const CAJA_TESORERIA_LIST_INCLUDE = {
   entidad: { select: { id: true, nombre: true } },
   sucursal: { select: { id: true, nombre: true } },
@@ -136,10 +134,6 @@ function mapDbError(error: unknown, fallback: string): string {
   return error instanceof Error ? error.message : fallback;
 }
 
-function normalizarNombreEntidadFinTesoreria(nombre: string): string {
-  return nombre.trim().replace(/\s+/g, " ").toLocaleUpperCase("es-AR");
-}
-
 export async function listarEntidadesFinTesoreria(): Promise<FinTesoreriaEntidadItem[]> {
   const rows = await prisma.finAnaCosFinaTerminalMarca.findMany({
     orderBy: [{ nombre: "asc" }],
@@ -174,114 +168,8 @@ async function resolverSucursalCajaTesoreria(
   return { success: true, data: sucursal.id };
 }
 
-function mapDbErrorEntidad(error: unknown, fallback: string): string {
-  if (
-    error &&
-    typeof error === "object" &&
-    "code" in error &&
-    typeof (error as { code?: unknown }).code === "string"
-  ) {
-    const code = (error as { code: string }).code;
-    if (code === "P2002") return "Ya existe una entidad con ese nombre.";
-  }
-  return error instanceof Error ? error.message : fallback;
-}
-
-export async function crearFinTesoreriaEntidad(
-  nombre: string
-): Promise<ServiceResult<FinTesoreriaEntidadItem>> {
-  const norm = normalizarNombreEntidadFinTesoreria(nombre);
-  if (!norm) {
-    return { success: false, error: "El nombre no puede quedar vacío." };
-  }
-  try {
-    const maxOrden = await prisma.finAnaCosFinaTerminalMarca.aggregate({
-      _max: { orden: true },
-    });
-    const orden = (maxOrden._max.orden ?? -1) + 1;
-    const row = await prisma.finAnaCosFinaTerminalMarca.create({
-      data: { nombre: norm, orden },
-      select: { id: true, nombre: true },
-    });
-    return {
-      success: true,
-      data: { id: row.id, nombre: row.nombre.toUpperCase() },
-    };
-  } catch (error: unknown) {
-    return {
-      success: false,
-      error: mapDbErrorEntidad(error, "No se pudo crear la entidad."),
-    };
-  }
-}
-
-export async function editarFinTesoreriaEntidad(
-  id: string,
-  nombre: string
-): Promise<ServiceResult<FinTesoreriaEntidadItem>> {
-  const norm = normalizarNombreEntidadFinTesoreria(nombre);
-  if (!norm) {
-    return { success: false, error: "El nombre no puede quedar vacío." };
-  }
-  try {
-    const row = await prisma.finAnaCosFinaTerminalMarca.update({
-      where: { id },
-      data: { nombre: norm },
-      select: { id: true, nombre: true },
-    });
-    return {
-      success: true,
-      data: { id: row.id, nombre: row.nombre.toUpperCase() },
-    };
-  } catch (error: unknown) {
-    return {
-      success: false,
-      error: mapDbErrorEntidad(error, "No se pudo editar la entidad."),
-    };
-  }
-}
-
-export async function eliminarFinTesoreriaEntidad(id: string): Promise<ServiceResult<void>> {
-  const n = await prisma.cajaTesoreria.count({ where: { entidadId: id } });
-  if (n > 0) {
-    return {
-      success: false,
-      error: "No se puede eliminar: hay cajas de tesorería que usan esta entidad.",
-    };
-  }
-  try {
-    await prisma.finAnaCosFinaTerminalMarca.delete({ where: { id } });
-    return { success: true, data: undefined };
-  } catch (error: unknown) {
-    return {
-      success: false,
-      error: mapDbErrorEntidad(error, "No se pudo eliminar la entidad."),
-    };
-  }
-}
-
 export async function listarCajasTesoreria(): Promise<CajaTesoreriaItem[]> {
   const rows = await prisma.cajaTesoreria.findMany({
-    include: CAJA_TESORERIA_LIST_INCLUDE,
-  });
-  const ids = rows.map((row) => row.id);
-  const [saldos, pendientes] = await Promise.all([
-    saldosPorCajaDesdeMovimientos(ids),
-    saldosPendientesAcreditacionPorCaja(ids),
-  ]);
-  return rows
-    .map((row) =>
-      mapCaja(row, saldos.get(row.id) ?? 0, pendientes.get(row.id) ?? 0)
-    )
-    .sort(compararCajasTesoreriaListado);
-}
-
-/** Cajas con un `tipo_caja` dado (p. ej. **BANCO**). */
-export async function listarCajasTesoreriaPorTipoCaja(
-  tipoCaja: TipoCajaTesoreria
-): Promise<CajaTesoreriaItem[]> {
-  const rows = await prisma.cajaTesoreria.findMany({
-    where: { tipoCaja },
     include: CAJA_TESORERIA_LIST_INCLUDE,
   });
   const ids = rows.map((row) => row.id);

@@ -17,7 +17,6 @@ interface ProveedorParaCliente {
   id: string;
   nombre: string;
   prefijo: string;
-  codigoUnico: string;
 }
 
 interface MarcaOption {

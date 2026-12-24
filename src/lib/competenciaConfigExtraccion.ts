@@ -45,13 +45,6 @@ export type CompetenciaConfigExtraccion = z.infer<
   typeof competenciaConfigExtraccionSchema
 >;
 
-export const TIPO_PAGINA_COMPETENCIA_SLUG = z
-  .string()
-  .max(40)
-  .regex(/^[a-z0-9_-]*$/i)
-  .optional()
-  .or(z.literal(""));
-
 export function parseCompetenciaConfigExtraccion(
   raw: unknown
 ): CompetenciaConfigExtraccion | null {

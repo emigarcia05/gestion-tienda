@@ -177,7 +177,6 @@ export default function TablaPxCompetencia({
 }: {
   items: ItemPxCompetenciaTabla[];
   competencias: CompetenciaParaCliente[];
-  puedeEditar: boolean;
   puedeEditarEnlaces: boolean;
   puedeQuitarComparacion: boolean;
 }) {

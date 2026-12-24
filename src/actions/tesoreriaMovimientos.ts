@@ -8,18 +8,15 @@ import { fromServiceResult, zodFail } from "@/lib/actionResult";
 import type { ActionResult } from "@/lib/types";
 import {
   ajustarMontoCajaTesoreriaSchema,
-  crearMovimientoTesoreriaSchema,
   crearTransferenciaEntreCajasSchema,
   eliminarMovimientoTesoreriaSchema,
   pendientesAcreditacionCajaSchema,
 } from "@/lib/validations/tesoreriaMovimientos";
 import {
   ajustarMontoCajaTesoreria,
-  crearMovimientoTesoreria,
   crearTransferenciaEntreCajas,
   eliminarMovimientoTesoreria,
   type EliminarMovimientoTesoreriaResultado,
-  listarMovimientosTesoreria,
   listarPendientesAcreditacionCaja,
   obtenerMovimientoTesoreriaPorId,
   type ResumenPendientesAcreditacionCaja,
@@ -49,20 +46,6 @@ export async function listarPendientesAcreditacionCajaAction(
   }
 }
 
-export async function listarMovimientosTesoreriaAction(): Promise<
-  ActionResult<TesoreriaMovimientoFila[]>
-> {
-  const gate = await requireFinanzasLectura();
-  if (gate) return gate;
-  try {
-    const filas = await listarMovimientosTesoreria();
-    return { ok: true, data: filas };
-  } catch (e) {
-    console.error("[listarMovimientosTesoreriaAction]", e);
-    return { ok: false, error: "No se pudieron cargar los movimientos." };
-  }
-}
-
 export async function obtenerMovimientoTesoreriaPorIdAction(
   raw: unknown
 ): Promise<ActionResult<TesoreriaMovimientoFila>> {
@@ -71,18 +54,6 @@ export async function obtenerMovimientoTesoreriaPorIdAction(
   const parsed = eliminarMovimientoTesoreriaSchema.safeParse(raw);
   if (!parsed.success) return zodFail(parsed.error);
   const res = await obtenerMovimientoTesoreriaPorId(parsed.data.id);
-  return fromServiceResult(res);
-}
-
-export async function crearMovimientoTesoreriaAction(
-  raw: unknown
-): Promise<ActionResult<TesoreriaMovimientoCreado>> {
-  const gate = await requireFinanzasLectura();
-  if (gate) return gate;
-  const parsed = crearMovimientoTesoreriaSchema.safeParse(raw);
-  if (!parsed.success) return zodFail(parsed.error);
-  const res = await crearMovimientoTesoreria(parsed.data);
-  if (res.success) revalidateTesoreria();
   return fromServiceResult(res);
 }
 

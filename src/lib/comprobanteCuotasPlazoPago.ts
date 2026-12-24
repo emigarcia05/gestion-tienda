@@ -6,7 +6,6 @@
 /** 0 = vence el mismo día del comprobante (vencido desde el día siguiente). */
 export const PLAZOS_PAGO_DIAS_PERMITIDOS = [0, 30, 60, 90, 120, 150] as const;
 export const PLAZOS_PAGO_DIAS_PERMITIDOS_LABEL = "0, 30, 60, 90, 120 o 150";
-export type PlazoPagoDiasPermitido = (typeof PLAZOS_PAGO_DIAS_PERMITIDOS)[number];
 
 export type PlanPlazosPago = {
   plazo1: number | null;

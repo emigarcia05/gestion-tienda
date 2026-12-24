@@ -7,13 +7,11 @@ import { getIdPersonalSesion } from "@/lib/sesion";
 import type { ActionResult } from "@/lib/types";
 import {
   ajustarSaldoBalIibbSchema,
-  crearAjusteBalIibbSchema,
   eliminarAjusteBalIibbSchema,
   registrarPagoIibbArcaSchema,
 } from "@/lib/validations/balIibb";
 import {
   ajustarSaldoBalIibb,
-  crearAjusteBalIibb,
   eliminarAjusteBalIibb,
   registrarPagoIibbArca,
 } from "@/services/balIibb.service";
@@ -23,24 +21,6 @@ function revalidarIibb(): void {
   revalidatePath(APP_ROUTES.finanzas.tesoreria.movimientos);
   revalidatePath(APP_ROUTES.finanzas.tesoreria.cajas);
   revalidatePath(APP_ROUTES.finanzas.tesoreria.flujoDeFondos);
-}
-
-export async function crearAjusteBalIibbAction(raw: unknown): Promise<ActionResult<{ id: string }>> {
-  const gate = await requireEditorFinanzas();
-  if (gate) return gate;
-  const parsed = crearAjusteBalIibbSchema.safeParse(raw);
-  if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Datos inválidos." };
-  }
-  try {
-    const res = await crearAjusteBalIibb(parsed.data);
-    if (!res.success) return { ok: false, error: res.error };
-    revalidarIibb();
-    return { ok: true, data: res.data };
-  } catch (e) {
-    console.error("[crearAjusteBalIibbAction]", e);
-    return { ok: false, error: "No se pudo registrar el ajuste." };
-  }
 }
 
 export async function ajustarSaldoBalIibbAction(raw: unknown): Promise<ActionResult<{ id: string }>> {

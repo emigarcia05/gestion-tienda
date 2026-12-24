@@ -111,13 +111,6 @@ const vincularProductosSchema = z.object({
   productoListaCodExts: listaPreciosCodExtListSchema.max(50),
 });
 
-export async function vincularProducto(
-  itemTiendaCod: string,
-  productoListaCodExt: string
-): Promise<ActionResult> {
-  return vincularProductos(itemTiendaCod, [productoListaCodExt]);
-}
-
 /** Vincula una o más líneas de proveedor al mismo ítem tienda (un `idProveedor` por línea). */
 export async function vincularProductos(
   itemTiendaCod: string,

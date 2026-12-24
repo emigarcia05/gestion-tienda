@@ -8,14 +8,12 @@ import { getIdPersonalSesion } from "@/lib/sesion";
 import type { ActionResult } from "@/lib/types";
 import {
   ajustarSaldoBalIvaSchema,
-  crearAjusteBalIvaSchema,
   eliminarAjusteBalIvaSchema,
   guardarRelacionObjetivoBalIvaSchema,
   registrarPagoIvaArcaSchema,
 } from "@/lib/validations/balIva";
 import {
   ajustarSaldoBalIva,
-  crearAjusteBalIva,
   eliminarAjusteBalIva,
   guardarRelacionObjetivoBalIva,
   registrarPagoIvaArca,
@@ -28,24 +26,6 @@ function revalidarSaldoIva(): void {
   revalidatePath(APP_ROUTES.finanzas.tesoreria.cajas);
   revalidatePath(APP_ROUTES.finanzas.tesoreria.flujoDeFondos);
   revalidatePedidoUrgenteTrasCambioIvaSaldo();
-}
-
-export async function crearAjusteBalIvaAction(raw: unknown): Promise<ActionResult<{ id: string }>> {
-  const gate = await requireEditorFinanzas();
-  if (gate) return gate;
-  const parsed = crearAjusteBalIvaSchema.safeParse(raw);
-  if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Datos inválidos." };
-  }
-  try {
-    const res = await crearAjusteBalIva(parsed.data);
-    if (!res.success) return { ok: false, error: res.error };
-    revalidarSaldoIva();
-    return { ok: true, data: res.data };
-  } catch (e) {
-    console.error("[crearAjusteBalIvaAction]", e);
-    return { ok: false, error: "No se pudo registrar el ajuste." };
-  }
 }
 
 export async function guardarRelacionObjetivoBalIvaAction(

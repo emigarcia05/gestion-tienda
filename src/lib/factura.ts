@@ -50,11 +50,6 @@ export function etiquetaTipoListaComprobantes(tipo: FacturaTipo): string {
   return FACTURA_TIPO_LABELS[tipo];
 }
 
-/** Tipos de Lista Comprobantes (sin presupuesto). */
-export const FACTURA_TIPOS_LISTA_COMPROBANTES = FACTURA_TIPOS.filter(
-  (t): t is Exclude<FacturaTipo, "presupuesto"> => t !== "presupuesto"
-);
-
 /** Valor inicial del select en Crear si no hay `?clase=` ni borrador. */
 export const FACTURA_TIPO_DEFAULT: FacturaTipo = "factura_no_fiscal";
 
@@ -178,15 +173,6 @@ export function clienteSuperaTopeCtaCorriente(
 ): boolean {
   if (tope == null) return false;
   return saldo > tope;
-}
-
-/** Entero 1–365 o null si el texto está vacío / inválido. */
-export function parseDiasVencimiento(raw: string): number | null {
-  const t = raw.trim();
-  if (!t || !/^\d+$/.test(t)) return null;
-  const n = Number.parseInt(t, 10);
-  if (!Number.isInteger(n) || n < 1 || n > 365) return null;
-  return n;
 }
 
 /**
@@ -319,28 +305,12 @@ export function sumaCentsSaldosVentasSeleccionadas(
   return filas.reduce((acc, fila) => acc + Math.round(fila.asignado * 100), 0);
 }
 
-export function leftoverClienteCobroPesos(
-  montoCents: number,
-  imputaciones: readonly { montoCents: number }[]
-): number {
-  const usado = imputaciones.reduce((acc, fila) => acc + fila.montoCents, 0);
-  return Math.round(Math.max(0, montoCents - usado)) / 100;
-}
-
 export function totalSaldoVentasPendientes(
   ventas: readonly FacturaVentaPendientePago[]
 ): number {
   return round2Pesos(
     ventas.reduce((acc, v) => acc + Math.max(0, v.saldoPendiente), 0)
   );
-}
-
-/** Texto de visor: `PRESUPUESTO` o `VENTA - FISCAL`. */
-export function etiquetaFacturaTipoVisor(tipo: FacturaTipo): string {
-  const clase = claseDesdeFacturaTipo(tipo);
-  const fiscal = condicionFiscalDesdeFacturaTipo(tipo);
-  if (fiscal == null) return FACTURA_CLASE_LABELS[clase];
-  return `${FACTURA_CLASE_LABELS[clase]} - ${FACTURA_CONDICION_FISCAL_LABELS[fiscal]}`;
 }
 
 export function esFacturaTipo(value: string): value is FacturaTipo {
@@ -412,23 +382,6 @@ export function efectoStockPorTipo(tipo: FacturaTipo): FacturaEfectoStock {
 export const FACTURA_CLIENTE_CONSUMIDOR_FINAL = "CONSUMIDOR FINAL";
 
 export const FACTURA_BOTON_CLIENTE_CONSUMIDOR_FINAL = "CONSUMIDOR FINAL";
-
-export const FACTURA_CLIENTE_SIN_DEFINIR = "CLIENTE SIN DEFINIR";
-
-/** Visor cabecera: CF, nombre de cliente elegido, o sin definir. */
-export function etiquetaClienteVisorFactura(
-  raw: string,
-  clienteId: string | null | undefined
-): string {
-  if (esClienteConsumidorFinalCargado(raw)) {
-    return FACTURA_CLIENTE_CONSUMIDOR_FINAL;
-  }
-  if (clienteId) {
-    const nombre = raw.trim().toLocaleUpperCase("es-AR");
-    return nombre || FACTURA_CLIENTE_SIN_DEFINIR;
-  }
-  return FACTURA_CLIENTE_SIN_DEFINIR;
-}
 
 export function nombreClienteFactura(raw: string): string {
   const nombre = raw.trim().toLocaleUpperCase("es-AR");
@@ -1016,7 +969,6 @@ export const MENSAJE_PRESUPUESTO_OPCIONES_MAX_ITEMS =
   'El presupuesto de "OPCIONES" no puedo tener más de 5 item';
 export const FORMATOS_PRESUPUESTO = ["clasico", "opciones"] as const;
 export type FormatoPresupuesto = (typeof FORMATOS_PRESUPUESTO)[number];
-export const FORMATO_PRESUPUESTO_DEFAULT: FormatoPresupuesto = "clasico";
 export const FORMATO_PRESUPUESTO_LABELS: Record<FormatoPresupuesto, string> = {
   clasico: "CLÁSICO",
   opciones: "OPCIONES",
@@ -1053,12 +1005,6 @@ export function totalLineaLista(
   linea: Pick<FacturaLineaLocal, "cantidad" | "pxLista">
 ): number {
   return linea.cantidad * linea.pxLista;
-}
-
-export function totalLineaFactura(
-  linea: Pick<FacturaLineaLocal, "cantidad" | "pxLista">
-): number {
-  return totalLineaLista(linea);
 }
 
 export function pxConDescuento(pxLista: number, descuentoPct: number): number {
@@ -1103,14 +1049,6 @@ export function porcentajeDescuentoGlobal(
   return clampDescuentoPct(((totalLista - objetivo) / totalLista) * 100);
 }
 
-/** Alias histórico de `porcentajeDescuentoGlobal`. */
-export function porcentajeDescuentoEfectivo(
-  lineas: readonly FacturaLineaLocal[],
-  descuento: FacturaDescuentoEstado | null
-): number {
-  return porcentajeDescuentoGlobal(lineas, descuento);
-}
-
 /** % a aplicar a una línea: especial o global. */
 export function porcentajeDescuentoLinea(
   linea: Pick<FacturaLineaLocal, "descuentoPctEspecial">,
@@ -1120,17 +1058,6 @@ export function porcentajeDescuentoLinea(
     return clampDescuentoPct(linea.descuentoPctEspecial);
   }
   return clampDescuentoPct(pctGlobal);
-}
-
-export function hayDescuentoFactura(
-  lineas: readonly FacturaLineaLocal[],
-  descuento: FacturaDescuentoEstado | null
-): boolean {
-  const pctGlobal = porcentajeDescuentoGlobal(lineas, descuento);
-  if (pctGlobal > 0) return true;
-  return lineas.some(
-    (l) => l.descuentoPctEspecial != null && l.descuentoPctEspecial > 0
-  );
 }
 
 export type FacturaResumenTotales = {
@@ -1269,17 +1196,6 @@ export function nombresPagoPromoFormaPago(
   return (descuento?.promoPagoNombres ?? [])
     .map((n) => n.trim().toLocaleUpperCase("es-AR"))
     .filter(Boolean);
-}
-
-/** Formas (× cuota) que el cobro debe respetar por el desc. promo aplicado. */
-export function textoFormasPagoRestringidasDescPromo(
-  descuento: FacturaDescuentoEstado | null
-): string {
-  const vinculos = descuento?.promoVinculos ?? [];
-  if (vinculos.length > 0) {
-    return vinculos.map(etiquetaFormaPagoCuotaDescPromo).join(" · ");
-  }
-  return nombresPagoPromoFormaPago(descuento).join(" · ");
 }
 
 /** Catálogo de cobro: sin NC; si hay desc. promo, las formas de las reglas candidatas. */

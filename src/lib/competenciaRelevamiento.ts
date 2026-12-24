@@ -7,18 +7,6 @@ export const ESTADO_RELEVAMIENTO_COMPETENCIA = {
   ERROR: "ERROR",
 } as const;
 
-export type EstadoRelevamientoCompetencia =
-  (typeof ESTADO_RELEVAMIENTO_COMPETENCIA)[keyof typeof ESTADO_RELEVAMIENTO_COMPETENCIA];
-
-export const ESTADOS_RELEVAMIENTO_FILTRO = [
-  { value: "", label: "TODOS" },
-  { value: ESTADO_RELEVAMIENTO_COMPETENCIA.SIN_URL, label: "SIN URL" },
-  { value: ESTADO_RELEVAMIENTO_COMPETENCIA.PENDIENTE, label: "PENDIENTE" },
-  { value: ESTADO_RELEVAMIENTO_COMPETENCIA.OK, label: "OK" },
-  { value: ESTADO_RELEVAMIENTO_COMPETENCIA.SIN_PRECIO, label: "SIN PRECIO" },
-  { value: ESTADO_RELEVAMIENTO_COMPETENCIA.ERROR, label: "ERROR" },
-] as const;
-
 export function etiquetaEstadoRelevamiento(estado: string | null | undefined): string {
   switch (estado) {
     case ESTADO_RELEVAMIENTO_COMPETENCIA.OK:

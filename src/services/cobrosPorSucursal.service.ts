@@ -2,7 +2,6 @@ import { prisma } from "@/lib/prisma";
 import { etiquetaTipoCajaEnPantalla } from "@/lib/cajasTesoreriaTipos";
 import type {
   ActualizarCobroPorSucursalInput,
-  ActualizarFechaAcreditacionVariablePagoInput,
   CrearCobroPorSucursalInput,
   EliminarCobroPorSucursalInput,
 } from "@/lib/validations/cobrosPorSucursal";
@@ -725,22 +724,4 @@ export async function listarPagosCobroHabilitadosSucursal(
       },
     ];
   });
-}
-
-export async function actualizarFechaAcreditacionVariablePago(
-  input: ActualizarFechaAcreditacionVariablePagoInput
-): Promise<ServiceResult<void>> {
-  try {
-    await prisma.finAnaCosFinaPagoCat.update({
-      where: { id: input.pagoId },
-      data: { fechaAcreditacionVariable: input.fechaAcreditacionVariable },
-      select: { id: true },
-    });
-    return { success: true, data: undefined };
-  } catch (error: unknown) {
-    return {
-      success: false,
-      error: mapDbError(error, "No se pudo actualizar la forma de pago."),
-    };
-  }
 }

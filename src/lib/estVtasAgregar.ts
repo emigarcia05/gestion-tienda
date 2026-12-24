@@ -7,7 +7,6 @@ import type {
   EstVtasGrupoDimension,
   EstVtasModoMedida,
   EstVtasProductoItem,
-  EstVtasPuntoMensual,
   EstVtasVentaItem,
 } from "@/lib/estVtasTypes";
 import { esEstVtasEjeY, esEstVtasModoPesos } from "@/lib/estVtasTypes";
@@ -251,52 +250,6 @@ export function agregarUnidadesPorEjeY(params: {
 }
 
 /**
- * @deprecated Preferir `agregarUnidadesPorDobleDimension`.
- */
-export function agregarUnidadesPorSucursal(params: {
-  productosFiltrados: EstVtasProductoItem[];
-  ventas: EstVtasVentaItem[];
-  modoUnidad: EstVtasModoMedida;
-  filtroPadre: EstVtasFiltroDimension;
-  sucursales: readonly { id: string; nombre: string }[];
-  anios?: readonly number[];
-  meses?: readonly number[];
-  fechaClave?: string;
-}): EstVtasBarraDimension[] {
-  const periodo = resolverPeriodo(params);
-  if (!periodo) return [];
-
-  const productos = aplicarFiltrosDimension(params.productosFiltrados, [
-    params.filtroPadre,
-  ]);
-  const porCod = new Map(productos.map((p) => [p.codTienda, p] as const));
-  if (porCod.size === 0) return [];
-
-  const nombrePorId = new Map(
-    params.sucursales.map((s) => [s.id, s.nombre.trim() || s.id] as const)
-  );
-  const totales = new Map<string, number>();
-
-  for (const v of params.ventas) {
-    if (!cumpleFiltroPeriodo(v, periodo)) continue;
-    const prod = porCod.get(v.codTienda);
-    if (!prod) continue;
-
-    const etiqueta = nombreSucursal(v.sucursalId, nombrePorId);
-    const aporte = aporteVenta(v, prod, params.modoUnidad);
-    totales.set(etiqueta, (totales.get(etiqueta) ?? 0) + aporte);
-  }
-
-  return [...totales.entries()]
-    .map(([etiqueta, unidades]) => ({ etiqueta, unidades }))
-    .filter((r) => r.unidades > 0)
-    .sort(
-      (a, b) =>
-        b.unidades - a.unidades || a.etiqueta.localeCompare(b.etiqueta, "es")
-    );
-}
-
-/**
  * Desglose genérico del gráfico 1: agrupa por `dimension` y, dentro de cada
  * grupo, barras hijas por `desglose`. No aplica el filtro global de sucursal.
  */
@@ -405,93 +358,6 @@ export function agregarUnidadesPorDobleDimension(params: {
     (a, b) =>
       b.unidades - a.unidades || a.etiqueta.localeCompare(b.etiqueta, "es")
   );
-}
-
-/**
- * @deprecated Preferir `agregarUnidadesPorDobleDimension`.
- */
-export function agregarUnidadesPorEjeYDesgloseSucursal(params: {
-  productosFiltrados: EstVtasProductoItem[];
-  ventas: EstVtasVentaItem[];
-  modoUnidad: EstVtasModoMedida;
-  ejeY: EstVtasEjeY;
-  sucursales: readonly { id: string; nombre: string }[];
-  anios?: readonly number[];
-  meses?: readonly number[];
-  fechaClave?: string;
-}): EstVtasGrupoDimension[] {
-  return agregarUnidadesPorDobleDimension({
-    productosFiltrados: params.productosFiltrados,
-    ventas: params.ventas,
-    modoUnidad: params.modoUnidad,
-    dimension: params.ejeY,
-    desglose: "sucursal",
-    sucursales: params.sucursales,
-    anios: params.anios,
-    meses: params.meses,
-    fechaClave: params.fechaClave,
-  });
-}
-
-/**
- * Serie temporal mensual: siempre 12 puntos (ENE…DIC).
- * `anios`: si hay valores, acota a esos años; vacío/`null` = todos los años.
- * El filtro de **meses** de página no afecta el eje X (siempre ENE…DIC).
- */
-export function agregarUnidadesMensualesAnio(params: {
-  productosFiltrados: EstVtasProductoItem[];
-  ventas: EstVtasVentaItem[];
-  sucursalId: string;
-  modoUnidad: EstVtasModoMedida;
-  /** @deprecated Preferir `anios`. Un solo año; `null` = todos. */
-  anio?: number | null;
-  /** Años a incluir (multi). Tiene prioridad sobre `anio` / `fechaClave`. */
-  anios?: readonly number[] | null;
-  /** @deprecated Solo si no hay `anio`/`anios`. */
-  fechaClave?: string;
-  filtros?: EstVtasFiltroDimension[] | null;
-  codTienda?: string | null;
-}): EstVtasPuntoMensual[] {
-  let aniosFiltro: readonly number[] | null = null;
-  if (params.anios != null) {
-    aniosFiltro = params.anios.length > 0 ? params.anios : null;
-  } else if (params.anio !== undefined) {
-    aniosFiltro = params.anio == null ? null : [params.anio];
-  } else if (params.fechaClave) {
-    const a = parseClavePeriodoEstPorProd(params.fechaClave)?.anio;
-    aniosFiltro = a != null ? [a] : null;
-  }
-
-  let productos = aplicarFiltrosDimension(
-    params.productosFiltrados,
-    params.filtros
-  );
-  if (params.codTienda) {
-    productos = productos.filter((p) => p.codTienda === params.codTienda);
-  }
-  const porCod = new Map(productos.map((p) => [p.codTienda, p] as const));
-  const totales = new Map<number, number>();
-  for (let m = 1; m <= 12; m++) totales.set(m, 0);
-
-  if (porCod.size > 0) {
-    for (const v of params.ventas) {
-      if (aniosFiltro != null && !aniosFiltro.includes(v.anio)) continue;
-      if (params.sucursalId !== FILTRO_TODOS && v.sucursalId !== params.sucursalId) {
-        continue;
-      }
-      const prod = porCod.get(v.codTienda);
-      if (!prod) continue;
-      if (v.mes < 1 || v.mes > 12) continue;
-
-      const aporte = aporteVenta(v, prod, params.modoUnidad);
-      totales.set(v.mes, (totales.get(v.mes) ?? 0) + aporte);
-    }
-  }
-
-  return Array.from({ length: 12 }, (_, i) => {
-    const mes = i + 1;
-    return { mes, unidades: totales.get(mes) ?? 0 };
-  });
 }
 
 const ETIQUETAS_DIA_SEM_UN = ["LUN", "MAR", "MIE", "JUE", "VIE", "SAB", "DOM"] as const;
@@ -829,19 +695,6 @@ export function agregarTopProductos(params: {
 
   const totalUnidades = todas.reduce((acc, r) => acc + r.totalPeriodo, 0);
   return { filas: todas.slice(0, topN), totalUnidades };
-}
-
-/** @deprecated Usar `agregarUnidadesPorEjeY`. */
-export function agregarUnidadesPorVariante(params: {
-  productosFiltrados: EstVtasProductoItem[];
-  ventas: EstVtasVentaItem[];
-  sucursalId: string;
-  modoUnidad: EstVtasModoMedida;
-  anios?: readonly number[];
-  meses?: readonly number[];
-  fechaClave?: string;
-}): EstVtasBarraDimension[] {
-  return agregarUnidadesPorEjeY({ ...params, ejeY: "variante" });
 }
 
 /**

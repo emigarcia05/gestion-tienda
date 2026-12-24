@@ -10,7 +10,6 @@ import { ultimoDiaMesIso } from "@/lib/balIva";
 import {
   balIibbParamsSchema,
   type AjustarSaldoBalIibbInput,
-  type CrearAjusteBalIibbInput,
   type RegistrarPagoIibbArcaInput,
 } from "@/lib/validations/balIibb";
 import type { ServiceResult } from "@/types/service.types";
@@ -196,24 +195,6 @@ export async function listarSaldosMensualesBalIibb(): Promise<FilaSaldoMensualBa
     });
   }
   return filas.reverse();
-}
-
-/** AJUSTE SALDO: fila manual (sin origen) en DÉBITO; RESTA se guarda en negativo. */
-export async function crearAjusteBalIibb(
-  input: CrearAjusteBalIibbInput
-): Promise<ServiceResult<{ id: string }>> {
-  const fecha = prismaDateOnlyFromIsoYmd(input.fechaIso);
-  if (!fecha) return { success: false, error: "Fecha inválida." };
-  const row = await prisma.balIibb.create({
-    data: {
-      origen: "AJUSTE",
-      fecha,
-      descripcion: "",
-      debito: new Prisma.Decimal(input.sentido === "RESTA" ? -input.monto : input.monto),
-    },
-    select: { id: true },
-  });
-  return { success: true, data: { id: row.id } };
 }
 
 /**

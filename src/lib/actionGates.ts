@@ -44,13 +44,6 @@ export function requireFacturacionLectura(): Promise<ActionGateFail | null> {
   return requirePermiso(PERMISOS.facturacion.acceso, "Sin permisos para facturación.");
 }
 
-export function requireEditorFacturacion(): Promise<ActionGateFail | null> {
-  return requirePermisoEditor(
-    PERMISOS.facturacion.acceso,
-    "Sin permisos para facturación."
-  );
-}
-
 export function requireEstadisticasLectura(): Promise<ActionGateFail | null> {
   return requirePermiso(
     PERMISOS.estadisticasProductos.acceso,
@@ -62,14 +55,6 @@ export function requireEditorEstadisticas(): Promise<ActionGateFail | null> {
   return requirePermisoEditor(
     PERMISOS.estadisticasProductos.acceso,
     "Sin permisos para estadísticas de productos."
-  );
-}
-
-/** Administrador · REPOSICION CORP. (`PERMISOS.reposicionCorp.acceso`). */
-export function requireReposicionCorpLectura(): Promise<ActionGateFail | null> {
-  return requirePermiso(
-    PERMISOS.reposicionCorp.acceso,
-    "Sin permisos para reposición corporativa."
   );
 }
 
@@ -166,22 +151,4 @@ export async function requireClientesMutacion(): Promise<ActionGateFail | null> 
     return null;
   }
   return { ok: false, error: "Sin permisos para clientes." };
-}
-
-/** Lectura del catálogo ARCA de condiciones IVA (ptos. vta. / clientes / factura). */
-export async function requireCondicionIvaCatalogoLectura(): Promise<ActionGateFail | null> {
-  const rol = await getRol();
-  if (
-    puede(rol, PERMISOS.finanzas.acceso) ||
-    puede(rol, PERMISOS.facturacion.acceso) ||
-    puede(rol, PERMISOS.envios.acceso)
-  ) {
-    return null;
-  }
-  return { ok: false, error: "Sin permisos para el catálogo de condiciones IVA." };
-}
-
-/** Control stock / transf. depósitos. */
-export function requireStockAcceso(): Promise<ActionGateFail | null> {
-  return requirePermiso(PERMISOS.stock.acceso, "Sin acceso.");
 }

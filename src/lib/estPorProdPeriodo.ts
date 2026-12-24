@@ -66,17 +66,6 @@ export function parseClavePeriodoEstPorProd(
   return { mes, anio };
 }
 
-/** Ej.: `GUAYMALLÉN - ENERO - 2026` */
-export function etiquetaPeriodoEstPorProd(
-  nombreSucursal: string,
-  mes: number,
-  anio: number
-): string {
-  return `${nombreSucursal.trim()} - ${etiquetaMesEstPorProd(mes)} - ${anio}`.toLocaleUpperCase(
-    "es-AR"
-  );
-}
-
 /**
  * Periodos de la grilla Carga de Datos: desde `hasta` (mes actual) hacia atrás
  * hasta Mayo 2026 inclusive. Primera fila = más actual.

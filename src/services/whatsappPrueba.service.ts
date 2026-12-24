@@ -22,8 +22,6 @@ import {
 } from "@/lib/validations/whatsappWebhook";
 import type { ServiceResult } from "@/types/service.types";
 
-export type { WhatsappPruebaChatItem, WhatsappPruebaMensajeItem };
-
 const ORDEN_ESTADO: Record<WhatsappPruebaEstado, number> = {
   RECIBIDO: 0,
   ACEPTADO: 1,

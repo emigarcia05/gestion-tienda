@@ -13,10 +13,8 @@ import {
   comprobantesPendientesProveedorSchema,
   registrarNotaCreditoBonificacionSchema,
   registrarPagoCuentaCorrienteProveedoresSchema,
-  toggleControladoSchema,
 } from "@/lib/validations/controlComprobantes";
 import {
-  actualizarControladoComprobante,
   actualizarPlazoPagoComprobante,
   listarCajasPagoProveedor,
   listarComprobantesCompraPendientesPago,
@@ -32,33 +30,6 @@ function revalidateComprobantesFinanzas() {
   revalidatePath(APP_ROUTES.finanzas.tesoreria.flujoDeFondos);
   revalidatePath(APP_ROUTES.finanzas.tesoreria.cajas);
   revalidatePath(APP_ROUTES.finanzas.tesoreria.movimientos);
-}
-
-export async function actualizarControladoComprobanteAction(
-  raw: unknown
-): Promise<ActionResult<void>> {
-  const rol = await getRol();
-  if (!puede(rol, PERMISOS.finanzas.acceso)) {
-    return { ok: false, error: "Sin permisos para acceder a finanzas." };
-  }
-  if (!(await esEditor())) {
-    return { ok: false, error: "Sin permisos de editor." };
-  }
-
-  const parsed = toggleControladoSchema.safeParse(raw);
-  if (!parsed.success) {
-    return { ok: false, error: "Datos inválidos para actualizar el comprobante." };
-  }
-
-  const result = await actualizarControladoComprobante(
-    parsed.data.id,
-    parsed.data.controlado
-  );
-  if (!result.success) return { ok: false, error: result.error };
-
-  revalidateComprobantesFinanzas();
-
-  return { ok: true, data: undefined };
 }
 
 export async function actualizarPlazoPagoComprobanteAction(

@@ -14,9 +14,7 @@ import {
 import {
   anularChequeEmitido,
   emitirEcheqPagoProveedor,
-  listarCajasEmiteCheque,
   listarChequesEmitidosDeCaja,
-  type CajaEmiteChequeOpcion,
   type ChequesEmitidosCaja,
 } from "@/services/tesoreriaChequesEmitidos.service";
 
@@ -25,19 +23,6 @@ function revalidateChequesEmitidos(): void {
   revalidatePath(APP_ROUTES.finanzas.tesoreria.cajas);
   revalidatePath(APP_ROUTES.finanzas.tesoreria.movimientos);
   revalidatePath(APP_ROUTES.finanzas.tesoreria.flujoDeFondos);
-}
-
-export async function listarCajasEmiteChequeAction(): Promise<
-  ActionResult<CajaEmiteChequeOpcion[]>
-> {
-  const gate = await requireFinanzasLectura();
-  if (gate) return gate;
-  try {
-    return { ok: true, data: await listarCajasEmiteCheque() };
-  } catch (e) {
-    console.error("[listarCajasEmiteChequeAction]", e);
-    return { ok: false, error: "No se pudieron cargar las cajas que emiten cheques." };
-  }
 }
 
 export async function emitirEcheqPagoProveedorAction(

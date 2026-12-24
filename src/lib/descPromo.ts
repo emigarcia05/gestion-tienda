@@ -191,12 +191,6 @@ export type DescPromoEspecialFactura = {
   formasPago: string;
 };
 
-export function itemTieneDescEspecial(item: {
-  descEspeciales?: readonly DescPromoEspecialFactura[];
-}): boolean {
-  return (item.descEspeciales?.length ?? 0) > 0;
-}
-
 export function etiquetaAlcanceDescPromo(alcance: AlcanceDescPromo): string {
   if (alcance === "TODOS") return "TODOS LOS ÍTEMS";
   return ETIQUETA_ALCANCE_DESC_PROMO[alcance];
@@ -204,13 +198,6 @@ export function etiquetaAlcanceDescPromo(alcance: AlcanceDescPromo): string {
 
 export function etiquetaModoAlcanceDescPromo(modo: ModoAlcanceDescPromoValor): string {
   return ETIQUETA_MODO_ALCANCE_DESC_PROMO[modo];
-}
-
-export function etiquetaAlcanceCompleta(
-  modo: ModoAlcanceDescPromoValor,
-  alcance: AlcanceDescPromo
-): string {
-  return `${etiquetaModoAlcanceDescPromo(modo)} · ${etiquetaAlcanceDescPromo(alcance)}`;
 }
 
 export function claveFormaPagoCuotaDescPromo(
@@ -259,14 +246,6 @@ export function etiquetaAlcanceCondicion(fila: {
   }
   if (!fila.modoAlcance) return base;
   return `${etiquetaModoAlcanceDescPromo(fila.modoAlcance)} · ${base}`;
-}
-
-export function etiquetaReglaDescPromoFactura(fila: DescPromoFila): string {
-  return `DESC. ${fila.descuento}% - ${etiquetaAlcanceCondicion(fila)}`;
-}
-
-export function tituloPctDescPromoFactura(fila: DescPromoFila): string {
-  return `DESC. ${fila.descuento}%`;
 }
 
 function criterioDescPromoContieneItem(
@@ -338,31 +317,6 @@ export function aCandidataFactura(fila: DescPromoFila): DescPromoCandidataFactur
     descuento: fila.descuento,
   };
 }
-
-export function promosParaFormaPago(
-  filas: readonly DescPromoFila[],
-  pagoId: string,
-  cuotaId?: string | null
-): DescPromoFila[] {
-  return filas
-    .filter((fila) =>
-      fila.formasPago.some((fp) => {
-        if (fp.pagoId !== pagoId) return false;
-        if (cuotaId === undefined) return true;
-        return (fp.cuotaId ?? null) === (cuotaId ?? null);
-      })
-    )
-    .slice()
-    .sort((a, b) => a.prioridad - b.prioridad);
-}
-
-export type DescPromoFormaPagoColumna = {
-  pagoId: string;
-  cuotaId: string | null;
-  nombre: string;
-  etiqueta: string;
-  promos: DescPromoFila[];
-};
 
 export function snapshotCobroDescPromo(formas: readonly DescPromoFormaPagoRef[]): {
   promoVinculos: DescPromoFormaPagoRef[];
@@ -497,114 +451,6 @@ export function firmaDescCuota(
     .join("|");
 }
 
-export function columnasFormaPagoDescPromo(
-  filas: readonly DescPromoFila[]
-): DescPromoFormaPagoColumna[] {
-  const porPar = new Map<string, DescPromoFormaPagoColumna>();
-  for (const fila of filas) {
-    for (const fp of fila.formasPago) {
-      const clave = claveFormaPagoCuotaDescPromo(fp.pagoId, fp.cuotaId);
-      const actual = porPar.get(clave);
-      if (actual) {
-        if (!actual.promos.some((p) => p.id === fila.id)) {
-          actual.promos.push(fila);
-        }
-      } else {
-        porPar.set(clave, {
-          pagoId: fp.pagoId,
-          cuotaId: fp.cuotaId,
-          nombre: fp.nombre,
-          etiqueta: etiquetaFormaPagoCuotaDescPromo(fp),
-          promos: [fila],
-        });
-      }
-    }
-  }
-  return [...porPar.values()]
-    .map((col) => ({
-      ...col,
-      promos: col.promos.slice().sort((a, b) => a.prioridad - b.prioridad),
-    }))
-    .sort((a, b) => a.etiqueta.localeCompare(b.etiqueta, "es"));
-}
-
-export type GrupoDescPromoPorPct = {
-  descuento: number;
-  promos: DescPromoFila[];
-};
-
-/** Agrupa reglas por % (mayor primero; dentro, mayor prioridad = número menor). */
-export function gruposPorPctDescPromo(
-  filas: readonly DescPromoFila[]
-): GrupoDescPromoPorPct[] {
-  const ordenadas = filas
-    .slice()
-    .sort(
-      (a, b) =>
-        b.descuento - a.descuento ||
-        a.prioridad - b.prioridad ||
-        a.nombre.localeCompare(b.nombre, "es")
-    );
-  const porPct = new Map<number, DescPromoFila[]>();
-  for (const fila of ordenadas) {
-    const actual = porPct.get(fila.descuento);
-    if (actual) actual.push(fila);
-    else porPct.set(fila.descuento, [fila]);
-  }
-  return [...porPct.entries()].map(([descuento, promos]) => ({
-    descuento,
-    promos,
-  }));
-}
-
-export function claveAlcanceGrupoDescPromo(fila: DescPromoFila): string {
-  const modo = fila.modoAlcance;
-  const ejes = fila.configs
-    .map((cfg) => `${cfg.idMarca ?? ""}:${cfg.idRubro ?? ""}`)
-    .sort()
-    .join(",");
-  const items = fila.items
-    .map((item) => item.codTienda)
-    .slice()
-    .sort()
-    .join(",");
-  return `${modo}:${ejes}|${items}`;
-}
-
-export type GrupoDescPromoPorAlcance = {
-  clave: string;
-  etiqueta: string;
-  promos: DescPromoFila[];
-};
-
-/** Agrupa reglas por rubro / ítems (etiqueta de alcance). */
-export function gruposPorAlcanceDescPromo(
-  filas: readonly DescPromoFila[]
-): GrupoDescPromoPorAlcance[] {
-  const porClave = new Map<string, GrupoDescPromoPorAlcance>();
-  const ordenadas = filas
-    .slice()
-    .sort(
-      (a, b) =>
-        etiquetaAlcanceCondicion(a).localeCompare(etiquetaAlcanceCondicion(b), "es") ||
-        a.prioridad - b.prioridad
-    );
-  for (const fila of ordenadas) {
-    const clave = claveAlcanceGrupoDescPromo(fila);
-    const actual = porClave.get(clave);
-    if (actual) {
-      actual.promos.push(fila);
-    } else {
-      porClave.set(clave, {
-        clave,
-        etiqueta: etiquetaAlcanceCondicion(fila),
-        promos: [fila],
-      });
-    }
-  }
-  return [...porClave.values()];
-}
-
 /** Mayor % primero; empate: mayor prioridad (número menor), luego nombre. */
 export function ordenarPromosPorDescFactura(
   filas: readonly DescPromoFila[]
@@ -622,55 +468,6 @@ export function esDescPromoEspecial(
   promo: Pick<DescPromoFila, "modoAlcance" | "configs" | "items">
 ): boolean {
   return promo.modoAlcance === "INCLUYE" && promo.configs.length === 0 && promo.items.length > 0;
-}
-
-export type ItemDescPromoEspecialFactura = {
-  item: DescPromoItemRef;
-  promos: DescPromoFila[];
-};
-
-/** Ítems únicos de promos alcance ITEMS (DESC. ESPECIAL), con sus promos. */
-export function agruparItemsDescPromoEspeciales(
-  filas: readonly DescPromoFila[]
-): ItemDescPromoEspecialFactura[] {
-  const porCodigo = new Map<string, ItemDescPromoEspecialFactura>();
-  for (const fila of filas) {
-    if (!esDescPromoEspecial(fila)) continue;
-    for (const item of fila.items) {
-      if (!itemDescPromoAplica(fila, item)) continue;
-      const actual = porCodigo.get(item.codTienda);
-      if (actual) {
-        if (!actual.promos.some((promo) => promo.id === fila.id)) {
-          actual.promos.push(fila);
-        }
-      } else {
-        porCodigo.set(item.codTienda, { item, promos: [fila] });
-      }
-    }
-  }
-  for (const grupo of porCodigo.values()) {
-    grupo.promos = ordenarPromosPorDescFactura(grupo.promos);
-  }
-  return [...porCodigo.values()].sort((a, b) =>
-    (a.item.descripcion || a.item.codTienda).localeCompare(
-      b.item.descripcion || b.item.codTienda,
-      "es"
-    )
-  );
-}
-
-export function filtrarItemsDescPromoEspeciales(
-  items: readonly ItemDescPromoEspecialFactura[],
-  filtros: { idMarca: string; idRubro: string; codTienda: string }
-): ItemDescPromoEspecialFactura[] {
-  return items.filter((fila) => {
-    if (filtros.idMarca && fila.item.idMarca !== filtros.idMarca) return false;
-    if (filtros.idRubro && fila.item.idRubro !== filtros.idRubro) return false;
-    if (filtros.codTienda && fila.item.codTienda !== filtros.codTienda) {
-      return false;
-    }
-    return true;
-  });
 }
 
 export function filtrarPromosDescPromoFactura(

@@ -15,15 +15,6 @@ import {
 } from "@/lib/descuentosListaPrecioReglasConstants";
 import type { ServiceResult } from "@/types/service.types";
 
-/** Re-export para handoff UI (BACKEND_GUIDELINES § Reglas descuentos lista precios). */
-export type { CampoReglaDescuentoListaPrecioInput as CampoReglaDescuentoListaPrecio };
-export {
-  CAMPO_DESC_ESPECIAL,
-  CAMPO_PX_PROMO_FIJO,
-  type CampoDescuentoActivoListaPrecio,
-  type DescuentosMaterializadosItem,
-} from "@/lib/descuentosListaPrecioReglasConstants";
-
 export interface ItemParaResolverDescuentos {
   idProveedor: string;
   marca: string | null;

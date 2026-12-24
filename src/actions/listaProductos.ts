@@ -16,7 +16,6 @@ import type {
 import type { ActionResult } from "@/lib/types";
 import {
   buscarItemsFamiliaSchema,
-  crearFamiliaSchema,
   crearLineaMarcaSchema,
   crearMarcaSchema,
   crearProductosTiendaLoteSchema,
@@ -79,12 +78,9 @@ import {
   setProductoCompuestoTienda,
 } from "@/services/productoCompuesto.service";
 import {
-  crearFamilia,
   editarFamilia,
-  eliminarFamilia,
   guardarItemsFamilia,
   listarFamiliasCatalogo,
-  listarFamiliasOpciones,
   listarItemsSelectorFamilia,
 } from "@/services/prodProducto.service";
 import { guardarCambiosPxListasLote } from "@/services/pxListasCambiosLote.service";
@@ -144,16 +140,6 @@ export async function listarFamiliasCatalogoAction(): Promise<ActionResult<Famil
   }
 }
 
-export async function crearFamiliaAction(raw: unknown): Promise<ActionResult<{ id: string }>> {
-  const gate = await requireEditorTienda();
-  if (gate) return gate;
-  const parsed = crearFamiliaSchema.safeParse(raw);
-  if (!parsed.success) return { ok: false, error: firstZodErrorMessage(parsed.error) };
-  const out = fromServiceResult(await crearFamilia(parsed.data));
-  if (out.ok) revalidateListaProductos();
-  return out;
-}
-
 export async function editarFamiliaAction(raw: unknown): Promise<ActionResult<{ id: string }>> {
   const gate = await requireEditorTienda();
   if (gate) return gate;
@@ -189,27 +175,6 @@ export async function guardarItemsFamiliaAction(
   const out = fromServiceResult(await guardarItemsFamilia(parsed.data));
   if (out.ok) revalidateListaProductos();
   return out;
-}
-
-export async function eliminarFamiliaAction(raw: unknown): Promise<ActionResult<{ id: string }>> {
-  const gate = await requireEditorTienda();
-  if (gate) return gate;
-  const parsed = idCatalogoInputSchema.safeParse(raw);
-  if (!parsed.success) return { ok: false, error: firstZodErrorMessage(parsed.error) };
-  const out = fromServiceResult(await eliminarFamilia(parsed.data.id));
-  if (out.ok) revalidateListaProductos();
-  return out;
-}
-
-export async function listarFamiliasOpcionesAction(): Promise<ActionResult<OpcionCatalogoItem[]>> {
-  const gate = await requireTiendaLectura();
-  if (gate) return gate;
-  try {
-    return { ok: true, data: await listarFamiliasOpciones() };
-  } catch (error: unknown) {
-    console.error("[listaProductos][listarFamiliasOpciones]", error instanceof Error ? error.name : "error");
-    return { ok: false, error: "No se pudieron listar las familias." };
-  }
 }
 
 export async function eliminarProductoTiendaAction(

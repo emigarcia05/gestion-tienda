@@ -40,11 +40,7 @@ import {
   getSobreStockOtraSucursalParaPedidoEnviar,
   type SobreStockReposicionItem,
 } from "@/services/sobreStock.service";
-import {
-  getPedidoUrgenteDataParamsSchema,
-  getEnviarPedidoDataParamsSchema,
-  getEnviarPedidoTablaParamsSchema,
-} from "@/lib/validations/pedidosLectura";
+import { getPedidoUrgenteDataParamsSchema } from "@/lib/validations/pedidosLectura";
 import {
   comprobarItemsParaGenerarPedidoSchema,
   deleteTintometricoItemSchema,
@@ -184,28 +180,6 @@ export async function getPedidoUrgenteData(params: {
   }
 }
 
-/** Datos iniciales para Generar Pedido: solo proveedores con ítems y cantidad a pedir > 0. */
-export async function getEnviarPedidoData(params?: {
-  sucursal?: string;
-  tipos?: string[];
-}) {
-  const rol = await getRol();
-  if (!puede(rol, PERMISOS.pedidos.acceso)) {
-    return { proveedores: [] };
-  }
-  const parsed = getEnviarPedidoDataParamsSchema.safeParse(params ?? {});
-  if (!parsed.success) {
-    return { proveedores: [] };
-  }
-  const sucursalCodigo = parsed.data.sucursal ?? "";
-  const tipos = parsed.data.tipos ?? [];
-  const proveedores = await getProveedoresConPedidoActivo({
-    sucursalCodigo: sucursalCodigo || undefined,
-    tipos,
-  });
-  return { proveedores };
-}
-
 /** Proveedores con pedido activo para el modal Generar Pedido (según sucursal y tipos). */
 export async function listarProveedoresConPedidoActivoAction(
   raw: unknown
@@ -232,48 +206,6 @@ export async function listarProveedoresConPedidoActivoAction(
     soloNoFabrica,
   });
   return { ok: true, data: { proveedores } };
-}
-
-/** Ítem de la tabla Generar Pedido: cant_pedir, proveedor y descripción (descripcion o descripcion_proveedor). */
-export type EnviarPedidoTablaItem = {
-  cantPedir: number;
-  descripcion: string;
-  tipoPedido: string;
-  sucursal: string;
-  proveedor: string;
-};
-
-/**
- * Datos de la tabla Generar Pedido. Sin filtros en URL: todos los ítems con cant_pedir > 0.
- * Cada filtro activo (sucursal, proveedor, tipo(s), búsqueda) acota el listado.
- */
-export async function getEnviarPedidoTablaData(params: {
-  sucursal: string;
-  proveedor: string;
-  tipos: string[];
-  q?: string;
-}): Promise<{ items: EnviarPedidoTablaItem[] }> {
-  const rol = await getRol();
-  if (!puede(rol, PERMISOS.pedidos.acceso)) {
-    return { items: [] };
-  }
-  const parsed = getEnviarPedidoTablaParamsSchema.safeParse(params);
-  if (!parsed.success) {
-    return { items: [] };
-  }
-  const { sucursal, proveedor, tipos, q } = parsed.data;
-  const sucursalFiltro = sucursal || undefined;
-  if (sucursalFiltro && !(await sucursalPedidoHabilitada(sucursalFiltro))) {
-    return { items: [] };
-  }
-  const tiposFiltro = tipos.length > 0 ? tipos : undefined;
-  const { items } = await getItemsTablaEnviarPedido({
-    sucursalCodigo: sucursalFiltro,
-    proveedorId: proveedor.trim() || undefined,
-    tipos: tiposFiltro,
-    q,
-  });
-  return { items };
 }
 
 /**

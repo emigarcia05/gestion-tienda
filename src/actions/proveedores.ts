@@ -29,12 +29,6 @@ function puedeConsultarCatalogoProveedores(rol: Rol): boolean {
   );
 }
 
-export async function getProveedores() {
-  const rol = await getRol();
-  if (!puedeConsultarCatalogoProveedores(rol)) return [];
-  return proveedorService.getProveedores();
-}
-
 /**
  * Lista únicamente los proveedores con `proveedor_mercaderia = true`.
  * Usada por /administrador/proveedores/proveedores (tabla "Lista Proveedores").

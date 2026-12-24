@@ -41,7 +41,6 @@ const SELECT_NONE = "none";
 interface Proveedor {
   id: string;
   nombre: string;
-  codigoUnico: string;
   prefijo: string;
 }
 
@@ -51,7 +50,6 @@ interface Props {
 }
 
 type CampoDestinoListaPrecios =
-  | "codigoExterno"
   | "codProdProv"
   | "descripcion"
   | "marca"

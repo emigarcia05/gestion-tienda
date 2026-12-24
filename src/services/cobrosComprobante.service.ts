@@ -1,6 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { esCobroNotaCreditoNombre, FACTURA_COBRO_NOTA_CREDITO_LABEL } from "@/lib/factura";
+import { FACTURA_COBRO_NOTA_CREDITO_LABEL } from "@/lib/factura";
 import { formatoNroComprobante } from "@/lib/facturaFiscal";
 import type { ServiceResult } from "@/types/service.types";
 
@@ -346,8 +346,4 @@ export async function eliminarImputacionesNotaCredito(
     ventaId,
     montoPesos,
   }));
-}
-
-export function esFilaCobroNotaCredito(pagoNombre: string): boolean {
-  return esCobroNotaCreditoNombre(pagoNombre);
 }

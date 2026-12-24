@@ -13,8 +13,6 @@ export const titularCajaTesoreriaSchema = z
   .min(1, "Seleccioná un titular válido.")
   .max(200, "El titular es demasiado largo.");
 
-export type TitularCajaTesoreria = string;
-
 export function normalizarNombreTitularCaja(nombre: string): string {
   return nombre.trim().replace(/\s+/g, " ").toLocaleUpperCase("es-AR");
 }

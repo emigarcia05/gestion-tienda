@@ -12,7 +12,6 @@ import type {
   FacturaComprobanteCobroItem,
   FacturaDescuentoEstado,
   FacturaNcCobroVista,
-  FacturaComprobanteDuplicarBorrador,
   FacturaEmitirResultado,
   FacturaVentaPendientePago,
 } from "@/lib/factura";
@@ -29,11 +28,9 @@ import {
   compartirLinkCuentaCorrienteSchema,
   obtenerCuentaCorrienteClienteSchema,
   emitirFacturaComprobanteSchema,
-  emitirNotaCreditoFacturaSchema,
   convertirComprobanteNoFiscalEnFiscalSchema,
   facturaComprobanteIdSchema,
   listarCatalogoCobroFacturaSchema,
-  guardarDiasVencimientoFacturaSchema,
   registrarCobroComprobanteFacturaSchema,
   asignarNotaCreditoComoCobroSchema,
   asignarClienteCobroComoCobroSchema,
@@ -310,57 +307,6 @@ export async function emitirFacturaComprobanteAction(
   }
 }
 
-export async function emitirNotaCreditoFacturaAction(
-  raw: unknown
-): Promise<ActionResult<FacturaEmitirResultado>> {
-  const gate = await requireFacturacionLectura();
-  if (gate) return gate;
-
-  const parsed = emitirNotaCreditoFacturaSchema.safeParse(raw);
-  if (!parsed.success) return zodFail(parsed.error);
-
-  try {
-    const { emitirNotaCreditoDesdeComprobante } = await import(
-      "@/services/facturaComprobantes.service"
-    );
-    const out = fromServiceResult(
-      await emitirNotaCreditoDesdeComprobante(
-        parsed.data.id,
-        parsed.data.personalId
-      )
-    );
-    if (!out.ok) return out;
-    revalidateFacturacion();
-    return out;
-  } catch (e) {
-    console.error("[emitirNotaCreditoFacturaAction]", e);
-    return { ok: false, error: "No se pudo emitir la nota de crédito." };
-  }
-}
-
-export async function consultarFacturaComprobanteArcaAction(
-  raw: unknown
-): Promise<ActionResult<FacturaEmitirResultado>> {
-  const gate = await requireFacturacionLectura();
-  if (gate) return gate;
-
-  const parsed = facturaComprobanteIdSchema.safeParse(raw);
-  if (!parsed.success) return zodFail(parsed.error);
-
-  try {
-    const { consultarFacturaComprobanteArca } = await import(
-      "@/services/facturaComprobantes.service"
-    );
-    const out = fromServiceResult(await consultarFacturaComprobanteArca(parsed.data.id));
-    if (!out.ok) return out;
-    revalidateFacturacion();
-    return out;
-  } catch (e) {
-    console.error("[consultarFacturaComprobanteArcaAction]", e);
-    return { ok: false, error: "No se pudo consultar el comprobante en ARCA." };
-  }
-}
-
 export async function obtenerFacturaComprobantePdfAction(
   raw: unknown
 ): Promise<ActionResult<FacturaComprobantePdfDatos>> {
@@ -397,27 +343,6 @@ export async function listarCatalogoCobroFacturaAction(
   } catch (e) {
     console.error("[listarCatalogoCobroFacturaAction]", e);
     return { ok: false, error: "No se pudieron cargar las formas de pago." };
-  }
-}
-
-export async function guardarDiasVencimientoFacturaAction(
-  raw: unknown
-): Promise<ActionResult<void>> {
-  const gate = await requireFacturacionLectura();
-  if (gate) return gate;
-  const parsed = guardarDiasVencimientoFacturaSchema.safeParse(raw);
-  if (!parsed.success) return zodFail(parsed.error);
-  try {
-    const { guardarDiasVencimientoComprobante } = await import(
-      "@/services/facturaComprobantes.service"
-    );
-    const out = fromServiceResult(await guardarDiasVencimientoComprobante(parsed.data));
-    if (!out.ok) return out;
-    revalidateFacturacion();
-    return out;
-  } catch (e) {
-    console.error("[guardarDiasVencimientoFacturaAction]", e);
-    return { ok: false, error: "No se pudieron guardar los días de vencimiento." };
   }
 }
 
@@ -586,24 +511,6 @@ export async function registrarPagoCuentaCorrienteAction(
   } catch (e) {
     console.error("[registrarPagoCuentaCorrienteAction]", e);
     return { ok: false, error: "No se pudo registrar el pago." };
-  }
-}
-
-export async function obtenerBorradorDuplicarComprobanteAction(
-  raw: unknown
-): Promise<ActionResult<FacturaComprobanteDuplicarBorrador>> {
-  const gate = await requireFacturacionLectura();
-  if (gate) return gate;
-  const parsed = facturaComprobanteIdSchema.safeParse(raw);
-  if (!parsed.success) return zodFail(parsed.error);
-  try {
-    const { obtenerBorradorDuplicarComprobante } = await import(
-      "@/services/facturaComprobantes.service"
-    );
-    return fromServiceResult(await obtenerBorradorDuplicarComprobante(parsed.data.id));
-  } catch (e) {
-    console.error("[obtenerBorradorDuplicarComprobanteAction]", e);
-    return { ok: false, error: "No se pudo duplicar el comprobante." };
   }
 }
 

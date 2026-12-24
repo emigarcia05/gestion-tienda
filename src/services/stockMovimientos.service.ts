@@ -461,15 +461,6 @@ export async function revertirStockDeComprobanteVta(
   await prisma.$transaction((tx) => run(tx));
 }
 
-/** Saldo = ingresos − egresos de `cod_item` en la sucursal. */
-export async function saldoStockItemSucursal(
-  codItem: string,
-  sucursalId: string
-): Promise<number> {
-  const map = await buildMapSaldoStockPorSucursal([codItem], sucursalId);
-  return map.get(codItem.trim()) ?? 0;
-}
-
 /**
  * `cod_item` con saldo menor a cero en la sucursal (ingresos − egresos).
  * Quien no tiene movimientos queda en 0 y no entra.

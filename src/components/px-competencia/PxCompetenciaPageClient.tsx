@@ -54,7 +54,6 @@ export default function PxCompetenciaPageClient({
   const [gestionCompetidoresOpen, setGestionCompetidoresOpen] = useState(false);
   const [syncCompetenciaOpen, setSyncCompetenciaOpen] = useState(false);
   const [agregarProductoOpen, setAgregarProductoOpen] = useState(false);
-  const puedeEditar = puede(rol, PERMISOS.cxPxTienda.acceso);
   const puedeEditarEnlaces = puede(rol, PERMISOS.competenciaPrecios.editar);
   const puedeGestionarCompetidores = puede(rol, PERMISOS.competenciaPrecios.editar);
 
@@ -116,7 +115,6 @@ export default function PxCompetenciaPageClient({
             <TablaPxCompetencia
               items={items}
               competencias={competencias}
-              puedeEditar={puedeEditar}
               puedeEditarEnlaces={puedeEditarEnlaces}
               puedeQuitarComparacion={puedeGestionarCompetidores}
             />

@@ -1,9 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireCondicionIvaCatalogoLectura, requireEditorFinanzas, requireFinanzasLectura } from "@/lib/actionGates";
+import { requireEditorFinanzas } from "@/lib/actionGates";
 import { firstZodErrorMessage } from "@/lib/actionResult";
-import type { GlobalPtoVtaItem, PtoVentasCodArcaItem } from "@/lib/globalPtoVtas";
+import type { GlobalPtoVtaItem } from "@/lib/globalPtoVtas";
 import type { ActionResult } from "@/lib/types";
 import {
   crearGlobalPtoVtaSchema,
@@ -15,36 +15,10 @@ import {
   crearGlobalPtoVta,
   editarGlobalPtoVta,
   eliminarGlobalPtoVta,
-  listarGlobalPtoVtas,
-  listarPtoVentasCodArca,
 } from "@/services/globalPtoVtas.service";
 
 function revalidateFactCobros(): void {
   revalidatePath(VTAS_COBROS_ROUTES.ptosVenta);
-}
-
-export async function listarPtoVentasCodArcaAction(): Promise<
-  ActionResult<PtoVentasCodArcaItem[]>
-> {
-  const gate = await requireCondicionIvaCatalogoLectura();
-  if (gate) return gate;
-  try {
-    return { ok: true, data: await listarPtoVentasCodArca() };
-  } catch (e) {
-    console.error("[globalPtoVtas][listarCodArca]", e);
-    return { ok: false, error: "No se pudieron listar las condiciones IVA." };
-  }
-}
-
-export async function listarGlobalPtoVtasAction(): Promise<ActionResult<GlobalPtoVtaItem[]>> {
-  const gate = await requireFinanzasLectura();
-  if (gate) return gate;
-  try {
-    return { ok: true, data: await listarGlobalPtoVtas() };
-  } catch (e) {
-    console.error("[globalPtoVtas][listar]", e);
-    return { ok: false, error: "No se pudieron listar los puntos de venta." };
-  }
 }
 
 export async function crearGlobalPtoVtaAction(

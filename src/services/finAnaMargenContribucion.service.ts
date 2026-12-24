@@ -20,8 +20,6 @@ import { listarFinAnaMcCategorias } from "@/services/finAnaMcCategorias.service"
 import type { FinAnaMcCategoriaItem } from "@/lib/finAnaMcCategorias";
 import { leerParticipacionConIvaPct } from "@/services/mcPondPromedio.service";
 
-export type { CxFinancieroPorFormaPago };
-
 export type DatosPaginaMargenContribucion = {
   filasCostosFinancieros: FinAnaCosFinaItem[];
   pagos: FinAnaCosFinaPagoItem[];

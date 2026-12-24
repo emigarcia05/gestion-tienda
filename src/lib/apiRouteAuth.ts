@@ -2,15 +2,6 @@ import { NextResponse } from "next/server";
 import { esEditor, getRol } from "@/lib/sesion";
 import { PERMISOS, puede } from "@/lib/permisos";
 
-/** PDF de la ficha técnica de una familia (Lista Productos). */
-export async function guardTiendaLectura(): Promise<NextResponse | null> {
-  const rol = await getRol();
-  if (!puede(rol, PERMISOS.tienda.acceso)) {
-    return NextResponse.json({ ok: false, error: "Sin permisos para productos." }, { status: 403 });
-  }
-  return null;
-}
-
 /** Lectura/descarga de comprobante PDF de Envios. */
 export async function guardEnviosLectura(): Promise<NextResponse | null> {
   const rol = await getRol();
@@ -25,25 +16,6 @@ export async function guardPedidosLectura(): Promise<NextResponse | null> {
   const rol = await getRol();
   if (!puede(rol, PERMISOS.pedidos.acceso)) {
     return NextResponse.json({ ok: false, error: "Sin permisos para pedidos." }, { status: 403 });
-  }
-  return null;
-}
-
-/** Sync comprobantes DUX / tesorería: lectura del estado igual que uso en sidebar financiero. */
-export async function guardFinanzasLectura(): Promise<NextResponse | null> {
-  const rol = await getRol();
-  if (!puede(rol, PERMISOS.finanzas.acceso)) {
-    return NextResponse.json({ ok: false, error: "Sin permisos para finanzas." }, { status: 403 });
-  }
-  return null;
-}
-
-/** Sync Fact & Cobros (remitos de venta DUX): escritura editor. */
-export async function guardFinanzasEditor(): Promise<NextResponse | null> {
-  const denied = await guardFinanzasLectura();
-  if (denied) return denied;
-  if (!(await esEditor())) {
-    return NextResponse.json({ ok: false, error: "Sin permisos de editor." }, { status: 403 });
   }
   return null;
 }

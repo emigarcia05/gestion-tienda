@@ -347,33 +347,6 @@ export async function listarPresupuestosComprobantes(): Promise<FacturaComproban
   return rows.map((row) => mapListItem(row, hoyIso, null));
 }
 
-export async function listarFacturasAutorizadasParaNc(): Promise<
-  { id: string; label: string }[]
-> {
-  const rows = await prisma.comprobanteVta.findMany({
-    where: {
-      tipoComprobante: "factura_fiscal",
-      estado: "autorizado",
-      cae: { not: null },
-      notasCredito: { none: {} },
-    },
-    orderBy: [{ fecha: "desc" }, { cbteNro: "desc" }],
-    take: 80,
-    select: {
-      id: true,
-      letra: true,
-      ptoVenta: true,
-      cbteNro: true,
-      receptorNombre: true,
-      fecha: true,
-    },
-  });
-  return rows.map((r) => ({
-    id: r.id,
-    label: `${formatoNroComprobante(r.ptoVenta, r.cbteNro)} · ${r.letra ?? ""} · ${r.receptorNombre} · ${isoYmdFromPrismaDateOnly(r.fecha)}`.trim(),
-  }));
-}
-
 export async function listarCobrosComprobanteVta(
   comprobanteId: string
 ): Promise<{

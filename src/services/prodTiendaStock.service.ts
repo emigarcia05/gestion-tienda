@@ -39,13 +39,6 @@ function codigoSucursalDesdeIdDepositoDux(idDeposito: number): string {
   return idDeposito === getIdDepositoMaipu() ? "maipu" : "guaymallen";
 }
 
-/** ID DUX de depósito para recepción. Cada sucursal es depósito. */
-export async function obtenerIdDepositoPorCodigoSucursal(
-  codigo: string
-): Promise<number> {
-  return getIdDepositoPorSucursalCodigo(codigo);
-}
-
 /**
  * Ítems operables en Control Stock y Transf. Depósitos: solo `habilitado` (sin baja lógica).
  * `prod_tienda_stock` eliminada: no hay otro filtro stockeable persistido.

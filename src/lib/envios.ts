@@ -613,24 +613,6 @@ export function etiquetaDireccionEnvioListado(dir: EnviosDireccionItem): string 
   return texto.endsWith(".") ? texto : `${texto}.`;
 }
 
-/** Listado: `- NOMBRE. Dirección (Referencia).` */
-export function etiquetaDireccionEnvioFilaListado(dir: EnviosDireccionItem): string {
-  const nombre = dir.nombreProyecto.trim();
-  const direccion = etiquetaDireccionEnvioListado(dir).replace(/\.+$/, "");
-  const referencia = dir.referencia.trim();
-  const cuerpoDir = referencia !== "" ? `${direccion} (${referencia}).` : `${direccion}.`;
-  if (nombre) {
-    const sinFallback =
-      direccion === "Proyecto" || direccion === "Proyecto." ? "" : cuerpoDir;
-    return sinFallback ? `- ${nombre}. ${sinFallback}` : `- ${nombre}.`;
-  }
-  return `- ${cuerpoDir}`;
-}
-
-export function metaDireccionEnvio(dir: EnviosDireccionItem): string {
-  return dir.referencia.trim();
-}
-
 export function direccionEnvioTieneDato(data: {
   nombreProyecto?: string | null;
   direccion?: string | null;

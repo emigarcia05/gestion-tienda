@@ -24,16 +24,6 @@ export async function listarAjustesMargenContribucion(): Promise<{
   return { descuentos, participaciones };
 }
 
-export async function listarDescuentosMargenContribucion(): Promise<DescuentosMargenContribucionMap> {
-  const { descuentos } = await listarAjustesMargenContribucion();
-  return descuentos;
-}
-
-export async function listarParticipacionesMargenContribucion(): Promise<ParticipacionMargenContribucionMap> {
-  const { participaciones } = await listarAjustesMargenContribucion();
-  return participaciones;
-}
-
 export async function guardarDescuentoMargenContribucion(
   input: GuardarDescuentoMargenContribucionInput
 ): Promise<ServiceResult<GuardarDescuentoMargenContribucionInput>> {

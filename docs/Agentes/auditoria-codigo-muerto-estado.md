@@ -2,9 +2,9 @@
 
 Plan de recorrido. No es un agente: no va en la tabla de `docs/Agentes/README.md`.
 
-- Siguiente: 88
+- Siguiente: 158
 - Total de pasos: 194
-- Hechos: 87
+- Hechos: 157
 - Archivos en el plan: 973
 
 Cada paso queda en pendiente hasta ejecutarse. Al cerrar un paso: estado `hecho`, líneas revisadas (las de abajo, antes de borrar), líneas eliminadas, porcentaje y dudosos.
@@ -100,76 +100,76 @@ Una tanda junta pasos pendientes seguidos hasta la capacidad de `docs/Agentes/au
 85. src/components/proveedores (2/8) — hecho — 0 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
 86. src/components/proveedores (3/8) — hecho — 1232 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
 87. src/components/proveedores (4/8) — hecho — 1014 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
-88. src/components/proveedores (5/8) — pendiente — 6 archivos, 1313 líneas
-89. src/components/proveedores (6/8) — pendiente — 3 archivos, 1168 líneas
-90. src/components/proveedores (7/8) — pendiente — 5 archivos, 1004 líneas
-91. src/components/proveedores (8/8) — pendiente — 4 archivos, 1079 líneas
-92. src/components/providers — pendiente — 1 archivos, 11 líneas
-93. src/components/px-competencia — pendiente — 5 archivos, 971 líneas
-94. src/components/px-listas-precios (1/2) — pendiente — 2 archivos, 798 líneas
-95. src/components/px-listas-precios (2/2) — pendiente — 1 archivos, 746 líneas
-96. src/components/reposicion-corp — pendiente — 2 archivos, 388 líneas
-97. src/components/stock (1/4) — pendiente — 7 archivos, 1422 líneas
-98. src/components/stock (2/4) — pendiente — 2 archivos, 826 líneas
-99. src/components/stock (3/4) — pendiente — 2 archivos, 1075 líneas
-100. src/components/stock (4/4) — pendiente — 2 archivos, 1133 líneas
-101. src/components/tienda (1/5) — pendiente — 5 archivos, 1230 líneas
-102. src/components/tienda (2/5) — pendiente — 5 archivos, 1168 líneas
-103. src/components/tienda (3/5) — pendiente — 4 archivos, 1364 líneas
-104. src/components/tienda (4/5) — pendiente — 4 archivos, 1145 líneas
-105. src/components/tienda (5/5) — pendiente — 1 archivos, 403 líneas
-106. src/components/usuarios — pendiente — 7 archivos, 1312 líneas
-107. src/components/ventas — pendiente — 3 archivos, 902 líneas
-108. src/components/vtas-cobros (1/2) — pendiente — 4 archivos, 1309 líneas
-109. src/components/vtas-cobros (2/2) — pendiente — 4 archivos, 872 líneas
-110. src/components/whatsapp — pendiente — 1 archivos, 73 líneas
-111. src/actions (1/8) — pendiente — 10 archivos, 1494 líneas
-112. src/actions (2/8) — pendiente — 9 archivos, 1172 líneas
-113. src/actions (3/8) — pendiente — 5 archivos, 1302 líneas
-114. src/actions (4/8) — pendiente — 8 archivos, 1474 líneas
-115. src/actions (5/8) — pendiente — 6 archivos, 1286 líneas
-116. src/actions (6/8) — pendiente — 10 archivos, 1146 líneas
-117. src/actions (7/8) — pendiente — 11 archivos, 1477 líneas
-118. src/actions (8/8) — pendiente — 7 archivos, 1030 líneas
-119. src/services (1/31) — pendiente — 6 archivos, 968 líneas
-120. src/services (2/31) — pendiente — 5 archivos, 1427 líneas
-121. src/services (3/31) — pendiente — 2 archivos, 1330 líneas
-122. src/services (4/31) — pendiente — 1 archivos, 1386 líneas
-123. src/services (5/31) — pendiente — 4 archivos, 1436 líneas
-124. src/services (6/31) — pendiente — 6 archivos, 1264 líneas
-125. src/services (7/31) — pendiente — 5 archivos, 1376 líneas
-126. src/services (8/31) — pendiente — 1 archivos, 933 líneas
-127. src/services (9/31) — pendiente — 3 archivos, 1154 líneas
-128. src/services (10/31) — pendiente — 6 archivos, 1446 líneas
-129. src/services (11/31) — pendiente — 2 archivos, 283 líneas
-130. src/services (12/31) — pendiente — 1 archivos, 3094 líneas
-131. src/services (13/31) — pendiente — 5 archivos, 1464 líneas
-132. src/services (14/31) — pendiente — 7 archivos, 887 líneas
-133. src/services (15/31) — pendiente — 1 archivos, 962 líneas
-134. src/services (16/31) — pendiente — 5 archivos, 1226 líneas
-135. src/services (17/31) — pendiente — 3 archivos, 640 líneas
-136. src/services (18/31) — pendiente — 1 archivos, 1793 líneas
-137. src/services (19/31) — pendiente — 7 archivos, 1384 líneas
-138. src/services (20/31) — pendiente — 5 archivos, 1291 líneas
-139. src/services (21/31) — pendiente — 1 archivos, 1753 líneas
-140. src/services (22/31) — pendiente — 1 archivos, 1396 líneas
-141. src/services (23/31) — pendiente — 11 archivos, 1283 líneas
-142. src/services (24/31) — pendiente — 6 archivos, 1411 líneas
-143. src/services (25/31) — pendiente — 5 archivos, 1370 líneas
-144. src/services (26/31) — pendiente — 2 archivos, 912 líneas
-145. src/services (27/31) — pendiente — 3 archivos, 1354 líneas
-146. src/services (28/31) — pendiente — 2 archivos, 1266 líneas
-147. src/services (29/31) — pendiente — 1 archivos, 328 líneas
-148. src/services (30/31) — pendiente — 1 archivos, 1403 líneas
-149. src/services (31/31) — pendiente — 9 archivos, 1090 líneas
-150. src/lib (raíz) (1/20) — pendiente — 9 archivos, 1382 líneas
-151. src/lib (raíz) (2/20) — pendiente — 3 archivos, 993 líneas
-152. src/lib (raíz) (3/20) — pendiente — 12 archivos, 1220 líneas
-153. src/lib (raíz) (4/20) — pendiente — 12 archivos, 877 líneas
-154. src/lib (raíz) (5/20) — pendiente — 10 archivos, 1379 líneas
-155. src/lib (raíz) (6/20) — pendiente — 11 archivos, 1147 líneas
-156. src/lib (raíz) (7/20) — pendiente — 5 archivos, 843 líneas
-157. src/lib (raíz) (8/20) — pendiente — 2 archivos, 1394 líneas
+88. src/components/proveedores (5/8) — hecho — 1423 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+89. src/components/proveedores (6/8) — hecho — 1168 líneas revisadas, 3 eliminadas (0,26%). Dudosos: ninguno
+90. src/components/proveedores (7/8) — hecho — 1086 líneas revisadas, 2 eliminadas (0,18%). Dudosos: ninguno
+91. src/components/proveedores (8/8) — hecho — 1042 líneas revisadas, 0 eliminadas (0,00%). Dudosos: SugeridosPageClient.tsx no existe
+92. src/components/providers — hecho — 11 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+93. src/components/px-competencia — hecho — 965 líneas revisadas, 3 eliminadas (0,31%). Dudosos: ninguno
+94. src/components/px-listas-precios (1/2) — hecho — 787 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+95. src/components/px-listas-precios (2/2) — hecho — 746 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+96. src/components/reposicion-corp — hecho — 388 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+97. src/components/stock (1/4) — hecho — 1460 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+98. src/components/stock (2/4) — hecho — 844 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+99. src/components/stock (3/4) — hecho — 1075 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+100. src/components/stock (4/4) — hecho — 1119 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+101. src/components/tienda (1/5) — hecho — 1568 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+102. src/components/tienda (2/5) — hecho — 1341 líneas revisadas, 69 eliminadas (5,15%). Dudosos: ninguno
+103. src/components/tienda (3/5) — hecho — 1364 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+104. src/components/tienda (4/5) — hecho — 1154 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+105. src/components/tienda (5/5) — hecho — 403 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+106. src/components/usuarios — hecho — 1312 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+107. src/components/ventas — hecho — 1253 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+108. src/components/vtas-cobros (1/2) — hecho — 1280 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+109. src/components/vtas-cobros (2/2) — hecho — 877 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+110. src/components/whatsapp — hecho — 380 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+111. src/actions (1/8) — hecho — 1212 líneas revisadas, 192 eliminadas (15,84%). Dudosos: comparacionCategorias.ts no existe
+112. src/actions (2/8) — hecho — 1088 líneas revisadas, 65 eliminadas (5,97%). Dudosos: estPorProdTerminacion.ts no existe
+113. src/actions (3/8) — hecho — 1464 líneas revisadas, 93 eliminadas (6,35%). Dudosos: ninguno
+114. src/actions (4/8) — hecho — 1664 líneas revisadas, 66 eliminadas (3,97%). Dudosos: ninguno
+115. src/actions (5/8) — hecho — 1286 líneas revisadas, 68 eliminadas (5,29%). Dudosos: ninguno
+116. src/actions (6/8) — hecho — 1149 líneas revisadas, 6 eliminadas (0,52%). Dudosos: ninguno
+117. src/actions (7/8) — hecho — 1524 líneas revisadas, 538 eliminadas (35,30%). Dudosos: ninguno
+118. src/actions (8/8) — hecho — 1128 líneas revisadas, 46 eliminadas (4,08%). Dudosos: ninguno
+119. src/services (1/31) — hecho — 1027 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+120. src/services (2/31) — hecho — 1901 líneas revisadas, 41 eliminadas (2,16%). Dudosos: ninguno
+121. src/services (3/31) — hecho — 447 líneas revisadas, 112 eliminadas (25,06%). Dudosos: categoriasComparacion.service.ts no existe
+122. src/services (4/31) — hecho — 1390 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+123. src/services (5/31) — hecho — 1406 líneas revisadas, 23 eliminadas (1,64%). Dudosos: ninguno
+124. src/services (6/31) — hecho — 1278 líneas revisadas, 123 eliminadas (9,62%). Dudosos: ninguno
+125. src/services (7/31) — hecho — 1376 líneas revisadas, 17 eliminadas (1,24%). Dudosos: ninguno
+126. src/services (8/31) — hecho — 1014 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+127. src/services (9/31) — hecho — 1154 líneas revisadas, 9 eliminadas (0,78%). Dudosos: ninguno
+128. src/services (10/31) — hecho — 1065 líneas revisadas, 0 eliminadas (0,00%). Dudosos: estCategorizacion.service.ts no existe; estPorProdTerminacion.service.ts no existe
+129. src/services (11/31) — hecho — 394 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+130. src/services (12/31) — hecho — 3140 líneas revisadas, 197 eliminadas (6,27%). Dudosos: ninguno
+131. src/services (13/31) — hecho — 1931 líneas revisadas, 27 eliminadas (1,40%). Dudosos: ninguno
+132. src/services (14/31) — hecho — 1091 líneas revisadas, 2 eliminadas (0,18%). Dudosos: finAnaMcConfig.service.ts no existe
+133. src/services (15/31) — hecho — 1023 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+134. src/services (16/31) — hecho — 1209 líneas revisadas, 6 eliminadas (0,50%). Dudosos: ninguno
+135. src/services (17/31) — hecho — 640 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+136. src/services (18/31) — hecho — 1793 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+137. src/services (19/31) — hecho — 1768 líneas revisadas, 10 eliminadas (0,57%). Dudosos: ninguno
+138. src/services (20/31) — hecho — 2283 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+139. src/services (21/31) — hecho — 1753 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+140. src/services (22/31) — hecho — 1399 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+141. src/services (23/31) — hecho — 1417 líneas revisadas, 36 eliminadas (2,54%). Dudosos: ninguno
+142. src/services (24/31) — hecho — 1474 líneas revisadas, 2 eliminadas (0,14%). Dudosos: ninguno
+143. src/services (25/31) — hecho — 1512 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+144. src/services (26/31) — hecho — 935 líneas revisadas, 9 eliminadas (0,96%). Dudosos: ninguno
+145. src/services (27/31) — hecho — 1344 líneas revisadas, 18 eliminadas (1,34%). Dudosos: ninguno
+146. src/services (28/31) — hecho — 1329 líneas revisadas, 416 eliminadas (31,30%). Dudosos: ninguno
+147. src/services (29/31) — hecho — 328 líneas revisadas, 21 eliminadas (6,40%). Dudosos: ninguno
+148. src/services (30/31) — hecho — 1566 líneas revisadas, 18 eliminadas (1,15%). Dudosos: ninguno
+149. src/services (31/31) — hecho — 1584 líneas revisadas, 2 eliminadas (0,13%). Dudosos: ninguno
+150. src/lib (raíz) (1/20) — hecho — 1403 líneas revisadas, 65 eliminadas (4,63%). Dudosos: ninguno
+151. src/lib (raíz) (2/20) — hecho — 1061 líneas revisadas, 61 eliminadas (5,75%). Dudosos: ninguno
+152. src/lib (raíz) (3/20) — hecho — 1455 líneas revisadas, 524 eliminadas (36,01%). Dudosos: ninguno
+153. src/lib (raíz) (4/20) — hecho — 842 líneas revisadas, 27 eliminadas (3,21%). Dudosos: src/lib/comparacionCategoriasFormat.ts (archivo del plan ausente)
+154. src/lib (raíz) (5/20) — hecho — 1432 líneas revisadas, 204 eliminadas (14,25%). Dudosos: ninguno
+155. src/lib (raíz) (6/20) — hecho — 1114 líneas revisadas, 29 eliminadas (2,60%). Dudosos: src/lib/estPorProdTerminacion.ts (archivo del plan ausente)
+156. src/lib (raíz) (7/20) — hecho — 1201 líneas revisadas, 161 eliminadas (13,41%). Dudosos: ninguno
+157. src/lib (raíz) (8/20) — hecho — 1453 líneas revisadas, 84 eliminadas (5,78%). Dudosos: ninguno
 158. src/lib (raíz) (9/20) — pendiente — 7 archivos, 1243 líneas
 159. src/lib (raíz) (10/20) — pendiente — 6 archivos, 1472 líneas
 160. src/lib (raíz) (11/20) — pendiente — 8 archivos, 1349 líneas
@@ -1637,11 +1637,11 @@ Archivos:
 
 ### 88. src/components/proveedores (5/8)
 
-- Estado: pendiente
-- Líneas revisadas: 1313
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1423
+- Líneas eliminadas: 0
+- Porcentaje: 0,00%
+- Dudosos: ninguno
 
 Archivos:
 
@@ -1654,11 +1654,11 @@ Archivos:
 
 ### 89. src/components/proveedores (6/8)
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 1168
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 3
+- Porcentaje: 0,26%
+- Dudosos: ninguno
 
 Archivos:
 
@@ -1668,11 +1668,11 @@ Archivos:
 
 ### 90. src/components/proveedores (7/8)
 
-- Estado: pendiente
-- Líneas revisadas: 1004
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1086
+- Líneas eliminadas: 2
+- Porcentaje: 0,18%
+- Dudosos: ninguno
 
 Archivos:
 
@@ -1684,11 +1684,11 @@ Archivos:
 
 ### 91. src/components/proveedores (8/8)
 
-- Estado: pendiente
-- Líneas revisadas: 1079
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1042
+- Líneas eliminadas: 0
+- Porcentaje: 0,00%
+- Dudosos: SugeridosPageClient.tsx no existe
 
 Archivos:
 
@@ -1699,11 +1699,11 @@ Archivos:
 
 ### 92. src/components/providers
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 11
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 0
+- Porcentaje: 0,00%
+- Dudosos: ninguno
 
 Archivos:
 
@@ -1711,11 +1711,11 @@ Archivos:
 
 ### 93. src/components/px-competencia
 
-- Estado: pendiente
-- Líneas revisadas: 971
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 965
+- Líneas eliminadas: 3
+- Porcentaje: 0,31%
+- Dudosos: ninguno
 
 Archivos:
 
@@ -1727,11 +1727,11 @@ Archivos:
 
 ### 94. src/components/px-listas-precios (1/2)
 
-- Estado: pendiente
-- Líneas revisadas: 798
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 787
+- Líneas eliminadas: 0
+- Porcentaje: 0,00%
+- Dudosos: ninguno
 
 Archivos:
 
@@ -1740,11 +1740,11 @@ Archivos:
 
 ### 95. src/components/px-listas-precios (2/2)
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 746
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 0
+- Porcentaje: 0,00%
+- Dudosos: ninguno
 
 Archivos:
 
@@ -1752,11 +1752,11 @@ Archivos:
 
 ### 96. src/components/reposicion-corp
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 388
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 0
+- Porcentaje: 0,00%
+- Dudosos: ninguno
 
 Archivos:
 
@@ -1765,11 +1765,11 @@ Archivos:
 
 ### 97. src/components/stock (1/4)
 
-- Estado: pendiente
-- Líneas revisadas: 1422
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1460
+- Líneas eliminadas: 0
+- Porcentaje: 0,00%
+- Dudosos: ninguno
 
 Archivos:
 
@@ -1783,11 +1783,11 @@ Archivos:
 
 ### 98. src/components/stock (2/4)
 
-- Estado: pendiente
-- Líneas revisadas: 826
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 844
+- Líneas eliminadas: 0
+- Porcentaje: 0,00%
+- Dudosos: ninguno
 
 Archivos:
 
@@ -1796,11 +1796,11 @@ Archivos:
 
 ### 99. src/components/stock (3/4)
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 1075
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 0
+- Porcentaje: 0,00%
+- Dudosos: ninguno
 
 Archivos:
 
@@ -1809,11 +1809,12 @@ Archivos:
 
 ### 100. src/components/stock (4/4)
 
-- Estado: pendiente
-- Líneas revisadas: 1133
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1119
+- Líneas eliminadas: 0
+- Porcentaje: 0,00%
+- Dudosos: ninguno
+- Nota: `TablaTransfDepositos` y `TransfDepositosPageClient` se importan. `TablaTransfDepositosHandle` lo usa `CrearTransferenciaModal`. `ItemCantidadTransfTabla` se usa en el mismo archivo.
 
 Archivos:
 
@@ -1822,11 +1823,12 @@ Archivos:
 
 ### 101. src/components/tienda (1/5)
 
-- Estado: pendiente
-- Líneas revisadas: 1230
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1568
+- Líneas eliminadas: 0
+- Porcentaje: 0,00%
+- Dudosos: ninguno
+- Nota: los cinco archivos se importan. `CatalogoProductoTienda` lo usan Agregar, Editar, Lista Productos y `ProductoTiendaCampos`.
 
 Archivos:
 
@@ -1838,11 +1840,12 @@ Archivos:
 
 ### 102. src/components/tienda (2/5)
 
-- Estado: pendiente
-- Líneas revisadas: 1168
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1341
+- Líneas eliminadas: 69
+- Porcentaje: 5,15%
+- Dudosos: ninguno
+- Nota: se borró `ModalExportarInformeAumento.tsx` (69 líneas): nadie lo importaba. El resto se importa. `FiltrosListaProductosUrl` y `parsearBultoProductoTienda` se usan en su archivo. `PRODUCTO_TIENDA_CAMPOS_GRID_CLASS` se usa en `ProductoTiendaCampos`.
 
 Archivos:
 
@@ -1854,11 +1857,12 @@ Archivos:
 
 ### 103. src/components/tienda (3/5)
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 1364
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 0
+- Porcentaje: 0,00%
+- Dudosos: ninguno
+- Nota: los cuatro archivos se importan. `PxVentaItemHandle` lo usan Agregar y Editar. `ProductoConProveedor` lo usan Agregar y `VinculosCostoProductoTienda`. `FilaComponente` y `aFilaComponente` los usan Agregar y `useProductoCompuestoTienda`.
 
 Archivos:
 
@@ -1869,11 +1873,12 @@ Archivos:
 
 ### 104. src/components/tienda (4/5)
 
-- Estado: pendiente
-- Líneas revisadas: 1145
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1154
+- Líneas eliminadas: 0
+- Porcentaje: 0,00%
+- Dudosos: ninguno
+- Nota: los cuatro archivos se importan. `TablaTienda` lo usa Lista Productos. `VerProductoTiendaModal` lo usa `TablaTienda`. `sinFiltros` de `TablaTienda` no tiene call site; el prop sigue en el componente.
 
 Archivos:
 
@@ -1884,11 +1889,12 @@ Archivos:
 
 ### 105. src/components/tienda (5/5)
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 403
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 0
+- Porcentaje: 0,00%
+- Dudosos: ninguno
+- Nota: `VinculosCostoProductoTienda` lo usa `EditarProductoTiendaModal`.
 
 Archivos:
 
@@ -1896,11 +1902,12 @@ Archivos:
 
 ### 106. src/components/usuarios
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 1312
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 0
+- Porcentaje: 0,00%
+- Dudosos: ninguno
+- Nota: las dos páginas cliente se importan desde sus rutas. Los cinco modales los abren `UsuariosPageClient` o `SucursalesPageClient`.
 
 Archivos:
 
@@ -1914,11 +1921,12 @@ Archivos:
 
 ### 107. src/components/ventas
 
-- Estado: pendiente
-- Líneas revisadas: 902
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1253
+- Líneas eliminadas: 0
+- Porcentaje: 0,00%
+- Dudosos: ninguno
+- Nota: `TableroVentas` lo usa `/ventas`. `GraficoMesesTablero` y `ParticipacionTablero` los usa `TableroVentas`.
 
 Archivos:
 
@@ -1928,11 +1936,12 @@ Archivos:
 
 ### 108. src/components/vtas-cobros (1/2)
 
-- Estado: pendiente
-- Líneas revisadas: 1309
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1280
+- Líneas eliminadas: 0
+- Porcentaje: 0,00%
+- Dudosos: ninguno
+- Nota: `CobrosPorSucursalPageClient` lo usa la ruta de cobros. `CrearEditarCobroModal` lo usa esa página. `FacturaFiscalObligatoriaTabla` lo usa Seguimiento Fiscal. `GestionarTesoreriaTitularesModal` lo usan Ptos. Vtas. y Tesorería. `CrearEditarCobroModalMode` se usa en el mismo archivo.
 
 Archivos:
 
@@ -1943,11 +1952,12 @@ Archivos:
 
 ### 109. src/components/vtas-cobros (2/2)
 
-- Estado: pendiente
-- Líneas revisadas: 872
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 877
+- Líneas eliminadas: 0
+- Porcentaje: 0,00%
+- Dudosos: ninguno
+- Nota: `PtosVtasPageClient` y `SeguimientoFiscalPageClient` se importan desde sus rutas. `ReglasPtosVtasModal` lo abre Ptos. Vtas. `PtoVtaFacturaTabla` lo usa Seguimiento Fiscal.
 
 Archivos:
 
@@ -1958,11 +1968,12 @@ Archivos:
 
 ### 110. src/components/whatsapp
 
-- Estado: pendiente
-- Líneas revisadas: 73
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 380
+- Líneas eliminadas: 0
+- Porcentaje: 0,00%
+- Dudosos: ninguno
+- Nota: `WhatsappPruebaPageClient` lo usa `/administrador/whatsapp/prueba`.
 
 Archivos:
 
@@ -1970,11 +1981,12 @@ Archivos:
 
 ### 111. src/actions (1/8)
 
-- Estado: pendiente
-- Líneas revisadas: 1494
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1212
+- Líneas eliminadas: 192
+- Porcentaje: 15,84%
+- Dudosos: comparacionCategorias.ts no existe
+- Nota: sin call sites se eliminaron `crearAjusteBalIibbAction`, `crearAjusteBalIvaAction`, `crearFinTesoreriaEntidadAction`, `editarFinTesoreriaEntidadAction`, `eliminarFinTesoreriaEntidadAction`, `listarCajasTesoreriaTipoBancoAction`, `listarVistaCobrosPorSucursalAction`, `actualizarFechaAcreditacionVariablePagoAction` y `actualizarControladoComprobanteAction`. El paso solo ya superaba el tope de 40 exports; no se abrió el 112.
 
 Archivos:
 
@@ -1991,11 +2003,12 @@ Archivos:
 
 ### 112. src/actions (2/8)
 
-- Estado: pendiente
-- Líneas revisadas: 1172
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1088
+- Líneas eliminadas: 65
+- Porcentaje: 5,97%
+- Dudosos: estPorProdTerminacion.ts no existe
+- Nota: sin call sites se eliminó `src/actions/cxPxTienda.ts` (`guardarCostoCxProdTiendaAction`) y `listarDescPromosAction`. El paso solo ya superaba el tope de 40 exports; no se abrió el 113.
 
 Archivos:
 
@@ -2011,11 +2024,12 @@ Archivos:
 
 ### 113. src/actions (3/8)
 
-- Estado: pendiente
-- Líneas revisadas: 1302
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1464
+- Líneas eliminadas: 93
+- Porcentaje: 6,35%
+- Dudosos: ninguno
+- Nota: sin call sites se eliminaron `emitirNotaCreditoFacturaAction`, `consultarFacturaComprobanteArcaAction`, `guardarDiasVencimientoFacturaAction` y `obtenerBorradorDuplicarComprobanteAction`. El paso solo ya superaba el tope de 40 exports; no se abrió el 114.
 
 Archivos:
 
@@ -2027,11 +2041,11 @@ Archivos:
 
 ### 114. src/actions (4/8)
 
-- Estado: pendiente
-- Líneas revisadas: 1474
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1664
+- Líneas eliminadas: 66
+- Porcentaje: 3,97%
+- Dudosos: ninguno
 
 Archivos:
 
@@ -2046,11 +2060,11 @@ Archivos:
 
 ### 115. src/actions (5/8)
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 1286
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 68
+- Porcentaje: 5,29%
+- Dudosos: ninguno
 
 Archivos:
 
@@ -2063,11 +2077,11 @@ Archivos:
 
 ### 116. src/actions (6/8)
 
-- Estado: pendiente
-- Líneas revisadas: 1146
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1149
+- Líneas eliminadas: 6
+- Porcentaje: 0,52%
+- Dudosos: ninguno
 
 Archivos:
 
@@ -2084,11 +2098,11 @@ Archivos:
 
 ### 117. src/actions (7/8)
 
-- Estado: pendiente
-- Líneas revisadas: 1477
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1524
+- Líneas eliminadas: 538
+- Porcentaje: 35,30%
+- Dudosos: ninguno
 
 Archivos:
 
@@ -2106,11 +2120,11 @@ Archivos:
 
 ### 118. src/actions (8/8)
 
-- Estado: pendiente
-- Líneas revisadas: 1030
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1128
+- Líneas eliminadas: 46
+- Porcentaje: 4,08%
+- Dudosos: ninguno
 
 Archivos:
 
@@ -2124,11 +2138,11 @@ Archivos:
 
 ### 119. src/services (1/31)
 
-- Estado: pendiente
-- Líneas revisadas: 968
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1027
+- Líneas eliminadas: 0
+- Porcentaje: 0,00%
+- Dudosos: ninguno
 
 Archivos:
 
@@ -2141,11 +2155,11 @@ Archivos:
 
 ### 120. src/services (2/31)
 
-- Estado: pendiente
-- Líneas revisadas: 1427
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1901
+- Líneas eliminadas: 41
+- Porcentaje: 2,16%
+- Dudosos: ninguno
 
 Archivos:
 
@@ -2157,11 +2171,11 @@ Archivos:
 
 ### 121. src/services (3/31)
 
-- Estado: pendiente
-- Líneas revisadas: 1330
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 447
+- Líneas eliminadas: 112
+- Porcentaje: 25,06%
+- Dudosos: categoriasComparacion.service.ts no existe
 
 Archivos:
 
@@ -2170,11 +2184,11 @@ Archivos:
 
 ### 122. src/services (4/31)
 
-- Estado: pendiente
-- Líneas revisadas: 1386
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1390
+- Líneas eliminadas: 0
+- Porcentaje: 0,00%
+- Dudosos: ninguno
 
 Archivos:
 
@@ -2182,11 +2196,11 @@ Archivos:
 
 ### 123. src/services (5/31)
 
-- Estado: pendiente
-- Líneas revisadas: 1436
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1406
+- Líneas eliminadas: 23
+- Porcentaje: 1,64%
+- Dudosos: ninguno
 
 Archivos:
 
@@ -2197,11 +2211,11 @@ Archivos:
 
 ### 124. src/services (6/31)
 
-- Estado: pendiente
-- Líneas revisadas: 1264
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1278
+- Líneas eliminadas: 123
+- Porcentaje: 9,62%
+- Dudosos: ninguno
 
 Archivos:
 
@@ -2214,11 +2228,11 @@ Archivos:
 
 ### 125. src/services (7/31)
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 1376
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 17
+- Porcentaje: 1,24%
+- Dudosos: ninguno
 
 Archivos:
 
@@ -2230,11 +2244,11 @@ Archivos:
 
 ### 126. src/services (8/31)
 
-- Estado: pendiente
-- Líneas revisadas: 933
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1014
+- Líneas eliminadas: 0
+- Porcentaje: 0,00%
+- Dudosos: ninguno
 
 Archivos:
 
@@ -2242,11 +2256,11 @@ Archivos:
 
 ### 127. src/services (9/31)
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 1154
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 9
+- Porcentaje: 0,78%
+- Dudosos: ninguno
 
 Archivos:
 
@@ -2256,11 +2270,11 @@ Archivos:
 
 ### 128. src/services (10/31)
 
-- Estado: pendiente
-- Líneas revisadas: 1446
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1065
+- Líneas eliminadas: 0
+- Porcentaje: 0,00%
+- Dudosos: estCategorizacion.service.ts no existe; estPorProdTerminacion.service.ts no existe
 
 Archivos:
 
@@ -2273,11 +2287,11 @@ Archivos:
 
 ### 129. src/services (11/31)
 
-- Estado: pendiente
-- Líneas revisadas: 283
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 394
+- Líneas eliminadas: 0
+- Porcentaje: 0,00%
+- Dudosos: ninguno
 
 Archivos:
 
@@ -2286,11 +2300,11 @@ Archivos:
 
 ### 130. src/services (12/31)
 
-- Estado: pendiente
-- Líneas revisadas: 3094
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 3140
+- Líneas eliminadas: 197
+- Porcentaje: 6,27%
+- Dudosos: ninguno
 
 Archivos:
 
@@ -2298,11 +2312,11 @@ Archivos:
 
 ### 131. src/services (13/31)
 
-- Estado: pendiente
-- Líneas revisadas: 1464
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1931
+- Líneas eliminadas: 27
+- Porcentaje: 1,40%
+- Dudosos: ninguno
 
 Archivos:
 
@@ -2314,11 +2328,11 @@ Archivos:
 
 ### 132. src/services (14/31)
 
-- Estado: pendiente
-- Líneas revisadas: 887
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1091
+- Líneas eliminadas: 2
+- Porcentaje: 0,18%
+- Dudosos: finAnaMcConfig.service.ts no existe
 
 Archivos:
 
@@ -2332,11 +2346,11 @@ Archivos:
 
 ### 133. src/services (15/31)
 
-- Estado: pendiente
-- Líneas revisadas: 962
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1023
+- Líneas eliminadas: 0
+- Porcentaje: 0,00%
+- Dudosos: ninguno
 
 Archivos:
 
@@ -2344,11 +2358,11 @@ Archivos:
 
 ### 134. src/services (16/31)
 
-- Estado: pendiente
-- Líneas revisadas: 1226
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1209
+- Líneas eliminadas: 6
+- Porcentaje: 0,50%
+- Dudosos: ninguno
 
 Archivos:
 
@@ -2360,11 +2374,11 @@ Archivos:
 
 ### 135. src/services (17/31)
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 640
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 0
+- Porcentaje: 0,00%
+- Dudosos: ninguno
 
 Archivos:
 
@@ -2374,11 +2388,11 @@ Archivos:
 
 ### 136. src/services (18/31)
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 1793
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 0
+- Porcentaje: 0,00%
+- Dudosos: ninguno
 
 Archivos:
 
@@ -2386,11 +2400,11 @@ Archivos:
 
 ### 137. src/services (19/31)
 
-- Estado: pendiente
-- Líneas revisadas: 1384
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1768
+- Líneas eliminadas: 10
+- Porcentaje: 0,57%
+- Dudosos: ninguno
 
 Archivos:
 
@@ -2404,11 +2418,11 @@ Archivos:
 
 ### 138. src/services (20/31)
 
-- Estado: pendiente
-- Líneas revisadas: 1291
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 2283
+- Líneas eliminadas: 0
+- Porcentaje: 0,00%
+- Dudosos: ninguno
 
 Archivos:
 
@@ -2420,11 +2434,11 @@ Archivos:
 
 ### 139. src/services (21/31)
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 1753
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 0
+- Porcentaje: 0,00%
+- Dudosos: ninguno
 
 Archivos:
 
@@ -2432,11 +2446,11 @@ Archivos:
 
 ### 140. src/services (22/31)
 
-- Estado: pendiente
-- Líneas revisadas: 1396
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1399
+- Líneas eliminadas: 0
+- Porcentaje: 0,00%
+- Dudosos: ninguno
 
 Archivos:
 
@@ -2444,11 +2458,11 @@ Archivos:
 
 ### 141. src/services (23/31)
 
-- Estado: pendiente
-- Líneas revisadas: 1283
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1417
+- Líneas eliminadas: 36
+- Porcentaje: 2,54%
+- Dudosos: ninguno
 
 Archivos:
 
@@ -2466,11 +2480,11 @@ Archivos:
 
 ### 142. src/services (24/31)
 
-- Estado: pendiente
-- Líneas revisadas: 1411
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1474
+- Líneas eliminadas: 2
+- Porcentaje: 0,14%
+- Dudosos: ninguno
 
 Archivos:
 
@@ -2483,11 +2497,11 @@ Archivos:
 
 ### 143. src/services (25/31)
 
-- Estado: pendiente
-- Líneas revisadas: 1370
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1512
+- Líneas eliminadas: 0
+- Porcentaje: 0,00%
+- Dudosos: ninguno
 
 Archivos:
 
@@ -2499,11 +2513,11 @@ Archivos:
 
 ### 144. src/services (26/31)
 
-- Estado: pendiente
-- Líneas revisadas: 912
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 935
+- Líneas eliminadas: 9
+- Porcentaje: 0,96%
+- Dudosos: ninguno
 
 Archivos:
 
@@ -2512,11 +2526,11 @@ Archivos:
 
 ### 145. src/services (27/31)
 
-- Estado: pendiente
-- Líneas revisadas: 1354
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1344
+- Líneas eliminadas: 18
+- Porcentaje: 1,34%
+- Dudosos: ninguno
 
 Archivos:
 
@@ -2526,11 +2540,11 @@ Archivos:
 
 ### 146. src/services (28/31)
 
-- Estado: pendiente
-- Líneas revisadas: 1266
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1329
+- Líneas eliminadas: 416
+- Porcentaje: 31,30%
+- Dudosos: ninguno
 
 Archivos:
 
@@ -2539,11 +2553,11 @@ Archivos:
 
 ### 147. src/services (29/31)
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 328
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 21
+- Porcentaje: 6,40%
+- Dudosos: ninguno
 
 Archivos:
 
@@ -2551,11 +2565,11 @@ Archivos:
 
 ### 148. src/services (30/31)
 
-- Estado: pendiente
-- Líneas revisadas: 1403
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1566
+- Líneas eliminadas: 18
+- Porcentaje: 1,15%
+- Dudosos: ninguno
 
 Archivos:
 
@@ -2563,11 +2577,11 @@ Archivos:
 
 ### 149. src/services (31/31)
 
-- Estado: pendiente
-- Líneas revisadas: 1090
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1584
+- Líneas eliminadas: 2
+- Porcentaje: 0,13%
+- Dudosos: ninguno
 
 Archivos:
 
@@ -2603,11 +2617,11 @@ Archivos:
 
 ### 151. src/lib (raíz) (2/20)
 
-- Estado: pendiente
-- Líneas revisadas: 993
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1061
+- Líneas eliminadas: 61
+- Porcentaje: 5,75
+- Dudosos: ninguno
 
 Archivos:
 
@@ -2617,11 +2631,11 @@ Archivos:
 
 ### 152. src/lib (raíz) (3/20)
 
-- Estado: pendiente
-- Líneas revisadas: 1220
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1455
+- Líneas eliminadas: 524
+- Porcentaje: 36,01
+- Dudosos: ninguno
 
 Archivos:
 
@@ -2640,11 +2654,11 @@ Archivos:
 
 ### 153. src/lib (raíz) (4/20)
 
-- Estado: pendiente
-- Líneas revisadas: 877
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 842
+- Líneas eliminadas: 27
+- Porcentaje: 3,21
+- Dudosos: src/lib/comparacionCategoriasFormat.ts (archivo del plan ausente)
 
 Archivos:
 
@@ -2663,11 +2677,11 @@ Archivos:
 
 ### 154. src/lib (raíz) (5/20)
 
-- Estado: pendiente
-- Líneas revisadas: 1379
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1432
+- Líneas eliminadas: 204
+- Porcentaje: 14,25
+- Dudosos: ninguno
 
 Archivos:
 
@@ -2684,11 +2698,11 @@ Archivos:
 
 ### 155. src/lib (raíz) (6/20)
 
-- Estado: pendiente
-- Líneas revisadas: 1147
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1114
+- Líneas eliminadas: 29
+- Porcentaje: 2,60
+- Dudosos: src/lib/estPorProdTerminacion.ts (archivo del plan ausente)
 
 Archivos:
 
@@ -2706,11 +2720,11 @@ Archivos:
 
 ### 156. src/lib (raíz) (7/20)
 
-- Estado: pendiente
-- Líneas revisadas: 843
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1201
+- Líneas eliminadas: 161
+- Porcentaje: 13,41
+- Dudosos: ninguno
 
 Archivos:
 
@@ -2722,11 +2736,11 @@ Archivos:
 
 ### 157. src/lib (raíz) (8/20)
 
-- Estado: pendiente
-- Líneas revisadas: 1394
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1453
+- Líneas eliminadas: 84
+- Porcentaje: 5,78
+- Dudosos: ninguno
 
 Archivos:
 

@@ -7,8 +7,6 @@ import { prisma } from "@/lib/prisma";
 import { formatPlanPlazosLabel, resolverPlazosEfectivos } from "@/lib/comprobanteCuotasPlazoPago";
 import type { ServiceResult } from "@/types";
 
-export { IvaProveedor };
-
 function labelPlazosProveedor(p: {
   plazoPago1Dias: number | null;
   plazoPago2Dias: number | null;

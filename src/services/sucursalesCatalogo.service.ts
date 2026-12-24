@@ -6,7 +6,6 @@ import {
 import {
   horarioSucursalSchema,
   type ActualizarSucursalCatalogoInput,
-  type CrearSucursalCatalogoInput,
   type EliminarSucursalCatalogoInput,
   type HorarioSucursal,
 } from "@/lib/validations/sucursalCatalogo";
@@ -79,23 +78,6 @@ function datosSucursal(input: {
     maps: textoONull(input.maps),
     horario: input.horario as Prisma.InputJsonValue,
   };
-}
-
-export async function crearSucursalCatalogo(
-  input: CrearSucursalCatalogoInput
-): Promise<ServiceResult<void>> {
-  try {
-    await prisma.sucursal.create({
-      data: {
-        codigo: input.codigo,
-        ...datosSucursal(input),
-      },
-    });
-    return { success: true, data: undefined };
-  } catch (e) {
-    console.error("[sucursalesCatalogo][crear]", e);
-    return { success: false, error: mapDbError(e, "No se pudo crear la sucursal.") };
-  }
 }
 
 export async function actualizarSucursalCatalogo(

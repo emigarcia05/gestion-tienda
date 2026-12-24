@@ -1,6 +1,5 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { etiquetaCajaTesoreria } from "@/lib/cajasTesoreriaTipos";
 import { imputarPagoFifoVentas } from "@/lib/factura";
 import {
   dateToIsoYmdArgentina,
@@ -15,8 +14,6 @@ import {
 } from "@/services/controlComprobantes.service";
 import { sucursalIdMovimientoOperador } from "@/services/tesoreriaMovimientos.service";
 import type { ServiceResult } from "@/types";
-
-export type CajaEmiteChequeOpcion = { id: string; etiqueta: string };
 
 export type ChequeEmitidoFila = {
   id: string;
@@ -50,13 +47,6 @@ export type ChequeEmitidoFlujoFila = {
   monto: number;
 };
 
-const CAJA_ETIQUETA_SELECT = {
-  titular: true,
-  tipoCaja: true,
-  entidad: { select: { nombre: true } },
-  sucursal: { select: { nombre: true } },
-} as const;
-
 function roundArs2(n: number): number {
   return Math.round(n * 100) / 100;
 }
@@ -76,17 +66,6 @@ export async function contarChequesEmitidosPendientesCaja(cajaId: string): Promi
   return prisma.tesoreriaChequeEmitido.count({
     where: { cajaId, estado: "EMITIDO", fechaPago: { gt: fechaDb(hoyIso()) } },
   });
-}
-
-/** Cajas con `emite_cheque` (origen posible de un eCheq). */
-export async function listarCajasEmiteCheque(): Promise<CajaEmiteChequeOpcion[]> {
-  const rows = await prisma.cajaTesoreria.findMany({
-    where: { emiteCheque: true },
-    select: { id: true, ...CAJA_ETIQUETA_SELECT },
-  });
-  return rows
-    .map((row) => ({ id: row.id, etiqueta: etiquetaCajaTesoreria(row) }))
-    .sort((a, b) => a.etiqueta.localeCompare(b.etiqueta, "es"));
 }
 
 /**
