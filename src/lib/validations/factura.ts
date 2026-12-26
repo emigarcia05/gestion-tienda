@@ -26,10 +26,6 @@ export const listarCatalogoCobroFacturaSchema = z.object({
   sucursalCodigo: sucursalPorDefectoSchema,
 });
 
-export type ListarCatalogoCobroFacturaInput = z.infer<
-  typeof listarCatalogoCobroFacturaSchema
->;
-
 const isoYmdSchema = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha inválida.")
@@ -38,21 +34,6 @@ const isoYmdSchema = z
     const dt = new Date(Date.UTC(y, m - 1, d));
     return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
   }, "Fecha de calendario inválida.");
-
-/** Cabecera de Crear factura (UI). */
-export const facturaCrearCabeceraSchema = z.object({
-  fechaIso: isoYmdSchema,
-  tipo: z.enum(FACTURA_TIPOS, "Elegí el tipo de factura."),
-    cliente: z
-      .string()
-      .trim()
-      .max(200, "El cliente es demasiado largo.")
-      .transform((s) => s || FACTURA_CLIENTE_CONSUMIDOR_FINAL),
-  /** Solo lectura en UI; vacío hasta numeración automática. */
-  nroComprobante: z.string().trim().max(50).optional(),
-});
-
-export type FacturaCrearCabeceraInput = z.infer<typeof facturaCrearCabeceraSchema>;
 
 /**
  * Búsqueda typeahead de productos para Factura · Crear.
@@ -69,16 +50,10 @@ export const buscarProductosFacturaSchema = z.object({
   sucursalCodigo: sucursalPorDefectoSchema.optional(),
 });
 
-export type BuscarProductosFacturaInput = z.infer<typeof buscarProductosFacturaSchema>;
-
 /** Ítem de tienda por código exacto (el remito de Px Sugeridos usa el 1503). */
 export const obtenerProductoFacturaPorCodSchema = z.object({
   codTienda: listaPreciosCodTiendaSchema,
 });
-
-export type ObtenerProductoFacturaPorCodInput = z.infer<
-  typeof obtenerProductoFacturaPorCodSchema
->;
 
 /** Stock por sucursal de los ítems del remito (Factura · Crear). */
 export const listarStockSucursalesFacturaSchema = z.object({
@@ -88,18 +63,12 @@ export const listarStockSucursalesFacturaSchema = z.object({
     .max(200, "Demasiados ítems."),
 });
 
-export type ListarStockSucursalesFacturaInput = z.infer<typeof listarStockSucursalesFacturaSchema>;
-
 /** Aviso a una sucursal para que corrobore el saldo de un ítem (STOCK POR SUCURSALES). */
 export const pedirConfirmacionStockSucursalSchema = z.object({
   codTienda: listaPreciosCodTiendaSchema,
   sucursalCodigo: z.string().trim().min(1).max(40),
   personalId: idPersonalSchema,
 });
-
-export type PedirConfirmacionStockSucursalInput = z.infer<
-  typeof pedirConfirmacionStockSucursalSchema
->;
 
 const filtroCatalogoFacturaSchema = z.string().trim().max(200);
 
@@ -127,10 +96,6 @@ export const buscarProductosFacturaAvanzadaSchema = z
     });
   });
 
-export type BuscarProductosFacturaAvanzadaInput = z.infer<
-  typeof buscarProductosFacturaAvanzadaSchema
->;
-
 /**
  * Búsqueda typeahead de clientes para Factura · Crear.
  * Tokens separados por espacio: AND sobre nombre / CEL / CUIT / pintor asociado / `SIN NOMBRE`.
@@ -149,15 +114,9 @@ export const buscarClientesFacturaSchema = z.object({
   take: z.coerce.number().int().min(1).max(10).optional().default(10),
 });
 
-export type BuscarClientesFacturaInput = z.infer<typeof buscarClientesFacturaSchema>;
-
 export const obtenerCuentaCorrienteClienteSchema = z.object({
   clienteId: prismaCuidSchema,
 });
-
-export type ObtenerCuentaCorrienteClienteInput = z.infer<
-  typeof obtenerCuentaCorrienteClienteSchema
->;
 
 export const tokenCuentaCorrientePublicaSchema = z
   .string()
@@ -309,47 +268,13 @@ export const facturaComprobanteIdSchema = z.object({
   id: prismaCuidSchema,
 });
 
-export type FacturaComprobanteIdInput = z.infer<typeof facturaComprobanteIdSchema>;
-
 export const emitirNotaCreditoFacturaSchema = z.object({
   id: prismaCuidSchema,
   personalId: idPersonalSchema,
 });
 
-export type EmitirNotaCreditoFacturaInput = z.infer<
-  typeof emitirNotaCreditoFacturaSchema
->;
-
 export const convertirComprobanteNoFiscalEnFiscalSchema =
   emitirNotaCreditoFacturaSchema;
-
-export type ConvertirComprobanteNoFiscalEnFiscalInput =
-  EmitirNotaCreditoFacturaInput;
-
-const cobroFacturaPersistirSchema = cobroFacturaEmitirSchema.extend({
-  esCuentaCorriente: z.boolean(),
-  plazoDias: z.union([
-    z.null(),
-    z.coerce.number().int().min(1).max(365),
-  ]),
-});
-
-export const guardarDiasVencimientoFacturaSchema = z.object({
-  id: prismaCuidSchema,
-  diasVencimiento: z.union([
-    z.null(),
-    z.coerce
-      .number()
-      .int()
-      .min(1, "Ingresá los días de vencimiento.")
-      .max(365, "Máximo 365 días."),
-  ]),
-  cobros: z.array(cobroFacturaPersistirSchema).max(50).optional().default([]),
-});
-
-export type GuardarDiasVencimientoFacturaInput = z.infer<
-  typeof guardarDiasVencimientoFacturaSchema
->;
 
 export const registrarCobroComprobanteFacturaSchema = cobroFacturaEmitirSchema.extend({
   id: prismaCuidSchema,
@@ -359,10 +284,6 @@ export const asignarNotaCreditoComoCobroSchema = z.object({
   notaCreditoId: prismaCuidSchema,
   ventaId: prismaCuidSchema,
 });
-
-export type AsignarNotaCreditoComoCobroInput = z.infer<
-  typeof asignarNotaCreditoComoCobroSchema
->;
 
 export const asignarClienteCobroComoCobroSchema = z.object({
   cobroId: prismaCuidSchema,

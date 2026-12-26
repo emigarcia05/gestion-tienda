@@ -1,5 +1,3 @@
-import { ARCA_CONDICION_IVA } from "@/lib/facturaFiscal";
-
 /**
  * SSOT de reglas de elección de punto de venta (consulta en Ptos. Vtas.;
  * la emisión automática se cablea sobre este mismo listado).
@@ -20,9 +18,6 @@ export type PtoVtaRegla = {
   titulo: string;
   resumen: string;
 };
-
-/** Código ARCA 1: cliente RI exige pto. vta. RI. */
-export const PTO_VTA_REGLA_RI_CODIGO = ARCA_CONDICION_IVA.RI;
 
 export const PTO_VTA_REGLA_AMBITO_TITULO: Record<PtoVtaReglaAmbito, string | null> = {
   general: null,

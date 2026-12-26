@@ -3,7 +3,7 @@ import { z } from "zod";
 import { prismaCuidSchema, listaPreciosCodExtSchema } from "@/lib/validations/common";
 
 /** Lista no vacía de `cod_ext` para edición masiva en `proveedores_prod_lista`. */
-export { listaPreciosCodExtListSchema, listaPreciosCodExtSchema } from "@/lib/validations/common";
+export { listaPreciosCodExtListSchema } from "@/lib/validations/common";
 
 function tieneMaxDosDecimales(n: number): boolean {
   return Math.abs(n * 100 - Math.round(n * 100)) < 1e-6;
@@ -50,8 +50,6 @@ export const actualizacionMasivaListaPreciosSchema = z.object({
   pxPromoFijo: pxPromoFijoListaPreciosSchema.optional(),
 });
 
-export type ActualizacionMasivaListaPreciosInput = z.infer<typeof actualizacionMasivaListaPreciosSchema>;
-
 function textoOpcionalListaPrecios(s: string | undefined): string | undefined {
   return s && s.length > 0 ? s : undefined;
 }
@@ -92,8 +90,6 @@ export const variacionPxListaMasivaFiltrosSchema = z
   })
   .superRefine(refineRubroExigeMarca);
 
-export type VariacionPxListaMasivaFiltrosInput = z.infer<typeof variacionPxListaMasivaFiltrosSchema>;
-
 /**
  * Variación masiva de `proveedores_prod_lista.px_lista_proveedor`.
  * Proveedor y variación % obligatorios; marca opcional; rubro opcional solo con marca.
@@ -112,8 +108,6 @@ export const aplicarVariacionPxListaMasivaSchema = z
       .refine(tieneMaxDosDecimales, "La variación admite hasta 2 decimales."),
   })
   .superRefine(refineRubroExigeMarca);
-
-export type AplicarVariacionPxListaMasivaInput = z.infer<typeof aplicarVariacionPxListaMasivaSchema>;
 
 /** Opciones de filtro admitidas en listados de lista de precios (objeto estricto). */
 export const listaPreciosOpcionesFiltroSchema = z
@@ -143,8 +137,6 @@ export type ListaPreciosFiltrosLecturaInput = z.infer<typeof listaPreciosFiltros
 /** Filtros para exportar lista de precios (sin paginación). */
 export const listaPreciosFiltrosExportSchema = listaPreciosFiltrosLecturaSchema.omit({ pagina: true });
 
-export type ListaPreciosFiltrosExportInput = z.infer<typeof listaPreciosFiltrosExportSchema>;
-
 /** Alta manual de un producto en `proveedores_prod_lista` (misma lógica que import CSV). */
 export const crearProductoListaPrecioSchema = z.object({
   idProveedor: prismaCuidSchema,
@@ -170,11 +162,7 @@ export const crearProductoListaPrecioSchema = z.object({
     .transform((s) => (s && s.length > 0 ? s : undefined)),
 });
 
-export type CrearProductoListaPrecioInput = z.infer<typeof crearProductoListaPrecioSchema>;
-
 /** Eliminar un ítem de `proveedores_prod_lista` por `cod_ext`. */
 export const eliminarListaPrecioSchema = z.object({
   codExt: listaPreciosCodExtSchema,
 });
-
-export type EliminarListaPrecioInput = z.infer<typeof eliminarListaPrecioSchema>;

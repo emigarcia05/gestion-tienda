@@ -87,8 +87,3 @@ export function normalizarPtoVentaCodigo(raw: string | number): string | null {
   if (!Number.isFinite(n) || n < 1 || n > 99_999) return null;
   return String(n).padStart(5, "0");
 }
-
-/** Para cruzar con `nro_pto_vta` DUX (entero). */
-export function ptoVentaCodigoANumero(codigo: string): number {
-  return Number.parseInt(codigo, 10);
-}

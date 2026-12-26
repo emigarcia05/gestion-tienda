@@ -44,14 +44,3 @@ export function textoCatalogoParaPrompt(
   const t = item.texto.trim();
   return t || item.nombre.trim();
 }
-
-/** Orden canónico del hub GESTION DISEÑO (preguntas 1–7). */
-export const PROD_IA_DISENO_CATALOGO_KINDS: ProdIaDisenoCatalogoKind[] = [
-  "modo_diseno",
-  "objetivo",
-  "estilos",
-  "luz_natural",
-  "luz_artificial",
-  "combinar",
-  "sup_pintar",
-];

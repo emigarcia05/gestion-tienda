@@ -22,4 +22,3 @@ export const eliminarMktContenidoDriveTipoSchema = z.object({
 
 export type CrearMktContenidoDriveTipoInput = z.infer<typeof crearMktContenidoDriveTipoSchema>;
 export type EditarMktContenidoDriveTipoInput = z.infer<typeof editarMktContenidoDriveTipoSchema>;
-export type EliminarMktContenidoDriveTipoInput = z.infer<typeof eliminarMktContenidoDriveTipoSchema>;

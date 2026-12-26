@@ -71,7 +71,3 @@ export type ActualizarReglaDescuentoListaPrecioInput = z.infer<
 export const eliminarReglaDescuentoListaPrecioSchema = z.object({
   id: prismaIdSchema,
 });
-
-export type EliminarReglaDescuentoListaPrecioInput = z.infer<
-  typeof eliminarReglaDescuentoListaPrecioSchema
->;

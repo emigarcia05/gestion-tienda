@@ -15,31 +15,6 @@ export interface ImageResult {
   errors: string[];
 }
 
-export async function writeSwatchJpeg(
-  outFile: string,
-  hex: string,
-): Promise<void> {
-  const rgb = hexToRgb(hex);
-  if (!rgb) throw new Error(`HEX inválido: ${hex}`);
-
-  const size = ALBA_CONFIG.swatchSize;
-  const frameData = Buffer.alloc(size * size * 4);
-  for (let i = 0; i < size * size; i++) {
-    const o = i * 4;
-    frameData[o] = rgb.r;
-    frameData[o + 1] = rgb.g;
-    frameData[o + 2] = rgb.b;
-    frameData[o + 3] = 255;
-  }
-
-  const encoded = jpeg.encode(
-    { data: frameData, width: size, height: size },
-    ALBA_CONFIG.jpegQuality,
-  );
-  await fs.mkdir(path.dirname(outFile), { recursive: true });
-  await fs.writeFile(outFile, encoded.data);
-}
-
 /**
  * Escribe todas las muestras para colores con código + HEX.
  * onProgress: callback opcional para logs (done, totalConCodigo).

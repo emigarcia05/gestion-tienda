@@ -39,11 +39,6 @@ export const DISCLAIMER_APROXIMACION_CODIGO_P2_NEGRITA =
 export const DISCLAIMER_APROXIMACION_CODIGO_P2_DESPUES =
   ". Por eso, las sugerencias deben tomarse como una guía aproximada. Para apreciar el tono real con total precisión, te recomendamos acercarte a nuestras sucursales y consultar la carta de colores física." as const;
 
-export const DISCLAIMER_APROXIMACION_CODIGO_P2 = `${DISCLAIMER_APROXIMACION_CODIGO_P2_ANTES}${DISCLAIMER_APROXIMACION_CODIGO_P2_NEGRITA}${DISCLAIMER_APROXIMACION_CODIGO_P2_DESPUES}`;
-
-/** Texto completo del bloque (compatibilidad). */
-export const DISCLAIMER_APROXIMACION_CODIGO = `${DISCLAIMER_APROXIMACION_CODIGO_SALUDO} ${DISCLAIMER_APROXIMACION_CODIGO_P1} ${DISCLAIMER_APROXIMACION_CODIGO_P2}`;
-
 export interface LogoTiendaColorPdf {
   dataUrl: string;
   naturalW: number;

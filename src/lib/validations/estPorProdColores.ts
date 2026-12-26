@@ -34,4 +34,3 @@ export const eliminarEstPorProdColorSchema = z.object({
 
 export type CrearEstPorProdColorInput = z.infer<typeof crearEstPorProdColorSchema>;
 export type EditarEstPorProdColorInput = z.infer<typeof editarEstPorProdColorSchema>;
-export type EliminarEstPorProdColorInput = z.infer<typeof eliminarEstPorProdColorSchema>;

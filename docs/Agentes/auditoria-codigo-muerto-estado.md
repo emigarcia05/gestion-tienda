@@ -2,9 +2,9 @@
 
 Plan de recorrido. No es un agente: no va en la tabla de `docs/Agentes/README.md`.
 
-- Siguiente: 158
+- Siguiente: ninguno
 - Total de pasos: 194
-- Hechos: 157
+- Hechos: 194
 - Archivos en el plan: 973
 
 Cada paso queda en pendiente hasta ejecutarse. Al cerrar un paso: estado `hecho`, líneas revisadas (las de abajo, antes de borrar), líneas eliminadas, porcentaje y dudosos.
@@ -170,43 +170,43 @@ Una tanda junta pasos pendientes seguidos hasta la capacidad de `docs/Agentes/au
 155. src/lib (raíz) (6/20) — hecho — 1114 líneas revisadas, 29 eliminadas (2,60%). Dudosos: src/lib/estPorProdTerminacion.ts (archivo del plan ausente)
 156. src/lib (raíz) (7/20) — hecho — 1201 líneas revisadas, 161 eliminadas (13,41%). Dudosos: ninguno
 157. src/lib (raíz) (8/20) — hecho — 1453 líneas revisadas, 84 eliminadas (5,78%). Dudosos: ninguno
-158. src/lib (raíz) (9/20) — pendiente — 7 archivos, 1243 líneas
-159. src/lib (raíz) (10/20) — pendiente — 6 archivos, 1472 líneas
-160. src/lib (raíz) (11/20) — pendiente — 8 archivos, 1349 líneas
-161. src/lib (raíz) (12/20) — pendiente — 1 archivos, 399 líneas
-162. src/lib (raíz) (13/20) — pendiente — 1 archivos, 1394 líneas
-163. src/lib (raíz) (14/20) — pendiente — 12 archivos, 1339 líneas
-164. src/lib (raíz) (15/20) — pendiente — 12 archivos, 951 líneas
-165. src/lib (raíz) (16/20) — pendiente — 12 archivos, 1167 líneas
-166. src/lib (raíz) (17/20) — pendiente — 12 archivos, 867 líneas
-167. src/lib (raíz) (18/20) — pendiente — 12 archivos, 614 líneas
-168. src/lib (raíz) (19/20) — pendiente — 12 archivos, 1228 líneas
-169. src/lib (raíz) (20/20) — pendiente — 7 archivos, 509 líneas
-170. src/lib/arca (1/2) — pendiente — 7 archivos, 1230 líneas
-171. src/lib/arca (2/2) — pendiente — 2 archivos, 458 líneas
-172. src/lib/hooks — pendiente — 6 archivos, 455 líneas
-173. src/lib/validations (1/7) — pendiente — 12 archivos, 554 líneas
-174. src/lib/validations (2/7) — pendiente — 11 archivos, 1296 líneas
-175. src/lib/validations (3/7) — pendiente — 12 archivos, 1164 líneas
-176. src/lib/validations (4/7) — pendiente — 12 archivos, 666 líneas
-177. src/lib/validations (5/7) — pendiente — 12 archivos, 692 líneas
-178. src/lib/validations (6/7) — pendiente — 12 archivos, 833 líneas
-179. src/lib/validations (7/7) — pendiente — 5 archivos, 117 líneas
-180. src/lib/whatsapp — pendiente — 2 archivos, 133 líneas
-181. src/hooks — pendiente — 1 archivos, 70 líneas
-182. src/types — pendiente — 5 archivos, 100 líneas
-183. scripts (1/6) — pendiente — 5 archivos, 308 líneas
-184. scripts (2/6) — pendiente — 1 archivos, 3129 líneas
-185. scripts (3/6) — pendiente — 12 archivos, 832 líneas
-186. scripts (4/6) — pendiente — 12 archivos, 656 líneas
-187. scripts (5/6) — pendiente — 12 archivos, 1325 líneas
-188. scripts (6/6) — pendiente — 1 archivos, 165 líneas
-189. scripts/alba-scraper — pendiente — 5 archivos, 676 líneas
-190. scripts/alba-scraper/src — pendiente — 11 archivos, 1293 líneas
-191. scripts/alba-scraper/output (1/4) — pendiente — 1 archivos, 3183 líneas
-192. scripts/alba-scraper/output (2/4) — pendiente — 1 archivos, 1654 líneas
-193. scripts/alba-scraper/output (3/4) — pendiente — 1 archivos, 3183 líneas
-194. scripts/alba-scraper/output (4/4) — pendiente — 1 archivos, 8 líneas
+158. src/lib (raíz) (9/20) — hecho — 1244 líneas revisadas, 11 eliminadas (0,88%). Dudosos: ninguno
+159. src/lib (raíz) (10/20) — hecho — 1796 líneas revisadas, 375 eliminadas (20,88%). Dudosos: ninguno
+160. src/lib (raíz) (11/20) — hecho — 1512 líneas revisadas, 94 eliminadas (6,22%). Dudosos: src/lib/finAnaMcConfig.ts (archivo del plan ausente)
+161. src/lib (raíz) (12/20) — hecho — 399 líneas revisadas, 399 eliminadas (100,00%). Dudosos: ninguno
+162. src/lib (raíz) (13/20) — hecho — 1634 líneas revisadas, 6 eliminadas (0,37%). Dudosos: ninguno
+163. src/lib (raíz) (14/20) — hecho — 1371 líneas revisadas, 103 eliminadas (7,51%). Dudosos: ninguno
+164. src/lib (raíz) (15/20) — hecho — 826 líneas revisadas, 42 eliminadas (5,08%). Dudosos: ninguno
+165. src/lib (raíz) (16/20) — hecho — 991 líneas revisadas, 63 eliminadas (6,36%). Dudosos: src/lib/parseEstPorProdExcelClient.ts (archivo del plan ausente)
+166. src/lib (raíz) (17/20) — hecho — 881 líneas revisadas, 40 eliminadas (4,54%). Dudosos: ninguno
+167. src/lib (raíz) (18/20) — hecho — 664 líneas revisadas, 22 eliminadas (3,31%). Dudosos: ninguno
+168. src/lib (raíz) (19/20) — hecho — 1280 líneas revisadas, 59 eliminadas (4,61%). Dudosos: ninguno
+169. src/lib (raíz) (20/20) — hecho — 509 líneas revisadas, 10 eliminadas (1,96%). Dudosos: ninguno
+170. src/lib/arca (1/2) — hecho — 1230 líneas revisadas, 30 eliminadas (2,44%). Dudosos: ninguno
+171. src/lib/arca (2/2) — hecho — 458 líneas revisadas, 20 eliminadas (4,37%). Dudosos: ninguno
+172. src/lib/hooks — hecho — 466 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+173. src/lib/validations (1/7) — hecho — 524 líneas revisadas, 70 eliminadas (13,36%). Dudosos: src/lib/validations/comparacionCategorias.ts (archivo del plan ausente)
+174. src/lib/validations (2/7) — hecho — 1204 líneas revisadas, 22 eliminadas (1,83%). Dudosos: src/lib/validations/estPorProd.ts (archivo del plan ausente); src/lib/validations/estPorProdTerminacion.ts (archivo del plan ausente)
+175. src/lib/validations (3/7) — hecho — 1251 líneas revisadas, 102 eliminadas (8,15%). Dudosos: src/lib/validations/finAnaMcConfig.ts (archivo del plan ausente)
+176. src/lib/validations (4/7) — hecho — 796 líneas revisadas, 20 eliminadas (2,51%). Dudosos: ninguno
+177. src/lib/validations (5/7) — hecho — 732 líneas revisadas, 36 eliminadas (4,92%). Dudosos: ninguno
+178. src/lib/validations (6/7) — hecho — 872 líneas revisadas, 119 eliminadas (13,65%). Dudosos: ninguno
+179. src/lib/validations (7/7) — hecho — 141 líneas revisadas, 8 eliminadas (5,67%). Dudosos: ninguno
+180. src/lib/whatsapp — hecho — 158 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+181. src/hooks — hecho — 70 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+182. src/types — hecho — 100 líneas revisadas, 52 eliminadas (52,00%). Dudosos: ninguno
+183. scripts (1/6) — hecho — 308 líneas revisadas, 167 eliminadas (54,22%). Dudosos: ninguno
+184. scripts (2/6) — hecho — 3129 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+185. scripts (3/6) — hecho — 773 líneas revisadas, 267 eliminadas (34,54%). Dudosos: scripts/ensure-comparacion-dto-extra-items.js (archivo del plan ausente)
+186. scripts (4/6) — hecho — 656 líneas revisadas, 175 eliminadas (26,68%). Dudosos: ninguno
+187. scripts (5/6) — hecho — 1325 líneas revisadas, 503 eliminadas (37,96%). Dudosos: ninguno
+188. scripts (6/6) — hecho — 165 líneas revisadas, 165 eliminadas (100,00%). Dudosos: ninguno
+189. scripts/alba-scraper — hecho — 676 líneas revisadas, 0 eliminadas (0,00%). Dudosos: ninguno
+190. scripts/alba-scraper/src — hecho — 1293 líneas revisadas, 37 eliminadas (2,86%). Dudosos: ninguno
+191. scripts/alba-scraper/output (1/4) — hecho — 3183 líneas revisadas, 3183 eliminadas (100,00%). Dudosos: ninguno
+192. scripts/alba-scraper/output (2/4) — hecho — 1654 líneas revisadas, 1654 eliminadas (100,00%). Dudosos: ninguno
+193. scripts/alba-scraper/output (3/4) — hecho — 3183 líneas revisadas, 3183 eliminadas (100,00%). Dudosos: ninguno
+194. scripts/alba-scraper/output (4/4) — hecho — 8 líneas revisadas, 8 eliminadas (100,00%). Dudosos: ninguno
 
 ## Detalle
 
@@ -2749,11 +2749,11 @@ Archivos:
 
 ### 158. src/lib (raíz) (9/20)
 
-- Estado: pendiente
-- Líneas revisadas: 1243
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1244
+- Líneas eliminadas: 11
+- Porcentaje: 0,88
+- Dudosos: ninguno
 
 Archivos:
 
@@ -2767,11 +2767,11 @@ Archivos:
 
 ### 159. src/lib (raíz) (10/20)
 
-- Estado: pendiente
-- Líneas revisadas: 1472
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1796
+- Líneas eliminadas: 375
+- Porcentaje: 20,88
+- Dudosos: ninguno
 
 Archivos:
 
@@ -2784,11 +2784,11 @@ Archivos:
 
 ### 160. src/lib (raíz) (11/20)
 
-- Estado: pendiente
-- Líneas revisadas: 1349
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1512
+- Líneas eliminadas: 94
+- Porcentaje: 6,22
+- Dudosos: src/lib/finAnaMcConfig.ts (archivo del plan ausente)
 
 Archivos:
 
@@ -2803,11 +2803,11 @@ Archivos:
 
 ### 161. src/lib (raíz) (12/20)
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 399
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 399
+- Porcentaje: 100,00
+- Dudosos: ninguno
 
 Archivos:
 
@@ -2815,11 +2815,11 @@ Archivos:
 
 ### 162. src/lib (raíz) (13/20)
 
-- Estado: pendiente
-- Líneas revisadas: 1394
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1634
+- Líneas eliminadas: 6
+- Porcentaje: 0,37
+- Dudosos: ninguno
 
 Archivos:
 
@@ -2827,11 +2827,11 @@ Archivos:
 
 ### 163. src/lib (raíz) (14/20)
 
-- Estado: pendiente
-- Líneas revisadas: 1339
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1371
+- Líneas eliminadas: 103
+- Porcentaje: 7,51
+- Dudosos: ninguno
 
 Archivos:
 
@@ -2850,11 +2850,11 @@ Archivos:
 
 ### 164. src/lib (raíz) (15/20)
 
-- Estado: pendiente
-- Líneas revisadas: 951
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 826
+- Líneas eliminadas: 42
+- Porcentaje: 5,08
+- Dudosos: ninguno
 
 Archivos:
 
@@ -2872,11 +2872,11 @@ Archivos:
 
 ### 165. src/lib (raíz) (16/20)
 
-- Estado: pendiente
-- Líneas revisadas: 1167
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 991
+- Líneas eliminadas: 63
+- Porcentaje: 6,36
+- Dudosos: src/lib/parseEstPorProdExcelClient.ts (archivo del plan ausente)
 
 Archivos:
 
@@ -2895,11 +2895,11 @@ Archivos:
 
 ### 166. src/lib (raíz) (17/20)
 
-- Estado: pendiente
-- Líneas revisadas: 867
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 881
+- Líneas eliminadas: 40
+- Porcentaje: 4,54
+- Dudosos: ninguno
 
 Archivos:
 
@@ -2918,11 +2918,11 @@ Archivos:
 
 ### 167. src/lib (raíz) (18/20)
 
-- Estado: pendiente
-- Líneas revisadas: 614
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 664
+- Líneas eliminadas: 22
+- Porcentaje: 3,31
+- Dudosos: ninguno
 
 Archivos:
 
@@ -2941,11 +2941,11 @@ Archivos:
 
 ### 168. src/lib (raíz) (19/20)
 
-- Estado: pendiente
-- Líneas revisadas: 1228
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1280
+- Líneas eliminadas: 59
+- Porcentaje: 4,61
+- Dudosos: ninguno
 
 Archivos:
 
@@ -2964,11 +2964,11 @@ Archivos:
 
 ### 169. src/lib (raíz) (20/20)
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 509
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 10
+- Porcentaje: 1,96
+- Dudosos: ninguno
 
 Archivos:
 
@@ -2982,11 +2982,11 @@ Archivos:
 
 ### 170. src/lib/arca (1/2)
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 1230
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 30
+- Porcentaje: 2,44
+- Dudosos: ninguno
 
 Archivos:
 
@@ -3000,11 +3000,11 @@ Archivos:
 
 ### 171. src/lib/arca (2/2)
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 458
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 20
+- Porcentaje: 4,37
+- Dudosos: ninguno
 
 Archivos:
 
@@ -3013,11 +3013,11 @@ Archivos:
 
 ### 172. src/lib/hooks
 
-- Estado: pendiente
-- Líneas revisadas: 455
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 466
+- Líneas eliminadas: 0
+- Porcentaje: 0,00
+- Dudosos: ninguno
 
 Archivos:
 
@@ -3030,11 +3030,11 @@ Archivos:
 
 ### 173. src/lib/validations (1/7)
 
-- Estado: pendiente
-- Líneas revisadas: 554
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 524
+- Líneas eliminadas: 70
+- Porcentaje: 13,36
+- Dudosos: src/lib/validations/comparacionCategorias.ts (archivo del plan ausente)
 
 Archivos:
 
@@ -3053,11 +3053,11 @@ Archivos:
 
 ### 174. src/lib/validations (2/7)
 
-- Estado: pendiente
-- Líneas revisadas: 1296
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1204
+- Líneas eliminadas: 22
+- Porcentaje: 1,83
+- Dudosos: src/lib/validations/estPorProd.ts (archivo del plan ausente); src/lib/validations/estPorProdTerminacion.ts (archivo del plan ausente)
 
 Archivos:
 
@@ -3075,11 +3075,11 @@ Archivos:
 
 ### 175. src/lib/validations (3/7)
 
-- Estado: pendiente
-- Líneas revisadas: 1164
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 1251
+- Líneas eliminadas: 102
+- Porcentaje: 8,15
+- Dudosos: src/lib/validations/finAnaMcConfig.ts (archivo del plan ausente)
 
 Archivos:
 
@@ -3098,11 +3098,11 @@ Archivos:
 
 ### 176. src/lib/validations (4/7)
 
-- Estado: pendiente
-- Líneas revisadas: 666
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 796
+- Líneas eliminadas: 20
+- Porcentaje: 2,51
+- Dudosos: ninguno
 
 Archivos:
 
@@ -3121,11 +3121,11 @@ Archivos:
 
 ### 177. src/lib/validations (5/7)
 
-- Estado: pendiente
-- Líneas revisadas: 692
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 732
+- Líneas eliminadas: 36
+- Porcentaje: 4,92
+- Dudosos: ninguno
 
 Archivos:
 
@@ -3144,11 +3144,11 @@ Archivos:
 
 ### 178. src/lib/validations (6/7)
 
-- Estado: pendiente
-- Líneas revisadas: 833
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 872
+- Líneas eliminadas: 119
+- Porcentaje: 13,65
+- Dudosos: ninguno
 
 Archivos:
 
@@ -3167,11 +3167,11 @@ Archivos:
 
 ### 179. src/lib/validations (7/7)
 
-- Estado: pendiente
-- Líneas revisadas: 117
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 141
+- Líneas eliminadas: 8
+- Porcentaje: 5,67
+- Dudosos: ninguno
 
 Archivos:
 
@@ -3183,11 +3183,11 @@ Archivos:
 
 ### 180. src/lib/whatsapp
 
-- Estado: pendiente
-- Líneas revisadas: 133
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 158
+- Líneas eliminadas: 0
+- Porcentaje: 0,00
+- Dudosos: ninguno
 
 Archivos:
 
@@ -3196,11 +3196,11 @@ Archivos:
 
 ### 181. src/hooks
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 70
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 0
+- Porcentaje: 0,00
+- Dudosos: ninguno
 
 Archivos:
 
@@ -3208,11 +3208,11 @@ Archivos:
 
 ### 182. src/types
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 100
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 52
+- Porcentaje: 52,00
+- Dudosos: ninguno
 
 Archivos:
 
@@ -3224,11 +3224,11 @@ Archivos:
 
 ### 183. scripts (1/6)
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 308
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 167
+- Porcentaje: 54,22
+- Dudosos: ninguno
 
 Archivos:
 
@@ -3240,11 +3240,11 @@ Archivos:
 
 ### 184. scripts (2/6)
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 3129
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 0
+- Porcentaje: 0,00
+- Dudosos: ninguno
 
 Archivos:
 
@@ -3252,11 +3252,11 @@ Archivos:
 
 ### 185. scripts (3/6)
 
-- Estado: pendiente
-- Líneas revisadas: 832
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Estado: hecho
+- Líneas revisadas: 773
+- Líneas eliminadas: 267
+- Porcentaje: 34,54
+- Dudosos: scripts/ensure-comparacion-dto-extra-items.js (archivo del plan ausente)
 
 Archivos:
 
@@ -3275,11 +3275,11 @@ Archivos:
 
 ### 186. scripts (4/6)
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 656
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 175
+- Porcentaje: 26,68
+- Dudosos: ninguno
 
 Archivos:
 
@@ -3298,11 +3298,11 @@ Archivos:
 
 ### 187. scripts (5/6)
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 1325
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 503
+- Porcentaje: 37,96
+- Dudosos: ninguno
 
 Archivos:
 
@@ -3321,11 +3321,11 @@ Archivos:
 
 ### 188. scripts (6/6)
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 165
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 165
+- Porcentaje: 100,00
+- Dudosos: ninguno
 
 Archivos:
 
@@ -3333,11 +3333,11 @@ Archivos:
 
 ### 189. scripts/alba-scraper
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 676
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 0
+- Porcentaje: 0,00
+- Dudosos: ninguno
 
 Archivos:
 
@@ -3349,11 +3349,11 @@ Archivos:
 
 ### 190. scripts/alba-scraper/src
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 1293
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 37
+- Porcentaje: 2,86
+- Dudosos: ninguno
 
 Archivos:
 
@@ -3371,11 +3371,11 @@ Archivos:
 
 ### 191. scripts/alba-scraper/output (1/4)
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 3183
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 3183
+- Porcentaje: 100,00
+- Dudosos: ninguno
 
 Archivos:
 
@@ -3383,11 +3383,11 @@ Archivos:
 
 ### 192. scripts/alba-scraper/output (2/4)
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 1654
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 1654
+- Porcentaje: 100,00
+- Dudosos: ninguno
 
 Archivos:
 
@@ -3395,11 +3395,11 @@ Archivos:
 
 ### 193. scripts/alba-scraper/output (3/4)
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 3183
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 3183
+- Porcentaje: 100,00
+- Dudosos: ninguno
 
 Archivos:
 
@@ -3407,11 +3407,11 @@ Archivos:
 
 ### 194. scripts/alba-scraper/output (4/4)
 
-- Estado: pendiente
+- Estado: hecho
 - Líneas revisadas: 8
-- Líneas eliminadas: —
-- Porcentaje: —
-- Dudosos: —
+- Líneas eliminadas: 8
+- Porcentaje: 100,00
+- Dudosos: ninguno
 
 Archivos:
 

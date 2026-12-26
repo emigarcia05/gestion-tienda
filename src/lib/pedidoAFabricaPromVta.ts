@@ -147,26 +147,6 @@ export function redondearPromVtaUnDecimal(n: number): number {
 }
 
 /**
- * Stock actual expresado en días hábiles de venta: stock / prom. vta. diario.
- * `null` si no hay promedio positivo.
- */
-export function calcularStockEnDiasPedidoAFabrica(
-  stockActual: number | null | undefined,
-  promVta: number | null | undefined
-): number | null {
-  if (
-    stockActual == null ||
-    promVta == null ||
-    !Number.isFinite(stockActual) ||
-    !Number.isFinite(promVta) ||
-    promVta <= 0
-  ) {
-    return null;
-  }
-  return Math.round(stockActual / promVta);
-}
-
-/**
  * Stock proyectado al llegar el pedido: stock − (días hábiles hasta la llegada × prom).
  * No requiere **TIEMPO STOCKEO**. `null` si no hay stock numérico.
  */
@@ -212,17 +192,6 @@ export function esStockQuebradoPedidoAFabrica(
     stockHastaLlegada != null &&
     Number.isFinite(stockHastaLlegada) &&
     stockHastaLlegada <= 0
-  );
-}
-
-/** Cant. sugerida calculada &gt; 0 (requiere TIEMPO STOCKEO). */
-export function tienePedidoSugeridoPedidoAFabrica(
-  cantSugerida: number | null | undefined
-): boolean {
-  return (
-    cantSugerida != null &&
-    Number.isFinite(cantSugerida) &&
-    cantSugerida > 0
   );
 }
 

@@ -1,6 +1,4 @@
 import {
-  buscarPagoPorId,
-  etiquetaPagoDesdeItem,
   filtrarPagosMargenContribucion,
   type FinAnaCosFinaPagoItem,
   type FormaPagoMargenContribucion,
@@ -27,20 +25,6 @@ export const FIN_ANA_MC_FORMULA_PARAMS_DEFAULT: ParametrosFormulaMargenContribuc
   };
 
 export type { FormaPagoMargenContribucion } from "@/lib/finAnaCosFinaPagos";
-
-export function idsFormasPagoMargenContribucion(
-  pagos: FinAnaCosFinaPagoItem[]
-): FormaPagoMargenContribucion[] {
-  return filtrarPagosMargenContribucion(pagos).map((p) => p.id);
-}
-
-export function etiquetaFormaPagoMargenContribucion(
-  formaPagoId: FormaPagoMargenContribucion,
-  pagos: FinAnaCosFinaPagoItem[]
-): string {
-  const item = buscarPagoPorId(pagos, formaPagoId);
-  return item ? etiquetaPagoDesdeItem(item) : formaPagoId;
-}
 
 /** Filas de datos de la grilla. */
 export const FIN_ANA_MC_FILAS_DATO = [
@@ -97,26 +81,6 @@ export const FIN_ANA_MC_SECCIONES: readonly SeccionMargenContribucion[] = [
   },
 ];
 
-/** @deprecated Preferir `FIN_ANA_MC_SECCIONES`. Layout plano legacy. */
-export type FilaMargenContribucionLayout =
-  | { tipo: "dato"; id: FilaMargenContribucionDatoId }
-  | { tipo: "subtotal"; id: "SUBTOTAL_COSTOS" }
-  | { tipo: "espacio"; id: "SEPARACION" };
-
-/** @deprecated Preferir `FIN_ANA_MC_SECCIONES`. */
-export const FIN_ANA_MC_LAYOUT: FilaMargenContribucionLayout[] = [
-  { tipo: "dato", id: "PX_LISTA" },
-  { tipo: "dato", id: "DESCUENTO" },
-  { tipo: "dato", id: "PX_VENTA" },
-  { tipo: "espacio", id: "SEPARACION" },
-  { tipo: "dato", id: "IVA" },
-  { tipo: "dato", id: "IIBB" },
-  { tipo: "dato", id: "CX_MERCADERIA" },
-  { tipo: "dato", id: "CX_FINANCIERO" },
-  { tipo: "dato", id: "MC" },
-  { tipo: "dato", id: "MC_PONDERADO" },
-];
-
 const ETIQUETAS_FILA: Record<FilaMargenContribucionDatoId, string> = {
   PX_LISTA: "PX LISTA",
   DESCUENTO: "DESCUENTO",
@@ -136,64 +100,12 @@ export function etiquetaFilaMargenContribucion(id: FilaMargenContribucionDatoId)
   return ETIQUETAS_FILA[id];
 }
 
-function fmtAlicuotaAyuda(valor: number): string {
-  return valor.toLocaleString("es-AR", {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 4,
-  });
-}
-
-/** Fórmulas de ayuda (UI) para filas de COSTOS y MARGEN. */
-export function ayudaFormulaFilaMargenContribucion(
-  id: FilaMargenContribucionDatoId,
-  params: ParametrosFormulaMargenContribucion = FIN_ANA_MC_FORMULA_PARAMS_DEFAULT
-): string | null {
-  const iva = fmtAlicuotaAyuda(params.ivaAlicuota);
-  const iibb = fmtAlicuotaAyuda(params.iibbAlicuota);
-  const mapa: Partial<Record<FilaMargenContribucionDatoId, string>> = {
-    IVA: `(Px. Vta. sin IVA × ${iva}) / Px. Vta. C/ IVA`,
-    IIBB: `(Px. Vta. sin IVA × ${iibb}) / Px. Vta. C/ IVA`,
-    IMPUESTOS: `IIBB = (Px. Vta. sin IVA × ${iibb}) / Px. Vta. C/ IVA | IVA = (Px. Vta. sin IVA × ${iva}) / Px. Vta. C/ IVA`,
-    CX_MERCADERIA:
-      "((Px. Lista sin IVA) / (1 + porc. utilidad % / 100)) / Px. Vta. C/ IVA",
-    CX_FINANCIERO:
-      "FACTURA A → CX TOTAL S/ IVA; FACTURA C → CX TOTAL C/ IVA (catálogo terminal × pago).",
-    MC: "1 − (IVA + IIBB + CX MERCADERÍA + CX FINANCIERO)",
-    MC_PONDERADO: "M.C × Px. Venta C/ IVA",
-    MC_MEZCLA:
-      "(Ventas con IVA × M.C. con IVA) + (Ventas sin IVA × M.C. sin IVA)",
-    MC_FINAL: "Promedio del M.C. PONDERADO de las formas de pago visibles",
-  };
-  return mapa[id] ?? null;
-}
-
 /** Descuento editable por columna (forma de pago). */
 export function esFilaDescuentoPorFormaPagoMargenContribucion(
   id: FilaMargenContribucionDatoId
 ): boolean {
   return id === "DESCUENTO";
 }
-
-export function crearDescuentoPctPorFormaPagoVacios(
-  formasPago: readonly FormaPagoMargenContribucion[] = []
-): Record<FormaPagoMargenContribucion, number> {
-  const map = {} as Record<FormaPagoMargenContribucion, number>;
-  for (const forma of formasPago) {
-    map[forma] = 0;
-  }
-  return map;
-}
-
-export function esFilaPorFormaPagoMargenContribucion(id: FilaMargenContribucionDatoId): boolean {
-  return id === "CX_FINANCIERO" || id === "MC" || id === "MC_PONDERADO";
-}
-
-/**
- * PX LISTA de referencia del simulador (fallback si aún no hay fila en BD).
- * Preferir `ParametrosFormulaMargenContribucion.pxListaCIva` desde `fin_ana_mc_formulas`.
- */
-export const FIN_ANA_MC_PX_LISTA_ESTIMADO_PORC_UTILIDAD =
-  FIN_ANA_MC_FORMULA_DEFAULTS.PX_LISTA_C_IVA.valor;
 
 /** Rango del descuento % por forma de pago (entero, puede ser negativo). */
 export const FIN_ANA_MC_DESCUENTO_MIN = -100;
@@ -204,36 +116,11 @@ export type TipoComprobanteVentaMargenContribucion =
   | "FACTURA_A"
   | "FACTURA_C";
 
-export const FIN_ANA_MC_TIPOS_COMPROBANTE: TipoComprobanteVentaMargenContribucion[] = [
-  "FACTURA_A",
-  "FACTURA_C",
-];
-
-const ETIQUETAS_TIPO_COMPROBANTE: Record<
-  TipoComprobanteVentaMargenContribucion,
-  string
-> = {
-  FACTURA_A: "FACTURA A",
-  FACTURA_C: "FACTURA C",
-};
-
-export function etiquetaTipoComprobanteVentaMargenContribucion(
-  tipo: TipoComprobanteVentaMargenContribucion
-): string {
-  return ETIQUETAS_TIPO_COMPROBANTE[tipo];
-}
-
 /** Escenarios que muestra la UI: FACTURA A = CON IVA (resta IVA + IIBB), FACTURA C = SIN IVA. */
 const ETIQUETAS_ESCENARIO_IVA: Record<TipoComprobanteVentaMargenContribucion, string> = {
   FACTURA_A: "CON IVA",
   FACTURA_C: "SIN IVA",
 };
-
-export function etiquetaEscenarioIvaMargenContribucion(
-  tipo: TipoComprobanteVentaMargenContribucion
-): string {
-  return ETIQUETAS_ESCENARIO_IVA[tipo];
-}
 
 /** Rótulo de las celdas de dos escenarios (`fmtParEscenariosMargenContribucion`). */
 export const ETIQUETA_PAR_ESCENARIOS_MC = `${ETIQUETAS_ESCENARIO_IVA.FACTURA_A} | ${ETIQUETAS_ESCENARIO_IVA.FACTURA_C}`;
@@ -262,12 +149,6 @@ export function aplicaImpuestosComprobanteMargenContribucion(
   }
 }
 
-/** @deprecated Usar `FilaMargenContribucionDatoId`. */
-export type FilaMargenContribucionId = FilaMargenContribucionDatoId;
-
-/** @deprecated Usar `FIN_ANA_MC_LAYOUT`. */
-export const FIN_ANA_MC_FILAS = FIN_ANA_MC_FILAS_DATO;
-
 /** Precio neto sin IVA desde precio con IVA incluido. */
 export function netoSinIvaMargenContribucion(
   precioConIva: number,
@@ -290,9 +171,6 @@ export function pxVentaMargenContribucion(
   const factor = 1 + descuentoPct / 100;
   return Math.round(pxLista * Math.max(0, factor));
 }
-
-/** @deprecated Usar `pxVentaMargenContribucion`. */
-export const precioVentaMargenContribucion = pxVentaMargenContribucion;
 
 /**
  * Ratio IVA sobre PX VENTA C/ IVA: `(PX VTA S/ IVA × alícuota) / PX VTA C/ IVA`.
@@ -361,35 +239,6 @@ export function cxMercaderiaRatioMargenContribucion(
   return cxPesos / pxVenta;
 }
 
-/** @deprecated Usar `cxMercaderiaPesosDesdePorcUtilidadMargenContribucion`. */
-export function cxMercaderiaDesdePorcUtilidadMargenContribucion(
-  pxLista: number,
-  porcUtilidadPct: number,
-  params: ParametrosFormulaMargenContribucion = FIN_ANA_MC_FORMULA_PARAMS_DEFAULT
-): number | null {
-  const pesos = cxMercaderiaPesosDesdePorcUtilidadMargenContribucion(
-    pxLista,
-    porcUtilidadPct,
-    params
-  );
-  return pesos == null ? null : Math.round(pesos);
-}
-
-/**
- * @deprecated Usar `cxMercaderiaRatioMargenContribucion`.
- */
-export function cxMercaderiaMargenContribucion(
-  precioVenta: number,
-  porcUtilidadPct: number,
-  params: ParametrosFormulaMargenContribucion = FIN_ANA_MC_FORMULA_PARAMS_DEFAULT
-): number | null {
-  return cxMercaderiaDesdePorcUtilidadMargenContribucion(
-    precioVenta,
-    porcUtilidadPct,
-    params
-  );
-}
-
 export type InputsMargenContribucion = {
   pxLista: number;
   descuentoPct: number;
@@ -436,15 +285,6 @@ export function calcularValoresMargenContribucion(
 export function cxFinancieroRatioMargenContribucion(cxFinPct: number): number {
   if (!(cxFinPct > 0)) return 0;
   return cxFinPct / 100;
-}
-
-/** @deprecated Usar `cxFinancieroRatioMargenContribucion` (ya no se expresa en pesos). */
-export function cxFinancieroPesosMargenContribucion(
-  pxVenta: number,
-  cxFinPct: number
-): number {
-  if (!(pxVenta > 0) || !(cxFinPct > 0)) return 0;
-  return Math.round(pxVenta * (cxFinPct / 100));
 }
 
 /**
@@ -497,14 +337,6 @@ export function sumaCostosRatioMargenContribucionPorFormaPago(
   if (calculados.cxMercaderia == null) return null;
   const cxFin = cxFinancieroRatioMargenContribucion(cxFinPct);
   return calculados.iva + calculados.iibb + calculados.cxMercaderia + cxFin;
-}
-
-/** @deprecated Usar `sumaCostosRatioMargenContribucionPorFormaPago`. */
-export function subtotalCostosMargenContribucionPorFormaPago(
-  calculados: ValoresCalculadosMargenContribucion,
-  cxFinPct: number
-): number | null {
-  return sumaCostosRatioMargenContribucionPorFormaPago(calculados, cxFinPct);
 }
 
 /** M.C (ratio) = 1 − suma de costos. */
@@ -829,132 +661,6 @@ export type PuntoMcVsPorcUtilidad = {
   /** Valor del eje Y en % de visualización (M.C ratio×100 o M.C PONDERADO base-100). */
   mcPct: number | null;
 };
-
-export type MetricaGraficoMcMargenContribucion =
-  | "CX_MERCADERIA"
-  | "CX_FINANCIERO"
-  | "MC"
-  | "MC_PONDERADO";
-
-export const FIN_ANA_MC_METRICAS_GRAFICO = [
-  "CX_MERCADERIA",
-  "CX_FINANCIERO",
-  "MC",
-  "MC_PONDERADO",
-] as const satisfies readonly MetricaGraficoMcMargenContribucion[];
-
-/** Métrica con la que arranca el gráfico y a la que vuelve Limpiar. No se persiste. */
-export const METRICA_GRAFICO_MC_INICIAL: MetricaGraficoMcMargenContribucion =
-  "MC_PONDERADO";
-
-export const ETIQUETA_METRICA_GRAFICO_MC: Record<
-  MetricaGraficoMcMargenContribucion,
-  string
-> = {
-  CX_MERCADERIA: "CX MERCADERÍA",
-  CX_FINANCIERO: "CX FINANCIERO",
-  MC: "M.C",
-  MC_PONDERADO: "M.C. NETO",
-};
-
-/** Etiqueta corta para cabecera de columna en checklist del gráfico. */
-export const ETIQUETA_CORTA_METRICA_GRAFICO_MC: Record<
-  MetricaGraficoMcMargenContribucion,
-  string
-> = {
-  CX_MERCADERIA: "CX MERC.",
-  CX_FINANCIERO: "CX FIN.",
-  MC: "M.C",
-  MC_PONDERADO: "M.C. NETO",
-};
-
-function valorYGraficoMcMargenContribucion(
-  calculados: ValoresCalculadosMargenContribucion,
-  cxFinPct: number,
-  metrica: MetricaGraficoMcMargenContribucion
-): number | null {
-  switch (metrica) {
-    case "CX_MERCADERIA":
-      if (calculados.cxMercaderia == null) return null;
-      return calculados.cxMercaderia * 100;
-    case "CX_FINANCIERO":
-      return cxFinancieroRatioMargenContribucion(cxFinPct) * 100;
-    case "MC_PONDERADO":
-      return mcPonderadoMargenContribucionPorFormaPago(calculados, cxFinPct);
-    case "MC":
-    default: {
-      const mc = mcMargenContribucionPorFormaPago(calculados, cxFinPct);
-      return mc == null ? null : mc * 100;
-    }
-  }
-}
-
-/**
- * Serie de la métrica elegida variando PORC. UTILIDAD en [min, max].
- * Usa descuento / CX / tipo / fórmulas actuales.
- */
-export function serieMcVsPorcUtilidadMargenContribucion(params: {
-  pxLista: number;
-  descuentoPct: number;
-  cxFinPct: number;
-  tipoComprobante: TipoComprobanteVentaMargenContribucion;
-  formulas: ParametrosFormulaMargenContribucion;
-  metrica?: MetricaGraficoMcMargenContribucion;
-  porcMin?: number;
-  porcMax?: number;
-  step?: number;
-}): PuntoMcVsPorcUtilidad[] {
-  const porcMin = params.porcMin ?? MC_GRAFICO_PORC_UTILIDAD_MIN;
-  const porcMax = params.porcMax ?? MC_GRAFICO_PORC_UTILIDAD_MAX;
-  const step = params.step ?? MC_GRAFICO_PORC_UTILIDAD_STEP;
-  const metrica = params.metrica ?? "MC";
-  const puntos: PuntoMcVsPorcUtilidad[] = [];
-
-  for (let porc = porcMin; porc <= porcMax + 1e-9; porc += step) {
-    const porcUtilidadPct = Math.round(porc * 100) / 100;
-    const calculados = calcularValoresMargenContribucion({
-      pxLista: params.pxLista,
-      descuentoPct: params.descuentoPct,
-      porcUtilidadPct,
-      tipoComprobante: params.tipoComprobante,
-      formulas: params.formulas,
-    });
-    puntos.push({
-      porcUtilidadPct,
-      mcPct: valorYGraficoMcMargenContribucion(
-        calculados,
-        params.cxFinPct,
-        metrica
-      ),
-    });
-  }
-
-  return puntos;
-}
-
-/** Valor Y (%) en un PORC. UTILIDAD puntual (misma lógica que la serie). */
-export function mcPctEnPorcUtilidadMargenContribucion(params: {
-  pxLista: number;
-  descuentoPct: number;
-  cxFinPct: number;
-  tipoComprobante: TipoComprobanteVentaMargenContribucion;
-  formulas: ParametrosFormulaMargenContribucion;
-  porcUtilidadPct: number;
-  metrica?: MetricaGraficoMcMargenContribucion;
-}): number | null {
-  const calculados = calcularValoresMargenContribucion({
-    pxLista: params.pxLista,
-    descuentoPct: params.descuentoPct,
-    porcUtilidadPct: params.porcUtilidadPct,
-    tipoComprobante: params.tipoComprobante,
-    formulas: params.formulas,
-  });
-  return valorYGraficoMcMargenContribucion(
-    calculados,
-    params.cxFinPct,
-    params.metrica ?? "MC"
-  );
-}
 
 /** M.C. ponderado (mezcla con IVA / sin IVA) en un PORC. UTILIDAD. */
 export function mcPonderadoEnPorcUtilidadMargenContribucion(params: {

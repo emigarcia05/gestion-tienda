@@ -2,7 +2,7 @@ import "server-only";
 
 import nodeProcess from "node:process";
 import { z } from "zod";
-import { cnDesdeCertPem, cuitDesdeCertPem } from "@/lib/arca/cms";
+import { cuitDesdeCertPem } from "@/lib/arca/cms";
 import { ARCA_CUIT_CONSTANCIA, esCuitValido, type ArcaAmbiente } from "@/lib/facturaFiscal";
 
 const ambienteSchema = z.enum(["homo", "prod"]);
@@ -296,13 +296,6 @@ export function leerArcaEnvPorCuit(cuitRaw: string): ArcaEnvConfig | { error: st
     keyPassphrase: pems.keyPassphrase,
     timeoutMs: parseTimeoutMs(),
   };
-}
-
-/** Alias CN del certificado del emisor (para errores/logs; no es el PEM). */
-export function aliasCertArcaPorCuit(cuitRaw: string): string | null {
-  const env = leerArcaEnvPorCuit(cuitRaw);
-  if ("error" in env) return null;
-  return cnDesdeCertPem(env.certPem);
 }
 
 /** CUIT con el que se autentica la constancia (clientes). Override `ARCA_CONSTANCIA_CUIT`. */

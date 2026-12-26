@@ -11,8 +11,6 @@ export const PRESENTACIONES_LISTA_PRECIOS_PDF = [
   "20 L",
 ] as const;
 
-export type PresentacionListaPreciosPdf = (typeof PRESENTACIONES_LISTA_PRECIOS_PDF)[number];
-
 export interface FilaPdfMatrizNormalizada {
   descripcionBase: string;
   presentacion: string;
@@ -69,9 +67,6 @@ export function buildDescripcionExport(descripcionBase: string, presentacion: st
   const pres = normalizarPresentacion(presentacion);
   return `${base} ${pres}`.replace(/\s+/g, " ").trim();
 }
-
-/** Marcador del proveedor en PDF (sin precio / no aplica); se ignora en celdas y descripciones. */
-export const SIMBOLO_IGNORAR_PDF_MATRIZ = "▲";
 
 /** Quita ▲ y normaliza espacios en texto extraído del PDF. */
 export function limpiarTextoPdfMatriz(raw: string): string {

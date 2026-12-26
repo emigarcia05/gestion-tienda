@@ -33,12 +33,6 @@ export type ParametrosFormulaMargenContribucion = {
   ivaFactor: number;
 };
 
-export function esFinAnaMcFormulaCodigo(
-  value: string
-): value is FinAnaMcFormulaCodigo {
-  return (FIN_ANA_MC_FORMULA_CODIGOS as readonly string[]).includes(value);
-}
-
 export function resolverParametrosFormulaMargenContribucion(
   items: readonly FinAnaMcFormulaItem[]
 ): ParametrosFormulaMargenContribucion {

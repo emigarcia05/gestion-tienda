@@ -2,18 +2,6 @@
 
 export type Temperatura = "Frío" | "Cálido" | "Neutro";
 
-export type NivelEscala =
-  | "Muy Bajo"
-  | "Bajo"
-  | "Medio"
-  | "Alto"
-  | "Muy Alto"
-  | "Muy Baja"
-  | "Baja"
-  | "Media"
-  | "Alta"
-  | "Muy Alta";
-
 export interface WallEnrichment {
   url: string;
   colorId: string;

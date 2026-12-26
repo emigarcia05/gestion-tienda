@@ -3,8 +3,6 @@
  * PX. LISTA se trata como precio final al cliente (IVA incluido en A/B).
  */
 
-import { parseIsoYmdParts } from "@/lib/fechaArgentina";
-
 export const ARCA_SERVICIO_WSFE = "wsfe" as const;
 /** WSAA id del WS Constancia de Inscripción (ex padrón A5). */
 export const ARCA_SERVICIO_CONSTANCIA = "ws_sr_constancia_inscripcion" as const;
@@ -146,9 +144,6 @@ export const LEYENDA_TRANSPARENCIA_FISCAL =
   "Régimen de Transparencia Fiscal al Consumidor (Ley 27.743)";
 
 export const ARCA_ALICUOTA_IVA_DEFAULT = 21;
-
-/** Tope CF sin identificar (DocTipo 99 / DocNro 0). Ajustable por ENV. */
-export const ARCA_CF_MAX_SIN_DOC_DEFAULT = 10_000_000;
 
 export type ArcaLetra = "A" | "B" | "C";
 
@@ -545,10 +540,4 @@ export function receptorFiscalParaEmitir(opts: {
     };
   }
   return { ...RECEPTOR_FISCAL_CONSUMIDOR_FINAL };
-}
-
-export function validarFechaCbteIso(fechaIso: string): string | null {
-  const p = parseIsoYmdParts(fechaIso);
-  if (!p) return "Fecha de comprobante inválida.";
-  return null;
 }

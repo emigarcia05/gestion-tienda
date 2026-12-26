@@ -45,9 +45,6 @@ export function parseFiltroPedidoValor(pedido: string | undefined): FiltroPedido
 /** Mínimo de caracteres de búsqueda para contar como segundo filtro en Pedido Urgente. */
 export const MIN_CARACTERES_BUSQUEDA_PEDIDO_URGENTE = 3;
 
-export const MENSAJE_SIN_SUCURSAL_PEDIDO_URGENTE =
-  "Seleccioná una sucursal para ver los productos.";
-
 export const MENSAJE_SIN_USUARIO_PEDIDO_MERCADERIA =
   "Seleccioná un usuario en el slidenav.";
 
@@ -63,14 +60,4 @@ export function hayFiltroExtraPedidoUrgente(params: {
   if ((params.proveedor ?? "").trim()) return true;
   if ((params.pedido ?? "").trim()) return true;
   return (params.q ?? "").trim().length >= MIN_CARACTERES_BUSQUEDA_PEDIDO_URGENTE;
-}
-
-/** Parsea el query param "tipo" (valores separados por coma) a array de TipoPedido. */
-export function parseTiposParam(param: string): TipoPedido[] {
-  if (!param?.trim()) return [];
-  const valid = new Set(TIPOS_PEDIDO);
-  return param
-    .split(",")
-    .map((s) => s.trim().toUpperCase())
-    .filter((v): v is TipoPedido => valid.has(v as TipoPedido));
 }

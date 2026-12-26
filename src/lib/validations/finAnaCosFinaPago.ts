@@ -23,7 +23,6 @@ export const eliminarCobrosMetodoSchema = z.object({
 
 export type CrearCobrosMetodoInput = z.infer<typeof crearCobrosMetodoSchema>;
 export type EditarCobrosMetodoInput = z.infer<typeof editarCobrosMetodoSchema>;
-export type EliminarCobrosMetodoInput = z.infer<typeof eliminarCobrosMetodoSchema>;
 
 const nombreFinAnaCosFinaPagoSchema = z
   .string()
@@ -122,4 +121,3 @@ export const eliminarFinAnaCosFinaPagoSchema = z.object({
 
 export type CrearFinAnaCosFinaPagoInput = z.infer<typeof crearFinAnaCosFinaPagoSchema>;
 export type EditarFinAnaCosFinaPagoInput = z.infer<typeof editarFinAnaCosFinaPagoSchema>;
-export type EliminarFinAnaCosFinaPagoInput = z.infer<typeof eliminarFinAnaCosFinaPagoSchema>;

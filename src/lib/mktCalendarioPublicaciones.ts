@@ -70,11 +70,6 @@ export function lunesDeSemanaIsoYmdArgentina(isoYmd: string): string {
   return addDaysToIsoYmdArgentina(isoYmd, -offsetDesdeLunes);
 }
 
-/** Lunes de la semana actual en Argentina. */
-export function lunesSemanaActualArgentina(ahora: Date = new Date()): string {
-  return lunesDeSemanaIsoYmdArgentina(dateToIsoYmdArgentina(ahora));
-}
-
 /** Mes/año civiles de “hoy” en Argentina. */
 export function mesAnioActualArgentina(ahora: Date = new Date()): MktCalendarioMesAnio {
   const partes = partesIsoYmd(dateToIsoYmdArgentina(ahora));

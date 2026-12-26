@@ -34,6 +34,3 @@ export type CrearProdIaDisenoCatalogoNombreInput = z.infer<
 export type EditarProdIaDisenoCatalogoNombreInput = z.infer<
   typeof editarProdIaDisenoCatalogoNombreSchema
 >;
-export type EliminarProdIaDisenoCatalogoNombreInput = z.infer<
-  typeof eliminarProdIaDisenoCatalogoNombreSchema
->;

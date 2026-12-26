@@ -179,12 +179,3 @@ export function describirFormatoCod(formato: string): string {
     })
     .join(", ");
 }
-
-/** Máscara a partir de un código de ejemplo (letras → L, dígitos → N); no detecta texto fijo. */
-export function inferirFormatoCodDesdeEjemplo(codigo: string): string {
-  return codigo
-    .trim()
-    .toUpperCase()
-    .replace(/[A-Z]/g, "L")
-    .replace(/[0-9]/g, "N");
-}

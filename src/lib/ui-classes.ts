@@ -61,13 +61,6 @@ export const ICON_WARNING_INTERACTIVE_CLASS =
 export const CALLOUT_WARNING_CLASS =
   "rounded-md border border-accent2/40 bg-accent2/10 px-3 py-2 text-xs text-foreground";
 
-/** Badges del resumen numérico en ImportarListaPreciosModal (ResultStat). */
-export const IMPORT_STAT_BADGE_CLASSES = {
-  created: BADGE_SUCCESS_TINT_CLASS,
-  updated: "bg-accent text-accent-foreground border-border",
-  removed: "bg-accent2/10 text-accent2 border-accent2/20",
-} as const;
-
 /**
  * Botón de **solo ícono** (o texto mínimo tipo +/−) en **celdas de tabla de gestión**.
  * **Obligatorio:** `variant="ghost"` + `size="icon"` + esta clase (anula el hover ghost).
@@ -105,10 +98,6 @@ export const HEADER_ACCIONES_MENU_CLASS = "header-acciones-menu relative shrink-
 export const HEADER_ACCIONES_MENU_OPEN_CLASS = "z-[90]";
 
 export const HEADER_ACCIONES_TRIGGER_CLASS = "header-acciones-trigger";
-
-/** NOTIFICACIONES sin ítems: fondo `--sidebar` (igual que el header). */
-export const HEADER_NOTIFICACIONES_TRIGGER_VACIO_CLASS =
-  "header-notificaciones-trigger--vacio";
 
 export const HEADER_ACCIONES_PANEL_CLASS = [
   "header-acciones-panel pointer-events-none invisible absolute right-0 top-full z-[90] pt-1",
@@ -164,10 +153,6 @@ export const BALANCE_MODAL_TD_HISTORIAL_CLASS =
 export const BALANCE_MODAL_BOTON_HISTORIAL_CLASS =
   `${TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS} !h-7 !w-7 min-h-7 min-w-7 shrink-0 !p-0 [&_svg]:size-3.5`;
 
-/** Tooltip estándar: historial por rubro usa el gasto final de mayor monto en ese rubro. */
-export const BALANCE_MODAL_HISTORIAL_RUBRO_TITLE =
-  "Evolución mensual del gasto con mayor impacto en este rubro";
-
 /**
  * Micro-etiqueta MAYÚSCULAS en modales (misma tipografía que `ModalMicroLabel`).
  * Preferir el componente `ModalMicroLabel`; usar esta constante solo en `<label>` compuestos.
@@ -212,9 +197,6 @@ export const TYPEAHEAD_LISTBOX_PANEL_HEIGHT_CLASS = "h-72";
  */
 export const TYPEAHEAD_LISTBOX_PANEL_WIDER_THAN_INPUT_CLASS =
   "min-w-full w-[28rem] max-w-[min(28rem,calc(100vw-4rem))]";
-
-/** Panel del mismo ancho que el input (`left-0 right-0`). */
-export const TYPEAHEAD_LISTBOX_PANEL_MATCH_INPUT_WIDTH_CLASS = "right-0";
 
 /**
  * Panel de productos en Factura · Crear: ocupa desde debajo del input
@@ -269,23 +251,6 @@ export const TYPEAHEAD_LISTBOX_OPTION_ROW_CLIENTES_CLASS = "min-h-7 py-1.5";
  * junto con `:hover`, igual que el hover de `.tabla-gestion-compacta`.
  */
 export const TYPEAHEAD_LISTBOX_OPTION_ACTIVE_CLASS = "typeahead-listbox-fila-activa";
-
-/**
- * Ícono `Store` de stock por sucursal: sin recuadro, contorno `foreground`.
- * El relleno lo pone la clase del botón (`[&_svg]:fill-*`).
- */
-export const TYPEAHEAD_STORE_ICON_CLASS = "size-4 shrink-0 stroke-foreground";
-
-const TYPEAHEAD_STORE_BTN_BASE_CLASS =
-  "size-5 shrink-0 rounded-sm border-0 bg-transparent p-0 text-foreground shadow-none hover:bg-transparent hover:text-foreground";
-
-/** Hay stock en otra sucursal: relleno `primary`. */
-export const TYPEAHEAD_STORE_BTN_STOCK_OTRA_CLASS =
-  `${TYPEAHEAD_STORE_BTN_BASE_CLASS} [&_svg]:fill-primary`;
-
-/** No hay stock en otras sucursales: relleno `destructive`. */
-export const TYPEAHEAD_STORE_BTN_SIN_STOCK_OTRA_CLASS =
-  `${TYPEAHEAD_STORE_BTN_BASE_CLASS} [&_svg]:fill-destructive`;
 
 /** Cantidad de stock en buscador de Factura: el número abre STOCK POR SUCURSALES. */
 export const TYPEAHEAD_STOCK_CANT_BTN_CLASS = [

@@ -63,18 +63,8 @@ export function etiquetaSucursalPorDefecto(
   );
 }
 
-export function usuarioTieneAdministracion(
-  modulos: readonly MainAppAreaId[]
-): boolean {
-  return modulos.includes("finanzas");
-}
-
 export function primerModuloPermitido(
   modulos: readonly MainAppAreaId[]
 ): MainAppAreaId | null {
   return modulos[0] ?? null;
-}
-
-export function puedeCambiarModulo(modulos: readonly MainAppAreaId[]): boolean {
-  return modulos.length > 1;
 }

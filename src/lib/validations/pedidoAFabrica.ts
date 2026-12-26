@@ -29,7 +29,3 @@ export const productosPedidoAFabricaFiltrosSchema = z.object({
    */
   pedido: z.enum(["si", "no"]).optional(),
 });
-
-export type ProductosPedidoAFabricaFiltrosInput = z.infer<
-  typeof productosPedidoAFabricaFiltrosSchema
->;

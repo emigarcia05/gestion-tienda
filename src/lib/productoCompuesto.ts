@@ -1,4 +1,4 @@
-import { CANTIDAD_UN_DECIMAL_MAX, redondearCantidadUnDecimal } from "@/lib/cantidadUnDecimal";
+import { CANTIDAD_UN_DECIMAL_MAX } from "@/lib/cantidadUnDecimal";
 
 /** `prod_lista_compuestos.cantidad` es `DECIMAL(14,4)`: fracciones chicas como 0,005 de un tambor. */
 export const CANTIDAD_COMPONENTE_DECIMALES = 4;
@@ -70,21 +70,4 @@ export function costoProductoCompuesto(
   componentes: Pick<ComponenteCompuestoItem, "cantidad" | "costoUnitario">[]
 ): number {
   return componentes.reduce((acc, c) => acc + c.cantidad * c.costoUnitario, 0);
-}
-
-/**
- * Stock del compuesto = kits que se pueden armar: mínimo de ⌊stock / cantidad⌋ entre componentes.
- * Sin componentes o con algún componente sin stock → 0.
- */
-export function stockProductoCompuesto(
-  componentes: { cantidad: number; stock: number }[]
-): number {
-  if (componentes.length === 0) return 0;
-  let kits = Number.POSITIVE_INFINITY;
-  for (const c of componentes) {
-    if (c.cantidad <= 0) continue;
-    const stock = redondearCantidadUnDecimal(c.stock);
-    kits = Math.min(kits, Math.floor(stock / c.cantidad + 1e-9));
-  }
-  return Number.isFinite(kits) ? Math.max(0, kits) : 0;
 }

@@ -289,5 +289,3 @@ export const moverPrioridadDescPromoSchema = z.object({
 
 export type CrearDescPromoInput = z.infer<typeof crearDescPromoSchema>;
 export type EditarDescPromoInput = z.infer<typeof editarDescPromoSchema>;
-export type EliminarDescPromoInput = z.infer<typeof eliminarDescPromoSchema>;
-export type MoverPrioridadDescPromoInput = z.infer<typeof moverPrioridadDescPromoSchema>;

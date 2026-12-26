@@ -48,9 +48,6 @@ export const guardarProdIaDisenoPrompVarsSchema = z.object({
     }),
 });
 
-export type ListarProdIaDisenoPrompVarsInput = z.infer<
-  typeof listarProdIaDisenoPrompVarsSchema
->;
 export type GuardarProdIaDisenoPrompVarsInput = z.infer<
   typeof guardarProdIaDisenoPrompVarsSchema
 >;

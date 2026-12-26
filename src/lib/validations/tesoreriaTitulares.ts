@@ -19,7 +19,3 @@ export const editarTesoreriaTitularSchema = z.object({
 export const eliminarTesoreriaTitularSchema = z.object({
   id: prismaCuidOrUuidSchema,
 });
-
-export type CrearTesoreriaTitularInput = z.infer<typeof crearTesoreriaTitularSchema>;
-export type EditarTesoreriaTitularInput = z.infer<typeof editarTesoreriaTitularSchema>;
-export type EliminarTesoreriaTitularInput = z.infer<typeof eliminarTesoreriaTitularSchema>;

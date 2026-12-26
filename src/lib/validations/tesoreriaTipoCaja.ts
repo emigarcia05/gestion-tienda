@@ -42,7 +42,3 @@ export const editarTesoreriaTipoCajaSchema = z.object({
 export const eliminarTesoreriaTipoCajaSchema = z.object({
   id: prismaCuidOrUuidSchema,
 });
-
-export type CrearTesoreriaTipoCajaInput = z.infer<typeof crearTesoreriaTipoCajaSchema>;
-export type EditarTesoreriaTipoCajaInput = z.infer<typeof editarTesoreriaTipoCajaSchema>;
-export type EliminarTesoreriaTipoCajaInput = z.infer<typeof eliminarTesoreriaTipoCajaSchema>;

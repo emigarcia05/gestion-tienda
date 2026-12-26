@@ -75,8 +75,6 @@ export const eliminarReglaDescEspecialSchema = z.object({
   id: prismaIdSchema,
 });
 
-export type EliminarReglaDescEspecialInput = z.infer<typeof eliminarReglaDescEspecialSchema>;
-
 export const obtenerReglaDescEspecialDetalleSchema = z.object({
   id: prismaIdSchema,
 });

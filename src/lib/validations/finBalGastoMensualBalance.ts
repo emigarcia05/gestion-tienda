@@ -8,7 +8,6 @@ export const mesAnioQuerySchema = z.object({
   mes: z.coerce.number().int().min(1).max(12),
   anio: z.coerce.number().int().min(2026).max(2046),
 });
-export type MesAnioQuery = z.infer<typeof mesAnioQuerySchema>;
 
 export const cargarImputacionesMesParamsSchema = mesAnioQuerySchema
   .extend({
@@ -26,43 +25,33 @@ export const cargarImputacionesMesParamsSchema = mesAnioQuerySchema
       });
     }
   });
-export type CargarImputacionesMesParams = z.infer<typeof cargarImputacionesMesParamsSchema>;
 
 export const editarMontoFinBalGastoMensualSchema = z.object({
   id: prismaCuidSchema,
   monto: z.coerce.number().int().min(0, "El monto no puede ser negativo."),
 });
-export type EditarMontoFinBalGastoMensualInput = z.infer<typeof editarMontoFinBalGastoMensualSchema>;
 
 export const registrarPagoFinBalGastoMensualSchema = z.object({
   id: prismaCuidSchema,
   pagado: z.coerce.number().int().min(0, "El importe pagado no puede ser negativo."),
 });
-export type RegistrarPagoFinBalGastoMensualInput = z.infer<typeof registrarPagoFinBalGastoMensualSchema>;
 
 export const eliminarFinBalGastoMensualSchema = z.object({
   id: prismaCuidSchema,
 });
-export type EliminarFinBalGastoMensualInput = z.infer<typeof eliminarFinBalGastoMensualSchema>;
 
 export const obtenerMontoMesAnteriorSchema = z.object({
   gastoFinalId: prismaCuidSchema,
   mes: z.coerce.number().int().min(1).max(12),
   anio: z.coerce.number().int().min(2026).max(2046),
 });
-export type ObtenerMontoMesAnteriorInput = z.infer<typeof obtenerMontoMesAnteriorSchema>;
 
 export const listarGastosFinalesNoMensualesParamsSchema = mesAnioQuerySchema;
-export type ListarGastosFinalesNoMensualesParams = z.infer<
-  typeof listarGastosFinalesNoMensualesParamsSchema
->;
 
 export const historicoMontosGastoFinalBalanceSchema = z.object({
   gastoFinalId: prismaCuidSchema,
 });
-export type HistoricoMontosGastoFinalBalanceInput = z.infer<
-  typeof historicoMontosGastoFinalBalanceSchema
->;
+
 
 const filaConceptoHistorialBalanceEnum = z.enum([
   "ventas",
@@ -94,7 +83,6 @@ export const serieHistorialFilaBalanceSchema = z.object({
   anioFin: z.coerce.number().int().min(2026).max(2046),
   cantidadMeses: z.coerce.number().int().min(1).max(60).optional().default(12),
 });
-export type SerieHistorialFilaBalanceInput = z.infer<typeof serieHistorialFilaBalanceSchema>;
 
 /** Desglose de ventas de un mes (barra del historial de Ventas). */
 export const detalleVentasBalanceMensualSchema = z.object({
@@ -102,7 +90,6 @@ export const detalleVentasBalanceMensualSchema = z.object({
   anio: z.coerce.number().int().min(2026).max(2046),
   columna: columnaSerieHistorialFilaSchema,
 });
-export type DetalleVentasBalanceMensualInput = z.infer<typeof detalleVentasBalanceMensualSchema>;
 
 export const crearImputacionGastoUnicoBalanceSchema = z
   .object({
@@ -141,6 +128,3 @@ export const crearImputacionGastoUnicoBalanceSchema = z
     message: "La fecha de gasto debe estar dentro del mes y año seleccionados.",
     path: ["fechaGasto"],
   });
-export type CrearImputacionGastoUnicoBalanceInput = z.infer<
-  typeof crearImputacionGastoUnicoBalanceSchema
->;

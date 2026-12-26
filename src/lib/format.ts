@@ -50,25 +50,6 @@ export function fmtIngresosEstadistica(n: number): string {
 }
 
 /**
- * Cifra de un gráfico de tiempo en pesos.
- * Un millón o más se muestra en millones, con un decimal recortado hacia abajo:
- * 32.456.324 → `32,4 M`; 28.241.368 → `28,2 M`.
- * Menos de un millón queda en pesos enteros.
- */
-export function fmtMillonesGraficoTiempo(n: number): string {
-  if (!Number.isFinite(n)) return "";
-  const signo = n < 0 ? "-" : "";
-  const abs = Math.abs(n);
-  if (abs < 1_000_000) {
-    return `${signo}${Math.round(abs).toLocaleString("es-AR", OPCIONES_ENTERO)}`;
-  }
-  const decimas = Math.floor(abs / 100_000);
-  const entero = Math.floor(decimas / 10);
-  const decimal = decimas % 10;
-  return `${signo}${entero.toLocaleString("es-AR", OPCIONES_ENTERO)},${decimal} M`;
-}
-
-/**
  * Cantidad / stock: entero si no hay fracción; si no, un decimal (`0,5`).
  * No usar `fmtNumero` (redondea y oculta 0,5).
  */
@@ -117,17 +98,6 @@ export function fmtTituloPalabras(s: string): string {
     .filter(Boolean)
     .map((w) => w.charAt(0).toLocaleUpperCase("es") + w.slice(1).toLocaleLowerCase("es"))
     .join(" ");
-}
-
-/**
- * Porcentaje `numerador / denominador` con un decimal (es-AR).
- * Denominador ≤ 0 → "—"; numerador 0 → "0,0 %".
- */
-export function fmtPctDeTotal(numerador: number, denominador: number): string {
-  if (denominador <= 0) return "—";
-  if (numerador === 0) return "0,0 %";
-  const p = (numerador / denominador) * 100;
-  return `${p.toLocaleString("es-AR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`;
 }
 
 /**

@@ -82,17 +82,6 @@ export const horarioSucursalSchema = z.object({
 export type HorarioBloque = z.infer<typeof horarioBloqueSchema>;
 export type HorarioSucursal = z.infer<typeof horarioSucursalSchema>;
 
-const codigoSucursalSchema = z
-  .string()
-  .trim()
-  .toLowerCase()
-  .min(1, "Ingresá el código.")
-  .max(40, "El código es demasiado largo.")
-  .regex(
-    /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
-    "Usá minúsculas, números o guiones, sin espacios ni acentos."
-  );
-
 const sucursalCatalogoCamposSchema = z.object({
   nombre: z
     .string()
@@ -116,12 +105,6 @@ const sucursalCatalogoCamposSchema = z.object({
     .default(""),
   horario: horarioSucursalSchema,
 });
-
-export const crearSucursalCatalogoSchema = sucursalCatalogoCamposSchema.extend({
-  codigo: codigoSucursalSchema,
-});
-
-export type CrearSucursalCatalogoInput = z.infer<typeof crearSucursalCatalogoSchema>;
 
 export const actualizarSucursalCatalogoSchema = sucursalCatalogoCamposSchema.extend({
   id: globalSucursalIdSchema,

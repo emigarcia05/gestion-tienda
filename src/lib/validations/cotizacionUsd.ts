@@ -7,5 +7,3 @@ export const actualizarCotizacionUsdSchema = z.object({
     .positive("La cotización debe ser mayor a 0.")
     .max(1_000_000, "La cotización es demasiado alta."),
 });
-
-export type ActualizarCotizacionUsdInput = z.infer<typeof actualizarCotizacionUsdSchema>;

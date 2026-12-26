@@ -109,4 +109,3 @@ export const eliminarGlobalPtoVtaSchema = z.object({
 
 export type CrearGlobalPtoVtaInput = z.infer<typeof crearGlobalPtoVtaSchema>;
 export type EditarGlobalPtoVtaInput = z.infer<typeof editarGlobalPtoVtaSchema>;
-export type EliminarGlobalPtoVtaInput = z.infer<typeof eliminarGlobalPtoVtaSchema>;

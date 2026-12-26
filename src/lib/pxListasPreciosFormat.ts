@@ -20,20 +20,6 @@ export function roundMargenPxListaPct(value: number): number {
 /** Tope máscara **PORC. UTILIDAD** Px Listas: 9.999,99 % (2 decimales; sin tope inferior 0). */
 export const MARGEN_PX_LISTA_MAX_CENTS = 999_999;
 
-/** Margen para visualización es-AR (texto con coma, p. ej. `106,00`). */
-function formatMargenPxListaExportExcel(n: number): string {
-  return roundMargenPxListaPct(n).toLocaleString("es-AR", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-}
-
-/** Margen en modo lectura (2 decimales + `%`, es-AR). */
-export function fmtMargenPxListaTabla(n: number | null | undefined): string {
-  if (n == null || Number.isNaN(n)) return "";
-  return `${formatMargenPxListaExportExcel(n)}%`;
-}
-
 /** Precisión de comparación de margen % (2 decimales). */
 const COMPARACION_MARGEN_FACTOR = 100;
 

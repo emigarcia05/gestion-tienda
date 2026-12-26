@@ -22,4 +22,3 @@ export const eliminarMktCatalogoNombreSchema = z.object({
 
 export type CrearMktCatalogoNombreInput = z.infer<typeof crearMktCatalogoNombreSchema>;
 export type EditarMktCatalogoNombreInput = z.infer<typeof editarMktCatalogoNombreSchema>;
-export type EliminarMktCatalogoNombreInput = z.infer<typeof eliminarMktCatalogoNombreSchema>;

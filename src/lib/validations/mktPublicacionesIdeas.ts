@@ -58,7 +58,5 @@ export const eliminarMktIdeaDetalleSchema = z.object({
 
 export type CrearMktIdeaSeccionInput = z.infer<typeof crearMktIdeaSeccionSchema>;
 export type EditarMktIdeaSeccionInput = z.infer<typeof editarMktIdeaSeccionSchema>;
-export type EliminarMktIdeaSeccionInput = z.infer<typeof eliminarMktIdeaSeccionSchema>;
 export type CrearMktIdeaDetalleInput = z.infer<typeof crearMktIdeaDetalleSchema>;
 export type EditarMktIdeaDetalleInput = z.infer<typeof editarMktIdeaDetalleSchema>;
-export type EliminarMktIdeaDetalleInput = z.infer<typeof eliminarMktIdeaDetalleSchema>;

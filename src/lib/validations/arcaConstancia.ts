@@ -8,5 +8,3 @@ export const consultarConstanciaArcaSchema = z.object({
     .transform((s) => s.replace(/\D/g, ""))
     .refine((s) => esCuitValido(s), "CUIT inválido."),
 });
-
-export type ConsultarConstanciaArcaInput = z.infer<typeof consultarConstanciaArcaSchema>;

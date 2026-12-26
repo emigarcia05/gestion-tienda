@@ -37,7 +37,7 @@ export type EditarFinBalGastoTipoInput = z.infer<typeof editarFinBalGastoTipoSch
 export const eliminarFinBalGastoTipoSchema = z.object({
   id: prismaCuidSchema,
 });
-export type EliminarFinBalGastoTipoInput = z.infer<typeof eliminarFinBalGastoTipoSchema>;
+
 
 // ─── Rubro (intermedio) ───────────────────────────────────────────────────
 
@@ -57,7 +57,7 @@ export type EditarFinBalGastoRubroInput = z.infer<typeof editarFinBalGastoRubroS
 export const eliminarFinBalGastoRubroSchema = z.object({
   id: prismaCuidSchema,
 });
-export type EliminarFinBalGastoRubroInput = z.infer<typeof eliminarFinBalGastoRubroSchema>;
+
 
 // ─── Gasto (hoja) ─────────────────────────────────────────────────────────
 
@@ -77,7 +77,7 @@ export type EditarFinBalGastoInput = z.infer<typeof editarFinBalGastoSchema>;
 export const eliminarFinBalGastoSchema = z.object({
   id: prismaCuidSchema,
 });
-export type EliminarFinBalGastoInput = z.infer<typeof eliminarFinBalGastoSchema>;
+
 
 // ─── Gasto final (`bal_gasto`: gasto + proveedor + sucursal según mensual) ─
 
@@ -230,4 +230,3 @@ export type EditarFinBalGastoFinalInput = z.output<typeof editarFinBalGastoFinal
 export const eliminarFinBalGastoFinalSchema = z.object({
   id: prismaCuidSchema,
 });
-export type EliminarFinBalGastoFinalInput = z.infer<typeof eliminarFinBalGastoFinalSchema>;

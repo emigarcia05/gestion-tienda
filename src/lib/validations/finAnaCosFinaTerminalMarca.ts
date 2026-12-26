@@ -28,6 +28,3 @@ export type CrearFinAnaCosFinaTerminalMarcaInput = z.infer<
 export type EditarFinAnaCosFinaTerminalMarcaInput = z.infer<
   typeof editarFinAnaCosFinaTerminalMarcaSchema
 >;
-export type EliminarFinAnaCosFinaTerminalMarcaInput = z.infer<
-  typeof eliminarFinAnaCosFinaTerminalMarcaSchema
->;

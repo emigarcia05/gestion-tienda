@@ -49,4 +49,3 @@ export const eliminarMktColorMarcaSchema = z.object({
 
 export type CrearMktColorMarcaInput = z.infer<typeof crearMktColorMarcaSchema>;
 export type EditarMktColorMarcaInput = z.infer<typeof editarMktColorMarcaSchema>;
-export type EliminarMktColorMarcaInput = z.infer<typeof eliminarMktColorMarcaSchema>;

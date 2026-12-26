@@ -114,7 +114,3 @@ export const eliminarMovimientoTesoreriaSchema = z.object({
 export const pendientesAcreditacionCajaSchema = z.object({
   cajaId: prismaIdSchema,
 });
-
-export type EliminarMovimientoTesoreriaInput = z.infer<
-  typeof eliminarMovimientoTesoreriaSchema
->;

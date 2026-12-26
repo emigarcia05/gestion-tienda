@@ -5,7 +5,6 @@
  * Si el local está vacío, la grilla no se hidrata desde BD (`stock_trasn_depositos` eliminada).
  */
 
-import { GP_ROUTES } from "@/lib/gestionProductosRoutes";
 import { listaPreciosCodTiendaSchema } from "@/lib/validations/common";
 import { itemBorradorTransfDepositosSchema } from "@/lib/validations/transfDepositos";
 
@@ -105,20 +104,6 @@ export const SUCURSAL_LABEL_TRANSF: Record<"guaymallen" | "maipu", string> = {
   guaymallen: "GUAYMALLÉN",
   maipu: "MAIPÚ",
 };
-
-/**
- * URL canónica de Trans. Depósitos (opcionalmente con origen).
- */
-export function hrefAbrirGenerarTransfDepositos(
-  origen?: "guaymallen" | "maipu" | null
-): string {
-  const p = new URLSearchParams();
-  if (origen) p.set("origen", origen);
-  const query = p.toString();
-  return query
-    ? `${GP_ROUTES.ayudaVendedor.transfDepositos}?${query}`
-    : GP_ROUTES.ayudaVendedor.transfDepositos;
-}
 
 export function claveStorageBorradorTransfDepositos(
   origen: SucursalTransfDepositos,

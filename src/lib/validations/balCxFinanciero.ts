@@ -9,5 +9,3 @@ export const cxFinCobrosParamsSchema = z.object({
   q: z.string().trim().max(200).default(""),
   pagina: z.coerce.number().int().min(1).default(1),
 });
-
-export type CxFinCobrosParams = z.infer<typeof cxFinCobrosParamsSchema>;

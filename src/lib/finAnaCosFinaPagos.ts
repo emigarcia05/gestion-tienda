@@ -89,17 +89,6 @@ export function filtrarPagosCostosFinancieros(
     .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
 }
 
-export function etiquetaPagoDesdeItem(item: FinAnaCosFinaPagoItem): string {
-  return item.nombre;
-}
-
-/** La forma pide alias (`cobros_forma_pago.alias`): el select de cobro se titula ALIAS. */
-export function cobroMuestraAlias(
-  pago: Pick<FinAnaCosFinaPagoItem, "alias"> | null | undefined
-): boolean {
-  return pago?.alias === true;
-}
-
 /** Texto de la opción: alias del vínculo de la sucursal, o el nombre de la entidad si no hay. */
 export function etiquetaOpcionEntidadCobro(
   pago: FinAnaCosFinaPagoItem,
@@ -163,22 +152,6 @@ export function opcionEntidadCobroPorId(
   opcionId: string
 ): OpcionEntidadCobro | null {
   return opcionesEntidadCobro(pago).find((opcion) => opcion.id === opcionId) ?? null;
-}
-
-/** Si hay una sola opción, su id. Si hay varias, vacío: el usuario elige. */
-export function idSiOpcionEntidadUnica(
-  pago: FinAnaCosFinaPagoItem | null | undefined
-): string {
-  if (!pago) return "";
-  const opciones = opcionesEntidadCobro(pago);
-  return opciones.length === 1 ? opciones[0].id : "";
-}
-
-export function buscarPagoPorId(
-  pagos: FinAnaCosFinaPagoItem[],
-  id: string
-): FinAnaCosFinaPagoItem | undefined {
-  return pagos.find((p) => p.id === id);
 }
 
 function nombrePagoNormalizado(nombre: string): string {

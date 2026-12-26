@@ -48,12 +48,6 @@ const PRIMARY = { r: 0, g: 114, b: 187 };
 const PRIMARY_SOFT = { r: 169, g: 214, b: 241 };
 const INK = { r: 17, g: 17, b: 17 };
 
-export type { FacturaComprobantePdfEmisor } from "@/lib/facturaComprobantePdfEmisor";
-export {
-  emisorPdfDesdePtoVta,
-  formatoCuitPdf,
-} from "@/lib/facturaComprobantePdfEmisor";
-
 export type FacturaComprobantePdfLogo = {
   dataUrl: string;
   naturalW: number;

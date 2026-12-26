@@ -78,31 +78,6 @@ export function formatFechaCortaArgentina(d: Date): string {
   }).format(d);
 }
 
-/** Sello PDF resumen aumentos Px: `02-06 14-30` (día-mes y hora-minuto, sin año). */
-export function formatDdMmHhMmResumenAumentosArgentina(d: Date): string {
-  const m = toPartMap(d, {
-    day: "2-digit",
-    month: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  });
-  return `${m.day}-${m.month} ${m.hour}-${m.minute}`;
-}
-
-/** Sello para nombres de archivo: `25-03-26 14:30`. */
-export function formatDdMmYyHhMmNombreArchivoArgentina(d: Date): string {
-  const m = toPartMap(d, {
-    day: "2-digit",
-    month: "2-digit",
-    year: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  });
-  return `${m.day}-${m.month}-${m.year} ${m.hour}:${m.minute}`;
-}
-
 /**
  * Partes de una fecha calendario `YYYY-MM-DD` (sin hora). Null si el texto no es un día gregoriano válido.
  * Usar en payloads de facturación / ARCA; no interpretar TZ del runtime.
@@ -267,17 +242,6 @@ export function formatHhMmArgentina(d: Date): string {
   return `${m.hour}:${m.minute}`;
 }
 
-/**
- * Lista Comprobantes · FECHA: `dd/mm/aaaa - hh:mm`.
- * Fecha calendario del comprobante + hora Argentina del instante (p. ej. `created_at`).
- */
-export function formatIsoYmdGuionHhMmArgentina(
-  isoYmd: string,
-  instante: Date
-): string {
-  return `${formatIsoYmdDdMmYyyyArgentina(isoYmd)} - ${formatHhMmArgentina(instante)}`;
-}
-
 /** Instante en zona AR: `dd/mm/aaaa hh:mm`. */
 export function formatInstanteDdMmYyyyHhMmArgentina(d: Date): string {
   const m = toPartMap(d, {
@@ -367,24 +331,6 @@ export function diasNumericosAcreditacionMenosHoyArgentina(fechaAcreditacionIso:
   const diasPasados = diasCalendarioDesdeHastaIsoYmdArgentina(fechaAcreditacionIso, hoy);
   if (diasPasados === null) return Number.NaN;
   return diasPasados === 0 ? 0 : -diasPasados;
-}
-
-/**
- * Igual que {@link diasNumericosAcreditacionMenosHoyArgentina} en texto; vacío si no es fecha válida.
- */
-export function diasTextoAcreditacionMenosHoyArgentina(fechaAcreditacionIso: string): string {
-  const n = diasNumericosAcreditacionMenosHoyArgentina(fechaAcreditacionIso);
-  if (!Number.isFinite(n)) return "";
-  return String(n);
-}
-
-/**
- * Cheque de tesorería: la fecha de acreditación (`YYYY-MM-DD`, calendario Argentina) ya llegó o es hoy.
- * Coincide con la regla del backend que rechaza si la fecha es posterior a hoy en Argentina.
- */
-export function chequePuedeAcreditarsePorFechaArgentina(fechaAcreditacionIso: string): boolean {
-  const hoy = dateToIsoYmdArgentina(new Date());
-  return fechaAcreditacionIso <= hoy;
 }
 
 /** Sello `dd_mm hh_mm` para nombre de archivo de recepción. */

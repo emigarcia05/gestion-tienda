@@ -197,11 +197,3 @@ export function celdaConCambioPxListas(
     margenPct: margen,
   };
 }
-
-export function filtrarItemPorActualizar(
-  item: { preciosPorLista: PrecioListaPxListasCelda[] },
-  filtro: "si" | "no"
-): boolean {
-  const tienePendiente = item.preciosPorLista.some((c) => c.pxEdicion != null);
-  return filtro === "si" ? tienePendiente : !tienePendiente;
-}

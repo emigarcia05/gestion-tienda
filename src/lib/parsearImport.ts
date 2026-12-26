@@ -27,19 +27,6 @@ export function parsePrecio(raw: string): number {
   return parseFloat(s);
 }
 
-export interface FilaProducto {
-  codProdProv: string;
-  descripcion: string;
-  precioLista: number;
-  precioVentaSugerido: number;
-}
-
-export type CampoDestino = "codProdProv" | "descripcion" | "precioLista" | "precioVentaSugerido" | "ignorar";
-
-export interface MapeoColumnas {
-  [indiceColumna: number]: CampoDestino;
-}
-
 // ─── Lista de precios proveedores (proveedores_prod_lista) ───────────────
 
 export type CampoDestinoListaPrecios =

@@ -388,23 +388,3 @@ async function wsfeParamCatalogo(
 export function wsfeParamGetTiposCbte(auth: WsfeAuth) {
   return wsfeParamCatalogo(auth, "FEParamGetTiposCbte", "CbteTipo");
 }
-
-export function wsfeParamGetTiposIva(auth: WsfeAuth) {
-  return wsfeParamCatalogo(auth, "FEParamGetTiposIva", "IvaTipo");
-}
-
-export function wsfeParamGetTiposDoc(auth: WsfeAuth) {
-  return wsfeParamCatalogo(auth, "FEParamGetTiposDoc", "DocTipo");
-}
-
-export function wsfeParamGetTiposConcepto(auth: WsfeAuth) {
-  return wsfeParamCatalogo(auth, "FEParamGetTiposConcepto", "ConceptoTipo");
-}
-
-export function wsfeParamGetTiposMonedas(auth: WsfeAuth) {
-  return wsfeParamCatalogo(auth, "FEParamGetTiposMonedas", "Moneda");
-}
-
-export function formatearErroresWsfe(errors: WsfeErr[], fallback: string): string {
-  return mensajeErroresArca(errors, fallback);
-}

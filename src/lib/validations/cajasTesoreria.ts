@@ -24,25 +24,6 @@ const sucursalCajaTesoreriaSchema = z.preprocess(
   globalSucursalIdSchema.nullable()
 );
 
-const nombreFinTesoreriaEntidadSchema = z
-  .string()
-  .trim()
-  .min(1, "Ingresá un nombre.")
-  .max(200, "El nombre es demasiado largo.");
-
-export const crearFinTesoreriaEntidadSchema = z.object({
-  nombre: nombreFinTesoreriaEntidadSchema,
-});
-
-export const editarFinTesoreriaEntidadSchema = z.object({
-  id: prismaCuidOrUuidSchema,
-  nombre: nombreFinTesoreriaEntidadSchema,
-});
-
-export const eliminarFinTesoreriaEntidadSchema = z.object({
-  id: prismaCuidOrUuidSchema,
-});
-
 function refinSucursalSegunTipoCaja(
   data: { tipoCaja: string; sucursalId: string | null },
   ctx: z.RefinementCtx

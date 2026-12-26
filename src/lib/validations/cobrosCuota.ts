@@ -33,4 +33,3 @@ export const eliminarCobrosCuotaSchema = z.object({
 
 export type CrearCobrosCuotaInput = z.infer<typeof crearCobrosCuotaSchema>;
 export type EditarCobrosCuotaInput = z.infer<typeof editarCobrosCuotaSchema>;
-export type EliminarCobrosCuotaInput = z.infer<typeof eliminarCobrosCuotaSchema>;

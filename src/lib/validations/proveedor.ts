@@ -108,14 +108,6 @@ export const planPlazosProveedorFormSchema = z
     }
   });
 
-/** @deprecated Usar planPlazosProveedorFormSchema. Compat lectura CSV legacy en migraciones. */
-export const plazosPagosSchema = z
-  .string()
-  .optional()
-  .default("")
-  .transform((s) => (s ?? "").trim())
-  .transform((s) => (s === "" ? null : s));
-
 /**
  * Flag "Proveedor Mercadería" desde el form (hidden `si` / `no`).
  * Alta y edición envían SI o NO. El modal arranca en NO.
@@ -252,8 +244,6 @@ export const createProveedorSchema = z
     pedidoUrgente: data.esFabrica ? false : data.pedidoUrgente,
     coeficienteTintometrico: data.coeficienteTintometrico ?? 1,
   }));
-export type CreateProveedorFormData = z.infer<typeof createProveedorSchema>;
 
 /** Misma validación que crear. Reutilizable en editar. */
 export const updateProveedorSchema = createProveedorSchema;
-export type UpdateProveedorFormData = z.infer<typeof updateProveedorSchema>;

@@ -61,11 +61,6 @@ function refinePlanCreciente(
   }
 }
 
-export const toggleControladoSchema = z.object({
-  id: prismaCuidSchema,
-  controlado: z.boolean(),
-});
-
 /** Override por factura: `default` = usar plan del proveedor; si no, plan con 1.º obligatorio. */
 export const actualizarPlazoPagoComprobanteSchema = z.discriminatedUnion("modo", [
   z.object({

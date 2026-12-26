@@ -109,6 +109,3 @@ export type CrearEstPorProdPresentacionInput = z.infer<
 export type EditarEstPorProdPresentacionInput = z.infer<
   typeof editarEstPorProdPresentacionSchema
 >;
-export type EliminarEstPorProdPresentacionInput = z.infer<
-  typeof eliminarEstPorProdPresentacionSchema
->;
