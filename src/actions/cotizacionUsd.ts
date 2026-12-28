@@ -1,10 +1,9 @@
 "use server";
 
-import { REVALIDATE_LISTA_PRECIOS } from "@/lib/gestionProductosRoutes";
-
-import { revalidatePath } from "next/cache";
 import { esEditor, getRol } from "@/lib/sesion";
 import { PERMISOS, puede } from "@/lib/permisos";
+import { firstZodFlattenErrorMessage } from "@/lib/actionResult";
+import { revalidateListaPrecios } from "@/lib/revalidateListaPrecios";
 import type { ActionResult } from "@/lib/types";
 import { actualizarCotizacionUsdSchema } from "@/lib/validations/cotizacionUsd";
 import {
@@ -14,12 +13,6 @@ import {
 } from "@/services/cotizacionUsd.service";
 
 export type { CotizacionUsdEstado } from "@/services/cotizacionUsd.service";
-
-function revalidarListaPrecios(): void {
-  for (const path of REVALIDATE_LISTA_PRECIOS) {
-    revalidatePath(path);
-  }
-}
 
 function puedeLeerCotizacionUsd(rol: Awaited<ReturnType<typeof getRol>>): boolean {
   return (
@@ -57,11 +50,10 @@ export async function actualizarCotizacionUsdAction(
 
   const parsed = actualizarCotizacionUsdSchema.safeParse(raw);
   if (!parsed.success) {
-    const flat = parsed.error.flatten();
-    const msg =
-      [...Object.values(flat.fieldErrors).flat(), ...flat.formErrors][0] ??
-      "Cotización inválida.";
-    return { ok: false, error: msg };
+    return {
+      ok: false,
+      error: firstZodFlattenErrorMessage(parsed.error, "Cotización inválida."),
+    };
   }
 
   try {
@@ -69,7 +61,7 @@ export async function actualizarCotizacionUsdAction(
     if (!result.success) {
       return { ok: false, error: result.error };
     }
-    revalidarListaPrecios();
+    revalidateListaPrecios();
     return { ok: true, data: result.data };
   } catch (e) {
     const message = e instanceof Error ? e.message : "Error al actualizar la cotización USD.";

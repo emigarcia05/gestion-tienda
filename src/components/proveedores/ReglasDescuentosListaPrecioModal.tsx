@@ -2,9 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, Pencil, Percent, Plus, Trash2, ArrowDown, ArrowUp } from "lucide-react";
+import { Pencil, Percent, Plus, Trash2, ArrowDown, ArrowUp } from "lucide-react";
 import { toast } from "sonner";
 import AppModal from "@/components/shared/AppModal";
+import ColgroupAnchosPct from "@/components/shared/ColgroupAnchosPct";
+import TablaCargandoFila from "@/components/shared/TablaCargandoFila";
 import CrearEditarReglaDescuentoListaPrecioModal from "@/components/proveedores/CrearEditarReglaDescuentoListaPrecioModal";
 import EliminarReglaDescuentoListaPrecioModal from "@/components/proveedores/EliminarReglaDescuentoListaPrecioModal";
 import ReglasDescEspecificasListaPreciosPanel from "@/components/proveedores/ReglasDescEspecificasListaPreciosPanel";
@@ -54,6 +56,7 @@ import {
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  TD_DATOS_DERECHA_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 
@@ -369,11 +372,7 @@ export default function ReglasDescuentosListaPrecioModal({ onSuccess }: Props) {
             ) : (
             <div className={REGLAS_DESCUENTOS_TABLA_AREA_CLASS}>
               <Table variant="compact" className="tabla-vinculos-modal w-full min-w-0">
-                <colgroup>
-                  {COL_WIDTHS_PCT.map((pct, i) => (
-                    <col key={i} style={{ width: `${pct}%` }} />
-                  ))}
-                </colgroup>
+                <ColgroupAnchosPct anchos={COL_WIDTHS_PCT} />
                 <TableHeader>
                   <TableRow className="hover:bg-transparent">
                     <TableHead>PROVEEDOR</TableHead>
@@ -388,17 +387,7 @@ export default function ReglasDescuentosListaPrecioModal({ onSuccess }: Props) {
                 </TableHeader>
                 <TableBody>
                   {loading ? (
-                    <TableRow>
-                      <TableCell
-                        colSpan={COL_COUNT}
-                        className="celda-datos text-center text-sm text-muted-foreground"
-                      >
-                        <span className="inline-flex items-center gap-2">
-                          <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-                          Cargando reglas…
-                        </span>
-                      </TableCell>
-                    </TableRow>
+                    <TablaCargandoFila colSpan={COL_COUNT} mensaje="Cargando reglas…" />
                   ) : reglas.length === 0 ? (
                     <EmptyTableRow colSpan={COL_COUNT} message="No hay reglas de descuento configuradas." />
                   ) : reglasFiltradas.length === 0 ? (
@@ -418,7 +407,7 @@ export default function ReglasDescuentosListaPrecioModal({ onSuccess }: Props) {
                         <TableCell className={cn("celda-datos font-medium", TD_DIVIDER_CLASS)}>
                           {labelCampoReglaDescuento(regla.campo)}
                         </TableCell>
-                        <TableCell className="celda-datos text-right tabular-nums">
+                        <TableCell className={TD_DATOS_DERECHA_CLASS}>
                           <span className="inline-flex items-center justify-end gap-1">
                             {fmtPorcentajeTabla(regla.valor)}
                             {tipoCampoReglaDescuento(regla.campo) === "descuento" ? (

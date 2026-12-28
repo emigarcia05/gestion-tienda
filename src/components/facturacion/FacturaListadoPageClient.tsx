@@ -32,6 +32,7 @@ import FilterBar, {
   SELECT_TRIGGER_FILTER_CLASS,
 } from "@/components/FilterBar";
 import FacturaClienteTypeahead from "@/components/facturacion/FacturaClienteTypeahead";
+import FacturaIndicadoresComprobantesPie from "@/components/facturacion/FacturaIndicadoresComprobantesPie";
 import FacturaComprobanteCobrosModal from "@/components/facturacion/FacturaComprobanteCobrosModal";
 import FacturaComprobanteDetalleModal from "@/components/facturacion/FacturaComprobanteDetalleModal";
 import FacturaComprobantePdfAccionModal from "@/components/facturacion/FacturaComprobantePdfAccionModal";
@@ -74,6 +75,7 @@ import {
 import {
   addDaysToIsoYmdArgentina,
   dateToIsoYmdArgentina,
+  etiquetaRangoFechasFiltro,
   formatHhMmArgentina,
   formatIsoYmdDdMmYyyyArgentina,
 } from "@/lib/fechaArgentina";
@@ -84,6 +86,7 @@ import { EVENTO_USUARIO_SESION, leerUsuarioSesion } from "@/lib/usuarioSesion";
 import { useAplicarSucursalPreferidaSiVacia } from "@/lib/hooks/useAplicarSucursalPreferidaSiVacia";
 import { useFiltrosConBusqueda } from "@/lib/hooks/useFiltrosConBusqueda";
 import {
+  CELDA_PILA_FECHA_CLASS,
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
@@ -116,8 +119,6 @@ const PERIODO_RANGO = "rango";
 const FILTRO_CLIENTE_PROYECTO_ANCHO_CLASS = "w-[20rem] shrink-0 flex-none";
 /** Texto de celda alineado al `th` (`.table-head-inner` centra en 100% del ancho). */
 const CELDA_TEXTO_CLASS = "text-center whitespace-normal";
-const PILA_CELDA_CLASS =
-  "flex w-full flex-col items-center justify-center text-center leading-tight";
 
 type ColumnaOrdenListado = "fecha" | "total";
 type SentidoOrdenListado = "asc" | "desc";
@@ -592,7 +593,7 @@ export default function FacturaListadoPageClient({
                   <SelectTrigger className={cn(SELECT_TRIGGER_FILTER_CLASS, "w-full")}>
                     {periodo === PERIODO_RANGO && rangoDesde && rangoHasta ? (
                       <span data-slot="select-value" className="truncate">
-                        {`${formatIsoYmdDdMmYyyyArgentina(rangoDesde)} - ${formatIsoYmdDdMmYyyyArgentina(rangoHasta)}`}
+                        {etiquetaRangoFechasFiltro(rangoDesde, rangoHasta)}
                       </span>
                     ) : (
                       <SelectValue placeholder="PERIODO DE TIEMPO" />
@@ -940,7 +941,7 @@ export default function FacturaListadoPageClient({
               itemsFiltrados.map((item) => (
                 <TableRow key={item.id}>
                   <TableCell className={cn(CELDA_TEXTO_CLASS, "tabular-nums")}>
-                    <span className={PILA_CELDA_CLASS}>
+                    <span className={CELDA_PILA_FECHA_CLASS}>
                       <span>{formatIsoYmdDdMmYyyyArgentina(item.fechaIso)}</span>
                       <span>
                         {formatHhMmArgentina(new Date(item.createdAtIso))}
@@ -1173,41 +1174,12 @@ export default function FacturaListadoPageClient({
         </Table>
       </div>
         {esFacturas ? (
-          <div
-            className={cn("pie-pagina", "w-full shrink-0 px-2 py-2")}
-            role="region"
-            aria-label="Indicadores del listado visible"
-          >
-            <div className="grid w-full grid-cols-3 gap-2">
-              <div className={cn("finanzas-resumen-tarjeta", "min-w-0 w-full")}>
-                <span className="w-full text-[10px] font-semibold uppercase leading-none tracking-wide text-muted-foreground">
-                  CANT. COMPROBANTES
-                </span>
-                <span className="w-full text-sm font-medium tabular-nums leading-tight">
-                  {indicadores.cantComprobantes.toLocaleString("es-AR")}
-                </span>
-              </div>
-              <div
-                className={cn("finanzas-resumen-tarjeta", "min-w-0 w-full")}
-                title="Ventas menos notas de crédito (sin rechazados)"
-              >
-                <span className="w-full text-[10px] font-semibold uppercase leading-none tracking-wide text-muted-foreground">
-                  TOTAL VENDIDO
-                </span>
-                <span className="w-full text-sm font-medium tabular-nums leading-tight">
-                  ${fmtPrecio(indicadores.totalVendido)}
-                </span>
-              </div>
-              <div className={cn("finanzas-resumen-tarjeta", "min-w-0 w-full")}>
-                <span className="w-full text-[10px] font-semibold uppercase leading-none tracking-wide text-muted-foreground">
-                  PENDIENTE DE COBRO
-                </span>
-                <span className="w-full text-sm font-medium tabular-nums leading-tight">
-                  ${fmtPrecio(indicadores.pendienteDeCobro)}
-                </span>
-              </div>
-            </div>
-          </div>
+          <FacturaIndicadoresComprobantesPie
+            cantComprobantes={indicadores.cantComprobantes}
+            totalVendido={indicadores.totalVendido}
+            pendienteDeCobro={indicadores.pendienteDeCobro}
+            tituloTotalVendido="Ventas menos notas de crédito (sin rechazados)"
+          />
         ) : null}
       </div>
       <FacturaComprobanteDetalleModal

@@ -35,6 +35,7 @@ import {
   dateToIsoYmdArgentina,
   isoYmdFromPrismaDateOnly,
 } from "@/lib/fechaArgentina";
+import { redondear2 } from "@/lib/format";
 import type { CrearClienteInput, EditarClienteInput } from "@/lib/validations/envios";
 import {
   leftoverClienteCobroDesdeMovimientos,
@@ -113,10 +114,6 @@ function numeroMontoCtaCorriente(
   return Number.isFinite(n) ? n : null;
 }
 
-function round2(n: number): number {
-  return Math.round(n * 100) / 100;
-}
-
 /** Saldo CC: ventas − cobros reales − NC. Las imputaciones de NC en `imp_cobrado` se reponen para no duplicar. */
 export async function saldosCuentaCorrientePorCliente(
   clienteIds: string[]
@@ -136,13 +133,13 @@ export async function saldosCuentaCorrientePorCliente(
     if (row.clienteId == null) continue;
     const total = Number(row._sum.impTotal ?? 0);
     if ((TIPOS_NC_CTA_CTE as readonly string[]).includes(row.tipoComprobante)) {
-      out.set(row.clienteId, round2((out.get(row.clienteId) ?? 0) - total));
+      out.set(row.clienteId, redondear2((out.get(row.clienteId) ?? 0) - total));
       continue;
     }
     const cobrado = Number(row._sum.impCobrado ?? 0);
     out.set(
       row.clienteId,
-      round2((out.get(row.clienteId) ?? 0) + total - cobrado)
+      redondear2((out.get(row.clienteId) ?? 0) + total - cobrado)
     );
   }
   const ncCobros = await prisma.tesoreriaMovimiento.findMany({
@@ -164,7 +161,7 @@ export async function saldosCuentaCorrientePorCliente(
   for (const cobro of ncCobros) {
     const clienteId = cobro.comprobante?.clienteId;
     if (!clienteId) continue;
-    out.set(clienteId, round2((out.get(clienteId) ?? 0) + cobro.monto));
+    out.set(clienteId, redondear2((out.get(clienteId) ?? 0) + cobro.monto));
   }
   const anticipos = await prisma.clienteCobro.findMany({
     where: { clienteId: { in: clienteIds } },
@@ -183,7 +180,7 @@ export async function saldosCuentaCorrientePorCliente(
       cobro.imputaciones
     );
     if (leftover <= 0) continue;
-    out.set(cobro.clienteId, round2((out.get(cobro.clienteId) ?? 0) - leftover));
+    out.set(cobro.clienteId, redondear2((out.get(cobro.clienteId) ?? 0) - leftover));
   }
   return out;
 }
@@ -228,7 +225,7 @@ async function saldosVencidosCuentaCorrientePorCliente(
   for (const row of ventas) {
     if (!row.clienteId) continue;
     const vencido = montoSaldoVencidoVenta({
-      saldoPendiente: round2(
+      saldoPendiente: redondear2(
         Math.max(0, Number(row.impTotal) - Number(row.impCobrado))
       ),
       fechaIso: isoYmdFromPrismaDateOnly(row.fecha),
@@ -236,7 +233,7 @@ async function saldosVencidosCuentaCorrientePorCliente(
       hoyIso,
     });
     if (vencido <= 0) continue;
-    out.set(row.clienteId, round2((out.get(row.clienteId) ?? 0) + vencido));
+    out.set(row.clienteId, redondear2((out.get(row.clienteId) ?? 0) + vencido));
   }
   return out;
 }
@@ -1003,12 +1000,12 @@ export async function obtenerCuentaCorrienteCliente(
       const nroComprobante = formatoNroComprobante(row.ptoVenta, row.cbteNro);
       const fechaIso = isoYmdFromPrismaDateOnly(row.fecha);
       const proyectoId = row.proyectoId;
-      const impTotal = round2(Number(row.impTotal));
-      const impCobrado = round2(Number(row.impCobrado));
+      const impTotal = redondear2(Number(row.impTotal));
+      const impCobrado = redondear2(Number(row.impCobrado));
       const saldoComprobante =
         tipo === "venta"
-          ? round2(Math.max(0, impTotal - impCobrado))
-          : round2(
+          ? redondear2(Math.max(0, impTotal - impCobrado))
+          : redondear2(
               Math.max(
                 0,
                 impTotal - impCobrado - (usadoNcPorId.get(row.id) ?? 0)
@@ -1054,7 +1051,7 @@ export async function obtenerCuentaCorrienteCliente(
           comprobanteId: row.id,
           nroComprobante,
           detalle: detalleCobroLedger(cobro),
-          monto: round2(cobro.montoCents / 100),
+          monto: redondear2(cobro.montoCents / 100),
           saldoComprobante: 0,
           sortMs: cobro.createdAt.getTime(),
           tipoOrden: 1,
@@ -1063,12 +1060,12 @@ export async function obtenerCuentaCorrienteCliente(
           proyectoId,
         });
       }
-      const cobradoFilas = round2(
+      const cobradoFilas = redondear2(
         (cobrosPorComprobante.get(row.id) ?? [])
           .filter((c) => c.montoCents > 0 && !c.esCuentaCorriente)
           .reduce((acc, c) => acc + c.montoCents / 100, 0)
       );
-      const restoCobrado = round2(impCobrado - cobradoFilas);
+      const restoCobrado = redondear2(impCobrado - cobradoFilas);
       if (restoCobrado > 0.009) {
         eventos.push({
           id: `imp-cobrado-${row.id}`,
@@ -1099,7 +1096,7 @@ export async function obtenerCuentaCorrienteCliente(
         comprobanteId: "",
         nroComprobante: "",
         detalle: detalleCobroLedger(cobro),
-        monto: round2(cobro.montoCents / 100),
+        monto: redondear2(cobro.montoCents / 100),
         saldoComprobante: leftoverClienteCobroDesdeMovimientos(
           cobro.montoCents,
           cobro.imputaciones
@@ -1124,7 +1121,7 @@ export async function obtenerCuentaCorrienteCliente(
     let saldo = 0;
     const movimientos: CuentaCorrienteClienteMovimiento[] = eventos.map((ev) => {
       if (ev.afectaSaldo) {
-        saldo = round2(saldo + signoMovimientoCc(ev.tipo) * ev.monto);
+        saldo = redondear2(saldo + signoMovimientoCc(ev.tipo) * ev.monto);
       }
       return {
         id: ev.id,

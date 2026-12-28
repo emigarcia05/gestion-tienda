@@ -7,6 +7,7 @@ import {
   type PlanPlazosPago,
 } from "@/lib/comprobanteCuotasPlazoPago";
 import { etiquetaCajaTesoreria } from "@/lib/cajasTesoreriaTipos";
+import { redondear2 } from "@/lib/format";
 import {
   imputarPagoFifoVentas,
   type FacturaVentaPendientePago,
@@ -206,10 +207,6 @@ export async function actualizarPlazoPagoComprobante(
   }
 }
 
-function roundArs2(n: number): number {
-  return Math.round(n * 100) / 100;
-}
-
 /** Comprobantes de compra con saldo de un proveedor (FIFO por fecha). */
 export async function listarComprobantesCompraPendientesPago(
   idProveedorDux: string,
@@ -234,7 +231,7 @@ export async function listarComprobantesCompraPendientesPago(
       id: r.id,
       nroComprobante: r.comprobante,
       fechaIso: isoYmdFromPrismaDateOnly(r.fechaComp),
-      saldoPendiente: roundArs2(Number(r.total) - Number(r.montoAplicado)),
+      saldoPendiente: redondear2(Number(r.total) - Number(r.montoAplicado)),
     }))
     .filter((r) => r.saldoPendiente > 0);
 }
@@ -265,7 +262,7 @@ export function validarMontoContraSaldoProveedor(
   pendientes: readonly FacturaVentaPendientePago[],
   montoPesos: number
 ): ServiceResult<void> {
-  const saldo = roundArs2(pendientes.reduce((acc, p) => acc + p.saldoPendiente, 0));
+  const saldo = redondear2(pendientes.reduce((acc, p) => acc + p.saldoPendiente, 0));
   if (saldo <= 0) {
     return { success: false, error: "El proveedor no tiene comprobantes con saldo." };
   }
@@ -294,8 +291,8 @@ export async function aplicarImputacionesCompra(
     if (!row || row.tipoComp === "NOTA_CREDITO") {
       throw new Error("comprobante-ausente");
     }
-    const saldo = roundArs2(Number(row.total) - Number(row.montoAplicado));
-    const montoFila = roundArs2(fila.asignado);
+    const saldo = redondear2(Number(row.total) - Number(row.montoAplicado));
+    const montoFila = redondear2(fila.asignado);
     if (montoFila > saldo) {
       throw new Error("saldo-cambio");
     }
@@ -303,7 +300,7 @@ export async function aplicarImputacionesCompra(
       where: { id: fila.id },
       data: {
         montoAplicado: new Prisma.Decimal(
-          roundArs2(Number(row.montoAplicado) + montoFila).toFixed(2)
+          redondear2(Number(row.montoAplicado) + montoFila).toFixed(2)
         ),
       },
     });
@@ -360,7 +357,7 @@ export async function registrarPagoCuentaCorrienteProveedores(
   input: RegistrarPagoCuentaCorrienteProveedoresInput
 ): Promise<ServiceResult<void>> {
   try {
-    const montoPesos = roundArs2(input.montoCents / 100);
+    const montoPesos = redondear2(input.montoCents / 100);
     const montoLedger = Math.round(montoPesos);
     if (montoLedger <= 0) {
       return { success: false, error: "Ingresá un monto a pagar." };
@@ -447,7 +444,7 @@ export async function registrarNotaCreditoBonificacion(
   input: RegistrarNotaCreditoBonificacionInput
 ): Promise<ServiceResult<void>> {
   try {
-    const monto = roundArs2(input.montoCents / 100);
+    const monto = redondear2(input.montoCents / 100);
     const original = await prisma.comprobanteProveedor.findUnique({
       where: { id: input.comprobanteId },
       select: {
@@ -467,7 +464,7 @@ export async function registrarNotaCreditoBonificacion(
     ) {
       return { success: false, error: "Comprobante inválido para este proveedor." };
     }
-    const saldo = roundArs2(Number(original.total) - Number(original.montoAplicado));
+    const saldo = redondear2(Number(original.total) - Number(original.montoAplicado));
     if (monto > saldo) {
       return {
         success: false,

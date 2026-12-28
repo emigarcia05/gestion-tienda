@@ -16,8 +16,7 @@ import { ordenarMiembrosPedidoUrgentePorMenorCostoComparable } from "@/lib/preci
 import { valoresReposicionVendedor } from "@/lib/reposicionCorp";
 import { normalizarReposicionFormaPedido } from "@/lib/validations/reposicion";
 import type { PedidoUrgenteItem } from "@/services/listaPrecios.service";
-
-const TITULO_SECCION_CLASS = "text-center text-sm font-semibold uppercase tracking-wide text-foreground";
+import { MODAL_SECCION_TITULO_CLASS } from "@/lib/ui-classes";
 /** Ancho fijo de la columna CANT. A PEDIR (input + − / + apilados). */
 const ANCHO_CANT_URGENTE_CLASS = "w-44";
 
@@ -216,7 +215,7 @@ export default function CantPedirMercaderiaModal({
           <p className="text-sm font-medium text-foreground">{producto.descripcion}</p>
 
           <section className="modal-seccion-formulario flex flex-col gap-3">
-            <h3 className={TITULO_SECCION_CLASS}>Urgente</h3>
+            <h3 className={MODAL_SECCION_TITULO_CLASS}>Urgente</h3>
             <div className="grid grid-cols-2 items-center gap-x-4 gap-y-2">
               <ModalMicroLabel className="text-right">PROVEEDOR</ModalMicroLabel>
               <ModalMicroLabel className={cn(ANCHO_CANT_URGENTE_CLASS, "justify-self-start text-center")}>
@@ -248,7 +247,7 @@ export default function CantPedirMercaderiaModal({
           </section>
 
           <section className="modal-seccion-formulario flex flex-col gap-3">
-            <h3 className={TITULO_SECCION_CLASS}>Reposición</h3>
+            <h3 className={MODAL_SECCION_TITULO_CLASS}>Reposición</h3>
             {repoEditable ? (
               <>
                 {regla?.omitidaEnPedido ? (

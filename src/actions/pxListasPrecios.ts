@@ -6,6 +6,7 @@ import { GP_ROUTES } from "@/lib/gestionProductosRoutes";
 import { revalidatePath } from "next/cache";
 import { getRol } from "@/lib/sesion";
 import { PERMISOS, puede } from "@/lib/permisos";
+import { firstZodErrorMessage } from "@/lib/actionResult";
 import type { ActionResult } from "@/lib/types";
 import {
   guardarPxListaCompetenciaRefSchema,
@@ -37,9 +38,10 @@ export async function guardarPxListasCambiosAction(
 
   const parsed = guardarPxListasCambiosSchema.safeParse(raw);
   if (!parsed.success) {
-    const first =
-      parsed.error.issues[0]?.message ?? "Datos de cambios inválidos.";
-    return { ok: false, error: first };
+    return {
+      ok: false,
+      error: firstZodErrorMessage(parsed.error, "Datos de cambios inválidos."),
+    };
   }
 
   try {
@@ -117,9 +119,10 @@ export async function publicarPxListasPreciosDefinitivosAction(
 
   const parsed = publicarPxListasPreciosDefinitivosSchema.safeParse(raw ?? {});
   if (!parsed.success) {
-    const first =
-      parsed.error.issues[0]?.message ?? "Datos de publicación inválidos.";
-    return { ok: false, error: first };
+    return {
+      ok: false,
+      error: firstZodErrorMessage(parsed.error, "Datos de publicación inválidos."),
+    };
   }
 
   try {

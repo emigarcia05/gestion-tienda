@@ -1,8 +1,9 @@
 import { prisma } from "@/lib/prisma";
-import type {
-  EstPorProdPosicionUnidad,
-  EstPorProdUnPresentacionItem,
+import {
+  mapEstPorProdUnPresentacionItem,
+  type EstPorProdUnPresentacionItem,
 } from "@/lib/estPorProdUnPresentacion";
+import { normalizarTextoMayusculasEsAr } from "@/lib/textoMayusculas";
 import type {
   CrearEstPorProdUnPresentacionInput,
   EditarEstPorProdUnPresentacionInput,
@@ -14,24 +15,6 @@ import {
 } from "@/services/estPorProdPresentacion.service";
 
 class ConflictoTextoUnidadError extends Error {}
-
-function normalizarUnidad(unidad: string): string {
-  return unidad.trim().replace(/\s+/g, " ").toLocaleUpperCase("es-AR");
-}
-
-function mapRow(r: {
-  id: string;
-  unidad: string;
-  posicionUnidad: EstPorProdPosicionUnidad;
-  suma: boolean;
-}): EstPorProdUnPresentacionItem {
-  return {
-    id: r.id,
-    unidad: r.unidad.toLocaleUpperCase("es-AR"),
-    posicionUnidad: r.posicionUnidad,
-    suma: r.suma,
-  };
-}
 
 function mapDbError(error: unknown, fallback: string): string {
   if (
@@ -58,7 +41,7 @@ export async function listarEstPorProdUnPresentaciones(): Promise<
       orderBy: { unidad: "asc" },
       select: { id: true, unidad: true, posicionUnidad: true, suma: true },
     });
-    return rows.map(mapRow);
+    return rows.map(mapEstPorProdUnPresentacionItem);
   } catch (e: unknown) {
     console.error(
       "[estPorProdUnPresentacion.service] listarEstPorProdUnPresentaciones:",
@@ -71,7 +54,7 @@ export async function listarEstPorProdUnPresentaciones(): Promise<
 export async function crearEstPorProdUnPresentacion(
   input: CrearEstPorProdUnPresentacionInput
 ): Promise<ServiceResult<EstPorProdUnPresentacionItem>> {
-  const unidad = normalizarUnidad(input.unidad);
+  const unidad = normalizarTextoMayusculasEsAr(input.unidad);
   if (!unidad) {
     return { success: false, error: "La unidad no puede quedar vacía." };
   }
@@ -84,7 +67,7 @@ export async function crearEstPorProdUnPresentacion(
       },
       select: { id: true, unidad: true, posicionUnidad: true, suma: true },
     });
-    return { success: true, data: mapRow(created) };
+    return { success: true, data: mapEstPorProdUnPresentacionItem(created) };
   } catch (error) {
     return {
       success: false,
@@ -96,7 +79,7 @@ export async function crearEstPorProdUnPresentacion(
 export async function editarEstPorProdUnPresentacion(
   input: EditarEstPorProdUnPresentacionInput
 ): Promise<ServiceResult<EstPorProdUnPresentacionItem>> {
-  const unidad = normalizarUnidad(input.unidad);
+  const unidad = normalizarTextoMayusculasEsAr(input.unidad);
   if (!unidad) {
     return { success: false, error: "La unidad no puede quedar vacía." };
   }
@@ -124,7 +107,7 @@ export async function editarEstPorProdUnPresentacion(
       await aplicarCambiosTextoPresentaciones(tx, plan.cambios);
       return row;
     });
-    return { success: true, data: mapRow(updated) };
+    return { success: true, data: mapEstPorProdUnPresentacionItem(updated) };
   } catch (error) {
     return {
       success: false,

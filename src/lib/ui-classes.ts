@@ -70,6 +70,23 @@ export const CALLOUT_WARNING_CLASS =
 export const TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS =
   "tabla-row-btn-filled-brand aspect-square !h-full max-h-full !w-auto max-w-full min-h-0 min-w-0 self-center shrink-0 rounded-md border-0 bg-[#0072BB] text-white shadow-none hover:bg-[#0072BB]/90 hover:text-white focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:pointer-events-none disabled:opacity-50";
 
+/** Lápiz / tacho de fila en listas GESTIONAR (`h-9`). */
+export const LIST_ROW_ICON_BTN_CLASS = `${TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS} h-9 w-9 min-h-9 max-h-9`;
+
+/** Botón de fila `h-8`: subfila GESTIONAR y quitar / desvincular en tablas de producto. */
+export const SUB_ROW_ICON_BTN_CLASS = `${TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS} h-8 w-8 min-h-8 max-h-8`;
+
+/** Botón al lado de un `.input-filtro-unificado` (alto 2.5rem): mismo alto que el select. */
+export const SELECT_SIDE_ICON_BTN_CLASS = `${TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS} h-10 w-10 min-h-10 max-h-10`;
+
+/** Lista GESTIONAR: `ul` con scroll. */
+export const GESTIONAR_LIST_UL_CLASS =
+  "flex max-h-[50vh] flex-col gap-2 overflow-y-auto pr-1";
+
+/** Fila de lista GESTIONAR (`border-border bg-card`). */
+export const GESTIONAR_LIST_ROW_CLASS =
+  "flex items-center gap-2 rounded-md border border-border bg-card px-3 py-2";
+
 /** Remito Crear · stock: la cantidad entra en la sucursal activa. */
 export const FACTURA_LINEA_STOCK_BTN_ACTIVA_CLASS = TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS;
 
@@ -153,6 +170,50 @@ export const BALANCE_MODAL_TD_HISTORIAL_CLASS =
 export const BALANCE_MODAL_BOTON_HISTORIAL_CLASS =
   `${TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS} !h-7 !w-7 min-h-7 min-w-7 shrink-0 !p-0 [&_svg]:size-3.5`;
 
+/** Subtítulo de periodo en los drill-down del Balance mensual. */
+export const BALANCE_MODAL_SUBTITULO_CLASS =
+  "shrink-0 text-center text-xs font-medium uppercase tracking-wide text-black";
+
+/** Encabezado numérico a la derecha en tablas de drill-down del Balance mensual. */
+export const BALANCE_MODAL_TH_DERECHA_CLASS = "text-right whitespace-nowrap";
+
+/** Celda numérica a la derecha en tablas de drill-down del Balance mensual. */
+export const BALANCE_MODAL_TD_DERECHA_CLASS = "celda-datos text-right tabular-nums font-normal";
+
+/** Celda que puede truncar en tablas de drill-down del Balance mensual. */
+export const BALANCE_MODAL_CELL_MIN_CLASS = "min-w-0";
+
+/** Recuadro de la tabla en los drill-down del Balance mensual. */
+export const BALANCE_MODAL_TABLA_WRAP_CLASS =
+  "contenedor-tabla-gestion flex min-h-0 flex-1 flex-col overflow-hidden rounded-md border border-border bg-card";
+
+/** Scroll interno de esa tabla. */
+export const BALANCE_MODAL_TABLA_SCROLL_CLASS =
+  "min-h-0 min-w-0 flex-1 overflow-x-auto overflow-y-auto [scrollbar-gutter:stable]";
+
+/** Importe a la derecha en libros y Cx (`celda-numero`). */
+export const CELDA_NUMERO_DERECHA_CLASS = "celda-datos celda-numero tabular-nums text-right";
+
+/** Número centrado (`celda-numero`). Pedido A Fáb., PDF lista, vínculos y compuestos. */
+export const CELDA_NUMERO_CENTRO_CLASS = "celda-datos celda-numero tabular-nums text-center";
+
+/** Encabezado numérico a la derecha (`TablaGastos`, Flujo, Cajas, Venc. Gastos). */
+export const TH_NUM_DERECHA_CLASS = "text-right whitespace-nowrap";
+
+/** Celda de importe a la derecha, sin `celda-numero`. */
+export const TD_DATOS_DERECHA_CLASS = "celda-datos text-right tabular-nums";
+
+/** Celda que puede truncar. */
+export const CELDA_MIN_CLASS = "min-w-0";
+
+/** Descripción en dos líneas (Base Multimedia y Colores Marca). */
+export const TEXTO_LINEA_CLAMP_2_CLASS =
+  "line-clamp-2 whitespace-pre-wrap break-words text-sm";
+
+/** Textarea de modal con el mismo contorno que `Input`. */
+export const TEXTAREA_CAMPO_CLASS =
+  "border-input placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 flex w-full min-w-0 rounded-md border bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50";
+
 /**
  * Micro-etiqueta MAYÚSCULAS en modales (misma tipografía que `ModalMicroLabel`).
  * Preferir el componente `ModalMicroLabel`; usar esta constante solo en `<label>` compuestos.
@@ -163,6 +224,20 @@ export const MODAL_MICRO_LABEL_CLASS =
 /** Título de una sección dentro de un modal. Centrado. */
 export const MODAL_SECCION_TITULO_CLASS =
   "text-center text-sm font-semibold uppercase tracking-wide text-foreground";
+
+/** Select píldora del título de gráficos de Estadísticas. Anula `main button`. */
+export const EST_VTAS_SELECT_TITULO_CLASS =
+  "est-vtas-select-titulo est-vtas-titulo-pildora h-auto max-w-none rounded-full border-0 bg-primary px-3 text-[11px] font-bold uppercase tracking-wide text-primary-foreground shadow-sm hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring/40 [&_svg]:size-3 [&_svg]:opacity-100 [&_svg]:text-primary-foreground";
+
+/** Select de desglose de gráficos de Estadísticas. */
+export const EST_VTAS_SELECT_DESGLOSE_CLASS =
+  "est-vtas-select-desglose h-auto w-auto max-w-full gap-1 rounded-md border border-primary/40 bg-transparent px-2 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground shadow-none hover:bg-primary/5 focus-visible:ring-1 focus-visible:ring-ring/40 [&_svg]:size-3 [&_svg]:opacity-70";
+
+/** Píldora `.est-vtas-ordenar` (MAYOR / MENOR / ABC, o NO / SÍ del gráfico de tiempo). */
+export const EST_VTAS_ORDENAR_CLASS = "est-vtas-ordenar gap-1 [&_svg]:size-3 [&_svg]:opacity-70";
+
+/** Botón `h-8` de Cat. M.C., Cat. Montos, Gestionar Titulares y Objetivos de Marketing. */
+export const CAT_RANGO_ICON_BTN_CLASS = `${TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS} !size-8 max-h-8 min-h-8 min-w-8 shrink-0 !p-0`;
 
 /** Fila de configuración TRUE/FALSE (SÍ/NO) en modal: etiqueta + `Switch`. Ver `ModalSiNoChoice`. Contorno = campo (`border-input` / `--primary`). */
 export const MODAL_BOOLEAN_SWITCH_ROW_CLASS =
@@ -259,3 +334,73 @@ export const TYPEAHEAD_STOCK_CANT_BTN_CLASS = [
   "rounded-sm border-0 bg-transparent shadow-none",
   "hover:bg-transparent hover:text-primary hover:underline underline-offset-2",
 ].join(" ");
+
+/** Typeahead de clientes: CLIENTE | PINTOR | SALDO. */
+export const FACTURA_CLIENTE_TYPEAHEAD_FILA_GRID_CLASS =
+  "grid w-full grid-cols-[minmax(0,1fr)_minmax(0,1fr)_6.5rem] items-center justify-items-stretch gap-1.5 px-2";
+
+/** Typeahead de clientes de Crear: CLIENTE | PINTOR | SALDO | Editar. */
+export const FACTURA_CLIENTE_TYPEAHEAD_FILA_GRID_EDITAR_CLASS =
+  "grid w-full grid-cols-[minmax(0,1fr)_minmax(0,1fr)_6.5rem_2.25rem] items-center justify-items-stretch gap-1.5 px-2";
+
+/** Subfila de detalle (competencia, asociados, proyectos). */
+export const TABLA_FILA_DETALLE_COMPETENCIA_CLASS = "tabla-fila-detalle-competencia";
+export const TABLA_FILA_DETALLE_COMPETENCIA_CELDA_CLASS =
+  "tabla-fila-detalle-competencia-celda";
+export const TABLA_FILA_DETALLE_COMPETENCIA_HUECA_CLASS =
+  "tabla-fila-detalle-competencia-hueca";
+
+/** Etiqueta de tarjeta de pie (`.finanzas-resumen-tarjeta`). */
+export const PIE_RESUMEN_ETIQUETA_CLASS =
+  "w-full text-[10px] font-semibold uppercase leading-none tracking-wide text-muted-foreground";
+
+/** Valor de tarjeta de pie del remito / detalle de comprobante. */
+export const PIE_RESUMEN_VALOR_CLASS =
+  "celda-destacado w-full text-sm font-medium tabular-nums leading-tight";
+
+/** Link de n° de comprobante en tablas de cobro. */
+export const COMPROBANTE_LINK_CLASS =
+  "h-auto min-h-0 px-0 py-0 font-semibold tabular-nums underline !h-auto !min-h-0 !p-0";
+
+/** Card de sección en modal de cobro / generar. */
+export const FACTURA_COBRO_SECCION_MODAL_CLASS =
+  "flex flex-col gap-3 rounded-lg border border-border bg-muted/20 p-4";
+
+export const FACTURA_COBRO_RESUMEN_LINEA_SUAVE_CLASS = "border-b border-primary/40";
+export const FACTURA_COBRO_RESUMEN_LINEA_GRUESA_CLASS = "border-b-2 border-primary";
+
+/** Botón cuadrado de FORMA DE PAGO / Generar Pedido. */
+export const BOTON_FORMA_PAGO_CLASS =
+  "h-16 w-[6.5rem] shrink-0 flex-col gap-1 whitespace-normal border border-primary px-2 py-1.5";
+
+/** Etiqueta de botón cuadrado de forma de pago. */
+export const BOTON_FORMA_PAGO_ETIQUETA_CLASS =
+  "line-clamp-2 text-center text-[0.65rem] font-semibold uppercase leading-tight tracking-wide";
+
+/** Pila de dos líneas centrada en celda (FECHA, forma de pago). */
+export const CELDA_PILA_FECHA_CLASS =
+  "flex w-full flex-col items-center justify-center text-center leading-tight";
+
+/** Valor de tarjeta de pie de listado (Comprobantes / Cuenta Corriente). */
+export const PIE_INDICADOR_VALOR_CLASS =
+  "w-full text-sm font-medium tabular-nums leading-tight";
+
+/** Borde de marca en inputs de cantidad (Confirmar / Reservar Stock y similares). */
+export const INPUT_CANTIDAD_BORDE_MARCA_CLASS =
+  "border-[#0072bb] focus-visible:ring-[#0072bb]";
+
+/** Título de bloque del Tablero y de Seguimiento Fiscal. */
+export const TITULO_SECCION_CLASS =
+  "rounded-md bg-sidebar px-3 py-2 text-center text-xs font-bold uppercase tracking-wide text-sidebar-foreground";
+
+/** Grilla de dos columnas de Consulta Técnica y WhatsApp Prueba. */
+export const CHAT_DOS_COLUMNAS_GRID_CLASS =
+  "grid min-h-0 flex-1 grid-cols-[20rem_minmax(0,1fr)] gap-4";
+
+/** Panel de lista o hilo de Consulta Técnica y WhatsApp Prueba. */
+export const CHAT_PANEL_CLASS =
+  "flex min-h-0 flex-col overflow-hidden rounded-lg border border-border bg-card";
+
+/** Título de panel de Consulta Técnica y WhatsApp Prueba. */
+export const CHAT_PANEL_TITULO_CLASS =
+  "shrink-0 bg-sidebar px-4 py-3 text-sm font-semibold uppercase tracking-tight text-sidebar-foreground";

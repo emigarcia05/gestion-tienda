@@ -1,13 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Dialog } from "@/components/ui/dialog";
 import AppModal from "@/components/shared/AppModal";
+import GestionarListaBusquedaBar from "@/components/shared/GestionarListaBusquedaBar";
+import GestionarListaFilaAcciones from "@/components/shared/GestionarListaFilaAcciones";
+import InputNombreMayusculas from "@/components/shared/InputNombreMayusculas";
 import ModalMicroLabel from "@/components/shared/ModalMicroLabel";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   crearCobrosMetodoAction,
   editarCobrosMetodoAction,
@@ -16,8 +17,11 @@ import {
 } from "@/actions/finAnaCosFina";
 import { matchByMultiTerm } from "@/lib/busqueda";
 import type { CobrosMetodoItem } from "@/lib/finAnaCosFinaPagos";
-import { TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS } from "@/lib/ui-classes";
-import { cn } from "@/lib/utils";
+import { useIgnorarCierrePadreGestionar } from "@/lib/hooks/useIgnorarCierrePadreGestionar";
+import {
+  GESTIONAR_LIST_ROW_CLASS,
+  GESTIONAR_LIST_UL_CLASS,
+} from "@/lib/ui-classes";
 
 interface Props {
   open: boolean;
@@ -25,11 +29,6 @@ interface Props {
   esEditor: boolean;
   onCatalogoChanged?: () => void;
 }
-
-const LIST_ROW_ICON_BTN_CLASS = cn(
-  TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
-  "h-9 w-9 min-h-9 max-h-9"
-);
 
 export default function GestionarMetodosFinAnaCosFinaModal({
   open,
@@ -46,16 +45,9 @@ export default function GestionarMetodosFinAnaCosFinaModal({
   const [pending, setPending] = useState(false);
   const [borrarTarget, setBorrarTarget] = useState<CobrosMetodoItem | null>(null);
   const [borrando, setBorrando] = useState(false);
-  const ignoreParentCloseRef = useRef(false);
+  const { ignoreParentCloseRef, markNestedDialogClosing } = useIgnorarCierrePadreGestionar();
 
   const bloqueado = pending || borrando;
-
-  function markNestedDialogClosing() {
-    ignoreParentCloseRef.current = true;
-    queueMicrotask(() => {
-      ignoreParentCloseRef.current = false;
-    });
-  }
 
   const cargar = useCallback(async () => {
     setLoading(true);
@@ -178,31 +170,16 @@ export default function GestionarMetodosFinAnaCosFinaModal({
           }
         >
           <div className="flex flex-col gap-4">
-            <div className="flex items-center gap-2">
-              <div className="relative min-w-0 flex-1">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary" />
-                <Input
-                  value={busqueda}
-                  onChange={(e) => setBusqueda(e.target.value)}
-                  placeholder="BUSCAR MÉTODO..."
-                  className="h-10 pl-9"
-                  aria-label="Buscar método"
-                />
-              </div>
-              {esEditor ? (
-                <Button
-                  type="button"
-                  variant="default"
-                  size="icon"
-                  className="h-10 w-10 shrink-0"
-                  aria-label="Agregar método"
-                  disabled={bloqueado}
-                  onClick={abrirCrear}
-                >
-                  <Plus className="h-5 w-5" />
-                </Button>
-              ) : null}
-            </div>
+            <GestionarListaBusquedaBar
+              value={busqueda}
+              onValueChange={setBusqueda}
+              placeholder="BUSCAR MÉTODO..."
+              searchAriaLabel="Buscar método"
+              mostrarAgregar={esEditor}
+              addAriaLabel="Agregar método"
+              addDisabled={bloqueado}
+              onAgregar={abrirCrear}
+            />
             <div className="min-h-[12rem]">
               {loading ? (
                 <p className="text-sm text-muted-foreground">Cargando...</p>
@@ -213,40 +190,22 @@ export default function GestionarMetodosFinAnaCosFinaModal({
               ) : listaFiltrada.length === 0 ? (
                 <p className="text-sm text-muted-foreground">Ningún método coincide con la búsqueda.</p>
               ) : (
-                <ul className="flex max-h-[50vh] flex-col gap-2 overflow-y-auto pr-1">
+                <ul className={GESTIONAR_LIST_UL_CLASS}>
                   {listaFiltrada.map((item) => (
                     <li
                       key={item.id}
-                      className="flex items-center gap-2 rounded-md border border-border bg-card px-3 py-2"
+                      className={GESTIONAR_LIST_ROW_CLASS}
                     >
                       <p className="min-w-0 flex-1 truncate text-left font-medium text-foreground">
                         {item.nombre}
                       </p>
                       {esEditor ? (
-                        <div className="ml-auto flex shrink-0 items-center justify-end gap-1.5">
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            className={LIST_ROW_ICON_BTN_CLASS}
-                            aria-label={`Editar ${item.nombre}`}
-                            disabled={bloqueado}
-                            onClick={() => abrirEditar(item)}
-                          >
-                            <Pencil className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            className={LIST_ROW_ICON_BTN_CLASS}
-                            aria-label={`Eliminar ${item.nombre}`}
-                            disabled={bloqueado}
-                            onClick={() => setBorrarTarget(item)}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
+                        <GestionarListaFilaAcciones
+                          etiqueta={item.nombre}
+                          disabled={bloqueado}
+                          onEditar={() => abrirEditar(item)}
+                          onEliminar={() => setBorrarTarget(item)}
+                        />
                       ) : null}
                     </li>
                   ))}
@@ -292,10 +251,9 @@ export default function GestionarMetodosFinAnaCosFinaModal({
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-1">
               <ModalMicroLabel>Nombre</ModalMicroLabel>
-              <Input
+              <InputNombreMayusculas
                 value={formNombre}
-                onChange={(e) => setFormNombre(e.target.value.toLocaleUpperCase("es-AR"))}
-                placeholder="NOMBRE (SE GUARDARÁ EN MAYÚSCULAS)"
+                onValueChange={setFormNombre}
                 disabled={pending}
                 autoFocus
               />

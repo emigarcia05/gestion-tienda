@@ -17,6 +17,7 @@ import {
 } from "@/lib/descPromo";
 import type { FacturaDescuentoEstado } from "@/lib/factura";
 import { isoYmdFromPrismaDateOnly, prismaDateOnlyFromIsoYmd } from "@/lib/fechaArgentina";
+import { normalizarTextoMayusculasEsAr } from "@/lib/textoMayusculas";
 import type {
   CrearDescPromoInput,
   EditarDescPromoInput,
@@ -159,10 +160,6 @@ function mapPromo(row: PromoRow): DescPromoFila {
     lineasPdf: row.lineasPdf.map((linea) => linea.texto),
     lineasValidaDesc: row.lineasValidaDesc.map((linea) => linea.texto),
   };
-}
-
-function normalizarNombre(nombre: string): string {
-  return nombre.trim().replace(/\s+/g, " ").toLocaleUpperCase("es-AR");
 }
 
 function codTiendasSegunAlcance(input: CrearDescPromoInput): string[] {
@@ -770,7 +767,7 @@ export async function listarDescPromosPorFormaPago(): Promise<DescPromoFila[]> {
 export async function crearDescPromo(
   input: CrearDescPromoInput
 ): Promise<ServiceResult<DescPromoFila>> {
-  const nombre = normalizarNombre(input.nombre);
+  const nombre = normalizarTextoMayusculasEsAr(input.nombre);
   if (!nombre) {
     return { success: false, error: "El nombre no puede quedar vacío." };
   }
@@ -828,7 +825,7 @@ export async function crearDescPromo(
 export async function editarDescPromo(
   input: EditarDescPromoInput
 ): Promise<ServiceResult<DescPromoFila>> {
-  const nombre = normalizarNombre(input.nombre);
+  const nombre = normalizarTextoMayusculasEsAr(input.nombre);
   if (!nombre) {
     return { success: false, error: "El nombre no puede quedar vacío." };
   }

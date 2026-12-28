@@ -15,6 +15,8 @@ import type {
   CrearProdIaDisenoPrompInput,
   EditarProdIaDisenoPrompInput,
 } from "@/lib/validations/prodIaDisenoPromp";
+import type { ProdIaDisenoCatalogoNombreItem } from "@/lib/prodIaDisenoCatalogos";
+import { listarProdIaDisenoCatalogoNombre } from "@/services/prodIaDisenoCatalogos.service";
 import { listarProdIaDisenoPrompVars } from "@/services/prodIaDisenoPrompVar.service";
 import type { ServiceResult } from "@/types/service.types";
 
@@ -131,6 +133,63 @@ export async function resolverConfigAsistenteIa(
     ));
   if (!row) return getDefaultConfigBuscarColorImagen();
   return configDesdeFila(row);
+}
+
+export type DatosPaginaAsistenteIa = {
+  configBuscarCodigo: AsistenteIaConfigSubmodulo;
+  configDisenarColores: AsistenteIaConfigSubmodulo;
+  catalogo: ProdIaDisenoPrompItem[];
+  catalogosDiseno: {
+    modosDiseno: ProdIaDisenoCatalogoNombreItem[];
+    superficies: ProdIaDisenoCatalogoNombreItem[];
+    objetivos: ProdIaDisenoCatalogoNombreItem[];
+    estilos: ProdIaDisenoCatalogoNombreItem[];
+    combinar: ProdIaDisenoCatalogoNombreItem[];
+    luzNatural: ProdIaDisenoCatalogoNombreItem[];
+    luzArtificial: ProdIaDisenoCatalogoNombreItem[];
+  };
+};
+
+/** Configs y catálogos de Buscar Código / Diseñar Colores. */
+export async function cargarDatosPaginaAsistenteIa(): Promise<DatosPaginaAsistenteIa> {
+  const [
+    configBuscarCodigo,
+    configDisenarColores,
+    catalogo,
+    modosDiseno,
+    superficies,
+    objetivos,
+    estilos,
+    combinar,
+    luzNatural,
+    luzArtificial,
+  ] = await Promise.all([
+    resolverConfigAsistenteIa("buscar_codigo"),
+    resolverConfigAsistenteIa("disenar_colores"),
+    listarProdIaDisenoPromps(),
+    listarProdIaDisenoCatalogoNombre("modo_diseno"),
+    listarProdIaDisenoCatalogoNombre("sup_pintar"),
+    listarProdIaDisenoCatalogoNombre("objetivo"),
+    listarProdIaDisenoCatalogoNombre("estilos"),
+    listarProdIaDisenoCatalogoNombre("combinar"),
+    listarProdIaDisenoCatalogoNombre("luz_natural"),
+    listarProdIaDisenoCatalogoNombre("luz_artificial"),
+  ]);
+
+  return {
+    configBuscarCodigo,
+    configDisenarColores,
+    catalogo,
+    catalogosDiseno: {
+      modosDiseno,
+      superficies,
+      objetivos,
+      estilos,
+      combinar,
+      luzNatural,
+      luzArtificial,
+    },
+  };
 }
 
 export async function crearProdIaDisenoPromp(

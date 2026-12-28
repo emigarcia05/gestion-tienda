@@ -4,14 +4,10 @@ import { useEffect, useMemo, useState } from "react";
 import { Dialog } from "@/components/ui/dialog";
 import AppModal from "@/components/shared/AppModal";
 import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import ModalMicroLabel from "@/components/shared/ModalMicroLabel";
+import SelectDiscriminaIva, {
+  type DiscriminaIvaRespuesta,
+} from "@/components/finanzas/SelectDiscriminaIva";
 import type { PendienteDiscriminaIvaCargaMesItem } from "@/services/finBalGastoMensualBalance.service";
 
 interface Props {
@@ -23,11 +19,11 @@ interface Props {
 
 /** Modal previo a «Gasto fijo» / cargar mes: política `PREGUNTA` en `bal_gasto.iva`. */
 export default function IvaDiscriminaCargaMesModal({ open, onOpenChange, items, onConfirm }: Props) {
-  const [decisiones, setDecisiones] = useState<Record<string, "none" | "si" | "no">>({});
+  const [decisiones, setDecisiones] = useState<Record<string, DiscriminaIvaRespuesta>>({});
 
   useEffect(() => {
     if (!open) return;
-    const init: Record<string, "none" | "si" | "no"> = {};
+    const init: Record<string, DiscriminaIvaRespuesta> = {};
     for (const it of items) init[it.gastoFinalId] = "none";
     queueMicrotask(() => {
       setDecisiones(init);
@@ -83,27 +79,16 @@ export default function IvaDiscriminaCargaMesModal({ open, onOpenChange, items, 
                 <ModalMicroLabel className="mb-1 block">
                   ¿El gasto discrimina IVA? <span className="text-destructive">*</span>
                 </ModalMicroLabel>
-                <Select
+                <SelectDiscriminaIva
                   value={decisiones[it.gastoFinalId] ?? "none"}
-                  onValueChange={(v) =>
+                  onValueChange={(valor) =>
                     setDecisiones((prev) => ({
                       ...prev,
-                      [it.gastoFinalId]: v as "none" | "si" | "no",
+                      [it.gastoFinalId]: valor,
                     }))
                   }
-                >
-                  <SelectTrigger
-                    className="input-filtro-unificado w-full"
-                    aria-label={`¿El gasto discrimina IVA? ${it.etiqueta}`}
-                  >
-                    <SelectValue placeholder="SELECCIONAR" />
-                  </SelectTrigger>
-                  <SelectContent position="popper" side="bottom" align="start" className="select-content-filtro">
-                    <SelectItem value="none">SELECCIONAR</SelectItem>
-                    <SelectItem value="si">SI</SelectItem>
-                    <SelectItem value="no">NO</SelectItem>
-                  </SelectContent>
-                </Select>
+                  ariaLabel={`¿El gasto discrimina IVA? ${it.etiqueta}`}
+                />
               </li>
             ))}
           </ul>

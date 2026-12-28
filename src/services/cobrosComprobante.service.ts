@@ -2,6 +2,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { FACTURA_COBRO_NOTA_CREDITO_LABEL } from "@/lib/factura";
 import { formatoNroComprobante } from "@/lib/facturaFiscal";
+import { fechaUtcMediodiaDesdeIsoYmd } from "@/lib/fechaArgentina";
 import type { ServiceResult } from "@/types/service.types";
 
 type DbClient = Prisma.TransactionClient | typeof prisma;
@@ -23,10 +24,6 @@ export type CobroComprobanteFila = {
   notaCreditoId: string | null;
   personalNombre: string;
 };
-
-function fechaNegocioLocal(iso: string): Date {
-  return new Date(`${iso}T12:00:00.000Z`);
-}
 
 /**
  * Pesos que quedan de un pago de cliente (`clientes_cobros`) sin imputar a ventas.
@@ -291,7 +288,7 @@ export async function crearImputacionNotaCreditoMovimiento(
   if (args.montoPesos <= 0) {
     return { success: false, error: "El monto de la imputación tiene que ser mayor a cero." };
   }
-  const fecha = fechaNegocioLocal(args.fechaIso);
+  const fecha = fechaUtcMediodiaDesdeIsoYmd(args.fechaIso);
   const created = await db.tesoreriaMovimiento.create({
     data: {
       cajaId: null,

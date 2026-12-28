@@ -1,14 +1,14 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { GP_ROUTES } from "@/lib/gestionProductosRoutes";
 import type {
   AsistenteIaConfigSubmodulo,
   AsistenteIaModuloVariable,
   ProdIaDisenoPrompItem,
 } from "@/lib/asistenteIa";
 import { requireAsistenteIaLectura, requireEditorAsistenteIa } from "@/lib/actionGates";
+import { firstZodFlattenErrorMessage } from "@/lib/actionResult";
+import { revalidateAsistenteIa } from "@/lib/revalidateAsistenteIa";
 import type { ActionResult } from "@/lib/types";
 import {
   crearProdIaDisenoPrompSchema,
@@ -22,20 +22,6 @@ import {
   listarProdIaDisenoPromps,
   resolverConfigAsistenteIa,
 } from "@/services/prodIaDisenoPromp.service";
-
-function firstZodErrorMessage(error: {
-  flatten: () => { fieldErrors: Record<string, string[] | undefined>; formErrors: string[] };
-}): string {
-  const flattened = error.flatten();
-  return (
-    [...Object.values(flattened.fieldErrors).flat(), ...flattened.formErrors][0] ??
-    "Datos inválidos."
-  );
-}
-
-function revalidateAsistenteIa(): void {
-  revalidatePath(GP_ROUTES.asistenteIa.buscarColorImagen);
-}
 
 const resolverConfigSchema = z.object({
   slot: z.enum(["buscar_codigo", "disenar_colores"]),
@@ -66,7 +52,7 @@ export async function resolverConfigAsistenteIaAction(
   if (gate) return gate;
   const parsed = resolverConfigSchema.safeParse(raw);
   if (!parsed.success) {
-    return { ok: false, error: firstZodErrorMessage(parsed.error) };
+    return { ok: false, error: firstZodFlattenErrorMessage(parsed.error) };
   }
   try {
     const slot = parsed.data.slot as AsistenteIaModuloVariable;
@@ -86,7 +72,7 @@ export async function crearProdIaDisenoPrompAction(
   if (gate) return gate;
   const parsed = crearProdIaDisenoPrompSchema.safeParse(raw);
   if (!parsed.success) {
-    return { ok: false, error: firstZodErrorMessage(parsed.error) };
+    return { ok: false, error: firstZodFlattenErrorMessage(parsed.error) };
   }
   const res = await crearProdIaDisenoPromp(parsed.data);
   if (!res.success) return { ok: false, error: res.error };
@@ -101,7 +87,7 @@ export async function editarProdIaDisenoPrompAction(
   if (gate) return gate;
   const parsed = editarProdIaDisenoPrompSchema.safeParse(raw);
   if (!parsed.success) {
-    return { ok: false, error: firstZodErrorMessage(parsed.error) };
+    return { ok: false, error: firstZodFlattenErrorMessage(parsed.error) };
   }
   const res = await editarProdIaDisenoPromp(parsed.data);
   if (!res.success) return { ok: false, error: res.error };
@@ -116,7 +102,7 @@ export async function eliminarProdIaDisenoPrompAction(
   if (gate) return gate;
   const parsed = eliminarProdIaDisenoPrompSchema.safeParse(raw);
   if (!parsed.success) {
-    return { ok: false, error: firstZodErrorMessage(parsed.error) };
+    return { ok: false, error: firstZodFlattenErrorMessage(parsed.error) };
   }
   const res = await eliminarProdIaDisenoPromp(parsed.data.id);
   if (!res.success) return { ok: false, error: res.error };

@@ -1,8 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-import { MARKETING_ROUTES } from "@/lib/marketingRoutes";
 import type { MktContenidoDriveTipoItem } from "@/lib/mktContenidoUrlDrive";
+import { revalidateBaseMultimedia } from "@/lib/revalidateMarketing";
 import { requireEditorMarketing, requireMarketingLectura } from "@/lib/actionGates";
 import { firstZodErrorMessage, fromServiceResult } from "@/lib/actionResult";
 import type { ActionResult } from "@/lib/types";
@@ -17,10 +16,6 @@ import {
   eliminarMktContenidoDriveTipo,
   listarMktContenidoDriveTipos,
 } from "@/services/mktContenidoDriveTipo.service";
-
-function revalidateBaseMultimedia(): void {
-  revalidatePath(MARKETING_ROUTES.baseMultimedia.contenido);
-}
 
 export async function listarMktContenidoDriveTiposAction(): Promise<
   ActionResult<MktContenidoDriveTipoItem[]>

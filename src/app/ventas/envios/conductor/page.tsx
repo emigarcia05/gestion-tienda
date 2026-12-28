@@ -3,12 +3,7 @@ import EnviosConductorPageClient from "@/components/envios/EnviosConductorPageCl
 import { GP_ROUTES } from "@/lib/gestionProductosRoutes";
 import { PERMISOS, puede } from "@/lib/permisos";
 import { getRol } from "@/lib/sesion";
-import { listarClientes } from "@/services/clientes.service";
-import { listarEnviosDirecciones } from "@/services/enviosDirecciones.service";
-import {
-  listarEnviosPendientesConductor,
-  listarSucursalesParaEnvios,
-} from "@/services/enviosFinal.service";
+import { cargarDatosPaginaConductor } from "@/services/enviosFinal.service";
 
 export const dynamic = "force-dynamic";
 
@@ -18,12 +13,8 @@ export default async function EnviosConductorPage() {
     redirect(GP_ROUTES.defaultEntry);
   }
 
-  const [envios, clientes, direcciones, sucursales] = await Promise.all([
-    listarEnviosPendientesConductor(),
-    listarClientes(),
-    listarEnviosDirecciones(),
-    listarSucursalesParaEnvios(),
-  ]);
+  const { envios, clientes, direcciones, sucursales } =
+    await cargarDatosPaginaConductor();
 
   return (
     <div className="area-page-shell">

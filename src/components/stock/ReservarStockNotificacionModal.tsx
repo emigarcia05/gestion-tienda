@@ -1,5 +1,10 @@
 "use client";
 
+import {
+  INPUT_CANTIDAD_BORDE_MARCA_CLASS,
+  TD_DATOS_DERECHA_CLASS,
+} from "@/lib/ui-classes";
+
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -32,8 +37,6 @@ import {
 import type { UsuarioSesion } from "@/lib/usuarioSesion";
 import type { ReservaStockItem } from "@/services/notificaciones.service";
 import { cn } from "@/lib/utils";
-
-const inputBorderClassName = "border-[#0072bb] focus-visible:ring-[#0072bb]";
 
 type Props = {
   open: boolean;
@@ -214,7 +217,7 @@ export default function ReservarStockNotificacionModal({
                         {item.codTienda}
                       </span>
                     </TableCell>
-                    <TableCell className="celda-datos text-right tabular-nums">
+                    <TableCell className={TD_DATOS_DERECHA_CLASS}>
                       {fmtCantidad(item.cantidadConfirmada)}
                     </TableCell>
                     <TableCell className="celda-datos">
@@ -234,7 +237,7 @@ export default function ReservarStockNotificacionModal({
                             disabled={guardando}
                             className={cn(
                               "h-[1.75rem] w-[2.75rem] max-w-[2.75rem] shrink-0 px-0.5 text-center tabular-nums",
-                              inputBorderClassName
+                              INPUT_CANTIDAD_BORDE_MARCA_CLASS
                             )}
                             aria-label={`Cantidad a reservar de ${item.descripcion}`}
                           />

@@ -13,6 +13,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import AppModal from "@/components/shared/AppModal";
+import { CELDA_NUMERO_CENTRO_CLASS } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 import { fmtCantidad, fmtCelda } from "@/lib/format";
 import {
@@ -34,8 +35,6 @@ interface Props {
   /** `stock` = UN. ACT. por depósito/sucursal; `promedio` = PROM. VTA POR DÍA. */
   variante?: DetalleSucursalesPedidoAFabricaVariante;
 }
-
-const TD_NUM = "celda-datos celda-numero tabular-nums text-center";
 
 interface FilaSucursalDetalle {
   id: string;
@@ -157,7 +156,7 @@ export default function DetalleSucursalesPedidoAFabricaModal({
                     </TableCell>
                     <TableCell
                       className={cn(
-                        TD_NUM,
+                        CELDA_NUMERO_CENTRO_CLASS,
                         "tabla-bloque-secundario-cell-divider"
                       )}
                     >
@@ -176,7 +175,7 @@ export default function DetalleSucursalesPedidoAFabricaModal({
                     </TableCell>
                     <TableCell
                       className={cn(
-                        TD_NUM,
+                        CELDA_NUMERO_CENTRO_CLASS,
                         "font-bold tabla-bloque-secundario-cell-divider"
                       )}
                     >

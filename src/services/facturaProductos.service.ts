@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import type { Prisma, TerminacionProdLista } from "@prisma/client";
+import { tokensBusqueda } from "@/lib/busqueda";
 import { esRubroTintometrico } from "@/lib/codColorTintometrico";
 import { getProveedoresMercaderia } from "@/services/proveedor.service";
 import type { DescPromoEspecialFactura } from "@/lib/descPromo";
@@ -435,14 +436,6 @@ function armarOpcionPrioridad(
   };
 }
 
-function normalizeTokens(q: string): string[] {
-  return q
-    .trim()
-    .split(/\s+/)
-    .map((t) => t.trim())
-    .filter(Boolean);
-}
-
 /**
  * Busca en `prod_lista` por descripción: cada token debe aparecer (`contains`, insensitive).
  * Máx. `take` (Factura typeahead: 10). Incluye PX **1 - GENERAL** + stock por sucursal.
@@ -463,7 +456,7 @@ export async function buscarProductosParaFactura(params: {
    */
   takeMax?: number;
 }): Promise<ServiceResult<{ items: ProductoFacturaBusquedaItem[] }>> {
-  const tokens = normalizeTokens(params.q);
+  const tokens = tokensBusqueda(params.q);
   const rubro = params.rubro?.trim() || null;
   const subRubro = params.subRubro?.trim() || null;
   const marca = params.marca?.trim() || null;

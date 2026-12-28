@@ -1,10 +1,8 @@
 import FacturaCuentaCorrientePageClient from "@/components/facturacion/FacturaCuentaCorrientePageClient";
+import { LinkPublicoInvalido } from "@/components/shared/LinkPublicoInvalido";
 import { tokenCuentaCorrientePublicaSchema } from "@/lib/validations/factura";
 import { resolverSesionCuentaCorrientePublica } from "@/services/clientes.service";
-import {
-  listarNombresMarcaDistinctProdTienda,
-  listarNombresRubroDistinctProdTienda,
-} from "@/services/rubrosProdTienda.service";
+import { cargarCatalogosMarcaRubroProdTienda } from "@/services/rubrosProdTienda.service";
 
 export const dynamic = "force-dynamic";
 
@@ -16,32 +14,23 @@ export default async function CuentaCorrientePublicaPage({
   const { token } = await params;
   const parsed = tokenCuentaCorrientePublicaSchema.safeParse(token);
   if (!parsed.success) {
-    return (
-      <div className="area-page-shell flex items-center justify-center">
-        <p className="text-sm text-muted-foreground">El link no es válido.</p>
-      </div>
-    );
+    return <LinkPublicoInvalido />;
   }
 
-  const [sesion, marcasCatalogo, rubrosCatalogo] = await Promise.all([
+  const [sesion, catalogos] = await Promise.all([
     resolverSesionCuentaCorrientePublica(parsed.data),
-    listarNombresMarcaDistinctProdTienda(),
-    listarNombresRubroDistinctProdTienda(),
+    cargarCatalogosMarcaRubroProdTienda(),
   ]);
 
   if (!sesion.success) {
-    return (
-      <div className="area-page-shell flex items-center justify-center">
-        <p className="text-sm text-muted-foreground">El link no es válido.</p>
-      </div>
-    );
+    return <LinkPublicoInvalido />;
   }
 
   return (
     <div className="area-page-shell">
       <FacturaCuentaCorrientePageClient
-        marcasCatalogo={marcasCatalogo}
-        rubrosCatalogo={rubrosCatalogo}
+        marcasCatalogo={catalogos.marcasCatalogo}
+        rubrosCatalogo={catalogos.rubrosCatalogo}
         visorPublico={{ token: parsed.data, sesion: sesion.data }}
       />
     </div>

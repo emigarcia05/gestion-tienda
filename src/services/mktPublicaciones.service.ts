@@ -1,5 +1,8 @@
 import { prisma } from "@/lib/prisma";
-import { isoYmdFromPrismaDateOnly } from "@/lib/fechaArgentina";
+import {
+  fechaUtcMediodiaDesdeIsoYmd,
+  isoYmdFromPrismaDateOnly,
+} from "@/lib/fechaArgentina";
 import {
   mktContenidoCreadoDesdeUrl,
   type MktPublicacionCalendarioItem,
@@ -59,10 +62,6 @@ function mapPublicacion(row: {
     ideaDetalleId: row.ideaDetalleId,
     ideaSeccionId: row.ideaDetalle?.seccionId ?? null,
   };
-}
-
-function dateFromIsoYmd(isoYmd: string): Date {
-  return new Date(`${isoYmd}T12:00:00.000Z`);
 }
 
 function persistContenido(contenidoUrl: string): {
@@ -151,7 +150,7 @@ export async function crearMktPublicacion(
     const created = await prisma.$transaction(async (tx) => {
       const row = await tx.mktPublicacion.create({
         data: {
-          fecha: dateFromIsoYmd(input.fechaIso),
+          fecha: fechaUtcMediodiaDesdeIsoYmd(input.fechaIso),
           publicacion,
           contenidoUrl: contenido.contenidoUrl,
           contenidoCreado: contenido.contenidoCreado,
@@ -212,7 +211,7 @@ export async function editarMktPublicacion(
       const row = await tx.mktPublicacion.update({
         where: { id: input.id },
         data: {
-          fecha: dateFromIsoYmd(input.fechaIso),
+          fecha: fechaUtcMediodiaDesdeIsoYmd(input.fechaIso),
           publicacion,
           contenidoUrl: contenido.contenidoUrl,
           contenidoCreado: contenido.contenidoCreado,

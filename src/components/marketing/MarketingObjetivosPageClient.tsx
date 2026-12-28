@@ -34,8 +34,8 @@ import {
   type MktPublicacionObjItem,
 } from "@/lib/mktPublicacionesObj";
 import {
+  CAT_RANGO_ICON_BTN_CLASS,
   TABLE_ROW_ACTION_ICON_CLASS,
-  TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 
@@ -46,11 +46,6 @@ interface Props {
   secciones: MktCatalogoNombreItem[];
   esEditor: boolean;
 }
-
-const BOTON_ACCION_CLASS = cn(
-  TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
-  "!size-8 max-h-8 min-h-8 min-w-8 shrink-0 !p-0"
-);
 
 type ModalForm =
   | { open: false }
@@ -273,7 +268,7 @@ export default function MarketingObjetivosPageClient({
               type="button"
               variant="ghost"
               size="icon"
-              className={BOTON_ACCION_CLASS}
+              className={CAT_RANGO_ICON_BTN_CLASS}
               aria-label={`Editar ${obj.destinoNombre}`}
               disabled={bloqueado}
               onClick={() => abrirEditar(obj)}
@@ -284,7 +279,7 @@ export default function MarketingObjetivosPageClient({
               type="button"
               variant="ghost"
               size="icon"
-              className={BOTON_ACCION_CLASS}
+              className={CAT_RANGO_ICON_BTN_CLASS}
               aria-label={`Eliminar ${obj.destinoNombre}`}
               disabled={bloqueado}
               onClick={() => setBorrarTarget(obj)}

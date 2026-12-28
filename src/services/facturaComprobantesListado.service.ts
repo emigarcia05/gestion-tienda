@@ -2,10 +2,14 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { sucursalCodigoSesion } from "@/services/facturaSucursalAutorizada.service";
 import { descuentoCobroPorPct } from "@/services/descPromo.service";
+import { redondear2 } from "@/lib/format";
 import {
+  asEstado,
+  decimalToNumber,
   esFacturaTipo,
   esFacturaTipoNotaCredito,
   esFacturaTipoVenta,
+  saldoPendienteTrasCobro,
   type FacturaCobroDetalle,
   type FacturaDescuentoEstado,
   type FacturaNcCobroVista,
@@ -42,19 +46,6 @@ import {
   usadoImputadoNcPesosPorIds,
 } from "@/services/cobrosComprobante.service";
 
-function decimalToNumber(value: Prisma.Decimal | number): number {
-  return Number(value);
-}
-
-function round2(n: number): number {
-  return Math.round(n * 100) / 100;
-}
-
-function asEstado(raw: string): FacturaComprobanteEstado {
-  if (raw === "borrador" || raw === "autorizado" || raw === "rechazado") return raw;
-  return "borrador";
-}
-
 function saldoYDiasCtaCte(args: {
   tipo: FacturaTipo;
   estado: FacturaComprobanteEstado;
@@ -69,7 +60,7 @@ function saldoYDiasCtaCte(args: {
   if ((!esVenta && !esNc) || args.estado === "rechazado") {
     return { saldoPendiente: null, diasVencido: null };
   }
-  const saldo = Math.max(0, Math.round((args.impTotal - args.impCobrado) * 100) / 100);
+  const saldo = saldoPendienteTrasCobro(args.impTotal, args.impCobrado);
   if (saldo <= 0) {
     return { saldoPendiente: null, diasVencido: null };
   }
@@ -91,7 +82,7 @@ export async function usadoNotaCreditoPesos(ncId: string): Promise<number> {
     usadoImputadoNcPesos(ncId),
     usadoDevolucionNcPesos(ncId),
   ]);
-  return round2(imputado + devolucion);
+  return redondear2(imputado + devolucion);
 }
 
 function mapListItem(
@@ -300,6 +291,18 @@ export async function listarUsuariosFiltroFacturas(): Promise<
     }));
 }
 
+/** Sucursales y usuarios de los filtros de Comprobantes y Presupuestos. */
+export async function cargarFiltrosListadoFacturas(): Promise<{
+  sucursales: FacturaSucursalFiltroOption[];
+  usuarios: FacturaUsuarioFiltroOption[];
+}> {
+  const [sucursales, usuarios] = await Promise.all([
+    listarSucursalesFiltroFacturas(),
+    listarUsuariosFiltroFacturas(),
+  ]);
+  return { sucursales, usuarios };
+}
+
 export async function listarFacturasComprobantes(): Promise<FacturaComprobanteListItem[]> {
   const hoyIso = dateToIsoYmdArgentina(new Date());
   const rows = await prisma.comprobanteVta.findMany({
@@ -331,7 +334,7 @@ export async function listarFacturasComprobantes(): Promise<FacturaComprobanteLi
     mapListItem(
       row,
       hoyIso,
-      round2((imputadosNc.get(row.id) ?? 0) + (devolucionesNc.get(row.id) ?? 0))
+      redondear2((imputadosNc.get(row.id) ?? 0) + (devolucionesNc.get(row.id) ?? 0))
     )
   );
 }
@@ -365,9 +368,6 @@ export async function listarCobrosComprobanteVta(
       descPct: true,
       fecha: true,
       diasVencimiento: true,
-      ptoVenta: true,
-      cbteNro: true,
-      notasCredito: { select: { id: true }, take: 1 },
       personal: { select: { nombrePersonal: true } },
     },
   });
@@ -477,13 +477,13 @@ export async function listarVistaCobroNotaCredito(
     personalNombre: r.personalNombre || personalNombreNc,
     notaCreditoId: null,
   }));
-  const usado = round2(
+  const usado = redondear2(
     asignaciones.reduce((acc, a) => acc + a.montoCents, 0) / 100 +
       devoluciones.reduce((acc, d) => acc + d.montoCents, 0) / 100
   );
   const saldoDisponible = Math.max(
     0,
-    round2(decimalToNumber(nc.impTotal) - usado)
+    redondear2(decimalToNumber(nc.impTotal) - usado)
   );
 
   const ventasRows = nc.clienteId
@@ -505,7 +505,6 @@ export async function listarVistaCobroNotaCredito(
           impCobrado: true,
           fecha: true,
           diasVencimiento: true,
-          notasCredito: { select: { id: true }, take: 1 },
         },
       })
     : [];
@@ -534,10 +533,10 @@ export async function listarVistaCobroNotaCredito(
     ];
   });
 
-  const pendienteCliente = round2(
+  const pendienteCliente = redondear2(
     ventas.reduce((acc, v) => acc + v.saldoPendiente, 0)
   );
-  const saldoADevolver = round2(Math.max(0, saldoDisponible - pendienteCliente));
+  const saldoADevolver = redondear2(Math.max(0, saldoDisponible - pendienteCliente));
 
   return { asignaciones, devoluciones, saldoDisponible, saldoADevolver, ventas };
 }
@@ -710,8 +709,9 @@ export async function listarVentasPendientesPagoCuentaCorriente(
       ? row.tipoComprobante
       : "factura_no_fiscal";
     if (!esFacturaTipoVenta(tipo)) continue;
-    const saldoPendiente = round2(
-      Math.max(0, decimalToNumber(row.impTotal) - decimalToNumber(row.impCobrado))
+    const saldoPendiente = saldoPendienteTrasCobro(
+      decimalToNumber(row.impTotal),
+      decimalToNumber(row.impCobrado)
     );
     if (saldoPendiente <= 0) continue;
     out.push({

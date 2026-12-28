@@ -1,12 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ChevronDown, ChevronRight, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronRight, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import AppModal from "@/components/shared/AppModal";
+import GestionarListaBusquedaBar from "@/components/shared/GestionarListaBusquedaBar";
 import ModalMicroLabel from "@/components/shared/ModalMicroLabel";
 import ModalSiNoChoice from "@/components/shared/ModalSiNoChoice";
 import {
@@ -23,11 +24,11 @@ import { matchByMultiTerm } from "@/lib/busqueda";
 import type { LineaMarcaCatalogoItem, MarcaCatalogoItem } from "@/lib/listaProductos";
 import type { ActionResult } from "@/lib/types";
 import { describirFormatoCod, parsearFormatoCod } from "@/lib/tintometricoFormatoCod";
-import { TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS } from "@/lib/ui-classes";
+import {
+  LIST_ROW_ICON_BTN_CLASS,
+  SUB_ROW_ICON_BTN_CLASS,
+} from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
-
-const LIST_ROW_ICON_BTN_CLASS = cn(TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS, "h-9 w-9 min-h-9 max-h-9");
-const SUB_ROW_ICON_BTN_CLASS = cn(TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS, "h-8 w-8 min-h-8 max-h-8");
 
 type MarcaGestion = MarcaCatalogoItem & { lineas: LineaMarcaCatalogoItem[] };
 
@@ -293,30 +294,16 @@ export default function GestionarMarcasModal({
           }
         >
           <div className="flex flex-col gap-4">
-            <div className="flex items-center gap-2">
-              <div className="relative min-w-0 flex-1">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary" />
-                <Input
-                  value={busqueda}
-                  onChange={(e) => setBusqueda(e.target.value)}
-                  placeholder="BUSCAR MARCA O LINEA..."
-                  className="h-10 pl-9"
-                  aria-label="Buscar marca o línea"
-                />
-              </div>
-              {esEditor ? (
-                <Button
-                  type="button"
-                  size="icon"
-                  className="h-10 w-10 shrink-0"
-                  aria-label="Agregar marca"
-                  disabled={pending}
-                  onClick={() => abrirFormMarca(null)}
-                >
-                  <Plus className="h-5 w-5" />
-                </Button>
-              ) : null}
-            </div>
+            <GestionarListaBusquedaBar
+              value={busqueda}
+              onValueChange={setBusqueda}
+              placeholder="BUSCAR MARCA O LINEA..."
+              searchAriaLabel="Buscar marca o línea"
+              mostrarAgregar={esEditor}
+              addAriaLabel="Agregar marca"
+              addDisabled={pending}
+              onAgregar={() => abrirFormMarca(null)}
+            />
 
             <div className="min-h-[12rem]">
               {loading && items.length === 0 ? (

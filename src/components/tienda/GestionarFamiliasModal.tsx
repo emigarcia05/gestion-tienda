@@ -28,10 +28,10 @@ import {
 import { editarFamiliaAction, listarFamiliasCatalogoAction } from "@/actions/listaProductos";
 import { matchByMultiTerm } from "@/lib/busqueda";
 import type { FamiliaCatalogoItem } from "@/lib/listaProductos";
-import { TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS } from "@/lib/ui-classes";
-import { cn } from "@/lib/utils";
-
-const LIST_ROW_ICON_BTN_CLASS = cn(TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS, "h-9 w-9 min-h-9 max-h-9");
+import {
+  GESTIONAR_LIST_ROW_CLASS,
+  LIST_ROW_ICON_BTN_CLASS,
+} from "@/lib/ui-classes";
 
 interface Props {
   open: boolean;
@@ -179,7 +179,7 @@ export default function GestionarFamiliasModal({
                   {listaFiltrada.map((familia) => (
                     <li
                       key={familia.id}
-                      className="flex items-center gap-2 rounded-md border border-border bg-card px-3 py-2"
+                      className={GESTIONAR_LIST_ROW_CLASS}
                     >
                       <p className="min-w-0 flex-1 truncate text-sm text-foreground" title={familia.nombre}>
                         {familia.nombre}

@@ -1,14 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog } from "@/components/ui/dialog";
 import AppModal from "@/components/shared/AppModal";
+import ModalFormRow from "@/components/shared/ModalFormRow";
 import PorcentajeCentInput from "@/components/shared/PorcentajeCentInput";
 import ModalMicroLabel from "@/components/shared/ModalMicroLabel";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -45,27 +45,7 @@ interface Props {
 }
 
 const FORM_GRID_CLASS = "grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-4 gap-y-2 items-center";
-const LABEL_CLASS = "text-right font-medium text-sm";
 const SELECT_CLASS = "input-filtro-unificado w-full min-w-0";
-
-function ModalFormRow({
-  id,
-  label,
-  children,
-}: {
-  id: string;
-  label: string;
-  children: ReactNode;
-}) {
-  return (
-    <>
-      <Label htmlFor={id} className={LABEL_CLASS}>
-        {label}
-      </Label>
-      <div className="min-w-0">{children}</div>
-    </>
-  );
-}
 
 export default function CrearEditarReglaDescuentoListaPrecioModal({
   open,

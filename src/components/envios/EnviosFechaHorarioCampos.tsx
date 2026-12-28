@@ -23,15 +23,7 @@ import {
   horasHastaDisponibles,
   type EnviosHoraValue,
 } from "@/lib/envios";
-
-function abrirSelectorFechaNativo(el: HTMLInputElement | null) {
-  if (!el) return;
-  try {
-    void el.showPicker?.();
-  } catch {
-    el.click();
-  }
-}
+import { abrirSelectorFechaNativo } from "@/lib/selectorFechaNativo";
 
 interface Props {
   fechaIso: string;

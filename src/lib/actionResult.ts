@@ -10,6 +10,34 @@ export function firstZodErrorMessage(
   return error.issues[0]?.message ?? fallback;
 }
 
+/**
+ * Primer mensaje de `flatten()`: fieldErrors y después formErrors.
+ * Conserva el texto de las Actions que todavía arman el error así.
+ */
+export function firstZodFlattenErrorMessage(
+  error: ZodError,
+  fallback = "Datos inválidos."
+): string {
+  const flattened = error.flatten();
+  const first = [
+    ...Object.values(flattened.fieldErrors).flat(),
+    ...flattened.formErrors,
+  ][0];
+  return typeof first === "string" ? first : fallback;
+}
+
+/**
+ * Primer `fieldErrors` truthy de `flatten()` (`find(Boolean)`).
+ * Conserva el texto de las Actions que todavía arman el error así.
+ */
+export function firstZodFieldErrorsFindBoolean(
+  error: ZodError,
+  fallback = "Datos inválidos."
+): string {
+  const first = Object.values(error.flatten().fieldErrors).flat().find(Boolean);
+  return typeof first === "string" ? first : fallback;
+}
+
 /** Fallo de Action listo para `return` tras `safeParse` fallido. */
 export function zodFail(
   error: ZodError,

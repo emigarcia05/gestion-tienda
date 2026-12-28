@@ -1,8 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { esEditor, getRol } from "@/lib/sesion";
-import { PERMISOS, puede } from "@/lib/permisos";
+import { requireEditorFinanzas, requireFinanzasLectura } from "@/lib/actionGates";
+import { firstZodFlattenErrorMessage } from "@/lib/actionResult";
 import type { ActionResult } from "@/lib/types";
 import {
   crearCajaTesoreriaSchema,
@@ -20,16 +20,6 @@ import {
 } from "@/services/cajasTesoreria.service";
 import type { FinTesoreriaEntidadItem } from "@/lib/cajasTesoreriaEntidades";
 
-function firstZodErrorMessage(error: {
-  flatten: () => { fieldErrors: Record<string, string[] | undefined>; formErrors: string[] };
-}): string {
-  const flattened = error.flatten();
-  return (
-    [...Object.values(flattened.fieldErrors).flat(), ...flattened.formErrors][0] ??
-    "Datos inválidos."
-  );
-}
-
 function revalidateCajasTesoreriaPaths(): void {
   revalidatePath("/finanzas");
   revalidatePath("/finanzas/tesoreria/cajas");
@@ -37,10 +27,8 @@ function revalidateCajasTesoreriaPaths(): void {
 
 /** Catálogo `cobros_entidades` para alta/edición de cajas. */
 export async function listarEntidadesFinTesoreriaAction(): Promise<ActionResult<FinTesoreriaEntidadItem[]>> {
-  const rol = await getRol();
-  if (!puede(rol, PERMISOS.finanzas.acceso)) {
-    return { ok: false, error: "Sin permisos para finanzas." };
-  }
+  const gate = await requireFinanzasLectura();
+  if (gate) return gate;
 
   try {
     const items = await listarEntidadesFinTesoreria();
@@ -55,10 +43,8 @@ export async function listarEntidadesFinTesoreriaAction(): Promise<ActionResult<
 export async function listarSucursalesTesoreriaAction(): Promise<
   ActionResult<SucursalTesoreriaOption[]>
 > {
-  const rol = await getRol();
-  if (!puede(rol, PERMISOS.finanzas.acceso)) {
-    return { ok: false, error: "Sin permisos para finanzas." };
-  }
+  const gate = await requireFinanzasLectura();
+  if (gate) return gate;
 
   try {
     const items = await listarSucursalesTesoreria();
@@ -70,15 +56,12 @@ export async function listarSucursalesTesoreriaAction(): Promise<
 }
 
 export async function crearCajaTesoreriaAction(raw: unknown): Promise<ActionResult<CajaTesoreriaItem>> {
-  const rol = await getRol();
-  if (!puede(rol, PERMISOS.finanzas.acceso)) {
-    return { ok: false, error: "Sin permisos para finanzas." };
-  }
-  if (!(await esEditor())) return { ok: false, error: "Sin permisos de editor." };
+  const gate = await requireEditorFinanzas();
+  if (gate) return gate;
 
   const parsed = crearCajaTesoreriaSchema.safeParse(raw);
   if (!parsed.success) {
-    return { ok: false, error: firstZodErrorMessage(parsed.error) };
+    return { ok: false, error: firstZodFlattenErrorMessage(parsed.error) };
   }
 
   const res = await crearCajaTesoreria(parsed.data);
@@ -89,15 +72,12 @@ export async function crearCajaTesoreriaAction(raw: unknown): Promise<ActionResu
 }
 
 export async function editarCajaTesoreriaAction(raw: unknown): Promise<ActionResult<CajaTesoreriaItem>> {
-  const rol = await getRol();
-  if (!puede(rol, PERMISOS.finanzas.acceso)) {
-    return { ok: false, error: "Sin permisos para finanzas." };
-  }
-  if (!(await esEditor())) return { ok: false, error: "Sin permisos de editor." };
+  const gate = await requireEditorFinanzas();
+  if (gate) return gate;
 
   const parsed = editarCajaTesoreriaSchema.safeParse(raw);
   if (!parsed.success) {
-    return { ok: false, error: firstZodErrorMessage(parsed.error) };
+    return { ok: false, error: firstZodFlattenErrorMessage(parsed.error) };
   }
 
   const res = await editarCajaTesoreria(parsed.data);
@@ -108,15 +88,12 @@ export async function editarCajaTesoreriaAction(raw: unknown): Promise<ActionRes
 }
 
 export async function eliminarCajaTesoreriaAction(raw: unknown): Promise<ActionResult<void>> {
-  const rol = await getRol();
-  if (!puede(rol, PERMISOS.finanzas.acceso)) {
-    return { ok: false, error: "Sin permisos para finanzas." };
-  }
-  if (!(await esEditor())) return { ok: false, error: "Sin permisos de editor." };
+  const gate = await requireEditorFinanzas();
+  if (gate) return gate;
 
   const parsed = eliminarCajaTesoreriaSchema.safeParse(raw);
   if (!parsed.success) {
-    return { ok: false, error: firstZodErrorMessage(parsed.error) };
+    return { ok: false, error: firstZodFlattenErrorMessage(parsed.error) };
   }
 
   const res = await eliminarCajaTesoreria(parsed.data.id);

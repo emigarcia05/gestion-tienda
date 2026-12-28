@@ -21,7 +21,7 @@ import {
 import ModalMicroLabel from "@/components/shared/ModalMicroLabel";
 import ProveedorModal from "@/components/proveedores/ProveedorModal";
 import { esSucursalCorporativo } from "@/lib/sucursalCorporativo";
-import { TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS } from "@/lib/ui-classes";
+import { SELECT_SIDE_ICON_BTN_CLASS } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 
 /** Trigger de selects en este modal: asegura texto visible (p. ej. plazo **0**) sobre `bg-card`. */
@@ -33,11 +33,6 @@ const GASTO_FINAL_SELECT_TRIGGER_CLASS = cn(
 /** Mismo alto que el select `.input-filtro-unificado`. */
 /** Sentinel del Select: no se persiste sucursal y el balance reparte el monto. */
 const SUCURSAL_SIN_LOCAL = "none";
-
-const SELECT_SIDE_ICON_BTN_CLASS = cn(
-  TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
-  "h-10 w-10 min-h-10 max-h-10"
-);
 
 type Modo = "crear" | "editar";
 

@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import type { ServiceResult } from "@/types";
 import { PAGE_SIZE, skipForPagina, totalPaginasFromTotal } from "@/lib/pagination";
 import { isoYmdFromPrismaDateOnly } from "@/lib/fechaArgentina";
+import { redondear2 } from "@/lib/format";
 import type { SucursalPedidoEnvio } from "@/services/pedidosEnvio.service";
 import { TIPO_COMP_COMPRA } from "@/services/pedidosHistoria.service";
 
@@ -21,10 +22,6 @@ export interface CompraRecepcionadaFila {
   montoAplicado: number;
   saldo: number;
   notasCredito: number;
-}
-
-function round2(n: number): number {
-  return Math.round(n * 100) / 100;
 }
 
 /**
@@ -98,7 +95,7 @@ export async function listarComprasRecepcionadas(params: {
             fiscal: r.tipoComp === TIPO_COMP_COMPRA.FISCAL,
             total: totalNum,
             montoAplicado: aplicado,
-            saldo: round2(totalNum - aplicado),
+            saldo: redondear2(totalNum - aplicado),
             notasCredito: r._count.notasCredito,
           };
         }),

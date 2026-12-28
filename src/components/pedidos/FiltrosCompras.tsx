@@ -20,11 +20,7 @@ import FilterBar, {
 } from "@/components/FilterBar";
 import FiltroBusquedaInput from "@/components/shared/FiltroBusquedaInput";
 import { useFiltrosConBusqueda } from "@/lib/hooks/useFiltrosConBusqueda";
-
-const SUCURSALES = [
-  { value: "guaymallen", label: "GUAYMALLÉN" },
-  { value: "maipu", label: "MAIPÚ" },
-] as const;
+import { SUCURSALES_PREFERIDAS } from "@/lib/sucursalPreferida";
 
 interface Props {
   proveedores: Array<{ id: string; nombre: string; prefijo: string }>;
@@ -125,7 +121,7 @@ export default function FiltrosCompras({ proveedores, proveedorId, sucursalCodig
                 align="start"
                 className="select-content-filtro"
               >
-                {SUCURSALES.map((s) => (
+                {SUCURSALES_PREFERIDAS.map((s) => (
                   <SelectItem key={s.value} value={s.value}>
                     {s.label}
                   </SelectItem>

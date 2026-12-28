@@ -23,16 +23,13 @@ import {
 } from "@/services/finBalGastoMensualBalance.service";
 import { esSucursalCorporativo } from "@/lib/sucursalCorporativo";
 import { ivaCreditoDesdeTotalConIva21 } from "@/lib/ivaDesdeTotalBruto21";
+import { rangoFechaPeriodoCx } from "@/services/balCxMercaderia.service";
 
 /** Importe por `sucursales.id`; `null` = sin sucursal (se reparte en partes iguales). */
 type MontosPorSucursal = Map<string | null, number>;
 
 interface SucursalLibro {
   nombre: string;
-}
-
-function rangoMes(mes: number, anio: number): { gte: Date; lt: Date } {
-  return { gte: new Date(Date.UTC(anio, mes - 1, 1)), lt: new Date(Date.UTC(anio, mes, 1)) };
 }
 
 function sumar(montos: MontosPorSucursal, sucursalId: string | null | undefined, monto: number) {
@@ -136,7 +133,7 @@ export async function composicionImpuestosBalanceMensual(
   mes: number,
   anio: number,
 ): Promise<ComposicionImpuestosBalanceMensual> {
-  const fecha = rangoMes(mes, anio);
+  const fecha = rangoFechaPeriodoCx({ mes, anio });
   const [ivaMes, saldoAcumulado, debitoIibb] = await Promise.all([
     sumasIvaMes(fecha),
     saldoAcumuladoIvaHasta(fecha.lt),
@@ -215,7 +212,7 @@ export async function listarFilasLibrosBalanceMensual(
   mes: number,
   anio: number
 ): Promise<BalanceGastoMensualFila[]> {
-  const fecha = rangoMes(mes, anio);
+  const fecha = rangoFechaPeriodoCx({ mes, anio });
   const sucursalesRows = await prisma.sucursal.findMany({
     select: { id: true, nombre: true },
   });

@@ -1,8 +1,8 @@
 "use client";
 
-import type { ReactNode } from "react";
 import AppModal from "@/components/shared/AppModal";
 import LineaLecturaModal from "@/components/shared/LineaLecturaModal";
+import ModalSeccionLectura from "@/components/shared/ModalSeccionLectura";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import {
@@ -18,19 +18,8 @@ import {
 import { formatIsoYmdDdMmYyyyArgentina } from "@/lib/fechaArgentina";
 import { fmtCelda } from "@/lib/format";
 
-const TITULO_SECCION_CLASS =
-  "text-center text-sm font-semibold uppercase tracking-wide text-foreground";
 const LINK_CLASS = "text-primary underline underline-offset-2";
 const LINEA_DOBLE_CLASS = "flex flex-wrap gap-x-8 gap-y-2";
-
-function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) {
-  return (
-    <section className="modal-seccion-formulario flex flex-col gap-2">
-      <h3 className={TITULO_SECCION_CLASS}>{titulo}</h3>
-      {children}
-    </section>
-  );
-}
 
 interface Props {
   open: boolean;
@@ -63,7 +52,7 @@ export default function VerEnvioModal({ open, onOpenChange, item }: Props) {
       >
         {item && dir ? (
           <div className="flex flex-col gap-4">
-            <Seccion titulo="ENVÍO">
+            <ModalSeccionLectura titulo="ENVÍO">
               <LineaLecturaModal
                 etiqueta="SUCURSAL"
                 valor={etiquetaSucursalEnvio(item.sucursal)}
@@ -98,8 +87,8 @@ export default function VerEnvioModal({ open, onOpenChange, item }: Props) {
                 etiqueta="FORMA DE PAGO"
                 valor={etiquetaFormaPagadoEnvio(item.formaPagado)}
               />
-            </Seccion>
-            <Seccion titulo="CLIENTE">
+            </ModalSeccionLectura>
+            <ModalSeccionLectura titulo="CLIENTE">
               <div className={LINEA_DOBLE_CLASS}>
                 <LineaLecturaModal
                   etiqueta="NOMBRE"
@@ -112,8 +101,8 @@ export default function VerEnvioModal({ open, onOpenChange, item }: Props) {
                 valor={fmtCelda(telefonoEnvio(item))}
                 tabular
               />
-            </Seccion>
-            <Seccion titulo="DIRECCIÓN">
+            </ModalSeccionLectura>
+            <ModalSeccionLectura titulo="DIRECCIÓN">
               <LineaLecturaModal etiqueta="PROYECTO" valor={etiquetaNombreProyecto(dir)} />
               <LineaLecturaModal etiqueta="DIRECCIÓN" valor={fmtCelda(calleNum)} />
               <LineaLecturaModal etiqueta="ZONA" valor={fmtCelda(zona)} />
@@ -133,7 +122,7 @@ export default function VerEnvioModal({ open, onOpenChange, item }: Props) {
                 etiqueta="REFERENCIA"
                 valor={fmtCelda(dir.referencia.trim())}
               />
-            </Seccion>
+            </ModalSeccionLectura>
           </div>
         ) : null}
       </AppModal>

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireEditorFinanzas } from "@/lib/actionGates";
+import { firstZodErrorMessage } from "@/lib/actionResult";
 import { APP_ROUTES } from "@/lib/appRoutes";
 import { getIdPersonalSesion } from "@/lib/sesion";
 import type { ActionResult } from "@/lib/types";
@@ -28,7 +29,7 @@ export async function ajustarSaldoBalIibbAction(raw: unknown): Promise<ActionRes
   if (gate) return gate;
   const parsed = ajustarSaldoBalIibbSchema.safeParse(raw);
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Datos inválidos." };
+    return { ok: false, error: firstZodErrorMessage(parsed.error) };
   }
   try {
     const res = await ajustarSaldoBalIibb(parsed.data);
@@ -48,7 +49,7 @@ export async function registrarPagoIibbArcaAction(raw: unknown): Promise<ActionR
   if (personalId == null) return { ok: false, error: "No hay usuario de sesión." };
   const parsed = registrarPagoIibbArcaSchema.safeParse(raw);
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Datos inválidos." };
+    return { ok: false, error: firstZodErrorMessage(parsed.error) };
   }
   try {
     const res = await registrarPagoIibbArca({ ...parsed.data, personalId });

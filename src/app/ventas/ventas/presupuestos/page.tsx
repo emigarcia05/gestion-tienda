@@ -4,9 +4,8 @@ import { GP_ROUTES } from "@/lib/gestionProductosRoutes";
 import { PERMISOS, puede } from "@/lib/permisos";
 import { getRol } from "@/lib/sesion";
 import {
+  cargarFiltrosListadoFacturas,
   listarPresupuestosComprobantes,
-  listarSucursalesFiltroFacturas,
-  listarUsuariosFiltroFacturas,
 } from "@/services/facturaComprobantesListado.service";
 
 export const dynamic = "force-dynamic";
@@ -18,18 +17,17 @@ export default async function FacturaPresupuestosPage() {
     redirect(GP_ROUTES.defaultEntry);
   }
 
-  const [items, sucursales, usuarios] = await Promise.all([
+  const [items, filtros] = await Promise.all([
     listarPresupuestosComprobantes(),
-    listarSucursalesFiltroFacturas(),
-    listarUsuariosFiltroFacturas(),
+    cargarFiltrosListadoFacturas(),
   ]);
 
   return (
     <div className="area-page-shell">
       <FacturaListadoPageClient
         items={items}
-        sucursales={sucursales}
-        usuarios={usuarios}
+        sucursales={filtros.sucursales}
+        usuarios={filtros.usuarios}
         variant="presupuestos"
       />
     </div>

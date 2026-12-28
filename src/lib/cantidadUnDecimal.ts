@@ -2,6 +2,15 @@ import { z } from "zod";
 
 export const CANTIDAD_UN_DECIMAL_MAX = 1_000_000;
 
+/** Input de entero con signo: dígitos, `-` inicial opcional, tope de dígitos. */
+export function sanitizeEnteroConSignoInput(raw: string, maxDigits = 6): string {
+  const t = raw.replace(/[^\d-]/g, "");
+  const neg = t.startsWith("-");
+  const digits = t.replace(/-/g, "").slice(0, maxDigits);
+  if (neg) return digits === "" ? "-" : `-${digits}`;
+  return digits;
+}
+
 function esMultiploDeUnDecimo(n: number): boolean {
   return Math.abs(Math.round(n * 10) / 10 - n) < 1e-8;
 }

@@ -2,13 +2,14 @@
 
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { FileText, MapPin, Phone } from "lucide-react";
+import { FileText, Phone } from "lucide-react";
 import { toast } from "sonner";
 import {
   marcarEnvioEntregadoConductorPublicoAction,
   marcarEnviosFinalEntregadoAction,
 } from "@/actions/envios";
 import EnviosConductorDireccionesModal from "@/components/envios/EnviosConductorDireccionesModal";
+import EnviosConductorMapsButton from "@/components/envios/EnviosConductorMapsButton";
 import { SELECT_TRIGGER_FILTER_CLASS } from "@/components/FilterBar";
 import AppModal from "@/components/shared/AppModal";
 import ModalMicroLabel from "@/components/shared/ModalMicroLabel";
@@ -28,6 +29,7 @@ import {
   etiquetaSucursalEnvio,
   etiquetaHorarioEnvio,
   nombreDestinatarioEnvio,
+  hrefTelEnvio,
   nombrePintorAsociadoCliente,
   telefonoEnvio,
   type ClienteItem,
@@ -219,7 +221,7 @@ export default function EnviosConductorPageClient({
                 const atrasado = esEnvioConductorAtrasado(item.fechaEnvioIso, hoyIso);
                 const maps = item.direccion.urlMaps.trim();
                 const tel = telefonoEnvio(item);
-                const telHref = tel !== "" ? `tel:${tel.replace(/\s+/g, "")}` : "";
+                const telHref = tel !== "" ? hrefTelEnvio(tel) : "";
                 const lineaCalle = item.direccion.direccion.trim();
                 const distrito = item.direccion.distrito.trim();
                 const departamento = etiquetaDepartamentoEnvio(item.direccion.departamento).trim();
@@ -287,23 +289,7 @@ export default function EnviosConductorPageClient({
                             <p className="font-normal">({referencia})</p>
                           ) : null}
                         </div>
-                        {maps !== "" ? (
-                          <Button asChild className="h-12 w-full">
-                            <a
-                              href={maps}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                              <MapPin className="h-4 w-4 shrink-0" aria-hidden />
-                              Maps
-                            </a>
-                          </Button>
-                        ) : (
-                          <Button type="button" className="h-12 w-full" disabled>
-                            <MapPin className="h-4 w-4 shrink-0" aria-hidden />
-                            Maps
-                          </Button>
-                        )}
+                        <EnviosConductorMapsButton url={maps} />
                         {telHref !== "" ? (
                           <Button asChild className="h-12 w-full">
                             <a href={telHref}>

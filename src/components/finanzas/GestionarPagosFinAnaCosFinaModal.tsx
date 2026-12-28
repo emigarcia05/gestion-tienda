@@ -1,14 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog } from "@/components/ui/dialog";
 import AppModal from "@/components/shared/AppModal";
+import GestionarListaBusquedaBar from "@/components/shared/GestionarListaBusquedaBar";
+import GestionarListaFilaAcciones from "@/components/shared/GestionarListaFilaAcciones";
+import InputNombreMayusculas from "@/components/shared/InputNombreMayusculas";
 import ModalMicroLabel from "@/components/shared/ModalMicroLabel";
 import ModalSiNoChoice from "@/components/shared/ModalSiNoChoice";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -27,10 +29,15 @@ import {
   listarFinAnaCosFinaTerminalesMarcasAction,
 } from "@/actions/finAnaCosFina";
 import { matchByMultiTerm } from "@/lib/busqueda";
+import { useIgnorarCierrePadreGestionar } from "@/lib/hooks/useIgnorarCierrePadreGestionar";
 import type { CobrosCuotaItem } from "@/lib/cobrosCuotas";
 import type { CobrosMetodoItem, FinAnaCosFinaPagoItem } from "@/lib/finAnaCosFinaPagos";
 import type { FinAnaCosFinaTerminalMarcaItem } from "@/lib/finAnaCosFinaTerminalesMarcas";
-import { TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS } from "@/lib/ui-classes";
+import {
+  GESTIONAR_LIST_ROW_CLASS,
+  GESTIONAR_LIST_UL_CLASS,
+  LIST_ROW_ICON_BTN_CLASS,
+} from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 import FiltroMultiSelect from "@/components/shared/FiltroMultiSelect";
 
@@ -42,11 +49,6 @@ interface Props {
   esEditor: boolean;
   onCatalogoChanged?: () => void;
 }
-
-const LIST_ROW_ICON_BTN_CLASS = cn(
-  TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
-  "h-9 w-9 min-h-9 max-h-9"
-);
 
 const MAX_CUOTAS_FORMA = 24;
 
@@ -89,16 +91,9 @@ export default function GestionarPagosFinAnaCosFinaModal({
   const [pending, setPending] = useState(false);
   const [borrarTarget, setBorrarTarget] = useState<FinAnaCosFinaPagoItem | null>(null);
   const [borrando, setBorrando] = useState(false);
-  const ignoreParentCloseRef = useRef(false);
+  const { ignoreParentCloseRef, markNestedDialogClosing } = useIgnorarCierrePadreGestionar();
 
   const bloqueado = pending || borrando;
-
-  function markNestedDialogClosing() {
-    ignoreParentCloseRef.current = true;
-    queueMicrotask(() => {
-      ignoreParentCloseRef.current = false;
-    });
-  }
 
   const cargar = useCallback(async () => {
     setLoading(true);
@@ -358,31 +353,16 @@ export default function GestionarPagosFinAnaCosFinaModal({
           }
         >
           <div className="flex flex-col gap-4">
-            <div className="flex items-center gap-2">
-              <div className="relative min-w-0 flex-1">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary" />
-                <Input
-                  value={busqueda}
-                  onChange={(e) => setBusqueda(e.target.value)}
-                  placeholder="BUSCAR FORMA DE PAGO O ENTIDAD..."
-                  className="h-10 pl-9"
-                  aria-label="Buscar forma de pago"
-                />
-              </div>
-              {esEditor ? (
-                <Button
-                  type="button"
-                  variant="default"
-                  size="icon"
-                  className="h-10 w-10 shrink-0"
-                  aria-label="Agregar forma de pago"
-                  disabled={bloqueado}
-                  onClick={abrirCrear}
-                >
-                  <Plus className="h-5 w-5" />
-                </Button>
-              ) : null}
-            </div>
+            <GestionarListaBusquedaBar
+              value={busqueda}
+              onValueChange={setBusqueda}
+              placeholder="BUSCAR FORMA DE PAGO O ENTIDAD..."
+              searchAriaLabel="Buscar forma de pago"
+              mostrarAgregar={esEditor}
+              addAriaLabel="Agregar forma de pago"
+              addDisabled={bloqueado}
+              onAgregar={abrirCrear}
+            />
 
             {esEditor ? (
               <p className="text-sm text-muted-foreground">
@@ -403,11 +383,11 @@ export default function GestionarPagosFinAnaCosFinaModal({
                   Ninguna forma de pago coincide con la búsqueda.
                 </p>
               ) : (
-                <ul className="flex max-h-[50vh] flex-col gap-2 overflow-y-auto pr-1">
+                <ul className={GESTIONAR_LIST_UL_CLASS}>
                   {listaFiltrada.map((pago) => (
                     <li
                       key={pago.id}
-                      className="flex items-center gap-2 rounded-md border border-border bg-card px-3 py-2"
+                      className={GESTIONAR_LIST_ROW_CLASS}
                     >
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-left font-medium text-foreground">
@@ -424,30 +404,12 @@ export default function GestionarPagosFinAnaCosFinaModal({
                         </p>
                       </div>
                       {esEditor ? (
-                        <div className="ml-auto flex shrink-0 items-center justify-end gap-1.5">
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            className={LIST_ROW_ICON_BTN_CLASS}
-                            aria-label={`Editar ${pago.nombre}`}
-                            disabled={bloqueado}
-                            onClick={() => abrirEditar(pago)}
-                          >
-                            <Pencil className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            className={LIST_ROW_ICON_BTN_CLASS}
-                            aria-label={`Eliminar ${pago.nombre}`}
-                            disabled={bloqueado}
-                            onClick={() => setBorrarTarget(pago)}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
+                        <GestionarListaFilaAcciones
+                          etiqueta={pago.nombre}
+                          disabled={bloqueado}
+                          onEditar={() => abrirEditar(pago)}
+                          onEliminar={() => setBorrarTarget(pago)}
+                        />
                       ) : null}
                     </li>
                   ))}
@@ -498,10 +460,9 @@ export default function GestionarPagosFinAnaCosFinaModal({
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-1">
               <ModalMicroLabel>Nombre</ModalMicroLabel>
-              <Input
+              <InputNombreMayusculas
                 value={formNombre}
-                onChange={(e) => setFormNombre(e.target.value.toLocaleUpperCase("es-AR"))}
-                placeholder="NOMBRE (SE GUARDARÁ EN MAYÚSCULAS)"
+                onValueChange={setFormNombre}
                 disabled={pending}
                 autoFocus
               />

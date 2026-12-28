@@ -12,7 +12,7 @@ import type {
 } from "@/lib/validations/estVtasMontoCat";
 import type { ServiceResult } from "@/types";
 
-function mapFila(row: { id: string; nombre: string; desde: number; hasta: number }): EstVtasMontoCatItem {
+function mapFila(row: { id: string; desde: number; hasta: number }): EstVtasMontoCatItem {
   return {
     id: row.id,
     nombre: nombreDesdeLimitesCatMonto(row.desde, row.hasta),
@@ -40,7 +40,7 @@ async function solapeConOtra(
   exceptoId?: string
 ): Promise<EstVtasMontoCatItem | null> {
   const filas = await prisma.estVtasMontoCat.findMany({
-    select: { id: true, nombre: true, desde: true, hasta: true },
+    select: { id: true, desde: true, hasta: true },
   });
   for (const fila of filas) {
     if (exceptoId != null && fila.id === exceptoId) continue;
@@ -76,7 +76,7 @@ export async function crearEstVtasMontoCat(
   try {
     const created = await prisma.estVtasMontoCat.create({
       data: { nombre, desde: input.desde, hasta: input.hasta },
-      select: { id: true, nombre: true, desde: true, hasta: true },
+      select: { id: true, desde: true, hasta: true },
     });
     return { success: true, data: mapFila(created) };
   } catch (error) {
@@ -99,7 +99,7 @@ export async function editarEstVtasMontoCat(
     const updated = await prisma.estVtasMontoCat.update({
       where: { id: input.id },
       data: { nombre, desde: input.desde, hasta: input.hasta },
-      select: { id: true, nombre: true, desde: true, hasta: true },
+      select: { id: true, desde: true, hasta: true },
     });
     return { success: true, data: mapFila(updated) };
   } catch (error) {

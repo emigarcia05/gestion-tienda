@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { GP_ROUTES } from "@/lib/gestionProductosRoutes";
 import FinanzasBalanceMensualPageClient from "@/components/finanzas/FinanzasBalanceMensualPageClient";
 import { resumenBalanceMensualDesdeFilas } from "@/lib/balanceMensual";
+import { clampAnioBalance, primerSearchParam } from "@/lib/balancePeriodo";
 import { mesAnioQuerySchema } from "@/lib/validations/finBalGastoMensualBalance";
 import { PERMISOS, puede } from "@/lib/permisos";
 import { getRol } from "@/lib/sesion";
@@ -17,22 +18,8 @@ import {
 
 export const dynamic = "force-dynamic";
 
-const ANIO_MIN = 2026;
-const ANIO_MAX = 2046;
-
-function clampAnio(a: number): number {
-  return Math.min(ANIO_MAX, Math.max(ANIO_MIN, a));
-}
-
 interface Props {
   searchParams: Promise<{ mes?: string | string[]; anio?: string | string[] }>;
-}
-
-function primerSearchParam(v: string | string[] | undefined): string | undefined {
-  if (v === undefined) return undefined;
-  const s = Array.isArray(v) ? v[0] : v;
-  if (s === undefined || s === "") return undefined;
-  return s;
 }
 
 export default async function BalanceMensualPage({ searchParams }: Props) {
@@ -43,7 +30,7 @@ export default async function BalanceMensualPage({ searchParams }: Props) {
 
   const sp = await searchParams;
   const defRaw = mesAnioCalendarioArgentina();
-  const def = { mes: defRaw.mes, anio: clampAnio(defRaw.anio) };
+  const def = { mes: defRaw.mes, anio: clampAnioBalance(defRaw.anio) };
 
   const mesStr = primerSearchParam(sp.mes);
   const anioStr = primerSearchParam(sp.anio);

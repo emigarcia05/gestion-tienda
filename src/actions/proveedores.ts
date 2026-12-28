@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { esEditor, getRol } from "@/lib/sesion";
 import { PERMISOS, puede, type Rol } from "@/lib/permisos";
+import { firstZodFlattenErrorMessage } from "@/lib/actionResult";
 import type { ActionResult } from "@/lib/types";
 import { prismaCuidSchema } from "@/lib/validations/common";
 import { createProveedorSchema, updateProveedorSchema } from "@/lib/validations/proveedor";
@@ -231,10 +232,7 @@ export async function actualizarCoeficientesTintometricosAction(
 
   const parsed = coeficienteBulkSchema.safeParse(raw);
   if (!parsed.success) {
-    const first =
-      [...Object.values(parsed.error.flatten().fieldErrors).flat(), ...parsed.error.flatten().formErrors][0] ??
-      "Datos inválidos.";
-    return { ok: false, error: first };
+    return { ok: false, error: firstZodFlattenErrorMessage(parsed.error) };
   }
 
   try {

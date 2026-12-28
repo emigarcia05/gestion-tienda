@@ -40,6 +40,7 @@ import {
 import {
   addDaysToIsoYmdArgentina,
   dateToIsoYmdArgentina,
+  etiquetaRangoFechasFiltro,
   formatIsoYmdDdMmYyyyArgentina,
 } from "@/lib/fechaArgentina";
 import { fmtCelda, fmtPrecio } from "@/lib/format";
@@ -47,6 +48,7 @@ import {
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  TD_DATOS_DERECHA_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 import type { TesoreriaMovimientoFila } from "@/services/tesoreriaMovimientos.service";
@@ -233,7 +235,7 @@ export default function FinanzasTesoreriaMovimientosPageClient({ filas }: Props)
                 >
                   {periodo === PERIODO_RANGO && rangoDesde && rangoHasta ? (
                     <span data-slot="select-value" className="truncate">
-                      {`${formatIsoYmdDdMmYyyyArgentina(rangoDesde)} - ${formatIsoYmdDdMmYyyyArgentina(rangoHasta)}`}
+                      {etiquetaRangoFechasFiltro(rangoDesde, rangoHasta)}
                     </span>
                   ) : (
                     <SelectValue placeholder="FECHA" />
@@ -424,7 +426,7 @@ export default function FinanzasTesoreriaMovimientosPageClient({ filas }: Props)
                   </TableCell>
                   <TableCell
                     className={cn(
-                      "celda-datos text-right tabular-nums",
+                      TD_DATOS_DERECHA_CLASS,
                       fila.tipoMovimiento === "EGRESO" && "text-destructive"
                     )}
                   >

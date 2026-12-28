@@ -21,8 +21,10 @@ import { fmtCantidad } from "@/lib/format";
 import { evaluarCoberturaStock } from "@/lib/facturaStockCobertura";
 import { leerUsuarioSesion } from "@/lib/usuarioSesion";
 import {
+  MODAL_SECCION_TITULO_CLASS,
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  TD_DATOS_DERECHA_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 import type { ProductoFacturaBusquedaItem } from "@/services/facturaProductos.service";
@@ -39,9 +41,6 @@ interface Props {
    */
   cantidadSolicitada?: number | null;
 }
-
-const SECCION_TITULO_CLASS =
-  "text-center text-sm font-semibold uppercase tracking-wide text-foreground";
 
 function mismoCodigo(a: string, b: string): boolean {
   return a.trim().toLowerCase() === b.trim().toLowerCase();
@@ -119,7 +118,7 @@ export default function FacturaProductoStockModal({
       >
         <div className="flex flex-col gap-4">
           <section className="modal-seccion-formulario flex flex-col gap-2">
-            <h3 className={SECCION_TITULO_CLASS}>SOLICITADO</h3>
+            <h3 className={MODAL_SECCION_TITULO_CLASS}>SOLICITADO</h3>
             <div className="flex flex-col items-center gap-0.5 text-center">
               <p className="text-sm font-semibold uppercase leading-snug text-foreground">
                 {nombreItem}
@@ -136,7 +135,7 @@ export default function FacturaProductoStockModal({
           </section>
 
           <section className="modal-seccion-formulario flex flex-col gap-2">
-            <h3 className={SECCION_TITULO_CLASS}>STOCK</h3>
+            <h3 className={MODAL_SECCION_TITULO_CLASS}>STOCK</h3>
             {activa ? (
               <div
                 className={cn(
@@ -176,7 +175,7 @@ export default function FacturaProductoStockModal({
                         <TableCell className="celda-datos text-left">
                           {f.nombre.toLocaleUpperCase("es")}
                         </TableCell>
-                        <TableCell className="celda-datos text-right tabular-nums">
+                        <TableCell className={TD_DATOS_DERECHA_CLASS}>
                           {fmtCantidad(f.stock)}
                         </TableCell>
                         <TableCell className="celda-datos text-center">
@@ -206,7 +205,7 @@ export default function FacturaProductoStockModal({
 
           {mostrarMovimientos && cobertura ? (
             <section className="modal-seccion-formulario flex flex-col gap-2">
-              <h3 className={SECCION_TITULO_CLASS}>MOVIMIENTOS</h3>
+              <h3 className={MODAL_SECCION_TITULO_CLASS}>MOVIMIENTOS</h3>
               <p className="text-sm text-foreground">
                 <span className="font-semibold uppercase">Unidades a comprar: </span>
                 <span className="font-bold tabular-nums">{fmtCantidad(cobertura.faltanteTotal)}</span>

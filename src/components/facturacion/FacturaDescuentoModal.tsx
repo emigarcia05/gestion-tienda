@@ -48,6 +48,9 @@ import {
 import { iconoFormaPagoDesdeNombre } from "@/lib/finAnaCosFinaPagos";
 import { montoArNormalizedStringToCents } from "@/lib/montoArMask";
 import {
+  BOTON_FORMA_PAGO_CLASS,
+  BOTON_FORMA_PAGO_ETIQUETA_CLASS,
+  MODAL_SECCION_TITULO_CLASS,
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
@@ -63,8 +66,6 @@ const VISTAS_DESC_PROMO: { id: VistaDescPromo; etiqueta: string }[] = [
 ];
 const VISTA_BTN_CLASS =
   "h-10 min-w-0 flex-1 rounded-none border-0 shadow-none";
-const BOTON_FORMA_PAGO_CLASS =
-  "h-16 w-[6.5rem] shrink-0 flex-col gap-1 whitespace-normal border border-primary px-2 py-1.5";
 function CeldaAccionesPromo({
   etiqueta,
   onVer,
@@ -143,10 +144,7 @@ function SelectorFormaPagoDescuento({
     <div className="flex w-full flex-col gap-2">
       <p
         aria-live="polite"
-        className={cn(
-          "text-center text-sm font-semibold uppercase tracking-wide text-foreground",
-          !(enCuotas && pago) && "invisible"
-        )}
+        className={cn(MODAL_SECCION_TITULO_CLASS, !(enCuotas && pago) && "invisible")}
       >
         {enCuotas && pago ? pago.nombre : "\u00A0"}
       </p>
@@ -171,7 +169,7 @@ function SelectorFormaPagoDescuento({
                     onClick={() => onElegirCuota(cuota.cuotaId)}
                   >
                     <Icono className="size-5 shrink-0" aria-hidden />
-                    <span className="line-clamp-2 text-center text-[0.65rem] font-semibold uppercase leading-tight tracking-wide">
+                    <span className={BOTON_FORMA_PAGO_ETIQUETA_CLASS}>
                       {texto}
                     </span>
                   </Button>
@@ -191,7 +189,7 @@ function SelectorFormaPagoDescuento({
                     onClick={() => onElegirForma(item.pagoId)}
                   >
                     <Icono className="size-5 shrink-0" aria-hidden />
-                    <span className="line-clamp-2 text-center text-[0.65rem] font-semibold uppercase leading-tight tracking-wide">
+                    <span className={BOTON_FORMA_PAGO_ETIQUETA_CLASS}>
                       {item.nombre}
                     </span>
                   </Button>
@@ -207,7 +205,7 @@ function SelectorFormaPagoDescuento({
             onClick={onVolver}
           >
             <ArrowLeft className="size-5 shrink-0" aria-hidden />
-            <span className="line-clamp-2 text-center text-[0.65rem] font-semibold uppercase leading-tight tracking-wide">
+            <span className={BOTON_FORMA_PAGO_ETIQUETA_CLASS}>
               Volver
             </span>
           </Button>

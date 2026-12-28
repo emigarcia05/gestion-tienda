@@ -1,8 +1,8 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-import { esEditor, getRol } from "@/lib/sesion";
-import { PERMISOS, puede } from "@/lib/permisos";
+import { requireGestionReglasDescuentos } from "@/lib/actionGates";
+import { firstZodFlattenErrorMessage } from "@/lib/actionResult";
+import { revalidateListaPrecios } from "@/lib/revalidateListaPrecios";
 import type { ActionResult } from "@/lib/types";
 import {
   actualizarReglaDescuentoListaPrecioSchema,
@@ -23,25 +23,6 @@ export type {
   ReglaDescuentoListaPrecio,
   CatalogosReglasDescuentosListaPrecio,
 } from "@/services/descuentosListaPrecioReglas.service";
-
-import { REVALIDATE_LISTA_PRECIOS } from "@/lib/gestionProductosRoutes";
-
-function revalidarListaPrecios(): void {
-  for (const path of REVALIDATE_LISTA_PRECIOS) {
-    revalidatePath(path);
-  }
-}
-
-async function requireGestionReglasDescuentos(): Promise<{ ok: false; error: string } | null> {
-  const rol = await getRol();
-  if (!puede(rol, PERMISOS.listaPrecios.acciones.gestionarReglasDescuentos)) {
-    return { ok: false, error: "Sin permisos para gestionar reglas de descuentos." };
-  }
-  if (!(await esEditor())) {
-    return { ok: false, error: "Sin permisos de editor." };
-  }
-  return null;
-}
 
 export async function listarReglasDescuentosListaPrecioAction(): Promise<
   ActionResult<ReglaDescuentoListaPrecio[]>
@@ -66,11 +47,13 @@ export async function crearReglaDescuentosListaPrecioAction(
 
   const parsed = crearReglaDescuentoListaPrecioSchema.safeParse(raw);
   if (!parsed.success) {
-    const flat = parsed.error.flatten();
-    const msg =
-      [...Object.values(flat.fieldErrors).flat(), ...flat.formErrors][0] ??
-      "Datos inválidos para crear la regla.";
-    return { ok: false, error: msg };
+    return {
+      ok: false,
+      error: firstZodFlattenErrorMessage(
+        parsed.error,
+        "Datos inválidos para crear la regla."
+      ),
+    };
   }
 
   try {
@@ -78,7 +61,7 @@ export async function crearReglaDescuentosListaPrecioAction(
     if (!result.success) {
       return { ok: false, error: result.error };
     }
-    revalidarListaPrecios();
+    revalidateListaPrecios();
     return { ok: true, data: result.data };
   } catch (e) {
     const message = e instanceof Error ? e.message : "Error al crear la regla.";
@@ -94,11 +77,13 @@ export async function actualizarReglaDescuentosListaPrecioAction(
 
   const parsed = actualizarReglaDescuentoListaPrecioSchema.safeParse(raw);
   if (!parsed.success) {
-    const flat = parsed.error.flatten();
-    const msg =
-      [...Object.values(flat.fieldErrors).flat(), ...flat.formErrors][0] ??
-      "Datos inválidos para actualizar la regla.";
-    return { ok: false, error: msg };
+    return {
+      ok: false,
+      error: firstZodFlattenErrorMessage(
+        parsed.error,
+        "Datos inválidos para actualizar la regla."
+      ),
+    };
   }
 
   try {
@@ -106,7 +91,7 @@ export async function actualizarReglaDescuentosListaPrecioAction(
     if (!result.success) {
       return { ok: false, error: result.error };
     }
-    revalidarListaPrecios();
+    revalidateListaPrecios();
     return { ok: true, data: result.data };
   } catch (e) {
     const message = e instanceof Error ? e.message : "Error al actualizar la regla.";
@@ -130,7 +115,7 @@ export async function eliminarReglaDescuentosListaPrecioAction(
     if (!result.success) {
       return { ok: false, error: result.error };
     }
-    revalidarListaPrecios();
+    revalidateListaPrecios();
     return { ok: true, data: result.data };
   } catch (e) {
     const message = e instanceof Error ? e.message : "Error al eliminar la regla.";

@@ -4,7 +4,9 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getRol, esEditor } from "@/lib/sesion";
 import { PERMISOS, puede } from "@/lib/permisos";
+import { firstZodFlattenErrorMessage } from "@/lib/actionResult";
 import type { ActionResult } from "@/lib/types";
+import { APP_ROUTES } from "@/lib/appRoutes";
 import { prismaCuidSchema, uuidSchema } from "@/lib/validations/common";
 import { revalidatePath } from "next/cache";
 
@@ -66,10 +68,7 @@ export async function upsertTipoPinturaRendimientoAction(
 
   const parsed = upsertSchema.safeParse(raw);
   if (!parsed.success) {
-    const first =
-      [...Object.values(parsed.error.flatten().fieldErrors).flat(), ...parsed.error.flatten().formErrors][0] ??
-      "Datos inválidos.";
-    return { ok: false, error: first };
+    return { ok: false, error: firstZodFlattenErrorMessage(parsed.error) };
   }
 
   const { id, tipoPintura, rendimiento } = parsed.data;
@@ -101,7 +100,7 @@ export async function upsertTipoPinturaRendimientoAction(
       row = inserted[0]!;
     }
 
-    revalidatePath("/ventas/herramientas/calculadora-lts");
+    revalidatePath(APP_ROUTES.ventas.herramientas.calculadoraLts);
     return { ok: true, data: row };
   } catch (error: unknown) {
     return { ok: false, error: mapDbError(error, "No se pudo guardar el tipo de pintura.") };
@@ -122,7 +121,7 @@ export async function deleteTipoPinturaRendimientoAction(idRaw: string): Promise
       DELETE FROM prod_rendimientos
       WHERE id = ${id.data}
     `;
-    revalidatePath("/ventas/herramientas/calculadora-lts");
+    revalidatePath(APP_ROUTES.ventas.herramientas.calculadoraLts);
     return { ok: true, data: undefined };
   } catch (error: unknown) {
     return { ok: false, error: mapDbError(error, "No se pudo eliminar el tipo de pintura.") };

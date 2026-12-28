@@ -4,6 +4,7 @@ import { GP_ROUTES } from "@/lib/gestionProductosRoutes";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import ClassicFilteredTableLayout from "@/components/shared/ClassicFilteredTableLayout";
+import ColgroupAnchosPct from "@/components/shared/ColgroupAnchosPct";
 import PaginacionTabla from "@/components/shared/PaginacionTabla";
 import {
   Table,
@@ -37,7 +38,7 @@ import type { IvaValue } from "@/lib/validations/iva";
 import { toast } from "sonner";
 import { descargarPdfBase64 } from "@/lib/descargarPdfBase64";
 import { descargarPdfPedidoHistoriaAction } from "@/actions/pedidosHistoria";
-import { formatDdMmHhMmArgentina } from "@/lib/fechaArgentina";
+import { formatDdMmHhMmArgentina, toDate } from "@/lib/fechaArgentina";
 type PedidoHistoriaResumenClient = Omit<PedidoHistoriaResumen, "generadoAt" | "registradoAt"> & {
   generadoAt: string;
   registradoAt: string | null;
@@ -53,12 +54,6 @@ interface Props {
   sucursalCodigo: string;
   estado: EstadoFiltroPedido;
   q: string;
-}
-
-function parseDate(value: string | null | undefined): Date | null {
-  if (!value) return null;
-  const d = new Date(value);
-  return Number.isNaN(d.getTime()) ? null : d;
 }
 
 export default function HistorialPedidosPageClient({
@@ -172,11 +167,7 @@ export default function HistorialPedidosPageClient({
                   scrollX={false}
                   className="tabla-gestion-compacta w-full table-fixed"
                 >
-                  <colgroup>
-                    {COL_WIDTHS_PCT.map((pct, i) => (
-                      <col key={i} style={{ width: `${pct}%` }} />
-                    ))}
-                  </colgroup>
+                  <ColgroupAnchosPct anchos={COL_WIDTHS_PCT} />
                   <TableHeader>
                     <TableRow className="hover:bg-transparent">
                       <TableHead>FECHA</TableHead>
@@ -196,7 +187,7 @@ export default function HistorialPedidosPageClient({
                       />
                     ) : (
                       items.map((it) => {
-                        const fecha = parseDate(it.generadoAt);
+                        const fecha = toDate(it.generadoAt);
                         const fechaStr = fecha ? formatDdMmHhMmArgentina(fecha) : "";
                         return (
                           <TableRow key={it.id}>

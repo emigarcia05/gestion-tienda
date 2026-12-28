@@ -17,6 +17,7 @@ import {
 import { actualizarSucursalCatalogoAction } from "@/actions/sucursalesCatalogo";
 import type { SucursalCatalogoItem } from "@/services/sucursalesCatalogo.service";
 import type { HorarioBloque, HorarioSucursal } from "@/lib/validations/sucursalCatalogo";
+import { MODAL_SECCION_TITULO_CLASS } from "@/lib/ui-classes";
 
 interface Props {
   open: boolean;
@@ -24,9 +25,6 @@ interface Props {
   item: SucursalCatalogoItem | null;
   onSuccess?: () => void;
 }
-
-const SECCION_TITULO_CLASS =
-  "text-center text-sm font-semibold uppercase tracking-wide text-foreground";
 
 const BLOQUES: { clave: keyof HorarioSucursal; etiqueta: string }[] = [
   { clave: "lunVie", etiqueta: "LUN A VIE" },
@@ -221,7 +219,7 @@ export default function EditarSucursalModal({
           </div>
           {horario ? (
             <section className="modal-seccion-formulario flex flex-col gap-3">
-              <h3 className={SECCION_TITULO_CLASS}>Horarios</h3>
+              <h3 className={MODAL_SECCION_TITULO_CLASS}>Horarios</h3>
               {BLOQUES.map((bloque) => {
                 const valor = horario[bloque.clave];
                 return (

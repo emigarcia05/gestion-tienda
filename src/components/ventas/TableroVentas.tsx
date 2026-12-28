@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowDown, ArrowUp, ExternalLink, Wallet } from "lucide-react";
 import ClassicFilteredTableLayout from "@/components/shared/ClassicFilteredTableLayout";
+import ColgroupAnchosPct from "@/components/shared/ColgroupAnchosPct";
 import { Button } from "@/components/ui/button";
 import {
   EmptyTableRow,
@@ -11,7 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { fmtPrecio } from "@/lib/format";
+import { fmtPrecioPesos } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { hrefCuentaCorrienteCliente } from "@/lib/facturacionRoutes";
 import { GP_ROUTES } from "@/lib/gestionProductosRoutes";
@@ -19,6 +20,7 @@ import {
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  TITULO_SECCION_CLASS,
 } from "@/lib/ui-classes";
 import GraficoMesesTablero from "@/components/ventas/GraficoMesesTablero";
 import ParticipacionTablero from "@/components/ventas/ParticipacionTablero";
@@ -29,13 +31,6 @@ import type {
   TableroVentasDatos,
   TableroVentasMontos,
 } from "@/services/tableroVentas.service";
-
-const TITULO_SECCION_CLASS =
-  "rounded-md bg-sidebar px-3 py-2 text-center text-xs font-bold uppercase tracking-wide text-sidebar-foreground";
-
-function pesos(n: number): string {
-  return `$${fmtPrecio(n)}`;
-}
 
 function textoComparacion(comparacion: ComparacionVentas, referencia: string): string {
   if (comparacion.sentido === "igual") return `Igual que ${referencia}`;
@@ -90,7 +85,7 @@ function TarjetaPeriodo({
       <span className="mb-[0.35rem] text-[0.7rem] font-semibold uppercase leading-tight tracking-wide">
         {label}
       </span>
-      <span className="text-[1.05rem] font-bold tabular-nums leading-none">{pesos(montos.ventas)}</span>
+      <span className="text-[1.05rem] font-bold tabular-nums leading-none">{fmtPrecioPesos(montos.ventas)}</span>
       <LineaComparacion comparacion={montos.comparacion} referencia={referencia} />
       <LineaComparacion
         comparacion={montos.comparacionPromedio}
@@ -282,11 +277,7 @@ export default function TableroVentas({
             <div className="flex min-h-0 flex-col">
               <div className="contenedor-tabla-gestion min-h-0 flex-1" aria-label="Clientes con saldos vencidos">
                 <Table>
-                  <colgroup>
-                    <col style={{ width: "62%" }} />
-                    <col style={{ width: "28%" }} />
-                    <col style={{ width: "10%" }} />
-                  </colgroup>
+                  <ColgroupAnchosPct anchos={[62, 28, 10]} />
                   <TableHeader>
                     <TableRow>
                       <TableHead>Cliente</TableHead>
@@ -303,7 +294,7 @@ export default function TableroVentas({
                           <TableCell className="truncate" title={cliente.nombre}>
                             {cliente.nombre}
                           </TableCell>
-                          <TableCell className="tabular-nums">{pesos(cliente.saldoVencido)}</TableCell>
+                          <TableCell className="tabular-nums">{fmtPrecioPesos(cliente.saldoVencido)}</TableCell>
                           <TableCell>
                             <div className={TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS}>
                               <Button

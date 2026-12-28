@@ -79,7 +79,7 @@ import {
 } from "@/lib/ui-classes";
 import { calcMargenSegunPxReferencia } from "@/lib/calculos";
 import { resolverCategoriaMargenPxListas } from "@/lib/pxListasPreciosCategoria";
-import { TABLA_CONTROL_ITEM_HEAD_ICON_CLASS } from "@/lib/ui-classes";
+import { TABLA_CONTROL_ITEM_HEAD_ICON_CLASS, TD_DATOS_DERECHA_CLASS } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import type {
@@ -1299,7 +1299,7 @@ export default function AnalisisCatClient({
                             <TableCell className="celda-datos" />
                             <TableCell className="celda-datos" />
                             <TableCell className="celda-datos" />
-                            <TableCell className="celda-datos text-right tabular-nums">
+                            <TableCell className={TD_DATOS_DERECHA_CLASS}>
                               {fmtCostoCompra(pxListaItem)}
                             </TableCell>
                             <TableCell className="celda-datos" />
@@ -1377,10 +1377,10 @@ export default function AnalisisCatClient({
                           <TableCell className="celda-datos">{item.proveedorPrefijo}</TableCell>
                           <TableCell className="celda-datos">{item.marca}</TableCell>
                           <TableCell className="celda-datos">{item.descripcion}</TableCell>
-                          <TableCell className="celda-datos text-right tabular-nums">
+                          <TableCell className={TD_DATOS_DERECHA_CLASS}>
                             {fmtCostoCompra(item.costo)}
                           </TableCell>
-                          <TableCell className="celda-datos text-right tabular-nums">
+                          <TableCell className={TD_DATOS_DERECHA_CLASS}>
                             {diferencia == null ? null : (
                               <span
                                 className="inline-flex items-center justify-end gap-1"
@@ -1417,10 +1417,10 @@ export default function AnalisisCatClient({
                               />
                             </div>
                           </TableCell>
-                          <TableCell className="celda-datos text-right tabular-nums">
+                          <TableCell className={TD_DATOS_DERECHA_CLASS}>
                             {fmtPorcUtilidad(utilidad)}
                           </TableCell>
-                          <TableCell className="celda-datos text-right tabular-nums">
+                          <TableCell className={TD_DATOS_DERECHA_CLASS}>
                             {fmtCostoCompra(pxObjetivo)}
                           </TableCell>
                           <TableCell className="celda-datos">
@@ -1462,7 +1462,7 @@ export default function AnalisisCatClient({
                         <TableRow key={familia.id}>
                           <TableCell className="celda-datos">{familia.marcaNombre}</TableCell>
                           <TableCell className="celda-datos">{familia.familiaNombre}</TableCell>
-                          <TableCell className="celda-datos text-right tabular-nums">
+                          <TableCell className={TD_DATOS_DERECHA_CLASS}>
                             <span className="inline-flex items-center justify-end gap-1">
                               <span>{fmtPorcUtilidad(familia.porcUtilidadPromedio)}</span>
                               {familia.detallePorc && familia.porcUtilidadPromedio != null ? (
@@ -1494,7 +1494,7 @@ export default function AnalisisCatClient({
                             </span>
                           </TableCell>
                           <TableCell className="celda-datos">{familia.categoriaMc}</TableCell>
-                          <TableCell className="celda-datos text-right tabular-nums">
+                          <TableCell className={TD_DATOS_DERECHA_CLASS}>
                             <span className="inline-flex items-center justify-end gap-1">
                               <span>{fmtMcPonderado(familia.mcPonderado)}</span>
                               {familia.detalleMc && familia.mcPonderado != null ? (

@@ -1,13 +1,14 @@
 "use client";
 
 import { Phone } from "lucide-react";
+import { hrefTelEnvio } from "@/lib/envios";
 import { CATALOGO_FINDER_COLUMN_NOVO_BUTTON_CLASS, TABLE_ROW_ACTION_ICON_CLASS } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 
 export default function EnviosTelLink({ cel }: { cel: string }) {
   const texto = cel.trim();
   if (texto === "") return null;
-  const href = `tel:${texto.replace(/\s+/g, "")}`;
+  const href = hrefTelEnvio(texto);
   return (
     <a
       href={href}

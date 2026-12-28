@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import TablaSubencabezadoSeccionRow from "@/components/shared/TablaSubencabezadoSeccionRow";
+import ColgroupAnchosPct from "@/components/shared/ColgroupAnchosPct";
 import { cn } from "@/lib/utils";
 import {
   TABLE_ROW_ACTION_ICON_CLASS,
@@ -218,11 +219,7 @@ export default function TablaPedirMercaderia({
 
   return (
     <Table variant="compact" scrollX={false} className="tabla-gestion-compacta w-full table-fixed">
-      <colgroup>
-        {COL_WIDTHS_PCT.map((pct, i) => (
-          <col key={i} style={{ width: `${pct}%` }} />
-        ))}
-      </colgroup>
+      <ColgroupAnchosPct anchos={COL_WIDTHS_PCT} />
       <TableHeader>
         <TableRow className="hover:bg-transparent">
           <TableHead rowSpan={2} className="min-w-0 text-center align-middle">

@@ -21,6 +21,15 @@ function hasWholeNumericToken(text: string, token: string): boolean {
   return parts.includes(tokenNorm);
 }
 
+/** Tokens de búsqueda: trim, separar por espacios y descartar vacíos. */
+export function tokensBusqueda(q: string): string[] {
+  return q
+    .trim()
+    .split(/\s+/)
+    .map((t) => t.trim())
+    .filter(Boolean);
+}
+
 export type MatchByMultiTermOptions = {
   /**
    * Dígitos como substring (`2663` en un CEL). Default: token numérico entero
@@ -38,11 +47,7 @@ export function matchByMultiTerm(
   query: string,
   options?: MatchByMultiTermOptions
 ): boolean {
-  const terms = query
-    .trim()
-    .split(/\s+/)
-    .map((t) => t.trim())
-    .filter(Boolean);
+  const terms = tokensBusqueda(query);
   if (terms.length === 0) return true;
   const combined = textParts.filter(Boolean).join(" ");
   const combinedNorm = normalizeForSearch(combined);

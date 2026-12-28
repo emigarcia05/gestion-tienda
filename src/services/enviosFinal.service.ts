@@ -1,17 +1,20 @@
 import { prisma } from "@/lib/prisma";
+import { listarClientes } from "@/services/clientes.service";
+import {
+  listarEnviosDirecciones,
+  mapEnviosDireccionItem,
+} from "@/services/enviosDirecciones.service";
 import {
   addDaysToIsoYmdArgentina,
+  fechaUtcMediodiaDesdeIsoYmd,
   isoYmdFromPrismaDateOnly,
   dateToIsoYmdArgentina,
 } from "@/lib/fechaArgentina";
 import {
   ENVIOS_PDF_MAX_BYTES,
-  capitalizarTextoEnvio,
-  nombreProyectoPersistido,
   normalizarNombreCliente,
   pagadoDesdeFormaPagado,
   mensajeHorarioEnvioInvalido,
-  properTextoEnvio,
   type ClienteItem,
   type EnviosDireccionItem,
   type EnviosFinalListItem,
@@ -22,10 +25,6 @@ import type {
   EditarEnviosFinalInput,
 } from "@/lib/validations/envios";
 import type { ServiceResult } from "@/types/service.types";
-
-function dateFromIsoYmd(isoYmd: string): Date {
-  return new Date(`${isoYmd}T12:00:00.000Z`);
-}
 
 const clienteResumenSelect = {
   id: true,
@@ -123,28 +122,6 @@ function mapCliente(row: {
   };
 }
 
-function mapDireccion(row: {
-  id: string;
-  personaId: string;
-  nombreProyecto: string;
-  direccion: string;
-  distrito: string;
-  departamento: EnviosDireccionItem["departamento"];
-  urlMaps: string | null;
-  referencia: string | null;
-}): EnviosDireccionItem {
-  return {
-    id: row.id,
-    personaId: row.personaId,
-    nombreProyecto: nombreProyectoPersistido(row.nombreProyecto),
-    direccion: properTextoEnvio(row.direccion),
-    distrito: properTextoEnvio(row.distrito),
-    departamento: row.departamento,
-    urlMaps: (row.urlMaps ?? "").trim(),
-    referencia: row.referencia ? capitalizarTextoEnvio(row.referencia) : "",
-  };
-}
-
 function mapSucursal(row: {
   id: string;
   codigo: string;
@@ -187,7 +164,7 @@ function mapListRow(row: {
     sucursal: mapSucursal(row.sucursal),
     clienteFinal: mapCliente(row.clienteFinal),
     pintor: mapCliente(row.pintor),
-    direccion: mapDireccion(row.direccion),
+    direccion: mapEnviosDireccionItem(row.direccion),
     fechaEnvioIso: isoYmdFromPrismaDateOnly(row.fechaEnvio),
     horaDesde: row.horaDesde,
     horaHasta: row.horaHasta,
@@ -345,7 +322,7 @@ export async function purgarEnviosFinalAntiguosProgramados(): Promise<number> {
     const hoyIso = dateToIsoYmdArgentina(new Date());
     const fechaCorteIso = addDaysToIsoYmdArgentina(hoyIso, -7);
     const res = await prisma.enviosFinal.deleteMany({
-      where: { fechaEnvio: { lte: dateFromIsoYmd(fechaCorteIso) } },
+      where: { fechaEnvio: { lte: fechaUtcMediodiaDesdeIsoYmd(fechaCorteIso) } },
     });
     return res.count;
   } catch (e) {
@@ -363,7 +340,7 @@ export async function listarEnviosPendientesConductor(): Promise<EnviosFinalList
     const hoyIso = dateToIsoYmdArgentina(new Date());
     const mananaIso = addDaysToIsoYmdArgentina(hoyIso, 1);
     const rows = await prisma.enviosFinal.findMany({
-      where: { fechaEnvio: { lte: dateFromIsoYmd(mananaIso) }, entregado: false },
+      where: { fechaEnvio: { lte: fechaUtcMediodiaDesdeIsoYmd(mananaIso) }, entregado: false },
       orderBy: [
         { fechaEnvio: "asc" },
         { horaDesde: "asc" },
@@ -377,6 +354,17 @@ export async function listarEnviosPendientesConductor(): Promise<EnviosFinalList
     console.error("[enviosFinal][listarPendientesConductor]", e);
     return [];
   }
+}
+
+/** Datos de las pantallas Conductor (interna y link público). */
+export async function cargarDatosPaginaConductor() {
+  const [envios, clientes, direcciones, sucursales] = await Promise.all([
+    listarEnviosPendientesConductor(),
+    listarClientes(),
+    listarEnviosDirecciones(),
+    listarSucursalesParaEnvios(),
+  ]);
+  return { envios, clientes, direcciones, sucursales };
 }
 
 export async function crearEnviosFinal(
@@ -424,7 +412,7 @@ export async function crearEnviosFinal(
         clienteFinalId: input.clienteFinalId ?? null,
         pintorId,
         direccionId: input.direccionId,
-        fechaEnvio: dateFromIsoYmd(input.fechaEnvioIso),
+        fechaEnvio: fechaUtcMediodiaDesdeIsoYmd(input.fechaEnvioIso),
         horaDesde: input.horaDesde,
         horaHasta: input.horaHasta,
         observacionEnvio: input.observacionEnvio.trim(),
@@ -477,7 +465,7 @@ export async function editarEnviosFinal(
       clienteFinalId: input.clienteFinalId ?? null,
       pintorId: input.pintorId ?? null,
       direccionId: input.direccionId,
-      fechaEnvio: dateFromIsoYmd(input.fechaEnvioIso),
+      fechaEnvio: fechaUtcMediodiaDesdeIsoYmd(input.fechaEnvioIso),
       horaDesde: input.horaDesde,
       horaHasta: input.horaHasta,
       observacionEnvio: input.observacionEnvio.trim(),

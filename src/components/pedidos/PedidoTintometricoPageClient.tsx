@@ -39,6 +39,7 @@ import {
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  TD_DATOS_DERECHA_CLASS,
 } from "@/lib/ui-classes";
 import type { ProveedorTintometrico, SucursalTintometrica } from "@/services/tintometrico.service";
 import FiltroBusquedaInput from "@/components/shared/FiltroBusquedaInput";
@@ -46,7 +47,7 @@ import NuevoItemTintometricoModal, {
   type NuevoItemTintometricoDraft,
 } from "@/components/pedidos/NuevoItemTintometricoModal";
 import { deletePedidoTintometricoItemAction } from "@/actions/pedidos";
-import { buildCodExtTintometrico } from "@/lib/pedidosTintometrico";
+import { buildCodExtTintometrico, descripcionPedidoTintometrico } from "@/lib/pedidosTintometrico";
 import { useAplicarSucursalPreferidaSiVacia } from "@/lib/hooks/useAplicarSucursalPreferidaSiVacia";
 
 type ItemTintometrico = {
@@ -161,12 +162,10 @@ export default function PedidoTintometricoPageClient({
   function agregarItem(draft: NuevoItemTintometricoDraft) {
     const codTienda = draft.base.codTienda.trim();
     const codExt = buildCodExtTintometrico(codTienda, draft.codTintometrico);
-    const descripcionBase = (draft.base.descripcionTienda ?? "").trim();
-    const codigo = draft.codTintometrico.trim();
-    const descripcion =
-      descripcionBase && codigo
-        ? `${descripcionBase} - COD. ${codigo}`.toUpperCase()
-        : (descripcionBase || "").toUpperCase();
+    const descripcion = descripcionPedidoTintometrico(
+      draft.base.descripcionTienda,
+      draft.codTintometrico
+    );
     const key = claveItemTintometrico({
       id: undefined,
       proveedorId: draft.proveedorId,
@@ -360,7 +359,7 @@ export default function PedidoTintometricoPageClient({
                       <TableCell className="celda-datos">
                         {(suc?.nombre ?? "").trim()}
                       </TableCell>
-                      <TableCell className="celda-datos text-right tabular-nums">
+                      <TableCell className={TD_DATOS_DERECHA_CLASS}>
                         {i.cantidad.toLocaleString()}
                       </TableCell>
                       <TableCell className="celda-datos">

@@ -39,6 +39,7 @@ import {
 } from "@/lib/montoArMask";
 import {
   CATALOGO_FINDER_COLUMN_NOVO_BUTTON_CLASS,
+  MODAL_SECCION_TITULO_CLASS,
   TABLE_ROW_ACTION_ICON_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
@@ -343,7 +344,7 @@ export default function CrearEditarClienteModal({
         >
           <div className="flex flex-col gap-5">
             <section className={cn("modal-seccion-formulario")}>
-              <p className="text-center text-sm font-semibold uppercase tracking-wide text-foreground">
+              <p className={MODAL_SECCION_TITULO_CLASS}>
                 CREAR CON CUIT
               </p>
               <div className="grid grid-cols-2 gap-3">
@@ -418,7 +419,7 @@ export default function CrearEditarClienteModal({
             </section>
 
             <section className={cn("modal-seccion-formulario")}>
-              <p className="text-center text-sm font-semibold uppercase tracking-wide text-foreground">
+              <p className={MODAL_SECCION_TITULO_CLASS}>
                 DATOS CONTACTO
               </p>
               <label className="flex flex-col gap-1">
@@ -466,7 +467,7 @@ export default function CrearEditarClienteModal({
 
             {esPintorFijo == null ? (
               <section className={cn("modal-seccion-formulario")}>
-                <p className="text-center text-sm font-semibold uppercase tracking-wide text-foreground">
+                <p className={MODAL_SECCION_TITULO_CLASS}>
                   TIPO CLIENTE
                 </p>
                 <ModalSiNoChoice
@@ -558,7 +559,7 @@ export default function CrearEditarClienteModal({
             ) : null}
 
             <section className={cn("modal-seccion-formulario")}>
-              <p className="text-center text-sm font-semibold uppercase tracking-wide text-foreground">
+              <p className={MODAL_SECCION_TITULO_CLASS}>
                 CUENTA CORRIENTE
               </p>
               <div className="grid grid-cols-2 gap-3">
@@ -592,7 +593,7 @@ export default function CrearEditarClienteModal({
 
             {muestraDirecciones ? (
               <section className={cn("modal-seccion-formulario")}>
-                <p className="text-center text-sm font-semibold uppercase tracking-wide text-foreground">
+                <p className={MODAL_SECCION_TITULO_CLASS}>
                   PROYECTOS
                 </p>
                 {direccionesLocal.length > 0 ? (

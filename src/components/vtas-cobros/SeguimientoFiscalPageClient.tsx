@@ -32,6 +32,7 @@ import {
 import { APP_ROUTES } from "@/lib/appRoutes";
 import { fmtCx, hrefCxMercVend } from "@/lib/balCxMercVend";
 import { accionEquilibrioRelacionIva, relacionIvaPct, type RangoRelacionObjetivoIva } from "@/lib/balIva";
+import { CELDA_NUMERO_DERECHA_CLASS, TITULO_SECCION_CLASS } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 import FacturaFiscalObligatoriaTabla from "@/components/vtas-cobros/FacturaFiscalObligatoriaTabla";
 import PtoVtaFacturaTabla from "@/components/vtas-cobros/PtoVtaFacturaTabla";
@@ -42,7 +43,6 @@ import type { SeguimientoFiscalData } from "@/services/seguimientoFiscal.service
 
 const BASE_PATH = APP_ROUTES.administrador.cobrosDesc.seguimientoFiscal;
 
-const TD_NUM = "celda-datos celda-numero tabular-nums text-right";
 const ETIQUETA_SIN_TITULAR = "SIN TITULAR";
 
 type Recomendacion = { accion: "FACTURAR" | "COBRAR"; monto: number } | null;
@@ -70,7 +70,7 @@ function CeldaAccion({ cobro, ventasFiscales }: { cobro: number; ventasFiscales:
 function Cuadrante({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
     <section className="flex min-h-0 flex-col gap-2" aria-label={titulo}>
-      <h2 className="shrink-0 rounded-md bg-sidebar px-3 py-2 text-center text-xs font-bold uppercase tracking-wide text-sidebar-foreground">
+      <h2 className={cn(TITULO_SECCION_CLASS, "shrink-0")}>
         {titulo}
       </h2>
       <div className="contenedor-tabla-gestion min-h-0">{children}</div>
@@ -100,10 +100,10 @@ function FilaSaldoIva({
       ) : (
         <TableCell className="celda-datos" />
       )}
-      <TableCell className={cn(TD_NUM, relacion != null && relacion < 0 && "text-destructive")}>
+      <TableCell className={cn(CELDA_NUMERO_DERECHA_CLASS, relacion != null && relacion < 0 && "text-destructive")}>
         {relacion == null ? "" : `${relacion}%`}
       </TableCell>
-      <TableCell className={cn(TD_NUM, "font-semibold", sumas.saldo < 0 && "text-destructive")}>
+      <TableCell className={cn(CELDA_NUMERO_DERECHA_CLASS, "font-semibold", sumas.saldo < 0 && "text-destructive")}>
         {fmtCx(sumas.saldo)}
       </TableCell>
     </TableRow>
@@ -208,8 +208,8 @@ export default function SeguimientoFiscalPageClient({
                     >
                       {fila.titular ?? ETIQUETA_SIN_TITULAR}
                     </TableCell>
-                    <TableCell className={TD_NUM}>{fmtCx(fila.cobro)}</TableCell>
-                    <TableCell className={TD_NUM}>{fmtCx(fila.ventasFiscales)}</TableCell>
+                    <TableCell className={CELDA_NUMERO_DERECHA_CLASS}>{fmtCx(fila.cobro)}</TableCell>
+                    <TableCell className={CELDA_NUMERO_DERECHA_CLASS}>{fmtCx(fila.ventasFiscales)}</TableCell>
                     <CeldaAccion cobro={fila.cobro} ventasFiscales={fila.ventasFiscales} />
                   </TableRow>
                 ))
@@ -218,8 +218,8 @@ export default function SeguimientoFiscalPageClient({
             <TableFooter>
               <TableRow className="hover:bg-transparent">
                 <TableCell className="celda-datos font-bold uppercase">TOTAL DEL MES</TableCell>
-                <TableCell className={cn(TD_NUM, "font-bold")}>{fmtCx(data.totalCobro)}</TableCell>
-                <TableCell className={cn(TD_NUM, "font-bold")}>
+                <TableCell className={cn(CELDA_NUMERO_DERECHA_CLASS, "font-bold")}>{fmtCx(data.totalCobro)}</TableCell>
+                <TableCell className={cn(CELDA_NUMERO_DERECHA_CLASS, "font-bold")}>
                   {fmtCx(data.totalVentasFiscales)}
                 </TableCell>
                 <CeldaAccion cobro={data.totalCobro} ventasFiscales={data.totalVentasFiscales} />

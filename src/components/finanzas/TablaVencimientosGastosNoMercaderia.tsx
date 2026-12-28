@@ -1,5 +1,11 @@
 "use client";
 
+import { fmtMontoAr } from "@/lib/format";
+import {
+  BALANCE_MODAL_TABLA_WRAP_CLASS,
+  TD_DATOS_DERECHA_CLASS,
+  TH_NUM_DERECHA_CLASS,
+} from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 import type { ProveedorNoMercaderiaObligacionVencidaFila } from "@/services/finBalGastoMensualBalance.service";
 import {
@@ -11,16 +17,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-
-const TH_NUM = "text-right whitespace-nowrap";
-const TD_NUM = "celda-datos text-right tabular-nums";
-
-function fmtMontoAr(n: number): string {
-  return `$${n.toLocaleString("es-AR", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
-}
 
 export interface TablaVencimientosGastosNoMercaderiaProps {
   filas: ProveedorNoMercaderiaObligacionVencidaFila[];
@@ -48,13 +44,13 @@ export default function TablaVencimientosGastosNoMercaderia({
       >
         {`${filas.length.toLocaleString("es-AR")} PROVEEDOR${filas.length === 1 ? "" : "ES"} CON OBLIGACIÓN VENCIDA`}
       </p>
-      <div className="contenedor-tabla-gestion flex min-h-0 flex-1 flex-col overflow-hidden rounded-md border border-border bg-card">
+      <div className={BALANCE_MODAL_TABLA_WRAP_CLASS}>
         <div className="flex-1 min-h-0 min-w-0 overflow-x-auto overflow-y-auto">
           <Table variant="compact" scrollX={false} className="table-fixed w-full">
             <TableHeader>
               <TableRow className="hover:bg-transparent">
                 <TableHead className="min-w-[14rem] w-[65%]">PROVEEDOR</TableHead>
-                <TableHead className={cn(TH_NUM, "min-w-[8rem] w-[35%]")}>TOTAL VENCIDO</TableHead>
+                <TableHead className={cn(TH_NUM_DERECHA_CLASS, "min-w-[8rem] w-[35%]")}>TOTAL VENCIDO</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -77,7 +73,7 @@ export default function TablaVencimientosGastosNoMercaderia({
                     >
                       <span className="block truncate">{f.proveedor}</span>
                     </TableCell>
-                    <TableCell className={cn(TD_NUM, "celda-destacado")}>
+                    <TableCell className={cn(TD_DATOS_DERECHA_CLASS, "celda-destacado")}>
                       {fmtMontoAr(f.totalVencido)}
                     </TableCell>
                   </TableRow>

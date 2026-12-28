@@ -1,16 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CalendarDays, Loader2, Plus, Trash2 } from "lucide-react";
+import { Loader2, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { listarCatalogoCobroFacturaAction } from "@/actions/factura";
+import { listarCatalogoCobroFacturaSiHaySucursal } from "@/lib/catalogoCobroFacturaClient";
 import { leerUsuarioSesion } from "@/lib/usuarioSesion";
 import AppModal from "@/components/shared/AppModal";
 import ModalMicroLabel from "@/components/shared/ModalMicroLabel";
 import ModalSiNoChoice from "@/components/shared/ModalSiNoChoice";
 import MontoArInput from "@/components/shared/MontoArInput";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import FacturaFechaAcreditacionCampo from "@/components/facturacion/FacturaFechaAcreditacionCampo";
 import SelectorPasosFormaPagoCobro from "@/components/facturacion/SelectorPasosFormaPagoCobro";
 import { Dialog } from "@/components/ui/dialog";
 import type { CobrosCuotaItem } from "@/lib/cobrosCuotas";
@@ -30,7 +30,6 @@ import {
 import {
   dateToIsoYmdArgentina,
   formatIsoYmdDdMmYyyyArgentina,
-  maskDigitsToDdMmYyyyDisplay,
   parseDdMmYyyyToIsoYmdArgentina,
 } from "@/lib/fechaArgentina";
 import {
@@ -54,6 +53,9 @@ import {
   montoArNormalizedStringToCents,
 } from "@/lib/montoArMask";
 import {
+  FACTURA_COBRO_RESUMEN_LINEA_GRUESA_CLASS,
+  FACTURA_COBRO_RESUMEN_LINEA_SUAVE_CLASS,
+  FACTURA_COBRO_SECCION_MODAL_CLASS,
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
 } from "@/lib/ui-classes";
@@ -68,14 +70,10 @@ export type FacturaGenerarComprobanteAccion =
 
 type PasoGenerarComprobante = "cobro" | "generar";
 
-const SECCION_MODAL_CLASS =
-  "flex flex-col gap-3 rounded-lg border border-border bg-muted/20 p-4";
 const BOTON_GENERAR_CLASS =
   "h-14 min-h-14 w-full min-w-0 shrink flex-col gap-0.5 whitespace-normal border border-primary px-1.5 py-1 hover:bg-primary hover:text-primary-foreground hover:brightness-90 hover:[&_svg]:text-primary-foreground";
 const COBRO_RESUMEN_FILA_CLASS =
   "grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_2.25rem] items-center gap-2 py-2";
-const COBRO_RESUMEN_LINEA_SUAVE_CLASS = "border-b border-primary/40";
-const COBRO_RESUMEN_LINEA_GRUESA_CLASS = "border-b-2 border-primary";
 
 function etiquetaFormaPagoCobroRegistrado(cobro: {
   pagoNombre: string;
@@ -96,15 +94,6 @@ function etiquetaFormaPagoCobroRegistrado(cobro: {
   ]
     .filter((parte): parte is string => Boolean(parte?.trim()))
     .join(" · ");
-}
-
-function abrirSelectorFechaNativo(el: HTMLInputElement | null) {
-  if (!el) return;
-  try {
-    void el.showPicker?.();
-  } catch {
-    el.click();
-  }
 }
 
 const ACCIONES_GENERAR: {
@@ -253,16 +242,7 @@ export default function FacturaGenerarComprobanteModal({
     if (!open || !esVenta) return;
     let cancelled = false;
     const sucursalCodigo = leerUsuarioSesion()?.sucursalPorDefecto;
-    void (sucursalCodigo
-      ? listarCatalogoCobroFacturaAction({ sucursalCodigo })
-      : Promise.resolve({
-          ok: true as const,
-          data: {
-            pagos: [] as FinAnaCosFinaPagoItem[],
-            cuotas: [] as CobrosCuotaItem[],
-          },
-        })
-    ).then((res) => {
+    void listarCatalogoCobroFacturaSiHaySucursal(sucursalCodigo).then((res) => {
       if (cancelled) return;
       if (!res.ok) {
         toast.error(res.error ?? "No se pudieron cargar las formas de pago.");
@@ -517,7 +497,7 @@ export default function FacturaGenerarComprobanteModal({
       >
         <div className="flex flex-col gap-5">
           {mostrarPasoCobro ? (
-            <section className={SECCION_MODAL_CLASS}>
+            <section className={FACTURA_COBRO_SECCION_MODAL_CLASS}>
               <p className="text-center text-xl font-bold uppercase tracking-wide tabular-nums text-foreground">
                 SALDO PENDIENTE: {montoArCentsToDisplayPesoEntero(pendienteCents, "$")}
               </p>
@@ -559,60 +539,13 @@ export default function FacturaGenerarComprobanteModal({
                     />
                   </label>
                   {pagoSel?.fechaAcreditacionVariable ? (
-                    <label className="flex w-[10.5rem] shrink-0 flex-col gap-1">
-                      <ModalMicroLabel>FECHA ACREDITACIÓN</ModalMicroLabel>
-                      <div className="relative w-full">
-                        <Input
-                          type="text"
-                          inputMode="numeric"
-                          autoComplete="off"
-                          placeholder="dd/mm/aaaa"
-                          value={fechaAcreditacionDdMmYyyy}
-                          onChange={(e) =>
-                            setFechaAcreditacionDdMmYyyy(
-                              maskDigitsToDdMmYyyyDisplay(e.target.value)
-                            )
-                          }
-                          onDoubleClick={(e) => {
-                            e.preventDefault();
-                            abrirSelectorFechaNativo(hiddenFechaAcreditacionRef.current);
-                          }}
-                          disabled={ocupado}
-                          className="h-9 pr-10 tabular-nums"
-                          aria-label="Fecha de acreditación (dd/mm/aaaa). Ícono de calendario o doble clic para calendario."
-                          title="Ícono de calendario o doble clic para abrir el calendario"
-                        />
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          disabled={ocupado}
-                          className={cn(
-                            "absolute right-0 top-0 h-9 w-9 shrink-0 rounded-r-md text-muted-foreground hover:bg-muted hover:text-foreground"
-                          )}
-                          onClick={(e) => {
-                            e.preventDefault();
-                            abrirSelectorFechaNativo(hiddenFechaAcreditacionRef.current);
-                          }}
-                          aria-label="Abrir calendario para fecha de acreditación"
-                          title="Abrir calendario"
-                        >
-                          <CalendarDays className="h-4 w-4 shrink-0" aria-hidden />
-                        </Button>
-                      </div>
-                      <input
-                        ref={hiddenFechaAcreditacionRef}
-                        type="date"
-                        tabIndex={-1}
-                        aria-hidden
-                        className="sr-only"
-                        value={fechaAcreditacionIsoParaPicker}
-                        onChange={(e) => {
-                          const v = e.target.value;
-                          if (v) setFechaAcreditacionDdMmYyyy(formatIsoYmdDdMmYyyyArgentina(v));
-                        }}
-                      />
-                    </label>
+                    <FacturaFechaAcreditacionCampo
+                      value={fechaAcreditacionDdMmYyyy}
+                      onValueChange={setFechaAcreditacionDdMmYyyy}
+                      disabled={ocupado}
+                      hiddenInputRef={hiddenFechaAcreditacionRef}
+                      pickerIso={fechaAcreditacionIsoParaPicker}
+                    />
                   ) : null}
                   <Button
                     type="button"
@@ -643,8 +576,8 @@ export default function FacturaGenerarComprobanteModal({
                         className={cn(
                           COBRO_RESUMEN_FILA_CLASS,
                           esUltimo
-                            ? COBRO_RESUMEN_LINEA_GRUESA_CLASS
-                            : COBRO_RESUMEN_LINEA_SUAVE_CLASS
+                            ? FACTURA_COBRO_RESUMEN_LINEA_GRUESA_CLASS
+                            : FACTURA_COBRO_RESUMEN_LINEA_SUAVE_CLASS
                         )}
                       >
                         <span
@@ -703,7 +636,7 @@ export default function FacturaGenerarComprobanteModal({
           ) : null}
 
           {mostrarPasoGenerar ? (
-          <section className={SECCION_MODAL_CLASS}>
+          <section className={FACTURA_COBRO_SECCION_MODAL_CLASS}>
             {comprobante?.cae ? (
               <div className="rounded-md border border-border bg-muted/40 p-3 text-sm">
                 <p className="font-semibold tabular-nums">CAE: {comprobante.cae}</p>

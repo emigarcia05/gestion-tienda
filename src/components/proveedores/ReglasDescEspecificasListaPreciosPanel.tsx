@@ -1,9 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Loader2, Pencil, Trash2 } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import ColgroupAnchosPct from "@/components/shared/ColgroupAnchosPct";
+import TablaCargandoFila from "@/components/shared/TablaCargandoFila";
 import {
   Table,
   TableBody,
@@ -32,6 +34,7 @@ import {
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  TD_DATOS_DERECHA_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 
@@ -145,11 +148,7 @@ export default function ReglasDescEspecificasListaPreciosPanel({
     <>
       <div className={tablaClassName}>
           <Table variant="compact" className="tabla-vinculos-modal w-full min-w-0">
-            <colgroup>
-              {COL_WIDTHS_PCT.map((pct, i) => (
-                <col key={i} style={{ width: `${pct}%` }} />
-              ))}
-            </colgroup>
+            <ColgroupAnchosPct anchos={COL_WIDTHS_PCT} />
             <TableHeader>
               <TableRow className="hover:bg-transparent">
                 <TableHead>NOMBRE</TableHead>
@@ -165,14 +164,7 @@ export default function ReglasDescEspecificasListaPreciosPanel({
             </TableHeader>
             <TableBody>
               {loading ? (
-                <TableRow>
-                  <TableCell colSpan={COL_COUNT} className="celda-datos text-center text-sm text-muted-foreground">
-                    <span className="inline-flex items-center gap-2">
-                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-                      Cargando reglas…
-                    </span>
-                  </TableCell>
-                </TableRow>
+                <TablaCargandoFila colSpan={COL_COUNT} mensaje="Cargando reglas…" />
               ) : reglasOrdenadas.length === 0 ? (
                 <EmptyTableRow
                   colSpan={COL_COUNT}
@@ -207,7 +199,7 @@ export default function ReglasDescEspecificasListaPreciosPanel({
                         "rubro"
                       ) || "—"}
                     </TableCell>
-                    <TableCell className="celda-datos text-right tabular-nums">
+                    <TableCell className={TD_DATOS_DERECHA_CLASS}>
                       {fmtPorcentajeTabla(regla.valor)}
                     </TableCell>
                     <TableCell className="celda-datos text-center tabular-nums">

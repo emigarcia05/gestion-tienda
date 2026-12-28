@@ -14,9 +14,7 @@ import {
   ordenarFilasVinculosTienda,
   type ProductoVinculoTienda,
 } from "@/lib/vinculosTiendaUi";
-
-const TITULO_SECCION_CLASS =
-  "text-center text-sm font-semibold uppercase tracking-wide text-foreground";
+import { MODAL_SECCION_TITULO_CLASS } from "@/lib/ui-classes";
 
 function etiquetaVinculo(producto: ProductoVinculoTienda): string {
   const proveedor = (producto.proveedor.nombre || producto.proveedor.prefijo)
@@ -82,7 +80,7 @@ export default function VerProductoTiendaModal({
       >
         <div className="flex flex-col gap-4">
           <section className="modal-seccion-formulario flex flex-col gap-2">
-            <h3 className={TITULO_SECCION_CLASS}>DATOS DEL PRODUCTO</h3>
+            <h3 className={MODAL_SECCION_TITULO_CLASS}>DATOS DEL PRODUCTO</h3>
             <LineaLecturaModal etiqueta="COD." valor={fmtCelda(item.codItem)} tabular />
             <LineaLecturaModal etiqueta="DESCRIPCIÓN" valor={fmtCelda(item.descripcion)} />
             <LineaLecturaModal etiqueta="MARCA" valor={fmtCelda(item.marca)} />
@@ -100,7 +98,7 @@ export default function VerProductoTiendaModal({
             />
           </section>
           <section className="modal-seccion-formulario flex flex-col gap-2">
-            <h3 className={TITULO_SECCION_CLASS}>ITEM VINCULADOS</h3>
+            <h3 className={MODAL_SECCION_TITULO_CLASS}>ITEM VINCULADOS</h3>
             {cargando ? (
               <p className="text-sm text-muted-foreground">Cargando...</p>
             ) : vinculos.length === 0 ? (

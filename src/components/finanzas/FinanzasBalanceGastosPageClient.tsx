@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { ChevronDown, FolderTree, Loader2, Plus } from "lucide-react";
+import { FolderTree, Loader2, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -14,7 +14,6 @@ import {
 } from "@/components/ui/select";
 import FilterBar, {
   FILTER_SELECT_WRAPPER_CLASS,
-  SELECT_TRIGGER_FILTER_CLASS,
   FiltroIndividualContainer,
   FilaFiltrosDesplegables,
   FilterRowSearch,
@@ -22,7 +21,10 @@ import FilterBar, {
   LimpiarFiltrosButton,
 } from "@/components/FilterBar";
 import FiltroBusquedaInput from "@/components/shared/FiltroBusquedaInput";
+import FiltroMultiCheckboxLista from "@/components/shared/FiltroMultiCheckboxLista";
+import { ANIO_BALANCE_MIN, ANIOS_BALANCE } from "@/lib/balancePeriodo";
 import { matchByMultiTerm } from "@/lib/busqueda";
+import { MESES_CALENDARIO_MAYUS } from "@/lib/estPorProdPeriodo";
 import { dateToIsoYmdArgentina, formatIsoYmdDdMmYyyyArgentina } from "@/lib/fechaArgentina";
 import { fmtPrecio } from "@/lib/format";
 import { useFiltrosConBusqueda } from "@/lib/hooks/useFiltrosConBusqueda";
@@ -41,7 +43,6 @@ import {
 import type { PendienteDiscriminaIvaCargaMesItem } from "@/services/finBalGastoMensualBalance.service";
 import { cn } from "@/lib/utils";
 import { filterItemsBySelectSearch } from "@/lib/selectSearch";
-import SelectSearchInput from "@/components/shared/SelectSearchInput";
 
 /** Valores del filtro ESTADO (combinación monto / pago). */
 type FiltroEstadoBalanceGastos =
@@ -113,27 +114,7 @@ function filasSinFiltroSucursal(
 }
 
 /** Filtros de periodo (Balance · Gastos): acotados a los mismos límites que `mesAnioQuerySchema`. */
-const ANIO_FILTRO_MIN = 2026;
-const ANIO_FILTRO_MAX = 2046;
-const ANIOS_FILTRO_BALANCE_GASTOS = Array.from(
-  { length: ANIO_FILTRO_MAX - ANIO_FILTRO_MIN + 1 },
-  (_, i) => ANIO_FILTRO_MIN + i
-);
-
-const MESES_CALENDARIO: { valor: number; etiqueta: string }[] = [
-  { valor: 1, etiqueta: "ENERO" },
-  { valor: 2, etiqueta: "FEBRERO" },
-  { valor: 3, etiqueta: "MARZO" },
-  { valor: 4, etiqueta: "ABRIL" },
-  { valor: 5, etiqueta: "MAYO" },
-  { valor: 6, etiqueta: "JUNIO" },
-  { valor: 7, etiqueta: "JULIO" },
-  { valor: 8, etiqueta: "AGOSTO" },
-  { valor: 9, etiqueta: "SEPTIEMBRE" },
-  { valor: 10, etiqueta: "OCTUBRE" },
-  { valor: 11, etiqueta: "NOVIEMBRE" },
-  { valor: 12, etiqueta: "DICIEMBRE" },
-];
+const MESES_CALENDARIO = MESES_CALENDARIO_MAYUS;
 
 interface Props {
   filas: BalanceGastoMensualFila[];
@@ -201,7 +182,7 @@ export default function FinanzasBalanceGastosPageClient({
     const mesN = Number.parseInt(mStr ?? "", 10);
     return {
       mesHoy: Number.isFinite(mesN) ? mesN : 1,
-      anioHoy: Number.isFinite(anioN) ? anioN : ANIO_FILTRO_MIN,
+      anioHoy: Number.isFinite(anioN) ? anioN : ANIO_BALANCE_MIN,
     };
   }, []);
 
@@ -493,7 +474,7 @@ export default function FinanzasBalanceGastosPageClient({
                       align="start"
                       className="select-content-filtro"
                     >
-                      {ANIOS_FILTRO_BALANCE_GASTOS.map((a) => (
+                      {ANIOS_BALANCE.map((a) => (
                         <SelectItem key={a} value={String(a)}>
                           {a}
                         </SelectItem>
@@ -508,79 +489,28 @@ export default function FinanzasBalanceGastosPageClient({
                   onLimpiar={() => navegarPeriodo([], anio)}
                 >
                   <div className="relative" ref={mesesMultiRef}>
-                    <button
-                      type="button"
-                      onClick={() =>
+                    <FiltroMultiCheckboxLista
+                      abierto={mesesOpen}
+                      onTriggerClick={() =>
                         setMesesOpen((o) => {
                           const next = !o;
                           if (!next) setMesesQuery("");
                           return next;
                         })
                       }
-                      className={cn(
-                        SELECT_TRIGGER_FILTER_CLASS,
-                        "flex w-full items-center justify-between gap-2 text-left font-semibold"
-                      )}
-                      aria-expanded={mesesOpen}
-                      aria-haspopup="listbox"
-                      aria-label="Mes del periodo (selección múltiple)"
-                    >
-                      <span
-                        className={cn(
-                          "truncate",
-                          meses.length === 0 && "text-muted-foreground"
-                        )}
-                      >
-                        {labelMeses}
-                      </span>
-                      <ChevronDown className="h-4 w-4 shrink-0 opacity-50" aria-hidden />
-                    </button>
-                    {mesesOpen ? (
-                      <div
-                        className="absolute top-full left-0 z-50 mt-1 flex max-h-72 min-w-full flex-col overflow-hidden rounded-md border border-border bg-popover shadow-md"
-                        role="listbox"
-                        aria-multiselectable="true"
-                      >
-                        <div className="shrink-0 border-b border-border p-1">
-                          <SelectSearchInput
-                            value={mesesQuery}
-                            onValueChange={setMesesQuery}
-                            autoFocus
-                          />
-                        </div>
-                        <div className="min-h-0 flex-1 overflow-y-auto p-1">
-                          {mesesFiltrados.length === 0 ? (
-                            <p className="px-2 py-1.5 text-sm text-muted-foreground" role="status">
-                              SIN RESULTADOS
-                            </p>
-                          ) : (
-                            mesesFiltrados.map((m) => {
-                              const selected = meses.includes(m.valor);
-                              return (
-                                <label
-                                  key={m.valor}
-                                  role="option"
-                                  aria-selected={selected}
-                                  className={cn(
-                                    "flex w-full cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm font-medium hover:bg-muted",
-                                    selected && "bg-muted"
-                                  )}
-                                >
-                                  <input
-                                    type="checkbox"
-                                    checked={selected}
-                                    onChange={() => toggleMes(m.valor)}
-                                    className="h-4 w-4 shrink-0 cursor-pointer accent-primary"
-                                    aria-label={m.etiqueta}
-                                  />
-                                  <span>{m.etiqueta}</span>
-                                </label>
-                              );
-                            })
-                          )}
-                        </div>
-                      </div>
-                    ) : null}
+                      query={mesesQuery}
+                      onQueryChange={setMesesQuery}
+                      etiquetaTrigger={labelMeses}
+                      ariaLabel="Mes del periodo (selección múltiple)"
+                      etiquetaMuted={meses.length === 0}
+                      opciones={mesesFiltrados.map((m) => ({
+                        key: String(m.valor),
+                        selected: meses.includes(m.valor),
+                        onToggle: () => toggleMes(m.valor),
+                        ariaLabel: m.etiqueta,
+                        label: m.etiqueta,
+                      }))}
+                    />
                   </div>
                 </FiltroIndividualContainer>
               </FilaFiltrosDesplegables>

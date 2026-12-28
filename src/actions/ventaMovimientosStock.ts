@@ -2,6 +2,7 @@
 
 import { getRol } from "@/lib/sesion";
 import { PERMISOS, puede } from "@/lib/permisos";
+import { firstZodErrorMessage } from "@/lib/actionResult";
 import type { ActionResult } from "@/lib/types";
 import type { ProveedorCompraVentaItem } from "@/lib/ventaMovimientosStock";
 import {
@@ -17,17 +18,13 @@ import {
 } from "@/services/pedidosEnvio.service";
 import { revalidatePedidosMercaderiaListados } from "@/lib/revalidatePedidosMercaderia";
 
-function primerError(error: { issues: readonly { message: string }[] }): string {
-  return error.issues[0]?.message ?? "Datos inválidos.";
-}
-
 export async function listarProveedoresCompraVentaAction(
   raw: unknown
 ): Promise<ActionResult<Record<string, ProveedorCompraVentaItem[]>>> {
   const rol = await getRol();
   if (!puede(rol, PERMISOS.facturacion.acceso)) return { ok: false, error: "Sin acceso." };
   const parsed = listarProveedoresCompraVentaSchema.safeParse(raw);
-  if (!parsed.success) return { ok: false, error: primerError(parsed.error) };
+  if (!parsed.success) return { ok: false, error: firstZodErrorMessage(parsed.error) };
   const res = await listarProveedoresCompraPorCodTiendas(parsed.data.codTiendas);
   return res.success ? { ok: true, data: res.data } : { ok: false, error: res.error };
 }
@@ -38,7 +35,7 @@ export async function confirmarCompraUrgenteVentaAction(
   const rol = await getRol();
   if (!puede(rol, PERMISOS.pedidos.acceso)) return { ok: false, error: "Sin permisos para pedidos." };
   const parsed = confirmarCompraUrgenteVentaSchema.safeParse(raw);
-  if (!parsed.success) return { ok: false, error: primerError(parsed.error) };
+  if (!parsed.success) return { ok: false, error: firstZodErrorMessage(parsed.error) };
   if (!(await sucursalPedidoHabilitada(parsed.data.sucursal))) {
     return { ok: false, error: "La sucursal no está habilitada para pedidos." };
   }
@@ -59,7 +56,7 @@ export async function confirmarCompraTintometricoVentaAction(
   const rol = await getRol();
   if (!puede(rol, PERMISOS.pedidos.acceso)) return { ok: false, error: "Sin permisos para pedidos." };
   const parsed = confirmarCompraTintometricoVentaSchema.safeParse(raw);
-  if (!parsed.success) return { ok: false, error: primerError(parsed.error) };
+  if (!parsed.success) return { ok: false, error: firstZodErrorMessage(parsed.error) };
   if (!(await sucursalPedidoHabilitada(parsed.data.sucursal))) {
     return { ok: false, error: "La sucursal no está habilitada para pedidos." };
   }

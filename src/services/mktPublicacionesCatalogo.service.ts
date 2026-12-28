@@ -1,14 +1,13 @@
 import { prisma } from "@/lib/prisma";
+import { normalizarTextoMayusculasEsAr } from "@/lib/textoMayusculas";
 import type { MktCatalogoNombreItem } from "@/lib/mktPublicacionesCatalogo";
 import type {
   CrearMktCatalogoNombreInput,
   EditarMktCatalogoNombreInput,
 } from "@/lib/validations/mktPublicacionesCatalogo";
+import { listarMktIdeasJerarquia } from "@/services/mktPublicacionesIdeas.service";
+import { listarMktPublicacionObjs } from "@/services/mktPublicacionesObj.service";
 import type { ServiceResult } from "@/types/service.types";
-
-function normalizarNombreCatalogo(nombre: string): string {
-  return nombre.trim().replace(/\s+/g, " ").toLocaleUpperCase("es-AR");
-}
 
 function mapDbError(error: unknown, fallback: string, etiqueta: string): string {
   if (
@@ -43,7 +42,7 @@ export async function listarMktPublicacionRedes(): Promise<MktCatalogoNombreItem
 export async function crearMktPublicacionRed(
   input: CrearMktCatalogoNombreInput
 ): Promise<ServiceResult<MktCatalogoNombreItem>> {
-  const nombre = normalizarNombreCatalogo(input.nombre);
+  const nombre = normalizarTextoMayusculasEsAr(input.nombre);
   if (!nombre) {
     return { success: false, error: "El nombre no puede quedar vacío." };
   }
@@ -67,7 +66,7 @@ export async function crearMktPublicacionRed(
 export async function editarMktPublicacionRed(
   input: EditarMktCatalogoNombreInput
 ): Promise<ServiceResult<MktCatalogoNombreItem>> {
-  const nombre = normalizarNombreCatalogo(input.nombre);
+  const nombre = normalizarTextoMayusculasEsAr(input.nombre);
   if (!nombre) {
     return { success: false, error: "El nombre no puede quedar vacío." };
   }
@@ -119,7 +118,7 @@ export async function listarMktPublicacionContenidos(): Promise<MktCatalogoNombr
 export async function crearMktPublicacionContenido(
   input: CrearMktCatalogoNombreInput
 ): Promise<ServiceResult<MktCatalogoNombreItem>> {
-  const nombre = normalizarNombreCatalogo(input.nombre);
+  const nombre = normalizarTextoMayusculasEsAr(input.nombre);
   if (!nombre) {
     return { success: false, error: "El nombre no puede quedar vacío." };
   }
@@ -143,7 +142,7 @@ export async function crearMktPublicacionContenido(
 export async function editarMktPublicacionContenido(
   input: EditarMktCatalogoNombreInput
 ): Promise<ServiceResult<MktCatalogoNombreItem>> {
-  const nombre = normalizarNombreCatalogo(input.nombre);
+  const nombre = normalizarTextoMayusculasEsAr(input.nombre);
   if (!nombre) {
     return { success: false, error: "El nombre no puede quedar vacío." };
   }
@@ -163,6 +162,17 @@ export async function editarMktPublicacionContenido(
       error: mapDbError(error, "No se pudo actualizar el tipo de contenido.", "un tipo de contenido"),
     };
   }
+}
+
+/** Redes, contenidos, ideas y objetivos de Calendario y Objetivos. */
+export async function cargarCatalogosPublicacionesMarketing() {
+  const [redes, contenidos, seccionesIdeas, objetivos] = await Promise.all([
+    listarMktPublicacionRedes(),
+    listarMktPublicacionContenidos(),
+    listarMktIdeasJerarquia(),
+    listarMktPublicacionObjs(),
+  ]);
+  return { redes, contenidos, seccionesIdeas, objetivos };
 }
 
 export async function eliminarMktPublicacionContenido(

@@ -6,6 +6,9 @@ import { toast } from "sonner";
 import { ArrowLeft, Check, Loader2 } from "lucide-react";
 import { Dialog } from "@/components/ui/dialog";
 import AppModal from "@/components/shared/AppModal";
+import SelectDiscriminaIva, {
+  type DiscriminaIvaRespuesta,
+} from "@/components/finanzas/SelectDiscriminaIva";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -57,7 +60,8 @@ export default function GastoUnicoBalanceModal({
   /** Paso «Cargar»: sucursal de imputación obligatoria antes del resto de campos. */
   const [imputacionSucursalId, setImputacionSucursalId] = useState("");
   /** Solo si `bal_gasto.iva === PREGUNTA`: SI / NO discrimina IVA. */
-  const [discriminaIvaRespuesta, setDiscriminaIvaRespuesta] = useState<"none" | "si" | "no">("none");
+  const [discriminaIvaRespuesta, setDiscriminaIvaRespuesta] =
+    useState<DiscriminaIvaRespuesta>("none");
 
   const cargarLista = useCallback(async () => {
     setCargandoLista(true);
@@ -405,20 +409,12 @@ export default function GastoUnicoBalanceModal({
                   <ModalMicroLabel>
                     ¿El gasto discrimina IVA? <span className="text-destructive">*</span>
                   </ModalMicroLabel>
-                  <Select
+                  <SelectDiscriminaIva
                     value={discriminaIvaRespuesta}
-                    onValueChange={(v) => setDiscriminaIvaRespuesta(v as "none" | "si" | "no")}
+                    onValueChange={setDiscriminaIvaRespuesta}
                     disabled={guardando}
-                  >
-                    <SelectTrigger className="input-filtro-unificado w-full" aria-label="¿El gasto discrimina IVA?">
-                      <SelectValue placeholder="SELECCIONAR" />
-                    </SelectTrigger>
-                    <SelectContent position="popper" side="bottom" align="start" className="select-content-filtro">
-                      <SelectItem value="none">SELECCIONAR</SelectItem>
-                      <SelectItem value="si">SI</SelectItem>
-                      <SelectItem value="no">NO</SelectItem>
-                    </SelectContent>
-                  </Select>
+                    ariaLabel="¿El gasto discrimina IVA?"
+                  />
                 </label>
               ) : null}
               <label className="flex w-full flex-col gap-1">

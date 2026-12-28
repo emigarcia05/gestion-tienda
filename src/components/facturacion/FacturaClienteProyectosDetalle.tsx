@@ -4,6 +4,9 @@ import { Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TableCell, TableRow } from "@/components/ui/table";
 import {
+  TABLA_FILA_DETALLE_COMPETENCIA_CELDA_CLASS,
+  TABLA_FILA_DETALLE_COMPETENCIA_CLASS,
+  TABLA_FILA_DETALLE_COMPETENCIA_HUECA_CLASS,
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
@@ -14,10 +17,6 @@ import {
   type EnviosDireccionItem,
 } from "@/lib/envios";
 import { cn } from "@/lib/utils";
-
-const SUBFILA_DETALLE_CLASS = "tabla-fila-detalle-competencia";
-const SUBFILA_CELDA_BLOQUE_CLASS = "tabla-fila-detalle-competencia-celda";
-const SUBFILA_CELDA_HUECA_CLASS = "tabla-fila-detalle-competencia-hueca";
 
 interface Props {
   proyectos: EnviosDireccionItem[];
@@ -47,15 +46,15 @@ export default function FacturaClienteProyectosDetalle({
           <TableRow
             key={proyecto.id}
             className={cn(
-              SUBFILA_DETALLE_CLASS,
+              TABLA_FILA_DETALLE_COMPETENCIA_CLASS,
               esUltima && "tabla-fila-detalle-competencia--cierre",
               "hover:bg-transparent"
             )}
           >
-            <TableCell className={cn("celda-datos", SUBFILA_CELDA_HUECA_CLASS)} aria-hidden />
+            <TableCell className={cn("celda-datos", TABLA_FILA_DETALLE_COMPETENCIA_HUECA_CLASS)} aria-hidden />
             <TableCell
               colSpan={5}
-              className={cn("celda-datos max-w-0", SUBFILA_CELDA_BLOQUE_CLASS)}
+              className={cn("celda-datos max-w-0", TABLA_FILA_DETALLE_COMPETENCIA_CELDA_CLASS)}
             >
               <div
                 className="flex min-w-0 items-baseline gap-1.5 text-xs text-foreground"
@@ -82,7 +81,7 @@ export default function FacturaClienteProyectosDetalle({
             <TableCell
               className={cn(
                 "celda-datos celda-datos--accion-relleno-fila tabla-bloque-secundario-cell-divider",
-                SUBFILA_CELDA_BLOQUE_CLASS
+                TABLA_FILA_DETALLE_COMPETENCIA_CELDA_CLASS
               )}
             >
               <div className={TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS}>

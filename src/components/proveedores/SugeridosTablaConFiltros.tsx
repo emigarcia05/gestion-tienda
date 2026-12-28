@@ -18,7 +18,11 @@ import FilterBar, {
   LimpiarFiltrosButton,
 } from "@/components/FilterBar";
 import FiltroBusquedaInput from "@/components/shared/FiltroBusquedaInput";
+import PieMostrandoPaginacionClient from "@/components/shared/PieMostrandoPaginacionClient";
+import TablaListaPreciosVacioFila from "@/components/shared/TablaListaPreciosVacioFila";
 import { useFiltrosConBusqueda } from "@/lib/hooks/useFiltrosConBusqueda";
+import { etiquetaProveedorConPrefijo } from "@/lib/proveedorEtiqueta";
+import { conservarOpcionSeleccionada } from "@/lib/opcionesFiltroConservar";
 import {
   Table,
   TableBody,
@@ -27,12 +31,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import PaginacionClient from "@/components/shared/PaginacionClient";
 import { fmtPrecio } from "@/lib/format";
-import {
-  tableEmptyStateContainerVariants,
-  tableEmptyStateMessageVariants,
-} from "@/components/shared/TableEmptyState";
 import { Button } from "@/components/ui/button";
 import {
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
@@ -137,22 +136,22 @@ export default function SugeridosTablaConFiltros({
         setFilasData(res.filas);
         setTotal(res.total);
         setTotalPaginas(res.totalPaginas);
-        setProveedoresOptions((prev) => {
-          const next = res.proveedoresDisponibles;
-          const selected = prev.find((p) => p.id === proveedorId);
-          if (proveedorId && selected && !next.some((p) => p.id === proveedorId)) {
-            return [selected, ...next];
-          }
-          return next;
-        });
-        setMarcasOptions((prev) => {
-          const next = res.marcasDisponibles;
-          const selected = prev.find((m) => m.nombre === marcaNombre);
-          if (marcaNombre && selected && !next.some((m) => m.nombre === marcaNombre)) {
-            return [selected, ...next];
-          }
-          return next;
-        });
+        setProveedoresOptions((prev) =>
+          conservarOpcionSeleccionada(
+            prev,
+            res.proveedoresDisponibles,
+            proveedorId,
+            (p, id) => p.id === id
+          )
+        );
+        setMarcasOptions((prev) =>
+          conservarOpcionSeleccionada(
+            prev,
+            res.marcasDisponibles,
+            marcaNombre,
+            (m, nombre) => m.nombre === nombre
+          )
+        );
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -202,7 +201,7 @@ export default function SugeridosTablaConFiltros({
                 >
                   {proveedoresOptions.map((p) => (
                     <SelectItem key={p.id} value={p.id}>
-                      [{p.prefijo}] {p.nombre}
+                      {etiquetaProveedorConPrefijo(p.prefijo, p.nombre)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -300,48 +299,24 @@ export default function SugeridosTablaConFiltros({
               </TableRow>
             ))}
             {(!hasFilterActive || loading || filteredFilas.length === 0) && (
-              <TableRow>
-                <TableCell
-                  className={cn(
-                    "celda-datos",
-                    tableEmptyStateContainerVariants({
-                      placement: "tableCell",
-                      textSize: "sm",
-                    })
-                  )}
-                  colSpan={columnas}
-                >
-                  <span
-                    className={tableEmptyStateMessageVariants({
-                      maxWidth: "full",
-                    })}
-                  >
-                    {!hasFilterActive
-                      ? MENSAJE_SIN_FILTRO
-                      : loading
-                        ? "Cargando…"
-                        : "Ningún producto coincide con los filtros."}
-                  </span>
-                </TableCell>
-              </TableRow>
+              <TablaListaPreciosVacioFila
+                colSpan={columnas}
+                hasFilterActive={hasFilterActive}
+                loading={loading}
+                mensajeSinFiltro={MENSAJE_SIN_FILTRO}
+              />
             )}
           </TableBody>
         </Table>
       </div>
-      <div className="flex items-center justify-between gap-2 py-1.5 px-1 border-t bg-gris rounded-b-lg shrink-0">
-        <span className="text-sm text-muted-foreground tabular-nums">
-          {!hasFilterActive || total === 0
-            ? "Mostrando 0 de 0"
-            : `Mostrando ${filteredFilas.length.toLocaleString()} de ${total.toLocaleString()}`}
-        </span>
-        {hasFilterActive && totalPaginas > 1 && (
-          <PaginacionClient
-            paginaActual={pagina}
-            totalPaginas={totalPaginas}
-            onPaginaChange={setPagina}
-          />
-        )}
-      </div>
+      <PieMostrandoPaginacionClient
+        hasFilterActive={hasFilterActive}
+        total={total}
+        mostrados={filteredFilas.length}
+        pagina={pagina}
+        totalPaginas={totalPaginas}
+        onPaginaChange={setPagina}
+      />
     </div>
   );
 }

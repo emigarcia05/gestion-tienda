@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { guardStockAcceso } from "@/lib/apiRouteAuth";
+import { jsonErrorInterno } from "@/lib/apiRouteJson";
 import { sucursalPorDefectoSchema } from "@/lib/validations/globalPersonal";
 import { listarStockMovimientosPorSucursalCodigo } from "@/services/stockMovimientos.service";
 
@@ -27,16 +28,10 @@ export async function GET(req: Request) {
     const data = await listarStockMovimientosPorSucursalCodigo(parsed.data);
     return NextResponse.json({ ok: true as const, data });
   } catch (e) {
-    const supportId = crypto.randomUUID();
-    const msg = e instanceof Error ? e.message : String(e);
-    console.error("[api][stock][movimientos]", supportId, msg);
-    return NextResponse.json(
-      {
-        ok: false as const,
-        error: `No se pudieron cargar los movimientos (ref. ${supportId}).`,
-        supportId,
-      },
-      { status: 500, headers: { "x-support-id": supportId } }
+    return jsonErrorInterno(
+      "[api][stock][movimientos]",
+      e,
+      "No se pudieron cargar los movimientos"
     );
   }
 }

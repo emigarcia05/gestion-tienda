@@ -1,10 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog } from "@/components/ui/dialog";
 import AppModal from "@/components/shared/AppModal";
+import GestionarListaBusquedaBar from "@/components/shared/GestionarListaBusquedaBar";
+import GestionarListaFilaAcciones from "@/components/shared/GestionarListaFilaAcciones";
 import ModalMicroLabel from "@/components/shared/ModalMicroLabel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,13 +18,10 @@ import {
   eliminarMktContenidoDriveTipoAction,
   listarMktContenidoDriveTiposAction,
 } from "@/actions/mktContenidoDriveTipo";
-import { TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS } from "@/lib/ui-classes";
-import { cn } from "@/lib/utils";
-
-const LIST_ROW_ICON_BTN_CLASS = cn(
-  TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
-  "h-9 w-9 min-h-9 max-h-9"
-);
+import {
+  GESTIONAR_LIST_ROW_CLASS,
+  GESTIONAR_LIST_UL_CLASS,
+} from "@/lib/ui-classes";
 
 interface Props {
   open: boolean;
@@ -163,31 +161,16 @@ export default function GestionarMktContenidoDriveTipoModal({
           }
         >
           <div className="flex flex-col gap-4">
-            <div className="flex items-center gap-2">
-              <div className="relative min-w-0 flex-1">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary" />
-                <Input
-                  value={busqueda}
-                  onChange={(e) => setBusqueda(e.target.value)}
-                  placeholder="BUSCAR TIPO..."
-                  className="h-10 pl-9"
-                  aria-label="Buscar tipo de contenido"
-                />
-              </div>
-              {esEditor ? (
-                <Button
-                  type="button"
-                  variant="default"
-                  size="icon"
-                  className="h-10 w-10 shrink-0"
-                  aria-label="Agregar tipo"
-                  disabled={pending}
-                  onClick={abrirCrear}
-                >
-                  <Plus className="h-5 w-5" />
-                </Button>
-              ) : null}
-            </div>
+            <GestionarListaBusquedaBar
+              value={busqueda}
+              onValueChange={setBusqueda}
+              placeholder="BUSCAR TIPO..."
+              searchAriaLabel="Buscar tipo de contenido"
+              mostrarAgregar={esEditor}
+              addAriaLabel="Agregar tipo"
+              addDisabled={pending}
+              onAgregar={abrirCrear}
+            />
 
             <div className="min-h-[12rem]">
               {loading ? (
@@ -199,40 +182,22 @@ export default function GestionarMktContenidoDriveTipoModal({
               ) : listaFiltrada.length === 0 ? (
                 <p className="text-sm text-muted-foreground">Ningún tipo coincide con la búsqueda.</p>
               ) : (
-                <ul className="flex max-h-[50vh] flex-col gap-2 overflow-y-auto pr-1">
+                <ul className={GESTIONAR_LIST_UL_CLASS}>
                   {listaFiltrada.map((item) => (
                     <li
                       key={item.id}
-                      className="flex items-center gap-2 rounded-md border border-border bg-card px-3 py-2"
+                      className={GESTIONAR_LIST_ROW_CLASS}
                     >
                       <p className="min-w-0 flex-1 truncate text-left font-medium text-foreground">
                         {item.tipo}
                       </p>
                       {esEditor ? (
-                        <div className="ml-auto flex shrink-0 items-center justify-end gap-1.5">
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            className={LIST_ROW_ICON_BTN_CLASS}
-                            aria-label={`Editar ${item.tipo}`}
-                            disabled={pending}
-                            onClick={() => abrirEditar(item)}
-                          >
-                            <Pencil className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            className={LIST_ROW_ICON_BTN_CLASS}
-                            aria-label={`Eliminar ${item.tipo}`}
-                            disabled={pending}
-                            onClick={() => setBorrarTarget(item)}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
+                        <GestionarListaFilaAcciones
+                          etiqueta={item.tipo}
+                          disabled={pending}
+                          onEditar={() => abrirEditar(item)}
+                          onEliminar={() => setBorrarTarget(item)}
+                        />
                       ) : null}
                     </li>
                   ))}

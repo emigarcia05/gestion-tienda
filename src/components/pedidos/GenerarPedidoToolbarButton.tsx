@@ -34,6 +34,10 @@ import {
   listarProveedoresConPedidoActivoAction,
 } from "@/actions/pedidos";
 import { descargarPdfBase64 } from "@/lib/descargarPdfBase64";
+import {
+  BOTON_FORMA_PAGO_CLASS,
+  BOTON_FORMA_PAGO_ETIQUETA_CLASS,
+} from "@/lib/ui-classes";
 import { leerUsuarioSesion } from "@/lib/usuarioSesion";
 import SobreStockReposicionAdvertenciaModal from "@/components/shared/SobreStockReposicionAdvertenciaModal";
 import ReposicionProveedorPrioritarioModal, {
@@ -51,9 +55,6 @@ const OPCIONES_TIPO: { value: TipoPedido; label: string }[] = [
   { value: "REPOSICION", label: "REPOSICIÓN" },
   { value: "A FÁBRICA", label: "A FÁBRICA" },
 ];
-
-const BOTON_CUADRADO_CLASS =
-  "h-16 w-[6.5rem] shrink-0 flex-col gap-1 whitespace-normal border border-primary px-2 py-1.5";
 
 function tiposCatalogoParaModulo(modulo: ModuloGenerarPedidoOrigen): TipoPedido[] {
   if (modulo === "a-fabrica") return ["A FÁBRICA"];
@@ -538,7 +539,7 @@ export default function GenerarPedidoToolbarButton({
                             aria-checked={seleccionado}
                             variant={seleccionado ? "default" : "outline"}
                             disabled={loading}
-                            className={BOTON_CUADRADO_CLASS}
+                            className={BOTON_FORMA_PAGO_CLASS}
                             onClick={() => seleccionarProveedor(p.id)}
                           >
                             <span className="line-clamp-3 text-center text-[0.65rem] font-semibold uppercase leading-tight tracking-wide">
@@ -575,10 +576,10 @@ export default function GenerarPedidoToolbarButton({
                             aria-pressed={seleccionado}
                             variant={seleccionado ? "default" : "outline"}
                             disabled={loading || !proveedor.trim()}
-                            className={BOTON_CUADRADO_CLASS}
+                            className={BOTON_FORMA_PAGO_CLASS}
                             onClick={() => toggleTipo(tipo)}
                           >
-                            <span className="line-clamp-2 text-center text-[0.65rem] font-semibold uppercase leading-tight tracking-wide">
+                            <span className={BOTON_FORMA_PAGO_ETIQUETA_CLASS}>
                               {etiquetaTipoPedido(tipo)}
                             </span>
                           </Button>

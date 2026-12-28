@@ -37,6 +37,96 @@ export interface SyncCompetenciaPreciosOptions {
   onProgress?: (processed: number, total: number) => void;
 }
 
+export type CompetidorSyncPrecios = {
+  id: string;
+  nombre: string;
+  idProveedor: string | null;
+  totalEnBd: number;
+};
+
+export type ResolverCompetidoresParaSyncResult =
+  | { ok: true; competidores: CompetidorSyncPrecios[] }
+  | { ok: false; error: string; status: 400 | 404 };
+
+/**
+ * Competidores a relevar en `POST /api/sync-competencia-precios`.
+ * `todos`: los que tienen al menos un vínculo relevable. Si no, uno por `competenciaId`.
+ */
+export async function resolverCompetidoresParaSync(params: {
+  todos: boolean;
+  competenciaId?: string;
+  codTienda?: string;
+}): Promise<ResolverCompetidoresParaSyncResult> {
+  if (params.todos) {
+    const todos = await prisma.prodCompetencia.findMany({
+      select: { id: true, nombre: true, idProveedor: true },
+      orderBy: { nombre: "asc" },
+    });
+    const competidores: CompetidorSyncPrecios[] = [];
+    for (const c of todos) {
+      const totalEnBd = await countVinculosRelevablesCompetencia({
+        competenciaId: c.id,
+        idProveedor: c.idProveedor,
+        codTienda: params.codTienda,
+      });
+      if (totalEnBd > 0) {
+        competidores.push({
+          id: c.id,
+          nombre: c.nombre,
+          idProveedor: c.idProveedor,
+          totalEnBd,
+        });
+      }
+    }
+    if (competidores.length === 0) {
+      return {
+        ok: false,
+        status: 400,
+        error:
+          "No hay productos con URL cargada ni con Px. Vta. Sugerido para comparar. Asigná URLs o configurá el proveedor asociado.",
+      };
+    }
+    return { ok: true, competidores };
+  }
+
+  const competenciaId = params.competenciaId;
+  if (competenciaId == null) {
+    return { ok: false, status: 400, error: "Competidor no encontrado." };
+  }
+
+  const competidor = await prisma.prodCompetencia.findUnique({
+    where: { id: competenciaId },
+    select: { id: true, nombre: true, idProveedor: true },
+  });
+  if (!competidor) {
+    return { ok: false, status: 404, error: "Competidor no encontrado." };
+  }
+  const totalEnBd = await countVinculosRelevablesCompetencia({
+    competenciaId: competidor.id,
+    idProveedor: competidor.idProveedor,
+    codTienda: params.codTienda,
+  });
+  if (totalEnBd === 0) {
+    return {
+      ok: false,
+      status: 400,
+      error:
+        "No hay productos con URL cargada ni con Px. Vta. Sugerido para este competidor.",
+    };
+  }
+  return {
+    ok: true,
+    competidores: [
+      {
+        id: competidor.id,
+        nombre: competidor.nombre,
+        idProveedor: competidor.idProveedor,
+        totalEnBd,
+      },
+    ],
+  };
+}
+
 /**
  * Releva precios por vínculo producto×competidor: primero `px_vta_sugerido` del proveedor
  * asociado (si está configurado y existe en `proveedores_prod_lista`); si no, scraping de `url_producto`.

@@ -1,6 +1,12 @@
 import { redirect } from "next/navigation";
 import { GP_ROUTES } from "@/lib/gestionProductosRoutes";
 import FinanzasBalanceGastosPageClient from "@/components/finanzas/FinanzasBalanceGastosPageClient";
+import {
+  ANIO_BALANCE_MAX,
+  ANIO_BALANCE_MIN,
+  clampAnioBalance,
+  primerSearchParam,
+} from "@/lib/balancePeriodo";
 import { PERMISOS, puede } from "@/lib/permisos";
 import { getRol } from "@/lib/sesion";
 import {
@@ -12,25 +18,14 @@ import { z } from "zod";
 
 export const dynamic = "force-dynamic";
 
-const ANIO_MIN = 2026;
-const ANIO_MAX = 2046;
-
-const anioPeriodoSchema = z.coerce.number().int().min(ANIO_MIN).max(ANIO_MAX);
-
-function clampAnio(a: number): number {
-  return Math.min(ANIO_MAX, Math.max(ANIO_MIN, a));
-}
+const anioPeriodoSchema = z.coerce
+  .number()
+  .int()
+  .min(ANIO_BALANCE_MIN)
+  .max(ANIO_BALANCE_MAX);
 
 interface Props {
   searchParams: Promise<{ mes?: string | string[]; anio?: string | string[] }>;
-}
-
-/** Primer valor de un query param (Next puede devolver `string[]`). */
-function primerSearchParam(v: string | string[] | undefined): string | undefined {
-  if (v === undefined) return undefined;
-  const s = Array.isArray(v) ? v[0] : v;
-  if (s === undefined || s === "") return undefined;
-  return s;
 }
 
 /**
@@ -68,7 +63,7 @@ export default async function BalanceGastosPage({ searchParams }: Props) {
 
   const sp = await searchParams;
   const defRaw = mesAnioCalendarioArgentina();
-  const def = { mes: defRaw.mes, anio: clampAnio(defRaw.anio) };
+  const def = { mes: defRaw.mes, anio: clampAnioBalance(defRaw.anio) };
 
   const mesRaw = sp.mes;
   const anioStr = primerSearchParam(sp.anio);

@@ -25,7 +25,8 @@ import { AlertTriangle } from "lucide-react";
 import { Download, Loader2 } from "lucide-react";
 import { ICON_WARNING_INTERACTIVE_CLASS } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
-import { formatDdMmHhMmArgentina } from "@/lib/fechaArgentina";
+import { formatDdMmHhMmArgentina, formatIsoYmdDdMmYyyyArgentina, toDate } from "@/lib/fechaArgentina";
+import { fmtPesos } from "@/lib/format";
 import { TIPO_COMP_COMPRA } from "@/lib/numeroComprobanteCompra";
 import {
   esItemProdVarioRecepcion,
@@ -44,21 +45,9 @@ function tituloCeldaCantRecibida(it: PedidoHistoriaItemDetalle): string {
   return `Pedido ${it.cantPedida.toLocaleString("es-AR")}, recibido ${rec}. Diferencia: ${sign}${d.toLocaleString("es-AR")}.`;
 }
 
-function toDate(value: string | Date | null | undefined): Date | null {
-  if (!value) return null;
-  if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : value;
-  const d = new Date(value);
-  return Number.isNaN(d.getTime()) ? null : d;
-}
-
-function fmtPesos(n: number): string {
-  return `$ ${n.toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-}
-
 function fmtFechaIso(iso: string | null): string {
   if (!iso) return "—";
-  const [y, m, d] = iso.split("-");
-  return y && m && d ? `${d}/${m}/${y}` : iso;
+  return formatIsoYmdDdMmYyyyArgentina(iso);
 }
 
 interface Props {

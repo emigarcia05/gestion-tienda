@@ -64,7 +64,10 @@ import {
 import {
   dateToIsoYmdArgentina,
   formatDdMmHhMmArgentina,
+  toDate,
 } from "@/lib/fechaArgentina";
+import { fmtPesos } from "@/lib/format";
+import { sanitizeEnteroConSignoInput } from "@/lib/cantidadUnDecimal";
 import { SUCURSAL_LABEL_PEDIDO } from "@/lib/pedidos";
 import {
   COD_TIENDA_PROD_VARIO_RECEPCION,
@@ -96,21 +99,6 @@ function parseIntSafe(value: string): number {
   if (t === "" || t === "-") return 0;
   const n = Math.trunc(Number(t));
   return Number.isFinite(n) ? n : 0;
-}
-
-function sanitizeEnteroConSignoInput(raw: string, maxDigits = 6): string {
-  const t = raw.replace(/[^\d-]/g, "");
-  const neg = t.startsWith("-");
-  const digits = t.replace(/-/g, "").slice(0, maxDigits);
-  if (neg) return digits === "" ? "-" : `-${digits}`;
-  return digits;
-}
-
-function toDate(value: string | Date | null | undefined): Date | null {
-  if (!value) return null;
-  if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : value;
-  const d = new Date(value);
-  return Number.isNaN(d.getTime()) ? null : d;
 }
 
 function buildChecklistConfirmadoInicial(
@@ -168,10 +156,6 @@ function itemsParaNotaCredito(
   return items
     .filter((it) => (it.cantRecibida ?? 0) > 0)
     .map((it) => ({ ...it, cantPedida: it.cantRecibida ?? 0, cantRecibida: null }));
-}
-
-function fmtPesos(n: number): string {
-  return `$ ${n.toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 export type PedidoHistoriaDetalleVariante = "recepcion" | "nota-credito";

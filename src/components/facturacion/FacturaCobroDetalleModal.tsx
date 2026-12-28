@@ -25,7 +25,10 @@ import {
 } from "@/lib/factura";
 import { formatIsoYmdDdMmYyyyArgentina } from "@/lib/fechaArgentina";
 import { fmtCelda, fmtPrecio } from "@/lib/format";
-import { cn } from "@/lib/utils";
+import {
+  CELDA_PILA_FECHA_CLASS,
+  COMPROBANTE_LINK_CLASS,
+} from "@/lib/ui-classes";
 
 import type { ActionResult } from "@/lib/types";
 import type { FacturaComprobantePdfDatos } from "@/services/facturaComprobantes.service";
@@ -175,7 +178,7 @@ export default function FacturaCobroDetalleModal({
                   <TableBody>
                     <TableRow>
                       <TableCell className="celda-datos text-center whitespace-normal">
-                        <span className="flex w-full flex-col items-center justify-center text-center leading-tight">
+                        <span className={CELDA_PILA_FECHA_CLASS}>
                           <span className="uppercase">{forma.linea1}</span>
                           {forma.linea2 ? (
                             <span className="uppercase">{forma.linea2}</span>
@@ -195,10 +198,7 @@ export default function FacturaCobroDetalleModal({
                                 key={cbte.id}
                                 type="button"
                                 variant="link"
-                                className={cn(
-                                  "h-auto min-h-0 px-0 py-0 font-semibold tabular-nums underline",
-                                  "!h-auto !min-h-0 !p-0"
-                                )}
+                                className={COMPROBANTE_LINK_CLASS}
                                 onClick={() => setComprobanteId(cbte.id)}
                               >
                                 {fmtCelda(cbte.nroComprobante)}
@@ -245,10 +245,7 @@ export default function FacturaCobroDetalleModal({
                                 type="button"
                                 variant="link"
                                 aria-label={`Ver ${venta.nroComprobante}`}
-                                className={cn(
-                                  "h-auto min-h-0 px-0 py-0 font-semibold tabular-nums underline",
-                                  "!h-auto !min-h-0 !p-0"
-                                )}
+                                className={COMPROBANTE_LINK_CLASS}
                                 onClick={() => setComprobanteId(venta.id)}
                               >
                                 {venta.nroComprobante}

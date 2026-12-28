@@ -8,6 +8,7 @@ import { FiltroIndividualContainer } from "@/components/FilterBar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { buscarProductosTiendaPorDescripcionAction } from "@/actions/productosTienda";
+import { sanitizeEnteroConSignoInput } from "@/lib/cantidadUnDecimal";
 import type { ProductoTiendaRowBusqueda } from "@/services/productosTienda.service";
 import { toast } from "sonner";
 
@@ -20,14 +21,6 @@ function parseCantRecibidaDraft(raw: string): number | null {
   if (!Number.isFinite(n)) return null;
   const i = Math.trunc(n);
   return i === 0 ? null : i;
-}
-
-function sanitizeEnteroConSignoInput(raw: string, maxDigits = 6): string {
-  const t = raw.replace(/[^\d-]/g, "");
-  const neg = t.startsWith("-");
-  const digits = t.replace(/-/g, "").slice(0, maxDigits);
-  if (neg) return digits === "" ? "-" : `-${digits}`;
-  return digits;
 }
 
 export default function AgregarProductosModal({

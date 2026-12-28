@@ -3,6 +3,7 @@ import type { ServiceResult } from "@/types";
 import type { MainAppAreaId } from "@/lib/main-app-areas";
 import { esVistaTablero, ordenarModulosPermitidos, type VistaTablero } from "@/lib/usuarios";
 import { parseSucursalPreferida, type SucursalPreferida } from "@/lib/sucursalPreferida";
+import { normalizarTextoMayusculasEsAr } from "@/lib/textoMayusculas";
 import type {
   ActualizarUsuarioPersonalInput,
   CrearUsuarioPersonalInput,
@@ -35,10 +36,6 @@ const PERSONAL_SELECT = {
   vistaTablero: true,
   contrasena: true,
 } as const;
-
-function normalizarNombrePersonal(nombre: string): string {
-  return nombre.trim().replace(/\s+/g, " ").toLocaleUpperCase("es-AR");
-}
 
 function p2002TargetIncludes(error: unknown, field: string): boolean {
   if (!error || typeof error !== "object" || !("meta" in error)) return false;
@@ -125,7 +122,7 @@ export async function listNombresTitularesFinancieros(): Promise<string[]> {
   const seen = new Set<string>();
   const nombres: string[] = [];
   for (const row of rows) {
-    const nombre = normalizarNombrePersonal(row.nombrePersonal);
+    const nombre = normalizarTextoMayusculasEsAr(row.nombrePersonal);
     if (!nombre || seen.has(nombre)) continue;
     seen.add(nombre);
     nombres.push(nombre);
@@ -141,11 +138,11 @@ export async function resolverNombreTitularFinanciero(
   raw: string,
   permitirNombre?: string
 ): Promise<ServiceResult<string>> {
-  const nombre = normalizarNombrePersonal(raw);
+  const nombre = normalizarTextoMayusculasEsAr(raw);
   if (!nombre) {
     return { success: false, error: "Seleccioná un titular válido." };
   }
-  if (permitirNombre && normalizarNombrePersonal(permitirNombre) === nombre) {
+  if (permitirNombre && normalizarTextoMayusculasEsAr(permitirNombre) === nombre) {
     return { success: true, data: nombre };
   }
   const row = await prisma.globalPersonal.findFirst({
@@ -170,7 +167,7 @@ export async function listGlobalPersonal(): Promise<GlobalPersonalItem[]> {
 export async function crearUsuarioPersonal(
   input: CrearUsuarioPersonalInput
 ): Promise<ServiceResult<GlobalPersonalItem>> {
-  const nombre = normalizarNombrePersonal(input.nombrePersonal);
+  const nombre = normalizarTextoMayusculasEsAr(input.nombrePersonal);
   if (!nombre) {
     return { success: false, error: "El nombre no puede quedar vacío." };
   }

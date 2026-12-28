@@ -9,11 +9,12 @@ import type {
   CompetidorPrecioFila,
 } from "@/lib/competenciaPreciosFilaResumen";
 import type { DatoVinculoCompetenciaCliente } from "@/services/competenciaVinculo.service";
+import {
+  TABLA_FILA_DETALLE_COMPETENCIA_CELDA_CLASS,
+  TABLA_FILA_DETALLE_COMPETENCIA_CLASS,
+  TABLA_FILA_DETALLE_COMPETENCIA_HUECA_CLASS,
+} from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
-
-const SUBFILA_DETALLE_CLASS = "tabla-fila-detalle-competencia";
-const SUBFILA_CELDA_BLOQUE_CLASS = "tabla-fila-detalle-competencia-celda";
-const SUBFILA_CELDA_HUECA_CLASS = "tabla-fila-detalle-competencia-hueca";
 
 function DetalleCompetidorOk({
   item,
@@ -25,7 +26,7 @@ function DetalleCompetidorOk({
   return (
     <TableRow
       className={cn(
-        SUBFILA_DETALLE_CLASS,
+        TABLA_FILA_DETALLE_COMPETENCIA_CLASS,
         esUltima && "tabla-fila-detalle-competencia--cierre",
         "hover:bg-transparent"
       )}
@@ -33,7 +34,7 @@ function DetalleCompetidorOk({
       <TableCell
         className={cn(
           "celda-datos max-w-0 pl-6 !text-right",
-          SUBFILA_CELDA_BLOQUE_CLASS
+          TABLA_FILA_DETALLE_COMPETENCIA_CELDA_CLASS
         )}
       >
         <span
@@ -46,15 +47,15 @@ function DetalleCompetidorOk({
       <TableCell
         className={cn(
           "celda-datos tabular-nums text-center tabla-bloque-secundario-cell-divider",
-          SUBFILA_CELDA_BLOQUE_CLASS
+          TABLA_FILA_DETALLE_COMPETENCIA_CELDA_CLASS
         )}
       >
         {fmtPrecio(item.px)}
       </TableCell>
-      <TableCell className={cn("celda-datos text-center tabla-bloque-secundario-cell", SUBFILA_CELDA_BLOQUE_CLASS)}>
+      <TableCell className={cn("celda-datos text-center tabla-bloque-secundario-cell", TABLA_FILA_DETALLE_COMPETENCIA_CELDA_CLASS)}>
         <CeldaDifPct pct={item.difPctVsTienda} />
       </TableCell>
-      <TableCell className={cn("celda-datos", SUBFILA_CELDA_HUECA_CLASS)} aria-hidden />
+      <TableCell className={cn("celda-datos", TABLA_FILA_DETALLE_COMPETENCIA_HUECA_CLASS)} aria-hidden />
     </TableRow>
   );
 }
@@ -71,7 +72,7 @@ function DetalleCompetidorFallo({
   return (
     <TableRow
       className={cn(
-        SUBFILA_DETALLE_CLASS,
+        TABLA_FILA_DETALLE_COMPETENCIA_CLASS,
         esUltima && "tabla-fila-detalle-competencia--cierre",
         "hover:bg-transparent"
       )}
@@ -80,7 +81,7 @@ function DetalleCompetidorFallo({
         colSpan={2}
         className={cn(
           "celda-datos py-2 pl-6 !text-right tabla-bloque-secundario-cell-divider",
-          SUBFILA_CELDA_BLOQUE_CLASS
+          TABLA_FILA_DETALLE_COMPETENCIA_CELDA_CLASS
         )}
       >
         <div className="flex flex-col gap-1.5 max-w-full items-end text-right">
@@ -88,7 +89,7 @@ function DetalleCompetidorFallo({
           <RelevamientoUltimoMensaje vinculo={vinculo} />
         </div>
       </TableCell>
-      <TableCell colSpan={2} className={cn("celda-datos", SUBFILA_CELDA_HUECA_CLASS)} aria-hidden />
+      <TableCell colSpan={2} className={cn("celda-datos", TABLA_FILA_DETALLE_COMPETENCIA_HUECA_CLASS)} aria-hidden />
     </TableRow>
   );
 }
@@ -98,12 +99,12 @@ export function PxCompetenciaDetalleVacio({ codTienda }: { codTienda: string }) 
     <TableRow
       key={`${codTienda}-detalle-vacio`}
       className={cn(
-        SUBFILA_DETALLE_CLASS,
+        TABLA_FILA_DETALLE_COMPETENCIA_CLASS,
         "tabla-fila-detalle-competencia--cierre",
         "hover:bg-transparent"
       )}
     >
-      <TableCell colSpan={4} className={cn("celda-datos", SUBFILA_CELDA_BLOQUE_CLASS)}>
+      <TableCell colSpan={4} className={cn("celda-datos", TABLA_FILA_DETALLE_COMPETENCIA_CELDA_CLASS)}>
         <p className="text-sm text-muted-foreground text-center">
           Sin precios relevados de competidores para este producto.
         </p>

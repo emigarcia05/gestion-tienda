@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Eye, Pencil, Undo2 } from "lucide-react";
 import { GP_ROUTES } from "@/lib/gestionProductosRoutes";
 import ClassicFilteredTableLayout from "@/components/shared/ClassicFilteredTableLayout";
+import ColgroupAnchosPct from "@/components/shared/ColgroupAnchosPct";
 import PaginacionTabla from "@/components/shared/PaginacionTabla";
 import {
   Table,
@@ -23,8 +24,11 @@ import {
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  TD_DATOS_DERECHA_CLASS,
 } from "@/lib/ui-classes";
 import { PAGE_SIZE } from "@/lib/pagination";
+import { fmtPesos } from "@/lib/format";
+import { formatIsoYmdDdMmYyyyArgentina } from "@/lib/fechaArgentina";
 import type { CompraRecepcionadaFila } from "@/services/compras.service";
 import PedidoHistoriaDetalleModal from "@/components/pedidos/PedidoHistoriaDetalleModal";
 import PedidoHistoriaLecturaModal from "@/components/pedidos/PedidoHistoriaLecturaModal";
@@ -43,15 +47,6 @@ interface Props {
 }
 
 const COL_WIDTHS_PCT = [10, 17, 12, 16, 7, 11, 11, 16] as const;
-
-function fmtPesos(n: number): string {
-  return `$ ${n.toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-}
-
-function fmtFechaIso(iso: string): string {
-  const [y, m, d] = iso.split("-");
-  return y && m && d ? `${d}/${m}/${y}` : iso;
-}
 
 export default function ComprasPageClient({
   items,
@@ -93,11 +88,7 @@ export default function ComprasPageClient({
                   scrollX={false}
                   className="tabla-gestion-compacta w-full table-fixed"
                 >
-                  <colgroup>
-                    {COL_WIDTHS_PCT.map((pct, i) => (
-                      <col key={i} style={{ width: `${pct}%` }} />
-                    ))}
-                  </colgroup>
+                  <ColgroupAnchosPct anchos={COL_WIDTHS_PCT} />
                   <TableHeader>
                     <TableRow className="hover:bg-transparent">
                       <TableHead>FECHA</TableHead>
@@ -124,7 +115,7 @@ export default function ComprasPageClient({
                         return (
                           <TableRow key={it.id}>
                             <TableCell className="celda-datos tabular-nums">
-                              {fmtFechaIso(it.fechaIso)}
+                              {formatIsoYmdDdMmYyyyArgentina(it.fechaIso)}
                             </TableCell>
                             <TableCell
                               className="celda-datos min-w-0 truncate"
@@ -149,10 +140,10 @@ export default function ComprasPageClient({
                               {it.numero}
                             </TableCell>
                             <TableCell className="celda-datos">{it.fiscal ? "SI" : "NO"}</TableCell>
-                            <TableCell className="celda-datos text-right tabular-nums">
+                            <TableCell className={TD_DATOS_DERECHA_CLASS}>
                               {fmtPesos(it.total)}
                             </TableCell>
-                            <TableCell className="celda-datos text-right tabular-nums">
+                            <TableCell className={TD_DATOS_DERECHA_CLASS}>
                               {fmtPesos(it.saldo)}
                             </TableCell>
                             <TableCell className="celda-datos celda-datos--accion-relleno-fila tabla-bloque-secundario-cell-divider">

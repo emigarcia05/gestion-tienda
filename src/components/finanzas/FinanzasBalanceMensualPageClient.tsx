@@ -19,6 +19,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { ANIO_BALANCE_MIN, ANIOS_BALANCE } from "@/lib/balancePeriodo";
+import { MESES_CALENDARIO_MAYUS } from "@/lib/estPorProdPeriodo";
 import { fmtPrecio } from "@/lib/format";
 import {
   ETIQUETA_FILA_BALANCE_HISTORIAL,
@@ -29,6 +31,7 @@ import {
   type BalanceMensualBloque,
   type BalanceMensualResumen,
   fmtMargenContribucionPct,
+  fmtMontoBalanceMensual,
   puntoEquilibrioVentasPesos,
   resumenBalanceMensualDesdeFilas,
 } from "@/lib/balanceMensual";
@@ -60,33 +63,8 @@ import {
 import type { DetalleVentaRubroBalance } from "@/services/ventasMensuales.service";
 import { toast } from "sonner";
 
-const ANIO_FILTRO_MIN = 2026;
-const ANIO_FILTRO_MAX = 2046;
-const ANIOS_FILTRO = Array.from(
-  { length: ANIO_FILTRO_MAX - ANIO_FILTRO_MIN + 1 },
-  (_, i) => ANIO_FILTRO_MIN + i
-);
+const MESES_CALENDARIO = MESES_CALENDARIO_MAYUS;
 
-const MESES_CALENDARIO: { valor: number; etiqueta: string }[] = [
-  { valor: 1, etiqueta: "ENERO" },
-  { valor: 2, etiqueta: "FEBRERO" },
-  { valor: 3, etiqueta: "MARZO" },
-  { valor: 4, etiqueta: "ABRIL" },
-  { valor: 5, etiqueta: "MAYO" },
-  { valor: 6, etiqueta: "JUNIO" },
-  { valor: 7, etiqueta: "JULIO" },
-  { valor: 8, etiqueta: "AGOSTO" },
-  { valor: 9, etiqueta: "SEPTIEMBRE" },
-  { valor: 10, etiqueta: "OCTUBRE" },
-  { valor: 11, etiqueta: "NOVIEMBRE" },
-  { valor: 12, etiqueta: "DICIEMBRE" },
-];
-
-function fmtMonto(n: number) {
-  if (n === 0) return "—";
-  const texto = `$${fmtPrecio(Math.abs(n))}`;
-  return n < 0 ? `-${texto}` : texto;
-}
 
 /** Entero del valor sobre las ventas de la misma columna. Sin ventas, no hay base. */
 function fmtPctSobreVentas(monto: number, ventas: number) {
@@ -253,11 +231,11 @@ function partesCeldaBalance(
   if (fila.id === "pe") {
     const pe = puntoEquilibrioVentasPesos(bloque);
     if (pe === null) return { pct: "—", monto: "—" };
-    return { pct: fmtPctSobreVentas(pe, bloque.ventas), monto: fmtMonto(pe) };
+    return { pct: fmtPctSobreVentas(pe, bloque.ventas), monto: fmtMontoBalanceMensual(pe) };
   }
   if (fila.tipo === "monto") {
     const monto = fila.get(bloque);
-    return { pct: fmtPctSobreVentas(monto, bloque.ventas), monto: fmtMonto(monto) };
+    return { pct: fmtPctSobreVentas(monto, bloque.ventas), monto: fmtMontoBalanceMensual(monto) };
   }
   return { pct: "—", monto: fila.valor(bloque) };
 }
@@ -524,7 +502,7 @@ export default function FinanzasBalanceMensualPageClient({
     const mesN = Number.parseInt(mStr ?? "", 10);
     return {
       mesHoy: Number.isFinite(mesN) ? mesN : 1,
-      anioHoy: Number.isFinite(anioN) ? anioN : ANIO_FILTRO_MIN,
+      anioHoy: Number.isFinite(anioN) ? anioN : ANIO_BALANCE_MIN,
     };
   }, []);
 
@@ -710,7 +688,7 @@ export default function FinanzasBalanceMensualPageClient({
                       align="start"
                       className="select-content-filtro"
                     >
-                      {ANIOS_FILTRO.map((a) => (
+                      {ANIOS_BALANCE.map((a) => (
                         <SelectItem key={a} value={String(a)}>
                           {a}
                         </SelectItem>

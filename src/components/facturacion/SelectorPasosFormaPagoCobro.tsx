@@ -2,6 +2,11 @@
 
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  BOTON_FORMA_PAGO_CLASS,
+  BOTON_FORMA_PAGO_ETIQUETA_CLASS,
+  MODAL_SECCION_TITULO_CLASS,
+} from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 import type { CobrosCuotaItem } from "@/lib/cobrosCuotas";
 import {
@@ -19,9 +24,6 @@ import {
   type PasoFormaPagoId,
   type SeleccionPasosFormaPago,
 } from "@/lib/pasosFormaPagoCobro";
-
-const BOTON_FORMA_PAGO_CLASS =
-  "h-16 w-[6.5rem] shrink-0 flex-col gap-1 whitespace-normal border border-primary px-2 py-1.5";
 
 const ETIQUETA_PASO: Record<PasoFormaPagoId, string> = {
   forma: "Forma de pago",
@@ -106,10 +108,7 @@ export default function SelectorPasosFormaPagoCobro({
     <div className="flex w-full flex-col gap-2">
       <p
         aria-live="polite"
-        className={cn(
-          "text-center text-sm font-semibold uppercase tracking-wide text-foreground",
-          !elegidoTexto && "invisible"
-        )}
+        className={cn(MODAL_SECCION_TITULO_CLASS, !elegidoTexto && "invisible")}
       >
         {elegidoTexto || "\u00A0"}
       </p>
@@ -142,7 +141,7 @@ export default function SelectorPasosFormaPagoCobro({
                 onClick={() => elegir(opcion.id)}
               >
                 <Icono className="size-5 shrink-0" aria-hidden />
-                <span className="line-clamp-2 text-center text-[0.65rem] font-semibold uppercase leading-tight tracking-wide">
+                <span className={BOTON_FORMA_PAGO_ETIQUETA_CLASS}>
                   {opcion.etiqueta}
                 </span>
               </Button>
@@ -159,7 +158,7 @@ export default function SelectorPasosFormaPagoCobro({
           onClick={volver}
         >
           <ArrowLeft className="size-5 shrink-0" aria-hidden />
-          <span className="line-clamp-2 text-center text-[0.65rem] font-semibold uppercase leading-tight tracking-wide">
+          <span className={BOTON_FORMA_PAGO_ETIQUETA_CLASS}>
             Volver
           </span>
         </Button>

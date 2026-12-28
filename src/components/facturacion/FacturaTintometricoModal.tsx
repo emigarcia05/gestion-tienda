@@ -20,13 +20,13 @@ import { calcularPxTintometrico, descripcionConCodColor } from "@/lib/codColorTi
 import { fmtPrecio } from "@/lib/format";
 import { montoArNormalizedStringToPesosNumber } from "@/lib/montoArMask";
 import { aplicarEntradaCodigoFormato, codigoCumpleFormatoCod } from "@/lib/tintometricoFormatoCod";
+import { MODAL_SECCION_TITULO_CLASS } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 import type {
   MarcaTintometricaCatalogo,
   ProveedorCoefTintometrico,
 } from "@/services/tintometrico.service";
 
-const TITULO_SECCION_CLASS = "text-center text-sm font-semibold uppercase tracking-wide text-foreground";
 const CAMPO_CLASS = "flex min-w-0 flex-col gap-1";
 const VALOR_CALCULADO_CLASS =
   "flex h-10 items-center justify-center rounded-md border border-border bg-background px-3 text-sm tabular-nums text-foreground";
@@ -142,7 +142,7 @@ export default function FacturaTintometricoModal({
           </p>
 
           <section className="modal-seccion-formulario">
-            <p className={TITULO_SECCION_CLASS}>COD. COLOR</p>
+            <p className={MODAL_SECCION_TITULO_CLASS}>COD. COLOR</p>
             <div className="grid grid-cols-2 items-start gap-3">
               <div className={CAMPO_CLASS}>
                 <ModalMicroLabel>MARCA COD.</ModalMicroLabel>
@@ -174,7 +174,7 @@ export default function FacturaTintometricoModal({
           </section>
 
           <section className="modal-seccion-formulario">
-            <p className={TITULO_SECCION_CLASS}>PRECIO</p>
+            <p className={MODAL_SECCION_TITULO_CLASS}>PRECIO</p>
             <div className="grid grid-cols-2 items-start gap-3">
               <div className={CAMPO_CLASS}>
                 <ModalMicroLabel>PROVEEDOR</ModalMicroLabel>

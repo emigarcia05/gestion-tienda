@@ -1,13 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Trash2 } from "lucide-react";
 import {
-  ORDENES_BARRAS_VTAS,
   compararBarrasVtas,
   type OrdenBarrasVtas,
 } from "@/lib/estVtasOrdenBarras";
-import { Button } from "@/components/ui/button";
 import {
   Select,
   SelectContent,
@@ -15,7 +12,17 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import EstVtasDesgloseClearBtn from "@/components/estadisticas-productos/EstVtasDesgloseClearBtn";
+import EstVtasOrdenBarrasSelect from "@/components/estadisticas-productos/EstVtasOrdenBarrasSelect";
+import {
+  anchoBarraPctEstVtas,
+  resumenTresLetrasEstVtas,
+} from "@/lib/estVtasGrafico";
 import { fmtIngresosEstadistica } from "@/lib/format";
+import {
+  EST_VTAS_SELECT_DESGLOSE_CLASS,
+  EST_VTAS_SELECT_TITULO_CLASS,
+} from "@/lib/ui-classes";
 import {
   DIMENSIONES_VTAS_PTOS,
   etiquetaDimensionVtasPtos,
@@ -37,22 +44,6 @@ const COL_PCT_CLASS = "w-9 text-center leading-none tabular-nums";
 /** Viewport de 9 filas, igual que el gráfico de unidades por rubro. */
 const PLOT_HEIGHT_REM = 9 * 2 + 1.25;
 
-const SELECT_TITULO_CLASS =
-  "est-vtas-select-titulo est-vtas-titulo-pildora h-auto max-w-none rounded-full border-0 bg-primary px-3 text-[11px] font-bold uppercase tracking-wide text-primary-foreground shadow-sm hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring/40 [&_svg]:size-3 [&_svg]:opacity-100 [&_svg]:text-primary-foreground";
-
-const SELECT_DESGLOSE_CLASS =
-  "est-vtas-select-desglose h-auto w-auto max-w-full gap-1 rounded-md border border-primary/40 bg-transparent px-2 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground shadow-none hover:bg-primary/5 focus-visible:ring-1 focus-visible:ring-ring/40 [&_svg]:size-3 [&_svg]:opacity-70";
-
-function resumenTresLetras(etiqueta: string): string {
-  const letras = etiqueta.replace(/[^0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/g, "");
-  const base = (letras.length > 0 ? letras : etiqueta.trim()).slice(0, 3);
-  return base.toLocaleUpperCase("es-AR");
-}
-
-function anchoBarra(monto: number, max: number): number {
-  if (max <= 0 || monto <= 0) return 0;
-  return Math.max((monto / max) * 100, 2);
-}
 
 interface Props {
   barras: readonly BarraVtasPtos[];
@@ -162,7 +153,7 @@ export default function EstVtasPtosCobrosGrafico({
       <div className="min-w-0 flex-1 overflow-hidden rounded-full bg-muted/35" aria-hidden>
         <div
           className={cn("h-3.5 rounded-full transition-[width] duration-200 ease-out", fillClass)}
-          style={{ width: `${anchoBarra(monto, max)}%` }}
+          style={{ width: `${anchoBarraPctEstVtas(monto, max)}%` }}
         />
       </div>
     );
@@ -266,28 +257,7 @@ export default function EstVtasPtosCobrosGrafico({
     >
       <header className="grid w-full shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-y-0.5">
         <div className="flex justify-start">
-          <Select
-            value={orden}
-            onValueChange={(valor) => {
-              const siguiente = ORDENES_BARRAS_VTAS.find((item) => item.id === valor);
-              if (siguiente) setOrden(siguiente.id);
-            }}
-          >
-            <SelectTrigger
-              size="sm"
-              className="est-vtas-ordenar gap-1 [&_svg]:size-3 [&_svg]:opacity-70"
-              aria-label="Orden de las barras"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent position="popper" side="bottom" align="start" className="select-content-filtro">
-              {ORDENES_BARRAS_VTAS.map((item) => (
-                <SelectItem key={item.id} value={item.id}>
-                  {item.etiqueta}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <EstVtasOrdenBarrasSelect orden={orden} onOrdenChange={setOrden} />
         </div>
         <div className="flex min-w-0 flex-col items-center gap-0.5">
         <Select
@@ -299,7 +269,7 @@ export default function EstVtasPtosCobrosGrafico({
         >
           <SelectTrigger
             size="sm"
-            className={SELECT_TITULO_CLASS}
+            className={EST_VTAS_SELECT_TITULO_CLASS}
             aria-label={ariaLabelDimension}
           >
             <SelectValue />
@@ -320,7 +290,7 @@ export default function EstVtasPtosCobrosGrafico({
               if (siguiente) onDesgloseChange(siguiente.value);
             }}
           >
-            <SelectTrigger size="sm" className={SELECT_DESGLOSE_CLASS} aria-label={ariaLabelDesglose}>
+            <SelectTrigger size="sm" className={EST_VTAS_SELECT_DESGLOSE_CLASS} aria-label={ariaLabelDesglose}>
               <SelectValue placeholder="SIN DESGLOSE" />
             </SelectTrigger>
             <SelectContent position="popper" side="bottom" align="center" className="select-content-filtro">
@@ -332,17 +302,7 @@ export default function EstVtasPtosCobrosGrafico({
             </SelectContent>
           </Select>
           {desglose !== "ninguno" ? (
-            <Button
-              type="button"
-              variant="primaryIcon"
-              size="icon-lg"
-              aria-label="Quitar desglose"
-              title="Quitar desglose"
-              className="est-vtas-desglose-clear-btn"
-              onClick={() => onDesgloseChange("ninguno")}
-            >
-              <Trash2 aria-hidden />
-            </Button>
+            <EstVtasDesgloseClearBtn onClick={() => onDesgloseChange("ninguno")} />
           ) : null}
         </div>
         </div>
@@ -408,7 +368,7 @@ export default function EstVtasPtosCobrosGrafico({
                             const sel = { categoriaId: grupo.id, hijoId: hijo.id };
                             return filaBarra({
                               key: `${grupo.id}::${hijo.id}`,
-                              etiquetaVisible: resumenTresLetras(hijo.etiqueta),
+                              etiquetaVisible: resumenTresLetrasEstVtas(hijo.etiqueta),
                               etiquetaCompleta: hijo.etiqueta,
                               monto: hijo.monto,
                               ...conteoVisible(soloNetoDimension(desglose), hijo.facturas, hijo.notasCredito),

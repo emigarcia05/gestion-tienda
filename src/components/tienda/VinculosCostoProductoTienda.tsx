@@ -38,10 +38,11 @@ import {
   type ProductoVinculoTienda,
 } from "@/lib/vinculosTiendaUi";
 import { fmtPrecio } from "@/lib/format";
-import { TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS } from "@/lib/ui-classes";
+import {
+  CELDA_NUMERO_CENTRO_CLASS,
+  SUB_ROW_ICON_BTN_CLASS,
+} from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
-
-const ROW_ICON_BTN_CLASS = cn(TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS, "h-8 w-8 min-h-8 max-h-8");
 
 function TextoVariacion({ px, pxBase, esBase }: { px: number; pxBase: number | null; esBase: boolean }) {
   if (esBase) return <span className="variacion-costo--neutra text-xs">0%</span>;
@@ -339,7 +340,7 @@ export default function VinculosCostoProductoTienda({
                           {producto.descripcion}
                         </span>
                       </TableCell>
-                      <TableCell className="celda-datos celda-numero tabular-nums text-center">
+                      <TableCell className={CELDA_NUMERO_CENTRO_CLASS}>
                         ${fmtPrecio(px)}
                       </TableCell>
                       <TableCell className="celda-datos text-center">
@@ -362,7 +363,7 @@ export default function VinculosCostoProductoTienda({
                             type="button"
                             variant="ghost"
                             size="icon"
-                            className={ROW_ICON_BTN_CLASS}
+                            className={SUB_ROW_ICON_BTN_CLASS}
                             aria-label={`Desvincular ${producto.proveedor.prefijo}`}
                             disabled={isPending}
                             onClick={() => desvincular(producto)}

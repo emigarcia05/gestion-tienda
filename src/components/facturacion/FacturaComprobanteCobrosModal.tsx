@@ -2,23 +2,23 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CalendarDays, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import {
   asignarNotaCreditoComoCobroAction,
-  listarCatalogoCobroFacturaAction,
   listarCobrosComprobanteFacturaAction,
   listarVistaCobroNotaCreditoAction,
   registrarCobroComprobanteFacturaAction,
 } from "@/actions/factura";
+import { listarCatalogoCobroFacturaSiHaySucursal } from "@/lib/catalogoCobroFacturaClient";
 import { leerUsuarioSesion } from "@/lib/usuarioSesion";
 import FacturaComprobanteDetalleModal from "@/components/facturacion/FacturaComprobanteDetalleModal";
+import FacturaFechaAcreditacionCampo from "@/components/facturacion/FacturaFechaAcreditacionCampo";
 import SelectorPasosFormaPagoCobro from "@/components/facturacion/SelectorPasosFormaPagoCobro";
 import AppModal from "@/components/shared/AppModal";
 import ModalMicroLabel from "@/components/shared/ModalMicroLabel";
 import MontoArInput from "@/components/shared/MontoArInput";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Dialog } from "@/components/ui/dialog";
 import {
   EmptyTableRow,
@@ -44,7 +44,6 @@ import {
   dateToIsoYmdArgentina,
   formatInstanteDdMmYyHhMmArgentina,
   formatIsoYmdDdMmYyyyArgentina,
-  maskDigitsToDdMmYyyyDisplay,
   parseDdMmYyyyToIsoYmdArgentina,
 } from "@/lib/fechaArgentina";
 import { fmtCelda, fmtPrecio } from "@/lib/format";
@@ -67,18 +66,17 @@ import {
   montoArCentsTopePesoEntero,
   montoArNormalizedStringToCents,
 } from "@/lib/montoArMask";
+import {
+  COMPROBANTE_LINK_CLASS,
+  FACTURA_COBRO_RESUMEN_LINEA_GRUESA_CLASS,
+  FACTURA_COBRO_RESUMEN_LINEA_SUAVE_CLASS,
+  FACTURA_COBRO_SECCION_MODAL_CLASS,
+  TD_DATOS_DERECHA_CLASS,
+} from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 
-const COMPROBANTE_LINK_CLASS = cn(
-  "h-auto min-h-0 px-0 py-0 font-semibold tabular-nums underline",
-  "!h-auto !min-h-0 !p-0"
-);
-const SECCION_MODAL_CLASS =
-  "flex flex-col gap-3 rounded-lg border border-border bg-muted/20 p-4";
 const COBRO_RESUMEN_FILA_CLASS =
   "grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-2 py-2";
-const COBRO_RESUMEN_LINEA_SUAVE_CLASS = "border-b border-primary/40";
-const COBRO_RESUMEN_LINEA_GRUESA_CLASS = "border-b-2 border-primary";
 
 function etiquetaFormaPagoCobroItem(cobro: FacturaComprobanteCobroItem): string {
   return [
@@ -92,15 +90,6 @@ function etiquetaFormaPagoCobroItem(cobro: FacturaComprobanteCobroItem): string 
   ]
     .filter((parte): parte is string => Boolean(parte?.trim()))
     .join(" · ");
-}
-
-function abrirSelectorFechaNativo(el: HTMLInputElement | null) {
-  if (!el) return;
-  try {
-    void el.showPicker?.();
-  } catch {
-    el.click();
-  }
 }
 
 type Props = {
@@ -327,16 +316,7 @@ export default function FacturaComprobanteCobrosModal({
     if (!cargarCatalogo) return;
     let cancelled = false;
     const sucursalCodigo = leerUsuarioSesion()?.sucursalPorDefecto;
-    void (sucursalCodigo
-      ? listarCatalogoCobroFacturaAction({ sucursalCodigo })
-      : Promise.resolve({
-          ok: true as const,
-          data: {
-            pagos: [] as FinAnaCosFinaPagoItem[],
-            cuotas: [] as CobrosCuotaItem[],
-          },
-        })
-    ).then((res) => {
+    void listarCatalogoCobroFacturaSiHaySucursal(sucursalCodigo).then((res) => {
       if (cancelled) return;
       if (!res.ok) {
         toast.error(res.error ?? "No se pudieron cargar las formas de pago.");
@@ -492,7 +472,7 @@ export default function FacturaComprobanteCobrosModal({
         {loading ? (
           <p className="text-sm text-muted-foreground">Cargando…</p>
         ) : esNotaCredito ? (
-          <section className={SECCION_MODAL_CLASS}>
+          <section className={FACTURA_COBRO_SECCION_MODAL_CLASS}>
             <p className="shrink-0 text-center text-xl font-bold uppercase tracking-wide tabular-nums text-foreground">
               SALDO DISPONIBLE:{" "}
               {montoArCentsToDisplayPesoEntero(
@@ -545,7 +525,7 @@ export default function FacturaComprobanteCobrosModal({
                               </span>
                             )}
                           </TableCell>
-                          <TableCell className="celda-datos text-right tabular-nums">
+                          <TableCell className={TD_DATOS_DERECHA_CLASS}>
                             {montoArCentsToDisplayPesoEntero(fila.montoCents, "$")}
                           </TableCell>
                           <TableCell className="celda-datos text-left">
@@ -588,10 +568,7 @@ export default function FacturaComprobanteCobrosModal({
                             type="button"
                             variant="link"
                             aria-label={`Ver ${venta.nroComprobante}`}
-                            className={cn(
-                              "h-auto min-h-0 px-0 py-0 font-semibold tabular-nums underline",
-                              "!h-auto !min-h-0 !p-0"
-                            )}
+                            className={COMPROBANTE_LINK_CLASS}
                             onClick={() => setPreviewComprobanteId(venta.id)}
                           >
                             {venta.nroComprobante}
@@ -659,60 +636,13 @@ export default function FacturaComprobanteCobrosModal({
                     />
                   </label>
                   {pagoSel?.fechaAcreditacionVariable ? (
-                    <label className="flex w-[10.5rem] shrink-0 flex-col gap-1">
-                      <ModalMicroLabel>FECHA ACREDITACIÓN</ModalMicroLabel>
-                      <div className="relative w-full">
-                        <Input
-                          type="text"
-                          inputMode="numeric"
-                          autoComplete="off"
-                          placeholder="dd/mm/aaaa"
-                          value={fechaAcreditacionDdMmYyyy}
-                          onChange={(e) =>
-                            setFechaAcreditacionDdMmYyyy(
-                              maskDigitsToDdMmYyyyDisplay(e.target.value)
-                            )
-                          }
-                          onDoubleClick={(e) => {
-                            e.preventDefault();
-                            abrirSelectorFechaNativo(hiddenFechaAcreditacionRef.current);
-                          }}
-                          disabled={guardando}
-                          className="h-9 pr-10 tabular-nums"
-                          aria-label="Fecha de acreditación (dd/mm/aaaa). Ícono de calendario o doble clic para calendario."
-                          title="Ícono de calendario o doble clic para abrir el calendario"
-                        />
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          disabled={guardando}
-                          className={cn(
-                            "absolute right-0 top-0 h-9 w-9 shrink-0 rounded-r-md text-muted-foreground hover:bg-muted hover:text-foreground"
-                          )}
-                          onClick={(e) => {
-                            e.preventDefault();
-                            abrirSelectorFechaNativo(hiddenFechaAcreditacionRef.current);
-                          }}
-                          aria-label="Abrir calendario para fecha de acreditación"
-                          title="Abrir calendario"
-                        >
-                          <CalendarDays className="h-4 w-4 shrink-0" aria-hidden />
-                        </Button>
-                      </div>
-                      <input
-                        ref={hiddenFechaAcreditacionRef}
-                        type="date"
-                        tabIndex={-1}
-                        aria-hidden
-                        className="sr-only"
-                        value={fechaAcreditacionIsoParaPicker}
-                        onChange={(e) => {
-                          const v = e.target.value;
-                          if (v) setFechaAcreditacionDdMmYyyy(formatIsoYmdDdMmYyyyArgentina(v));
-                        }}
-                      />
-                    </label>
+                    <FacturaFechaAcreditacionCampo
+                      value={fechaAcreditacionDdMmYyyy}
+                      onValueChange={setFechaAcreditacionDdMmYyyy}
+                      disabled={guardando}
+                      hiddenInputRef={hiddenFechaAcreditacionRef}
+                      pickerIso={fechaAcreditacionIsoParaPicker}
+                    />
                   ) : null}
                   <Button
                     type="button"
@@ -728,7 +658,7 @@ export default function FacturaComprobanteCobrosModal({
             ) : null}
           </section>
         ) : (
-          <section className={SECCION_MODAL_CLASS}>
+          <section className={FACTURA_COBRO_SECCION_MODAL_CLASS}>
             <p className="text-center text-xl font-bold uppercase tracking-wide tabular-nums text-foreground">
               SALDO PENDIENTE:{" "}
               {montoArCentsToDisplayPesoEntero(
@@ -772,60 +702,13 @@ export default function FacturaComprobanteCobrosModal({
                     />
                   </label>
                   {pagoSel?.fechaAcreditacionVariable ? (
-                    <label className="flex w-[10.5rem] shrink-0 flex-col gap-1">
-                      <ModalMicroLabel>FECHA ACREDITACIÓN</ModalMicroLabel>
-                      <div className="relative w-full">
-                        <Input
-                          type="text"
-                          inputMode="numeric"
-                          autoComplete="off"
-                          placeholder="dd/mm/aaaa"
-                          value={fechaAcreditacionDdMmYyyy}
-                          onChange={(e) =>
-                            setFechaAcreditacionDdMmYyyy(
-                              maskDigitsToDdMmYyyyDisplay(e.target.value)
-                            )
-                          }
-                          onDoubleClick={(e) => {
-                            e.preventDefault();
-                            abrirSelectorFechaNativo(hiddenFechaAcreditacionRef.current);
-                          }}
-                          disabled={guardando}
-                          className="h-9 pr-10 tabular-nums"
-                          aria-label="Fecha de acreditación (dd/mm/aaaa). Ícono de calendario o doble clic para calendario."
-                          title="Ícono de calendario o doble clic para abrir el calendario"
-                        />
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          disabled={guardando}
-                          className={cn(
-                            "absolute right-0 top-0 h-9 w-9 shrink-0 rounded-r-md text-muted-foreground hover:bg-muted hover:text-foreground"
-                          )}
-                          onClick={(e) => {
-                            e.preventDefault();
-                            abrirSelectorFechaNativo(hiddenFechaAcreditacionRef.current);
-                          }}
-                          aria-label="Abrir calendario para fecha de acreditación"
-                          title="Abrir calendario"
-                        >
-                          <CalendarDays className="h-4 w-4 shrink-0" aria-hidden />
-                        </Button>
-                      </div>
-                      <input
-                        ref={hiddenFechaAcreditacionRef}
-                        type="date"
-                        tabIndex={-1}
-                        aria-hidden
-                        className="sr-only"
-                        value={fechaAcreditacionIsoParaPicker}
-                        onChange={(e) => {
-                          const v = e.target.value;
-                          if (v) setFechaAcreditacionDdMmYyyy(formatIsoYmdDdMmYyyyArgentina(v));
-                        }}
-                      />
-                    </label>
+                    <FacturaFechaAcreditacionCampo
+                      value={fechaAcreditacionDdMmYyyy}
+                      onValueChange={setFechaAcreditacionDdMmYyyy}
+                      disabled={guardando}
+                      hiddenInputRef={hiddenFechaAcreditacionRef}
+                      pickerIso={fechaAcreditacionIsoParaPicker}
+                    />
                   ) : null}
                   <Button
                     type="button"
@@ -858,8 +741,8 @@ export default function FacturaComprobanteCobrosModal({
                       className={cn(
                         COBRO_RESUMEN_FILA_CLASS,
                         esUltimo
-                          ? COBRO_RESUMEN_LINEA_GRUESA_CLASS
-                          : COBRO_RESUMEN_LINEA_SUAVE_CLASS
+                          ? FACTURA_COBRO_RESUMEN_LINEA_GRUESA_CLASS
+                          : FACTURA_COBRO_RESUMEN_LINEA_SUAVE_CLASS
                       )}
                     >
                       {previewNcId ? (

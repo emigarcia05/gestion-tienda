@@ -1,8 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { esEditor, getRol } from "@/lib/sesion";
-import { PERMISOS, puede } from "@/lib/permisos";
+import { requireGestionReglasDescuentos } from "@/lib/actionGates";
+import { firstZodFlattenErrorMessage } from "@/lib/actionResult";
+import { APP_ROUTES } from "@/lib/appRoutes";
+import { revalidateListaPrecios } from "@/lib/revalidateListaPrecios";
 import type { ActionResult } from "@/lib/types";
 import {
   actualizarReglaDescEspecialSchema,
@@ -19,7 +21,6 @@ import {
   type ReglaDescEspecialDetalle,
   type ReglaDescEspecialListaPrecio,
 } from "@/services/descEspecialReglas.service";
-import { REVALIDATE_LISTA_PRECIOS } from "@/lib/gestionProductosRoutes";
 
 export type {
   ReglaDescEspecialListaPrecio,
@@ -27,21 +28,8 @@ export type {
 } from "@/services/descEspecialReglas.service";
 
 function revalidarListaPrecios(): void {
-  for (const path of REVALIDATE_LISTA_PRECIOS) {
-    revalidatePath(path);
-  }
-  revalidatePath("/administrador/productos/analisis-cat");
-}
-
-async function requireGestionReglasDescuentos(): Promise<{ ok: false; error: string } | null> {
-  const rol = await getRol();
-  if (!puede(rol, PERMISOS.listaPrecios.acciones.gestionarReglasDescuentos)) {
-    return { ok: false, error: "Sin permisos para gestionar reglas de descuentos." };
-  }
-  if (!(await esEditor())) {
-    return { ok: false, error: "Sin permisos de editor." };
-  }
-  return null;
+  revalidateListaPrecios();
+  revalidatePath(APP_ROUTES.administrador.productos.analisisCat);
 }
 
 export async function listarReglasDescEspecialAction(): Promise<
@@ -90,11 +78,13 @@ export async function crearReglaDescEspecialAction(
 
   const parsed = crearReglaDescEspecialSchema.safeParse(raw);
   if (!parsed.success) {
-    const flat = parsed.error.flatten();
-    const msg =
-      [...Object.values(flat.fieldErrors).flat(), ...flat.formErrors][0] ??
-      "Datos inválidos para crear la regla.";
-    return { ok: false, error: msg };
+    return {
+      ok: false,
+      error: firstZodFlattenErrorMessage(
+        parsed.error,
+        "Datos inválidos para crear la regla."
+      ),
+    };
   }
 
   try {
@@ -118,11 +108,13 @@ export async function actualizarReglaDescEspecialAction(
 
   const parsed = actualizarReglaDescEspecialSchema.safeParse(raw);
   if (!parsed.success) {
-    const flat = parsed.error.flatten();
-    const msg =
-      [...Object.values(flat.fieldErrors).flat(), ...flat.formErrors][0] ??
-      "Datos inválidos para actualizar la regla.";
-    return { ok: false, error: msg };
+    return {
+      ok: false,
+      error: firstZodFlattenErrorMessage(
+        parsed.error,
+        "Datos inválidos para actualizar la regla."
+      ),
+    };
   }
 
   try {

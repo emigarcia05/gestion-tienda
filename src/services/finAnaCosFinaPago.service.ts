@@ -1,5 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { normalizarTextoMayusculasEsAr } from "@/lib/textoMayusculas";
 import type {
   CobrosMetodoItem,
   CuotaFormaPagoConfig,
@@ -116,10 +117,6 @@ function mapPago(row: PagoRowConEntidades): FinAnaCosFinaPagoItem {
     entidadNombres: row.entidades.map((e) => e.entidad.nombre.toUpperCase()),
     entidadAlias: row.entidades.map(() => ""),
   };
-}
-
-function normalizarNombrePago(nombre: string): string {
-  return nombre.trim().replace(/\s+/g, " ").toLocaleUpperCase("es-AR");
 }
 
 function mapDbError(error: unknown, fallback: string): string {
@@ -282,7 +279,7 @@ export async function listarFinAnaCosFinaPagos(): Promise<FinAnaCosFinaPagoItem[
 export async function crearFinAnaCosFinaPago(
   input: CrearFinAnaCosFinaPagoInput
 ): Promise<ServiceResult<FinAnaCosFinaPagoItem>> {
-  const nombre = normalizarNombrePago(input.nombre);
+  const nombre = normalizarTextoMayusculasEsAr(input.nombre);
   if (!nombre) {
     return { success: false, error: "El nombre no puede quedar vacío." };
   }
@@ -335,7 +332,7 @@ export async function crearFinAnaCosFinaPago(
 export async function editarFinAnaCosFinaPago(
   input: EditarFinAnaCosFinaPagoInput
 ): Promise<ServiceResult<FinAnaCosFinaPagoItem>> {
-  const nombre = normalizarNombrePago(input.nombre);
+  const nombre = normalizarTextoMayusculasEsAr(input.nombre);
   if (!nombre) {
     return { success: false, error: "El nombre no puede quedar vacío." };
   }

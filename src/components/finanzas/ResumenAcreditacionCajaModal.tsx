@@ -31,6 +31,7 @@ import {
 } from "@/components/ui/table";
 import { formatIsoYmdDdMmYyyyArgentina } from "@/lib/fechaArgentina";
 import { fmtCelda, fmtPrecio } from "@/lib/format";
+import { TD_DATOS_DERECHA_CLASS } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 import type { ResumenPendientesAcreditacionCaja } from "@/services/tesoreriaMovimientos.service";
 
@@ -169,7 +170,7 @@ export default function ResumenAcreditacionCajaModal({ open, onOpenChange, caja 
                         </TableCell>
                         <TableCell className="celda-datos">{fmtCelda(fila.formaPago)}</TableCell>
                         <TableCell className="celda-datos">{fmtCelda(fila.detalle)}</TableCell>
-                        <TableCell className="celda-datos text-right tabular-nums">
+                        <TableCell className={TD_DATOS_DERECHA_CLASS}>
                           ${fmtPrecio(fila.montoAcreditado)}
                         </TableCell>
                       </TableRow>

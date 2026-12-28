@@ -32,6 +32,7 @@ import {
   maskDigitsToDdMmYyyyDisplay,
   parseDdMmYyyyToIsoYmdArgentina,
 } from "@/lib/fechaArgentina";
+import { abrirSelectorFechaNativo } from "@/lib/selectorFechaNativo";
 import { getProductosPedidoAFabricaAction, upsertPedidoAFabricaItemAction } from "@/actions/pedidoAFabrica";
 import type {
   ProductoPedidoAFabricaItem,
@@ -74,15 +75,6 @@ function codigoASucursalPedido(codigo: string): SucursalPedido | "" {
 /** Solo dígitos (enteros ≥ 0); vacío permitido. */
 function sanitizeTiempoStockeoInput(raw: string): string {
   return raw.replace(/\D/g, "");
-}
-
-function abrirSelectorFechaPedidoNativo(el: HTMLInputElement | null) {
-  if (!el) return;
-  try {
-    void el.showPicker?.();
-  } catch {
-    el.click();
-  }
 }
 
 /**
@@ -479,7 +471,7 @@ export default function PedidoAFabricaPageClient({
                         }
                         onDoubleClick={(e) => {
                           e.preventDefault();
-                          abrirSelectorFechaPedidoNativo(
+                          abrirSelectorFechaNativo(
                             fechaPedidoPickerRef.current
                           );
                         }}
@@ -492,7 +484,7 @@ export default function PedidoAFabricaPageClient({
                         className="absolute right-0 top-0 h-9 w-9 shrink-0 rounded-r-md text-muted-foreground hover:bg-muted hover:text-foreground"
                         onClick={(e) => {
                           e.preventDefault();
-                          abrirSelectorFechaPedidoNativo(
+                          abrirSelectorFechaNativo(
                             fechaPedidoPickerRef.current
                           );
                         }}

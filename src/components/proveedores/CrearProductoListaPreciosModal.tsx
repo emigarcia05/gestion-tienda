@@ -1,12 +1,11 @@
 "use client";
 
-import { useCallback, useState, type ReactNode } from "react";
+import { useCallback, useState } from "react";
 import { toast } from "sonner";
 import { Loader2, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -15,9 +14,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import AppModal from "@/components/shared/AppModal";
+import ModalFormRow from "@/components/shared/ModalFormRow";
 import MontoArInput from "@/components/shared/MontoArInput";
 import { crearProductoListaPrecioAction } from "@/actions/listaPrecios";
 import { montoArNormalizedStringToPesosNumber } from "@/lib/montoArMask";
+import { etiquetaProveedorConPrefijo } from "@/lib/proveedorEtiqueta";
 import { cn } from "@/lib/utils";
 
 interface ProveedorOption {
@@ -38,29 +39,7 @@ interface Props {
 }
 
 const FORM_GRID_CLASS = "grid grid-cols-[20%_80%] gap-x-4 gap-y-2 items-center w-full";
-const LABEL_CLASS = "text-right font-medium text-sm";
 const INPUT_CONTROL_CLASS = "tabular-nums border-primary w-full min-w-0";
-
-function ModalFormRow({
-  id,
-  label,
-  labelClassName,
-  children,
-}: {
-  id: string;
-  label: string;
-  labelClassName?: string;
-  children: ReactNode;
-}) {
-  return (
-    <>
-      <Label htmlFor={id} className={cn(LABEL_CLASS, labelClassName)}>
-        {label}
-      </Label>
-      <div className="min-w-0">{children}</div>
-    </>
-  );
-}
 
 export default function CrearProductoListaPreciosModal({
   proveedores,
@@ -155,7 +134,7 @@ export default function CrearProductoListaPreciosModal({
           <SelectContent>
             {proveedores.map((p) => (
               <SelectItem key={p.id} value={p.id}>
-                [{p.prefijo}] {p.nombre}
+                {etiquetaProveedorConPrefijo(p.prefijo, p.nombre)}
               </SelectItem>
             ))}
           </SelectContent>

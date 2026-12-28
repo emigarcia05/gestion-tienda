@@ -8,7 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { fmtPrecio } from "@/lib/format";
+import { fmtPrecioPesos } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { TableroVentasParticipacion } from "@/services/tableroVentas.service";
 
@@ -40,12 +40,12 @@ function BarraParticipacion({
 }) {
   const ancho = Math.min(100, Math.max(0, pct));
   const marca = Math.min(100, Math.max(0, pctPromedio));
-  const texto = medida === "monto" ? `$${fmtPrecio(monto)}` : `${pct}%`;
+  const texto = medida === "monto" ? fmtPrecioPesos(monto) : `${pct}%`;
   const textoPromedio =
-    medida === "monto" ? `$${fmtPrecio(montoPromedio)}` : textoPorcentaje(pctPromedio);
+    medida === "monto" ? fmtPrecioPesos(montoPromedio) : textoPorcentaje(pctPromedio);
   const diferencia =
     medida === "monto"
-      ? diferenciaConSigno(Math.round(monto - montoPromedio), `$${fmtPrecio(Math.abs(monto - montoPromedio))}`)
+      ? diferenciaConSigno(Math.round(monto - montoPromedio), fmtPrecioPesos(Math.abs(monto - montoPromedio)))
       : diferenciaConSigno(
           Math.round((pct - pctPromedio) * 10) / 10,
           Math.abs(pct - pctPromedio).toLocaleString("es-AR", {
@@ -67,7 +67,7 @@ function BarraParticipacion({
           <div
             className="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-accent2"
             style={{ left: `${marca}%` }}
-            title={`Promedio $${fmtPrecio(montoPromedio)}`}
+            title={`Promedio ${fmtPrecioPesos(montoPromedio)}`}
           />
         ) : null}
       </div>

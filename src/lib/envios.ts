@@ -551,6 +551,11 @@ export function telefonoEnvio(item: EnviosFinalListItem): string {
   return item.pintor?.cel.trim() ?? "";
 }
 
+/** `tel:` sin espacios, para el enlace de llamada de Envios. */
+export function hrefTelEnvio(cel: string): string {
+  return `tel:${cel.replace(/\s+/g, "")}`;
+}
+
 export function etiquetaNombreProyecto(dir: EnviosDireccionItem): string {
   return nombreProyectoPersistido(dir.nombreProyecto);
 }

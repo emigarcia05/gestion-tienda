@@ -1,5 +1,7 @@
 "use client";
 
+import { TD_DATOS_DERECHA_CLASS } from "@/lib/ui-classes";
+
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import {
@@ -115,16 +117,16 @@ export default function DetalleCalculoFamiliaAnalisisCatModal({ info, onOpenChan
                   ? info.detalle.terminos.map((termino) => (
                       <TableRow key={termino.presentacionTexto}>
                         <TableCell className="celda-datos">{termino.presentacionTexto}</TableCell>
-                        <TableCell className="celda-datos text-right tabular-nums">
+                        <TableCell className={TD_DATOS_DERECHA_CLASS}>
                           {fmtVolumen(termino.volumen)}
                         </TableCell>
-                        <TableCell className="celda-datos text-right tabular-nums">
+                        <TableCell className={TD_DATOS_DERECHA_CLASS}>
                           {fmtPorc(termino.porcUtilidad)}
                         </TableCell>
-                        <TableCell className="celda-datos text-right tabular-nums">
+                        <TableCell className={TD_DATOS_DERECHA_CLASS}>
                           {`$${fmtPrecio(termino.pxLista)}`}
                         </TableCell>
-                        <TableCell className="celda-datos text-right tabular-nums">
+                        <TableCell className={TD_DATOS_DERECHA_CLASS}>
                           {`$${fmtPrecio(termino.volumen * (termino.porcUtilidad / 100) * termino.pxLista)}`}
                         </TableCell>
                       </TableRow>
@@ -132,13 +134,13 @@ export default function DetalleCalculoFamiliaAnalisisCatModal({ info, onOpenChan
                   : info.detalle.terminos.map((termino) => (
                       <TableRow key={termino.presentacionTexto}>
                         <TableCell className="celda-datos">{termino.presentacionTexto}</TableCell>
-                        <TableCell className="celda-datos text-right tabular-nums">
+                        <TableCell className={TD_DATOS_DERECHA_CLASS}>
                           {fmtVolumen(termino.volumen)}
                         </TableCell>
-                        <TableCell className="celda-datos text-right tabular-nums">
+                        <TableCell className={TD_DATOS_DERECHA_CLASS}>
                           {fmtPorc(termino.porcUtilidad)}
                         </TableCell>
-                        <TableCell className="celda-datos text-right tabular-nums">
+                        <TableCell className={TD_DATOS_DERECHA_CLASS}>
                           {fmtNumero(termino.volumen * termino.porcUtilidad)}
                         </TableCell>
                       </TableRow>

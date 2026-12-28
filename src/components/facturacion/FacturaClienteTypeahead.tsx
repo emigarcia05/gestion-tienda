@@ -3,38 +3,21 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { toast } from "sonner";
 import { buscarClientesFacturaAction } from "@/actions/factura";
+import FacturaClienteTypeaheadLista from "@/components/facturacion/FacturaClienteTypeaheadLista";
 import { consultaListadoEsNumero } from "@/lib/busquedaListadoComprobante";
 import { INPUT_FILTER_CLASS } from "@/components/FilterBar";
 import { Input } from "@/components/ui/input";
-import {
-  etiquetaClienteListado,
-  nombrePintorAsociadoCliente,
-  type ClienteListaItem,
-} from "@/lib/envios";
+import { etiquetaClienteListado, type ClienteListaItem } from "@/lib/envios";
 import {
   FACTURA_BUSQUEDA_CLIENTES_MIN_CHARS,
   FACTURA_BUSQUEDA_CLIENTES_TAKE,
 } from "@/lib/factura";
-import { fmtCelda, fmtPrecio } from "@/lib/format";
 import { useFiltrosConBusqueda } from "@/lib/hooks/useFiltrosConBusqueda";
 import {
   TYPEAHEAD_LISTBOX_ANCHOR_CLASS,
   TYPEAHEAD_LISTBOX_ANCHOR_OPEN_CLASS,
-  TYPEAHEAD_LISTBOX_BODY_SCROLL_CLASS,
-  TYPEAHEAD_LISTBOX_CELL_CLASS,
-  TYPEAHEAD_LISTBOX_HEADER_CLASS,
-  TYPEAHEAD_LISTBOX_OPTION_ACTIVE_CLASS,
-  TYPEAHEAD_LISTBOX_OPTION_ROW_CLASS,
-  TYPEAHEAD_LISTBOX_OPTION_ROW_CLIENTES_CLASS,
-  TYPEAHEAD_LISTBOX_PANEL_CLASS,
-  TYPEAHEAD_LISTBOX_PANEL_HEIGHT_CLASS,
-  TYPEAHEAD_LISTBOX_PANEL_WIDER_THAN_INPUT_CLASS,
-  TYPEAHEAD_LISTBOX_UL_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
-
-const FILA_GRID_CLASS =
-  "grid w-full grid-cols-[minmax(0,1fr)_minmax(0,1fr)_6.5rem] items-center justify-items-stretch gap-1.5 px-2";
 
 interface Props {
   id: string;
@@ -197,66 +180,15 @@ export default function FacturaClienteTypeahead({
         className={cn("w-full", INPUT_FILTER_CLASS)}
       />
       {listaVisible ? (
-        <div
-          id={listboxId}
-          role="listbox"
-          className={cn(
-            TYPEAHEAD_LISTBOX_PANEL_CLASS,
-            TYPEAHEAD_LISTBOX_PANEL_HEIGHT_CLASS,
-            TYPEAHEAD_LISTBOX_PANEL_WIDER_THAN_INPUT_CLASS
-          )}
-        >
-          {loading || isDebouncing ? (
-            <p className="px-3 py-3 text-sm text-muted-foreground">Buscando…</p>
-          ) : sugerencias.length === 0 ? (
-            <p className="px-3 py-3 text-sm text-muted-foreground">Sin resultados.</p>
-          ) : (
-            <div className={TYPEAHEAD_LISTBOX_BODY_SCROLL_CLASS}>
-              <div className={cn(FILA_GRID_CLASS, TYPEAHEAD_LISTBOX_HEADER_CLASS)} aria-hidden>
-                <span className={TYPEAHEAD_LISTBOX_CELL_CLASS}>CLIENTE</span>
-                <span className={TYPEAHEAD_LISTBOX_CELL_CLASS}>PINTOR</span>
-                <span className={TYPEAHEAD_LISTBOX_CELL_CLASS}>SALDO</span>
-              </div>
-              <ul className={cn(TYPEAHEAD_LISTBOX_UL_CLASS, "flex-none overflow-visible")}>
-                {sugerencias.map((item, idx) => {
-                  const activo = idx === highlight;
-                  return (
-                    <li key={item.id} role="option" aria-selected={activo}>
-                      <div
-                        role="button"
-                        tabIndex={-1}
-                        className={cn(
-                          FILA_GRID_CLASS,
-                          TYPEAHEAD_LISTBOX_OPTION_ROW_CLASS,
-                          TYPEAHEAD_LISTBOX_OPTION_ROW_CLIENTES_CLASS,
-                          activo && TYPEAHEAD_LISTBOX_OPTION_ACTIVE_CLASS
-                        )}
-                        onMouseEnter={() => setHighlight(idx)}
-                        onPointerDown={(e) => e.preventDefault()}
-                        onClick={() => elegir(item)}
-                      >
-                        <span className={cn(TYPEAHEAD_LISTBOX_CELL_CLASS, "text-foreground")}>
-                          {etiquetaClienteListado(item)}
-                        </span>
-                        <span className={TYPEAHEAD_LISTBOX_CELL_CLASS}>
-                          {fmtCelda(nombrePintorAsociadoCliente(item) ?? "")}
-                        </span>
-                        <span
-                          className={cn(
-                            TYPEAHEAD_LISTBOX_CELL_CLASS,
-                            "tabular-nums text-foreground"
-                          )}
-                        >
-                          {`$${fmtPrecio(item.saldoCuentaCorriente)}`}
-                        </span>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          )}
-        </div>
+        <FacturaClienteTypeaheadLista
+          listboxId={listboxId}
+          loading={loading}
+          isDebouncing={isDebouncing}
+          items={sugerencias}
+          highlight={highlight}
+          onHighlight={setHighlight}
+          onElegir={elegir}
+        />
       ) : null}
     </div>
   );

@@ -1,6 +1,14 @@
 import { esImpuestoIvaIibbBalance } from "@/lib/balanceMensualLibros";
+import { fmtPrecio } from "@/lib/format";
 import { esSucursalCorporativo } from "@/lib/sucursalCorporativo";
 import type { BalanceGastoMensualFila } from "@/services/finBalGastoMensualBalance.service";
+
+/** Monto de la grilla y de los drill-down: 0 se lee «—»; el negativo lleva el signo adelante. */
+export function fmtMontoBalanceMensual(n: number) {
+  if (n === 0) return "—";
+  const texto = `$${fmtPrecio(Math.abs(n))}`;
+  return n < 0 ? `-${texto}` : texto;
+}
 
 export interface BalanceMensualBloque {
   ventas: number;

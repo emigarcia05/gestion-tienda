@@ -13,6 +13,7 @@ import {
   obtenerProductoFacturaPorCodAction,
 } from "@/actions/factura";
 import FacturaBusquedaAvanzadaModal from "@/components/facturacion/FacturaBusquedaAvanzadaModal";
+import FacturaRemitoPieTotales from "@/components/facturacion/FacturaRemitoPieTotales";
 import FacturaPxSugeridosModal from "@/components/facturacion/FacturaPxSugeridosModal";
 import FacturaDescuentoModal from "@/components/facturacion/FacturaDescuentoModal";
 import FacturaLineaComentarioModal from "@/components/facturacion/FacturaLineaComentarioModal";
@@ -64,7 +65,7 @@ import {
 } from "@/lib/cantidadUnDecimal";
 import { descripcionConCodColor } from "@/lib/codColorTintometrico";
 import { evaluarCoberturaStock } from "@/lib/facturaStockCobertura";
-import { fmtNumero, fmtPorcentajeTabla, fmtPrecio } from "@/lib/format";
+import { fmtPrecio } from "@/lib/format";
 import {
   montoArNormalizedStringToPesosNumber,
   montoArNumberToNormalizedString,
@@ -90,11 +91,6 @@ import type { FilaListaPrecioParaCliente } from "@/services/listaPrecios.service
 
 const DESC_INPUT_CLASS =
   "h-8 w-full min-w-0 tabular-nums border-primary text-sm text-center";
-
-const PIE_ETIQUETA_CLASS =
-  "w-full text-[10px] font-semibold uppercase leading-none tracking-wide text-muted-foreground";
-const PIE_VALOR_CLASS =
-  "celda-destacado w-full text-sm font-medium tabular-nums leading-tight";
 
 function pctToNorm(pct: number): string {
   if (pct <= 0) return "";
@@ -1004,35 +1000,7 @@ export default function FacturaCrearLineasBlock({
         </Table>
       </div>
 
-      <div
-        className={cn(
-          "pie-pagina flex min-h-12 shrink-0 items-center justify-center gap-2 overflow-hidden rounded-md px-2 py-1.5"
-        )}
-        aria-label="Resumen de totales"
-      >
-        <div className={cn("finanzas-resumen-tarjeta", "min-w-0 flex-1")}>
-            <span className={PIE_ETIQUETA_CLASS}>CANT. ITEMS</span>
-            <span className={PIE_VALOR_CLASS}>{fmtNumero(resumen.totalItem)}</span>
-          </div>
-          <div className={cn("finanzas-resumen-tarjeta", "min-w-0 flex-1")}>
-            <span className={PIE_ETIQUETA_CLASS}>TOTAL S/ DESC.</span>
-            <span className={PIE_VALOR_CLASS}>{`$${fmtPrecio(resumen.totalLista)}`}</span>
-          </div>
-          <div className={cn("finanzas-resumen-tarjeta", "min-w-0 flex-1")}>
-            <span className={PIE_ETIQUETA_CLASS}>DESC. PROMEDIO</span>
-            <span className={PIE_VALOR_CLASS}>
-              {fmtPorcentajeTabla(resumen.descPctPromedio)}
-            </span>
-          </div>
-          <div className={cn("finanzas-resumen-tarjeta", "min-w-0 flex-1")}>
-            <span className={PIE_ETIQUETA_CLASS}>DESC.</span>
-            <span className={PIE_VALOR_CLASS}>{`$${fmtPrecio(resumen.descPesos)}`}</span>
-          </div>
-          <div className={cn("finanzas-resumen-tarjeta", "min-w-0 flex-1")}>
-            <span className={PIE_ETIQUETA_CLASS}>TOTAL C/ DESC.</span>
-            <span className={PIE_VALOR_CLASS}>{`$${fmtPrecio(resumen.totalConDesc)}`}</span>
-          </div>
-      </div>
+      <FacturaRemitoPieTotales resumen={resumen} />
 
       {abierto && puedeBuscar ? (
         <div className="pointer-events-none absolute inset-4 z-[70]">

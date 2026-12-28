@@ -4,7 +4,7 @@ import { PERMISOS, puede } from "@/lib/permisos";
 import { redirect } from "next/navigation";
 import * as pedidosHistoriaService from "@/services/pedidosHistoria.service";
 import HistorialPedidosPageClient from "@/components/pedidos/HistorialPedidosPageClient";
-import { prisma } from "@/lib/prisma";
+import { listarProveedoresMercaderiaFiltroCompras } from "@/services/proveedor.service";
 import type { SucursalPedidoEnvio } from "@/services/pedidosEnvio.service";
 import type { PedidoHistoriaEstado } from "@/services/pedidosHistoria.service";
 
@@ -57,17 +57,7 @@ export default async function HistorialPedidosPage({ searchParams }: Props) {
     iva: "SIEMPRE" | "NUNCA" | "PREGUNTA";
   }> = [];
   try {
-    const proveedoresRaw = await prisma.proveedor.findMany({
-      where: { proveedorMercaderia: true },
-      select: { id: true, nombre: true, prefijo: true, iva: true },
-      orderBy: { prefijo: "asc" },
-    });
-    proveedores = proveedoresRaw.map((p) => ({
-      id: p.id,
-      nombre: p.nombre,
-      prefijo: p.prefijo ?? "",
-      iva: p.iva,
-    }));
+    proveedores = await listarProveedoresMercaderiaFiltroCompras();
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     console.error(LOG_TAG, "fallo prisma.proveedor.findMany:", msg);

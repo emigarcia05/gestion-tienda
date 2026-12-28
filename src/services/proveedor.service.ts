@@ -154,6 +154,30 @@ export async function getProveedoresMercaderia(): Promise<ProveedorListItem[]> {
   return listarProveedoresInterno({ proveedorMercaderia: true });
 }
 
+export interface ProveedorMercaderiaFiltroCompras {
+  id: string;
+  nombre: string;
+  prefijo: string;
+  iva: IvaProveedor;
+}
+
+/** Filtro de Compras Emitidas / Recepcionadas: mercadería, orden por prefijo. */
+export async function listarProveedoresMercaderiaFiltroCompras(): Promise<
+  ProveedorMercaderiaFiltroCompras[]
+> {
+  const rows = await prisma.proveedor.findMany({
+    where: { proveedorMercaderia: true },
+    select: { id: true, nombre: true, prefijo: true, iva: true },
+    orderBy: { prefijo: "asc" },
+  });
+  return rows.map((p) => ({
+    id: p.id,
+    nombre: p.nombre,
+    prefijo: p.prefijo ?? "",
+    iva: p.iva,
+  }));
+}
+
 export interface ProveedorMercaderiaPlazosFila {
   id: string;
   nombre: string;

@@ -28,6 +28,7 @@ import {
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  TD_DATOS_DERECHA_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 import type {
@@ -186,7 +187,7 @@ export default function ChequesEmitidosCajaTesoreriaModal({
                   <TableCell className="celda-datos tabular-nums">
                     {formatIsoYmdDdMmYyyyArgentina(cheque.fechaPagoIso)}
                   </TableCell>
-                  <TableCell className="celda-datos text-right tabular-nums">
+                  <TableCell className={TD_DATOS_DERECHA_CLASS}>
                     ${fmtPrecio(cheque.monto)}
                   </TableCell>
                   <TableCell className="celda-datos text-center">

@@ -1,10 +1,12 @@
 import { Prisma } from "@prisma/client";
+import { decimalToNumber } from "@/lib/factura";
 import { prisma } from "@/lib/prisma";
 import type { ActualizarFinAnaCosFinaInput } from "@/lib/validations/finAnaCosFina";
 import { ensureFinAnaCosFinaTerminalesMarcasSeed } from "@/services/finAnaCosFinaTerminalMarca.service";
 import { ensureFinAnaCosFinaPagosSeed } from "@/services/finAnaCosFinaPago.service";
 import {
   claveMatrizFinAnaCosFina,
+  deseadosMatrizFinAnaCosFina,
   sincronizarMatrizFinAnaCosFina,
 } from "@/services/finAnaCosFinaMatriz.service";
 
@@ -27,11 +29,16 @@ export type FinAnaCosFinaItem = {
   costoFinanciero: number;
 };
 
-function decimalToNumber(value: Prisma.Decimal): number {
-  return Number(value);
-}
-
-const FIN_ANA_COS_FINA_INCLUDE = {
+const FIN_ANA_COS_FINA_SELECT = {
+  id: true,
+  habilitado: true,
+  impCheque: true,
+  terminalId: true,
+  pagoId: true,
+  cuotaId: true,
+  diasAcreditacion: true,
+  arancel: true,
+  costoFinanciero: true,
   terminal: {
     select: {
       nombre: true,
@@ -57,14 +64,6 @@ type FinAnaCosFinaRow = {
   cuota: { cuotas: string } | null;
 };
 
-function claveMetodosCuota(
-  entidadId: string | null,
-  pagoId: string,
-  cuotaId: string | null
-): string {
-  return `${entidadId ?? ""}:${pagoId}:${cuotaId ?? ""}`;
-}
-
 function mapRow(
   row: FinAnaCosFinaRow,
   metodosPorClave: ReadonlyMap<string, string[]>
@@ -81,7 +80,9 @@ function mapRow(
     cuotaId: row.cuotaId,
     cuotas: row.cuota?.cuotas ?? null,
     metodoNombres:
-      metodosPorClave.get(claveMetodosCuota(row.terminalId, row.pagoId, row.cuotaId)) ?? [],
+      metodosPorClave.get(
+        claveMatrizFinAnaCosFina(row.terminalId, row.pagoId, row.cuotaId)
+      ) ?? [],
     diasAcreditacion: row.diasAcreditacion,
     arancel: decimalToNumber(row.arancel),
     costoFinanciero: decimalToNumber(row.costoFinanciero),
@@ -100,11 +101,11 @@ function sortItems(items: FinAnaCosFinaItem[]): FinAnaCosFinaItem[] {
   });
 }
 
-/** Sincroniza la matriz y devuelve las claves de la combinación vigente. */
-export async function ensureFinAnaCosFinaSeed(): Promise<Set<string>> {
+/** Sincroniza la matriz con la combinación vigente. */
+async function ensureFinAnaCosFinaSeed(): Promise<void> {
   await ensureFinAnaCosFinaTerminalesMarcasSeed();
   await ensureFinAnaCosFinaPagosSeed();
-  return prisma.$transaction((tx) => sincronizarMatrizFinAnaCosFina(tx));
+  await prisma.$transaction((tx) => sincronizarMatrizFinAnaCosFina(tx));
 }
 
 async function metodosAceptadosPorClave(): Promise<Map<string, string[]>> {
@@ -120,7 +121,7 @@ async function metodosAceptadosPorClave(): Promise<Map<string, string[]>> {
   });
   const map = new Map<string, string[]>();
   for (const link of links) {
-    const clave = claveMetodosCuota(link.entidadId, link.pagoId, link.cuotaId);
+    const clave = claveMatrizFinAnaCosFina(link.entidadId, link.pagoId, link.cuotaId);
     const lista = map.get(clave) ?? [];
     lista.push(link.metodo.nombre.toLocaleUpperCase("es-AR"));
     map.set(clave, lista);
@@ -129,20 +130,24 @@ async function metodosAceptadosPorClave(): Promise<Map<string, string[]>> {
 }
 
 export async function listarFinAnaCosFina(): Promise<FinAnaCosFinaItem[]> {
-  const vigentes = await ensureFinAnaCosFinaSeed();
+  await ensureFinAnaCosFinaSeed();
+  const deseados = await deseadosMatrizFinAnaCosFina(prisma);
   const [rows, metodosPorClave] = await Promise.all([
-    prisma.finAnaCosFina.findMany({
-      include: FIN_ANA_COS_FINA_INCLUDE,
-    }),
+    deseados.length === 0
+      ? Promise.resolve([])
+      : prisma.finAnaCosFina.findMany({
+          where: {
+            OR: deseados.map((d) => ({
+              terminalId: d.terminalId,
+              pagoId: d.pagoId,
+              cuotaId: d.cuotaId,
+            })),
+          },
+          select: FIN_ANA_COS_FINA_SELECT,
+        }),
     metodosAceptadosPorClave(),
   ]);
-  return sortItems(
-    rows
-      .filter((row) =>
-        vigentes.has(claveMatrizFinAnaCosFina(row.terminalId, row.pagoId, row.cuotaId))
-      )
-      .map((row) => mapRow(row, metodosPorClave))
-  );
+  return sortItems(rows.map((row) => mapRow(row, metodosPorClave)));
 }
 
 export async function actualizarFinAnaCosFina(
@@ -170,7 +175,7 @@ export async function actualizarFinAnaCosFina(
   const updated = await prisma.finAnaCosFina.update({
     where: { id },
     data,
-    include: FIN_ANA_COS_FINA_INCLUDE,
+    select: FIN_ANA_COS_FINA_SELECT,
   });
   const metodosPorClave = await metodosAceptadosPorClave();
 

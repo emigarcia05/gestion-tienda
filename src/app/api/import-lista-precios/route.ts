@@ -44,8 +44,7 @@ export async function POST(request: Request) {
 
   const { proveedorId, filasCrudas, mapeo, precioEnDolares, habilitado } = parsed.data;
 
-  const proveedores = await proveedorService.getProveedores();
-  const proveedor = proveedores.find((p) => p.id === proveedorId);
+  const proveedor = await proveedorService.getProveedorById(proveedorId);
   if (!proveedor) {
     return NextResponse.json({ ok: false, error: "Proveedor no encontrado." }, { status: 404 });
   }
@@ -60,7 +59,7 @@ export async function POST(request: Request) {
   try {
     const { creados, actualizados, errores, aumentos } = await listaPreciosService.upsertListaPrecios(
       proveedorId,
-      proveedor.prefijo,
+      proveedor.prefijo ?? "",
       filas,
       precioEnDolares,
       habilitado,

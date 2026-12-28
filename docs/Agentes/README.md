@@ -42,7 +42,8 @@ Cuando pidan la lista o un prompt para copiar:
 
 | # | Nombre | Para qué | Archivo |
 |---|--------|----------|---------|
-| 3.1 | AUDITOR CÓDIGO MUERTO | Recorre el código en tandas del máximo tamaño que sigue siendo comprobable, borra solo el código muerto comprobado y espera confirmación antes de la tanda siguiente | [auditor-codigo-muerto.md](./auditor-codigo-muerto.md) |
+| 3.1 | AUDITOR CÓDIGO MUERTO | Antes de un ciclo nuevo revisa el código actual y arma el mínimo de pasos que cabe en cada tanda. Borra solo el código muerto comprobado y espera confirmación antes de la tanda siguiente | [auditor-codigo-muerto.md](./auditor-codigo-muerto.md) |
+| 3.2 | MODULARIZAR | Corre después del 3.1. Recorre el código por tandas, modulariza lo repetido o lo que está en la capa equivocada, y borra lo que eso deje obsoleto | [modularizar.md](./modularizar.md) |
 
 ## 4. Agentes especialistas en negocios
 

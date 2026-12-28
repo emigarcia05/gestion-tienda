@@ -34,6 +34,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import ImportStatusIndicator from "@/components/layout/ImportStatusIndicator";
+import SidebarNavVacio from "@/components/layout/SidebarNavVacio";
 import SidebarAreaSwitcher from "@/components/shared/SidebarAreaSwitcher";
 import type { UsuarioSesion } from "@/lib/usuarioSesion";
 import type { Rol } from "@/lib/permisos";
@@ -353,11 +354,7 @@ export default function Sidebar({ rol, usuario }: { rol: Rol; usuario: UsuarioSe
     });
   }
 
-  const navVacio = (
-    <div className="rounded-lg border border-sidebar-border/60 bg-sidebar-accent/20 px-3 py-3 text-xs text-sidebar-foreground/80">
-      No Hay Módulos Disponibles En Esta Área.
-    </div>
-  );
+  const navVacio = <SidebarNavVacio />;
 
   return (
     <aside className="sidebar-container w-60 shrink-0 flex flex-col bg-sidebar border-r border-sidebar-border">

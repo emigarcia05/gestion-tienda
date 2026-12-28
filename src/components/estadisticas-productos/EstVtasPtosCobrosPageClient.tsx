@@ -1,21 +1,20 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronDown, Tags } from "lucide-react";
+import { Tags } from "lucide-react";
 import { toast } from "sonner";
 import FilterBar, {
   FILTER_SELECT_WRAPPER_CLASS,
   FilaFiltrosDesplegables,
   FiltroIndividualContainer,
   FilterRowSelection,
-  SELECT_TRIGGER_FILTER_CLASS,
 } from "@/components/FilterBar";
 import EstVtasGraficoBarrasMensual from "@/components/estadisticas-productos/EstVtasGraficoBarrasMensual";
 import EstVtasPtosCobrosGrafico from "@/components/estadisticas-productos/EstVtasPtosCobrosGrafico";
 import GestionarCatMontoVtasModal from "@/components/estadisticas-productos/GestionarCatMontoVtasModal";
 import ClassicFilteredTableLayout from "@/components/shared/ClassicFilteredTableLayout";
+import FiltroMultiCheckboxLista from "@/components/shared/FiltroMultiCheckboxLista";
 import FiltroMultiSelect, { type FiltroMultiSelectOpcion } from "@/components/shared/FiltroMultiSelect";
-import SelectSearchInput from "@/components/shared/SelectSearchInput";
 import ToolbarActionButton from "@/components/shared/ToolbarActionButton";
 import {
   Select,
@@ -28,8 +27,8 @@ import EstVtasFiltroTiempoSelect from "@/components/estadisticas-productos/EstVt
 import type { SucursalEstOption } from "@/lib/estPorProdTypes";
 import {
   etiquetaMesCortoEstPorProd,
-  etiquetaMesEstPorProd,
   listarPeriodosCargaEstPorProd,
+  MESES_CALENDARIO_MAYUS,
 } from "@/lib/estPorProdPeriodo";
 import { fmtCantidadEstadistica, fmtIngresosEstadistica } from "@/lib/format";
 import {
@@ -49,17 +48,18 @@ import {
   type EjeTiempoVtas,
   type SeleccionDesgloseVtasPtos,
 } from "@/lib/estVtasIva";
-import { pruneSelected } from "@/lib/estFiltrosMulti";
+import {
+  etiquetaAniosSeleccionados,
+  mismosNumeros,
+  pruneSelected,
+} from "@/lib/estFiltrosMulti";
 import { nombreDesdeLimitesCatMonto, type EstVtasMontoCatItem } from "@/lib/estVtasMontoCat";
 import { filterItemsBySelectSearch } from "@/lib/selectSearch";
 import { cn } from "@/lib/utils";
 
 const FILTRO_TODOS = "none";
 
-const MESES_CALENDARIO: { valor: number; etiqueta: string }[] = Array.from({ length: 12 }, (_, i) => {
-  const valor = i + 1;
-  return { valor, etiqueta: etiquetaMesEstPorProd(valor).toLocaleUpperCase("es-AR") };
-});
+const MESES_CALENDARIO = MESES_CALENDARIO_MAYUS;
 
 const OPCIONES_IVA: readonly FiltroMultiSelectOpcion[] = [
   { value: "si", label: "SI" },
@@ -88,20 +88,6 @@ function opcionesDistintas(
   return [...porId.entries()]
     .map(([value, label]) => ({ value, label }))
     .sort((a, b) => a.label.localeCompare(b.label, "es", { sensitivity: "base" }));
-}
-
-function mismosNumeros(a: number[], b: number[]): boolean {
-  if (a.length !== b.length) return false;
-  const sa = [...a].sort((x, y) => x - y);
-  const sb = [...b].sort((x, y) => x - y);
-  return sa.every((v, i) => v === sb[i]);
-}
-
-function etiquetaAniosSeleccionados(aniosSel: number[]): string {
-  if (aniosSel.length === 0) return "AÑO";
-  const sorted = [...aniosSel].sort((a, b) => a - b);
-  if (sorted.length === 1) return String(sorted[0]);
-  return sorted.join(" · ");
 }
 
 function etiquetaMesesSeleccionados(mesesSel: number[]): string {
@@ -684,9 +670,9 @@ export default function EstVtasPtosCobrosPageClient({
                 onLimpiar={() => setFiltAnios([anioActual])}
               >
                 <div className="relative" ref={aniosMultiRef}>
-                  <button
-                    type="button"
-                    onClick={() => {
+                  <FiltroMultiCheckboxLista
+                    abierto={aniosOpen}
+                    onTriggerClick={() => {
                       setMesesOpen(false);
                       setMesesQuery("");
                       setAniosOpen((abierto) => {
@@ -694,59 +680,18 @@ export default function EstVtasPtosCobrosPageClient({
                         return !abierto;
                       });
                     }}
-                    className={cn(
-                      SELECT_TRIGGER_FILTER_CLASS,
-                      "flex w-full items-center justify-between gap-2 text-left font-semibold"
-                    )}
-                    aria-expanded={aniosOpen}
-                    aria-haspopup="listbox"
-                    aria-label="Año (selección múltiple)"
-                  >
-                    <span className="truncate">{etiquetaAniosSeleccionados(filtAnios)}</span>
-                    <ChevronDown className="h-4 w-4 shrink-0 opacity-50" aria-hidden />
-                  </button>
-                  {aniosOpen ? (
-                    <div
-                      className="absolute top-full left-0 z-50 mt-1 flex max-h-72 min-w-full flex-col overflow-hidden rounded-md border border-border bg-popover shadow-md"
-                      role="listbox"
-                      aria-multiselectable="true"
-                    >
-                      <div className="shrink-0 border-b border-border p-1">
-                        <SelectSearchInput value={aniosQuery} onValueChange={setAniosQuery} autoFocus />
-                      </div>
-                      <div className="min-h-0 flex-1 overflow-y-auto p-1">
-                        {aniosFiltrados.length === 0 ? (
-                          <p className="px-2 py-1.5 text-sm text-muted-foreground" role="status">
-                            SIN RESULTADOS
-                          </p>
-                        ) : (
-                          aniosFiltrados.map((anio) => {
-                            const selected = filtAnios.includes(anio);
-                            return (
-                              <label
-                                key={anio}
-                                role="option"
-                                aria-selected={selected}
-                                className={cn(
-                                  "flex w-full cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm font-medium hover:bg-muted",
-                                  selected && "bg-muted"
-                                )}
-                              >
-                                <input
-                                  type="checkbox"
-                                  checked={selected}
-                                  onChange={() => toggleAnio(anio)}
-                                  className="h-4 w-4 shrink-0 cursor-pointer accent-primary"
-                                  aria-label={String(anio)}
-                                />
-                                <span>{aniosConDatos.has(anio) ? anio : `${anio} (SIN DATOS)`}</span>
-                              </label>
-                            );
-                          })
-                        )}
-                      </div>
-                    </div>
-                  ) : null}
+                    query={aniosQuery}
+                    onQueryChange={setAniosQuery}
+                    etiquetaTrigger={etiquetaAniosSeleccionados(filtAnios)}
+                    ariaLabel="Año (selección múltiple)"
+                    opciones={aniosFiltrados.map((anio) => ({
+                      key: String(anio),
+                      selected: filtAnios.includes(anio),
+                      onToggle: () => toggleAnio(anio),
+                      ariaLabel: String(anio),
+                      label: aniosConDatos.has(anio) ? String(anio) : `${anio} (SIN DATOS)`,
+                    }))}
+                  />
                 </div>
               </FiltroIndividualContainer>
 
@@ -756,9 +701,9 @@ export default function EstVtasPtosCobrosPageClient({
                 onLimpiar={() => setFiltMeses([mesActual])}
               >
                 <div className="relative" ref={mesesMultiRef}>
-                  <button
-                    type="button"
-                    onClick={() => {
+                  <FiltroMultiCheckboxLista
+                    abierto={mesesOpen}
+                    onTriggerClick={() => {
                       setAniosOpen(false);
                       setAniosQuery("");
                       setMesesOpen((abierto) => {
@@ -766,59 +711,18 @@ export default function EstVtasPtosCobrosPageClient({
                         return !abierto;
                       });
                     }}
-                    className={cn(
-                      SELECT_TRIGGER_FILTER_CLASS,
-                      "flex w-full items-center justify-between gap-2 text-left font-semibold"
-                    )}
-                    aria-expanded={mesesOpen}
-                    aria-haspopup="listbox"
-                    aria-label="Mes (selección múltiple)"
-                  >
-                    <span className="truncate">{etiquetaMesesSeleccionados(filtMeses)}</span>
-                    <ChevronDown className="h-4 w-4 shrink-0 opacity-50" aria-hidden />
-                  </button>
-                  {mesesOpen ? (
-                    <div
-                      className="absolute top-full left-0 z-50 mt-1 flex max-h-72 min-w-full flex-col overflow-hidden rounded-md border border-border bg-popover shadow-md"
-                      role="listbox"
-                      aria-multiselectable="true"
-                    >
-                      <div className="shrink-0 border-b border-border p-1">
-                        <SelectSearchInput value={mesesQuery} onValueChange={setMesesQuery} autoFocus />
-                      </div>
-                      <div className="min-h-0 flex-1 overflow-y-auto p-1">
-                        {mesesFiltrados.length === 0 ? (
-                          <p className="px-2 py-1.5 text-sm text-muted-foreground" role="status">
-                            SIN RESULTADOS
-                          </p>
-                        ) : (
-                          mesesFiltrados.map((mes) => {
-                            const selected = filtMeses.includes(mes.valor);
-                            return (
-                              <label
-                                key={mes.valor}
-                                role="option"
-                                aria-selected={selected}
-                                className={cn(
-                                  "flex w-full cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm font-medium hover:bg-muted",
-                                  selected && "bg-muted"
-                                )}
-                              >
-                                <input
-                                  type="checkbox"
-                                  checked={selected}
-                                  onChange={() => toggleMes(mes.valor)}
-                                  className="h-4 w-4 shrink-0 cursor-pointer accent-primary"
-                                  aria-label={mes.etiqueta}
-                                />
-                                <span>{mes.etiqueta}</span>
-                              </label>
-                            );
-                          })
-                        )}
-                      </div>
-                    </div>
-                  ) : null}
+                    query={mesesQuery}
+                    onQueryChange={setMesesQuery}
+                    etiquetaTrigger={etiquetaMesesSeleccionados(filtMeses)}
+                    ariaLabel="Mes (selección múltiple)"
+                    opciones={mesesFiltrados.map((mes) => ({
+                      key: String(mes.valor),
+                      selected: filtMeses.includes(mes.valor),
+                      onToggle: () => toggleMes(mes.valor),
+                      ariaLabel: mes.etiqueta,
+                      label: mes.etiqueta,
+                    }))}
+                  />
                 </div>
               </FiltroIndividualContainer>
               </FilaFiltrosDesplegables>

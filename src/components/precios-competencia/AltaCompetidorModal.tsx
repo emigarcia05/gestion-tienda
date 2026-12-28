@@ -5,12 +5,12 @@ import AppModal from "@/components/shared/AppModal";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { getProveedoresMercaderia } from "@/actions/proveedores";
 import { createCompetenciaAction } from "@/actions/competenciaPrecios";
 import type { CompetenciaParaCliente } from "@/services/competencia.service";
 import CompetidorProveedorNombrePaginaFields, {
   SIN_PROVEEDOR_ASOCIADO,
   aplicarCambioProveedorCompetidor,
+  listarProveedoresCompetidorOption,
   type ProveedorCompetidorOption,
 } from "@/components/precios-competencia/CompetidorProveedorNombrePaginaFields";
 
@@ -34,9 +34,7 @@ export default function AltaCompetidorModal({ open, onOpenChange, onCreado }: Pr
     setPrefijo("");
     setWeb("");
     setIdProveedor(SIN_PROVEEDOR_ASOCIADO);
-    void getProveedoresMercaderia().then((rows) =>
-      setProveedores(rows.map((p) => ({ id: p.id, nombre: p.nombre })))
-    );
+    void listarProveedoresCompetidorOption().then(setProveedores);
   }, [open]);
 
   const handleGuardar = async () => {

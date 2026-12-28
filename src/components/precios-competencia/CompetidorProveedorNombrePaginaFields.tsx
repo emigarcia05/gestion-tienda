@@ -9,10 +9,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { getProveedoresMercaderia } from "@/actions/proveedores";
 
 export const SIN_PROVEEDOR_ASOCIADO = "__SIN_PROVEEDOR__";
 
 export type ProveedorCompetidorOption = { id: string; nombre: string };
+
+export async function listarProveedoresCompetidorOption(): Promise<ProveedorCompetidorOption[]> {
+  const rows = await getProveedoresMercaderia();
+  return rows.map((p) => ({ id: p.id, nombre: p.nombre }));
+}
 
 interface Props {
   idProveedor: string;

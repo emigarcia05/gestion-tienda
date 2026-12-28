@@ -1,15 +1,15 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { EstPorProdPresentacionItem } from "@/lib/estPorProdPresentacion";
-import type {
-  EstPorProdPosicionUnidad,
-  EstPorProdUnPresentacionItem,
-} from "@/lib/estPorProdUnPresentacion";
 import {
   extraerLiteralNumeroPresentacion,
   formatearPresentacionConUnidad,
   literalNumeroDesdeTextoGuardado,
+  mapEstPorProdUnPresentacionItem,
+  type EstPorProdPosicionUnidad,
+  type EstPorProdUnPresentacionItem,
 } from "@/lib/estPorProdUnPresentacion";
+import { normalizarTextoMayusculasEsAr } from "@/lib/textoMayusculas";
 import type {
   CrearEstPorProdPresentacionInput,
   EditarEstPorProdPresentacionInput,
@@ -28,26 +28,8 @@ const presentacionInclude = {
   conversionAUnidad: { select: unidadSelect },
 } as const;
 
-function normalizarTexto(texto: string): string {
-  return texto.trim().replace(/\s+/g, " ").toLocaleUpperCase("es-AR");
-}
-
 function toNumber(value: Prisma.Decimal | number): number {
   return typeof value === "number" ? value : Number(value);
-}
-
-function mapUnidad(r: {
-  id: string;
-  unidad: string;
-  posicionUnidad: EstPorProdPosicionUnidad;
-  suma: boolean;
-}): EstPorProdUnPresentacionItem {
-  return {
-    id: r.id,
-    unidad: r.unidad.toLocaleUpperCase("es-AR"),
-    posicionUnidad: r.posicionUnidad,
-    suma: r.suma,
-  };
 }
 
 function mapRow(r: {
@@ -84,8 +66,10 @@ function mapRow(r: {
       r.conversionAUnidadPresentacion == null
         ? null
         : toNumber(r.conversionAUnidadPresentacion),
-    unidadMedida: mapUnidad(r.unidadMedida),
-    conversionAUnidad: r.conversionAUnidad ? mapUnidad(r.conversionAUnidad) : null,
+    unidadMedida: mapEstPorProdUnPresentacionItem(r.unidadMedida),
+    conversionAUnidad: r.conversionAUnidad
+      ? mapEstPorProdUnPresentacionItem(r.conversionAUnidad)
+      : null,
   };
 }
 
@@ -158,7 +142,7 @@ async function derivarTextoPresentacion(
   if (!unidad) {
     return { ok: false, error: "Seleccioná una unidad de medida válida." };
   }
-  const texto = normalizarTexto(
+  const texto = normalizarTextoMayusculasEsAr(
     formatearPresentacionConUnidad(presentacionNumerica, {
       unidad: unidad.unidad,
       posicionUnidad: unidad.posicionUnidad as EstPorProdPosicionUnidad,
@@ -216,7 +200,7 @@ export async function planificarTextosPresentaciones(
       posicionUnidad: r.unidadMedida.posicionUnidad as EstPorProdPosicionUnidad,
     };
     const valor = toNumber(r.presentacionNumerica);
-    const despues = normalizarTexto(
+    const despues = normalizarTextoMayusculasEsAr(
       formatearPresentacionConUnidad(
         literalNumeroDesdeTextoGuardado(r.texto, valor, unidad) ?? valor,
         unidad

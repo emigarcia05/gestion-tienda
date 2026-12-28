@@ -46,9 +46,8 @@ import {
   type CatalogosProductoTienda,
 } from "@/lib/hooks/useCatalogosProductoTienda";
 import type { CrearProductoTiendaItemInput } from "@/lib/validations/listaProductos";
+import { MODAL_SECCION_TITULO_CLASS } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
-
-const SECCION_TITULO_CLASS = "text-center text-sm font-semibold uppercase tracking-wide text-foreground";
 
 interface Props {
   open: boolean;
@@ -279,7 +278,7 @@ export default function AgregarProductoTiendaModal({ open, onOpenChange, onCread
       >
         <div className="flex flex-col gap-4">
           <section className="modal-seccion-formulario flex flex-col gap-3">
-            <h3 className={SECCION_TITULO_CLASS}>DESCRIPCIÓN Y DATOS</h3>
+            <h3 className={MODAL_SECCION_TITULO_CLASS}>DESCRIPCIÓN Y DATOS</h3>
             <ProductoTiendaCampos
               campos={campos}
               onChange={cambiarCampos}
@@ -290,7 +289,7 @@ export default function AgregarProductoTiendaModal({ open, onOpenChange, onCread
             />
           </section>
           <section className="modal-seccion-formulario flex flex-col gap-3">
-            <h3 className={SECCION_TITULO_CLASS}>Tipo & Costo</h3>
+            <h3 className={MODAL_SECCION_TITULO_CLASS}>Tipo & Costo</h3>
             <div className={cn(PRODUCTO_TIENDA_GRID_CLASS, "items-end")}>
               <ModalSiNoChoice label="PROD. PROPIO" value={esPropio} onChange={cambiarPropio} disabled={pending} />
               {esPropio ? (
@@ -368,7 +367,7 @@ export default function AgregarProductoTiendaModal({ open, onOpenChange, onCread
             ) : null}
           </section>
           <section className="modal-seccion-formulario flex flex-col gap-3">
-            <h3 className={SECCION_TITULO_CLASS}>Px Venta</h3>
+            <h3 className={MODAL_SECCION_TITULO_CLASS}>Px Venta</h3>
             <PxListasItemEnProducto
               ref={pxVentaRef}
               codTienda={null}

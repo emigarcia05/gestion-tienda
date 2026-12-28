@@ -1,5 +1,21 @@
 /** Recorte de selección múltiple: vacío = sin filtro (todas las opciones). */
 
+/** Misma selección de años o meses, sin importar el orden. */
+export function mismosNumeros(a: readonly number[], b: readonly number[]): boolean {
+  if (a.length !== b.length) return false;
+  const sa = [...a].sort((x, y) => x - y);
+  const sb = [...b].sort((x, y) => x - y);
+  return sa.every((v, i) => v === sb[i]);
+}
+
+/** Etiqueta del filtro AÑO: vacío = AÑO; uno = el número; varios unidos con ` · `. */
+export function etiquetaAniosSeleccionados(aniosSel: readonly number[]): string {
+  if (aniosSel.length === 0) return "AÑO";
+  const sorted = [...aniosSel].sort((a, b) => a - b);
+  if (sorted.length === 1) return String(sorted[0]);
+  return sorted.join(" · ");
+}
+
 export function pruneSelected(
   selected: readonly string[],
   valid: readonly string[]

@@ -32,6 +32,11 @@ import {
 } from "@/lib/consultaTecnica";
 import { formatFechaCortaArgentina, formatInstanteDdMmYyHhMmArgentina } from "@/lib/fechaArgentina";
 import { useFiltrosConBusqueda } from "@/lib/hooks/useFiltrosConBusqueda";
+import {
+  CHAT_DOS_COLUMNAS_GRID_CLASS,
+  CHAT_PANEL_CLASS,
+  CHAT_PANEL_TITULO_CLASS,
+} from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 import type { ItemConsultaTecnica } from "@/services/consultaTecnica.service";
 
@@ -374,9 +379,9 @@ export default function ConsultaTecnicaPageClient({
 
   return (
     <ClassicFilteredTableLayout title="Ventas" subtitle="Consulta Técnica" contentWidth="full">
-      <div className="grid min-h-0 flex-1 grid-cols-[20rem_minmax(0,1fr)] gap-4">
-        <section className="flex min-h-0 flex-col overflow-hidden rounded-lg border border-border bg-card">
-          <h2 className="shrink-0 bg-sidebar px-4 py-3 text-sm font-semibold uppercase tracking-tight text-sidebar-foreground">
+      <div className={CHAT_DOS_COLUMNAS_GRID_CLASS}>
+        <section className={CHAT_PANEL_CLASS}>
+          <h2 className={CHAT_PANEL_TITULO_CLASS}>
             Consultas
           </h2>
           <div className="shrink-0 border-b border-border p-2">
@@ -424,8 +429,8 @@ export default function ConsultaTecnicaPageClient({
           </div>
         </section>
 
-        <section className="flex min-h-0 flex-col overflow-hidden rounded-lg border border-border bg-card">
-          <h2 className="shrink-0 bg-sidebar px-4 py-3 text-center text-sm font-semibold uppercase tracking-tight text-sidebar-foreground">
+        <section className={CHAT_PANEL_CLASS}>
+          <h2 className={cn(CHAT_PANEL_TITULO_CLASS, "text-center")}>
             {activa ? activa.tipoEtiqueta : "Conversación"}
           </h2>
           <div ref={hiloRef} className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-4">

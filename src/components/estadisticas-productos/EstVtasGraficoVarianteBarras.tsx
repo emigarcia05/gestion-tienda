@@ -8,7 +8,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Button } from "@/components/ui/button";
+import EstVtasDesgloseClearBtn from "@/components/estadisticas-productos/EstVtasDesgloseClearBtn";
+import EstVtasOrdenBarrasSelect from "@/components/estadisticas-productos/EstVtasOrdenBarrasSelect";
 import { cn } from "@/lib/utils";
 import { totalUnidadesGraficoEstVtas } from "@/lib/estVtasAgregar";
 import {
@@ -22,17 +23,19 @@ import {
   type EstVtasSeleccionDesglose,
 } from "@/lib/estVtasTypes";
 import {
-  ORDENES_BARRAS_VTAS,
   compararBarrasVtas,
   type OrdenBarrasVtas,
 } from "@/lib/estVtasOrdenBarras";
 import {
-  fmtCantidadEstadistica,
-  fmtIngresosEstadistica,
-  fmtPctMcProyeccion,
-  fmtPctParticipacion,
-} from "@/lib/format";
-import { Trash2 } from "lucide-react";
+  anchoBarraPctEstVtas,
+  resumenTresLetrasEstVtas,
+  textoValorEstadistica,
+} from "@/lib/estVtasGrafico";
+import { fmtPctMcProyeccion, fmtPctParticipacion } from "@/lib/format";
+import {
+  EST_VTAS_SELECT_DESGLOSE_CLASS,
+  EST_VTAS_SELECT_TITULO_CLASS,
+} from "@/lib/ui-classes";
 
 interface Props {
   barras: EstVtasBarraDimension[];
@@ -91,12 +94,6 @@ function claseColumnaValor(enPesos: boolean, enPorcentaje: boolean): string {
   return EST_VTAS_COL_UN_CLASS;
 }
 
-function textoValor(unidades: number, enPesos: boolean, enPorcentaje: boolean): string {
-  if (enPorcentaje) return fmtPctMcProyeccion(unidades);
-  if (enPesos) return fmtIngresosEstadistica(unidades);
-  return fmtCantidadEstadistica(unidades);
-}
-
 /** Encabezados Un. / % alineados a las columnas de valor (sticky sobre el scroll). */
 function renderEncabezadosUnPct(enPesos = false, enPorcentaje = false) {
   return (
@@ -151,7 +148,7 @@ function renderValorConPct(
           "text-[11px] text-foreground"
         )}
       >
-        {textoValor(unidades, enPesos, enPorcentaje)}
+        {textoValorEstadistica(unidades, enPesos, enPorcentaje)}
       </span>
       {enPorcentaje ? null : (
         <span
@@ -176,7 +173,7 @@ function ariaUnidadesConPct(
   }
   const pct = fmtPctParticipacion(unidades, totalFiltrado);
   const medida = enPesos ? "millones" : "unidades vendidas";
-  const base = `${prefijo}: ${textoValor(unidades, enPesos, false)} ${medida}`;
+  const base = `${prefijo}: ${textoValorEstadistica(unidades, enPesos, false)} ${medida}`;
   return pct ? `${base} (${pct})` : base;
 }
 
@@ -191,7 +188,7 @@ function titleUnidadesConPct(
     return `${etiqueta}: ${fmtPctMcProyeccion(unidades)} %`;
   }
   const pct = fmtPctParticipacion(unidades, totalFiltrado);
-  const base = `${etiqueta}: ${textoValor(unidades, enPesos, false)}`;
+  const base = `${etiqueta}: ${textoValorEstadistica(unidades, enPesos, false)}`;
   return pct ? `${base} (${pct})` : base;
 }
 
@@ -208,25 +205,6 @@ const EST_VTAS_BARRAS_DESGLOSE_FILA_REM = 1.5;
 /** Hijo: mismo alto que el padre, color más suave. */
 const EST_VTAS_BARRAS_HIJO_ALTO_CLASS = "h-3.5";
 const EST_VTAS_BARRAS_HIJO_FILL_CLASS = "bg-primary/40";
-
-/** Clases de SelectTrigger del título/desglose (anulan `main button` en globals). */
-const EST_VTAS_SELECT_TITULO_CLASS =
-  "est-vtas-select-titulo est-vtas-titulo-pildora h-auto max-w-none rounded-full border-0 bg-primary px-3 text-[11px] font-bold uppercase tracking-wide text-primary-foreground shadow-sm hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring/40 [&_svg]:size-3 [&_svg]:opacity-100 [&_svg]:text-primary-foreground";
-
-const EST_VTAS_SELECT_DESGLOSE_CLASS =
-  "est-vtas-select-desglose h-auto w-auto max-w-full gap-1 rounded-md border border-primary/40 bg-transparent px-2 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground shadow-none hover:bg-primary/5 focus-visible:ring-1 focus-visible:ring-ring/40 [&_svg]:size-3 [&_svg]:opacity-70";
-
-/** Tres letras de la etiqueta del hijo. El nombre completo va en el tooltip. */
-function resumenTresLetras(etiqueta: string): string {
-  const letras = etiqueta.replace(/[^0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/g, "");
-  const base = (letras.length > 0 ? letras : etiqueta.trim()).slice(0, 3);
-  return base.toLocaleUpperCase("es-AR");
-}
-
-function anchoBarraPct(unidades: number, max: number): number {
-  if (max <= 0 || unidades <= 0) return 0;
-  return Math.max((unidades / max) * 100, 2);
-}
 
 /**
  * Barras horizontales: eje Y = dimensión elegida, eje X = Un. vendidas.
@@ -363,28 +341,7 @@ export default function EstVtasGraficoVarianteBarras({
     >
       <header className="grid w-full shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-y-0.5">
         <div className="flex justify-start">
-          <Select
-            value={orden}
-            onValueChange={(valor) => {
-              const siguiente = ORDENES_BARRAS_VTAS.find((item) => item.id === valor);
-              if (siguiente) setOrden(siguiente.id);
-            }}
-          >
-            <SelectTrigger
-              size="sm"
-              className="est-vtas-ordenar gap-1 [&_svg]:size-3 [&_svg]:opacity-70"
-              aria-label="Orden de las barras"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent position="popper" side="bottom" align="start" className="select-content-filtro">
-              {ORDENES_BARRAS_VTAS.map((item) => (
-                <SelectItem key={item.id} value={item.id}>
-                  {item.etiqueta}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <EstVtasOrdenBarrasSelect orden={orden} onOrdenChange={setOrden} />
         </div>
         <div className="flex min-w-0 flex-col items-center gap-0.5">
         <Select
@@ -439,17 +396,7 @@ export default function EstVtasGraficoVarianteBarras({
               </SelectContent>
             </Select>
             {desglose !== "ninguno" ? (
-              <Button
-                type="button"
-                variant="primaryIcon"
-                size="icon-lg"
-                aria-label="Quitar desglose"
-                title="Quitar desglose"
-                className="est-vtas-desglose-clear-btn"
-                onClick={() => onDesgloseChange("ninguno")}
-              >
-                <Trash2 aria-hidden />
-              </Button>
+              <EstVtasDesgloseClearBtn onClick={() => onDesgloseChange("ninguno")} />
           ) : null}
         </div>
       ) : null}
@@ -484,7 +431,7 @@ export default function EstVtasGraficoVarianteBarras({
                 const padreActivo =
                   seleccionada === g.etiqueta &&
                   seleccionDesglose?.categoriaId !== g.id;
-                const anchoPadre = anchoBarraPct(g.unidades, max);
+                const anchoPadre = anchoBarraPctEstVtas(g.unidades, max);
                 const pistaPadre = renderPista(
                   anchoPadre,
                   "bg-primary",
@@ -562,8 +509,8 @@ export default function EstVtasGraficoVarianteBarras({
                       </div>
                     </div>
                     {g.hijos.map((h) => {
-                      const resumen = resumenTresLetras(h.etiqueta);
-                      const widthPct = anchoBarraPct(h.unidades, max);
+                      const resumen = resumenTresLetrasEstVtas(h.etiqueta);
+                      const widthPct = anchoBarraPctEstVtas(h.unidades, max);
                       const activa =
                         seleccionDesglose?.categoriaId === g.id &&
                         seleccionDesglose.hijoId === h.id;
@@ -652,7 +599,7 @@ export default function EstVtasGraficoVarianteBarras({
           ) : (
             <div className="flex flex-col">
               {filasPlanas.map((b) => {
-                const widthPct = anchoBarraPct(b.unidades, max);
+                const widthPct = anchoBarraPctEstVtas(b.unidades, max);
                 const activa = seleccionada === b.etiqueta;
                 const fillClass =
                   b.unidades > 0 ? "bg-primary" : "bg-muted-foreground/20";

@@ -16,6 +16,7 @@ import {
   formatCodHexadecimalesForInput,
   sanitizeHexDigitsInput,
 } from "@/lib/mktColoresMarca";
+import { TEXTAREA_CAMPO_CLASS } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 
 interface Props {
@@ -138,11 +139,7 @@ export default function CrearEditarMktColorMarcaModal({
               disabled={saving}
               rows={3}
               aria-label="Descripción"
-              className={cn(
-                "border-input placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50",
-                "flex w-full min-w-0 resize-y rounded-md border bg-transparent px-3 py-2 text-sm shadow-xs outline-none",
-                "focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50 min-h-[4.5rem]"
-              )}
+              className={cn(TEXTAREA_CAMPO_CLASS, "resize-y min-h-[4.5rem]")}
             />
           </div>
           <div className="flex flex-col gap-1">

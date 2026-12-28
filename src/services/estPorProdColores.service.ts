@@ -1,14 +1,11 @@
 import { prisma } from "@/lib/prisma";
+import { normalizarTextoMayusculasEsAr } from "@/lib/textoMayusculas";
 import type { EstPorProdColorItem } from "@/lib/estPorProdColores";
 import type {
   CrearEstPorProdColorInput,
   EditarEstPorProdColorInput,
 } from "@/lib/validations/estPorProdColores";
 import type { ServiceResult } from "@/types";
-
-function normalizarNombreColor(nombre: string): string {
-  return nombre.trim().replace(/\s+/g, " ").toLocaleUpperCase("es-AR");
-}
 
 function mapDbError(error: unknown, fallback: string): string {
   if (
@@ -43,7 +40,7 @@ export async function listarEstPorProdColores(): Promise<EstPorProdColorItem[]> 
 export async function crearEstPorProdColor(
   input: CrearEstPorProdColorInput
 ): Promise<ServiceResult<EstPorProdColorItem>> {
-  const nombre = normalizarNombreColor(input.nombre);
+  const nombre = normalizarTextoMayusculasEsAr(input.nombre);
   if (!nombre) {
     return { success: false, error: "El nombre no puede quedar vacío." };
   }
@@ -64,7 +61,7 @@ export async function crearEstPorProdColor(
 export async function editarEstPorProdColor(
   input: EditarEstPorProdColorInput
 ): Promise<ServiceResult<EstPorProdColorItem>> {
-  const nombre = normalizarNombreColor(input.nombre);
+  const nombre = normalizarTextoMayusculasEsAr(input.nombre);
   if (!nombre) {
     return { success: false, error: "El nombre no puede quedar vacío." };
   }

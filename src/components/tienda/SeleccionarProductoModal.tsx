@@ -37,6 +37,7 @@ import {
   tableEmptyStateContainerVariants,
   tableEmptyStateMessageVariants,
 } from "@/components/shared/TableEmptyState";
+import { etiquetaProveedorConPrefijo } from "@/lib/proveedorEtiqueta";
 import { TABLE_ROW_ACTION_ICON_CLASS } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 
@@ -341,7 +342,7 @@ export default function SeleccionarProductoModal({
                     <SelectItem value="none">TODOS LOS PROVEEDORES</SelectItem>
                     {proveedores.map((p) => (
                       <SelectItem key={p.id} value={p.id}>
-                        [{p.prefijo}] {p.nombre}
+                        {etiquetaProveedorConPrefijo(p.prefijo, p.nombre)}
                       </SelectItem>
                     ))}
                   </SelectContent>

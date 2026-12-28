@@ -38,10 +38,12 @@ import {
   pedirRefrescoNotificaciones,
 } from "@/lib/stockTransferenciasClient";
 import {
+  INPUT_CANTIDAD_BORDE_MARCA_CLASS,
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
 } from "@/lib/ui-classes";
+import { estaAbiertaTransferencia } from "@/lib/stockTransferenciaNumero";
 import type { UsuarioSesion } from "@/lib/usuarioSesion";
 import { cn } from "@/lib/utils";
 import type { StockTransferenciaDetalle } from "@/services/stockTransferencias.service";
@@ -58,8 +60,6 @@ interface Props {
 
 const TITULO_EMISION = "TRANSFERENCIA INTERNA STOCK";
 const TITULO_RECTIFICACION = "RECTIFICACION PENDIENTE DE ACEPTACION";
-
-const inputBorderClassName = "border-[#0072bb] focus-visible:ring-[#0072bb]";
 
 type FilaRevision = {
   key: string;
@@ -116,12 +116,6 @@ function ColumnaResumenSucursal({
       </p>
     </div>
   );
-}
-
-function estaAbierta(
-  estado: StockTransferenciaDetalle["estado"]
-): estado is "EMITIDO_PENDIENTE" | "RECTIFICADO_PENDIENTE" {
-  return estado === "EMITIDO_PENDIENTE" || estado === "RECTIFICADO_PENDIENTE";
 }
 
 function filasDesdeDetalle(
@@ -195,7 +189,7 @@ export default function StockTransferenciaModal({
       }
       const modoRevision =
         !soloLectura &&
-        estaAbierta(res.data.estado) &&
+        estaAbiertaTransferencia(res.data.estado) &&
         usuario.sucursalPorDefecto === res.data.confirmaCodigo;
       setDetalle(res.data);
       setFilas(filasDesdeDetalle(res.data, modoRevision));
@@ -205,7 +199,7 @@ export default function StockTransferenciaModal({
     };
   }, [open, transferenciaId, usuario.sucursalPorDefecto, soloLectura]);
 
-  const abierta = detalle != null && estaAbierta(detalle.estado);
+  const abierta = detalle != null && estaAbiertaTransferencia(detalle.estado);
   const puedeConfirmar =
     !soloLectura && abierta && usuario.sucursalPorDefecto === detalle.confirmaCodigo;
   const puedeCancelar =
@@ -229,7 +223,7 @@ export default function StockTransferenciaModal({
   );
 
   const tituloModal = detalle
-    ? detalle.version >= 2 && estaAbierta(detalle.estado)
+    ? detalle.version >= 2 && estaAbiertaTransferencia(detalle.estado)
       ? TITULO_RECTIFICACION
       : TITULO_EMISION
     : TITULO_EMISION;
@@ -640,7 +634,7 @@ export default function StockTransferenciaModal({
                                               }}
                                               className={cn(
                                                 "h-8 w-[3.5rem] min-w-[3.5rem] self-center text-center",
-                                                inputBorderClassName
+                                                INPUT_CANTIDAD_BORDE_MARCA_CLASS
                                               )}
                                               aria-label={`Cantidad recibida de ${fila.codItem}`}
                                             />

@@ -1,8 +1,8 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-import { revalidatePedidoUrgenteTrasCambioIvaSaldo } from "@/lib/revalidatePedidoUrgenteTrasCambioIvaSaldo";
 import { requireCargarGastoEventual, requireEditorFinanzas, requireFinanzasLectura } from "@/lib/actionGates";
+import { firstZodFlattenErrorMessage } from "@/lib/actionResult";
+import { revalidateGastosBalance } from "@/lib/revalidateGastosBalance";
 import type { ComposicionImpuestosBalanceMensual } from "@/lib/balanceMensualLibros";
 import type { ActionResult } from "@/lib/types";
 import {
@@ -46,24 +46,6 @@ import {
   type DetalleVentaRubroBalance,
 } from "@/services/ventasMensuales.service";
 
-function revalidateGastosPaths(): void {
-  revalidatePath("/finanzas");
-  revalidatePath("/finanzas/balance/gastos");
-  revalidatePedidoUrgenteTrasCambioIvaSaldo();
-}
-
-function firstZodErrorMessage(error: {
-  flatten: () => { fieldErrors: Record<string, string[] | undefined>; formErrors: string[] };
-}): string {
-  const flattened = error.flatten();
-  return (
-    [...Object.values(flattened.fieldErrors).flat(), ...flattened.formErrors][0] ??
-    "Datos inválidos."
-  );
-}
-
-
-
 /** Carga imputaciones del mes `(mes, anio)` desde el catálogo (`gasto_mensual = true`). */
 export async function cargarFinBalGastoMensualMesAction(
   raw?: unknown
@@ -75,12 +57,12 @@ export async function cargarFinBalGastoMensualMesAction(
   const parsed = cargarImputacionesMesParamsSchema.safeParse(
     raw && typeof raw === "object" && raw !== null ? raw : { mes: def.mes, anio: def.anio }
   );
-  if (!parsed.success) return { ok: false, error: firstZodErrorMessage(parsed.error) };
+  if (!parsed.success) return { ok: false, error: firstZodFlattenErrorMessage(parsed.error) };
 
   const res = await cargarImputacionesMensualesDesdeCatalogo(parsed.data);
   if (!res.success) return { ok: false, error: res.error };
 
-  revalidateGastosPaths();
+  revalidateGastosBalance();
   return { ok: true, data: res.data };
 }
 
@@ -95,7 +77,7 @@ export async function listarPendientesDiscriminaIvaCargaMesAction(
   const parsed = cargarImputacionesMesParamsSchema.safeParse(
     raw && typeof raw === "object" && raw !== null ? raw : { mes: def.mes, anio: def.anio }
   );
-  if (!parsed.success) return { ok: false, error: firstZodErrorMessage(parsed.error) };
+  if (!parsed.success) return { ok: false, error: firstZodFlattenErrorMessage(parsed.error) };
 
   const { mes, anio } = parsed.data;
   const res = await listarPendientesDiscriminaIvaCargaMesCatalogo({ mes, anio });
@@ -111,7 +93,7 @@ export async function listarFinBalGastosFinalesNoMensualesAction(
   if (gate) return gate;
 
   const parsed = listarGastosFinalesNoMensualesParamsSchema.safeParse(raw);
-  if (!parsed.success) return { ok: false, error: firstZodErrorMessage(parsed.error) };
+  if (!parsed.success) return { ok: false, error: firstZodFlattenErrorMessage(parsed.error) };
 
   try {
     const data = await listarGastosFinalesNoMensualesConEstadoPeriodo(parsed.data);
@@ -131,12 +113,12 @@ export async function crearFinBalImputacionGastoUnicoAction(
   if (gate) return gate;
 
   const parsed = crearImputacionGastoUnicoBalanceSchema.safeParse(raw);
-  if (!parsed.success) return { ok: false, error: firstZodErrorMessage(parsed.error) };
+  if (!parsed.success) return { ok: false, error: firstZodFlattenErrorMessage(parsed.error) };
 
   const res = await crearImputacionGastoUnicoBalance(parsed.data);
   if (!res.success) return { ok: false, error: res.error };
 
-  revalidateGastosPaths();
+  revalidateGastosBalance();
   return { ok: true, data: res.data };
 }
 
@@ -147,12 +129,12 @@ export async function editarMontoFinBalGastoMensualAction(
   if (gate) return gate;
 
   const parsed = editarMontoFinBalGastoMensualSchema.safeParse(raw);
-  if (!parsed.success) return { ok: false, error: firstZodErrorMessage(parsed.error) };
+  if (!parsed.success) return { ok: false, error: firstZodFlattenErrorMessage(parsed.error) };
 
   const res = await actualizarMontoFinBalGastoMensual(parsed.data);
   if (!res.success) return { ok: false, error: res.error };
 
-  revalidateGastosPaths();
+  revalidateGastosBalance();
   return { ok: true, data: res.data };
 }
 
@@ -163,12 +145,12 @@ export async function registrarPagoFinBalGastoMensualAction(
   if (gate) return gate;
 
   const parsed = registrarPagoFinBalGastoMensualSchema.safeParse(raw);
-  if (!parsed.success) return { ok: false, error: firstZodErrorMessage(parsed.error) };
+  if (!parsed.success) return { ok: false, error: firstZodFlattenErrorMessage(parsed.error) };
 
   const res = await actualizarPagadoFinBalGastoMensual(parsed.data);
   if (!res.success) return { ok: false, error: res.error };
 
-  revalidateGastosPaths();
+  revalidateGastosBalance();
   return { ok: true, data: res.data };
 }
 
@@ -179,12 +161,12 @@ export async function eliminarFinBalGastoMensualAction(
   if (gate) return gate;
 
   const parsed = eliminarFinBalGastoMensualSchema.safeParse(raw);
-  if (!parsed.success) return { ok: false, error: firstZodErrorMessage(parsed.error) };
+  if (!parsed.success) return { ok: false, error: firstZodFlattenErrorMessage(parsed.error) };
 
   const res = await eliminarFinBalGastoMensual(parsed.data.id);
   if (!res.success) return { ok: false, error: res.error };
 
-  revalidateGastosPaths();
+  revalidateGastosBalance();
   return { ok: true, data: res.data };
 }
 
@@ -196,7 +178,7 @@ export async function obtenerMontoMesAnteriorFinBalGastoMensualAction(
   if (gate) return gate;
 
   const parsed = obtenerMontoMesAnteriorSchema.safeParse(raw);
-  if (!parsed.success) return { ok: false, error: firstZodErrorMessage(parsed.error) };
+  if (!parsed.success) return { ok: false, error: firstZodFlattenErrorMessage(parsed.error) };
 
   try {
     const monto = await obtenerMontoImputacionMesAnterior(parsed.data);
@@ -215,7 +197,7 @@ export async function listarHistoricoMontosGastoFinalBalanceAction(
   if (gate) return gate;
 
   const parsed = historicoMontosGastoFinalBalanceSchema.safeParse(raw);
-  if (!parsed.success) return { ok: false, error: firstZodErrorMessage(parsed.error) };
+  if (!parsed.success) return { ok: false, error: firstZodFlattenErrorMessage(parsed.error) };
 
   try {
     const data = await listarHistoricoMontosGastoFinalBalance(parsed.data.gastoFinalId);
@@ -235,7 +217,7 @@ export async function listarSerieHistorialFilaBalanceMensualAction(
   if (gate) return gate;
 
   const parsed = serieHistorialFilaBalanceSchema.safeParse(raw);
-  if (!parsed.success) return { ok: false, error: firstZodErrorMessage(parsed.error) };
+  if (!parsed.success) return { ok: false, error: firstZodFlattenErrorMessage(parsed.error) };
 
   try {
     const data = await listarSerieHistorialFilaBalanceMensual(parsed.data);
@@ -255,7 +237,7 @@ export async function listarDetalleVentasPorRubroBalanceAction(
   if (gate) return gate;
 
   const parsed = detalleVentasBalanceMensualSchema.safeParse(raw);
-  if (!parsed.success) return { ok: false, error: firstZodErrorMessage(parsed.error) };
+  if (!parsed.success) return { ok: false, error: firstZodFlattenErrorMessage(parsed.error) };
 
   try {
     const data = await listarDetalleVentasPorRubroBalance(parsed.data);
@@ -280,7 +262,7 @@ export async function cargarFilasBalanceMensualPeriodoAction(
   if (gate) return gate;
 
   const parsed = mesAnioQuerySchema.safeParse(raw);
-  if (!parsed.success) return { ok: false, error: firstZodErrorMessage(parsed.error) };
+  if (!parsed.success) return { ok: false, error: firstZodFlattenErrorMessage(parsed.error) };
 
   const { mes, anio } = parsed.data;
   try {

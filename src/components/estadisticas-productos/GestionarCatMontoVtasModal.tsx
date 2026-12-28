@@ -26,8 +26,8 @@ import {
   type EstVtasMontoCatItem,
 } from "@/lib/estVtasMontoCat";
 import {
+  CAT_RANGO_ICON_BTN_CLASS,
   TABLE_ROW_ACTION_ICON_CLASS,
-  TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 
@@ -38,11 +38,6 @@ interface Props {
   esEditor: boolean;
   onCatalogoChanged?: (items: EstVtasMontoCatItem[]) => void;
 }
-
-const BOTON_ICONO_CLASS = cn(
-  TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
-  "!size-8 max-h-8 min-h-8 min-w-8 shrink-0 !p-0"
-);
 
 const MASCARA_PESO_CLASS = cn(
   "input-mascara-sufijo",
@@ -276,7 +271,7 @@ export default function GestionarCatMontoVtasModal({
                       type="button"
                       variant="ghost"
                       size="icon"
-                      className={BOTON_ICONO_CLASS}
+                      className={CAT_RANGO_ICON_BTN_CLASS}
                       disabled={bloqueado}
                       onClick={() => setFilas((prev) => quitarUltimaCatMonto(prev))}
                       aria-label="Quitar última categoría"

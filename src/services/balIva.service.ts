@@ -15,6 +15,11 @@ import {
 } from "@/lib/validations/balIva";
 import { saldosPorCajaDesdeMovimientos, sucursalIdMovimientoOperador } from "@/services/tesoreriaMovimientos.service";
 import type { ServiceResult } from "@/types/service.types";
+import {
+  aniosFiltroLibro,
+  parseAnioFiltroLibro,
+  parseMesFiltroLibro,
+} from "@/lib/balLibroFechaFiltro";
 import { rangoFechaPeriodoCx } from "@/services/balCxMercaderia.service";
 import { mesAnioCalendarioArgentina } from "@/services/finBalGastoMensualBalance.service";
 
@@ -98,29 +103,6 @@ export interface BalanceIvaData {
   filtros: { mes: number | null; anio: number };
 }
 
-function parseMesFiltroBalIva(raw: string | undefined): number | null {
-  if (!raw) return null;
-  const n = Number(raw);
-  return Number.isInteger(n) && n >= 1 && n <= 12 ? n : null;
-}
-
-function parseAnioFiltroBalIva(raw: string | undefined): number | null {
-  if (!raw) return null;
-  const n = Number(raw);
-  return Number.isInteger(n) && n >= 1900 && n <= 2200 ? n : null;
-}
-
-/** Años entre la primera fecha del libro y la última (o el año actual, si es posterior). */
-function aniosFiltroBalIva(minFecha: Date | null, maxFecha: Date | null, actualAnio: number): number[] {
-  const min = minFecha ? minFecha.getUTCFullYear() : actualAnio;
-  const maxData = maxFecha ? maxFecha.getUTCFullYear() : actualAnio;
-  const hasta = Math.max(min, maxData, actualAnio);
-  const desde = Math.min(min, maxData, actualAnio);
-  const out: number[] = [];
-  for (let anio = hasta; anio >= desde; anio -= 1) out.push(anio);
-  return out;
-}
-
 function whereFechaBalIva(mes: number | null, anio: number): Prisma.BalIvaWhereInput {
   if (mes != null) return { fecha: rangoFechaPeriodoCx({ mes, anio }) };
   return {
@@ -148,11 +130,11 @@ export async function listarBalanceIvaData(raw: {
   anio?: string;
 }): Promise<BalanceIvaData> {
   const parsed = balIvaParamsSchema.safeParse(raw);
-  const mes = parseMesFiltroBalIva(parsed.success ? parsed.data.mes : undefined);
+  const mes = parseMesFiltroLibro(parsed.success ? parsed.data.mes : undefined);
   const actual = mesAnioCalendarioArgentina();
-  const anio = parseAnioFiltroBalIva(parsed.success ? parsed.data.anio : undefined) ?? actual.anio;
+  const anio = parseAnioFiltroLibro(parsed.success ? parsed.data.anio : undefined) ?? actual.anio;
   const agg = await prisma.balIva.aggregate({ _min: { fecha: true }, _max: { fecha: true } });
-  const anios = aniosFiltroBalIva(agg._min.fecha, agg._max.fecha, actual.anio);
+  const anios = aniosFiltroLibro(agg._min.fecha, agg._max.fecha, actual.anio);
   const inicio = inicioFiltroBalIva(mes, anio);
 
   const [anteriores, rows] = await Promise.all([

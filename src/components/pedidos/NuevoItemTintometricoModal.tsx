@@ -23,6 +23,7 @@ import {
 import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { upsertPedidoTintometricoItemsAction } from "@/actions/pedidos";
+import { descripcionPedidoTintometrico } from "@/lib/pedidosTintometrico";
 import type { ItemPedidoTintometricoPayload } from "@/services/pedidosEnvio.service";
 import type {
   ProveedorTintometrico,
@@ -105,11 +106,7 @@ export default function NuevoItemTintometricoModal({
       .map((b) => {
         const cant = cantidadesValidasPorBase[b.id];
         if (!cant || cant <= 0) return null;
-        const descripcionBase = (b.descripcionTienda ?? "").trim();
-        const descripcion =
-          descripcionBase && codigo
-            ? `${descripcionBase} - COD. ${codigo}`.toUpperCase()
-            : (descripcionBase || "").toUpperCase();
+        const descripcion = descripcionPedidoTintometrico(b.descripcionTienda, codigo);
         return {
           sucursalCodigo: sucursal,
           proveedorId,
@@ -276,12 +273,10 @@ export default function NuevoItemTintometricoModal({
                 </TableHeader>
                 <TableBody>
                   {bases.map((b) => {
-                    const baseTexto = (b.descripcionTienda ?? "").trim();
-                    const codigo = codTintometrico.trim();
-                    const descripcion =
-                      baseTexto && codigo
-                        ? `${baseTexto} - COD. ${codigo}`.toUpperCase()
-                        : (baseTexto || "").toUpperCase();
+                    const descripcion = descripcionPedidoTintometrico(
+                      b.descripcionTienda,
+                      codTintometrico
+                    );
                     const valor = cantPorBaseId[b.id] ?? "";
                     return (
                       <TableRow key={b.id}>

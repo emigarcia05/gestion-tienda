@@ -7,39 +7,31 @@
  * El saldo de una factura sin cobro ni imputación queda en SIN PAGO.
  */
 import { cantidadDesdePrisma, redondearCantidadUnDecimal } from "@/lib/cantidadUnDecimal";
-import { esCobroNotaCreditoNombre, esFacturaTipo, esFacturaTipoNotaCredito } from "@/lib/factura";
+import {
+  esCobroNotaCreditoNombre,
+  esFacturaTipo,
+  esFacturaTipoFiscal,
+  esFacturaTipoNotaCredito,
+} from "@/lib/factura";
 import {
   FORMA_PAGO_SIN_PAGO_ETIQUETA,
   FORMA_PAGO_SIN_PAGO_ID,
   type CeldaVtasPtosCobros,
 } from "@/lib/estVtasIva";
-import { prismaDateOnlyFromIsoYmd } from "@/lib/fechaArgentina";
+import { partesFechaUtcDateOnly, prismaDateOnlyFromIsoYmd } from "@/lib/fechaArgentina";
+import { redondear2 } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import {
   mapaSucursalIdPorCodigo,
   SELECT_SUCURSAL_VENTA,
   sucursalIdDeVenta,
+  TIPOS_VENTA,
   VENTAS_MENSUALES_DESDE_ISO,
 } from "@/services/ventasMensuales.service";
-
-const TIPOS_VENTA = [
-  "factura_fiscal",
-  "factura_no_fiscal",
-  "nota_credito_fiscal",
-  "nota_credito_no_fiscal",
-] as const;
 
 /** Cobro sin fila en `cobros_cuotas` (efectivo, transferencia). */
 const CUOTA_SIN_ID = "sin_cuotas";
 const CUOTA_SIN = "SIN CUOTAS";
-
-function esIvaFiscal(tipo: string): boolean {
-  return tipo === "factura_fiscal" || tipo === "nota_credito_fiscal";
-}
-
-function redondear(monto: number): number {
-  return Math.round(monto * 100) / 100;
-}
 
 interface FormaPagoCelda {
   id: string;
@@ -122,14 +114,14 @@ export function repartirNetoEnFormasPago(
     partes.push({
       forma,
       cuota: forma.id === FORMA_NOTA_CREDITO.id ? CUOTA_VACIA : cuotaDeMovimiento(mov),
-      monto: redondear(signo * toma),
+      monto: redondear2(signo * toma),
     });
   }
   if (restante > 0.004) {
     partes.push({
       forma: signo < 0 ? FORMA_NOTA_CREDITO : FORMA_SIN_PAGO,
       cuota: CUOTA_VACIA,
-      monto: redondear(signo * restante),
+      monto: redondear2(signo * restante),
     });
   }
   return partes.filter((parte) => parte.monto !== 0);
@@ -182,22 +174,18 @@ export async function listarVtasPtosCobros(): Promise<CeldaVtasPtosCobros[]> {
     if (!esFacturaTipo(row.tipoComprobante)) continue;
     const tipoComprobante = row.tipoComprobante;
     const signo = esFacturaTipoNotaCredito(tipoComprobante) ? -1 : 1;
-    const neto = redondear(signo * Number(row.impTotal) * Number(row.cotizacion));
+    const neto = redondear2(signo * Number(row.impTotal) * Number(row.cotizacion));
     const partes = repartirNetoEnFormasPago(neto, row.movimientosCobro);
     if (partes.length === 0) continue;
     const unidadesComprobante = redondearCantidadUnDecimal(
       signo * row.items.reduce((suma, item) => suma + cantidadDesdePrisma(item.cantidad), 0)
     );
     let unidadesRepartidas = 0;
-    const anio = row.fecha.getUTCFullYear();
-    const mes = row.fecha.getUTCMonth() + 1;
-    const dia = row.fecha.getUTCDate();
-    const diaUtc = row.fecha.getUTCDay();
-    const diaSemana = diaUtc === 0 ? 7 : diaUtc;
+    const { anio, mes, dia, diaSemana } = partesFechaUtcDateOnly(row.fecha);
     const sucursalId = sucursalIdDeVenta(row, sucursalIdPorCodigo) ?? null;
     const sucursal =
       (sucursalId ? sucursalNombrePorId.get(sucursalId) : undefined) || "SIN SUCURSAL";
-    const iva = esIvaFiscal(tipoComprobante) ? "si" : "no";
+    const iva = esFacturaTipoFiscal(tipoComprobante) ? "si" : "no";
     const ptoVta = row.ptoVta.ptoVenta.trim();
     const titular = row.ptoVta.titular.trim();
     const montoVenta = Math.round(Math.abs(neto));
@@ -257,7 +245,7 @@ export async function listarVtasPtosCobros(): Promise<CeldaVtasPtosCobros[]> {
   return [...porClave.values()]
     .map((celda) => ({
       ...celda,
-      monto: redondear(celda.monto),
+      monto: redondear2(celda.monto),
       unidades: redondearCantidadUnDecimal(celda.unidades),
     }))
     .filter((celda) => celda.monto !== 0 || celda.unidades !== 0);

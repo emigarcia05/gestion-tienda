@@ -154,7 +154,16 @@ export async function listarFinBalGastosJerarquia(): Promise<FinBalGastoJerarqui
             include: {
               asignacionesFinales: {
                 orderBy: [{ proveedor: { nombre: "asc" } }, { sucursal: { nombre: "asc" } }],
-                include: {
+                select: {
+                  id: true,
+                  gastoId: true,
+                  proveedorId: true,
+                  sucursalId: true,
+                  gastoMensual: true,
+                  diaDevengado: true,
+                  vencimiento: true,
+                  comentarios: true,
+                  iva: true,
                   proveedor: { select: { id: true, nombre: true, prefijo: true } },
                   sucursal: { select: { id: true, nombre: true } },
                 },
@@ -569,7 +578,16 @@ export async function crearFinBalGastoFinal(
         comentarios: input.comentarios ?? null,
         iva: input.iva,
       },
-      include: {
+      select: {
+        id: true,
+        gastoId: true,
+        proveedorId: true,
+        sucursalId: true,
+        gastoMensual: true,
+        diaDevengado: true,
+        vencimiento: true,
+        comentarios: true,
+        iva: true,
         proveedor: { select: { id: true, nombre: true, prefijo: true } },
         sucursal: { select: { id: true, nombre: true } },
       },
@@ -620,7 +638,16 @@ export async function editarFinBalGastoFinal(
         comentarios: input.comentarios ?? null,
         iva: input.iva,
       },
-      include: {
+      select: {
+        id: true,
+        gastoId: true,
+        proveedorId: true,
+        sucursalId: true,
+        gastoMensual: true,
+        diaDevengado: true,
+        vencimiento: true,
+        comentarios: true,
+        iva: true,
         proveedor: { select: { id: true, nombre: true, prefijo: true } },
         sucursal: { select: { id: true, nombre: true } },
       },

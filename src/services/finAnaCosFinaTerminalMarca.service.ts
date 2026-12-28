@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { normalizarTextoMayusculasEsAr } from "@/lib/textoMayusculas";
 import type { FinAnaCosFinaTerminalMarcaItem } from "@/lib/finAnaCosFinaTerminalesMarcas";
 import type {
   CrearFinAnaCosFinaTerminalMarcaInput,
@@ -20,10 +21,6 @@ function mapMarca(row: {
     orden: row.orden,
     habilitada: row.habilitada,
   };
-}
-
-function normalizarNombreMarca(nombre: string): string {
-  return nombre.trim().replace(/\s+/g, " ").toLocaleUpperCase("es-AR");
 }
 
 function mapDbError(error: unknown, fallback: string): string {
@@ -66,7 +63,7 @@ export async function ensureFinAnaCosFinaTerminalesMarcasSeed(): Promise<void> {
 export async function crearFinAnaCosFinaTerminalMarca(
   input: CrearFinAnaCosFinaTerminalMarcaInput
 ): Promise<ServiceResult<FinAnaCosFinaTerminalMarcaItem>> {
-  const nombre = normalizarNombreMarca(input.nombre);
+  const nombre = normalizarTextoMayusculasEsAr(input.nombre);
   if (!nombre) {
     return { success: false, error: "El nombre no puede quedar vacío." };
   }
@@ -91,7 +88,7 @@ export async function crearFinAnaCosFinaTerminalMarca(
 export async function editarFinAnaCosFinaTerminalMarca(
   input: EditarFinAnaCosFinaTerminalMarcaInput
 ): Promise<ServiceResult<FinAnaCosFinaTerminalMarcaItem>> {
-  const nombre = normalizarNombreMarca(input.nombre);
+  const nombre = normalizarTextoMayusculasEsAr(input.nombre);
   if (!nombre) {
     return { success: false, error: "El nombre no puede quedar vacío." };
   }

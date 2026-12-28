@@ -31,6 +31,8 @@ import {
 } from "@/lib/estProyeccionIngresos";
 import { tramosBaseProyeccion } from "@/lib/estProyecciones";
 import { prismaDateOnlyFromIsoYmd } from "@/lib/fechaArgentina";
+import { redondear2 } from "@/lib/format";
+import { pad2 } from "@/lib/pad2";
 import { prisma } from "@/lib/prisma";
 import { encontrarIdListaGeneralPxListas } from "@/lib/pxListasPreciosCategoria";
 import { pxVentaVigente } from "@/lib/pxListasPreciosCelda";
@@ -54,16 +56,8 @@ type ColumnaHabilitada = {
   cuotaId: string | null;
 };
 
-function pad2(n: number): string {
-  return String(n).padStart(2, "0");
-}
-
 function isoInicio(anio: number, mes: number): string {
   return `${anio}-${pad2(mes)}-01`;
-}
-
-function redondear(monto: number): number {
-  return Math.round(monto * 100) / 100;
 }
 
 function claveColumna(
@@ -102,7 +96,7 @@ function repartirNetoConMovimiento(
     const nombre = mov.pago?.nombre.trim();
     if (!mov.pagoId || !nombre || !mov.pago?.habilitada) continue;
     if (esCobroNotaCreditoNombre(nombre)) continue;
-    partes.push({ mov, monto: redondear(signo * toma) });
+    partes.push({ mov, monto: redondear2(signo * toma) });
   }
   return partes.filter((parte) => parte.monto !== 0);
 }
@@ -222,9 +216,9 @@ async function ventasDeLaBase(hoy: {
     if (!esFacturaTipo(row.tipoComprobante)) continue;
     const tipoComprobante = row.tipoComprobante;
     const signo = esFacturaTipoNotaCredito(tipoComprobante) ? -1 : 1;
-    const neto = redondear(signo * Number(row.impTotal) * Number(row.cotizacion));
-    if (esFacturaTipoFiscal(tipoComprobante)) netoConIva = redondear(netoConIva + neto);
-    else netoSinIva = redondear(netoSinIva + neto);
+    const neto = redondear2(signo * Number(row.impTotal) * Number(row.cotizacion));
+    if (esFacturaTipoFiscal(tipoComprobante)) netoConIva = redondear2(netoConIva + neto);
+    else netoSinIva = redondear2(netoSinIva + neto);
 
     const partes = repartirNetoConMovimiento(
       neto,
@@ -250,7 +244,7 @@ async function ventasDeLaBase(hoy: {
         anio,
         mes,
         cxFinId,
-        monto: redondear((prev?.monto ?? 0) + parte.monto),
+        monto: redondear2((prev?.monto ?? 0) + parte.monto),
       });
     }
   }

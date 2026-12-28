@@ -11,6 +11,7 @@ import {
   EmptyTableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
+import ColgroupAnchosPct from "@/components/shared/ColgroupAnchosPct";
 import { cn } from "@/lib/utils";
 import { fmtCelda, fmtPrecio } from "@/lib/format";
 import {
@@ -22,9 +23,12 @@ import {
   Trash2,
 } from "lucide-react";
 import {
+  CELDA_MIN_CLASS,
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  TD_DATOS_DERECHA_CLASS,
+  TH_NUM_DERECHA_CLASS,
 } from "@/lib/ui-classes";
 import type { TipoCajaTesoreria } from "@prisma/client";
 import { etiquetaTipoCajaEnPantalla } from "@/lib/cajasTesoreriaTipos";
@@ -71,20 +75,6 @@ const COLS = 6;
 
 const COL_WIDTHS_PCT_CON_ACCIONES = [12, 12, 10, 12, 12, 12, 30] as const;
 const COL_WIDTHS_PCT_SIN_ACCIONES = [16, 16, 14, 16, 19, 19] as const;
-
-const TH_NUM = "text-right whitespace-nowrap";
-const TD_NUM = "celda-datos text-right tabular-nums";
-const CELL_MIN = "min-w-0";
-
-function ColgroupAnchos({ anchos }: { anchos: readonly number[] }) {
-  return (
-    <colgroup>
-      {anchos.map((pct, i) => (
-        <col key={i} style={{ width: `${pct}%` }} />
-      ))}
-    </colgroup>
-  );
-}
 
 /**
  * Pie de resumen (filas ya filtradas en cliente).
@@ -181,17 +171,17 @@ export default function TablaTesoreriaCajas({
       <div className="contenedor-tabla-gestion contenedor-tabla-gestion--pie-fijo flex min-h-0 flex-1 flex-col overflow-hidden rounded-md border border-border bg-card">
         <div className="contenedor-tabla-gestion--pie-fijo-scroll">
           <Table variant="compact" scrollX={false} className="table-fixed w-full">
-            <ColgroupAnchos anchos={anchosColPct} />
+            <ColgroupAnchosPct anchos={anchosColPct} />
             <TableHeader>
               <TableRow className="hover:bg-transparent">
-                <TableHead className={CELL_MIN}>TIPO CAJA</TableHead>
-                <TableHead className={CELL_MIN}>ENTIDAD</TableHead>
-                <TableHead className={CELL_MIN}>SUCURSAL</TableHead>
-                <TableHead className={CELL_MIN}>TITULAR</TableHead>
-                <TableHead className={cn(TH_NUM, CELL_MIN)}>MONTO DISPONIBLE</TableHead>
-                <TableHead className={cn(TH_NUM, CELL_MIN)}>MONTO A ACREDITAR</TableHead>
+                <TableHead className={CELDA_MIN_CLASS}>TIPO CAJA</TableHead>
+                <TableHead className={CELDA_MIN_CLASS}>ENTIDAD</TableHead>
+                <TableHead className={CELDA_MIN_CLASS}>SUCURSAL</TableHead>
+                <TableHead className={CELDA_MIN_CLASS}>TITULAR</TableHead>
+                <TableHead className={cn(TH_NUM_DERECHA_CLASS, CELDA_MIN_CLASS)}>MONTO DISPONIBLE</TableHead>
+                <TableHead className={cn(TH_NUM_DERECHA_CLASS, CELDA_MIN_CLASS)}>MONTO A ACREDITAR</TableHead>
                 {mostrarAcciones ? (
-                  <TableHead className={cn("text-center tabla-bloque-secundario-head-divider", CELL_MIN)}>
+                  <TableHead className={cn("text-center tabla-bloque-secundario-head-divider", CELDA_MIN_CLASS)}>
                     ACCIONES
                   </TableHead>
                 ) : null}
@@ -203,29 +193,29 @@ export default function TablaTesoreriaCajas({
               ) : (
                 filas.map((f) => (
                   <TableRow key={f.id}>
-                    <TableCell className={cn("celda-datos whitespace-nowrap", CELL_MIN)}>
+                    <TableCell className={cn("celda-datos whitespace-nowrap", CELDA_MIN_CLASS)}>
                       {etiquetaTipoCajaEnPantalla(f.tipoCaja as TipoCajaTesoreria)}
                     </TableCell>
-                    <TableCell className={cn("celda-datos", CELL_MIN)} title={f.entidadNombre}>
+                    <TableCell className={cn("celda-datos", CELDA_MIN_CLASS)} title={f.entidadNombre}>
                       <span className="celda-destacado block truncate">{fmtCelda(f.entidadNombre)}</span>
                     </TableCell>
-                    <TableCell className={cn("celda-datos", CELL_MIN)} title={f.sucursalNombre || undefined}>
+                    <TableCell className={cn("celda-datos", CELDA_MIN_CLASS)} title={f.sucursalNombre || undefined}>
                       <span className="block truncate">{fmtCelda(f.sucursalNombre)}</span>
                     </TableCell>
-                    <TableCell className={cn("celda-datos", CELL_MIN)} title={f.titular}>
+                    <TableCell className={cn("celda-datos", CELDA_MIN_CLASS)} title={f.titular}>
                       <span className="block truncate">{f.titular}</span>
                     </TableCell>
-                    <TableCell className={cn(TD_NUM, "celda-destacado", CELL_MIN)}>
+                    <TableCell className={cn(TD_DATOS_DERECHA_CLASS, "celda-destacado", CELDA_MIN_CLASS)}>
                       ${fmtPrecio(f.montoDisponible)}
                     </TableCell>
-                    <TableCell className={cn(TD_NUM, CELL_MIN)}>
+                    <TableCell className={cn(TD_DATOS_DERECHA_CLASS, CELDA_MIN_CLASS)}>
                       ${fmtPrecio(f.montoAAcreditar)}
                     </TableCell>
                     {mostrarAcciones ? (
                       <TableCell
                         className={cn(
                           "celda-datos celda-datos--accion-relleno-fila tabla-bloque-secundario-cell-divider",
-                          CELL_MIN
+                          CELDA_MIN_CLASS
                         )}
                       >
                         <div className={cn(TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS, "flex-nowrap justify-center gap-1")}>

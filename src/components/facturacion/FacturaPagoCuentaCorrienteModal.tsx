@@ -4,10 +4,10 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Check } from "lucide-react";
 import { toast } from "sonner";
 import {
-  listarCatalogoCobroFacturaAction,
   listarVentasPendientesPagoCuentaCorrienteAction,
   registrarPagoCuentaCorrienteAction,
 } from "@/actions/factura";
+import { listarCatalogoCobroFacturaSiHaySucursal } from "@/lib/catalogoCobroFacturaClient";
 import { leerUsuarioSesion } from "@/lib/usuarioSesion";
 import SelectorPasosFormaPagoCobro from "@/components/facturacion/SelectorPasosFormaPagoCobro";
 import AppModal from "@/components/shared/AppModal";
@@ -126,15 +126,7 @@ export default function FacturaPagoCuentaCorrienteModal({
     const sucursalCodigo = leerUsuarioSesion()?.sucursalPorDefecto;
     void Promise.all([
       listarVentasPendientesPagoCuentaCorrienteAction({ clienteId }),
-      sucursalCodigo
-        ? listarCatalogoCobroFacturaAction({ sucursalCodigo })
-        : Promise.resolve({
-            ok: true as const,
-            data: {
-              pagos: [] as FinAnaCosFinaPagoItem[],
-              cuotas: [] as CobrosCuotaItem[],
-            },
-          }),
+      listarCatalogoCobroFacturaSiHaySucursal(sucursalCodigo),
     ]).then(([ventasRes, catRes]) => {
       if (cancelled) return;
       setLoading(false);

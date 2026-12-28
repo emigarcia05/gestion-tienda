@@ -21,6 +21,7 @@ import {
   actualizarCobroPorSucursalAction,
   crearCobroPorSucursalAction,
 } from "@/actions/cobrosPorSucursal";
+import { MODAL_SECCION_TITULO_CLASS } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 import type {
   CobrosPorSucursalCajaOption,
@@ -363,7 +364,7 @@ export default function CrearEditarCobroModal({
           />
 
           <section className="modal-seccion-formulario">
-            <p className="text-center text-sm font-semibold uppercase tracking-wide text-foreground">
+            <p className={MODAL_SECCION_TITULO_CLASS}>
               SEGUIMIENTO FISCAL
             </p>
             <ModalSiNoChoice

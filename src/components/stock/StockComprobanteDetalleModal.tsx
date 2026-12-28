@@ -1,5 +1,7 @@
 "use client";
 
+import { TD_DATOS_DERECHA_CLASS } from "@/lib/ui-classes";
+
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import type { StockComprobanteDetalle } from "@/actions/stockMovimientos";
@@ -173,7 +175,7 @@ export default function StockComprobanteDetalleModal({
                         <TableCell className="celda-datos">
                           {fmtCelda(linea.sucursalCodigo)}
                         </TableCell>
-                        <TableCell className="celda-datos text-right tabular-nums">
+                        <TableCell className={TD_DATOS_DERECHA_CLASS}>
                           {fmtCantidad(linea.cantidad)}
                         </TableCell>
                       </TableRow>

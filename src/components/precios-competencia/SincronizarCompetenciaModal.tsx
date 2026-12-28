@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { RefreshCw, Search } from "lucide-react";
 import AppModal from "@/components/shared/AppModal";
+import ColgroupAnchosPct from "@/components/shared/ColgroupAnchosPct";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -16,7 +17,7 @@ import {
 import { Dialog } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { useCompetenciaSyncStatusPoll } from "@/hooks/useCompetenciaSyncStatusPoll";
-import { listCompetenciasAction } from "@/actions/competenciaPrecios";
+import { useListaCompetencias } from "@/hooks/useListaCompetencias";
 import type { CompetenciaParaCliente } from "@/services/competencia.service";
 import { matchByMultiTerm } from "@/lib/busqueda";
 import { textoDiasSinActividadCompetencia } from "@/lib/competenciaUltimaComparacion";
@@ -39,29 +40,10 @@ export default function SincronizarCompetenciaModal({
   onOpenChange,
   onCompletado,
 }: Props) {
-  const [lista, setLista] = useState<CompetenciaParaCliente[]>([]);
-  const [loadingLista, setLoadingLista] = useState(false);
-  const [busqueda, setBusqueda] = useState("");
+  const { lista, loading: loadingLista, busqueda, setBusqueda, cargar } = useListaCompetencias(open);
   const [syncing, setSyncing] = useState(false);
   const [syncingCompetenciaId, setSyncingCompetenciaId] = useState<string | null>(null);
   const { processed, total } = useCompetenciaSyncStatusPoll(syncing);
-
-  const cargar = useCallback(async () => {
-    setLoadingLista(true);
-    try {
-      const rows = await listCompetenciasAction();
-      setLista(rows);
-    } finally {
-      setLoadingLista(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (open) {
-      setBusqueda("");
-      void cargar();
-    }
-  }, [open, cargar]);
 
   useEffect(() => {
     if (!open) return;
@@ -196,11 +178,7 @@ export default function SincronizarCompetenciaModal({
           ) : (
             <div className="max-h-[50vh] overflow-y-auto rounded-md border border-border">
               <Table variant="compact" scrollX={false} className="w-full">
-                <colgroup>
-                  {COL_WIDTHS.map((pct, i) => (
-                    <col key={i} style={{ width: `${pct}%` }} />
-                  ))}
-                </colgroup>
+                <ColgroupAnchosPct anchos={COL_WIDTHS} />
                 <TableHeader>
                   <TableRow className="hover:bg-transparent">
                     <TableHead>COMPETIDOR</TableHead>

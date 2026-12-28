@@ -1,12 +1,12 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-import { GP_ROUTES } from "@/lib/gestionProductosRoutes";
 import type {
   ProdIaDisenoCatalogoKind,
   ProdIaDisenoCatalogoNombreItem,
 } from "@/lib/prodIaDisenoCatalogos";
 import { requireAsistenteIaLectura, requireEditorAsistenteIa } from "@/lib/actionGates";
+import { firstZodFlattenErrorMessage } from "@/lib/actionResult";
+import { revalidateAsistenteIa } from "@/lib/revalidateAsistenteIa";
 import type { ActionResult } from "@/lib/types";
 import {
   crearProdIaDisenoCatalogoNombreSchema,
@@ -19,22 +19,6 @@ import {
   eliminarProdIaDisenoCatalogoNombre,
   listarProdIaDisenoCatalogoNombre,
 } from "@/services/prodIaDisenoCatalogos.service";
-
-function firstZodErrorMessage(error: {
-  flatten: () => { fieldErrors: Record<string, string[] | undefined>; formErrors: string[] };
-}): string {
-  const flattened = error.flatten();
-  return (
-    [...Object.values(flattened.fieldErrors).flat(), ...flattened.formErrors][0] ??
-    "Datos inválidos."
-  );
-}
-
-function revalidateAsistenteIa(): void {
-  revalidatePath(GP_ROUTES.asistenteIa.buscarColorImagen);
-}
-
-
 
 function isKind(v: unknown): v is ProdIaDisenoCatalogoKind {
   return (
@@ -77,7 +61,7 @@ export async function crearProdIaDisenoCatalogoNombreAction(
   }
   const parsed = crearProdIaDisenoCatalogoNombreSchema.safeParse(raw);
   if (!parsed.success) {
-    return { ok: false, error: firstZodErrorMessage(parsed.error) };
+    return { ok: false, error: firstZodFlattenErrorMessage(parsed.error) };
   }
   const res = await crearProdIaDisenoCatalogoNombre(kind, parsed.data);
   if (!res.success) return { ok: false, error: res.error };
@@ -96,7 +80,7 @@ export async function editarProdIaDisenoCatalogoNombreAction(
   }
   const parsed = editarProdIaDisenoCatalogoNombreSchema.safeParse(raw);
   if (!parsed.success) {
-    return { ok: false, error: firstZodErrorMessage(parsed.error) };
+    return { ok: false, error: firstZodFlattenErrorMessage(parsed.error) };
   }
   const res = await editarProdIaDisenoCatalogoNombre(kind, parsed.data);
   if (!res.success) return { ok: false, error: res.error };
@@ -115,7 +99,7 @@ export async function eliminarProdIaDisenoCatalogoNombreAction(
   }
   const parsed = eliminarProdIaDisenoCatalogoNombreSchema.safeParse(raw);
   if (!parsed.success) {
-    return { ok: false, error: firstZodErrorMessage(parsed.error) };
+    return { ok: false, error: firstZodFlattenErrorMessage(parsed.error) };
   }
   const res = await eliminarProdIaDisenoCatalogoNombre(kind, parsed.data.id);
   if (!res.success) return { ok: false, error: res.error };

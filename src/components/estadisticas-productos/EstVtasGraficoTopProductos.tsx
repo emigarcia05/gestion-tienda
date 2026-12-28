@@ -11,12 +11,8 @@ import {
 } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import type { EstVtasBarraProducto } from "@/lib/estVtasTypes";
-import {
-  fmtCantidadEstadistica,
-  fmtIngresosEstadistica,
-  fmtPctMcProyeccion,
-  fmtPctParticipacion,
-} from "@/lib/format";
+import { textoValorEstadistica } from "@/lib/estVtasGrafico";
+import { fmtPctParticipacion } from "@/lib/format";
 
 interface Props {
   filas: EstVtasBarraProducto[];
@@ -36,12 +32,6 @@ interface Props {
   /** Vacío cuando no hay pesos de la base. Si falta, usa el de ingresos. */
   mensajeSinCargadas?: string;
   className?: string;
-}
-
-function fmtTo(n: number, enPesos: boolean, enPorcentaje: boolean): string {
-  if (enPorcentaje) return fmtPctMcProyeccion(n);
-  if (enPesos) return fmtIngresosEstadistica(n);
-  return fmtCantidadEstadistica(n);
 }
 
 /**
@@ -180,11 +170,11 @@ export default function EstVtasGraficoTopProductos({
                         )}
                       </TableCell>
                       <TableCell className="celda-datos text-center text-[11px] tabular-nums !py-1">
-                        {fmtTo(f.totalPeriodo, enPesos, enPorcentaje)}
+                        {textoValorEstadistica(f.totalPeriodo, enPesos, enPorcentaje)}
                       </TableCell>
                       {enPorcentaje ? null : (
                         <TableCell className="celda-datos text-center text-[11px] tabular-nums !py-1">
-                          {fmtTo(f.promedioMensual, enPesos, false)}
+                          {textoValorEstadistica(f.promedioMensual, enPesos, false)}
                         </TableCell>
                       )}
                       {enPorcentaje ? null : (

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireEditorFinanzas } from "@/lib/actionGates";
+import { firstZodErrorMessage } from "@/lib/actionResult";
 import { APP_ROUTES } from "@/lib/appRoutes";
 import { revalidatePedidoUrgenteTrasCambioIvaSaldo } from "@/lib/revalidatePedidoUrgenteTrasCambioIvaSaldo";
 import { getIdPersonalSesion } from "@/lib/sesion";
@@ -35,7 +36,7 @@ export async function guardarRelacionObjetivoBalIvaAction(
   if (gate) return gate;
   const parsed = guardarRelacionObjetivoBalIvaSchema.safeParse(raw);
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Datos inválidos." };
+    return { ok: false, error: firstZodErrorMessage(parsed.error) };
   }
   try {
     const res = await guardarRelacionObjetivoBalIva(parsed.data);
@@ -53,7 +54,7 @@ export async function ajustarSaldoBalIvaAction(raw: unknown): Promise<ActionResu
   if (gate) return gate;
   const parsed = ajustarSaldoBalIvaSchema.safeParse(raw);
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Datos inválidos." };
+    return { ok: false, error: firstZodErrorMessage(parsed.error) };
   }
   try {
     const res = await ajustarSaldoBalIva(parsed.data);
@@ -73,7 +74,7 @@ export async function registrarPagoIvaArcaAction(raw: unknown): Promise<ActionRe
   if (personalId == null) return { ok: false, error: "No hay usuario de sesión." };
   const parsed = registrarPagoIvaArcaSchema.safeParse(raw);
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Datos inválidos." };
+    return { ok: false, error: firstZodErrorMessage(parsed.error) };
   }
   try {
     const res = await registrarPagoIvaArca({ ...parsed.data, personalId });

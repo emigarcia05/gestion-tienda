@@ -1,8 +1,11 @@
 import { cantidadDesdePrisma, redondearCantidadUnDecimal } from "@/lib/cantidadUnDecimal";
 import { esFacturaTipo, esFacturaTipoNotaCredito } from "@/lib/factura";
+import type { SucursalEstOption } from "@/lib/estPorProdTypes";
 import type { EstVtasProductoItem, EstVtasVentaItem } from "@/lib/estVtasTypes";
-import { prismaDateOnlyFromIsoYmd } from "@/lib/fechaArgentina";
+import { partesFechaUtcDateOnly, prismaDateOnlyFromIsoYmd } from "@/lib/fechaArgentina";
+import { redondear2 } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
+import { listarSucursalesParaEstPorProd } from "@/services/estPorProd.service";
 import {
   nombresCatalogoProdPropio,
   SELECT_NOMBRES_CATALOGO_PROD_PROPIO,
@@ -11,6 +14,7 @@ import {
   mapaSucursalIdPorCodigo,
   SELECT_SUCURSAL_VENTA,
   sucursalIdDeVenta,
+  TIPOS_VENTA,
   VENTAS_MENSUALES_DESDE_ISO,
 } from "@/services/ventasMensuales.service";
 
@@ -110,13 +114,6 @@ export async function listarProductosEstVtas(): Promise<EstVtasProductoItem[]> {
   }
 }
 
-const TIPOS_VENTA = [
-  "factura_fiscal",
-  "factura_no_fiscal",
-  "nota_credito_fiscal",
-  "nota_credito_no_fiscal",
-] as const;
-
 /** Ingreso sin IVA de la línea. El precio cobrado incluye IVA cuando la alícuota es mayor que 0. */
 function ingresoSinIvaLinea(importe: number, alicuotaIva: number): number {
   if (!(alicuotaIva > 0)) return importe;
@@ -185,11 +182,7 @@ export async function listarVentasEstVtas(): Promise<EstVtasVentaItem[]> {
       if (!sucursalId) continue;
       const signo = esFacturaTipoNotaCredito(row.tipoComprobante) ? -1 : 1;
       const cotizacion = Number(row.cotizacion);
-      const anio = row.fecha.getUTCFullYear();
-      const mes = row.fecha.getUTCMonth() + 1;
-      const dia = row.fecha.getUTCDate();
-      const diaUtc = row.fecha.getUTCDay();
-      const diaSemana = diaUtc === 0 ? 7 : diaUtc;
+      const { anio, mes, dia, diaSemana } = partesFechaUtcDateOnly(row.fecha);
       const codigos = new Set<string>();
       for (const item of row.items) {
         const codTienda = item.codTienda.trim();
@@ -231,10 +224,8 @@ export async function listarVentasEstVtas(): Promise<EstVtasVentaItem[]> {
       .map(([clave, fila]) => ({
         ...fila,
         vtasEnUn: redondearCantidadUnDecimal(fila.vtasEnUn),
-        vtasEnPesos: Math.round((fila.vtasEnPesos ?? 0) * 100) / 100,
-        vtasEnMc:
-          Math.round(((sinIvaPorClave.get(clave) ?? 0) - (costoPorClave.get(clave) ?? 0)) * 100) /
-          100,
+        vtasEnPesos: redondear2(fila.vtasEnPesos ?? 0),
+        vtasEnMc: redondear2((sinIvaPorClave.get(clave) ?? 0) - (costoPorClave.get(clave) ?? 0)),
       }))
       .filter(
         (fila) => fila.vtasEnUn !== 0 || (fila.vtasEnPesos ?? 0) !== 0 || (fila.vtasEnMc ?? 0) !== 0
@@ -243,4 +234,18 @@ export async function listarVentasEstVtas(): Promise<EstVtasVentaItem[]> {
     console.error("[estVtas.service] listarVentasEstVtas:", e);
     return [];
   }
+}
+
+/** Productos, ventas y sucursales de Vtas por Prod. y de Vtas & Proyecciones. */
+export async function cargarDatosPantallaEstVtas(): Promise<{
+  filas: EstVtasProductoItem[];
+  ventas: EstVtasVentaItem[];
+  sucursales: SucursalEstOption[];
+}> {
+  const [filas, ventas, sucursales] = await Promise.all([
+    listarProductosEstVtas(),
+    listarVentasEstVtas(),
+    listarSucursalesParaEstPorProd(),
+  ]);
+  return { filas, ventas, sucursales };
 }

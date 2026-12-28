@@ -17,6 +17,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
+import ColgroupAnchosPct from "@/components/shared/ColgroupAnchosPct";
 import { Input } from "@/components/ui/input";
 import { Check, Loader2 } from "lucide-react";
 import {
@@ -178,15 +179,6 @@ type ModalTablaConFiltrosProps<T> =
 
 type ModalTablaContentProps = VariantProps<typeof modalTablaContentVariants>;
 
-function ModalTablaColGroup({ widthsPct }: { widthsPct: readonly number[] }) {
-  return (
-    <colgroup>
-      {widthsPct.map((pct, i) => (
-        <col key={i} style={{ width: `${pct}%` }} />
-      ))}
-    </colgroup>
-  );
-}
 
 /**
  * Modal reutilizable: título + filtros + tabla.
@@ -477,7 +469,7 @@ export default function ModalTablaConFiltros<T>({
                   <div className="shrink-0 overflow-hidden">
                     <Table variant="compact" className="table-fixed w-full">
                       {tableColumnWidthsPct ? (
-                        <ModalTablaColGroup widthsPct={tableColumnWidthsPct} />
+                        <ColgroupAnchosPct anchos={tableColumnWidthsPct} />
                       ) : null}
                       <TableHeader>
                         <TableRow className="hover:bg-transparent border-b-0">
@@ -517,7 +509,7 @@ export default function ModalTablaConFiltros<T>({
                   <div className="shrink-0 overflow-hidden">
                     <Table variant="compact" className="table-fixed w-full">
                       {tableColumnWidthsPct ? (
-                        <ModalTablaColGroup widthsPct={tableColumnWidthsPct} />
+                        <ColgroupAnchosPct anchos={tableColumnWidthsPct} />
                       ) : null}
                       <TableHeader>
                         <TableRow className="hover:bg-transparent border-b-0">
@@ -549,7 +541,7 @@ export default function ModalTablaConFiltros<T>({
                   <div className="shrink-0 overflow-hidden">
                     <Table variant="compact" className="table-fixed w-full">
                       {tableColumnWidthsPct ? (
-                        <ModalTablaColGroup widthsPct={tableColumnWidthsPct} />
+                        <ColgroupAnchosPct anchos={tableColumnWidthsPct} />
                       ) : null}
                       <TableHeader>
                         <TableRow className="hover:bg-transparent border-b-0">
@@ -572,7 +564,7 @@ export default function ModalTablaConFiltros<T>({
                   <div className="flex-1 min-h-0 overflow-y-auto border-b border-border">
                     <Table variant="compact" className="table-fixed w-full">
                       {tableColumnWidthsPct ? (
-                        <ModalTablaColGroup widthsPct={tableColumnWidthsPct} />
+                        <ColgroupAnchosPct anchos={tableColumnWidthsPct} />
                       ) : null}
                       <TableBody>
                         {rows.map((row) => {

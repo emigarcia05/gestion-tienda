@@ -31,6 +31,8 @@ import {
 } from "@/components/ui/table";
 import { type MapeoColumnasListaPrecios } from "@/lib/parsearImport";
 import { parsearCSVCrudo } from "@/lib/parsearImport";
+import { fmtCotizacionUsd } from "@/lib/format";
+import { etiquetaProveedorConPrefijo } from "@/lib/proveedorEtiqueta";
 import { cn } from "@/lib/utils";
 import { BADGE_SUCCESS_TINT_CLASS } from "@/lib/ui-classes";
 import ModalSiNoChoice from "@/components/shared/ModalSiNoChoice";
@@ -237,7 +239,7 @@ export default function ImportarListaPreciosModal({ proveedores, cotizacionUsd }
                   <SelectItem value={SELECT_NONE}>SELECCIONAR PROVEEDOR...</SelectItem>
                   {proveedores.map((p) => (
                     <SelectItem key={p.id} value={p.id}>
-                      [{p.prefijo}] {p.nombre}
+                      {etiquetaProveedorConPrefijo(p.prefijo, p.nombre)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -306,10 +308,7 @@ export default function ImportarListaPreciosModal({ proveedores, cotizacionUsd }
                     Se aplicará la cotización global vigente:{" "}
                     <strong className="text-foreground tabular-nums">
                       ${" "}
-                      {cotizacionUsd.toLocaleString("es-AR", {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 4,
-                      })}
+                      {fmtCotizacionUsd(cotizacionUsd)}
                     </strong>
                     . Editá el valor en <strong className="text-foreground">Cotiz. US$</strong> en
                     la barra de acciones.

@@ -129,10 +129,10 @@ export async function getControlStock(
   }
 
   try {
+    const sucursalId = await obtenerSucursalIdPorCodigo(sucursal);
     if (soloNegativo) {
-      const sucursalParaSaldo = await obtenerSucursalIdPorCodigo(sucursal);
-      if (!sucursalParaSaldo) return emptyControlStock;
-      codsNegativos = await listarCodItemsSaldoNegativo(sucursalParaSaldo);
+      if (!sucursalId) return emptyControlStock;
+      codsNegativos = await listarCodItemsSaldoNegativo(sucursalId);
     }
 
     const whereItems: Prisma.ProdPropioWhereInput =
@@ -158,7 +158,6 @@ export async function getControlStock(
       listarNombresColoresProdPropios({ AND: baseWhere("color") }),
     ]);
 
-    const sucursalId = await obtenerSucursalIdPorCodigo(sucursal);
     const saldos = sucursalId
       ? await buildMapSaldoStockPorSucursal(
           rows.map((r) => r.codTienda),

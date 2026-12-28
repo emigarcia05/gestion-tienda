@@ -8,11 +8,7 @@ import { PAGE_SIZE, skipForPagina, totalPaginasFromTotal } from "@/lib/paginatio
 import { bultoProdTiendaValido } from "@/services/tiendaBultos.service";
 import { buildMapCantAPedirAFabricaPorProveedor } from "@/services/pedidosEnvio.service";
 import { getIdDepositoPorSucursalCodigo } from "@/services/prodTiendaStock.service";
-import {
-  nombresCatalogoProdPropio,
-  SELECT_NOMBRES_CATALOGO_PROD_PROPIO,
-  whereCatalogoProdPropio,
-} from "@/services/prodPropiosCatalogos.service";
+import { whereCatalogoProdPropio } from "@/services/prodPropiosCatalogos.service";
 import {
   buildMapSaldoStockItemsSucursales,
   claveSaldoStock,
@@ -250,6 +246,12 @@ async function opcionesCampoTienda(
       : campo === "rubro"
         ? { idRubro: { not: null } }
         : { idSubRubro: { not: null } };
+  const selectNombreCatalogo =
+    campo === "marca"
+      ? { marcaRelation: { select: { nombre: true } } }
+      : campo === "rubro"
+        ? { rubroRelation: { select: { nombre: true } } }
+        : { subRubroRelation: { select: { nombre: true } } };
   const rows = await prisma.listaPrecioProveedor.findMany({
     where: {
       AND: [
@@ -259,12 +261,17 @@ async function opcionesCampoTienda(
       ],
     },
     select: {
-      prodTienda: { select: SELECT_NOMBRES_CATALOGO_PROD_PROPIO },
+      prodTienda: { select: selectNombreCatalogo },
     },
   });
   const set = new Set<string>();
   for (const r of rows) {
-    const v = r.prodTienda ? nombresCatalogoProdPropio(r.prodTienda)[campo]?.trim() : null;
+    const v =
+      campo === "marca"
+        ? r.prodTienda?.marcaRelation?.nombre?.trim()
+        : campo === "rubro"
+          ? r.prodTienda?.rubroRelation?.nombre?.trim()
+          : r.prodTienda?.subRubroRelation?.nombre?.trim();
     if (v) set.add(v);
   }
   return [...set].sort((a, b) => a.localeCompare(b, "es"));

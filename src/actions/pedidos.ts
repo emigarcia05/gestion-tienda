@@ -20,14 +20,16 @@ import {
   upsertPedidoTintometricoItems,
   deletePedidoTintometricoItem,
   limpiarPedidoMercaderiaTrasGenerarPdf,
+  obtenerIdSucursalPorCodigo,
   setOmitirReposicionPedido,
   sucursalPedidoHabilitada,
 } from "@/services/pedidosEnvio.service";
 import { crearPedidoHistoriaSnapshot } from "@/services/pedidosHistoria.service";
 import { generarPdfPedido } from "@/lib/generarPdfPedido";
 import { formatDdMmHhMmArgentina } from "@/lib/fechaArgentina";
-import { prisma } from "@/lib/prisma";
 import type { ActionResult } from "@/lib/types";
+import { firstZodFlattenErrorMessage } from "@/lib/actionResult";
+import { sanitizeFilenamePart } from "@/lib/sanitizeFilenamePart";
 import { PAGE_SIZE } from "@/lib/pagination";
 import { revalidatePedidosMercaderiaListados } from "@/lib/revalidatePedidosMercaderia";
 import {
@@ -470,11 +472,13 @@ export async function generarPdfEnviarPedidoAction(raw: unknown): Promise<
   }
   const parsedParams = generarPdfEnviarPedidoSchema.safeParse(raw);
   if (!parsedParams.success) {
-    const flat = parsedParams.error.flatten();
-    const msg =
-      [...Object.values(flat.fieldErrors).flat(), ...flat.formErrors][0] ??
-      "Seleccioná proveedor, sucursal y al menos un tipo de pedido.";
-    return { ok: false, error: msg };
+    return {
+      ok: false,
+      error: firstZodFlattenErrorMessage(
+        parsedParams.error,
+        "Seleccioná proveedor, sucursal y al menos un tipo de pedido."
+      ),
+    };
   }
   const {
     proveedorId,
@@ -489,17 +493,9 @@ export async function generarPdfEnviarPedidoAction(raw: unknown): Promise<
     return { ok: false, error: "La sucursal no está habilitada para pedidos." };
   }
 
-  function sanitizeFilenamePart(s: string): string {
-    // Reemplaza caracteres no válidos para nombres de archivo (Windows y, por compatibilidad, también para WhatsApp).
-    return s.replace(/[<>:"/\\|?*\u0000-\u001F]/g, "_").trim();
-  }
-
   try {
-    const sucursalRow = await prisma.sucursal.findUnique({
-      where: { codigo: sucursalValida },
-      select: { id: true },
-    });
-    if (!sucursalRow) {
+    const sucursalId = await obtenerIdSucursalPorCodigo(sucursalValida);
+    if (!sucursalId) {
       return { ok: false, error: "Sucursal no encontrada." };
     }
 
@@ -618,7 +614,7 @@ export async function generarPdfEnviarPedidoAction(raw: unknown): Promise<
 
     // Solo ítems del proveedor del PDF (no borrar URGENTE/TINTOMÉTRICO de otros proveedores).
     await limpiarPedidoMercaderiaTrasGenerarPdf({
-      sucursalId: sucursalRow.id,
+      sucursalId,
       proveedorId: proveedorId.trim(),
       tipos,
     });

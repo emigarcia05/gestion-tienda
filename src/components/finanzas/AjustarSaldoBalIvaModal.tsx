@@ -18,13 +18,8 @@ import {
 } from "@/components/ui/select";
 import { fmtCx } from "@/lib/balCxMercVend";
 import { saldoAcumuladoAlCierreMes } from "@/lib/balIva";
-import { etiquetaMesEstPorProd } from "@/lib/estPorProdPeriodo";
+import { MESES_FILTRO_EST_POR_PROD } from "@/lib/estPorProdPeriodo";
 import { montoArSignedNormalizedStringToCents } from "@/lib/montoArMask";
-
-const MESES = Array.from({ length: 12 }, (_, i) => {
-  const mes = i + 1;
-  return { value: String(mes), label: etiquetaMesEstPorProd(mes).toLocaleUpperCase("es-AR") };
-});
 
 type GuardarAjusteSaldo = (input: {
   mes: number;
@@ -115,7 +110,7 @@ export default function AjustarSaldoBalIvaModal({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent position="popper" className="select-content-filtro z-[90] max-h-60">
-                {MESES.map((opcion) => (
+                {MESES_FILTRO_EST_POR_PROD.map((opcion) => (
                   <SelectItem key={opcion.value} value={opcion.value}>
                     {opcion.label}
                   </SelectItem>

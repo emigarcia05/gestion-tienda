@@ -3,12 +3,7 @@ import MarketingObjetivosPageClient from "@/components/marketing/MarketingObjeti
 import { GP_ROUTES } from "@/lib/gestionProductosRoutes";
 import { PERMISOS, puede } from "@/lib/permisos";
 import { getRol } from "@/lib/sesion";
-import {
-  listarMktPublicacionContenidos,
-  listarMktPublicacionRedes,
-} from "@/services/mktPublicacionesCatalogo.service";
-import { listarMktIdeasJerarquia } from "@/services/mktPublicacionesIdeas.service";
-import { listarMktPublicacionObjs } from "@/services/mktPublicacionesObj.service";
+import { cargarCatalogosPublicacionesMarketing } from "@/services/mktPublicacionesCatalogo.service";
 
 export const dynamic = "force-dynamic";
 
@@ -19,21 +14,19 @@ export default async function MarketingObjetivosPublicacionesPage() {
   }
 
   const esEditor = rol === "editor";
-  const [redes, contenidos, seccionesIdeas, objetivosIniciales] = await Promise.all([
-    listarMktPublicacionRedes(),
-    listarMktPublicacionContenidos(),
-    listarMktIdeasJerarquia(),
-    listarMktPublicacionObjs(),
-  ]);
+  const catalogos = await cargarCatalogosPublicacionesMarketing();
 
-  const secciones = seccionesIdeas.map((s) => ({ id: s.id, nombre: s.nombre }));
+  const secciones = catalogos.seccionesIdeas.map((s) => ({
+    id: s.id,
+    nombre: s.nombre,
+  }));
 
   return (
     <div className="area-page-shell">
       <MarketingObjetivosPageClient
-        objetivosIniciales={objetivosIniciales}
-        redes={redes}
-        contenidos={contenidos}
+        objetivosIniciales={catalogos.objetivos}
+        redes={catalogos.redes}
+        contenidos={catalogos.contenidos}
         secciones={secciones}
         esEditor={esEditor}
       />

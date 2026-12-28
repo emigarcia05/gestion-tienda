@@ -26,11 +26,7 @@ import {
   EVENTO_USUARIO_SESION,
   leerUsuarioSesion,
 } from "@/lib/usuarioSesion";
-
-const SUCURSALES: { value: Sucursal; label: string }[] = [
-  { value: "guaymallen", label: "GUAYMALLÉN" },
-  { value: "maipu", label: "MAIPÚ" },
-];
+import { SUCURSALES_PREFERIDAS } from "@/lib/sucursalPreferida";
 
 export type FiltrosTransfDepositosCambio = {
   origen: Sucursal | null;
@@ -299,7 +295,7 @@ export default function FiltrosTransfDepositos({
                   align="start"
                   className="select-content-filtro"
                 >
-                  {SUCURSALES.filter((s) => s.value !== destinoActual).map(
+                  {SUCURSALES_PREFERIDAS.filter((s) => s.value !== destinoActual).map(
                     (s) => (
                       <SelectItem key={s.value} value={s.value}>
                         {s.label}
@@ -335,7 +331,7 @@ export default function FiltrosTransfDepositos({
                   align="start"
                   className="select-content-filtro"
                 >
-                  {SUCURSALES.filter((s) => s.value !== origenActual).map(
+                  {SUCURSALES_PREFERIDAS.filter((s) => s.value !== origenActual).map(
                     (s) => (
                       <SelectItem key={s.value} value={s.value}>
                         {s.label}

@@ -13,7 +13,12 @@ import ModalMicroLabel from "@/components/shared/ModalMicroLabel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatInstanteDdMmYyHhMmArgentina } from "@/lib/fechaArgentina";
-import { CALLOUT_WARNING_CLASS } from "@/lib/ui-classes";
+import {
+  CALLOUT_WARNING_CLASS,
+  CHAT_DOS_COLUMNAS_GRID_CLASS,
+  CHAT_PANEL_CLASS,
+  CHAT_PANEL_TITULO_CLASS,
+} from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 import { claveChatWhatsapp } from "@/lib/whatsapp/telefono";
 import type { WhatsappPruebaChatItem, WhatsappPruebaMensajeItem } from "@/lib/whatsapp/tipos";
@@ -187,9 +192,9 @@ export default function WhatsappPruebaPageClient() {
 
   return (
     <ClassicFilteredTableLayout title="Administrador" subtitle="Prueba" contentWidth="full">
-      <div className="grid min-h-0 flex-1 grid-cols-[20rem_minmax(0,1fr)] gap-4">
-        <section className="flex min-h-0 flex-col overflow-hidden rounded-lg border border-border bg-card">
-          <h2 className="shrink-0 bg-sidebar px-4 py-3 text-sm font-semibold uppercase tracking-tight text-sidebar-foreground">
+      <div className={CHAT_DOS_COLUMNAS_GRID_CLASS}>
+        <section className={CHAT_PANEL_CLASS}>
+          <h2 className={CHAT_PANEL_TITULO_CLASS}>
             Chats
           </h2>
           <form
@@ -273,8 +278,8 @@ export default function WhatsappPruebaPageClient() {
           </div>
         </section>
 
-        <section className="flex min-h-0 flex-col overflow-hidden rounded-lg border border-border bg-card">
-          <h2 className="shrink-0 bg-sidebar px-4 py-3 text-center text-sm font-semibold uppercase tracking-tight text-sidebar-foreground">
+        <section className={CHAT_PANEL_CLASS}>
+          <h2 className={cn(CHAT_PANEL_TITULO_CLASS, "text-center")}>
             {tituloChat ?? "Mensajes"}
           </h2>
           <div ref={hiloRef} className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-4">

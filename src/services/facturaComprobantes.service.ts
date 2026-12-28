@@ -51,6 +51,8 @@ import {
   efectoStockPorTipo,
   diasVencimientoPorSaldoPendiente,
   cobrosViolanPromoFormaPago,
+  decimalToNumber,
+  asEstado,
   esCobroNotaCreditoNombre,
   esFacturaTipo,
   esFacturaTipoFiscal,
@@ -112,7 +114,6 @@ import {
   coherenciaImpTotal,
   docNroAEnteroArca,
   esCuitValido,
-  esTipoComprobanteFiscal,
   formatoNroComprobante,
   ivaIdDesdeAlicuota,
   leyendaCondicionIvaEmisor,
@@ -263,15 +264,6 @@ function documentoReceptorPdf(
   return nro;
 }
 
-function decimalToNumber(value: Prisma.Decimal | number): number {
-  return Number(value);
-}
-
-function asEstado(raw: string): FacturaComprobanteEstado {
-  if (raw === "borrador" || raw === "autorizado" || raw === "rechazado") return raw;
-  return "borrador";
-}
-
 /** Sucursal (`sucursales.id`) a partir de `personal.sucursal_por_defecto` (código). */
 async function sucursalIdDesdeCodigo(
   codigo: string | null | undefined,
@@ -294,35 +286,56 @@ async function revertirImputacionesNotaCredito(
   const eliminadas = await eliminarImputacionesNotaCredito(notaCreditoId, tx);
   if (eliminadas.length === 0) return;
 
-  for (const { ventaId, montoPesos } of eliminadas) {
-    const venta = await tx.comprobanteVta.findUnique({
-      where: { id: ventaId },
-      select: {
-        impTotal: true,
-        impCobrado: true,
-        diasVencimiento: true,
-        clienteId: true,
+  const ventas = await tx.comprobanteVta.findMany({
+    where: { id: { in: [...new Set(eliminadas.map((e) => e.ventaId))] } },
+    select: {
+      id: true,
+      impTotal: true,
+      impCobrado: true,
+      diasVencimiento: true,
+      clienteId: true,
+    },
+  });
+  const ventaPorId = new Map(
+    ventas.map((venta) => [
+      venta.id,
+      {
+        impTotal: decimalToNumber(venta.impTotal),
+        impCobrado: decimalToNumber(venta.impCobrado),
+        diasVencimiento: venta.diasVencimiento,
+        clienteId: venta.clienteId,
       },
-    });
+    ])
+  );
+  const clienteIds = [
+    ...new Set(
+      ventas.flatMap((venta) => (venta.clienteId ? [venta.clienteId] : []))
+    ),
+  ];
+  const clientes =
+    clienteIds.length === 0
+      ? []
+      : await tx.cliente.findMany({
+          where: { id: { in: clienteIds } },
+          select: { id: true, ctaCorrientePlazo: true },
+        });
+  const plazoPorClienteId = new Map(
+    clientes.map((cli) => [cli.id, cli.ctaCorrientePlazo])
+  );
+  for (const { ventaId, montoPesos } of eliminadas) {
+    const venta = ventaPorId.get(ventaId);
     if (!venta) continue;
     const restar = roundArs2(montoPesos);
-    const siguienteImpCobrado = roundArs2(
-      Math.max(0, decimalToNumber(venta.impCobrado) - restar)
-    );
-    const impTotal = decimalToNumber(venta.impTotal);
+    const siguienteImpCobrado = roundArs2(Math.max(0, venta.impCobrado - restar));
+    const impTotal = venta.impTotal;
     const siguienteSaldo = saldoPendienteTrasCobro(impTotal, siguienteImpCobrado);
     let diasVencimiento = venta.diasVencimiento;
     if (siguienteSaldo <= 0) {
       diasVencimiento = null;
     } else if (diasVencimiento == null) {
-      let plazo: number | null = null;
-      if (venta.clienteId) {
-        const cli = await tx.cliente.findUnique({
-          where: { id: venta.clienteId },
-          select: { ctaCorrientePlazo: true },
-        });
-        plazo = cli?.ctaCorrientePlazo ?? null;
-      }
+      const plazo = venta.clienteId
+        ? (plazoPorClienteId.get(venta.clienteId) ?? null)
+        : null;
       diasVencimiento = diasVencimientoPorSaldoPendiente({
         esVenta: true,
         impTotal,
@@ -333,6 +346,11 @@ async function revertirImputacionesNotaCredito(
     await tx.comprobanteVta.update({
       where: { id: ventaId },
       data: { impCobrado: siguienteImpCobrado, diasVencimiento },
+    });
+    ventaPorId.set(ventaId, {
+      ...venta,
+      impCobrado: siguienteImpCobrado,
+      diasVencimiento,
     });
   }
 }
@@ -439,13 +457,12 @@ async function resolverProyectoIdComprobante(args: {
     }
     return { success: true, data: null };
   }
-  const proyectos = await prisma.enviosDireccion.findMany({
-    where: { personaId: args.clienteId },
-    select: { id: true },
-    orderBy: { createdAt: "asc" },
-  });
   if (pedido) {
-    if (!proyectos.some((p) => p.id === pedido)) {
+    const proyecto = await prisma.enviosDireccion.findFirst({
+      where: { id: pedido, personaId: args.clienteId },
+      select: { id: true },
+    });
+    if (!proyecto) {
       return {
         success: false,
         error: "El proyecto no pertenece al cliente seleccionado.",
@@ -453,6 +470,12 @@ async function resolverProyectoIdComprobante(args: {
     }
     return { success: true, data: pedido };
   }
+  const proyectos = await prisma.enviosDireccion.findMany({
+    where: { personaId: args.clienteId },
+    select: { id: true },
+    orderBy: { createdAt: "asc" },
+    take: 2,
+  });
   if (proyectos.length === 1) {
     const unico = proyectos[0];
     return { success: true, data: unico ? unico.id : null };
@@ -701,7 +724,7 @@ async function estadoCobroPdfVenta(args: {
   try {
     const impTotal = decimalToNumber(args.impTotal);
     const impCobrado = decimalToNumber(args.impCobrado);
-    const pendiente = Math.max(0, Math.round((impTotal - impCobrado) * 100) / 100);
+    const pendiente = saldoPendienteTrasCobro(impTotal, impCobrado);
     if (pendiente <= 0.009) {
       const cobros = await listarCobrosDeComprobante(args.id);
       const usadas = [
@@ -729,8 +752,51 @@ export async function obtenerFacturaComprobantePdfDatos(
   try {
     const row = await prisma.comprobanteVta.findUnique({
       where: { id },
-      include: {
-        items: { orderBy: { orden: "asc" } },
+      select: {
+        id: true,
+        tipoComprobante: true,
+        fecha: true,
+        receptorNombre: true,
+        ptoVenta: true,
+        cbteNro: true,
+        comentarios: true,
+        descPct: true,
+        cae: true,
+        caeVto: true,
+        letra: true,
+        receptorDocTipo: true,
+        receptorDocNro: true,
+        receptorCondicionIva: true,
+        receptorDomicilio: true,
+        emisorCondicionIva: true,
+        impNeto: true,
+        impIva: true,
+        impTrib: true,
+        impTotal: true,
+        impCobrado: true,
+        moneda: true,
+        cotizacion: true,
+        estado: true,
+        descFormasPago: true,
+        formasPagoPdf: true,
+        mostrarFormasPago: true,
+        formatoPresupuesto: true,
+        items: {
+          orderBy: { orden: "asc" },
+          select: {
+            id: true,
+            codTienda: true,
+            descripcion: true,
+            cantidad: true,
+            px: true,
+            descuentoPct: true,
+            comentario: true,
+            codColor: true,
+            codColorIdMarca: true,
+            importe: true,
+            alicuotaIva: true,
+          },
+        },
         ptoVta: {
           select: {
             titular: true,
@@ -850,7 +916,30 @@ export async function obtenerBorradorDuplicarComprobante(
   try {
     const row = await prisma.comprobanteVta.findUnique({
       where: { id },
-      include: { items: { orderBy: { orden: "asc" } } },
+      select: {
+        tipoComprobante: true,
+        descPct: true,
+        clienteId: true,
+        comentarios: true,
+        receptorNombre: true,
+        proyectoId: true,
+        cbteAsocId: true,
+        formatoPresupuesto: true,
+        items: {
+          orderBy: { orden: "asc" },
+          select: {
+            id: true,
+            codTienda: true,
+            descripcion: true,
+            cantidad: true,
+            px: true,
+            descuentoPct: true,
+            comentario: true,
+            codColor: true,
+            codColorIdMarca: true,
+          },
+        },
+      },
     });
     if (!row) return { success: false, error: "El comprobante no existe." };
     const tipo: FacturaTipo = esFacturaTipo(row.tipoComprobante)
@@ -914,7 +1003,31 @@ export async function obtenerBorradorNotaCreditoComprobante(
   try {
     const row = await prisma.comprobanteVta.findUnique({
       where: { id },
-      include: { items: { orderBy: { orden: "asc" } } },
+      select: {
+        id: true,
+        tipoComprobante: true,
+        descPct: true,
+        clienteId: true,
+        comentarios: true,
+        receptorNombre: true,
+        proyectoId: true,
+        ptoVenta: true,
+        cbteNro: true,
+        items: {
+          orderBy: { orden: "asc" },
+          select: {
+            id: true,
+            codTienda: true,
+            descripcion: true,
+            cantidad: true,
+            px: true,
+            descuentoPct: true,
+            comentario: true,
+            codColor: true,
+            codColorIdMarca: true,
+          },
+        },
+      },
     });
     if (!row) return { success: false, error: "El comprobante no existe." };
     const tipoOrigen: FacturaTipo = esFacturaTipo(row.tipoComprobante)
@@ -1120,9 +1233,34 @@ export async function convertirComprobanteNoFiscalEnFiscal(input: {
       '"Para emitir Factura Fiscal" primero debe cargar un CUIT a este cliente';
     const row = await prisma.comprobanteVta.findUnique({
       where: { id: input.id },
-      include: {
-        items: { orderBy: { orden: "asc" } },
-        notasCredito: { select: { id: true }, take: 1 },
+      select: {
+        id: true,
+        tipoComprobante: true,
+        clienteId: true,
+        estado: true,
+        descPct: true,
+        receptorNombre: true,
+        proyectoId: true,
+        comentarios: true,
+        ptoVtaId: true,
+        receptorDocTipo: true,
+        receptorDocNro: true,
+        receptorCondicionIva: true,
+        cbteAsocId: true,
+        items: {
+          orderBy: { orden: "asc" },
+          select: {
+            codTienda: true,
+            descripcion: true,
+            cantidad: true,
+            px: true,
+            descuentoPct: true,
+            comentario: true,
+            codColor: true,
+            codColorIdMarca: true,
+            alicuotaIva: true,
+          },
+        },
       },
     });
     if (!row) return { success: false, error: "El comprobante no existe." };
@@ -1392,6 +1530,18 @@ async function persistirIntento(opts: {
   }
 }
 
+const COMPROBANTE_EMITIR_RESULTADO_SELECT = {
+  id: true,
+  tipoComprobante: true,
+  letra: true,
+  ptoVenta: true,
+  cbteNro: true,
+  cae: true,
+  caeVto: true,
+  resultado: true,
+  estado: true,
+} as const;
+
 function emitirResultadoDesdeRow(row: {
   id: string;
   tipoComprobante: string;
@@ -1598,7 +1748,6 @@ async function emitirFacturaComprobanteSegunTipo(
     const cliente = await prisma.cliente.findUnique({
       where: { id: clienteId },
       select: {
-        id: true,
         cuit: true,
         condicionIva: true,
         ctaCorrienteMontoMax: true,
@@ -1639,7 +1788,7 @@ async function emitirFacturaComprobanteSegunTipo(
     },
   });
 
-  const fiscal = esTipoComprobanteFiscal(input.tipo);
+  const fiscal = esFacturaTipoFiscal(input.tipo);
   const ptoRes = fiscal
     ? await ptoVtaFacturaDeSucursalPersonal(
         personal.sucursalPorDefecto,
@@ -1658,10 +1807,6 @@ async function emitirFacturaComprobanteSegunTipo(
     cbteNro: number | null;
     cae: string | null;
     fecha: Date;
-    receptorNombre: string;
-    receptorDocTipo: number | null;
-    receptorDocNro: string | null;
-    receptorCondicionIva: number | null;
     receptorDomicilio: string | null;
   } | null = null;
 
@@ -1675,10 +1820,6 @@ async function emitirFacturaComprobanteSegunTipo(
         cbteNro: true,
         cae: true,
         fecha: true,
-        receptorNombre: true,
-        receptorDocTipo: true,
-        receptorDocNro: true,
-        receptorCondicionIva: true,
         receptorDomicilio: true,
       },
     });
@@ -1812,6 +1953,7 @@ async function emitirFacturaComprobanteSegunTipo(
       const created = await prisma.$transaction(async (tx) => {
         const cbteNro = await siguienteNroInterno(pto.id, input.tipo, tx);
         const header = await tx.comprobanteVta.create({
+          select: COMPROBANTE_EMITIR_RESULTADO_SELECT,
           data: {
             tipoComprobante: input.tipo,
             cbteTipo: null,
@@ -1969,10 +2111,6 @@ async function emitirFiscal(args: {
     cbteNro: number | null;
     cae: string | null;
     fecha: Date;
-    receptorNombre: string;
-    receptorDocTipo: number | null;
-    receptorDocNro: string | null;
-    receptorCondicionIva: number | null;
   } | null;
   impCobrado: number;
   diasVencimiento: number | null;
@@ -2015,6 +2153,7 @@ async function emitirFiscal(args: {
       ptoVenta: args.pto.ptoVenta,
       cbteNro,
     },
+    select: COMPROBANTE_EMITIR_RESULTADO_SELECT,
   });
   if (existente?.cae) {
     const emitido = { success: true as const, data: emitirResultadoDesdeRow(existente) };
@@ -2034,6 +2173,7 @@ async function emitirFiscal(args: {
           resultado: consultado.data.resultado ?? "A",
           estado: "autorizado",
         },
+        select: COMPROBANTE_EMITIR_RESULTADO_SELECT,
       });
       const emitido = { success: true as const, data: emitirResultadoDesdeRow(updated) };
       return finalizarEmisionAutorizada(emitido, args.original?.id ?? null);
@@ -2088,6 +2228,7 @@ async function emitirFiscal(args: {
   try {
     const created = await prisma.$transaction(async (tx) => {
       const header = await tx.comprobanteVta.create({
+        select: COMPROBANTE_EMITIR_RESULTADO_SELECT,
         data: {
           tipoComprobante: args.input.tipo,
           cbteTipo: args.cbteTipo,
@@ -2182,6 +2323,7 @@ async function emitirFiscal(args: {
           resultado: consultado.data.resultado ?? "A",
           estado: "autorizado",
         },
+        select: COMPROBANTE_EMITIR_RESULTADO_SELECT,
       });
       await persistirIntento({
         comprobanteId: createdId,
@@ -2231,6 +2373,7 @@ async function emitirFiscal(args: {
       estado,
       cbteNro: data.cbteDesde || cbteNro,
     },
+    select: COMPROBANTE_EMITIR_RESULTADO_SELECT,
   });
   await persistirIntento({
     comprobanteId: createdId,
@@ -2534,17 +2677,31 @@ export async function registrarPagoCuentaCorriente(
       const baseFila: MovimientoCobroFacturaData = { ...base, chequeFechaAcreditacion: null, chequeId };
       let restantePesos = base.monto;
       let restanteAcreditado = base.montoAcreditado;
-      for (const fila of imputaciones) {
-        const row = await tx.comprobanteVta.findUnique({
-          where: { id: fila.id },
-          select: {
-            tipoComprobante: true,
-            estado: true,
-            impTotal: true,
-            impCobrado: true,
-            diasVencimiento: true,
+      const ventasImputar = await tx.comprobanteVta.findMany({
+        where: { id: { in: imputaciones.map((fila) => fila.id) } },
+        select: {
+          id: true,
+          tipoComprobante: true,
+          estado: true,
+          impTotal: true,
+          impCobrado: true,
+          diasVencimiento: true,
+        },
+      });
+      const ventaImputarPorId = new Map(
+        ventasImputar.map((venta) => [
+          venta.id,
+          {
+            tipoComprobante: venta.tipoComprobante,
+            estado: venta.estado,
+            impTotal: decimalToNumber(venta.impTotal),
+            impCobrado: decimalToNumber(venta.impCobrado),
+            diasVencimiento: venta.diasVencimiento,
           },
-        });
+        ])
+      );
+      for (const fila of imputaciones) {
+        const row = ventaImputarPorId.get(fila.id);
         if (!row) {
           throw new Error("venta-ausente");
         }
@@ -2554,8 +2711,8 @@ export async function registrarPagoCuentaCorriente(
         if (!esFacturaTipoVenta(tipo) || asEstado(row.estado) === "rechazado") {
           throw new Error("venta-invalida");
         }
-        const impTotal = decimalToNumber(row.impTotal);
-        const impCobrado = decimalToNumber(row.impCobrado);
+        const impTotal = row.impTotal;
+        const impCobrado = row.impCobrado;
         const saldo = saldoPendienteTrasCobro(impTotal, impCobrado);
         const montoFila = roundArs2(fila.asignado);
         if (montoFila > saldo) {
@@ -2604,6 +2761,11 @@ export async function registrarPagoCuentaCorriente(
           diasVencimiento: siguienteSaldo <= 0 ? null : row.diasVencimiento,
         },
       });
+        ventaImputarPorId.set(fila.id, {
+          ...row,
+          impCobrado: siguienteImpCobrado,
+          diasVencimiento: siguienteSaldo <= 0 ? null : row.diasVencimiento,
+        });
       }
       if (restantePesos > 0) {
         await persistirMovimientosCobroEnTx(
@@ -2718,6 +2880,26 @@ export async function asignarClienteCobroComoCobro(
           catMovimiento: "COBRO",
         },
         orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+        select: {
+          id: true,
+          monto: true,
+          montoAcreditado: true,
+          cajaId: true,
+          tipoMovimiento: true,
+          catMovimiento: true,
+          costoFinanciero: true,
+          fechaRegistro: true,
+          fechaAcreditacion: true,
+          observacion: true,
+          pagoId: true,
+          entidadId: true,
+          cuotaId: true,
+          metodoId: true,
+          cxFinId: true,
+          sucursalId: true,
+          personalId: true,
+          chequeId: true,
+        },
       });
       let restante = pesosLedger;
       let orden = await siguienteOrdenCobroComprobante(input.ventaId, tx);

@@ -1,7 +1,23 @@
 import { NextResponse } from "next/server";
 import type { z } from "zod";
 import { firstZodErrorMessage } from "@/lib/actionResult";
+import { prismaCuidSchema } from "@/lib/validations/common";
 import type { ServiceResult } from "@/types";
+
+/** CUID de ruta (`params.id`). 400 si no es un id válido. */
+export async function idCuidDeRuta(
+  ctx: { params: Promise<{ id: string }> },
+  errorInvalido: string
+): Promise<string | NextResponse> {
+  const parsedId = prismaCuidSchema.safeParse((await ctx.params).id);
+  if (!parsedId.success) {
+    return NextResponse.json(
+      { ok: false as const, error: errorInvalido },
+      { status: 400 }
+    );
+  }
+  return parsedId.data;
+}
 
 /** Lee y valida el body JSON; devuelve la respuesta 400 si falla. */
 export async function parseJsonBody<S extends z.ZodType>(

@@ -1,9 +1,9 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-import { MARKETING_ROUTES } from "@/lib/marketingRoutes";
 import type { MktCatalogoNombreItem } from "@/lib/mktPublicacionesCatalogo";
 import { requireEditorMarketing, requireMarketingLectura } from "@/lib/actionGates";
+import { firstZodFlattenErrorMessage } from "@/lib/actionResult";
+import { revalidatePublicacionesMarketing } from "@/lib/revalidateMarketing";
 import type { ActionResult } from "@/lib/types";
 import {
   crearMktCatalogoNombreSchema,
@@ -20,23 +20,6 @@ import {
   listarMktPublicacionContenidos,
   listarMktPublicacionRedes,
 } from "@/services/mktPublicacionesCatalogo.service";
-
-function firstZodErrorMessage(error: {
-  flatten: () => { fieldErrors: Record<string, string[] | undefined>; formErrors: string[] };
-}): string {
-  const flattened = error.flatten();
-  return (
-    [...Object.values(flattened.fieldErrors).flat(), ...flattened.formErrors][0] ??
-    "Datos inválidos."
-  );
-}
-
-function revalidateMarketingPublicaciones(): void {
-  revalidatePath(MARKETING_ROUTES.publicaciones.calendario);
-  revalidatePath(MARKETING_ROUTES.publicaciones.ideas);
-}
-
-
 
 // ─── Redes ───────────────────────────────────────────────────────────────────
 
@@ -62,11 +45,11 @@ export async function crearMktPublicacionRedAction(
   if (gate) return gate;
   const parsed = crearMktCatalogoNombreSchema.safeParse(raw);
   if (!parsed.success) {
-    return { ok: false, error: firstZodErrorMessage(parsed.error) };
+    return { ok: false, error: firstZodFlattenErrorMessage(parsed.error) };
   }
   const res = await crearMktPublicacionRed(parsed.data);
   if (!res.success) return { ok: false, error: res.error };
-  revalidateMarketingPublicaciones();
+  revalidatePublicacionesMarketing();
   return { ok: true, data: res.data };
 }
 
@@ -77,11 +60,11 @@ export async function editarMktPublicacionRedAction(
   if (gate) return gate;
   const parsed = editarMktCatalogoNombreSchema.safeParse(raw);
   if (!parsed.success) {
-    return { ok: false, error: firstZodErrorMessage(parsed.error) };
+    return { ok: false, error: firstZodFlattenErrorMessage(parsed.error) };
   }
   const res = await editarMktPublicacionRed(parsed.data);
   if (!res.success) return { ok: false, error: res.error };
-  revalidateMarketingPublicaciones();
+  revalidatePublicacionesMarketing();
   return { ok: true, data: res.data };
 }
 
@@ -92,11 +75,11 @@ export async function eliminarMktPublicacionRedAction(
   if (gate) return gate;
   const parsed = eliminarMktCatalogoNombreSchema.safeParse(raw);
   if (!parsed.success) {
-    return { ok: false, error: firstZodErrorMessage(parsed.error) };
+    return { ok: false, error: firstZodFlattenErrorMessage(parsed.error) };
   }
   const res = await eliminarMktPublicacionRed(parsed.data.id);
   if (!res.success) return { ok: false, error: res.error };
-  revalidateMarketingPublicaciones();
+  revalidatePublicacionesMarketing();
   return { ok: true, data: res.data };
 }
 
@@ -124,11 +107,11 @@ export async function crearMktPublicacionContenidoAction(
   if (gate) return gate;
   const parsed = crearMktCatalogoNombreSchema.safeParse(raw);
   if (!parsed.success) {
-    return { ok: false, error: firstZodErrorMessage(parsed.error) };
+    return { ok: false, error: firstZodFlattenErrorMessage(parsed.error) };
   }
   const res = await crearMktPublicacionContenido(parsed.data);
   if (!res.success) return { ok: false, error: res.error };
-  revalidateMarketingPublicaciones();
+  revalidatePublicacionesMarketing();
   return { ok: true, data: res.data };
 }
 
@@ -139,11 +122,11 @@ export async function editarMktPublicacionContenidoAction(
   if (gate) return gate;
   const parsed = editarMktCatalogoNombreSchema.safeParse(raw);
   if (!parsed.success) {
-    return { ok: false, error: firstZodErrorMessage(parsed.error) };
+    return { ok: false, error: firstZodFlattenErrorMessage(parsed.error) };
   }
   const res = await editarMktPublicacionContenido(parsed.data);
   if (!res.success) return { ok: false, error: res.error };
-  revalidateMarketingPublicaciones();
+  revalidatePublicacionesMarketing();
   return { ok: true, data: res.data };
 }
 
@@ -154,10 +137,10 @@ export async function eliminarMktPublicacionContenidoAction(
   if (gate) return gate;
   const parsed = eliminarMktCatalogoNombreSchema.safeParse(raw);
   if (!parsed.success) {
-    return { ok: false, error: firstZodErrorMessage(parsed.error) };
+    return { ok: false, error: firstZodFlattenErrorMessage(parsed.error) };
   }
   const res = await eliminarMktPublicacionContenido(parsed.data.id);
   if (!res.success) return { ok: false, error: res.error };
-  revalidateMarketingPublicaciones();
+  revalidatePublicacionesMarketing();
   return { ok: true, data: res.data };
 }

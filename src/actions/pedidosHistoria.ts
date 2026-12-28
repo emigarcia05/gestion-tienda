@@ -12,6 +12,7 @@ import { SUCURSAL_LABEL_PEDIDO, type SucursalPedido } from "@/lib/pedidos";
 import * as pedidosHistoriaService from "@/services/pedidosHistoria.service";
 import { fechaFacturaIsoSchema, crearPedidoHistoriaRecepcionDirectaSchema } from "@/lib/validations/pedidosMutaciones";
 import { zodFail, fromServiceResult } from "@/lib/actionResult";
+import { sanitizeFilenamePart } from "@/lib/sanitizeFilenamePart";
 import { GP_ROUTES } from "@/lib/gestionProductosRoutes";
 import { NUMERO_COMPROBANTE_COMPRA_REGEX } from "@/lib/numeroComprobanteCompra";
 import { idPersonalSchema } from "@/lib/validations/globalPersonal";
@@ -119,10 +120,6 @@ export async function descargarPdfPedidoHistoriaAction(
 
     const { items, proveedorNombre, proveedorPrefijo, sucursalCodigo, generadoAt } =
       res.data;
-
-    function sanitizeFilenamePart(s: string): string {
-      return s.replace(/[<>:"/\\|?*\u0000-\u001F]/g, "_").trim();
-    }
 
     const sucursalLabel =
       SUCURSAL_LABEL_PEDIDO[sucursalCodigo as SucursalPedido] ?? sucursalCodigo;

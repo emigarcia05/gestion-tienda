@@ -4,6 +4,7 @@
  * de los ptos. vta. del titular, con `created_at >= fac_obligatoria_desde`.
  * Mientras el restante sea > 0, una venta no fiscal de esos ptos. vta. se emite como fiscal.
  */
+import { redondear2 } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import type { GuardarFacturaFiscalObligatoriaInput } from "@/lib/validations/facturaFiscalObligatoria";
 import type { ServiceResult } from "@/types";
@@ -22,10 +23,6 @@ type TitularObligacion = {
   facObligatoriaMonto: number | null;
   facObligatoriaDesde: Date | null;
 };
-
-function redondear2(n: number): number {
-  return Math.round(n * 100) / 100;
-}
 
 /** Restante por nombre de titular (solo los que tienen obligación cargada). */
 async function restantesPorTitular(titulares: TitularObligacion[]): Promise<Map<string, number>> {

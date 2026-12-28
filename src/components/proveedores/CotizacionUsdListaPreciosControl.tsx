@@ -12,6 +12,7 @@ import {
   getCotizacionUsdAction,
   type CotizacionUsdEstado,
 } from "@/actions/cotizacionUsd";
+import { fmtCotizacionUsd } from "@/lib/format";
 import { montoArNumberToNormalizedString, montoArNormalizedStringToPesosNumber } from "@/lib/montoArMask";
 import { cn } from "@/lib/utils";
 
@@ -19,13 +20,6 @@ interface Props {
   puedeEditar: boolean;
   estadoInicial: CotizacionUsdEstado;
   onActualizada?: () => void;
-}
-
-function fmtCotizacion(valor: number): string {
-  return valor.toLocaleString("es-AR", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 4,
-  });
 }
 
 export default function CotizacionUsdListaPreciosControl({
@@ -89,7 +83,7 @@ export default function CotizacionUsdListaPreciosControl({
     });
   }
 
-  const labelValor = fmtCotizacion(estadoToolbar.valor);
+  const labelValor = fmtCotizacionUsd(estadoToolbar.valor);
   const labelBoton = `US$= ${labelValor}`;
 
   if (!puedeEditar) {

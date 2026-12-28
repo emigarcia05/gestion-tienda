@@ -58,6 +58,7 @@ import {
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  TD_DATOS_DERECHA_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 
@@ -312,7 +313,7 @@ export default function FacturaClientesListaPageClient({ items, condicionesIva }
                         <TableCell className="celda-datos">
                           {fmtCelda(nombrePintorAsociadoCliente(item) ?? "")}
                         </TableCell>
-                        <TableCell className="celda-datos text-right tabular-nums">
+                        <TableCell className={TD_DATOS_DERECHA_CLASS}>
                           {`$${fmtPrecio(item.saldoCuentaCorriente)}`}
                         </TableCell>
                         <TableCell className="celda-datos celda-datos--accion-relleno-fila tabla-bloque-secundario-cell-divider">

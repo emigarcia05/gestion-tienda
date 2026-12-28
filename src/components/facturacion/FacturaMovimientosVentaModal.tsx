@@ -25,6 +25,7 @@ import {
   type TransferenciaVentaItem,
 } from "@/lib/ventaMovimientosStock";
 import {
+  MODAL_SECCION_TITULO_CLASS,
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
@@ -40,7 +41,6 @@ const OPCIONES_TRANSFERENCIA: { value: AccionTransferencia; lineas: [string, str
   { value: "proveedor", lineas: ["Pedir", "a proveedor"] },
 ];
 
-const SECCION_TITULO_CLASS = "text-center text-sm font-semibold uppercase tracking-wide text-foreground";
 /** Botón de opción en dos renglones (control segmentado de TRANSFERENCIAS y botón de COMPRAS). */
 const OPCION_BTN_CLASS =
   "h-auto min-h-10 flex-col gap-0 whitespace-normal rounded-none px-2 py-1 text-xs font-semibold uppercase leading-tight shadow-none";
@@ -519,7 +519,7 @@ export default function FacturaMovimientosVentaModal({ open, onOpenChange, plan,
           </div>
           {plan.transferencias.length > 0 ? (
             <section className="modal-seccion-formulario flex flex-col gap-3">
-              <h3 className={SECCION_TITULO_CLASS}>TRANSFERENCIAS</h3>
+              <h3 className={MODAL_SECCION_TITULO_CLASS}>TRANSFERENCIAS</h3>
               {plan.transferencias.map((g) => (
                 <div key={g.origenCodigo} className="flex flex-col gap-2">
                   <p className="text-sm font-semibold uppercase text-foreground">
@@ -577,7 +577,7 @@ export default function FacturaMovimientosVentaModal({ open, onOpenChange, plan,
           ) : null}
 
           <section className="modal-seccion-formulario flex flex-col gap-2">
-            <h3 className={SECCION_TITULO_CLASS}>COMPRAS</h3>
+            <h3 className={MODAL_SECCION_TITULO_CLASS}>COMPRAS</h3>
             {compras.length === 0 ? (
               <p className="text-center text-sm text-muted-foreground">SIN COMPRAS.</p>
             ) : (

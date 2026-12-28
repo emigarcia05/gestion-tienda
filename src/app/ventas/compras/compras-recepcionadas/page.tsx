@@ -2,8 +2,8 @@ import { redirect } from "next/navigation";
 import { getRol } from "@/lib/sesion";
 import { GP_ROUTES } from "@/lib/gestionProductosRoutes";
 import { PERMISOS, puede } from "@/lib/permisos";
-import { prisma } from "@/lib/prisma";
 import { listarComprasRecepcionadas } from "@/services/compras.service";
+import { listarProveedoresMercaderiaFiltroCompras } from "@/services/proveedor.service";
 import ComprasPageClient from "@/components/pedidos/ComprasPageClient";
 import type { SucursalPedidoEnvio } from "@/services/pedidosEnvio.service";
 
@@ -35,12 +35,8 @@ export default async function ComprasPage({ searchParams }: Props) {
 
   let proveedores: Array<{ id: string; nombre: string; prefijo: string }> = [];
   try {
-    const rows = await prisma.proveedor.findMany({
-      where: { proveedorMercaderia: true },
-      select: { id: true, nombre: true, prefijo: true },
-      orderBy: { prefijo: "asc" },
-    });
-    proveedores = rows.map((p) => ({ id: p.id, nombre: p.nombre, prefijo: p.prefijo ?? "" }));
+    const rows = await listarProveedoresMercaderiaFiltroCompras();
+    proveedores = rows.map((p) => ({ id: p.id, nombre: p.nombre, prefijo: p.prefijo }));
   } catch (e) {
     console.error(LOG_TAG, "fallo proveedores:", e instanceof Error ? e.message : e);
   }

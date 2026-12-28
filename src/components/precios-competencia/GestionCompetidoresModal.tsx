@@ -1,27 +1,22 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Pencil, Trash2 } from "lucide-react";
 import AppModal from "@/components/shared/AppModal";
+import GestionarListaBusquedaBar from "@/components/shared/GestionarListaBusquedaBar";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Dialog } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import {
-  deleteCompetenciaAction,
-  listCompetenciasAction,
-} from "@/actions/competenciaPrecios";
+import { deleteCompetenciaAction } from "@/actions/competenciaPrecios";
+import { useListaCompetencias } from "@/hooks/useListaCompetencias";
 import type { CompetenciaParaCliente } from "@/services/competencia.service";
 import { matchByMultiTerm } from "@/lib/busqueda";
 import AltaCompetidorModal from "@/components/precios-competencia/AltaCompetidorModal";
 import ConfiguracionCompetidorModal from "@/components/precios-competencia/ConfiguracionCompetidorModal";
-import { TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS } from "@/lib/ui-classes";
-import { cn } from "@/lib/utils";
-
-const LIST_ROW_ICON_BTN_CLASS = cn(
-  TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
-  "h-9 w-9 min-h-9 max-h-9"
-);
+import {
+  GESTIONAR_LIST_ROW_CLASS,
+  LIST_ROW_ICON_BTN_CLASS,
+} from "@/lib/ui-classes";
 
 interface Props {
   open: boolean;
@@ -30,28 +25,9 @@ interface Props {
 }
 
 export default function GestionCompetidoresModal({ open, onOpenChange, onChanged }: Props) {
-  const [lista, setLista] = useState<CompetenciaParaCliente[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [busqueda, setBusqueda] = useState("");
+  const { lista, loading, busqueda, setBusqueda, cargar } = useListaCompetencias(open);
   const [altaOpen, setAltaOpen] = useState(false);
   const [configCompetidor, setConfigCompetidor] = useState<CompetenciaParaCliente | null>(null);
-
-  const cargar = useCallback(async () => {
-    setLoading(true);
-    try {
-      const rows = await listCompetenciasAction();
-      setLista(rows);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (open) {
-      setBusqueda("");
-      void cargar();
-    }
-  }, [open, cargar]);
 
   const listaFiltrada = useMemo(() => {
     const q = busqueda.trim();
@@ -95,28 +71,15 @@ export default function GestionCompetidoresModal({ open, onOpenChange, onChanged
           }
         >
           <div className="flex flex-col gap-4">
-            <div className="flex items-center gap-2">
-              <div className="relative flex-1 min-w-0">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary pointer-events-none" />
-                <Input
-                  value={busqueda}
-                  onChange={(e) => setBusqueda(e.target.value)}
-                  placeholder="BUSCAR COMPETIDOR POR NOMBRE..."
-                  className="pl-9 h-10"
-                  aria-label="Buscar competidor por nombre"
-                />
-              </div>
-              <Button
-                type="button"
-                variant="default"
-                size="icon"
-                className="h-10 w-10 shrink-0"
-                aria-label="Agregar competidor"
-                onClick={() => setAltaOpen(true)}
-              >
-                <Plus className="h-5 w-5" />
-              </Button>
-            </div>
+            <GestionarListaBusquedaBar
+              value={busqueda}
+              onValueChange={setBusqueda}
+              placeholder="BUSCAR COMPETIDOR POR NOMBRE..."
+              searchAriaLabel="Buscar competidor por nombre"
+              mostrarAgregar
+              addAriaLabel="Agregar competidor"
+              onAgregar={() => setAltaOpen(true)}
+            />
 
             <div className="min-h-[12rem]">
               {loading ? (
@@ -134,7 +97,7 @@ export default function GestionCompetidoresModal({ open, onOpenChange, onChanged
                   {listaFiltrada.map((row) => (
                     <li
                       key={row.id}
-                      className="flex items-center gap-2 rounded-md border border-border bg-card px-3 py-2"
+                      className={GESTIONAR_LIST_ROW_CLASS}
                     >
                       <div className="flex min-w-0 flex-1 items-center justify-start text-left">
                         <p className="w-full truncate text-left font-medium text-foreground">

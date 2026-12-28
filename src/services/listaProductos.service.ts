@@ -1,6 +1,8 @@
 import { Prisma } from "@prisma/client";
 import { asegurarFamiliaCombinacion, refrescarNombresFamilia } from "@/services/prodProducto.service";
 import { prisma } from "@/lib/prisma";
+import { esErrorUnicoPrisma } from "@/lib/prismaErrorUnico";
+import { normalizarTextoMayusculasEsAr } from "@/lib/textoMayusculas";
 import type {
   MarcaCatalogoItem,
   MarcaConLineasCatalogoItem,
@@ -44,10 +46,6 @@ async function familiaDeCombinacion(
     if (error instanceof ErrorNegocio) throw error;
     throw new ErrorNegocio("No se pudo armar la familia de la combinación.");
   }
-}
-
-function normalizarNombreCatalogo(nombre: string): string {
-  return nombre.trim().replace(/\s+/g, " ").toLocaleUpperCase("es-AR");
 }
 
 function normalizarFormato(formato: string | null): string | null {
@@ -515,6 +513,14 @@ export async function listarColoresOpciones(): Promise<OpcionCatalogoItem[]> {
 // Marcas (`prod_marcas`)
 // ---------------------------------------------------------------------------
 
+/** Marcas para selects: solo `id` y `nombre`, orden alfabético. */
+export async function listarMarcasIdNombre(): Promise<{ id: string; nombre: string }[]> {
+  return prisma.marca.findMany({
+    orderBy: { nombre: "asc" },
+    select: { id: true, nombre: true },
+  });
+}
+
 export async function listarMarcasCatalogo(): Promise<MarcaCatalogoItem[]> {
   const rows = await prisma.marca.findMany({
     orderBy: { nombre: "asc" },
@@ -536,7 +542,7 @@ export async function listarMarcasCatalogo(): Promise<MarcaCatalogoItem[]> {
 }
 
 export async function crearMarca(input: CrearMarcaInput): Promise<ServiceResult<{ id: string }>> {
-  const nombre = normalizarNombreCatalogo(input.nombre);
+  const nombre = normalizarTextoMayusculasEsAr(input.nombre);
   try {
     const created = await prisma.marca.create({
       data: {
@@ -548,7 +554,7 @@ export async function crearMarca(input: CrearMarcaInput): Promise<ServiceResult<
     });
     return { success: true, data: created };
   } catch (error) {
-    if (esErrorPrisma(error, "P2002")) {
+    if (esErrorUnicoPrisma(error)) {
       return { success: false, error: "Ya existe una marca con ese nombre." };
     }
     console.error("[listaProductos.service] crearMarca:", error);
@@ -561,7 +567,7 @@ export async function crearMarca(input: CrearMarcaInput): Promise<ServiceResult<
  * (las reglas de descuento comparan por nombre contra ese texto). `prod_lista` solo guarda `id_marca`.
  */
 export async function editarMarca(input: EditarMarcaInput): Promise<ServiceResult<{ id: string }>> {
-  const nombre = normalizarNombreCatalogo(input.nombre);
+  const nombre = normalizarTextoMayusculasEsAr(input.nombre);
   const actual = await prisma.marca.findUnique({ where: { id: input.id }, select: { nombre: true } });
   if (!actual) return { success: false, error: "Marca no encontrada." };
   const renombra = actual.nombre !== nombre;
@@ -587,7 +593,7 @@ export async function editarMarca(input: EditarMarcaInput): Promise<ServiceResul
     await refrescarNombresFamilia({ idMarca: input.id });
     return { success: true, data: { id: input.id } };
   } catch (error) {
-    if (esErrorPrisma(error, "P2002")) {
+    if (esErrorUnicoPrisma(error)) {
       return { success: false, error: "Ya existe una marca con ese nombre." };
     }
     console.error("[listaProductos.service] editarMarca:", error);
@@ -665,7 +671,7 @@ export async function crearLineaMarca(
     select: { id: true },
   });
   if (!marca) return { success: false, error: "Marca no encontrada." };
-  const nombre = normalizarNombreCatalogo(input.nombre);
+  const nombre = normalizarTextoMayusculasEsAr(input.nombre);
   try {
     const created = await prisma.prodMarcaLinea.create({
       data: { idMarca: input.idMarca, nombre },
@@ -673,7 +679,7 @@ export async function crearLineaMarca(
     });
     return { success: true, data: created };
   } catch (error) {
-    if (esErrorPrisma(error, "P2002")) {
+    if (esErrorUnicoPrisma(error)) {
       return { success: false, error: "La marca ya tiene una línea con ese nombre." };
     }
     console.error("[listaProductos.service] crearLineaMarca:", error);
@@ -689,7 +695,7 @@ export async function editarLineaMarca(
     select: { id: true },
   });
   if (!actual) return { success: false, error: "Línea no encontrada." };
-  const nombre = normalizarNombreCatalogo(input.nombre);
+  const nombre = normalizarTextoMayusculasEsAr(input.nombre);
   try {
     await prisma.prodMarcaLinea.update({
       where: { id: input.id },
@@ -698,7 +704,7 @@ export async function editarLineaMarca(
     await refrescarNombresFamilia({ idMarcaLinea: input.id });
     return { success: true, data: { id: input.id } };
   } catch (error) {
-    if (esErrorPrisma(error, "P2002")) {
+    if (esErrorUnicoPrisma(error)) {
       return { success: false, error: "La marca ya tiene una línea con ese nombre." };
     }
     console.error("[listaProductos.service] editarLineaMarca:", error);
@@ -754,12 +760,12 @@ export async function listarRubrosCatalogo(): Promise<RubroCatalogoItem[]> {
 }
 
 export async function crearRubro(input: CrearRubroInput): Promise<ServiceResult<{ id: string }>> {
-  const nombre = normalizarNombreCatalogo(input.nombre);
+  const nombre = normalizarTextoMayusculasEsAr(input.nombre);
   try {
     const created = await prisma.prodRubro.create({ data: { nombre }, select: { id: true } });
     return { success: true, data: created };
   } catch (error) {
-    if (esErrorPrisma(error, "P2002")) {
+    if (esErrorUnicoPrisma(error)) {
       return { success: false, error: "Ya existe un rubro con ese nombre." };
     }
     console.error("[listaProductos.service] crearRubro:", error);
@@ -769,7 +775,7 @@ export async function crearRubro(input: CrearRubroInput): Promise<ServiceResult<
 
 /** Renombrar actualiza también el texto `proveedores_prod_lista.rubro` (listas de proveedor). */
 export async function editarRubro(input: EditarRubroInput): Promise<ServiceResult<{ id: string }>> {
-  const nombre = normalizarNombreCatalogo(input.nombre);
+  const nombre = normalizarTextoMayusculasEsAr(input.nombre);
   const actual = await prisma.prodRubro.findUnique({
     where: { id: input.id },
     select: { nombre: true },
@@ -787,7 +793,7 @@ export async function editarRubro(input: EditarRubroInput): Promise<ServiceResul
     await refrescarNombresFamilia({ idRubro: input.id });
     return { success: true, data: { id: input.id } };
   } catch (error) {
-    if (esErrorPrisma(error, "P2002")) {
+    if (esErrorUnicoPrisma(error)) {
       return { success: false, error: "Ya existe un rubro con ese nombre." };
     }
     console.error("[listaProductos.service] editarRubro:", error);
@@ -824,7 +830,7 @@ export async function eliminarRubro(id: string): Promise<ServiceResult<{ id: str
 }
 
 export async function crearSubRubro(input: CrearSubRubroInput): Promise<ServiceResult<{ id: string }>> {
-  const nombre = normalizarNombreCatalogo(input.nombre);
+  const nombre = normalizarTextoMayusculasEsAr(input.nombre);
   const rubro = await prisma.prodRubro.findUnique({ where: { id: input.idRubro }, select: { id: true } });
   if (!rubro) return { success: false, error: "Rubro no encontrado." };
   try {
@@ -834,7 +840,7 @@ export async function crearSubRubro(input: CrearSubRubroInput): Promise<ServiceR
     });
     return { success: true, data: created };
   } catch (error) {
-    if (esErrorPrisma(error, "P2002")) {
+    if (esErrorUnicoPrisma(error)) {
       return { success: false, error: "El rubro ya tiene un sub-rubro con ese nombre." };
     }
     console.error("[listaProductos.service] crearSubRubro:", error);
@@ -843,14 +849,14 @@ export async function crearSubRubro(input: CrearSubRubroInput): Promise<ServiceR
 }
 
 export async function editarSubRubro(input: EditarSubRubroInput): Promise<ServiceResult<{ id: string }>> {
-  const nombre = normalizarNombreCatalogo(input.nombre);
+  const nombre = normalizarTextoMayusculasEsAr(input.nombre);
   try {
     await prisma.prodSubRubro.update({ where: { id: input.id }, data: { nombre } });
     await refrescarNombresFamilia({ idSubRubro: input.id });
     return { success: true, data: { id: input.id } };
   } catch (error) {
     if (esErrorPrisma(error, "P2025")) return { success: false, error: "Sub-rubro no encontrado." };
-    if (esErrorPrisma(error, "P2002")) {
+    if (esErrorUnicoPrisma(error)) {
       return { success: false, error: "El rubro ya tiene un sub-rubro con ese nombre." };
     }
     console.error("[listaProductos.service] editarSubRubro:", error);

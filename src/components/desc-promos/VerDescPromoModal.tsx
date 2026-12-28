@@ -1,8 +1,8 @@
 "use client";
 
-import type { ReactNode } from "react";
 import AppModal from "@/components/shared/AppModal";
 import LineaLecturaModal from "@/components/shared/LineaLecturaModal";
+import ModalSeccionLectura from "@/components/shared/ModalSeccionLectura";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import {
@@ -24,15 +24,6 @@ import {
 } from "@/lib/descPromo";
 import { fmtCelda } from "@/lib/format";
 import { MODAL_SECCION_TITULO_CLASS } from "@/lib/ui-classes";
-
-function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) {
-  return (
-    <section className="modal-seccion-formulario flex flex-col gap-2">
-      <h3 className={MODAL_SECCION_TITULO_CLASS}>{titulo}</h3>
-      {children}
-    </section>
-  );
-}
 
 function textoConfigDescPromo(cfg: DescPromoFila["configs"][number]): string {
   if (cfg.rubroNombre && cfg.marcaNombre) return `${cfg.rubroNombre} · ${cfg.marcaNombre}`;
@@ -133,7 +124,7 @@ export default function VerDescPromoModal({ open, onOpenChange, item }: Props) {
       >
         {item ? (
           <div className="flex flex-col gap-4">
-            <Seccion titulo="DATOS">
+            <ModalSeccionLectura titulo="DATOS">
               <LineaLecturaModal etiqueta="NOMBRE" valor={fmtCelda(item.nombre)} />
               <LineaLecturaModal
                 etiqueta="DESC."
@@ -162,8 +153,8 @@ export default function VerDescPromoModal({ open, onOpenChange, item }: Props) {
                 valor={textoFechaFinDescPromo(item)}
                 tabular
               />
-            </Seccion>
-            <Seccion titulo="FORMAS DE PAGO">
+            </ModalSeccionLectura>
+            <ModalSeccionLectura titulo="FORMAS DE PAGO">
               {item.formasPago.length === 0 ? (
                 <p className="text-sm text-muted-foreground">SIN FORMAS DE PAGO.</p>
               ) : (
@@ -175,8 +166,8 @@ export default function VerDescPromoModal({ open, onOpenChange, item }: Props) {
                   />
                 ))
               )}
-            </Seccion>
-            <Seccion titulo="TEXTO EN COMPROBANTES">
+            </ModalSeccionLectura>
+            <ModalSeccionLectura titulo="TEXTO EN COMPROBANTES">
               <LineaLecturaModal
                 etiqueta="SE MUESTRA EN PRESUPUESTOS"
                 valor={item.enPresupuesto ? "TRUE" : "FALSE"}
@@ -205,10 +196,10 @@ export default function VerDescPromoModal({ open, onOpenChange, item }: Props) {
                   />
                 ))
               )}
-            </Seccion>
-            <Seccion titulo="ALCANCE">
+            </ModalSeccionLectura>
+            <ModalSeccionLectura titulo="ALCANCE">
               <AlcanceLectura item={item} />
-            </Seccion>
+            </ModalSeccionLectura>
           </div>
         ) : null}
       </AppModal>

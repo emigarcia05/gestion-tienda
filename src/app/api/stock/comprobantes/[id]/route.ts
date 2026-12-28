@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { guardStockAcceso } from "@/lib/apiRouteAuth";
+import { jsonDesdeServicio, jsonErrorInterno } from "@/lib/apiRouteJson";
 import { prismaCuidSchema } from "@/lib/validations/common";
 import { obtenerStockComprobanteDetalle } from "@/services/stockMovimientos.service";
 
@@ -24,22 +25,12 @@ export async function GET(
       );
     }
 
-    const res = await obtenerStockComprobanteDetalle(parsedId.data);
-    if (!res.success) {
-      return NextResponse.json({ ok: false as const, error: res.error });
-    }
-    return NextResponse.json({ ok: true as const, data: res.data });
+    return jsonDesdeServicio(await obtenerStockComprobanteDetalle(parsedId.data));
   } catch (e) {
-    const supportId = crypto.randomUUID();
-    const msg = e instanceof Error ? e.message : String(e);
-    console.error("[api][stock][comprobantes]", supportId, msg);
-    return NextResponse.json(
-      {
-        ok: false as const,
-        error: `No se pudo cargar el comprobante de stock (ref. ${supportId}).`,
-        supportId,
-      },
-      { status: 500, headers: { "x-support-id": supportId } }
+    return jsonErrorInterno(
+      "[api][stock][comprobantes]",
+      e,
+      "No se pudo cargar el comprobante de stock"
     );
   }
 }

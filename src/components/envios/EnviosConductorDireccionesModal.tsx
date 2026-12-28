@@ -1,10 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { MapPin } from "lucide-react";
 import { Dialog } from "@/components/ui/dialog";
 import AppModal from "@/components/shared/AppModal";
 import CatalogoFinderEmpty from "@/components/shared/catalogo-finder/CatalogoFinderEmpty";
+import EnviosConductorMapsButton from "@/components/envios/EnviosConductorMapsButton";
 import EnviosProyectoListadoLineas from "@/components/envios/EnviosProyectoListadoLineas";
 import CatalogoFinderRow from "@/components/shared/catalogo-finder/CatalogoFinderRow";
 import FiltroBusquedaInput from "@/components/shared/FiltroBusquedaInput";
@@ -209,19 +209,7 @@ export default function EnviosConductorDireccionesModal({
               {referencia !== "" ? (
                 <p className="text-sm text-muted-foreground">{referencia}</p>
               ) : null}
-              {maps !== "" ? (
-                <Button asChild className="h-12 w-full">
-                  <a href={maps} target="_blank" rel="noopener noreferrer">
-                    <MapPin className="h-4 w-4 shrink-0" aria-hidden />
-                    Maps
-                  </a>
-                </Button>
-              ) : (
-                <Button type="button" className="h-12 w-full" disabled>
-                  <MapPin className="h-4 w-4 shrink-0" aria-hidden />
-                  Maps
-                </Button>
-              )}
+              <EnviosConductorMapsButton url={maps} />
             </div>
           ) : null}
         </div>

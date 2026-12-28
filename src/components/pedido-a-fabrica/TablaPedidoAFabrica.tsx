@@ -19,6 +19,7 @@ import DetalleSucursalesPedidoAFabricaModal, {
 import { cn } from "@/lib/utils";
 import { fmtCantidad, fmtNumero } from "@/lib/format";
 import {
+  CELDA_NUMERO_CENTRO_CLASS,
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
@@ -85,8 +86,6 @@ interface Props {
   onFormaPedirChange: (codExt: string, forma: ReposicionFormaPedidoFabrica) => void;
   onAplicarCantSugerida: (codExt: string, cantSugerida: number) => void;
 }
-
-const TD_NUM = "celda-datos celda-numero tabular-nums text-center";
 
 /** Anchos fijos (suma 100 %). STOCK | COMPRA: FORMA | BULTO | CANT. PEDIR | CANT. SUGERIDA. */
 const PCT_DESC = 44;
@@ -433,7 +432,7 @@ export default function TablaPedidoAFabrica({
                         </SelectContent>
                       </Select>
                     </TableCell>
-                    <TableCell className={cn(TD_NUM, "tabla-bloque-secundario-cell")}>
+                    <TableCell className={cn(CELDA_NUMERO_CENTRO_CLASS, "tabla-bloque-secundario-cell")}>
                       {p.codTienda ? fmtNumero(p.bulto) : ""}
                     </TableCell>
                     <TableCell className="celda-datos tabla-bloque-secundario-cell">
@@ -483,7 +482,7 @@ export default function TablaPedidoAFabrica({
                     </TableCell>
                     <TableCell
                       className={cn(
-                        TD_NUM,
+                        CELDA_NUMERO_CENTRO_CLASS,
                         "tabla-bloque-secundario-cell"
                       )}
                     >

@@ -14,6 +14,11 @@ import {
 } from "@/lib/validations/balIibb";
 import type { ServiceResult } from "@/types/service.types";
 import { saldosPorCajaDesdeMovimientos, sucursalIdMovimientoOperador } from "@/services/tesoreriaMovimientos.service";
+import {
+  aniosFiltroLibro,
+  parseAnioFiltroLibro,
+  parseMesFiltroLibro,
+} from "@/lib/balLibroFechaFiltro";
 import { rangoFechaPeriodoCx } from "@/services/balCxMercaderia.service";
 import { mesAnioCalendarioArgentina } from "@/services/finBalGastoMensualBalance.service";
 
@@ -52,28 +57,6 @@ function etiquetaMovimiento(origen: OrigenBalIibb, debito: number): string {
   return debito < 0 ? "NOTA CREDITO" : "VENTA";
 }
 
-function parseMesFiltroBalIibb(raw: string | undefined): number | null {
-  if (!raw) return null;
-  const n = Number(raw);
-  return Number.isInteger(n) && n >= 1 && n <= 12 ? n : null;
-}
-
-function parseAnioFiltroBalIibb(raw: string | undefined): number | null {
-  if (!raw) return null;
-  const n = Number(raw);
-  return Number.isInteger(n) && n >= 1900 && n <= 2200 ? n : null;
-}
-
-function aniosFiltroBalIibb(minFecha: Date | null, maxFecha: Date | null, actualAnio: number): number[] {
-  const min = minFecha ? minFecha.getUTCFullYear() : actualAnio;
-  const maxData = maxFecha ? maxFecha.getUTCFullYear() : actualAnio;
-  const hasta = Math.max(min, maxData, actualAnio);
-  const desde = Math.min(min, maxData, actualAnio);
-  const out: number[] = [];
-  for (let anio = hasta; anio >= desde; anio -= 1) out.push(anio);
-  return out;
-}
-
 function whereFechaBalIibb(
   mes: number | null,
   anio: number | null,
@@ -105,11 +88,11 @@ export async function listarBalanceIibbData(raw: {
   anio?: string;
 }): Promise<BalanceIibbData> {
   const parsed = balIibbParamsSchema.safeParse(raw);
-  const mes = parseMesFiltroBalIibb(parsed.success ? parsed.data.mes : undefined);
-  const anio = parseAnioFiltroBalIibb(parsed.success ? parsed.data.anio : undefined);
+  const mes = parseMesFiltroLibro(parsed.success ? parsed.data.mes : undefined);
+  const anio = parseAnioFiltroLibro(parsed.success ? parsed.data.anio : undefined);
   const actual = mesAnioCalendarioArgentina();
   const agg = await prisma.balIibb.aggregate({ _min: { fecha: true }, _max: { fecha: true } });
-  const anios = aniosFiltroBalIibb(agg._min.fecha, agg._max.fecha, actual.anio);
+  const anios = aniosFiltroLibro(agg._min.fecha, agg._max.fecha, actual.anio);
   const inicio = inicioFiltroBalIibb(mes, anio);
 
   const [anteriores, rows] = await Promise.all([

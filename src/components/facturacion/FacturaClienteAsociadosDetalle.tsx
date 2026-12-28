@@ -2,11 +2,12 @@
 
 import { TableCell, TableRow } from "@/components/ui/table";
 import { etiquetaClienteListado, type ClienteListaItem } from "@/lib/envios";
+import {
+  TABLA_FILA_DETALLE_COMPETENCIA_CELDA_CLASS,
+  TABLA_FILA_DETALLE_COMPETENCIA_CLASS,
+  TABLA_FILA_DETALLE_COMPETENCIA_HUECA_CLASS,
+} from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
-
-const SUBFILA_DETALLE_CLASS = "tabla-fila-detalle-competencia";
-const SUBFILA_CELDA_BLOQUE_CLASS = "tabla-fila-detalle-competencia-celda";
-const SUBFILA_CELDA_HUECA_CLASS = "tabla-fila-detalle-competencia-hueca";
 
 interface Props {
   asociados: ClienteListaItem[];
@@ -17,15 +18,15 @@ export default function FacturaClienteAsociadosDetalle({ asociados }: Props) {
     return (
       <TableRow
         className={cn(
-          SUBFILA_DETALLE_CLASS,
+          TABLA_FILA_DETALLE_COMPETENCIA_CLASS,
           "tabla-fila-detalle-competencia--cierre",
           "hover:bg-transparent"
         )}
       >
-        <TableCell className={cn("celda-datos", SUBFILA_CELDA_HUECA_CLASS)} aria-hidden />
+        <TableCell className={cn("celda-datos", TABLA_FILA_DETALLE_COMPETENCIA_HUECA_CLASS)} aria-hidden />
         <TableCell
           colSpan={6}
-          className={cn("celda-datos text-xs text-muted-foreground", SUBFILA_CELDA_BLOQUE_CLASS)}
+          className={cn("celda-datos text-xs text-muted-foreground", TABLA_FILA_DETALLE_COMPETENCIA_CELDA_CLASS)}
         >
           NO HAY CLIENTES ASOCIADOS.
         </TableCell>
@@ -42,15 +43,15 @@ export default function FacturaClienteAsociadosDetalle({ asociados }: Props) {
           <TableRow
             key={cliente.id}
             className={cn(
-              SUBFILA_DETALLE_CLASS,
+              TABLA_FILA_DETALLE_COMPETENCIA_CLASS,
               esUltima && "tabla-fila-detalle-competencia--cierre",
               "hover:bg-transparent"
             )}
           >
-            <TableCell className={cn("celda-datos", SUBFILA_CELDA_HUECA_CLASS)} aria-hidden />
+            <TableCell className={cn("celda-datos", TABLA_FILA_DETALLE_COMPETENCIA_HUECA_CLASS)} aria-hidden />
             <TableCell
               colSpan={6}
-              className={cn("celda-datos max-w-0", SUBFILA_CELDA_BLOQUE_CLASS)}
+              className={cn("celda-datos max-w-0", TABLA_FILA_DETALLE_COMPETENCIA_CELDA_CLASS)}
             >
               <span className="block truncate text-xs text-foreground" title={nombre}>
                 {nombre}

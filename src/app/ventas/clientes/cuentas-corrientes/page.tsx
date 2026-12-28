@@ -5,10 +5,7 @@ import { PERMISOS, puede } from "@/lib/permisos";
 import { getRol } from "@/lib/sesion";
 import { obtenerClienteFacturaSchema } from "@/lib/validations/factura";
 import { obtenerClienteListaPorId } from "@/services/clientes.service";
-import {
-  listarNombresMarcaDistinctProdTienda,
-  listarNombresRubroDistinctProdTienda,
-} from "@/services/rubrosProdTienda.service";
+import { cargarCatalogosMarcaRubroProdTienda } from "@/services/rubrosProdTienda.service";
 
 export const dynamic = "force-dynamic";
 
@@ -25,17 +22,16 @@ export default async function FacturaCuentaCorrientePage({
   const { cliente } = await searchParams;
   const clienteParsed = obtenerClienteFacturaSchema.safeParse({ id: cliente });
 
-  const [marcasCatalogo, rubrosCatalogo, clienteInicial] = await Promise.all([
-    listarNombresMarcaDistinctProdTienda(),
-    listarNombresRubroDistinctProdTienda(),
+  const [catalogos, clienteInicial] = await Promise.all([
+    cargarCatalogosMarcaRubroProdTienda(),
     clienteParsed.success ? obtenerClienteListaPorId(clienteParsed.data.id) : null,
   ]);
 
   return (
     <div className="area-page-shell">
       <FacturaCuentaCorrientePageClient
-        marcasCatalogo={marcasCatalogo}
-        rubrosCatalogo={rubrosCatalogo}
+        marcasCatalogo={catalogos.marcasCatalogo}
+        rubrosCatalogo={catalogos.rubrosCatalogo}
         clienteInicial={clienteInicial}
       />
     </div>

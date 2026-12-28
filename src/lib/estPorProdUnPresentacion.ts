@@ -10,6 +10,21 @@ export type EstPorProdUnPresentacionItem = {
   suma: boolean;
 };
 
+/** Fila de `prod_un_medida` → ítem de catálogo (unidad en MAYÚSCULAS). */
+export function mapEstPorProdUnPresentacionItem(r: {
+  id: string;
+  unidad: string;
+  posicionUnidad: EstPorProdPosicionUnidad;
+  suma: boolean;
+}): EstPorProdUnPresentacionItem {
+  return {
+    id: r.id,
+    unidad: r.unidad.toLocaleUpperCase("es-AR"),
+    posicionUnidad: r.posicionUnidad,
+    suma: r.suma,
+  };
+}
+
 /** Etiqueta UI de la posición (MAYÚSCULAS, sin guiones bajos). */
 export function etiquetaPosicionUnidad(posicion: EstPorProdPosicionUnidad): string {
   switch (posicion) {

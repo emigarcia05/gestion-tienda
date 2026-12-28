@@ -53,9 +53,11 @@ import {
   type RangoRelacionObjetivoIva,
 } from "@/lib/balIva";
 import { fmtCx, hrefCxMercVend } from "@/lib/balCxMercVend";
-import { etiquetaMesEstPorProd } from "@/lib/estPorProdPeriodo";
+import { claseImporteLibro, etiquetaTotalPeriodoLibro } from "@/lib/balLibroPresentacion";
+import { MESES_FILTRO_EST_POR_PROD } from "@/lib/estPorProdPeriodo";
 import { dateToIsoYmdArgentina, formatIsoYmdDdMmYyyyArgentina } from "@/lib/fechaArgentina";
 import {
+  CELDA_NUMERO_DERECHA_CLASS,
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
@@ -72,14 +74,7 @@ import type {
 
 const FILTRO_VACIO = "todos";
 
-const MESES_FILTRO = Array.from({ length: 12 }, (_, i) => {
-  const mes = i + 1;
-  return { value: String(mes), label: etiquetaMesEstPorProd(mes).toLocaleUpperCase("es-AR") };
-});
-
 const BASE_PATH = APP_ROUTES.finanzas.balance.balanceIva;
-
-const TD_NUM = "celda-datos celda-numero tabular-nums text-right";
 
 function ColgroupBalanceIva() {
   return (
@@ -108,22 +103,12 @@ function celdaImporte(n: number) {
   return n === 0 ? "" : fmtCx(n);
 }
 
-function claseImporte(n: number) {
-  return cn(TD_NUM, n < 0 && "text-destructive");
-}
-
 function textoRelacion(pct: number | null): string {
   return pct == null ? "" : `${pct}%`;
 }
 
 function claseRelacion(pct: number | null) {
-  return cn(TD_NUM, pct != null && pct < 0 && "text-destructive");
-}
-
-function etiquetaTotal(mes: number | null, anio: number | null): string {
-  if (mes != null && anio != null) return "TOTAL DEL MES";
-  if (anio != null) return "TOTAL DEL AÑO";
-  return "TOTAL";
+  return cn(CELDA_NUMERO_DERECHA_CLASS, pct != null && pct < 0 && "text-destructive");
 }
 
 function ColgroupSaldosIva() {
@@ -192,7 +177,7 @@ export default function FinBalBalanceIvaPageClient({
   const relacionTotalesSaldos = relacionIvaPct(totalesSaldos.debito, totalesSaldos.credito);
   const objetivoTotales = estadoObjetivoRelacionIva(relacionTotalesSaldos, relacionObjetivo);
   const acumuladoVisible = saldosVisibles[0]?.saldoAcumulado ?? 0;
-  const etiquetaPie = etiquetaTotal(filtros.mes, filtros.anio);
+  const etiquetaPie = etiquetaTotalPeriodoLibro(filtros.mes, filtros.anio);
   const [vista, setVista] = useState<VistaBalanceIva>("saldos");
   const [comprobanteVer, setComprobanteVer] = useState<ComprobanteOrigenBalIva>(null);
   const [ajusteParaEliminar, setAjusteParaEliminar] = useState<FilaBalanceIva | null>(null);
@@ -296,7 +281,7 @@ export default function FinBalBalanceIvaPageClient({
                     className="select-content-filtro max-h-60"
                   >
                     <SelectItem value={FILTRO_VACIO}>MES</SelectItem>
-                    {MESES_FILTRO.map((mes) => (
+                    {MESES_FILTRO_EST_POR_PROD.map((mes) => (
                       <SelectItem key={mes.value} value={mes.value}>
                         {mes.label}
                       </SelectItem>
@@ -379,10 +364,10 @@ export default function FinBalBalanceIvaPageClient({
                       <TableCell className={claseRelacion(fila.relacionPct)}>
                         {textoRelacion(fila.relacionPct)}
                       </TableCell>
-                      <TableCell className={claseImporte(fila.debito)}>{fmtCx(fila.debito)}</TableCell>
-                      <TableCell className={claseImporte(fila.credito)}>{fmtCx(fila.credito)}</TableCell>
-                      <TableCell className={claseImporte(fila.saldo)}>{fmtCx(fila.saldo)}</TableCell>
-                      <TableCell className={claseImporte(fila.saldoAcumulado)}>
+                      <TableCell className={claseImporteLibro(fila.debito)}>{fmtCx(fila.debito)}</TableCell>
+                      <TableCell className={claseImporteLibro(fila.credito)}>{fmtCx(fila.credito)}</TableCell>
+                      <TableCell className={claseImporteLibro(fila.saldo)}>{fmtCx(fila.saldo)}</TableCell>
+                      <TableCell className={claseImporteLibro(fila.saldoAcumulado)}>
                         {fmtCx(fila.saldoAcumulado)}
                       </TableCell>
                     </TableRow>
@@ -409,16 +394,16 @@ export default function FinBalBalanceIvaPageClient({
                   <TableCell className={cn(claseRelacion(relacionTotalesSaldos), "font-bold")}>
                     {textoRelacion(relacionTotalesSaldos)}
                   </TableCell>
-                  <TableCell className={cn(claseImporte(totalesSaldos.debito), "font-bold")}>
+                  <TableCell className={cn(claseImporteLibro(totalesSaldos.debito), "font-bold")}>
                     {fmtCx(totalesSaldos.debito)}
                   </TableCell>
-                  <TableCell className={cn(claseImporte(totalesSaldos.credito), "font-bold")}>
+                  <TableCell className={cn(claseImporteLibro(totalesSaldos.credito), "font-bold")}>
                     {fmtCx(totalesSaldos.credito)}
                   </TableCell>
-                  <TableCell className={cn(claseImporte(totalesSaldos.saldo), "font-bold")}>
+                  <TableCell className={cn(claseImporteLibro(totalesSaldos.saldo), "font-bold")}>
                     {fmtCx(totalesSaldos.saldo)}
                   </TableCell>
-                  <TableCell className={cn(claseImporte(acumuladoVisible), "font-bold")}>
+                  <TableCell className={cn(claseImporteLibro(acumuladoVisible), "font-bold")}>
                     {fmtCx(acumuladoVisible)}
                   </TableCell>
                 </TableRow>
@@ -453,9 +438,9 @@ export default function FinBalBalanceIvaPageClient({
                   </TableCell>
                   <TableCell className="celda-datos text-left">{f.movimiento}</TableCell>
                   <TableCell className="celda-datos text-left">{f.descripcion}</TableCell>
-                  <TableCell className={claseImporte(f.debito)}>{celdaImporte(f.debito)}</TableCell>
-                  <TableCell className={claseImporte(f.credito)}>{celdaImporte(f.credito)}</TableCell>
-                  <TableCell className={claseImporte(f.saldo)}>{fmtCx(f.saldo)}</TableCell>
+                  <TableCell className={claseImporteLibro(f.debito)}>{celdaImporte(f.debito)}</TableCell>
+                  <TableCell className={claseImporteLibro(f.credito)}>{celdaImporte(f.credito)}</TableCell>
+                  <TableCell className={claseImporteLibro(f.saldo)}>{fmtCx(f.saldo)}</TableCell>
                   {f.esAjuste && esEditor ? (
                     <TableCell className="celda-datos p-0">
                       <div className={TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS}>
@@ -491,13 +476,13 @@ export default function FinBalBalanceIvaPageClient({
                 <TableCell colSpan={3} className="celda-datos font-bold uppercase">
                   {etiquetaPie}
                 </TableCell>
-                <TableCell className={cn(claseImporte(data.totalDebito), "font-bold")}>
+                <TableCell className={cn(claseImporteLibro(data.totalDebito), "font-bold")}>
                   {fmtCx(data.totalDebito)}
                 </TableCell>
-                <TableCell className={cn(claseImporte(data.totalCredito), "font-bold")}>
+                <TableCell className={cn(claseImporteLibro(data.totalCredito), "font-bold")}>
                   {fmtCx(data.totalCredito)}
                 </TableCell>
-                <TableCell className={cn(claseImporte(data.saldoFinal), "font-bold")}>
+                <TableCell className={cn(claseImporteLibro(data.saldoFinal), "font-bold")}>
                   {fmtCx(data.saldoFinal)}
                 </TableCell>
                 <TableCell className="celda-datos" aria-hidden />

@@ -1,9 +1,9 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-import { GP_ROUTES } from "@/lib/gestionProductosRoutes";
 import type { ProdIaDisenoPrompVarItem } from "@/lib/asistenteIa";
 import { requireAsistenteIaLectura, requireEditorAsistenteIa } from "@/lib/actionGates";
+import { firstZodFlattenErrorMessage } from "@/lib/actionResult";
+import { revalidateAsistenteIa } from "@/lib/revalidateAsistenteIa";
 import type { ActionResult } from "@/lib/types";
 import {
   guardarProdIaDisenoPrompVarsSchema,
@@ -14,22 +14,6 @@ import {
   listarProdIaDisenoPrompVars,
 } from "@/services/prodIaDisenoPrompVar.service";
 
-function firstZodErrorMessage(error: {
-  flatten: () => { fieldErrors: Record<string, string[] | undefined>; formErrors: string[] };
-}): string {
-  const flattened = error.flatten();
-  return (
-    [...Object.values(flattened.fieldErrors).flat(), ...flattened.formErrors][0] ??
-    "Datos inválidos."
-  );
-}
-
-function revalidateAsistenteIa(): void {
-  revalidatePath(GP_ROUTES.asistenteIa.buscarColorImagen);
-}
-
-
-
 export async function listarProdIaDisenoPrompVarsAction(
   raw: unknown,
 ): Promise<ActionResult<ProdIaDisenoPrompVarItem[]>> {
@@ -37,7 +21,7 @@ export async function listarProdIaDisenoPrompVarsAction(
   if (gate) return gate;
   const parsed = listarProdIaDisenoPrompVarsSchema.safeParse(raw);
   if (!parsed.success) {
-    return { ok: false, error: firstZodErrorMessage(parsed.error) };
+    return { ok: false, error: firstZodFlattenErrorMessage(parsed.error) };
   }
   try {
     return {
@@ -59,7 +43,7 @@ export async function guardarProdIaDisenoPrompVarsAction(
   if (gate) return gate;
   const parsed = guardarProdIaDisenoPrompVarsSchema.safeParse(raw);
   if (!parsed.success) {
-    return { ok: false, error: firstZodErrorMessage(parsed.error) };
+    return { ok: false, error: firstZodFlattenErrorMessage(parsed.error) };
   }
   const res = await guardarProdIaDisenoPrompVars(parsed.data);
   if (!res.success) return { ok: false, error: res.error };

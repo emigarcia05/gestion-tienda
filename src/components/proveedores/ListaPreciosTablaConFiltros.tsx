@@ -19,7 +19,11 @@ import FilterBar, {
   LimpiarFiltrosButton,
 } from "@/components/FilterBar";
 import FiltroBusquedaInput from "@/components/shared/FiltroBusquedaInput";
+import ColgroupAnchosPct from "@/components/shared/ColgroupAnchosPct";
+import PieMostrandoPaginacionClient from "@/components/shared/PieMostrandoPaginacionClient";
+import TablaListaPreciosVacioFila from "@/components/shared/TablaListaPreciosVacioFila";
 import { useFiltrosConBusqueda } from "@/lib/hooks/useFiltrosConBusqueda";
+import { conservarOpcionSeleccionada } from "@/lib/opcionesFiltroConservar";
 import {
   Table,
   TableBody,
@@ -28,12 +32,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import PaginacionClient from "@/components/shared/PaginacionClient";
 import { fmtPrecio } from "@/lib/format";
-import {
-  tableEmptyStateContainerVariants,
-  tableEmptyStateMessageVariants,
-} from "@/components/shared/TableEmptyState";
+import { etiquetaProveedorConPrefijo } from "@/lib/proveedorEtiqueta";
 import { cn } from "@/lib/utils";
 import {
   TABLE_ROW_ACTION_ICON_CLASS,
@@ -253,31 +253,33 @@ export default function ListaPreciosTablaConFiltros({
         setFilasData(res.filas);
         setTotal(res.total);
         setTotalPaginas(res.totalPaginas);
-        setProveedoresOptions((prev) => {
-          const next = res.proveedoresDisponibles;
-          const selected = prev.find((p) => p.id === proveedorId);
-          if (proveedorId && selected && !next.some((p) => p.id === proveedorId)) {
-            return [selected, ...next];
-          }
-          return next;
-        });
+        setProveedoresOptions((prev) =>
+          conservarOpcionSeleccionada(
+            prev,
+            res.proveedoresDisponibles,
+            proveedorId,
+            (p, id) => p.id === id
+          )
+        );
         setMarcasOptions((prev) => {
           const next = res.marcasDisponibles;
           if (marcaNombre === LISTA_PRECIOS_FILTRO_SIN_VALOR) return next;
-          const selected = prev.find((m) => m.nombre === marcaNombre);
-          if (marcaNombre && selected && !next.some((m) => m.nombre === marcaNombre)) {
-            return [selected, ...next];
-          }
-          return next;
+          return conservarOpcionSeleccionada(
+            prev,
+            next,
+            marcaNombre,
+            (m, nombre) => m.nombre === nombre
+          );
         });
         setRubrosOptions((prev) => {
           const next = res.rubrosDisponibles;
           if (rubroNombre === LISTA_PRECIOS_FILTRO_SIN_VALOR) return next;
-          const selected = prev.find((r) => r.nombre === rubroNombre);
-          if (rubroNombre && selected && !next.some((r) => r.nombre === rubroNombre)) {
-            return [selected, ...next];
-          }
-          return next;
+          return conservarOpcionSeleccionada(
+            prev,
+            next,
+            rubroNombre,
+            (r, nombre) => r.nombre === nombre
+          );
         });
       })
       .catch(() => {
@@ -341,7 +343,7 @@ export default function ListaPreciosTablaConFiltros({
                 >
                   {proveedoresOptions.map((p) => (
                     <SelectItem key={p.id} value={p.id}>
-                      [{p.prefijo}] {p.nombre}
+                      {etiquetaProveedorConPrefijo(p.prefijo, p.nombre)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -458,11 +460,7 @@ export default function ListaPreciosTablaConFiltros({
 
       <div className="contenedor-tabla-gestion no-scroll-x">
         <Table variant="compact" scrollX={false} className="tabla-lista-precios-proveedor">
-          <colgroup>
-            {COL_WIDTHS_PCT.map((pct, i) => (
-              <col key={i} style={{ width: `${pct}%` }} />
-            ))}
-          </colgroup>
+          <ColgroupAnchosPct anchos={COL_WIDTHS_PCT} />
           <TableHeader>
             <TableRow className="hover:bg-transparent">
               <TableHead>COD. EXT.</TableHead>
@@ -543,30 +541,12 @@ export default function ListaPreciosTablaConFiltros({
                 </TableRow>
               ))}
             {(!hasFilterActive || loading || filteredFilas.length === 0) && (
-              <TableRow>
-                <TableCell
-                  className={cn(
-                    "celda-datos",
-                    tableEmptyStateContainerVariants({
-                      placement: "tableCell",
-                      textSize: "sm",
-                    })
-                  )}
-                  colSpan={COL_COUNT}
-                >
-                  <span
-                    className={tableEmptyStateMessageVariants({
-                      maxWidth: "full",
-                    })}
-                  >
-                    {!hasFilterActive
-                      ? MENSAJE_SIN_FILTRO
-                      : loading
-                        ? "Cargando…"
-                        : "Ningún producto coincide con los filtros."}
-                  </span>
-                </TableCell>
-              </TableRow>
+              <TablaListaPreciosVacioFila
+                colSpan={COL_COUNT}
+                hasFilterActive={hasFilterActive}
+                loading={loading}
+                mensajeSinFiltro={MENSAJE_SIN_FILTRO}
+              />
             )}
           </TableBody>
         </Table>
@@ -625,20 +605,14 @@ export default function ListaPreciosTablaConFiltros({
         descuento={reglaModalDescuento}
       />
 
-      <div className="flex items-center justify-between gap-2 py-1.5 px-1 border-t bg-gris rounded-b-lg shrink-0">
-        <span className="text-sm text-muted-foreground tabular-nums">
-          {!hasFilterActive || total === 0
-            ? "Mostrando 0 de 0"
-            : `Mostrando ${filteredFilas.length.toLocaleString()} de ${total.toLocaleString()}`}
-        </span>
-        {hasFilterActive && totalPaginas > 1 && (
-          <PaginacionClient
-            paginaActual={pagina}
-            totalPaginas={totalPaginas}
-            onPaginaChange={setPagina}
-          />
-        )}
-      </div>
+      <PieMostrandoPaginacionClient
+        hasFilterActive={hasFilterActive}
+        total={total}
+        mostrados={filteredFilas.length}
+        pagina={pagina}
+        totalPaginas={totalPaginas}
+        onPaginaChange={setPagina}
+      />
     </div>
   );
 }

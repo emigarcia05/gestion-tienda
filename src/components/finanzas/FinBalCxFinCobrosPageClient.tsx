@@ -22,14 +22,13 @@ import { fmtCx } from "@/lib/balCxMercVend";
 import { formatIsoYmdDdMmYyyyArgentina } from "@/lib/fechaArgentina";
 import { fmtCelda, fmtPorcentajeTabla } from "@/lib/format";
 import { PAGE_SIZE } from "@/lib/pagination";
+import { CELDA_NUMERO_DERECHA_CLASS } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 import type { CxFinCobrosData, FilaCxFinCobros } from "@/services/balCxFinCobros.service";
 
 const BASE_PATH = APP_ROUTES.finanzas.balance.cxFinCobros;
 
 const MENSAJE_VACIO = "No hay cobros con costo financiero para mostrar.";
-
-const TD_NUM = "celda-datos celda-numero tabular-nums text-right";
 
 function ColgroupCxFinCobros() {
   return (
@@ -118,11 +117,11 @@ export default function FinBalCxFinCobrosPageClient({ data }: Props) {
                     </TableCell>
                     <TableCell className="celda-datos text-left">{fmtCelda(f.cliente)}</TableCell>
                     <TableCell className="celda-datos text-left">{f.formaPago}</TableCell>
-                    <TableCell className={cn(TD_NUM, f.esDevolucion && "text-destructive")}>
+                    <TableCell className={cn(CELDA_NUMERO_DERECHA_CLASS, f.esDevolucion && "text-destructive")}>
                       {fmtCx(f.cobrado)}
                     </TableCell>
-                    <TableCell className={TD_NUM}>{fmtPorcentajeTabla(f.costoPct)}</TableCell>
-                    <TableCell className={cn(TD_NUM, f.esDevolucion && "text-destructive")}>
+                    <TableCell className={CELDA_NUMERO_DERECHA_CLASS}>{fmtPorcentajeTabla(f.costoPct)}</TableCell>
+                    <TableCell className={cn(CELDA_NUMERO_DERECHA_CLASS, f.esDevolucion && "text-destructive")}>
                       {fmtCx(f.cx)}
                     </TableCell>
                     <TableCell className="celda-datos text-center">{f.sucursalNombre}</TableCell>
@@ -142,7 +141,7 @@ export default function FinBalCxFinCobrosPageClient({ data }: Props) {
                     <TableCell colSpan={6} className="celda-datos font-bold uppercase">
                       TOTAL CX
                     </TableCell>
-                    <TableCell className={cn(TD_NUM, "font-bold")}>{fmtCx(data.totalCx)}</TableCell>
+                    <TableCell className={cn(CELDA_NUMERO_DERECHA_CLASS, "font-bold")}>{fmtCx(data.totalCx)}</TableCell>
                     <TableCell colSpan={2} className="celda-datos" aria-hidden />
                   </TableRow>
                 </TableFooter>

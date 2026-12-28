@@ -22,7 +22,7 @@ import type {
   MktContenidoDriveTipoItem,
   MktContenidoUrlDriveItem,
 } from "@/lib/mktContenidoUrlDrive";
-import { cn } from "@/lib/utils";
+import { TEXTAREA_CAMPO_CLASS } from "@/lib/ui-classes";
 
 interface Props {
   open: boolean;
@@ -164,11 +164,7 @@ export default function CrearEditarMktContenidoUrlDriveModal({
               disabled={saving}
               rows={4}
               aria-label="Descripción"
-              className={cn(
-                "border-input placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50",
-                "flex w-full min-w-0 rounded-md border bg-transparent px-3 py-2 text-sm shadow-xs outline-none",
-                "focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50"
-              )}
+              className={TEXTAREA_CAMPO_CLASS}
             />
           </div>
           <div className="flex flex-col gap-1">

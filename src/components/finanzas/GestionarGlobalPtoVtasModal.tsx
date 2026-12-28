@@ -30,20 +30,12 @@ import {
 } from "@/lib/globalPtoVtas";
 import type { TesoreriaTitularItem } from "@/lib/cajasTesoreriaTitulares";
 import { formatIsoYmdDdMmYyyyArgentina } from "@/lib/fechaArgentina";
+import { abrirSelectorFechaNativo } from "@/lib/selectorFechaNativo";
 import { TABLE_ROW_ACTION_ICON_CLASS } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 
 const CONDICION_VACIA = "__none__";
 const TITULAR_VACIO = "__none__";
-
-function abrirSelectorFechaNativo(el: HTMLInputElement | null) {
-  if (!el) return;
-  try {
-    el.showPicker?.();
-  } catch {
-    el.click();
-  }
-}
 
 interface Props {
   open: boolean;

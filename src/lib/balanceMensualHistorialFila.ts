@@ -40,6 +40,26 @@ export function esFilaBalanceConHistorialAgregado(filaId: string): filaId is Bal
   return (BALANCE_MENSUAL_FILAS_HISTORIAL_IDS as readonly string[]).includes(filaId);
 }
 
+const MESES_CORTO_ES: Record<number, string> = {
+  1: "ene",
+  2: "feb",
+  3: "mar",
+  4: "abr",
+  5: "may",
+  6: "jun",
+  7: "jul",
+  8: "ago",
+  9: "sep",
+  10: "oct",
+  11: "nov",
+  12: "dic",
+};
+
+/** Ej.: `ene 2026`. Serie del historial de una fila del Balance mensual. */
+export function etiquetaMesCortoBalanceHistorial(mes: number, anio: number): string {
+  return `${MESES_CORTO_ES[mes] ?? String(mes)} ${anio}`;
+}
+
 /**
  * Valor numérico de la fila para el bloque (columna global o sucursal) en un mes dado.
  * `mc`: porcentaje (mismo criterio que la grilla; sin ventas → 0).

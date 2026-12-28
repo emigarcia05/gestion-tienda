@@ -1,15 +1,46 @@
 /** Opciones estándar: 0 decimales, punto como separador de miles (ej. 1.500). */
 const OPCIONES_ENTERO = { minimumFractionDigits: 0, maximumFractionDigits: 0 } as const;
 
+/** Redondeo a 2 decimales. */
+export function redondear2(n: number): number {
+  return Math.round(n * 100) / 100;
+}
+
 /** Formatea un número como precio en pesos (sin símbolo, 0 decimales, punto para miles). */
 export function fmtPrecio(n: number): string {
   return Math.round(n).toLocaleString("es-AR", OPCIONES_ENTERO);
+}
+
+/** Precio con `$` y 0 decimales. Tablero de Ventas. */
+export function fmtPrecioPesos(n: number): string {
+  return `$${fmtPrecio(n)}`;
 }
 
 /** Formatea un valor numérico para tabla: 0 decimales, punto miles. Vacío/null → "" (vacío). */
 export function fmtNumero(n: number | null | undefined): string {
   if (n == null || Number.isNaN(n)) return "";
   return Math.round(n).toLocaleString("es-AR", OPCIONES_ENTERO);
+}
+
+/** Monto en pesos con `$` y 2 decimales (es-AR). Lo usan Flujo De Fondo y Venc. Gastos. */
+export function fmtMontoAr(n: number): string {
+  return `$${n.toLocaleString("es-AR", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+}
+
+/** Monto en pesos con `$ ` (espacio) y 2 decimales. Compras y recepción de pedido. */
+export function fmtPesos(n: number): string {
+  return `$ ${n.toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+/** Cotización USD: 2 a 4 decimales, sin símbolo. Lista Prod. Prov. e Imp. Lista. */
+export function fmtCotizacionUsd(valor: number): string {
+  return valor.toLocaleString("es-AR", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 4,
+  });
 }
 
 /**

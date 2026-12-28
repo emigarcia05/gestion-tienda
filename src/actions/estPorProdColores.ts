@@ -1,9 +1,9 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import type { EstPorProdColorItem } from "@/lib/estPorProdColores";
 import { requireEditorEstadisticas, requireEstadisticasLectura } from "@/lib/actionGates";
 import { firstZodErrorMessage, fromServiceResult } from "@/lib/actionResult";
+import { revalidateCategorizacionEstadisticas } from "@/lib/revalidateCategorizacionEstadisticas";
 import type { ActionResult } from "@/lib/types";
 import {
   crearEstPorProdColorSchema,
@@ -16,11 +16,6 @@ import {
   eliminarEstPorProdColor,
   listarEstPorProdColores,
 } from "@/services/estPorProdColores.service";
-
-function revalidateEstColores(): void {
-  revalidatePath("/administrador/estadisticas");
-  revalidatePath("/administrador/estadisticas/ventas");
-}
 
 export async function listarEstPorProdColoresAction(): Promise<
   ActionResult<EstPorProdColorItem[]>
@@ -46,7 +41,7 @@ export async function crearEstPorProdColorAction(
   }
   const out = fromServiceResult(await crearEstPorProdColor(parsed.data));
   if (!out.ok) return out;
-  revalidateEstColores();
+  revalidateCategorizacionEstadisticas();
   return out;
 }
 
@@ -61,7 +56,7 @@ export async function editarEstPorProdColorAction(
   }
   const out = fromServiceResult(await editarEstPorProdColor(parsed.data));
   if (!out.ok) return out;
-  revalidateEstColores();
+  revalidateCategorizacionEstadisticas();
   return out;
 }
 
@@ -76,6 +71,6 @@ export async function eliminarEstPorProdColorAction(
   }
   const out = fromServiceResult(await eliminarEstPorProdColor(parsed.data.id));
   if (!out.ok) return out;
-  revalidateEstColores();
+  revalidateCategorizacionEstadisticas();
   return out;
 }

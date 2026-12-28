@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import ClassicFilteredTableLayout from "@/components/shared/ClassicFilteredTableLayout";
+import ColgroupAnchosPct from "@/components/shared/ColgroupAnchosPct";
 import CrearEditarMktColorMarcaModal from "@/components/marketing/CrearEditarMktColorMarcaModal";
 import FilterBar, {
   FilterRowSearch,
@@ -31,6 +32,7 @@ import {
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  TEXTO_LINEA_CLAMP_2_CLASS,
 } from "@/lib/ui-classes";
 interface Props {
   items: MktColorMarcaItem[];
@@ -156,12 +158,7 @@ export default function MarketingColoresMarcaPageClient({ items, esEditor }: Pro
       >
         <div className="contenedor-tabla-gestion min-h-0 flex-1">
           <Table variant="compact" className="tabla-gestion-compacta w-full">
-            <colgroup>
-              <col style={{ width: "40%" }} />
-              <col style={{ width: "20%" }} />
-              <col style={{ width: "30%" }} />
-              <col style={{ width: "10%" }} />
-            </colgroup>
+            <ColgroupAnchosPct anchos={[40, 20, 30, 10]} />
             <TableHeader>
               <TableRow>
                 <TableHead>NOMBRE</TableHead>
@@ -190,7 +187,7 @@ export default function MarketingColoresMarcaPageClient({ items, esEditor }: Pro
                         <MktColorMarcaSwatches codes={item.codHexadecimales} />
                       </TableCell>
                       <TableCell>
-                        <span className="line-clamp-2 whitespace-pre-wrap break-words text-sm">
+                        <span className={TEXTO_LINEA_CLAMP_2_CLASS}>
                           {item.descripcion || "—"}
                         </span>
                       </TableCell>

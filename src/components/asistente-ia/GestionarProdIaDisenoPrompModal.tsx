@@ -1,11 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ChevronDown, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { ChevronDown, Pencil, Trash2 } from "lucide-react";
 import { DropdownMenu } from "radix-ui";
 import { toast } from "sonner";
 import { Dialog } from "@/components/ui/dialog";
 import AppModal from "@/components/shared/AppModal";
+import GestionarListaBusquedaBar from "@/components/shared/GestionarListaBusquedaBar";
 import ModalMicroLabel from "@/components/shared/ModalMicroLabel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -36,13 +37,8 @@ import {
 } from "@/lib/asistenteIa";
 import { matchByMultiTerm } from "@/lib/busqueda";
 import type { ActionResult } from "@/lib/types";
-import { TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS } from "@/lib/ui-classes";
+import { LIST_ROW_ICON_BTN_CLASS } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
-
-const LIST_ROW_ICON_BTN_CLASS = cn(
-  TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
-  "h-9 w-9 min-h-9 max-h-9",
-);
 
 /** Módulo del hub al que aplica la fila (el `submodulo` de BD puede ser legacy). */
 function etiquetaModulo(item: ProdIaDisenoPrompItem): string {
@@ -298,36 +294,21 @@ export default function GestionarProdIaDisenoPrompModal({
           }
         >
           <div className="flex flex-col gap-4">
-            <div className="flex items-center gap-2">
-              <div className="relative min-w-0 flex-1">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary" />
-                <Input
-                  value={busqueda}
-                  onChange={(e) => setBusqueda(e.target.value)}
-                  placeholder="BUSCAR POR SUBMÓDULO..."
-                  className="h-10 pl-9"
-                  aria-label="Buscar prompt por submódulo"
-                />
-              </div>
-              {esEditor ? (
-                <Button
-                  type="button"
-                  variant="default"
-                  size="icon"
-                  className="h-10 w-10 shrink-0"
-                  aria-label="Agregar prompt"
-                  disabled={pending || submodulosDisponibles.length === 0}
-                  title={
-                    submodulosDisponibles.length === 0
-                      ? "Todos los módulos ya tienen prompt"
-                      : undefined
-                  }
-                  onClick={abrirCrear}
-                >
-                  <Plus className="h-5 w-5" />
-                </Button>
-              ) : null}
-            </div>
+            <GestionarListaBusquedaBar
+              value={busqueda}
+              onValueChange={setBusqueda}
+              placeholder="BUSCAR POR SUBMÓDULO..."
+              searchAriaLabel="Buscar prompt por submódulo"
+              mostrarAgregar={esEditor}
+              addAriaLabel="Agregar prompt"
+              addDisabled={pending || submodulosDisponibles.length === 0}
+              addTitle={
+                submodulosDisponibles.length === 0
+                  ? "Todos los módulos ya tienen prompt"
+                  : undefined
+              }
+              onAgregar={abrirCrear}
+            />
 
             <div className="min-h-[12rem]">
               {loading ? (

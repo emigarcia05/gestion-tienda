@@ -11,6 +11,8 @@
  *   terminal sobre el monto cobrado (devolución de NC en negativo).
  */
 import { Prisma, type OrigenBalIva } from "@prisma/client";
+import { claveVinculoCobro } from "@/lib/claveVinculoCobro";
+import { redondear2 } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { esFacturaTipo, esFacturaTipoFiscal, esFacturaTipoNotaCredito } from "@/lib/factura";
 import { ARCA_CONDICION_IVA, formatoNroComprobante } from "@/lib/facturaFiscal";
@@ -33,10 +35,6 @@ interface LineaBalIva {
   /** Con signo: NC / devolución en negativo. */
   debito: number;
   credito: number;
-}
-
-function redondear2(n: number): number {
-  return Math.round(n * 100) / 100;
 }
 
 function decimal(n: number): Prisma.Decimal {
@@ -219,10 +217,6 @@ export async function sincronizarIvaGastoMensual(
   );
 }
 
-function claveVinculo(pagoId: string, entidadId: string | null, sucursalId: string): string {
-  return `${pagoId}|${entidadId ?? ""}|${sucursalId}`;
-}
-
 /**
  * CX_FINANCIERO: movimientos de cobro / devolución NC. Mismo universo que `bal_cx_financiero`,
  * solo si el vínculo de caja (`cobros_vinc_cajas`) tiene `genera_iva_credito`.
@@ -276,12 +270,12 @@ export async function sincronizarIvaCxFinanciero(
   const generaIva = new Set(
     vinculos
       .filter((v) => v.generaIvaCredito)
-      .map((v) => claveVinculo(v.pagoId, v.entidadId, v.sucursalId))
+      .map((v) => claveVinculoCobro(v.pagoId, v.entidadId, v.sucursalId))
   );
 
   const lineas = new Map<string, LineaBalIva>();
   for (const m of conPago) {
-    if (!m.cxFin || !generaIva.has(claveVinculo(m.pagoId, m.entidadId, m.sucursalId))) continue;
+    if (!m.cxFin || !generaIva.has(claveVinculoCobro(m.pagoId, m.entidadId, m.sucursalId))) continue;
     const ivaPct = ivaFinAnaCosFina(Number(m.cxFin.arancel), Number(m.cxFin.costoFinanciero));
     const iva = redondear2((m.monto * ivaPct) / 100);
     if (iva <= 0) continue;

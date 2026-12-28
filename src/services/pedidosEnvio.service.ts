@@ -77,6 +77,15 @@ export interface ItemPedidoTintometricoPersistido {
   descripcion: string;
 }
 
+/** Id de sucursal por código, o `null` si no existe. */
+export async function obtenerIdSucursalPorCodigo(codigo: string): Promise<string | null> {
+  const row = await prisma.sucursal.findUnique({
+    where: { codigo },
+    select: { id: true },
+  });
+  return row?.id ?? null;
+}
+
 /** Sucursal habilitada para flujos de pedido de mercadería (`sucursales.pedido`). */
 export async function sucursalPedidoHabilitada(codigo: string): Promise<boolean> {
   const row = await prisma.sucursal.findUnique({
@@ -573,6 +582,16 @@ export async function upsertPedidoTintometricoItems(
     const msg = e instanceof Error ? e.message : "Error al guardar ítems tintométricos.";
     return { actualizados: 0, error: msg };
   }
+}
+
+export async function listarSucursalesPedidoMaipuGuaymallen(): Promise<
+  Array<{ codigo: string; nombre: string }>
+> {
+  return prisma.sucursal.findMany({
+    where: { pedido: true, codigo: { in: ["guaymallen", "maipu"] } },
+    select: { codigo: true, nombre: true },
+    orderBy: { nombre: "asc" },
+  });
 }
 
 export async function getPedidoTintometricoItems(filtro?: {

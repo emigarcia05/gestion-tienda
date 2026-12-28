@@ -14,6 +14,18 @@ export async function listarNombresRubroDistinctProdTienda(): Promise<string[]> 
   return listarNombresRubrosProdPropios();
 }
 
+/** Catálogos MARCA / RUBRO de Cuenta Corrientes (interna y link público). */
+export async function cargarCatalogosMarcaRubroProdTienda(): Promise<{
+  marcasCatalogo: string[];
+  rubrosCatalogo: string[];
+}> {
+  const [marcasCatalogo, rubrosCatalogo] = await Promise.all([
+    listarNombresMarcaDistinctProdTienda(),
+    listarNombresRubroDistinctProdTienda(),
+  ]);
+  return { marcasCatalogo, rubrosCatalogo };
+}
+
 /** Pares rubro + sub-rubro (`prod_sub_rubros`) usados por al menos un ítem de `prod_lista`. */
 export async function listarSubRubrosPorRubroProdTienda(): Promise<
   { rubro: string; subRubro: string }[]

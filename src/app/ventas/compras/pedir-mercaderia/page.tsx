@@ -3,12 +3,14 @@ import { getPedidoUrgenteData } from "@/actions/pedidos";
 import { GP_ROUTES } from "@/lib/gestionProductosRoutes";
 import { getRol } from "@/lib/sesion";
 import { PERMISOS, puede } from "@/lib/permisos";
-import { prisma } from "@/lib/prisma";
 import { hayFiltroExtraPedidoUrgente, parseFiltroPedidoValor } from "@/lib/pedidos";
 import FiltrosPedidoUrgente from "@/components/pedidos/FiltrosPedidoUrgente";
 import PedirMercaderiaPageClient from "@/components/pedidos/PedirMercaderiaPageClient";
 import { getPosicionIvaComparacionRevisionToken } from "@/services/finBalPosicionIvaComparacionRevision.service";
-import { getPedidoTintometricoItems } from "@/services/pedidosEnvio.service";
+import {
+  getPedidoTintometricoItems,
+  listarSucursalesPedidoMaipuGuaymallen,
+} from "@/services/pedidosEnvio.service";
 import {
   getProveedoresTintometricos,
   listarProveedoresCoefTintometrico,
@@ -54,11 +56,7 @@ export default async function PedirMercaderiaPage({ searchParams }: Props) {
   if (!puede(rol, PERMISOS.pedidos.acceso)) redirect(GP_ROUTES.analisisPrecios.listaProveedores.listaPrecios);
 
   const { q = "", pagina = "1", sucursal = "", proveedor = "", pedido = "" } = await searchParams;
-  const sucursalesPedido = await prisma.sucursal.findMany({
-    where: { pedido: true, codigo: { in: ["guaymallen", "maipu"] } },
-    select: { codigo: true, nombre: true },
-    orderBy: { nombre: "asc" },
-  });
+  const sucursalesPedido = await listarSucursalesPedidoMaipuGuaymallen();
   const sucursalesDisponibles = sucursalesPedido.map((s) => ({
     value: s.codigo as SucursalPedido,
     label: s.nombre.toUpperCase(),

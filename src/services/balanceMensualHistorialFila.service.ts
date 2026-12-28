@@ -1,5 +1,6 @@
 import { resumenBalanceMensualDesdeFilas } from "@/lib/balanceMensual";
 import {
+  etiquetaMesCortoBalanceHistorial,
   montoFilaBalanceHistorial,
   ventanaMesesHastaFinAsc,
   type BalanceMensualFilaHistorialId,
@@ -10,21 +11,6 @@ import {
   listarSucursalesGeneraBalance,
   ventasPorSucursalNombreMes,
 } from "@/services/ventasMensuales.service";
-
-const MESES_CORTO_ES: Record<number, string> = {
-  1: "ene",
-  2: "feb",
-  3: "mar",
-  4: "abr",
-  5: "may",
-  6: "jun",
-  7: "jul",
-  8: "ago",
-  9: "sep",
-  10: "oct",
-  11: "nov",
-  12: "dic",
-};
 
 const BATCH_PERIODOS = 4;
 
@@ -77,7 +63,7 @@ export async function listarSerieHistorialFilaBalanceMensual(params: {
           anio,
           monto,
           ventas: bloque?.ventas ?? 0,
-          etiquetaMes: `${MESES_CORTO_ES[mes] ?? String(mes)} ${anio}`,
+          etiquetaMes: etiquetaMesCortoBalanceHistorial(mes, anio),
         } satisfies HistoricoMontoGastoFinalBalanceItem;
       }),
     );

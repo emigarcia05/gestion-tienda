@@ -1,5 +1,7 @@
 "use client";
 
+import { RouteErrorSimple } from "@/components/shared/RouteErrorSimple";
+
 export default function VtasCobrosPorSucursalError({
   error,
   reset,
@@ -8,20 +10,10 @@ export default function VtasCobrosPorSucursalError({
   reset: () => void;
 }) {
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8">
-      <p className="text-sm text-muted-foreground">
-        No se pudo cargar Cobros & Cajas.
-      </p>
-      <button
-        type="button"
-        className="text-sm font-medium text-primary underline"
-        onClick={reset}
-      >
-        Reintentar
-      </button>
-      {error.digest ? (
-        <p className="text-xs text-muted-foreground">Ref: {error.digest}</p>
-      ) : null}
-    </div>
+    <RouteErrorSimple
+      mensaje="No se pudo cargar Cobros & Cajas."
+      error={error}
+      reset={reset}
+    />
   );
 }

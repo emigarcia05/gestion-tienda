@@ -1,6 +1,5 @@
 import "server-only";
 
-import { Prisma } from "@prisma/client";
 import {
   CONSULTA_TECNICA_AUTOR_SISTEMA,
   CONSULTA_TECNICA_AUTOR_USUARIO,
@@ -20,6 +19,7 @@ import {
 } from "@/lib/consultaTecnica";
 import { claveFichaDeFlia, claveFichaDeSku } from "@/lib/prodProducto";
 import { prisma } from "@/lib/prisma";
+import { esErrorUnicoPrisma } from "@/lib/prismaErrorUnico";
 import {
   resumirHojaFabricante,
   type FichaCargadaConsulta,
@@ -38,10 +38,6 @@ export type GuardarConsultaTecnicaInput = {
   rendimiento: string;
   activo: boolean;
 };
-
-function esUnico(error: unknown): boolean {
-  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
-}
 
 function aItem(fila: {
   id: string;
@@ -148,7 +144,7 @@ export async function guardarConsultaTecnica(
     });
     return { success: true, data: aItem(fila) };
   } catch (error: unknown) {
-    if (esUnico(error)) {
+    if (esErrorUnicoPrisma(error)) {
       return { success: false, error: "Ya hay una recomendación para esa marca y ese rubro." };
     }
     console.error("[consultaTecnica][guardar]", error instanceof Error ? error.name : "error");

@@ -8,7 +8,6 @@ import {
   Info,
   Loader2,
   MessageSquare,
-  Pencil,
   Plus,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -24,6 +23,7 @@ import { listarFormasPagoPresupuestoAction } from "@/actions/descPromo";
 import ClassicFilteredTableLayout from "@/components/shared/ClassicFilteredTableLayout";
 import CrearEditarClienteModal from "@/components/envios/CrearEditarClienteModal";
 import CrearEditarEnviosDireccionModal from "@/components/envios/CrearEditarEnviosDireccionModal";
+import FacturaClienteTypeaheadLista from "@/components/facturacion/FacturaClienteTypeaheadLista";
 import FacturaCrearLineasBlock, {
   type FacturaRemitoSnapshot,
 } from "@/components/facturacion/FacturaCrearLineasBlock";
@@ -84,7 +84,6 @@ import {
 import {
   etiquetaNombreProyecto,
   etiquetaClienteListado,
-  nombrePintorAsociadoCliente,
   type ClienteItem,
   type ClienteListaItem,
   type EnviosDireccionItem,
@@ -102,23 +101,12 @@ import {
   dateToIsoYmdArgentina,
   formatIsoYmdDdMmYyyyArgentina,
 } from "@/lib/fechaArgentina";
+import { abrirSelectorFechaNativo } from "@/lib/selectorFechaNativo";
 import { fmtPrecio } from "@/lib/format";
 import { grupoFacturaPorReceptor, mensajePtoVtaFacturaSinConfigurar } from "@/lib/ptoVtaFactura";
 import {
-  TABLE_ROW_ACTION_ICON_CLASS,
-  TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
   TYPEAHEAD_LISTBOX_ANCHOR_CLASS,
   TYPEAHEAD_LISTBOX_ANCHOR_OPEN_CLASS,
-  TYPEAHEAD_LISTBOX_BODY_SCROLL_CLASS,
-  TYPEAHEAD_LISTBOX_CELL_CLASS,
-  TYPEAHEAD_LISTBOX_HEADER_CLASS,
-  TYPEAHEAD_LISTBOX_OPTION_ACTIVE_CLASS,
-  TYPEAHEAD_LISTBOX_OPTION_ROW_CLASS,
-  TYPEAHEAD_LISTBOX_OPTION_ROW_CLIENTES_CLASS,
-  TYPEAHEAD_LISTBOX_PANEL_CLASS,
-  TYPEAHEAD_LISTBOX_PANEL_HEIGHT_CLASS,
-  TYPEAHEAD_LISTBOX_PANEL_WIDER_THAN_INPUT_CLASS,
-  TYPEAHEAD_LISTBOX_UL_CLASS,
 } from "@/lib/ui-classes";
 import {
   lineasDesdeTextosFormasPagoPresupuesto,
@@ -138,9 +126,6 @@ import {
 
 /** Espera al cierre animado del modal Generar antes de abrir MOVIMIENTOS (no apilar dialogs). */
 const MS_ENTRE_MODALES = 300;
-
-const FILA_BUSQUEDA_CLIENTES_GRID =
-  "grid w-full grid-cols-[minmax(0,1fr)_minmax(0,1fr)_6.5rem_2.25rem] items-center justify-items-stretch gap-1.5 px-2";
 
 const CABECERA_EDITOR_FILA1_CLASS =
   "grid w-full min-w-0 grid-cols-[10.5rem_minmax(0,1fr)_minmax(0,1fr)_2.25rem] items-end gap-3";
@@ -163,15 +148,6 @@ function emisorPdfDePtoVta(
   const pto = ptoVtas.find((p) => p.id === ptoVtaId);
   if (!pto) return null;
   return emisorPdfDesdePtoVta(pto);
-}
-
-function abrirSelectorFechaNativo(el: HTMLInputElement | null) {
-  if (!el) return;
-  try {
-    void el.showPicker?.();
-  } catch {
-    el.click();
-  }
 }
 
 type Props = {
@@ -1055,122 +1031,16 @@ export default function FacturaCrearPageClient({
                   <Plus className="h-4 w-4" aria-hidden />
                 </Button>
                 {clientesAbierto && puedeBuscarClientes ? (
-                  <div
-                    id={listboxClientesId}
-                    role="listbox"
-                    className={cn(
-                      TYPEAHEAD_LISTBOX_PANEL_CLASS,
-                      TYPEAHEAD_LISTBOX_PANEL_HEIGHT_CLASS,
-                      TYPEAHEAD_LISTBOX_PANEL_WIDER_THAN_INPUT_CLASS
-                    )}
-                  >
-                    {loadingClientes || isDebouncingClientes ? (
-                      <p className="px-3 py-3 text-sm text-muted-foreground">
-                        Buscando…
-                      </p>
-                    ) : sugerenciasClientes.length === 0 ? (
-                      <p className="px-3 py-3 text-sm text-muted-foreground">
-                        Sin resultados.
-                      </p>
-                    ) : (
-                      <div className={TYPEAHEAD_LISTBOX_BODY_SCROLL_CLASS}>
-                        <div
-                          className={cn(
-                            FILA_BUSQUEDA_CLIENTES_GRID,
-                            TYPEAHEAD_LISTBOX_HEADER_CLASS
-                          )}
-                          aria-hidden
-                        >
-                          <span className={TYPEAHEAD_LISTBOX_CELL_CLASS}>
-                            CLIENTE
-                          </span>
-                          <span className={TYPEAHEAD_LISTBOX_CELL_CLASS}>
-                            PINTOR
-                          </span>
-                          <span className={TYPEAHEAD_LISTBOX_CELL_CLASS}>
-                            SALDO
-                          </span>
-                          <span className={TYPEAHEAD_LISTBOX_CELL_CLASS} />
-                        </div>
-                        <ul
-                          className={cn(
-                            TYPEAHEAD_LISTBOX_UL_CLASS,
-                            "flex-none overflow-visible"
-                          )}
-                        >
-                          {sugerenciasClientes.map((item, idx) => {
-                            const activo = idx === clienteHighlight;
-                            const nombre = etiquetaClienteListado(item);
-                            const pintor = nombrePintorAsociadoCliente(item) ?? "";
-                            return (
-                              <li
-                                key={item.id}
-                                role="option"
-                                aria-selected={activo}
-                              >
-                                <div
-                                  role="button"
-                                  tabIndex={-1}
-                                  className={cn(
-                                    FILA_BUSQUEDA_CLIENTES_GRID,
-                                    TYPEAHEAD_LISTBOX_OPTION_ROW_CLASS,
-                                    TYPEAHEAD_LISTBOX_OPTION_ROW_CLIENTES_CLASS,
-                                    activo && TYPEAHEAD_LISTBOX_OPTION_ACTIVE_CLASS
-                                  )}
-                                  onMouseEnter={() => setClienteHighlight(idx)}
-                                  onPointerDown={(e) => e.preventDefault()}
-                                  onClick={() => aplicarClienteSeleccionado(item)}
-                                >
-                                  <span
-                                    className={cn(
-                                      TYPEAHEAD_LISTBOX_CELL_CLASS,
-                                      "text-foreground"
-                                    )}
-                                  >
-                                    {nombre}
-                                  </span>
-                                  <span
-                                    className={cn(
-                                      TYPEAHEAD_LISTBOX_CELL_CLASS,
-                                      "text-foreground"
-                                    )}
-                                  >
-                                    {pintor}
-                                  </span>
-                                  <span
-                                    className={cn(
-                                      TYPEAHEAD_LISTBOX_CELL_CLASS,
-                                      "tabular-nums text-foreground"
-                                    )}
-                                  >
-                                    {`$${fmtPrecio(item.saldoCuentaCorriente)}`}
-                                  </span>
-                                  <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="icon"
-                                    tabIndex={-1}
-                                    className={cn(
-                                      TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
-                                      "justify-self-center"
-                                    )}
-                                    title="Editar"
-                                    aria-label={`Editar ${nombre}`}
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      abrirEditarCliente(item);
-                                    }}
-                                  >
-                                    <Pencil className={TABLE_ROW_ACTION_ICON_CLASS} aria-hidden />
-                                  </Button>
-                                </div>
-                              </li>
-                            );
-                          })}
-                        </ul>
-                      </div>
-                    )}
-                  </div>
+                  <FacturaClienteTypeaheadLista
+                    listboxId={listboxClientesId}
+                    loading={loadingClientes}
+                    isDebouncing={isDebouncingClientes}
+                    items={sugerenciasClientes}
+                    highlight={clienteHighlight}
+                    onHighlight={setClienteHighlight}
+                    onElegir={aplicarClienteSeleccionado}
+                    onEditar={abrirEditarCliente}
+                  />
                 ) : null}
               </div>
             </label>

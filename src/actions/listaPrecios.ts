@@ -1,7 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { REVALIDATE_LISTA_PRECIOS } from "@/lib/gestionProductosRoutes";
+import { revalidateListaPrecios } from "@/lib/revalidateListaPrecios";
+import { firstZodFlattenErrorMessage } from "@/lib/actionResult";
 import {
   actualizarListaPreciosMasivo,
   aplicarVariacionPxListaProveedorMasivo,
@@ -151,11 +152,13 @@ export async function crearProductoListaPrecioAction(
 
   const parsed = crearProductoListaPrecioSchema.safeParse(raw);
   if (!parsed.success) {
-    const flat = parsed.error.flatten();
-    const msg =
-      [...Object.values(flat.fieldErrors).flat(), ...flat.formErrors][0] ??
-      "Datos inválidos para crear el producto.";
-    return { ok: false, error: msg };
+    return {
+      ok: false,
+      error: firstZodFlattenErrorMessage(
+        parsed.error,
+        "Datos inválidos para crear el producto."
+      ),
+    };
   }
 
   try {
@@ -164,9 +167,7 @@ export async function crearProductoListaPrecioAction(
       return { ok: false, error: result.error };
     }
 
-    for (const path of REVALIDATE_LISTA_PRECIOS) {
-      revalidatePath(path);
-    }
+    revalidateListaPrecios();
     return { ok: true, data: { codExt: result.codExt, creado: result.creado } };
   } catch (e) {
     const message = e instanceof Error ? e.message : "No se pudo crear el producto.";
@@ -352,9 +353,7 @@ export async function aplicarVariacionPxListaMasivaAction(
     if (result.actualizados === 0) {
       return { ok: false, error: "Ningún producto coincide con los filtros." };
     }
-    for (const path of REVALIDATE_LISTA_PRECIOS) {
-      revalidatePath(path);
-    }
+    revalidateListaPrecios();
     return { ok: true, data: { actualizados: result.actualizados } };
   } catch (e) {
     console.error("[listaPrecios][aplicarVariacionPxListaMasiva]", e);

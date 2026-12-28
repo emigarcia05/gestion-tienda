@@ -43,6 +43,7 @@ import {
 } from "@/lib/fechaArgentina";
 import { fmtCelda, fmtPrecio } from "@/lib/format";
 import { montoArNormalizedStringToCents } from "@/lib/montoArMask";
+import { BOTON_FORMA_PAGO_ETIQUETA_CLASS } from "@/lib/ui-classes";
 import {
   formatearNumeroComprobanteCompra,
   numeroComprobanteCompraCompleto,
@@ -392,7 +393,7 @@ export default function PagoCuentaCorrienteProveedoresModal({
                       onClick={() => seleccionarCaja(caja)}
                     >
                       <Landmark className="size-5 shrink-0" aria-hidden />
-                      <span className="line-clamp-2 text-center text-[0.65rem] font-semibold uppercase leading-tight tracking-wide">
+                      <span className={BOTON_FORMA_PAGO_ETIQUETA_CLASS}>
                         {caja.etiqueta}
                       </span>
                       <span className="text-[0.65rem] tabular-nums">
@@ -416,7 +417,7 @@ export default function PagoCuentaCorrienteProveedoresModal({
                 }}
               >
                 <ReceiptText className="size-5 shrink-0" aria-hidden />
-                <span className="line-clamp-2 text-center text-[0.65rem] font-semibold uppercase leading-tight tracking-wide">
+                <span className={BOTON_FORMA_PAGO_ETIQUETA_CLASS}>
                   NOTA CRÉDITO
                 </span>
               </Button>

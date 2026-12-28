@@ -17,8 +17,8 @@ import FilterBar, {
   LimpiarFiltrosButton,
 } from "@/components/FilterBar";
 import FiltroBusquedaInput from "@/components/shared/FiltroBusquedaInput";
+import FiltroCatalogo from "@/components/shared/FiltroCatalogo";
 import { useFiltrosConBusqueda } from "@/lib/hooks/useFiltrosConBusqueda";
-import { FILTRO_CATALOGO_SIN } from "@/lib/filtroCatalogoProducto";
 import type { ControlStockData, Sucursal } from "@/actions/stock";
 
 interface Props {
@@ -205,52 +205,5 @@ export default function FiltrosStock({
         <LimpiarFiltrosButton onClick={limpiarFiltros} />
       </div>
     </FilterBar>
-  );
-}
-
-function FiltroCatalogo({
-  id,
-  placeholder,
-  etiquetaSin,
-  value,
-  opciones,
-  disabled,
-  onChange,
-}: {
-  id: string;
-  placeholder: string;
-  etiquetaSin: string;
-  value: string;
-  opciones: string[];
-  disabled: boolean;
-  onChange: (value: string) => void;
-}) {
-  return (
-    <FiltroIndividualContainer
-      className={FILTER_SELECT_WRAPPER_CLASS}
-      activo={Boolean(value)}
-      onLimpiar={() => onChange("")}
-    >
-      <Select value={value ?? ""} onValueChange={onChange} disabled={disabled}>
-        <SelectTrigger id={id} className="input-filtro-unificado">
-          <SelectValue placeholder={placeholder} />
-        </SelectTrigger>
-        <SelectContent
-          position="popper"
-          side="bottom"
-          align="start"
-          className="select-content-filtro"
-        >
-          <SelectItem value={FILTRO_CATALOGO_SIN}>{etiquetaSin}</SelectItem>
-          {opciones
-            .filter((opcion) => opcion !== FILTRO_CATALOGO_SIN)
-            .map((opcion) => (
-              <SelectItem key={opcion} value={opcion}>
-                {opcion}
-              </SelectItem>
-            ))}
-        </SelectContent>
-      </Select>
-    </FiltroIndividualContainer>
   );
 }

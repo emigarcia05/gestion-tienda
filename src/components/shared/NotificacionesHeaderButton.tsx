@@ -11,6 +11,7 @@ import NotificacionesModal from "@/components/shared/NotificacionesModal";
 import ConfirmarStockNotificacionModal from "@/components/stock/ConfirmarStockNotificacionModal";
 import ReservarStockNotificacionModal from "@/components/stock/ReservarStockNotificacionModal";
 import StockTransferenciaModal from "@/components/stock/StockTransferenciaModal";
+import { esNotificacionResultadoTransferencia } from "@/lib/notificacionesTipo";
 import { HEADER_ACCIONES_TRIGGER_CLASS } from "@/lib/ui-classes";
 import {
   EVENTO_NOTIFICACIONES_REFRESCAR,
@@ -195,10 +196,7 @@ export default function NotificacionesHeaderButton() {
     }
     const esRespuesta =
       (n.tipo === "STOCK_CONFIRMADO" || n.tipo === "STOCK_CORREGIDO") && n.codTienda;
-    const esResultado =
-      n.tipo === "TRANSF_ACEPTADA" ||
-      n.tipo === "TRANSF_RECHAZADA" ||
-      n.tipo === "TRANSF_CANCELADA";
+    const esResultado = esNotificacionResultadoTransferencia(n.tipo);
     if (esResultado) {
       const res = await marcarNotificacionLeidaApi(n.id, sesion.idPersonal, { resolver: true });
       if (!res.ok) {

@@ -50,6 +50,8 @@ import {
   formatIsoYmdDdMmYyArgentina,
 } from "@/lib/fechaArgentina";
 import {
+  PIE_RESUMEN_ETIQUETA_CLASS,
+  PIE_RESUMEN_VALOR_CLASS,
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
@@ -134,10 +136,10 @@ function TarjetaResumenCompras({
 }) {
   return (
     <div className="finanzas-resumen-tarjeta">
-      <span className="w-full text-[10px] font-semibold uppercase leading-none tracking-wide text-muted-foreground">
+      <span className={PIE_RESUMEN_ETIQUETA_CLASS}>
         {etiqueta}
       </span>
-      <span className="celda-destacado w-full text-sm font-medium tabular-nums leading-tight">
+      <span className={PIE_RESUMEN_VALOR_CLASS}>
         {fmtMonto(valor.toFixed(2))}
       </span>
     </div>

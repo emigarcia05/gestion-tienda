@@ -8,13 +8,18 @@ import { PERMISOS, puede } from "@/lib/permisos";
 import type { ActionResult } from "@/lib/types";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
-import { upsertPedidoMercaderiaReposicionConfig } from "@/services/pedidosEnvio.service";
+import {
+  sucursalPedidoHabilitada,
+  upsertPedidoMercaderiaReposicionConfig,
+} from "@/services/pedidosEnvio.service";
+import { firstZodFieldErrorsFindBoolean } from "@/lib/actionResult";
+import { revalidateCxCompra } from "@/lib/revalidateCxCompra";
+import { APP_ROUTES } from "@/lib/appRoutes";
 import {
   obtenerReglaReposicionCorp,
   validarPisoReposicionCorp,
 } from "@/services/reposicionCorp.service";
 import { buildMapBultosProdTienda, guardarBultoProdTienda } from "@/services/tiendaBultos.service";
-import { REVALIDATE_CX_COMPRA } from "@/lib/gestionProductosRoutes";
 import {
   productosReposicionSelectorSchema,
   reposicionFormaPedidoVendedorSchema,
@@ -55,14 +60,6 @@ export interface ItemReposicion {
     punto: number;
     cantConf: number;
   } | null;
-}
-
-async function sucursalPedidoHabilitada(codigo: SucursalReposicion): Promise<boolean> {
-  const row = await prisma.sucursal.findUnique({
-    where: { codigo },
-    select: { pedido: true },
-  });
-  return row?.pedido === true;
 }
 
 export interface ItemSelectorReposicion {
@@ -155,9 +152,7 @@ export async function upsertReglaReposicion(raw: unknown): Promise<ActionResult<
   }
   const parsed = upsertReglaSchema.safeParse(raw);
   if (!parsed.success) {
-    const msg = parsed.error.flatten().fieldErrors;
-    const first = Object.values(msg).flat().find(Boolean);
-    return { ok: false, error: (first as string) ?? "Datos inválidos." };
+    return { ok: false, error: firstZodFieldErrorsFindBoolean(parsed.error) };
   }
   const { sucursalCodigo, codTienda, formaPedir, puntoReposicion, cant, unidadesPorBulto } =
     parsed.data;
@@ -202,11 +197,9 @@ export async function upsertReglaReposicion(raw: unknown): Promise<ActionResult<
       cantConf: cant,
     });
     if (!result.ok) return { ok: false, error: result.error };
-    revalidatePath("/ventas/compras/pedir-mercaderia");
+    revalidatePath(APP_ROUTES.ventas.compras.pedirMercaderia);
     if (formaPedir === "POR_BULTO" && unidadesPorBulto != null) {
-      for (const path of REVALIDATE_CX_COMPRA) {
-        revalidatePath(path);
-      }
+      revalidateCxCompra();
     }
     return { ok: true, data: undefined };
   } catch (e: unknown) {
@@ -249,7 +242,7 @@ export async function deleteReglaReposicion(raw: unknown): Promise<ActionResult<
     await prisma.prodPedMerc2.deleteMany({
       where: { id: parsed.data.id, tipoDePedido: "REPOSICION" },
     });
-    revalidatePath("/ventas/compras/pedir-mercaderia");
+    revalidatePath(APP_ROUTES.ventas.compras.pedirMercaderia);
     return { ok: true, data: undefined };
   } catch (e: unknown) {
     const message = e instanceof Error ? e.message : "Error al eliminar la regla.";

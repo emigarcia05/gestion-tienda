@@ -16,6 +16,7 @@ import {
   EmptyTableRow,
 } from "@/components/ui/table";
 import AppModal from "@/components/shared/AppModal";
+import ColgroupAnchosPct from "@/components/shared/ColgroupAnchosPct";
 import EditarProductoTiendaModal from "@/components/tienda/EditarProductoTiendaModal";
 import VerProductoTiendaModal from "@/components/tienda/VerProductoTiendaModal";
 import { eliminarProductoTiendaAction } from "@/actions/listaProductos";
@@ -84,11 +85,7 @@ export default function TablaTienda({
   return (
     <>
       <Table variant="compact" scrollX={false} className="tabla-tienda-listado">
-        <colgroup>
-          {COL_WIDTHS.map((pct, i) => (
-            <col key={i} style={{ width: `${pct}%` }} />
-          ))}
-        </colgroup>
+        <ColgroupAnchosPct anchos={COL_WIDTHS} />
         <TableHeader>
           <TableRow className="hover:bg-transparent">
             <TableHead>COD.</TableHead>

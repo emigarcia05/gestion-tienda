@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import type { TesoreriaMovimientoFila } from "@/services/tesoreriaMovimientos.service";
 import { formatIsoYmdDdMmYyyyArgentina } from "@/lib/fechaArgentina";
 import { fmtCelda, fmtPrecio } from "@/lib/format";
+import { MODAL_SECCION_TITULO_CLASS } from "@/lib/ui-classes";
 
 export function categoriaDetalleMovimiento(fila: TesoreriaMovimientoFila): string {
   if (fila.catMovimiento !== "COBRO") return fila.categoriaEtiqueta;
@@ -21,9 +22,6 @@ function costoFinancieroTexto(valor: number | null): string {
   })}%`;
 }
 
-const TITULO_SECCION_CLASS =
-  "text-center text-sm font-semibold uppercase tracking-wide text-foreground";
-
 export default function DetalleMovimientoTesoreriaCuerpo({
   fila,
   onOpenComprobantePreview,
@@ -34,7 +32,7 @@ export default function DetalleMovimientoTesoreriaCuerpo({
   return (
     <div className="flex flex-col gap-4">
       <section className="modal-seccion-formulario">
-        <p className={TITULO_SECCION_CLASS}>REGISTRO</p>
+        <p className={MODAL_SECCION_TITULO_CLASS}>REGISTRO</p>
         <LineaLecturaModal
           etiqueta="FECHA REGISTRO"
           valor={formatIsoYmdDdMmYyyyArgentina(fila.fechaRegistroIso)}
@@ -64,7 +62,7 @@ export default function DetalleMovimientoTesoreriaCuerpo({
         <LineaLecturaModal etiqueta="MONTO" valor={`$${fmtPrecio(fila.monto)}`} tabular />
       </section>
       <section className="modal-seccion-formulario">
-        <p className={TITULO_SECCION_CLASS}>ACREDITACIÓN</p>
+        <p className={MODAL_SECCION_TITULO_CLASS}>ACREDITACIÓN</p>
         <LineaLecturaModal
           etiqueta="FECHA ACREDITACIÓN"
           valor={formatIsoYmdDdMmYyyyArgentina(fila.fechaAcreditacionIso)}

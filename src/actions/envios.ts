@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireClientesMutacion, requireEnvios, requireEnviosOFacturacion } from "@/lib/actionGates";
+import { firstZodFlattenErrorMessage } from "@/lib/actionResult";
 import type {
   ClienteGuardadoItem,
   EnviosDireccionItem,
@@ -43,16 +44,6 @@ import {
   tokenEnviosConductorValido,
 } from "@/services/enviosConductorPublico.service";
 
-function firstZodErrorMessage(error: {
-  flatten: () => { fieldErrors: Record<string, string[] | undefined>; formErrors: string[] };
-}): string {
-  const flattened = error.flatten();
-  return (
-    [...Object.values(flattened.fieldErrors).flat(), ...flattened.formErrors][0] ??
-    "Datos inválidos."
-  );
-}
-
 function revalidateEnvios(): void {
   for (const path of REVALIDATE_ENVIOS) {
     revalidatePath(path);
@@ -66,7 +57,7 @@ export async function crearClienteAction(raw: unknown): Promise<ActionResult<Cli
   const gate = await requireClientesMutacion();
   if (gate) return gate;
   const parsed = crearClienteSchema.safeParse(raw);
-  if (!parsed.success) return { ok: false, error: firstZodErrorMessage(parsed.error) };
+  if (!parsed.success) return { ok: false, error: firstZodFlattenErrorMessage(parsed.error) };
   try {
     const res = await crearCliente(parsed.data);
     if (!res.success) return { ok: false, error: res.error };
@@ -82,7 +73,7 @@ export async function editarClienteAction(raw: unknown): Promise<ActionResult<Cl
   const gate = await requireClientesMutacion();
   if (gate) return gate;
   const parsed = editarClienteSchema.safeParse(raw);
-  if (!parsed.success) return { ok: false, error: firstZodErrorMessage(parsed.error) };
+  if (!parsed.success) return { ok: false, error: firstZodFlattenErrorMessage(parsed.error) };
   try {
     const res = await editarCliente(parsed.data);
     if (!res.success) return { ok: false, error: res.error };
@@ -98,7 +89,7 @@ export async function eliminarClienteAction(raw: unknown): Promise<ActionResult<
   const gate = await requireClientesMutacion();
   if (gate) return gate;
   const parsed = eliminarClienteSchema.safeParse(raw);
-  if (!parsed.success) return { ok: false, error: firstZodErrorMessage(parsed.error) };
+  if (!parsed.success) return { ok: false, error: firstZodFlattenErrorMessage(parsed.error) };
   try {
     const res = await eliminarCliente(parsed.data.id);
     if (!res.success) return { ok: false, error: res.error };
@@ -116,7 +107,7 @@ export async function crearEnviosDireccionAction(
   const gate = await requireClientesMutacion();
   if (gate) return gate;
   const parsed = crearEnviosDireccionSchema.safeParse(raw);
-  if (!parsed.success) return { ok: false, error: firstZodErrorMessage(parsed.error) };
+  if (!parsed.success) return { ok: false, error: firstZodFlattenErrorMessage(parsed.error) };
   try {
     const res = await crearEnviosDireccion(parsed.data);
     if (!res.success) return { ok: false, error: res.error };
@@ -134,7 +125,7 @@ export async function editarEnviosDireccionAction(
   const gate = await requireClientesMutacion();
   if (gate) return gate;
   const parsed = editarEnviosDireccionSchema.safeParse(raw);
-  if (!parsed.success) return { ok: false, error: firstZodErrorMessage(parsed.error) };
+  if (!parsed.success) return { ok: false, error: firstZodFlattenErrorMessage(parsed.error) };
   try {
     const res = await editarEnviosDireccion(parsed.data);
     if (!res.success) return { ok: false, error: res.error };
@@ -152,7 +143,7 @@ export async function eliminarEnviosDireccionAction(
   const gate = await requireClientesMutacion();
   if (gate) return gate;
   const parsed = eliminarEnviosDireccionSchema.safeParse(raw);
-  if (!parsed.success) return { ok: false, error: firstZodErrorMessage(parsed.error) };
+  if (!parsed.success) return { ok: false, error: firstZodFlattenErrorMessage(parsed.error) };
   try {
     const res = await eliminarEnviosDireccion(parsed.data.id);
     if (!res.success) return { ok: false, error: res.error };
@@ -188,7 +179,7 @@ export async function crearEnviosFinalAction(
   const gate = await requireEnviosOFacturacion();
   if (gate) return gate;
   const parsed = crearEnviosFinalSchema.safeParse(raw);
-  if (!parsed.success) return { ok: false, error: firstZodErrorMessage(parsed.error) };
+  if (!parsed.success) return { ok: false, error: firstZodFlattenErrorMessage(parsed.error) };
   try {
     const res = await crearEnviosFinal(parsed.data);
     if (!res.success) return { ok: false, error: res.error };
@@ -206,7 +197,7 @@ export async function editarEnviosFinalAction(
   const gate = await requireEnvios();
   if (gate) return gate;
   const parsed = editarEnviosFinalSchema.safeParse(raw);
-  if (!parsed.success) return { ok: false, error: firstZodErrorMessage(parsed.error) };
+  if (!parsed.success) return { ok: false, error: firstZodFlattenErrorMessage(parsed.error) };
   try {
     const res = await editarEnviosFinal(parsed.data);
     if (!res.success) return { ok: false, error: res.error };
@@ -224,7 +215,7 @@ export async function marcarEnviosFinalEntregadoAction(
   const gate = await requireEnvios();
   if (gate) return gate;
   const parsed = enviosFinalEntregadoSchema.safeParse(raw);
-  if (!parsed.success) return { ok: false, error: firstZodErrorMessage(parsed.error) };
+  if (!parsed.success) return { ok: false, error: firstZodFlattenErrorMessage(parsed.error) };
   try {
     const res = await marcarEnviosFinalEntregado(parsed.data.id, parsed.data.entregado);
     if (!res.success) return { ok: false, error: res.error };
@@ -250,7 +241,7 @@ export async function marcarEnvioEntregadoConductorPublicoAction(
   raw: unknown
 ): Promise<ActionResult<EnviosFinalListItem>> {
   const parsed = enviosFinalEntregadoConductorPublicoSchema.safeParse(raw);
-  if (!parsed.success) return { ok: false, error: firstZodErrorMessage(parsed.error) };
+  if (!parsed.success) return { ok: false, error: firstZodFlattenErrorMessage(parsed.error) };
   if (!tokenEnviosConductorValido(parsed.data.token)) {
     return { ok: false, error: "El link no es válido." };
   }
@@ -271,7 +262,7 @@ export async function eliminarEnviosFinalAction(
   const gate = await requireEnvios();
   if (gate) return gate;
   const parsed = eliminarEnviosFinalSchema.safeParse(raw);
-  if (!parsed.success) return { ok: false, error: firstZodErrorMessage(parsed.error) };
+  if (!parsed.success) return { ok: false, error: firstZodFlattenErrorMessage(parsed.error) };
   try {
     const res = await eliminarEnviosFinal(parsed.data.id);
     if (!res.success) return { ok: false, error: res.error };

@@ -1,9 +1,9 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import type { EstPorProdUnPresentacionItem } from "@/lib/estPorProdUnPresentacion";
-import { ESTADISTICAS_PRODUCTOS_ROUTES } from "@/lib/estadisticasProductosRoutes";
 import { requireEditorEstadisticas, requireEstadisticasLectura } from "@/lib/actionGates";
+import { firstZodFlattenErrorMessage } from "@/lib/actionResult";
+import { revalidateCategorizacionEstadisticas } from "@/lib/revalidateCategorizacionEstadisticas";
 import type { ActionResult } from "@/lib/types";
 import {
   crearEstPorProdUnPresentacionSchema,
@@ -16,23 +16,6 @@ import {
   eliminarEstPorProdUnPresentacion,
   listarEstPorProdUnPresentaciones,
 } from "@/services/estPorProdUnPresentacion.service";
-
-function firstZodErrorMessage(error: {
-  flatten: () => { fieldErrors: Record<string, string[] | undefined>; formErrors: string[] };
-}): string {
-  const flattened = error.flatten();
-  return (
-    [...Object.values(flattened.fieldErrors).flat(), ...flattened.formErrors][0] ??
-    "Datos inválidos."
-  );
-}
-
-
-
-function revalidateCategorizacion() {
-  revalidatePath("/administrador/estadisticas");
-  revalidatePath(ESTADISTICAS_PRODUCTOS_ROUTES.estadisticasVtas);
-}
 
 export async function listarEstPorProdUnPresentacionesAction(): Promise<
   ActionResult<EstPorProdUnPresentacionItem[]>
@@ -56,11 +39,11 @@ export async function crearEstPorProdUnPresentacionAction(
   if (gate) return gate;
   const parsed = crearEstPorProdUnPresentacionSchema.safeParse(raw);
   if (!parsed.success) {
-    return { ok: false, error: firstZodErrorMessage(parsed.error) };
+    return { ok: false, error: firstZodFlattenErrorMessage(parsed.error) };
   }
   const res = await crearEstPorProdUnPresentacion(parsed.data);
   if (!res.success) return { ok: false, error: res.error };
-  revalidateCategorizacion();
+  revalidateCategorizacionEstadisticas();
   return { ok: true, data: res.data };
 }
 
@@ -71,11 +54,11 @@ export async function editarEstPorProdUnPresentacionAction(
   if (gate) return gate;
   const parsed = editarEstPorProdUnPresentacionSchema.safeParse(raw);
   if (!parsed.success) {
-    return { ok: false, error: firstZodErrorMessage(parsed.error) };
+    return { ok: false, error: firstZodFlattenErrorMessage(parsed.error) };
   }
   const res = await editarEstPorProdUnPresentacion(parsed.data);
   if (!res.success) return { ok: false, error: res.error };
-  revalidateCategorizacion();
+  revalidateCategorizacionEstadisticas();
   return { ok: true, data: res.data };
 }
 
@@ -86,10 +69,10 @@ export async function eliminarEstPorProdUnPresentacionAction(
   if (gate) return gate;
   const parsed = eliminarEstPorProdUnPresentacionSchema.safeParse(raw);
   if (!parsed.success) {
-    return { ok: false, error: firstZodErrorMessage(parsed.error) };
+    return { ok: false, error: firstZodFlattenErrorMessage(parsed.error) };
   }
   const res = await eliminarEstPorProdUnPresentacion(parsed.data.id);
   if (!res.success) return { ok: false, error: res.error };
-  revalidateCategorizacion();
+  revalidateCategorizacionEstadisticas();
   return { ok: true, data: res.data };
 }

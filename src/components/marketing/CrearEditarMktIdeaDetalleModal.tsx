@@ -12,7 +12,7 @@ import {
   editarMktIdeaDetalleAction,
 } from "@/actions/mktPublicacionesIdeas";
 import type { MktIdeaDetalleItem } from "@/lib/mktPublicacionesIdeas";
-import { cn } from "@/lib/utils";
+import { TEXTAREA_CAMPO_CLASS } from "@/lib/ui-classes";
 
 interface Props {
   open: boolean;
@@ -135,11 +135,7 @@ export default function CrearEditarMktIdeaDetalleModal({
             placeholder="DETALLE"
             rows={5}
             aria-label="Detalle"
-            className={cn(
-              "border-input placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50",
-              "flex w-full min-w-0 rounded-md border bg-transparent px-3 py-2 text-sm shadow-xs outline-none",
-              "focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50"
-            )}
+            className={TEXTAREA_CAMPO_CLASS}
           />
         </div>
       </AppModal>

@@ -22,6 +22,20 @@ export function etiquetaMesEstPorProd(mes: number): string {
   return MESES_TITULO[mes] ?? String(mes);
 }
 
+/** Enero–diciembre en mayúsculas (`valor` 1–12). */
+export const MESES_CALENDARIO_MAYUS: { valor: number; etiqueta: string }[] = Array.from(
+  { length: 12 },
+  (_, i) => {
+    const valor = i + 1;
+    return { valor, etiqueta: etiquetaMesEstPorProd(valor).toLocaleUpperCase("es-AR") };
+  }
+);
+
+/** Opciones de Select MES (`value` = `"1"`…`"12"`). */
+export const MESES_FILTRO_EST_POR_PROD: { value: string; label: string }[] = MESES_CALENDARIO_MAYUS.map(
+  (mes) => ({ value: String(mes.valor), label: mes.etiqueta })
+);
+
 const MESES_CORTO: Record<number, string> = {
   1: "ENE",
   2: "FEB",

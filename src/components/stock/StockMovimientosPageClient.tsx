@@ -41,13 +41,14 @@ import { fmtCantidadMovimiento, fmtCelda } from "@/lib/format";
 import {
   addDaysToIsoYmdArgentina,
   dateToIsoYmdArgentina,
+  etiquetaRangoFechasFiltro,
   formatDdMmHhMmArgentina,
-  formatIsoYmdDdMmYyyyArgentina,
 } from "@/lib/fechaArgentina";
 import { useFiltrosConBusqueda } from "@/lib/hooks/useFiltrosConBusqueda";
 import {
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  TD_DATOS_DERECHA_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 import {
@@ -330,7 +331,7 @@ export default function StockMovimientosPageClient() {
                 <SelectTrigger className={cn(SELECT_TRIGGER_FILTER_CLASS, "w-full")}>
                   {periodo === PERIODO_RANGO && rangoDesde && rangoHasta ? (
                     <span data-slot="select-value" className="truncate">
-                      {`${formatIsoYmdDdMmYyyyArgentina(rangoDesde)} - ${formatIsoYmdDdMmYyyyArgentina(rangoHasta)}`}
+                      {etiquetaRangoFechasFiltro(rangoDesde, rangoHasta)}
                     </span>
                   ) : (
                     <SelectValue placeholder="FECHA" />
@@ -521,7 +522,7 @@ export default function StockMovimientosPageClient() {
                     <TableCell className="celda-datos min-w-0">
                       {fmtCelda(fila.item)}
                     </TableCell>
-                    <TableCell className="celda-datos text-right tabular-nums">
+                    <TableCell className={TD_DATOS_DERECHA_CLASS}>
                       {fmtCantidadMovimiento(fila.cantidad, fila.tipoMovimiento)}
                     </TableCell>
                     <TableCell className="celda-datos text-center">

@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/table";
 import { formatDdMmHhMmArgentina } from "@/lib/fechaArgentina";
 import { fmtCelda } from "@/lib/format";
+import { esNotificacionResultadoTransferencia } from "@/lib/notificacionesTipo";
 import { marcarNotificacionLeidaApi } from "@/lib/stockTransferenciasClient";
 import type { UsuarioSesion } from "@/lib/usuarioSesion";
 import type {
@@ -78,10 +79,7 @@ export default function NotificacionesModal({
 
   function abrir(n: NotificacionDto) {
     if (!n.transferenciaId) return;
-    const esResultado =
-      n.tipo === "TRANSF_ACEPTADA" ||
-      n.tipo === "TRANSF_RECHAZADA" ||
-      n.tipo === "TRANSF_CANCELADA";
+    const esResultado = esNotificacionResultadoTransferencia(n.tipo);
     if (esResultado) {
       void marcarNotificacionLeidaApi(n.id, usuario.idPersonal, { resolver: true }).then((res) => {
         if (!res.ok) toast.error(res.error);

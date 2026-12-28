@@ -1,8 +1,11 @@
 "use client";
 
+import { TD_DATOS_DERECHA_CLASS } from "@/lib/ui-classes";
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import AppModal from "@/components/shared/AppModal";
+import FacturaRemitoPieTotales from "@/components/facturacion/FacturaRemitoPieTotales";
 import { descripcionConCodColor } from "@/lib/codColorTintometrico";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -24,16 +27,10 @@ import {
   totalLineaConDescuento,
 } from "@/lib/factura";
 import { formatIsoYmdDdMmYyyyArgentina } from "@/lib/fechaArgentina";
-import { fmtCantidad, fmtCelda, fmtNumero, fmtPorcentajeTabla, fmtPrecio } from "@/lib/format";
-import { cn } from "@/lib/utils";
+import { fmtCantidad, fmtCelda, fmtPorcentajeTabla, fmtPrecio } from "@/lib/format";
 import type { FacturaComprobantePdfInput } from "@/lib/generarPdfFacturaComprobante";
 import type { ActionResult } from "@/lib/types";
 import type { FacturaComprobantePdfDatos } from "@/services/facturaComprobantes.service";
-
-const PIE_ETIQUETA_CLASS =
-  "w-full text-[10px] font-semibold uppercase leading-none tracking-wide text-muted-foreground";
-const PIE_VALOR_CLASS =
-  "celda-destacado w-full text-sm font-medium tabular-nums leading-tight";
 
 type Props = {
   open: boolean;
@@ -237,16 +234,16 @@ export default function FacturaComprobanteDetalleModal({
                           <TableCell className="celda-datos text-center tabular-nums">
                             {fmtCantidad(linea.cantidad)}
                           </TableCell>
-                          <TableCell className="celda-datos text-right tabular-nums">
+                          <TableCell className={TD_DATOS_DERECHA_CLASS}>
                             ${fmtPrecio(linea.pxLista)}
                           </TableCell>
                           <TableCell className="celda-datos text-center tabular-nums">
                             {fmtPorcentajeTabla(pct)}
                           </TableCell>
-                          <TableCell className="celda-datos text-right tabular-nums">
+                          <TableCell className={TD_DATOS_DERECHA_CLASS}>
                             ${fmtPrecio(pxDesc)}
                           </TableCell>
-                          <TableCell className="celda-datos text-right tabular-nums">
+                          <TableCell className={TD_DATOS_DERECHA_CLASS}>
                             ${fmtPrecio(total)}
                           </TableCell>
                         </TableRow>
@@ -257,37 +254,7 @@ export default function FacturaComprobanteDetalleModal({
               </Table>
             </div>
 
-            {resumen ? (
-              <div
-                className={cn(
-                  "pie-pagina flex min-h-12 shrink-0 items-center justify-center gap-2 overflow-hidden rounded-md px-2 py-1.5"
-                )}
-                aria-label="Resumen de totales"
-              >
-                <div className={cn("finanzas-resumen-tarjeta", "min-w-0 flex-1")}>
-                  <span className={PIE_ETIQUETA_CLASS}>CANT. ITEMS</span>
-                  <span className={PIE_VALOR_CLASS}>{fmtNumero(resumen.totalItem)}</span>
-                </div>
-                <div className={cn("finanzas-resumen-tarjeta", "min-w-0 flex-1")}>
-                  <span className={PIE_ETIQUETA_CLASS}>TOTAL S/ DESC.</span>
-                  <span className={PIE_VALOR_CLASS}>{`$${fmtPrecio(resumen.totalLista)}`}</span>
-                </div>
-                <div className={cn("finanzas-resumen-tarjeta", "min-w-0 flex-1")}>
-                  <span className={PIE_ETIQUETA_CLASS}>DESC. PROMEDIO</span>
-                  <span className={PIE_VALOR_CLASS}>
-                    {fmtPorcentajeTabla(resumen.descPctPromedio)}
-                  </span>
-                </div>
-                <div className={cn("finanzas-resumen-tarjeta", "min-w-0 flex-1")}>
-                  <span className={PIE_ETIQUETA_CLASS}>DESC.</span>
-                  <span className={PIE_VALOR_CLASS}>{`$${fmtPrecio(resumen.descPesos)}`}</span>
-                </div>
-                <div className={cn("finanzas-resumen-tarjeta", "min-w-0 flex-1")}>
-                  <span className={PIE_ETIQUETA_CLASS}>TOTAL C/ DESC.</span>
-                  <span className={PIE_VALOR_CLASS}>{`$${fmtPrecio(resumen.totalConDesc)}`}</span>
-                </div>
-              </div>
-            ) : null}
+            {resumen ? <FacturaRemitoPieTotales resumen={resumen} /> : null}
 
             {datos.cae?.trim() ? (
               <div className="rounded-md border border-border bg-muted/40 p-3 text-sm">

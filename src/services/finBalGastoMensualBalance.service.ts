@@ -10,7 +10,9 @@ import {
   esGastoReemplazadoPorLibro,
   MENSAJE_GASTO_REEMPLAZADO_POR_LIBRO,
 } from "@/lib/balanceMensualLibros";
+import { etiquetaMesCortoBalanceHistorial } from "@/lib/balanceMensualHistorialFila";
 import { dateToIsoYmdArgentina } from "@/lib/fechaArgentina";
+import { pad2 } from "@/lib/pad2";
 import type { ServiceResult } from "@/types/service.types";
 import { sincronizarIvaGastoMensual } from "@/services/balIvaSync.service";
 import type { FlujoFondoDetalleDiaFila } from "@/services/vencimientosPorFecha.service";
@@ -104,8 +106,8 @@ export function diasEnMesCalendario(anio: number, mes1a12: number): number {
 export function isoFechaDevengo(anio: number, mes: number, diaDevengado: number): string {
   const maxD = diasEnMesCalendario(anio, mes);
   const d = Math.min(Math.max(1, diaDevengado), maxD);
-  const mm = String(mes).padStart(2, "0");
-  const dd = String(d).padStart(2, "0");
+  const mm = pad2(mes);
+  const dd = pad2(d);
   return `${anio}-${mm}-${dd}`;
 }
 
@@ -140,8 +142,8 @@ export function fechaVencimientoGastoBalanceDesdeDevengoIso(
   const dias = Math.max(0, Math.floor(vencimientoDias || 0));
   t.setUTCDate(t.getUTCDate() + dias);
   const yy = t.getUTCFullYear();
-  const mm = String(t.getUTCMonth() + 1).padStart(2, "0");
-  const dd = String(t.getUTCDate()).padStart(2, "0");
+  const mm = pad2(t.getUTCMonth() + 1);
+  const dd = pad2(t.getUTCDate());
   return `${yy}-${mm}-${dd}`;
 }
 
@@ -390,7 +392,14 @@ export async function listarImputacionesMensualesBalance(params: {
           ? { anio, mes: mesesUnicos[0] }
           : { anio, mes: { in: mesesUnicos } },
     orderBy: [{ mes: "asc" }, { createdAt: "asc" }],
-    include: {
+    select: {
+      id: true,
+      gastoFinalId: true,
+      mes: true,
+      anio: true,
+      monto: true,
+      pagado: true,
+      iva: true,
       imputacionSucursal: {
         select: { id: true, nombre: true },
       },
@@ -465,21 +474,6 @@ export async function listarImputacionesMensualesBalance(params: {
     };
   });
 }
-
-const MESES_CORTO_ES: Record<number, string> = {
-  1: "ene",
-  2: "feb",
-  3: "mar",
-  4: "abr",
-  5: "may",
-  6: "jun",
-  7: "jul",
-  8: "ago",
-  9: "sep",
-  10: "oct",
-  11: "nov",
-  12: "dic",
-};
 
 /** Punto mensual de imputación para un gasto final (evolución en el tiempo). */
 export interface HistoricoMontoGastoFinalBalanceItem {
@@ -563,7 +557,7 @@ export async function listarHistoricoMontosGastoFinalBalance(
           ventasPorPeriodo.get(`${r.anio}-${r.mes}`) ?? {},
           sucursal,
         ),
-        etiquetaMes: `${MESES_CORTO_ES[r.mes] ?? String(r.mes)} ${r.anio}`,
+        etiquetaMes: etiquetaMesCortoBalanceHistorial(r.mes, r.anio),
       };
     }),
   );
@@ -595,7 +589,12 @@ export async function listarGastosFinalesNoMensualesConEstadoPeriodo(params: {
   void params;
   const finals = await prisma.finBalGastoFinal.findMany({
     where: { gastoMensual: false },
-    include: {
+    select: {
+      id: true,
+      iva: true,
+      diaDevengado: true,
+      vencimiento: true,
+      comentarios: true,
       sucursal: { select: { nombre: true } },
       proveedor: { select: { nombre: true } },
       gasto: {
@@ -740,12 +739,46 @@ export async function crearImputacionGastoUnicoBalance(params: {
   }
 }
 
-const includeGastoFlujoGastoMensual = {
+const SELECT_GASTO_FLUJO_SUMA = {
+  mes: true,
+  anio: true,
+  monto: true,
+  pagado: true,
   gastoFinal: {
     select: {
       diaDevengado: true,
       vencimiento: true,
-      proveedor: { select: { nombre: true, prefijo: true, proveedorMercaderia: true } },
+    },
+  },
+} as const;
+
+const SELECT_GASTO_FLUJO_VENCIMIENTOS = {
+  id: true,
+  mes: true,
+  anio: true,
+  monto: true,
+  pagado: true,
+  gastoFinal: {
+    select: {
+      diaDevengado: true,
+      vencimiento: true,
+      proveedor: { select: { nombre: true, prefijo: true } },
+      gasto: { select: { nombre: true } },
+    },
+  },
+} as const;
+
+const SELECT_GASTO_FLUJO_OBLIGACIONES = {
+  id: true,
+  mes: true,
+  anio: true,
+  monto: true,
+  pagado: true,
+  gastoFinal: {
+    select: {
+      diaDevengado: true,
+      vencimiento: true,
+      proveedor: { select: { nombre: true, proveedorMercaderia: true } },
       gasto: { select: { nombre: true } },
     },
   },
@@ -775,7 +808,7 @@ export async function sumarPendienteGastosConFechaVencAnteriorA(
 ): Promise<number> {
   const hoyCorte = fechaIso;
   const all = await prisma.finBalGastoMensual.findMany({
-    include: includeGastoFlujoGastoMensual,
+    select: SELECT_GASTO_FLUJO_SUMA,
   });
   if (all.length === 0) return 0;
   let suma = 0;
@@ -809,7 +842,7 @@ export async function listarVencimientosGastoFlujoEnRango(
   fechaHasta: string
 ): Promise<VencimientoGastoFlujoLinea[]> {
   const all = await prisma.finBalGastoMensual.findMany({
-    include: includeGastoFlujoGastoMensual,
+    select: SELECT_GASTO_FLUJO_VENCIMIENTOS,
   });
   if (all.length === 0) return [];
   const out: VencimientoGastoFlujoLinea[] = [];
@@ -863,7 +896,7 @@ export async function listarObligacionesGastoVencidasNoMercaderia(): Promise<{
 }> {
   const hoyIso = dateToIsoYmdArgentina(new Date());
   const all = await prisma.finBalGastoMensual.findMany({
-    include: includeGastoFlujoGastoMensual,
+    select: SELECT_GASTO_FLUJO_OBLIGACIONES,
   });
   if (all.length === 0) {
     return { hoyIso, proveedores: [], detalleLineas: [] };

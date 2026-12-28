@@ -9,7 +9,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { fmtPrecio } from "@/lib/format";
+import { fmtPrecioPesos } from "@/lib/format";
 import { TIMEZONE_ARGENTINA } from "@/lib/fechaArgentina";
 import type {
   TableroVentasSerieDia,
@@ -34,10 +34,6 @@ const ETIQUETAS_SEMANA = [
   "SÁBADO",
   "DOMINGO",
 ] as const;
-
-function pesos(n: number): string {
-  return `$${fmtPrecio(n)}`;
-}
 
 /** $4.523.123 → 4,5 M. Un decimal, separador es-AR. */
 function etiquetaMillones(monto: number): string {
@@ -235,7 +231,7 @@ function LineasDia({
                       return (
                         <Fragment key={item.id}>
                           <span>{item.etiqueta}</span>
-                          <span>{pesos(monto)}</span>
+                          <span>{fmtPrecioPesos(monto)}</span>
                           <span>{`(${pctSobreTotal(monto, totalDia)}%)`}</span>
                         </Fragment>
                       );
@@ -352,7 +348,7 @@ function gruposSemana(
                   {
                     id: VISTA_GLOBAL,
                     nombre: "GLOBAL",
-                    monto: suma == null ? "" : pesos(suma),
+                    monto: suma == null ? "" : fmtPrecioPesos(suma),
                     extra: "",
                   },
                   ...series.map((serie) => {
@@ -360,7 +356,7 @@ function gruposSemana(
                     return {
                       id: serie.id,
                       nombre: serie.etiqueta,
-                      monto: punto?.promedio == null ? "" : pesos(punto.promedio),
+                      monto: punto?.promedio == null ? "" : fmtPrecioPesos(punto.promedio),
                       extra: etiquetaCantidadDias(punto?.dias ?? 0),
                     };
                   }),
@@ -390,7 +386,7 @@ function gruposSemana(
                 {
                   id: serie.id,
                   nombre: serie.etiqueta,
-                  monto: punto?.promedio == null ? "" : pesos(punto.promedio),
+                  monto: punto?.promedio == null ? "" : fmtPrecioPesos(punto.promedio),
                   extra: etiquetaCantidadDias(punto?.dias ?? 0),
                 },
               ]}
@@ -404,9 +400,9 @@ function gruposSemana(
 
 function tituloMes(etiqueta: string, ventas: number, proyectado: number | null): string {
   if (proyectado != null && proyectado > 0) {
-    return `${etiqueta} vendido ${pesos(ventas)}, proyectado ${pesos(proyectado)}`;
+    return `${etiqueta} vendido ${fmtPrecioPesos(ventas)}, proyectado ${fmtPrecioPesos(proyectado)}`;
   }
-  if (ventas > 0) return `${etiqueta} ${pesos(ventas)}`;
+  if (ventas > 0) return `${etiqueta} ${fmtPrecioPesos(ventas)}`;
   return etiqueta;
 }
 

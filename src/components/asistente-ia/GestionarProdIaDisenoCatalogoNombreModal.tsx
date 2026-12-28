@@ -1,10 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog } from "@/components/ui/dialog";
 import AppModal from "@/components/shared/AppModal";
+import GestionarListaBusquedaBar from "@/components/shared/GestionarListaBusquedaBar";
+import GestionarListaFilaAcciones from "@/components/shared/GestionarListaFilaAcciones";
 import ModalMicroLabel from "@/components/shared/ModalMicroLabel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,8 +21,10 @@ import type {
   ProdIaDisenoCatalogoNombreItem,
 } from "@/lib/prodIaDisenoCatalogos";
 import type { ActionResult } from "@/lib/types";
-import { TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS } from "@/lib/ui-classes";
-import { cn } from "@/lib/utils";
+import {
+  GESTIONAR_LIST_ROW_CLASS,
+  GESTIONAR_LIST_UL_CLASS,
+} from "@/lib/ui-classes";
 
 type CatalogoCopy = {
   title: string;
@@ -162,11 +165,6 @@ const COPY_BY_KIND: Record<ProdIaDisenoCatalogoKind, CatalogoCopy> = {
     toastEliminado: "Modo eliminado.",
   },
 };
-
-const LIST_ROW_ICON_BTN_CLASS = cn(
-  TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
-  "h-9 w-9 min-h-9 max-h-9"
-);
 
 interface Props {
   open: boolean;
@@ -322,31 +320,16 @@ export default function GestionarProdIaDisenoCatalogoNombreModal({
           }
         >
           <div className="flex flex-col gap-4">
-            <div className="flex items-center gap-2">
-              <div className="relative min-w-0 flex-1">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary" />
-                <Input
-                  value={busqueda}
-                  onChange={(e) => setBusqueda(e.target.value)}
-                  placeholder={copy.searchPlaceholder}
-                  className="h-10 pl-9"
-                  aria-label={copy.searchAria}
-                />
-              </div>
-              {esEditor ? (
-                <Button
-                  type="button"
-                  variant="default"
-                  size="icon"
-                  className="h-10 w-10 shrink-0"
-                  aria-label={copy.addAria}
-                  disabled={pending}
-                  onClick={abrirCrear}
-                >
-                  <Plus className="h-5 w-5" />
-                </Button>
-              ) : null}
-            </div>
+            <GestionarListaBusquedaBar
+              value={busqueda}
+              onValueChange={setBusqueda}
+              placeholder={copy.searchPlaceholder}
+              searchAriaLabel={copy.searchAria}
+              mostrarAgregar={esEditor}
+              addAriaLabel={copy.addAria}
+              addDisabled={pending}
+              onAgregar={abrirCrear}
+            />
 
             <div className="min-h-[12rem]">
               {loading ? (
@@ -356,11 +339,11 @@ export default function GestionarProdIaDisenoCatalogoNombreModal({
               ) : listaFiltrada.length === 0 ? (
                 <p className="text-sm text-muted-foreground">{copy.emptyFilterMessage}</p>
               ) : (
-                <ul className="flex max-h-[50vh] flex-col gap-2 overflow-y-auto pr-1">
+                <ul className={GESTIONAR_LIST_UL_CLASS}>
                   {listaFiltrada.map((item) => (
                     <li
                       key={item.id}
-                      className="flex items-center gap-2 rounded-md border border-border bg-card px-3 py-2"
+                      className={GESTIONAR_LIST_ROW_CLASS}
                     >
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-left font-medium text-foreground">
@@ -371,30 +354,12 @@ export default function GestionarProdIaDisenoCatalogoNombreModal({
                         </p>
                       </div>
                       {esEditor ? (
-                        <div className="ml-auto flex shrink-0 items-center justify-end gap-1.5">
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            className={LIST_ROW_ICON_BTN_CLASS}
-                            aria-label={`Editar ${item.nombre}`}
-                            disabled={pending}
-                            onClick={() => abrirEditar(item)}
-                          >
-                            <Pencil className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            className={LIST_ROW_ICON_BTN_CLASS}
-                            aria-label={`Eliminar ${item.nombre}`}
-                            disabled={pending}
-                            onClick={() => setBorrarTarget(item)}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
+                        <GestionarListaFilaAcciones
+                          etiqueta={item.nombre}
+                          disabled={pending}
+                          onEditar={() => abrirEditar(item)}
+                          onEliminar={() => setBorrarTarget(item)}
+                        />
                       ) : null}
                     </li>
                   ))}

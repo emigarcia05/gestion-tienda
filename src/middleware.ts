@@ -19,6 +19,7 @@ import {
   SESION_FORZAR_ROL_SIMPLE_HEADER,
   SESION_PATHNAME_HEADER,
   SESION_ROL_IRON_COOKIE,
+  esRutaPublica,
 } from "@/lib/sesion-arranque";
 
 function cookieVisorOptions() {
@@ -66,8 +67,7 @@ export function middleware(request: NextRequest) {
 
   const hasBoot = request.cookies.has(SESION_APP_BOOT_COOKIE);
   const hadRolCookie = request.cookies.has(SESION_ROL_IRON_COOKIE);
-  const esPublica =
-    esRutaIngreso(pathname) || esRutaCuentaCorrientePublica(pathname) || esRutaConductor;
+  const esPublica = esRutaPublica(pathname);
   const sinSesion = !hasBoot || !hadRolCookie;
 
   const requestHeaders = new Headers(request.headers);

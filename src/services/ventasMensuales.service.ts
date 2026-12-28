@@ -12,7 +12,8 @@ import { prisma } from "@/lib/prisma";
 /** Primer día que se suma (los comprobantes anteriores no cuentan). */
 export const VENTAS_MENSUALES_DESDE_ISO = "2026-10-26";
 
-const TIPOS_VENTA = [
+/** Factura y NC, fiscal y no fiscal. Misma canasta que el balance. */
+export const TIPOS_VENTA = [
   "factura_fiscal",
   "factura_no_fiscal",
   "nota_credito_fiscal",

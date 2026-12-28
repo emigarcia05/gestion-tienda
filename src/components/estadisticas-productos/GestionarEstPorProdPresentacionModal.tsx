@@ -1,10 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog } from "@/components/ui/dialog";
 import AppModal from "@/components/shared/AppModal";
+import GestionarListaBusquedaBar from "@/components/shared/GestionarListaBusquedaBar";
+import GestionarListaFilaAcciones from "@/components/shared/GestionarListaFilaAcciones";
 import ModalMicroLabel from "@/components/shared/ModalMicroLabel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,21 +34,13 @@ import {
 import type { EstPorProdUnPresentacionItem } from "@/lib/estPorProdUnPresentacion";
 import { formatearPresentacionConUnidad } from "@/lib/estPorProdUnPresentacion";
 import type { ActionResult } from "@/lib/types";
-import { TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS } from "@/lib/ui-classes";
-import { cn } from "@/lib/utils";
-
-const LIST_ROW_ICON_BTN_CLASS = cn(
-  TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
-  "h-9 w-9 min-h-9 max-h-9"
-);
+import {
+  GESTIONAR_LIST_ROW_CLASS,
+  GESTIONAR_LIST_UL_CLASS,
+  SELECT_SIDE_ICON_BTN_CLASS,
+} from "@/lib/ui-classes";
 
 const SELECT_TRIGGER_CLASS = "input-filtro-unificado w-full";
-
-/** Botón al lado de un `.input-filtro-unificado` (alto 2.5rem): mismo alto que el select. */
-const SELECT_SIDE_ICON_BTN_CLASS = cn(
-  TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
-  "h-10 w-10 min-h-10 max-h-10"
-);
 
 const INPUT_READONLY_CLASS = "bg-muted/40 cursor-default";
 
@@ -374,31 +368,16 @@ export default function GestionarEstPorProdPresentacionModal({
                 presentaciones.
               </p>
             ) : null}
-            <div className="flex items-center gap-2">
-              <div className="relative min-w-0 flex-1">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary" />
-                <Input
-                  value={busqueda}
-                  onChange={(e) => setBusqueda(e.target.value)}
-                  placeholder="BUSCAR PRESENTACIÓN..."
-                  className="h-10 pl-9"
-                  aria-label="Buscar presentación"
-                />
-              </div>
-              {esEditor ? (
-                <Button
-                  type="button"
-                  variant="default"
-                  size="icon"
-                  className="h-10 w-10 shrink-0"
-                  aria-label="Agregar presentación"
-                  disabled={pending || sinUnidades}
-                  onClick={abrirCrear}
-                >
-                  <Plus className="h-5 w-5" />
-                </Button>
-              ) : null}
-            </div>
+            <GestionarListaBusquedaBar
+              value={busqueda}
+              onValueChange={setBusqueda}
+              placeholder="BUSCAR PRESENTACIÓN..."
+              searchAriaLabel="Buscar presentación"
+              mostrarAgregar={esEditor}
+              addAriaLabel="Agregar presentación"
+              addDisabled={pending || sinUnidades}
+              onAgregar={abrirCrear}
+            />
 
             <div className="min-h-[12rem]">
               {loading ? (
@@ -414,11 +393,11 @@ export default function GestionarEstPorProdPresentacionModal({
                   Ninguna presentación coincide con la búsqueda.
                 </p>
               ) : (
-                <ul className="flex max-h-[50vh] flex-col gap-2 overflow-y-auto pr-1">
+                <ul className={GESTIONAR_LIST_UL_CLASS}>
                   {listaFiltrada.map((item) => (
                     <li
                       key={item.id}
-                      className="flex items-center gap-2 rounded-md border border-border bg-card px-3 py-2"
+                      className={GESTIONAR_LIST_ROW_CLASS}
                     >
                       <div className="min-w-0 flex-1 text-left">
                         <p className="truncate font-medium text-foreground">{item.texto}</p>
@@ -429,30 +408,13 @@ export default function GestionarEstPorProdPresentacionModal({
                         ) : null}
                       </div>
                       {esEditor ? (
-                        <div className="ml-auto flex shrink-0 items-center justify-end gap-1.5">
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            className={LIST_ROW_ICON_BTN_CLASS}
-                            aria-label={`Editar ${item.texto}`}
-                            disabled={pending || sinUnidades}
-                            onClick={() => abrirEditar(item)}
-                          >
-                            <Pencil className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            className={LIST_ROW_ICON_BTN_CLASS}
-                            aria-label={`Eliminar ${item.texto}`}
-                            disabled={pending}
-                            onClick={() => setBorrarTarget(item)}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
+                        <GestionarListaFilaAcciones
+                          etiqueta={item.texto}
+                          disabled={pending}
+                          disabledEditar={pending || sinUnidades}
+                          onEditar={() => abrirEditar(item)}
+                          onEliminar={() => setBorrarTarget(item)}
+                        />
                       ) : null}
                     </li>
                   ))}

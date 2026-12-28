@@ -3,7 +3,6 @@ import {
   type CxFinancieroPorFormaPago,
 } from "@/lib/finAnaMargenContribucion";
 import {
-  ensureFinAnaCosFinaSeed,
   listarFinAnaCosFina,
   type FinAnaCosFinaItem,
 } from "@/services/finAnaCosFina.service";
@@ -33,7 +32,6 @@ export type DatosPaginaMargenContribucion = {
 };
 
 export async function getDatosPaginaMargenContribucion(): Promise<DatosPaginaMargenContribucion> {
-  await ensureFinAnaCosFinaSeed();
   const [
     filasCostosFinancieros,
     pagos,

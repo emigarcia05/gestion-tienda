@@ -1,10 +1,9 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { esEditor, getRol } from "@/lib/sesion";
 import { PERMISOS, puede } from "@/lib/permisos";
 import type { ActionResult } from "@/lib/types";
-import { REVALIDATE_LISTA_PRECIOS } from "@/lib/gestionProductosRoutes";
+import { revalidateListaPrecios } from "@/lib/revalidateListaPrecios";
 import { firstZodErrorMessage, fromServiceResult } from "@/lib/actionResult";
 import { getProveedorById } from "@/services/proveedor.service";
 import {
@@ -60,7 +59,7 @@ export async function aplicarImportListaPdfAction(
   }
   const out = fromServiceResult(await aplicarImportListaPdf(proveedorId, filas, vinculos));
   if (out.ok) {
-    for (const path of REVALIDATE_LISTA_PRECIOS) revalidatePath(path);
+    revalidateListaPrecios();
   }
   return out;
 }

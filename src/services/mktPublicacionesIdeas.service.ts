@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { normalizarTextoMayusculasEsAr } from "@/lib/textoMayusculas";
 import type { MktIdeaDetalleItem, MktIdeaSeccionItem } from "@/lib/mktPublicacionesIdeas";
 import type {
   CrearMktIdeaDetalleInput,
@@ -7,10 +8,6 @@ import type {
   EditarMktIdeaSeccionInput,
 } from "@/lib/validations/mktPublicacionesIdeas";
 import type { ServiceResult } from "@/types/service.types";
-
-function normalizarNombre(nombre: string): string {
-  return nombre.trim().replace(/\s+/g, " ").toLocaleUpperCase("es-AR");
-}
 
 function mapDbError(error: unknown, fallback: string, etiqueta: string): string {
   if (
@@ -97,7 +94,7 @@ export async function listarMktIdeasJerarquia(): Promise<MktIdeaSeccionItem[]> {
 export async function crearMktIdeaSeccion(
   input: CrearMktIdeaSeccionInput
 ): Promise<ServiceResult<MktIdeaSeccionItem>> {
-  const nombre = normalizarNombre(input.nombre);
+  const nombre = normalizarTextoMayusculasEsAr(input.nombre);
   const resumen = input.resumen.trim();
   if (!nombre) {
     return { success: false, error: "El nombre no puede quedar vacío." };
@@ -127,7 +124,7 @@ export async function crearMktIdeaSeccion(
 export async function editarMktIdeaSeccion(
   input: EditarMktIdeaSeccionInput
 ): Promise<ServiceResult<MktIdeaSeccionItem>> {
-  const nombre = normalizarNombre(input.nombre);
+  const nombre = normalizarTextoMayusculasEsAr(input.nombre);
   const resumen = input.resumen.trim();
   if (!nombre) {
     return { success: false, error: "El nombre no puede quedar vacío." };

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { guardFacturacionOStockLectura } from "@/lib/apiRouteAuth";
+import { jsonDesdeServicio, jsonErrorInterno } from "@/lib/apiRouteJson";
 import { prismaCuidSchema } from "@/lib/validations/common";
 import { obtenerFacturaComprobantePdfDatos } from "@/services/facturaComprobantes.service";
 
@@ -25,22 +26,12 @@ export async function GET(
       );
     }
 
-    const res = await obtenerFacturaComprobantePdfDatos(parsedId.data);
-    if (!res.success) {
-      return NextResponse.json({ ok: false as const, error: res.error });
-    }
-    return NextResponse.json({ ok: true as const, data: res.data });
+    return jsonDesdeServicio(await obtenerFacturaComprobantePdfDatos(parsedId.data));
   } catch (e) {
-    const supportId = crypto.randomUUID();
-    const msg = e instanceof Error ? e.message : String(e);
-    console.error("[api][facturacion][comprobantes][detalle]", supportId, msg);
-    return NextResponse.json(
-      {
-        ok: false as const,
-        error: `No se pudo leer el comprobante (ref. ${supportId}).`,
-        supportId,
-      },
-      { status: 500, headers: { "x-support-id": supportId } }
+    return jsonErrorInterno(
+      "[api][facturacion][comprobantes][detalle]",
+      e,
+      "No se pudo leer el comprobante"
     );
   }
 }

@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { ESTADO_RELEVAMIENTO_COMPETENCIA } from "@/lib/competenciaRelevamiento";
+import { urlProductoConPrefijoHttps } from "@/lib/competenciaUrlProducto";
 import { obtenerPxVtaSugeridoPorCompetenciaId } from "@/services/competenciaPxSugerido.service";
 
 export interface DatoVinculoCompetenciaCliente {
@@ -85,12 +86,12 @@ export async function guardarUrlVinculoCompetencia(data: {
   }
 
   try {
-    new URL(url.startsWith("http") ? url : `https://${url}`);
+    new URL(urlProductoConPrefijoHttps(url));
   } catch {
     throw new Error("URL de producto inválida.");
   }
 
-  const urlNorm = url.startsWith("http") ? url : `https://${url}`;
+  const urlNorm = urlProductoConPrefijoHttps(url);
 
   const existente = await prisma.prodPrecioCompetencia.findUnique({
     where: {
@@ -102,11 +103,7 @@ export async function guardarUrlVinculoCompetencia(data: {
     select: { urlProducto: true, tipoPagina: true },
   });
   const urlPrev = existente?.urlProducto?.trim() || null;
-  const urlPrevNorm = urlPrev
-    ? urlPrev.startsWith("http")
-      ? urlPrev
-      : `https://${urlPrev}`
-    : null;
+  const urlPrevNorm = urlPrev ? urlProductoConPrefijoHttps(urlPrev) : null;
   const urlCambio = urlPrevNorm !== urlNorm;
   const tipoPrev = existente?.tipoPagina?.trim() || null;
   const tipoCambio = tipoPrev !== (tipoPagina?.trim() || null);

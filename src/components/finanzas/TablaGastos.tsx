@@ -9,11 +9,17 @@ import {
   EmptyTableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
+import ColgroupAnchosPct from "@/components/shared/ColgroupAnchosPct";
 import { cn } from "@/lib/utils";
 import {
+  CELDA_MIN_CLASS,
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
+  PIE_RESUMEN_ETIQUETA_CLASS,
+  PIE_RESUMEN_VALOR_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  TD_DATOS_DERECHA_CLASS,
+  TH_NUM_DERECHA_CLASS,
 } from "@/lib/ui-classes";
 import { fmtPrecio } from "@/lib/format";
 import { formatIsoYmdDdMmYyyyArgentina } from "@/lib/fechaArgentina";
@@ -34,8 +40,6 @@ interface Props {
   onVerHistorico?: (fila: BalanceGastoMensualFila) => void;
 }
 
-const TH_NUM = "text-right whitespace-nowrap";
-const TD_NUM = "celda-datos text-right tabular-nums";
 /** Primera columna del bloque secundario: línea vertical #0072bb (mismo patrón que el resto de tablas). */
 const TH_ACCIONES =
   "min-w-0 tabla-bloque-secundario-head-divider text-center text-[11px] font-bold uppercase";
@@ -47,8 +51,6 @@ const COL_WIDTHS_DATA_PCT = [9, 9, 9, 15, 12, 14, 9, 9] as const;
 function escalarAnchosDatos(targetSuma: number): readonly number[] {
   return COL_WIDTHS_DATA_PCT.map((w) => (w * targetSuma) / 86);
 }
-
-const CELL_MIN = "min-w-0";
 
 /** Resumen de totales bajo la tabla (sin fila de pie). */
 function TarjetaTotalGasto({
@@ -62,23 +64,13 @@ function TarjetaTotalGasto({
 }) {
   return (
     <div className="finanzas-resumen-tarjeta" title={title}>
-      <span className="w-full text-[10px] font-semibold uppercase leading-none tracking-wide text-muted-foreground">
+      <span className={PIE_RESUMEN_ETIQUETA_CLASS}>
         {etiqueta}
       </span>
-      <span className="celda-destacado w-full text-sm font-medium tabular-nums leading-tight">
+      <span className={PIE_RESUMEN_VALOR_CLASS}>
         {children}
       </span>
     </div>
-  );
-}
-
-function ColgroupAnchos({ anchos }: { anchos: readonly number[] }) {
-  return (
-    <colgroup>
-      {anchos.map((pct, i) => (
-        <col key={i} style={{ width: `${pct}%` }} />
-      ))}
-    </colgroup>
   );
 }
 
@@ -113,23 +105,23 @@ export default function TablaGastos({
   function renderCeldasDatos(f: BalanceGastoMensualFila) {
     return (
       <>
-        <TableCell className={cn("celda-datos whitespace-nowrap", CELL_MIN)}>
+        <TableCell className={cn("celda-datos whitespace-nowrap", CELDA_MIN_CLASS)}>
           {formatIsoYmdDdMmYyyyArgentina(f.fechaDevengoIso)}
         </TableCell>
-        <TableCell className={cn("celda-datos whitespace-nowrap", CELL_MIN)}>
+        <TableCell className={cn("celda-datos whitespace-nowrap", CELDA_MIN_CLASS)}>
           {f.sucursalNombre}
         </TableCell>
-        <TableCell className={cn("celda-datos whitespace-nowrap", CELL_MIN)}>
+        <TableCell className={cn("celda-datos whitespace-nowrap", CELDA_MIN_CLASS)}>
           {f.tipoGastoNombre}
         </TableCell>
-        <TableCell className={cn("celda-datos", CELL_MIN)} title={f.proveedorNombre}>
+        <TableCell className={cn("celda-datos", CELDA_MIN_CLASS)} title={f.proveedorNombre}>
           <span className="truncate block">{f.proveedorNombre}</span>
         </TableCell>
-        <TableCell className={cn("celda-datos whitespace-nowrap", CELL_MIN)}>
+        <TableCell className={cn("celda-datos whitespace-nowrap", CELDA_MIN_CLASS)}>
           {f.rubroNombre}
         </TableCell>
         <TableCell
-          className={cn("celda-datos", CELL_MIN)}
+          className={cn("celda-datos", CELDA_MIN_CLASS)}
           title={
             f.gastoFinalComentarios
               ? `${f.gastoNombre} (${f.gastoFinalComentarios})`
@@ -148,8 +140,8 @@ export default function TablaGastos({
             ) : null}
           </div>
         </TableCell>
-        <TableCell className={cn(TD_NUM, "celda-destacado", CELL_MIN)}>{celdaMonto(f.monto)}</TableCell>
-        <TableCell className={cn(TD_NUM, CELL_MIN)}>{celdaMonto(f.pagado)}</TableCell>
+        <TableCell className={cn(TD_DATOS_DERECHA_CLASS, "celda-destacado", CELDA_MIN_CLASS)}>{celdaMonto(f.monto)}</TableCell>
+        <TableCell className={cn(TD_DATOS_DERECHA_CLASS, CELDA_MIN_CLASS)}>{celdaMonto(f.pagado)}</TableCell>
       </>
     );
   }
@@ -214,17 +206,17 @@ export default function TablaGastos({
               data-slot="table"
               className="w-full caption-bottom text-sm tabla-gestion-compacta table-fixed"
             >
-              <ColgroupAnchos anchos={anchosFullPct} />
+              <ColgroupAnchosPct anchos={anchosFullPct} />
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
-                  <TableHead className={CELL_MIN}>FECHA</TableHead>
-                  <TableHead className={CELL_MIN}>SUCURSAL</TableHead>
-                  <TableHead className={CELL_MIN}>TIPO GASTO</TableHead>
-                  <TableHead className={CELL_MIN}>PROVEEDOR</TableHead>
-                  <TableHead className={CELL_MIN}>RUBRO</TableHead>
-                  <TableHead className={CELL_MIN}>GASTO</TableHead>
-                  <TableHead className={cn(TH_NUM, CELL_MIN)}>MONTO</TableHead>
-                  <TableHead className={cn(TH_NUM, CELL_MIN)}>PAGADO</TableHead>
+                  <TableHead className={CELDA_MIN_CLASS}>FECHA</TableHead>
+                  <TableHead className={CELDA_MIN_CLASS}>SUCURSAL</TableHead>
+                  <TableHead className={CELDA_MIN_CLASS}>TIPO GASTO</TableHead>
+                  <TableHead className={CELDA_MIN_CLASS}>PROVEEDOR</TableHead>
+                  <TableHead className={CELDA_MIN_CLASS}>RUBRO</TableHead>
+                  <TableHead className={CELDA_MIN_CLASS}>GASTO</TableHead>
+                  <TableHead className={cn(TH_NUM_DERECHA_CLASS, CELDA_MIN_CLASS)}>MONTO</TableHead>
+                  <TableHead className={cn(TH_NUM_DERECHA_CLASS, CELDA_MIN_CLASS)}>PAGADO</TableHead>
                   {mostrarColumnaAcciones ? (
                     <TableHead className={TH_ACCIONES}>ACCIONES</TableHead>
                   ) : null}

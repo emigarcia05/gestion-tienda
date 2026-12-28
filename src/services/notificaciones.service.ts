@@ -4,6 +4,7 @@ import {
   fmtCantidad,
   redondearCantidadUnDecimal,
 } from "@/lib/cantidadUnDecimal";
+import { esNotificacionResultadoTransferencia } from "@/lib/notificacionesTipo";
 import { prisma } from "@/lib/prisma";
 import { exigirPersonalDeSesion } from "@/services/facturaSucursalAutorizada.service";
 import {
@@ -117,8 +118,8 @@ type AvisoListado = {
     creadaPor: { nombrePersonal: string; sucursalPorDefecto: string | null };
     resueltaPor: { nombrePersonal: string } | null;
     sucursalOrigen: { id: string; codigo: string; nombre: string };
-    sucursalDestino: { id: string; codigo: string; nombre: string };
-    sucursalConfirma: { id: string; codigo: string; nombre: string };
+    sucursalDestino: { codigo: string; nombre: string };
+    sucursalConfirma: { id: string; nombre: string };
   } | null;
 };
 
@@ -191,8 +192,8 @@ export async function listarNotificacionesSucursal(
               creadaPor: { select: { nombrePersonal: true, sucursalPorDefecto: true } },
               resueltaPor: { select: { nombrePersonal: true } },
               sucursalOrigen: { select: { id: true, codigo: true, nombre: true } },
-              sucursalDestino: { select: { id: true, codigo: true, nombre: true } },
-              sucursalConfirma: { select: { id: true, codigo: true, nombre: true } },
+              sucursalDestino: { select: { codigo: true, nombre: true } },
+              sucursalConfirma: { select: { id: true, nombre: true } },
             },
           },
         },
@@ -281,10 +282,7 @@ export async function marcarNotificacionLeida(
       if (!aviso) {
         return { success: false, error: "Ese aviso ya no está pendiente." };
       }
-      const esResultado =
-        aviso.tipo === "TRANSF_ACEPTADA" ||
-        aviso.tipo === "TRANSF_RECHAZADA" ||
-        aviso.tipo === "TRANSF_CANCELADA";
+      const esResultado = esNotificacionResultadoTransferencia(aviso.tipo);
       const esConsulta =
         aviso.tipo === "STOCK_CONFIRMADO" || aviso.tipo === "STOCK_CORREGIDO";
       if (!esResultado && !esConsulta) {

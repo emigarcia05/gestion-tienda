@@ -5,14 +5,11 @@
  * `cobros_cx_fin`); las filas se borran en cascada con el movimiento o el comprobante.
  */
 import { Prisma } from "@prisma/client";
+import { redondear2 } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { sincronizarIvaCxFinanciero } from "@/services/balIvaSync.service";
 
 type DbClient = Prisma.TransactionClient | typeof prisma;
-
-function redondear2(n: number): number {
-  return Math.round(n * 100) / 100;
-}
 
 /**
  * Recalcula las filas de Cx Fin de esos movimientos (borra y vuelve a crear) y su IVA crédito en

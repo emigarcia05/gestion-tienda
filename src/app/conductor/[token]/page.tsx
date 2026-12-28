@@ -1,11 +1,7 @@
 import EnviosConductorPageClient from "@/components/envios/EnviosConductorPageClient";
-import { listarClientes } from "@/services/clientes.service";
+import { LinkPublicoInvalido } from "@/components/shared/LinkPublicoInvalido";
 import { tokenEnviosConductorValido } from "@/services/enviosConductorPublico.service";
-import { listarEnviosDirecciones } from "@/services/enviosDirecciones.service";
-import {
-  listarEnviosPendientesConductor,
-  listarSucursalesParaEnvios,
-} from "@/services/enviosFinal.service";
+import { cargarDatosPaginaConductor } from "@/services/enviosFinal.service";
 
 export const dynamic = "force-dynamic";
 
@@ -17,19 +13,11 @@ export default async function EnviosConductorPublicoPage({
 }) {
   const { token } = await params;
   if (!tokenEnviosConductorValido(token)) {
-    return (
-      <div className="area-page-shell flex items-center justify-center">
-        <p className="text-sm text-muted-foreground">El link no es válido.</p>
-      </div>
-    );
+    return <LinkPublicoInvalido />;
   }
 
-  const [envios, clientes, direcciones, sucursales] = await Promise.all([
-    listarEnviosPendientesConductor(),
-    listarClientes(),
-    listarEnviosDirecciones(),
-    listarSucursalesParaEnvios(),
-  ]);
+  const { envios, clientes, direcciones, sucursales } =
+    await cargarDatosPaginaConductor();
 
   return (
     <div className="area-page-shell">

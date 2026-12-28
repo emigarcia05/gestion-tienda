@@ -1,15 +1,15 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Loader2, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import AppModal from "@/components/shared/AppModal";
+import ModalFormRow from "@/components/shared/ModalFormRow";
 import MontoArInput from "@/components/shared/MontoArInput";
 import PorcentajeCentInput from "@/components/shared/PorcentajeCentInput";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -48,7 +48,6 @@ interface RubroOption {
 }
 
 const FORM_GRID_CLASS = "grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 items-center";
-const LABEL_CLASS = "text-right font-medium text-sm";
 const INPUT_CONTROL_CLASS = "tabular-nums border-primary w-full min-w-0";
 
 function ModalFormDivider() {
@@ -58,25 +57,6 @@ function ModalFormDivider() {
       role="separator"
       aria-hidden
     />
-  );
-}
-
-function ModalFormRow({
-  id,
-  label,
-  children,
-}: {
-  id: string;
-  label: string;
-  children: ReactNode;
-}) {
-  return (
-    <>
-      <Label htmlFor={id} className={LABEL_CLASS}>
-        {label}
-      </Label>
-      <div className="min-w-0">{children}</div>
-    </>
   );
 }
 

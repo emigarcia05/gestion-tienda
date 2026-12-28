@@ -3,12 +3,11 @@ import { GP_ROUTES } from "@/lib/gestionProductosRoutes";
 import { revalidatePath } from "next/cache";
 import { guardCompetenciaPreciosSyncEsEditor } from "@/lib/apiRouteAuth";
 import { syncCompetenciaPreciosBodySchema } from "@/lib/validations/competenciaPrecios";
-import { prisma } from "@/lib/prisma";
 import {
+  resolverCompetidoresParaSync,
   syncCompetenciaPrecios,
   SyncCompetenciaPreciosCancelledError,
 } from "@/services/syncCompetenciaPrecios.service";
-import { countVinculosRelevablesCompetencia } from "@/services/competenciaPxSugerido.service";
 import {
   setCompetenciaSyncErrorInDb,
   setCompetenciaSyncProgressInDb,
@@ -54,77 +53,18 @@ export async function POST(request: Request) {
   const codTienda = parsed.data.codTienda;
   const limiteProductos = parsed.data.limiteProductos;
 
-  type CompetidorSync = {
-    id: string;
-    nombre: string;
-    idProveedor: string | null;
-    totalEnBd: number;
-  };
-
-  let competidoresSync: CompetidorSync[] = [];
-
-  if (parsed.data.todos === true) {
-    const todos = await prisma.prodCompetencia.findMany({
-      select: { id: true, nombre: true, idProveedor: true },
-      orderBy: { nombre: "asc" },
-    });
-    for (const c of todos) {
-      const totalEnBd = await countVinculosRelevablesCompetencia({
-        competenciaId: c.id,
-        idProveedor: c.idProveedor,
-        codTienda,
-      });
-      if (totalEnBd > 0) {
-        competidoresSync.push({
-          id: c.id,
-          nombre: c.nombre,
-          idProveedor: c.idProveedor,
-          totalEnBd,
-        });
-      }
-    }
-    if (competidoresSync.length === 0) {
-      return NextResponse.json(
-        {
-          ok: false,
-          error:
-            "No hay productos con URL cargada ni con Px. Vta. Sugerido para comparar. Asigná URLs o configurá el proveedor asociado.",
-        },
-        { status: 400 }
-      );
-    }
-  } else {
-    const competidor = await prisma.prodCompetencia.findUnique({
-      where: { id: parsed.data.competenciaId! },
-      select: { id: true, nombre: true, idProveedor: true },
-    });
-    if (!competidor) {
-      return NextResponse.json({ ok: false, error: "Competidor no encontrado." }, { status: 404 });
-    }
-    const totalEnBd = await countVinculosRelevablesCompetencia({
-      competenciaId: competidor.id,
-      idProveedor: competidor.idProveedor,
-      codTienda,
-    });
-    if (totalEnBd === 0) {
-      return NextResponse.json(
-        {
-          ok: false,
-          error:
-            "No hay productos con URL cargada ni con Px. Vta. Sugerido para este competidor.",
-        },
-        { status: 400 }
-      );
-    }
-    competidoresSync = [
-      {
-        id: competidor.id,
-        nombre: competidor.nombre,
-        idProveedor: competidor.idProveedor,
-        totalEnBd,
-      },
-    ];
+  const resueltos = await resolverCompetidoresParaSync({
+    todos: parsed.data.todos === true,
+    competenciaId: parsed.data.competenciaId,
+    codTienda,
+  });
+  if (!resueltos.ok) {
+    return NextResponse.json(
+      { ok: false, error: resueltos.error },
+      { status: resueltos.status }
+    );
   }
+  const competidoresSync = resueltos.competidores;
 
   const limite = limiteProductos;
   const totalPairs = competidoresSync.reduce((acc, c) => {

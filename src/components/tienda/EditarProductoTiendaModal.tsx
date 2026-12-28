@@ -24,8 +24,7 @@ import GestionarCatalogosProductoTienda, {
 import { editarProductoTiendaAction } from "@/actions/listaProductos";
 import type { ItemTiendaParaTabla } from "@/actions/tienda";
 import { useCatalogosProductoTienda } from "@/lib/hooks/useCatalogosProductoTienda";
-
-const SECCION_TITULO_CLASS = "text-center text-sm font-semibold uppercase tracking-wide text-foreground";
+import { MODAL_SECCION_TITULO_CLASS } from "@/lib/ui-classes";
 
 /** Montar con `key={item.codItem}`: el estado inicial sale del ítem. */
 export default function EditarProductoTiendaModal({
@@ -108,7 +107,7 @@ export default function EditarProductoTiendaModal({
       >
         <div className="flex flex-col gap-4">
           <section className="modal-seccion-formulario flex flex-col gap-3">
-            <h3 className={SECCION_TITULO_CLASS}>DATOS DEL PRODUCTO</h3>
+            <h3 className={MODAL_SECCION_TITULO_CLASS}>DATOS DEL PRODUCTO</h3>
             <ProductoTiendaCampos
               campos={campos}
               onChange={(patch) => setCampos((prev) => ({ ...prev, ...patch }))}
@@ -118,7 +117,7 @@ export default function EditarProductoTiendaModal({
             />
           </section>
           <section className="modal-seccion-formulario flex flex-col gap-3">
-            <h3 className={SECCION_TITULO_CLASS}>Tipo & Costo</h3>
+            <h3 className={MODAL_SECCION_TITULO_CLASS}>Tipo & Costo</h3>
             <VinculosCostoProductoTienda
               codTienda={item.codItem}
               descripcion={item.descripcion}
@@ -133,7 +132,7 @@ export default function EditarProductoTiendaModal({
             />
           </section>
           <section className="modal-seccion-formulario flex flex-col gap-3">
-            <h3 className={SECCION_TITULO_CLASS}>Px Venta</h3>
+            <h3 className={MODAL_SECCION_TITULO_CLASS}>Px Venta</h3>
             <PxListasItemEnProducto
               ref={pxVentaRef}
               codTienda={item.codItem}

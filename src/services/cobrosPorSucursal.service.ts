@@ -8,6 +8,7 @@ import type {
 import { Prisma, type TipoCajaTesoreria } from "@prisma/client";
 import type { ServiceResult } from "@/types";
 import { titularPrioritarioCobro } from "@/lib/seguimientoFiscalAlias";
+import { listarSucursalesTesoreria } from "@/services/cajasTesoreria.service";
 import { listarFinAnaCosFinaPagos } from "@/services/finAnaCosFinaPago.service";
 import { listarSeguimientoFiscalData } from "@/services/seguimientoFiscal.service";
 import type { FinAnaCosFinaPagoItem } from "@/lib/finAnaCosFinaPagos";
@@ -208,14 +209,7 @@ async function buscarDuplicado(input: {
 export async function listarSucursalesCobrosPorSucursal(): Promise<
   CobrosPorSucursalSucursalCol[]
 > {
-  const rows = await prisma.sucursal.findMany({
-    orderBy: [{ nombre: "asc" }],
-    select: { id: true, nombre: true },
-  });
-  return rows.map((r) => ({
-    id: r.id,
-    nombre: r.nombre.toLocaleUpperCase("es-AR"),
-  }));
+  return listarSucursalesTesoreria();
 }
 
 async function validarCajaDestino(

@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Maximize2, Minimize2, Trash2 } from "lucide-react";
+import { Maximize2, Minimize2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -10,10 +10,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import EstVtasDesgloseClearBtn from "@/components/estadisticas-productos/EstVtasDesgloseClearBtn";
 import { etiquetaMesCortoEstPorProd } from "@/lib/estPorProdPeriodo";
+import { resumenTresLetrasEstVtas } from "@/lib/estVtasGrafico";
 import { textoNetoComprobantes, type BarraEjeTiempo } from "@/lib/estVtasIva";
 import type { EstVtasPuntoMensual } from "@/lib/estVtasTypes";
 import { fmtCantidadEstadistica } from "@/lib/format";
+import {
+  EST_VTAS_SELECT_DESGLOSE_CLASS,
+  EST_VTAS_SELECT_TITULO_CLASS,
+} from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 
 /** Contorno punteado de lo proyectado, sin relleno: laterales y superior, como el tablero de ventas. */
@@ -91,20 +97,8 @@ interface Props {
   className?: string;
 }
 
-const SELECT_EJE_CLASS =
-  "est-vtas-select-titulo est-vtas-titulo-pildora h-auto max-w-none rounded-full border-0 bg-primary px-3 text-[11px] font-bold uppercase tracking-wide text-primary-foreground shadow-sm hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring/40 [&_svg]:size-3 [&_svg]:opacity-100 [&_svg]:text-primary-foreground";
-
-const SELECT_DESGLOSE_CLASS =
-  "est-vtas-select-desglose h-auto w-auto max-w-full gap-1 rounded-md border border-primary/40 bg-transparent px-2 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground shadow-none hover:bg-primary/5 focus-visible:ring-1 focus-visible:ring-ring/40 [&_svg]:size-3 [&_svg]:opacity-70";
-
 const CAPAS_FILL = ["fill-primary", "fill-primary/70", "fill-primary/45", "fill-primary/25"] as const;
 const CAPAS_BG = ["bg-primary", "bg-primary/70", "bg-primary/45", "bg-primary/25"] as const;
-
-function tresLetras(etiqueta: string): string {
-  const letras = etiqueta.replace(/[^0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/g, "");
-  const base = (letras.length > 0 ? letras : etiqueta.trim()).slice(0, 3);
-  return base.toLocaleUpperCase("es-AR");
-}
 
 const PAD = { top: 22, right: 12, bottom: 28, left: 44 };
 const VIEW_W = 560;
@@ -253,7 +247,7 @@ export default function EstVtasGraficoBarrasMensual({
         <div className="flex min-w-0 flex-col items-center gap-0.5">
         {ejes && ejeId && onEjeChange ? (
           <Select value={ejeId} onValueChange={onEjeChange}>
-            <SelectTrigger size="sm" className={SELECT_EJE_CLASS} aria-label="Dimensión del eje X">
+            <SelectTrigger size="sm" className={EST_VTAS_SELECT_TITULO_CLASS} aria-label="Dimensión del eje X">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -273,7 +267,7 @@ export default function EstVtasGraficoBarrasMensual({
         {desgloses && onDesgloseChange ? (
           <div className="flex items-center gap-1">
             <Select value={desgloseId} onValueChange={onDesgloseChange}>
-              <SelectTrigger size="sm" className={SELECT_DESGLOSE_CLASS} aria-label="Desglose del gráfico de tiempo">
+              <SelectTrigger size="sm" className={EST_VTAS_SELECT_DESGLOSE_CLASS} aria-label="Desglose del gráfico de tiempo">
                 <SelectValue placeholder="SIN DESGLOSE" />
               </SelectTrigger>
               <SelectContent>
@@ -285,17 +279,7 @@ export default function EstVtasGraficoBarrasMensual({
               </SelectContent>
             </Select>
             {desgloseId !== "ninguno" ? (
-              <Button
-                type="button"
-                variant="primaryIcon"
-                size="icon-lg"
-                aria-label="Quitar desglose"
-                title="Quitar desglose"
-                className="est-vtas-desglose-clear-btn"
-                onClick={() => onDesgloseChange("ninguno")}
-              >
-                <Trash2 aria-hidden />
-              </Button>
+              <EstVtasDesgloseClearBtn onClick={() => onDesgloseChange("ninguno")} />
             ) : null}
           </div>
         ) : null}
@@ -589,7 +573,7 @@ export default function EstVtasGraficoBarrasMensual({
                   aria-hidden
                 />
                 <span className="text-[9px] font-medium uppercase tracking-wide text-muted-foreground">
-                  {tresLetras(hijo.etiqueta)}
+                  {resumenTresLetrasEstVtas(hijo.etiqueta)}
                 </span>
               </span>
             ))

@@ -20,10 +20,10 @@ import {
   type ComponenteCompuestoItem,
 } from "@/lib/productoCompuesto";
 import { fmtPrecio } from "@/lib/format";
-import { TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS } from "@/lib/ui-classes";
-import { cn } from "@/lib/utils";
-
-const ROW_ICON_BTN_CLASS = cn(TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS, "h-8 w-8 min-h-8 max-h-8");
+import {
+  CELDA_NUMERO_CENTRO_CLASS,
+  SUB_ROW_ICON_BTN_CLASS,
+} from "@/lib/ui-classes";
 
 /** Fila en edición: `cantidadInput` es el texto del input (`0,005`). */
 export type FilaComponente = ComponenteCompuestoItem & { cantidadInput: string };
@@ -105,10 +105,10 @@ export default function TablaComponentesCompuesto({
                   disabled={bloqueado}
                 />
               </TableCell>
-              <TableCell className="celda-datos celda-numero tabular-nums text-center">
+              <TableCell className={CELDA_NUMERO_CENTRO_CLASS}>
                 ${fmtPrecio(f.costoUnitario)}
               </TableCell>
-              <TableCell className="celda-datos celda-numero tabular-nums text-center">
+              <TableCell className={CELDA_NUMERO_CENTRO_CLASS}>
                 ${fmtPrecio((parseCantidadComponente(f.cantidadInput) ?? 0) * f.costoUnitario)}
               </TableCell>
               <TableCell className="text-center">
@@ -117,7 +117,7 @@ export default function TablaComponentesCompuesto({
                     type="button"
                     variant="ghost"
                     size="icon"
-                    className={ROW_ICON_BTN_CLASS}
+                    className={SUB_ROW_ICON_BTN_CLASS}
                     aria-label={`Quitar ${f.descripcion || f.codTienda}`}
                     disabled={bloqueado}
                     onClick={() => onQuitar(f.codTienda)}

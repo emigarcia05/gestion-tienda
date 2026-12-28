@@ -38,6 +38,7 @@ import {
 import { TableEmptyState } from "@/components/shared/TableEmptyState";
 import { cn } from "@/lib/utils";
 import { fmtPrecio } from "@/lib/format";
+import { etiquetaProveedorConPrefijo } from "@/lib/proveedorEtiqueta";
 import { matchByMultiTerm } from "@/lib/busqueda";
 import { SELECT_TRIGGER_FILTER_CLASS } from "@/components/FilterBar";
 import type { FilaPdfMatrizNormalizadaDto } from "@/lib/validations/parseListaPreciosPdfMatriz";
@@ -52,6 +53,7 @@ import {
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  CELDA_NUMERO_CENTRO_CLASS,
 } from "@/lib/ui-classes";
 import type {
   FilaPreviewImportPdf,
@@ -157,7 +159,7 @@ function BuscadorItemPdf({ item, itemsPdf, claveAsignada, onElegir }: BuscadorIt
                     </span>
                   </TableCell>
                   <TableCell className="celda-datos text-center text-xs">{f.presentacion}</TableCell>
-                  <TableCell className="celda-datos celda-numero tabular-nums text-center">
+                  <TableCell className={CELDA_NUMERO_CENTRO_CLASS}>
                     ${fmtPrecio(f.precio)}
                   </TableCell>
                   <TableCell className="celda-datos text-center">
@@ -369,7 +371,7 @@ function TablaVinculosAutomaticos({
                         <span className="celda-mono">{item.codProdProveedor}</span> · {item.descripcionProveedor}
                       </span>
                     </TableCell>
-                    <TableCell className="celda-datos celda-numero tabular-nums text-center">
+                    <TableCell className={CELDA_NUMERO_CENTRO_CLASS}>
                       ${fmtPrecio(item.pxActual)}
                     </TableCell>
                     <TableCell className="celda-datos min-w-0 whitespace-normal">
@@ -396,7 +398,7 @@ function TablaVinculosAutomaticos({
                         </SelectContent>
                       </Select>
                     </TableCell>
-                    <TableCell className="celda-datos celda-numero tabular-nums text-center">
+                    <TableCell className={CELDA_NUMERO_CENTRO_CLASS}>
                       ${fmtPrecio(pdf.precio)}
                     </TableCell>
                     <TableCell className="celda-datos text-center">
@@ -460,7 +462,7 @@ function TablaSinPrecioPdf({
                       <span className="celda-mono">{item.codProdProveedor}</span> · {item.descripcionProveedor}
                     </span>
                   </TableCell>
-                  <TableCell className="celda-datos celda-numero tabular-nums text-center">
+                  <TableCell className={CELDA_NUMERO_CENTRO_CLASS}>
                     ${fmtPrecio(item.pxActual)}
                   </TableCell>
                   <TableCell className="celda-datos min-w-0">
@@ -911,7 +913,7 @@ export default function ConvertirPdfListaPreciosModal({ proveedores }: Props) {
                 <SelectItem value={SELECT_NONE}>SELECCIONAR PROVEEDOR…</SelectItem>
                 {proveedores.map((p) => (
                   <SelectItem key={p.id} value={p.id}>
-                    [{p.prefijo}] {p.nombre}
+                    {etiquetaProveedorConPrefijo(p.prefijo, p.nombre)}
                   </SelectItem>
                 ))}
               </SelectContent>

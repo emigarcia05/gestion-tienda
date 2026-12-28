@@ -16,7 +16,13 @@ export function claveMatrizFinAnaCosFina(
   return claveMatriz(terminalId, pagoId, cuotaId);
 }
 
-type DbClient = Prisma.TransactionClient;
+type DbClient = Pick<
+  Prisma.TransactionClient,
+  | "cobrosFormaPagoEntidad"
+  | "finAnaCosFinaPagoCat"
+  | "cobrosCuotaVinculo"
+  | "finAnaCosFina"
+>;
 
 type DeseadoMatriz = { terminalId: string | null; pagoId: string; cuotaId: string | null };
 

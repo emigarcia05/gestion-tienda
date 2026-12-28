@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import type { ActionResult } from "@/lib/types";
 import { requireEditorReposicionCorp } from "@/lib/actionGates";
 import { APP_ROUTES } from "@/lib/appRoutes";
-import { REVALIDATE_CX_COMPRA } from "@/lib/gestionProductosRoutes";
+import { firstZodFieldErrorsFindBoolean } from "@/lib/actionResult";
+import { revalidateCxCompra } from "@/lib/revalidateCxCompra";
 import {
   deleteReglaReposicionCorpSchema,
   productosReposicionCorpSelectorSchema,
@@ -26,17 +27,14 @@ export async function upsertReglaReposicionCorpAction(
   if (gate) return gate;
   const parsed = upsertReglaReposicionCorpSchema.safeParse(raw);
   if (!parsed.success) {
-    const first = Object.values(parsed.error.flatten().fieldErrors).flat().find(Boolean);
-    return { ok: false, error: first ?? "Datos inválidos." };
+    return { ok: false, error: firstZodFieldErrorsFindBoolean(parsed.error) };
   }
   const res = await upsertReglaReposicionCorp(parsed.data);
   if (!res.success) return { ok: false, error: res.error };
   revalidatePath(REPOSICION_CORP_PATH);
-  revalidatePath("/ventas/compras/pedir-mercaderia");
+  revalidatePath(APP_ROUTES.ventas.compras.pedirMercaderia);
   if (parsed.data.formaPedir === "POR_BULTO" && parsed.data.unidadesPorBulto != null) {
-    for (const path of REVALIDATE_CX_COMPRA) {
-      revalidatePath(path);
-    }
+    revalidateCxCompra();
   }
   return { ok: true, data: undefined };
 }
@@ -77,6 +75,6 @@ export async function deleteReglaReposicionCorpAction(
   const res = await deleteReglaReposicionCorp(parsed.data.codTienda);
   if (!res.success) return { ok: false, error: res.error };
   revalidatePath(REPOSICION_CORP_PATH);
-  revalidatePath("/ventas/compras/pedir-mercaderia");
+  revalidatePath(APP_ROUTES.ventas.compras.pedirMercaderia);
   return { ok: true, data: undefined };
 }

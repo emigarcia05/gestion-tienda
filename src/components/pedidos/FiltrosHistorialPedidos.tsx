@@ -20,10 +20,7 @@ import FilterBar, {
 } from "@/components/FilterBar";
 import FiltroBusquedaInput from "@/components/shared/FiltroBusquedaInput";
 import { useFiltrosConBusqueda } from "@/lib/hooks/useFiltrosConBusqueda";
-const SUCURSALES = [
-  { value: "guaymallen", label: "GUAYMALLÉN" },
-  { value: "maipu", label: "MAIPÚ" },
-] as const;
+import { SUCURSALES_PREFERIDAS } from "@/lib/sucursalPreferida";
 
 export type EstadoFiltroPedido = "ABIERTO" | "RECEPCIONADO" | "ALL";
 
@@ -156,7 +153,7 @@ export default function FiltrosHistorialPedidos({
                 align="start"
                 className="select-content-filtro"
               >
-                {SUCURSALES.map((s) => (
+                {SUCURSALES_PREFERIDAS.map((s) => (
                   <SelectItem key={s.value} value={s.value}>
                     {s.label}
                   </SelectItem>

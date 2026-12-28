@@ -79,13 +79,32 @@ export interface FilaListaPrecioParaCliente {
   descuentosActivos?: DescuentoActivoListaPrecio[];
 }
 
-const listaPrecioParaClienteInclude = {
-  proveedor: true,
+const listaPrecioParaClienteSelect = {
+  codExt: true,
+  codProdProveedor: true,
+  habilitado: true,
+  descripcionProveedor: true,
+  marca: true,
+  rubro: true,
+  pxListaProveedor: true,
+  pxDolares: true,
+  pxVtaSugerido: true,
+  dtoProveedor: true,
+  dtoMarca: true,
+  dtoRubro: true,
+  dtoCantidad: true,
+  dtoFinanciero: true,
+  cxTransporte: true,
+  descEspecial: true,
+  pxPromoFijo: true,
+  pxCompraFinalSinIva: true,
+  idPrecioRex: true,
+  proveedor: { select: { id: true, prefijo: true, nombre: true, codigoUnico: true } },
   prodTienda: { select: { descripcionTienda: true } },
 } as const;
 
 type ListaPrecioProveedorParaCliente = Prisma.ListaPrecioProveedorGetPayload<{
-  include: typeof listaPrecioParaClienteInclude;
+  select: typeof listaPrecioParaClienteSelect;
 }>;
 
 function mapListaPrecioProveedorParaCliente(f: ListaPrecioProveedorParaCliente): FilaListaPrecioParaCliente {
@@ -223,7 +242,7 @@ export async function getListaPreciosConTiendaFiltrada(
   const [filasRaw, total] = await Promise.all([
     prisma.listaPrecioProveedor.findMany({
       where,
-      include: listaPrecioParaClienteInclude,
+      select: listaPrecioParaClienteSelect,
       orderBy: { codExt: "asc" },
       skip,
       take,
@@ -278,13 +297,17 @@ export async function getDescripcionesListaPrecioPorCodExt(
 
   const filasRaw = await prisma.listaPrecioProveedor.findMany({
     where: { codExt: { in: unicos } },
-    include: listaPrecioParaClienteInclude,
+    select: {
+      codExt: true,
+      descripcionProveedor: true,
+      prodTienda: { select: { descripcionTienda: true } },
+    },
   });
 
   const descripcionPorCod = new Map<string, string>();
   for (const fila of filasRaw) {
-    const mapped = mapListaPrecioProveedorParaCliente(fila);
-    descripcionPorCod.set(mapped.codExt, mapped.descripcion);
+    const descTienda = fila.prodTienda?.descripcionTienda?.trim() || null;
+    descripcionPorCod.set(fila.codExt, descTienda ?? fila.descripcionProveedor);
   }
 
   return unicos.map((codExt) => ({
@@ -421,7 +444,14 @@ export async function listarProductosProveedoresParaVincular(
 
   const rows = await prisma.listaPrecioProveedor.findMany({
     where,
-    include: {
+    select: {
+      idProveedor: true,
+      codExt: true,
+      codProdProveedor: true,
+      descripcionProveedor: true,
+      rubro: true,
+      marca: true,
+      pxCompraFinalSinIva: true,
       proveedor: { select: { prefijo: true, nombre: true } },
       prodTienda: { select: { codTienda: true, descripcionTienda: true } },
     },
@@ -1457,8 +1487,12 @@ async function getListaPedidoUrgenteDesdeListaPrecios(
   const listaWhereBase: Prisma.ListaPrecioProveedorWhereInput =
     listaWhereBaseParts.length === 1 ? listaWhereBaseParts[0]! : { AND: listaWhereBaseParts };
 
-  const includeListaPedidoUrgente = {
-    proveedor: { select: { id: true, nombre: true, prefijo: true, iva: true } },
+  const selectListaPedidoUrgente = {
+    codExt: true,
+    idProveedor: true,
+    descripcionProveedor: true,
+    pxCompraFinalSinIva: true,
+    proveedor: { select: { prefijo: true, iva: true } },
     prodTienda: { select: { codTienda: true, descripcionTienda: true } },
   } as const;
 
@@ -1553,7 +1587,7 @@ async function getListaPedidoUrgenteDesdeListaPrecios(
 
   const filas = await prisma.listaPrecioProveedor.findMany({
     where: { AND: [{ habilitado: true }, { codExt: { in: [...codExtSet] } }] },
-    include: includeListaPedidoUrgente,
+    select: selectListaPedidoUrgente,
     orderBy: [{ codTiendaVinculo: "asc" }, { codExt: "asc" }],
   });
 

@@ -34,14 +34,13 @@ import {
   pedirRefrescoNotificaciones,
 } from "@/lib/stockTransferenciasClient";
 import {
+  INPUT_CANTIDAD_BORDE_MARCA_CLASS,
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
 } from "@/lib/ui-classes";
 import type { UsuarioSesion } from "@/lib/usuarioSesion";
 import { cn } from "@/lib/utils";
-
-const inputBorderClassName = "border-[#0072bb] focus-visible:ring-[#0072bb]";
 
 type Props = {
   open: boolean;
@@ -312,7 +311,7 @@ export default function ConfirmarStockNotificacionModal({
                             disabled={guardando}
                             className={cn(
                               "h-[1.75rem] w-[2.75rem] max-w-[2.75rem] shrink-0 px-0.5 text-center tabular-nums",
-                              inputBorderClassName
+                              INPUT_CANTIDAD_BORDE_MARCA_CLASS
                             )}
                             aria-label={`Cantidad de ${fila.descripcion}`}
                           />

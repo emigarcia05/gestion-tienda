@@ -14,6 +14,8 @@ import {
   obtenerDetalleCobroComprobantePublicoAction,
   obtenerFacturaComprobantePdfPublicoAction,
 } from "@/actions/cuentaCorrientePublica";
+import FacturaClienteTypeaheadLista from "@/components/facturacion/FacturaClienteTypeaheadLista";
+import FacturaIndicadoresComprobantesPie from "@/components/facturacion/FacturaIndicadoresComprobantesPie";
 import FilterBar, {
   FILTER_SELECT_WRAPPER_CLASS,
   FilaFiltrosDesplegables,
@@ -54,7 +56,6 @@ import {
 import {
   etiquetaClienteListado,
   etiquetaNombreProyecto,
-  nombrePintorAsociadoCliente,
   type ClienteListaItem,
 } from "@/lib/envios";
 import {
@@ -79,27 +80,19 @@ import {
   type FiltroTipoCuentaCorriente,
 } from "@/lib/factura";
 import {
+  etiquetaRangoFechasFiltro,
   formatHhMmArgentina,
   formatIsoYmdDdMmYyyyArgentina,
 } from "@/lib/fechaArgentina";
 import { fmtCantidad, fmtCelda, fmtPrecio } from "@/lib/format";
 import { useFiltrosConBusqueda } from "@/lib/hooks/useFiltrosConBusqueda";
 import {
+  CELDA_PILA_FECHA_CLASS,
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
   TYPEAHEAD_LISTBOX_ANCHOR_CLASS,
   TYPEAHEAD_LISTBOX_ANCHOR_OPEN_CLASS,
-  TYPEAHEAD_LISTBOX_BODY_SCROLL_CLASS,
-  TYPEAHEAD_LISTBOX_CELL_CLASS,
-  TYPEAHEAD_LISTBOX_HEADER_CLASS,
-  TYPEAHEAD_LISTBOX_OPTION_ACTIVE_CLASS,
-  TYPEAHEAD_LISTBOX_OPTION_ROW_CLASS,
-  TYPEAHEAD_LISTBOX_OPTION_ROW_CLIENTES_CLASS,
-  TYPEAHEAD_LISTBOX_PANEL_CLASS,
-  TYPEAHEAD_LISTBOX_PANEL_HEIGHT_CLASS,
-  TYPEAHEAD_LISTBOX_PANEL_WIDER_THAN_INPUT_CLASS,
-  TYPEAHEAD_LISTBOX_UL_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 import type { CuentaCorrientePublicaSesion } from "@/lib/cuentaCorrientePublica";
@@ -111,9 +104,6 @@ const COL_SPAN_CLIENTES_SALDO = 3;
 const FILTRO_CC_TODOS = "todos";
 const PERIODO_RANGO = "rango";
 type VistaCuentaCorriente = "comprobantes" | "productos" | "clientes_saldo";
-
-const FILA_BUSQUEDA_CLIENTES_GRID =
-  "grid w-full grid-cols-[minmax(0,1fr)_minmax(0,1fr)_6.5rem] items-center justify-items-stretch gap-1.5 px-2";
 
 export default function FacturaCuentaCorrientePageClient({
   marcasCatalogo,
@@ -580,7 +570,7 @@ export default function FacturaCuentaCorrientePageClient({
         <SelectTrigger className={cn(SELECT_TRIGGER_FILTER_CLASS, "w-full")}>
           {periodo === PERIODO_RANGO && rangoDesde && rangoHasta ? (
             <span data-slot="select-value" className="truncate">
-              {`${formatIsoYmdDdMmYyyyArgentina(rangoDesde)} - ${formatIsoYmdDdMmYyyyArgentina(rangoHasta)}`}
+              {etiquetaRangoFechasFiltro(rangoDesde, rangoHasta)}
             </span>
           ) : (
             <span data-slot="select-value">FECHA</span>
@@ -814,99 +804,15 @@ export default function FacturaCuentaCorrientePageClient({
                     className={cn("w-full", INPUT_FILTER_CLASS)}
                   />
                   {abierto && puedeBuscar ? (
-                    <div
-                      id={listboxId}
-                      role="listbox"
-                      className={cn(
-                        TYPEAHEAD_LISTBOX_PANEL_CLASS,
-                        TYPEAHEAD_LISTBOX_PANEL_HEIGHT_CLASS,
-                        TYPEAHEAD_LISTBOX_PANEL_WIDER_THAN_INPUT_CLASS
-                      )}
-                    >
-                      {loadingClientes || isDebouncing ? (
-                        <p className="px-3 py-3 text-sm text-muted-foreground">
-                          Buscando…
-                        </p>
-                      ) : sugerencias.length === 0 ? (
-                        <p className="px-3 py-3 text-sm text-muted-foreground">
-                          Sin resultados.
-                        </p>
-                      ) : (
-                        <div className={TYPEAHEAD_LISTBOX_BODY_SCROLL_CLASS}>
-                          <div
-                            className={cn(
-                              FILA_BUSQUEDA_CLIENTES_GRID,
-                              TYPEAHEAD_LISTBOX_HEADER_CLASS
-                            )}
-                            aria-hidden
-                          >
-                            <span className={TYPEAHEAD_LISTBOX_CELL_CLASS}>
-                              CLIENTE
-                            </span>
-                            <span className={TYPEAHEAD_LISTBOX_CELL_CLASS}>
-                              PINTOR
-                            </span>
-                            <span className={TYPEAHEAD_LISTBOX_CELL_CLASS}>
-                              SALDO
-                            </span>
-                          </div>
-                          <ul
-                            className={cn(
-                              TYPEAHEAD_LISTBOX_UL_CLASS,
-                              "flex-none overflow-visible"
-                            )}
-                          >
-                            {sugerencias.map((item, idx) => {
-                              const activo = idx === highlight;
-                              return (
-                                <li
-                                  key={item.id}
-                                  role="option"
-                                  aria-selected={activo}
-                                >
-                                  <div
-                                    role="button"
-                                    tabIndex={-1}
-                                    className={cn(
-                                      FILA_BUSQUEDA_CLIENTES_GRID,
-                                      TYPEAHEAD_LISTBOX_OPTION_ROW_CLASS,
-                                      TYPEAHEAD_LISTBOX_OPTION_ROW_CLIENTES_CLASS,
-                                      activo &&
-                                        TYPEAHEAD_LISTBOX_OPTION_ACTIVE_CLASS
-                                    )}
-                                    onMouseEnter={() => setHighlight(idx)}
-                                    onPointerDown={(e) => e.preventDefault()}
-                                    onClick={() => aplicarCliente(item)}
-                                  >
-                                    <span
-                                      className={cn(
-                                        TYPEAHEAD_LISTBOX_CELL_CLASS,
-                                        "text-foreground"
-                                      )}
-                                    >
-                                      {etiquetaClienteListado(item)}
-                                    </span>
-                                    <span className={TYPEAHEAD_LISTBOX_CELL_CLASS}>
-                                      {fmtCelda(
-                                        nombrePintorAsociadoCliente(item) ?? ""
-                                      )}
-                                    </span>
-                                    <span
-                                      className={cn(
-                                        TYPEAHEAD_LISTBOX_CELL_CLASS,
-                                        "tabular-nums text-foreground"
-                                      )}
-                                    >
-                                      {`$${fmtPrecio(item.saldoCuentaCorriente)}`}
-                                    </span>
-                                  </div>
-                                </li>
-                              );
-                            })}
-                          </ul>
-                        </div>
-                      )}
-                    </div>
+                    <FacturaClienteTypeaheadLista
+                      listboxId={listboxId}
+                      loading={loadingClientes}
+                      isDebouncing={isDebouncing}
+                      items={sugerencias}
+                      highlight={highlight}
+                      onHighlight={setHighlight}
+                      onElegir={aplicarCliente}
+                    />
                   ) : null}
                 </div>
                 )}
@@ -1177,7 +1083,7 @@ export default function FacturaCuentaCorrientePageClient({
                 productosFiltrados.map((item) => (
                   <TableRow key={item.id}>
                     <TableCell className="text-center whitespace-normal tabular-nums">
-                      <span className="flex w-full flex-col items-center justify-center text-center leading-tight">
+                      <span className={CELDA_PILA_FECHA_CLASS}>
                         <span>
                           {formatIsoYmdDdMmYyyyArgentina(item.fechaIso)}
                         </span>
@@ -1230,7 +1136,7 @@ export default function FacturaCuentaCorrientePageClient({
                 movimientosFiltrados.map((item) => (
                   <TableRow key={item.id}>
                     <TableCell className="text-center whitespace-normal tabular-nums">
-                      <span className="flex w-full flex-col items-center justify-center text-center leading-tight">
+                      <span className={CELDA_PILA_FECHA_CLASS}>
                         <span>
                           {formatIsoYmdDdMmYyyyArgentina(item.fechaIso)}
                         </span>
@@ -1240,7 +1146,7 @@ export default function FacturaCuentaCorrientePageClient({
                       </span>
                     </TableCell>
                     <TableCell className="text-center whitespace-normal">
-                      <span className="flex w-full flex-col items-center justify-center text-center leading-tight">
+                      <span className={CELDA_PILA_FECHA_CLASS}>
                         <span>
                           {CUENTA_CORRIENTE_MOVIMIENTO_LABELS[item.tipo]}
                         </span>
@@ -1343,41 +1249,12 @@ export default function FacturaCuentaCorrientePageClient({
           )}
           </div>
           {esVistaProductos || esVistaClientesSaldo ? null : (
-          <div
-            className={cn("pie-pagina", "w-full shrink-0 px-2 py-2")}
-            role="region"
-            aria-label="Indicadores del listado visible"
-          >
-            <div className="grid w-full grid-cols-3 gap-2">
-              <div className={cn("finanzas-resumen-tarjeta", "min-w-0 w-full")}>
-                <span className="w-full text-[10px] font-semibold uppercase leading-none tracking-wide text-muted-foreground">
-                  CANT. COMPROBANTES
-                </span>
-                <span className="w-full text-sm font-medium tabular-nums leading-tight">
-                  {indicadores.cantComprobantes.toLocaleString("es-AR")}
-                </span>
-              </div>
-              <div
-                className={cn("finanzas-resumen-tarjeta", "min-w-0 w-full")}
-                title="Ventas menos notas de crédito"
-              >
-                <span className="w-full text-[10px] font-semibold uppercase leading-none tracking-wide text-muted-foreground">
-                  TOTAL VENDIDO
-                </span>
-                <span className="w-full text-sm font-medium tabular-nums leading-tight">
-                  ${fmtPrecio(indicadores.totalVendido)}
-                </span>
-              </div>
-              <div className={cn("finanzas-resumen-tarjeta", "min-w-0 w-full")}>
-                <span className="w-full text-[10px] font-semibold uppercase leading-none tracking-wide text-muted-foreground">
-                  PENDIENTE DE COBRO
-                </span>
-                <span className="w-full text-sm font-medium tabular-nums leading-tight">
-                  ${fmtPrecio(indicadores.pendienteDeCobro)}
-                </span>
-              </div>
-            </div>
-          </div>
+          <FacturaIndicadoresComprobantesPie
+            cantComprobantes={indicadores.cantComprobantes}
+            totalVendido={indicadores.totalVendido}
+            pendienteDeCobro={indicadores.pendienteDeCobro}
+            tituloTotalVendido="Ventas menos notas de crédito"
+          />
           )}
         </div>
       </ClassicFilteredTableLayout>

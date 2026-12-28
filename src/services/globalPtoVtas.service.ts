@@ -1,5 +1,8 @@
 import { prisma } from "@/lib/prisma";
-import { isoYmdFromPrismaDateOnly } from "@/lib/fechaArgentina";
+import {
+  fechaUtcMediodiaDesdeIsoYmd,
+  isoYmdFromPrismaDateOnly,
+} from "@/lib/fechaArgentina";
 import { normalizarNombreTitularCaja } from "@/lib/cajasTesoreriaTitulares";
 import type {
   GlobalPtoVtaItem,
@@ -15,14 +18,23 @@ import type { Prisma } from "@prisma/client";
 
 const sucursalSelect = { id: true, nombre: true } as const;
 
-const ptoVtaInclude = {
+const ptoVtaSelect = {
+  id: true,
+  ptoVenta: true,
+  titular: true,
+  cuit: true,
+  iiBb: true,
+  iiBbMultilateral: true,
+  condicionIva: true,
+  domicilioComercial: true,
+  inicioActividades: true,
   sucursales: {
-    include: { sucursal: { select: sucursalSelect } },
+    select: { sucursal: { select: sucursalSelect } },
   },
-  condicionIvaArca: { select: { codigo: true, descripcion: true, activo: true } },
+  condicionIvaArca: { select: { descripcion: true } },
 } as const;
 
-type PtoVtaRow = Prisma.GlobalPtoVtaGetPayload<{ include: typeof ptoVtaInclude }>;
+type PtoVtaRow = Prisma.GlobalPtoVtaGetPayload<{ select: typeof ptoVtaSelect }>;
 
 function mapSucursal(s: { id: string; nombre: string }): GlobalPtoVtaSucursalOption {
   return { id: s.id, nombre: s.nombre };
@@ -76,7 +88,7 @@ function datosFiscalesDesdeInput(
     condicionIva: input.condicionIva,
     domicilioComercial: input.domicilioComercial,
     inicioActividades: input.inicioActividades
-      ? new Date(`${input.inicioActividades}T12:00:00.000Z`)
+      ? fechaUtcMediodiaDesdeIsoYmd(input.inicioActividades)
       : null,
   };
 }
@@ -153,7 +165,7 @@ export async function listarSucursalesParaPtoVtas(): Promise<
 
 export async function listarGlobalPtoVtas(): Promise<GlobalPtoVtaItem[]> {
   const rows = await prisma.globalPtoVta.findMany({
-    include: ptoVtaInclude,
+    select: ptoVtaSelect,
     orderBy: { ptoVenta: "asc" },
   });
   return rows.map(mapRow);
@@ -178,7 +190,7 @@ export async function crearGlobalPtoVta(
           create: input.sucursalIds.map((sucursalId) => ({ sucursalId })),
         },
       },
-      include: ptoVtaInclude,
+      select: ptoVtaSelect,
     });
     return { success: true, data: mapRow(row) };
   } catch (error) {
@@ -224,7 +236,7 @@ export async function editarGlobalPtoVta(
           titular: titularOk.data,
           ...datosFiscalesDesdeInput(input),
         },
-        include: ptoVtaInclude,
+        select: ptoVtaSelect,
       });
     });
     return { success: true, data: mapRow(row) };

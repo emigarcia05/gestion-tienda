@@ -1,6 +1,7 @@
 "use server";
 
-import { GP_ROUTES, REVALIDATE_CX_COMPRA } from "@/lib/gestionProductosRoutes";
+import { GP_ROUTES } from "@/lib/gestionProductosRoutes";
+import { revalidateCxCompra } from "@/lib/revalidateCxCompra";
 
 import { revalidatePath } from "next/cache";
 import { esEditor, getRol } from "@/lib/sesion";
@@ -188,9 +189,7 @@ export async function vincularProductos(
       )
     );
     await sincronizarCostoTiendaTrasVinculos(parsed.data.itemTiendaCod);
-    for (const path of REVALIDATE_CX_COMPRA) {
-      revalidatePath(path);
-    }
+    revalidateCxCompra();
     return { ok: true, data: undefined };
   } catch (e: unknown) {
     const message = e instanceof Error ? e.message : "Error al vincular el producto.";

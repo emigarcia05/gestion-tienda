@@ -16,8 +16,8 @@ import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import type { TesoreriaTitularItem } from "@/lib/cajasTesoreriaTitulares";
 import {
+  CAT_RANGO_ICON_BTN_CLASS,
   TABLE_ROW_ACTION_ICON_CLASS,
-  TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 
@@ -27,11 +27,6 @@ interface Props {
   esEditor: boolean;
   onCatalogoChanged?: () => void;
 }
-
-const BOTON_ACCION_TITULAR_CLASS = cn(
-  TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
-  "!size-8 max-h-8 min-h-8 min-w-8 shrink-0 !p-0"
-);
 
 export default function GestionarTesoreriaTitularesModal({
   open,
@@ -222,7 +217,7 @@ export default function GestionarTesoreriaTitularesModal({
                               type="button"
                               variant="ghost"
                               size="icon"
-                              className={BOTON_ACCION_TITULAR_CLASS}
+                              className={CAT_RANGO_ICON_BTN_CLASS}
                               aria-label={`Editar ${titular.nombre}`}
                               disabled={bloqueado}
                               onClick={() => {
@@ -236,7 +231,7 @@ export default function GestionarTesoreriaTitularesModal({
                               type="button"
                               variant="ghost"
                               size="icon"
-                              className={BOTON_ACCION_TITULAR_CLASS}
+                              className={CAT_RANGO_ICON_BTN_CLASS}
                               aria-label={`Eliminar ${titular.nombre}`}
                               disabled={bloqueado}
                               onClick={() => setBorrarTarget(titular)}

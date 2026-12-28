@@ -18,6 +18,7 @@ import {
 import { ADM_ICON_MAP } from "@/lib/administracionNavIcons";
 import { puede, type Rol } from "@/lib/permisos";
 import SidebarModulosRecuadro from "@/components/layout/SidebarModulosRecuadro";
+import SidebarNavVacio from "@/components/layout/SidebarNavVacio";
 
 const iconClass = "h-5 w-5 shrink-0";
 const subIconClass = "h-4 w-4 shrink-0";
@@ -92,11 +93,7 @@ export default function AdministracionAccordionNav({
   const [pickedId, setPickedId] = useState<AdmPillarId | null>(null);
 
   if (visiblePillars.length === 0) {
-    return (
-      <div className="rounded-lg border border-sidebar-border/60 bg-sidebar-accent/20 px-3 py-3 text-xs text-sidebar-foreground/80">
-        No Hay Módulos Disponibles En Esta Área.
-      </div>
-    );
+    return <SidebarNavVacio />;
   }
 
   const routePillar =

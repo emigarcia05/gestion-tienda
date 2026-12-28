@@ -19,6 +19,14 @@ function toPartMap(d: Date, options: Intl.DateTimeFormatOptions): PartMap {
   return m;
 }
 
+/** `Date` válido, o `null` si el valor falta o no parsea. */
+export function toDate(value: string | Date | null | undefined): Date | null {
+  if (!value) return null;
+  if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : value;
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
 /** Ej. `25/03 14:30` — PDF, listados, modales. */
 export function formatDdMmHhMmArgentina(d: Date): string {
   const m = toPartMap(d, {
@@ -98,6 +106,11 @@ export function parseIsoYmdParts(
   return { y, m: mo, d };
 }
 
+/** `YYYY-MM-DD` a Date UTC 12:00, sin validar el ISO. Persistencia de `@db.Date`. */
+export function fechaUtcMediodiaDesdeIsoYmd(isoYmd: string): Date {
+  return new Date(`${isoYmd}T12:00:00.000Z`);
+}
+
 /** Medianoche+12h UTC para persistir columnas Prisma `@db.Date` desde `YYYY-MM-DD`. */
 export function prismaDateOnlyFromIsoYmd(isoYmd: string): Date | null {
   const p = parseIsoYmdParts(isoYmd);
@@ -167,6 +180,23 @@ export function isoYmdFromPrismaDateOnly(d: Date): string {
   return `${y}-${String(m).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
+/**
+ * Partes UTC de un `Date` de Prisma `@db.Date`.
+ * `diaSemana`: 1 = lunes … 7 = domingo.
+ */
+export function partesFechaUtcDateOnly(d: Date): {
+  anio: number;
+  mes: number;
+  dia: number;
+  diaSemana: number;
+} {
+  const anio = d.getUTCFullYear();
+  const mes = d.getUTCMonth() + 1;
+  const dia = d.getUTCDate();
+  const diaUtc = d.getUTCDay();
+  return { anio, mes, dia, diaSemana: diaUtc === 0 ? 7 : diaUtc };
+}
+
 function isoYmdToUtcNoonMs(isoYmd: string): number | null {
   const [y, m, d] = isoYmd.split("-").map(Number);
   if (!Number.isFinite(y) || !Number.isFinite(m) || !Number.isFinite(d)) return null;
@@ -228,6 +258,14 @@ export function formatIsoYmdDdMmYyyyArgentina(isoYmd: string): string {
   const [y, m, d] = isoYmd.split("-");
   if (!y || !m || !d) return isoYmd;
   return `${d}/${m}/${y}`;
+}
+
+/** Rango de filtro: `15/03/2026 - 20/03/2026`. */
+export function etiquetaRangoFechasFiltro(
+  desdeIso: string,
+  hastaIso: string
+): string {
+  return `${formatIsoYmdDdMmYyyyArgentina(desdeIso)} - ${formatIsoYmdDdMmYyyyArgentina(hastaIso)}`;
 }
 
 /**

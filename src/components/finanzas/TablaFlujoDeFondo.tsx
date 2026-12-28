@@ -4,7 +4,7 @@
  * Flujo De Fondo (`/finanzas/tesoreria/flujo-de-fondos`) — tablas con el **mismo cascarón** que
  * `TablaControlComprobantes` (`contenedor-tabla-gestion` → scroll →
  * `<Table variant="compact" scrollX={false}>`). Clase `tabla-flujo-de-fondo`: columna **FECHA**
- * centrada; importes con `TD_NUM`. **SALDO** negativo: `text-destructive font-semibold` en la celda.
+ * centrada; importes con `TD_DATOS_DERECHA_CLASS`. **SALDO** negativo: `text-destructive font-semibold` en la celda.
  * El detalle del día se abre con el ícono Ver de **ACCIONES**.
  */
 
@@ -14,9 +14,13 @@ import {
   formatMesDiaMayusculasDesdeIsoYmd,
 } from "@/lib/fechaArgentina";
 import type { FilaFlujoDeFondoCalculada } from "@/lib/flujoDeFondoFilas";
+import { fmtMontoAr } from "@/lib/format";
 import {
+  CELDA_MIN_CLASS,
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  TD_DATOS_DERECHA_CLASS,
+  TH_NUM_DERECHA_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 import type { FlujoFondoIngresoCajaFila } from "@/services/tesoreriaMovimientos.service";
@@ -31,13 +35,6 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-function fmtMontoAr(n: number): string {
-  return `$${n.toLocaleString("es-AR", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
-}
-
 const COL_WIDTH_CLASSES_MAIN = [
   "w-[22%]",
   "w-[22%]",
@@ -47,10 +44,6 @@ const COL_WIDTH_CLASSES_MAIN = [
 ] as const;
 const COL_WIDTH_CLASSES_INGRESOS = ["w-[58%]", "w-[28%]", "w-[14%]"] as const;
 const COL_WIDTH_CLASSES_MODAL = ["w-[26%]", "w-[36%]", "w-[24%]", "w-[14%]"] as const;
-
-const TH_NUM = "text-right whitespace-nowrap";
-const TD_NUM = "celda-datos text-right tabular-nums";
-const CELL_MIN = "min-w-0";
 
 function ColgroupAnchos({ anchos }: { anchos: readonly string[] }) {
   return (
@@ -89,11 +82,11 @@ export function TablaFlujoDeFondo({
           <ColgroupAnchos anchos={COL_WIDTH_CLASSES_MAIN} />
           <TableHeader>
             <TableRow className="hover:bg-transparent">
-              <TableHead className={CELL_MIN}>FECHA</TableHead>
-              <TableHead className={cn(TH_NUM, CELL_MIN)}>VENCIMIENTOS</TableHead>
-              <TableHead className={cn(TH_NUM, CELL_MIN)}>INGRESOS</TableHead>
-              <TableHead className={cn(TH_NUM, CELL_MIN)}>SALDO</TableHead>
-              <TableHead className={cn(CELL_MIN, "text-center")}>ACCIONES</TableHead>
+              <TableHead className={CELDA_MIN_CLASS}>FECHA</TableHead>
+              <TableHead className={cn(TH_NUM_DERECHA_CLASS, CELDA_MIN_CLASS)}>VENCIMIENTOS</TableHead>
+              <TableHead className={cn(TH_NUM_DERECHA_CLASS, CELDA_MIN_CLASS)}>INGRESOS</TableHead>
+              <TableHead className={cn(TH_NUM_DERECHA_CLASS, CELDA_MIN_CLASS)}>SALDO</TableHead>
+              <TableHead className={cn(CELDA_MIN_CLASS, "text-center")}>ACCIONES</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -106,27 +99,27 @@ export function TablaFlujoDeFondo({
               filas.map((fila) => (
                 <TableRow key={fila.isoYmd}>
                   <TableCell
-                    className={cn("celda-datos celda-destacado text-center", CELL_MIN)}
+                    className={cn("celda-datos celda-destacado text-center", CELDA_MIN_CLASS)}
                   >
                     {formatMesDiaMayusculasDesdeIsoYmd(fila.isoYmd)}
                   </TableCell>
-                  <TableCell className={cn(TD_NUM, CELL_MIN)}>
+                  <TableCell className={cn(TD_DATOS_DERECHA_CLASS, CELDA_MIN_CLASS)}>
                     {fmtMontoAr(montoVencimientoPorDia[fila.isoYmd] ?? 0)}
                   </TableCell>
-                  <TableCell className={cn(TD_NUM, CELL_MIN)}>
+                  <TableCell className={cn(TD_DATOS_DERECHA_CLASS, CELDA_MIN_CLASS)}>
                     {fmtMontoAr(fila.ingresosDelDia)}
                   </TableCell>
                   <TableCell
                     className={cn(
-                      TD_NUM,
+                      TD_DATOS_DERECHA_CLASS,
                       "celda-destacado",
                       fila.saldo < 0 && "text-destructive font-semibold",
-                      CELL_MIN
+                      CELDA_MIN_CLASS
                     )}
                   >
                     {fmtMontoAr(fila.saldo)}
                   </TableCell>
-                  <TableCell className={cn("celda-datos text-center", CELL_MIN)}>
+                  <TableCell className={cn("celda-datos text-center", CELDA_MIN_CLASS)}>
                     <Button
                       type="button"
                       variant="ghost"
@@ -196,10 +189,10 @@ export function TablaFlujoDeFondoDetalleDia({
           <ColgroupAnchos anchos={COL_WIDTH_CLASSES_MODAL} />
           <TableHeader>
             <TableRow className="hover:bg-transparent">
-              <TableHead className={CELL_MIN}>PROVEEDOR</TableHead>
-              <TableHead className={CELL_MIN}>DETALLE</TableHead>
-              <TableHead className={cn(TH_NUM, CELL_MIN)}>MONTO</TableHead>
-              <TableHead className={cn(CELL_MIN, "text-center")}>ACCIONES</TableHead>
+              <TableHead className={CELDA_MIN_CLASS}>PROVEEDOR</TableHead>
+              <TableHead className={CELDA_MIN_CLASS}>DETALLE</TableHead>
+              <TableHead className={cn(TH_NUM_DERECHA_CLASS, CELDA_MIN_CLASS)}>MONTO</TableHead>
+              <TableHead className={cn(CELDA_MIN_CLASS, "text-center")}>ACCIONES</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -209,7 +202,7 @@ export function TablaFlujoDeFondoDetalleDia({
               filas.map((fila) => (
                 <TableRow key={fila.sortId}>
                   <TableCell
-                    className={cn("celda-datos max-w-[14rem] text-left celda-destacado", CELL_MIN)}
+                    className={cn("celda-datos max-w-[14rem] text-left celda-destacado", CELDA_MIN_CLASS)}
                     title={fila.proveedor}
                   >
                     <span className="block truncate">
@@ -219,15 +212,15 @@ export function TablaFlujoDeFondoDetalleDia({
                     </span>
                   </TableCell>
                   <TableCell
-                    className={cn("celda-datos max-w-[18rem] text-left", CELL_MIN)}
+                    className={cn("celda-datos max-w-[18rem] text-left", CELDA_MIN_CLASS)}
                     title={fila.detalle}
                   >
                     <span className="block truncate">{fila.detalle}</span>
                   </TableCell>
-                  <TableCell className={cn(TD_NUM, CELL_MIN)}>
+                  <TableCell className={cn(TD_DATOS_DERECHA_CLASS, CELDA_MIN_CLASS)}>
                     {fmtMontoAr(fila.monto)}
                   </TableCell>
-                  <TableCell className={cn("celda-datos text-center", CELL_MIN)}>
+                  <TableCell className={cn("celda-datos text-center", CELDA_MIN_CLASS)}>
                     <Button
                       type="button"
                       variant="ghost"
@@ -277,9 +270,9 @@ export function TablaFlujoDeFondoIngresosCaja({
           <ColgroupAnchos anchos={COL_WIDTH_CLASSES_INGRESOS} />
           <TableHeader>
             <TableRow className="hover:bg-transparent">
-              <TableHead className={CELL_MIN}>CAJA</TableHead>
-              <TableHead className={cn(TH_NUM, CELL_MIN)}>MONTO A ACREDITAR</TableHead>
-              <TableHead className={cn(CELL_MIN, "text-center")}>ACCIONES</TableHead>
+              <TableHead className={CELDA_MIN_CLASS}>CAJA</TableHead>
+              <TableHead className={cn(TH_NUM_DERECHA_CLASS, CELDA_MIN_CLASS)}>MONTO A ACREDITAR</TableHead>
+              <TableHead className={cn(CELDA_MIN_CLASS, "text-center")}>ACCIONES</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -289,15 +282,15 @@ export function TablaFlujoDeFondoIngresosCaja({
               filas.map((fila) => (
                 <TableRow key={fila.id}>
                   <TableCell
-                    className={cn("celda-datos text-left celda-destacado", CELL_MIN)}
+                    className={cn("celda-datos text-left celda-destacado", CELDA_MIN_CLASS)}
                     title={fila.cajaEtiqueta}
                   >
                     <span className="block truncate">{fila.cajaEtiqueta}</span>
                   </TableCell>
-                  <TableCell className={cn(TD_NUM, CELL_MIN)}>
+                  <TableCell className={cn(TD_DATOS_DERECHA_CLASS, CELDA_MIN_CLASS)}>
                     {fmtMontoAr(fila.montoAcreditado)}
                   </TableCell>
-                  <TableCell className={cn("celda-datos text-center", CELL_MIN)}>
+                  <TableCell className={cn("celda-datos text-center", CELDA_MIN_CLASS)}>
                     <Button
                       type="button"
                       variant="ghost"

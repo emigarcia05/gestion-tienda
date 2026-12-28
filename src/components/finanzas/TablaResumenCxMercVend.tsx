@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/table";
 import CeldaVerComprobante from "@/components/finanzas/CeldaVerComprobante";
 import { fmtCx } from "@/lib/balCxMercVend";
+import { CELDA_NUMERO_DERECHA_CLASS } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 import type { ResumenCxMercVend } from "@/services/balCxMercaderia.service";
 
@@ -21,8 +22,6 @@ interface Props {
   /** Columna **ACCIONES** con VER por fila (abre el detalle de esa fila); deshabilitado sin movimientos. */
   onVer?: (clave: string) => void;
 }
-
-const TD_NUM = "celda-datos celda-numero tabular-nums text-right";
 
 /** Matriz filas × sucursales de Cx Merc. Vend. y Cx Fin Cobros. */
 export default function TablaResumenCxMercVend({
@@ -71,13 +70,13 @@ export default function TablaResumenCxMercVend({
               return (
                 <TableRow key={f.clave}>
                   <TableCell className="celda-datos font-medium">{f.etiqueta}</TableCell>
-                  <TableCell className={cn(TD_NUM, "celda-destacado")}>
+                  <TableCell className={cn(CELDA_NUMERO_DERECHA_CLASS, "celda-destacado")}>
                     {conMovimiento ? fmtCx(f.total) : ""}
                   </TableCell>
                   {columnas.map((c) => {
                     const v = f.porSucursal[c.value];
                     return (
-                      <TableCell key={c.value} className={TD_NUM}>
+                      <TableCell key={c.value} className={CELDA_NUMERO_DERECHA_CLASS}>
                         {v === undefined ? "" : fmtCx(v)}
                       </TableCell>
                     );
@@ -98,9 +97,9 @@ export default function TablaResumenCxMercVend({
           <TableFooter>
             <TableRow className="hover:bg-transparent">
               <TableCell className="celda-datos font-bold uppercase">TOTAL</TableCell>
-              <TableCell className={cn(TD_NUM, "font-bold")}>{fmtCx(totales.total)}</TableCell>
+              <TableCell className={cn(CELDA_NUMERO_DERECHA_CLASS, "font-bold")}>{fmtCx(totales.total)}</TableCell>
               {columnas.map((c) => (
-                <TableCell key={c.value} className={cn(TD_NUM, "font-bold")}>
+                <TableCell key={c.value} className={cn(CELDA_NUMERO_DERECHA_CLASS, "font-bold")}>
                   {fmtCx(totales.porSucursal[c.value] ?? 0)}
                 </TableCell>
               ))}

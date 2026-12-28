@@ -30,6 +30,7 @@ import {
 import { formatIsoYmdDdMmYyyyArgentina } from "@/lib/fechaArgentina";
 import { fmtCelda } from "@/lib/format";
 import { PAGE_SIZE } from "@/lib/pagination";
+import { CELDA_NUMERO_DERECHA_CLASS } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 import type { VistaCxMercVend } from "@/lib/validations/balCxMercaderia";
 import type { CxMercVendData } from "@/services/balCxMercaderia.service";
@@ -163,7 +164,7 @@ export default function FinBalCxMercVendPageClient({ data }: Props) {
                         </TableCell>
                         <TableCell
                           className={cn(
-                            "celda-datos celda-numero tabular-nums text-right",
+                            CELDA_NUMERO_DERECHA_CLASS,
                             f.esNotaCredito && "text-destructive"
                           )}
                         >

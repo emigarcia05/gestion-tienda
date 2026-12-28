@@ -16,6 +16,7 @@ import {
   EmptyTableRow,
 } from "@/components/ui/table";
 import CeldaDifPct from "@/components/shared/CeldaDifPct";
+import ColgroupAnchosPct from "@/components/shared/ColgroupAnchosPct";
 import AsociarUrlsCompetenciaModal from "@/components/precios-competencia/AsociarUrlsCompetenciaModal";
 import {
   PxCompetenciaDetalleFilas,
@@ -241,11 +242,7 @@ export default function TablaPxCompetencia({
   return (
     <>
       <Table variant="compact" scrollX={false} className="tabla-px-competencia-listado">
-        <colgroup>
-          {COL_WIDTHS.map((pct, i) => (
-            <col key={i} style={{ width: `${pct}%` }} />
-          ))}
-        </colgroup>
+        <ColgroupAnchosPct anchos={COL_WIDTHS} />
         <TableHeader>
           <TableRow className="hover:bg-transparent">
             <TableHead>DESCRIPCIÓN</TableHead>

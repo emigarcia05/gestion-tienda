@@ -127,6 +127,14 @@ export function requireCargarGastoEventual(): Promise<ActionGateFail | null> {
   );
 }
 
+/** Lista Prod. Prov. · reglas de descuentos y desc. específico (`gestionarReglasDescuentos` + editor). */
+export function requireGestionReglasDescuentos(): Promise<ActionGateFail | null> {
+  return requirePermisoEditor(
+    PERMISOS.listaPrecios.acciones.gestionarReglasDescuentos,
+    "Sin permisos para gestionar reglas de descuentos."
+  );
+}
+
 /** Envios (Vendedor): `simple` y `editor` pueden leer y mutar. */
 export function requireEnvios(): Promise<ActionGateFail | null> {
   return requirePermiso(PERMISOS.envios.acceso, "Sin permisos para envíos.");

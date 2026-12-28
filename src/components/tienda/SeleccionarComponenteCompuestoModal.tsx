@@ -10,10 +10,12 @@ import AppModal from "@/components/shared/AppModal";
 import { buscarComponentesCandidatosAction } from "@/actions/listaProductos";
 import type { ComponenteCandidatoItem } from "@/lib/productoCompuesto";
 import { fmtPrecio } from "@/lib/format";
-import { TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS } from "@/lib/ui-classes";
-import { cn } from "@/lib/utils";
+import {
+  GESTIONAR_LIST_ROW_CLASS,
+  GESTIONAR_LIST_UL_CLASS,
+  LIST_ROW_ICON_BTN_CLASS,
+} from "@/lib/ui-classes";
 
-const LIST_ROW_ICON_BTN_CLASS = cn(TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS, "h-9 w-9 min-h-9 max-h-9");
 const BUSQUEDA_DEBOUNCE_MS = 300;
 
 /**
@@ -90,11 +92,11 @@ export default function SeleccionarComponenteCompuestoModal({
             ) : visibles.length === 0 ? (
               <p className="text-sm text-muted-foreground">Ningún producto coincide con la búsqueda.</p>
             ) : (
-              <ul className="flex max-h-[50vh] flex-col gap-2 overflow-y-auto pr-1">
+              <ul className={GESTIONAR_LIST_UL_CLASS}>
                 {visibles.map((c) => (
                   <li
                     key={c.codTienda}
-                    className="flex items-center gap-2 rounded-md border border-border bg-card px-3 py-2"
+                    className={GESTIONAR_LIST_ROW_CLASS}
                   >
                     <div className="min-w-0 flex-1 text-left">
                       <p className="truncate font-medium text-foreground" title={c.descripcion}>

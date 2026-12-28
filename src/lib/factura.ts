@@ -567,6 +567,16 @@ export const FACTURA_DESCUENTO_MAX_CENTS = 10_000;
 
 export type FacturaComprobanteEstado = "borrador" | "autorizado" | "rechazado";
 
+/** `Decimal` de Prisma o número ya convertido. */
+export function decimalToNumber(value: number | { toString(): string }): number {
+  return Number(value);
+}
+
+export function asEstado(raw: string): FacturaComprobanteEstado {
+  if (raw === "borrador" || raw === "autorizado" || raw === "rechazado") return raw;
+  return "borrador";
+}
+
 /** Opción del filtro CLIENTE en Lista Comprobantes (catálogo, no texto libre). */
 export type FacturaComprobanteListItem = {
   id: string;
