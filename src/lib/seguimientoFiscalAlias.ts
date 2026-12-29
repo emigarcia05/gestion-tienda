@@ -1,3 +1,5 @@
+import { redondear2 } from "@/lib/format";
+
 /** Titular al que conviene imputar el próximo cobro. No obliga a usarlo. */
 
 export type FilaAliasPrioritario = {
@@ -14,7 +16,7 @@ export function titularPrioritarioCobro(filas: readonly FilaAliasPrioritario[]):
   let mejor: { titular: string; falta: number } | null = null;
   for (const fila of filas) {
     if (!fila.titular) continue;
-    const falta = Math.round((fila.ventasFiscales - fila.cobro) * 100) / 100;
+    const falta = redondear2(fila.ventasFiscales - fila.cobro);
     if (falta <= 0) continue;
     const titular = fila.titular.toLocaleUpperCase("es-AR");
     if (

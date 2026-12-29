@@ -46,6 +46,25 @@ export interface BalanceMensualResumen {
   sucursales: BalanceMensualSucursalBloque[];
 }
 
+/**
+ * Misma lista ordenada que usa `resumenBalanceMensualDesdeFilas` para columnas por sucursal.
+ */
+export function sucursalesOrdenadasComoResumen(
+  filas: BalanceGastoMensualFila[],
+  sucursalesGeneranBalance: { id: string; nombre: string }[],
+): string[] {
+  const nombresSet = new Set<string>();
+  for (const s of sucursalesGeneranBalance) {
+    if (!esSucursalCorporativo(s)) nombresSet.add(s.nombre);
+  }
+  for (const f of filas) {
+    if (f.sucursalGeneraBalance && !esSucursalCorporativo({ nombre: f.sucursalNombre })) {
+      nombresSet.add(f.sucursalNombre);
+    }
+  }
+  return [...nombresSet].sort((a, b) => a.localeCompare(b, "es"));
+}
+
 export function partCostosVariablesFijos(tipoGastoNombre: string, monto: number): {
   costosVariables: number;
   costosFijos: number;
@@ -176,14 +195,10 @@ export function resumenBalanceMensualDesdeFilas(
 
   const operativas = sucursalesGeneranBalance.filter((s) => !esSucursalCorporativo(s));
   const byNombreFromDb = new Map(operativas.map((s) => [s.nombre, s.id] as const));
-  const nombresSet = new Set<string>();
-  for (const s of operativas) nombresSet.add(s.nombre);
-  for (const f of filas) {
-    if (f.sucursalGeneraBalance && !esSucursalCorporativo({ nombre: f.sucursalNombre })) {
-      nombresSet.add(f.sucursalNombre);
-    }
-  }
-  const sucursalesOrdenadas = [...nombresSet].sort((a, b) => a.localeCompare(b, "es"));
+  const sucursalesOrdenadas = sucursalesOrdenadasComoResumen(
+    filas,
+    sucursalesGeneranBalance,
+  );
 
   const directCv: Record<string, number> = Object.fromEntries(
     sucursalesOrdenadas.map((n) => [n, 0])

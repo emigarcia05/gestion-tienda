@@ -4,6 +4,7 @@ import {
   dateToIsoYmdArgentina,
   partsRelojArgentina,
 } from "@/lib/fechaArgentina";
+import { normalizarTextoMayusculasEsAr } from "@/lib/textoMayusculas";
 
 export const ENVIOS_FORMA_PAGADO_VALUES = [
   "PAGADO",
@@ -237,7 +238,7 @@ export function etiquetaFormaPagadoEnvio(forma: EnviosFormaPagado): string {
 
 /** `clientes.nombre_completo` se persiste y muestra en mayúsculas. */
 export function normalizarNombreCliente(value: string): string {
-  return value.trim().replace(/\s+/g, " ").toLocaleUpperCase("es-AR");
+  return normalizarTextoMayusculasEsAr(value);
 }
 
 /** `clientes_proyectos.nombre_proyecto` si el usuario no carga nombre. */

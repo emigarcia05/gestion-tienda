@@ -5,7 +5,7 @@
  */
 import { jsPDF } from "jspdf";
 import type { RgbColor } from "@/lib/colorMuestraImagen";
-import { formatRgbTuple, rgbToHex } from "@/lib/colorMuestraImagen";
+import { formatRgbTuple, hexToRgb, rgbToHex } from "@/lib/colorMuestraImagen";
 import type { CoincidenciaAlbaPdf } from "@/lib/parseRespuestaIaCoincidencias";
 
 /** Tokens de marca / UI (globals.css). */
@@ -59,15 +59,6 @@ export interface InformeAproximacionCodigoImagen {
   imagenNaturalH: number;
   muestra: MuestraColorPdf;
   coincidencias: CoincidenciaAlbaPdf[];
-}
-
-function hexToRgb(hex: string): RgbColor {
-  const h = hex.replace(/^#/, "");
-  return {
-    r: Number.parseInt(h.slice(0, 2), 16),
-    g: Number.parseInt(h.slice(2, 4), 16),
-    b: Number.parseInt(h.slice(4, 6), 16),
-  };
 }
 
 function setFill(

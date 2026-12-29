@@ -5,12 +5,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   ADM_PILLARS,
+  collectGroupScreens,
   filterVisibleGroups,
   filterVisibleScreens,
   isAdmPillarActive,
   isAdmScreenActive,
   pillarHasVisibleItems,
-  type AdmGroupDef,
   type AdmPillarDef,
   type AdmPillarId,
   type AdmScreenDef,
@@ -63,12 +63,6 @@ function ScreensList({
       ))}
     </div>
   );
-}
-
-function collectGroupScreens(group: AdmGroupDef): AdmScreenDef[] {
-  const fromScreens = group.screens ?? [];
-  const fromGroups = (group.groups ?? []).flatMap(collectGroupScreens);
-  return [...fromScreens, ...fromGroups];
 }
 
 /**

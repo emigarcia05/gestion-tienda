@@ -13,13 +13,12 @@
  * - Para backup fiel de PostgreSQL sigue siendo preferible `pg_dump`; esto es para
  *   revisión / trabajo intermedio antes de rediseñar e importar con lógica nueva.
  */
-import dotenv from "dotenv";
 import { dirname, join, resolve } from "path";
 import { mkdirSync } from "fs";
 import * as XLSX from "xlsx";
+import { loadEnvDotenv } from "./loadEnv";
 
-dotenv.config({ path: join(__dirname, "..", ".env") });
-dotenv.config({ path: join(process.cwd(), ".env") });
+loadEnvDotenv();
 
 const MAX_ROWS_PER_SHEET = 500_000;
 const EXCEL_SHEET_NAME_MAX = 31;
@@ -92,7 +91,7 @@ async function main() {
       truncated = true;
     }
 
-    let baseName = safeSheetName(tablename);
+    const baseName = safeSheetName(tablename);
     let sheetName = baseName;
     let n = 1;
     while (usedNames.has(sheetName)) {

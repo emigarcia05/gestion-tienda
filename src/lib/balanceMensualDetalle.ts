@@ -3,36 +3,17 @@ import {
   partCostosVariablesFijos,
   repartoIgualEnteros,
   repartoProporcionalEnteros,
+  sucursalesOrdenadasComoResumen,
 } from "@/lib/balanceMensual";
 import {
   claveImpuestoBalance,
   esImpuestoIvaIibbBalance,
   LIBROS_BALANCE_MENSUAL,
 } from "@/lib/balanceMensualLibros";
-import { esSucursalCorporativo } from "@/lib/sucursalCorporativo";
 
 export type BalanceMensualColumnaDetalle =
   | { ambito: "global" }
   | { ambito: "sucursal"; nombre: string };
-
-/**
- * Misma lista ordenada que usa `resumenBalanceMensualDesdeFilas` para columnas por sucursal.
- */
-function sucursalesOrdenadasComoResumen(
-  filas: BalanceGastoMensualFila[],
-  sucursalesGeneranBalance: { id: string; nombre: string }[],
-): string[] {
-  const nombresSet = new Set<string>();
-  for (const s of sucursalesGeneranBalance) {
-    if (!esSucursalCorporativo(s)) nombresSet.add(s.nombre);
-  }
-  for (const f of filas) {
-    if (f.sucursalGeneraBalance && !esSucursalCorporativo({ nombre: f.sucursalNombre })) {
-      nombresSet.add(f.sucursalNombre);
-    }
-  }
-  return [...nombresSet].sort((a, b) => a.localeCompare(b, "es"));
-}
 
 function montoTipo(f: BalanceGastoMensualFila, tipo: "variables" | "fijos"): number {
   const { costosVariables, costosFijos } = partCostosVariablesFijos(

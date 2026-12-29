@@ -12,6 +12,7 @@ import {
   addDaysToIsoYmdArgentina,
   diffCalendarDaysIsoYmdArgentina,
 } from "@/lib/fechaArgentina";
+import { redondear2 } from "@/lib/format";
 import type { CobrosCuotaItem } from "@/lib/cobrosCuotas";
 import {
   descuentoPctPorPrioridad,
@@ -253,20 +254,16 @@ export type FacturaImputacionFifo = FacturaVentaPendientePago & {
   asignado: number;
 };
 
-function round2Pesos(n: number): number {
-  return Math.round(n * 100) / 100;
-}
-
 /** Imputa `montoPesos` de más antiguo a más nuevo, sin pasarse del saldo de cada venta. */
 export function imputarPagoFifoVentas(
   ventas: readonly FacturaVentaPendientePago[],
   montoPesos: number
 ): FacturaImputacionFifo[] {
-  let resto = round2Pesos(Math.max(0, montoPesos));
+  let resto = redondear2(Math.max(0, montoPesos));
   return ventas.map((venta) => {
-    const saldo = round2Pesos(Math.max(0, venta.saldoPendiente));
-    const asignado = round2Pesos(Math.min(saldo, resto));
-    resto = round2Pesos(resto - asignado);
+    const saldo = redondear2(Math.max(0, venta.saldoPendiente));
+    const asignado = redondear2(Math.min(saldo, resto));
+    resto = redondear2(resto - asignado);
     return { ...venta, asignado };
   });
 }
@@ -287,7 +284,7 @@ export function imputarPagoVentasSeleccionadas(
     elegidas.add(id);
   }
   return ventas.map((venta) => {
-    const saldo = round2Pesos(Math.max(0, venta.saldoPendiente));
+    const saldo = redondear2(Math.max(0, venta.saldoPendiente));
     return {
       ...venta,
       asignado: elegidas.has(venta.id) ? saldo : 0,
@@ -308,7 +305,7 @@ export function sumaCentsSaldosVentasSeleccionadas(
 export function totalSaldoVentasPendientes(
   ventas: readonly FacturaVentaPendientePago[]
 ): number {
-  return round2Pesos(
+  return redondear2(
     ventas.reduce((acc, v) => acc + Math.max(0, v.saldoPendiente), 0)
   );
 }
@@ -641,11 +638,10 @@ export function resumenIndicadoresListaComprobantes(
       pendienteDeCobro += item.saldoPendiente;
     }
   }
-  const round2 = (n: number) => Math.round(n * 100) / 100;
   return {
     cantComprobantes: items.length,
-    totalVendido: round2(ventas - notasCredito),
-    pendienteDeCobro: round2(pendienteDeCobro),
+    totalVendido: redondear2(ventas - notasCredito),
+    pendienteDeCobro: redondear2(pendienteDeCobro),
   };
 }
 
@@ -660,7 +656,6 @@ export function resumenIndicadoresCuentaCorriente(
   totalVendido: number;
   pendienteDeCobro: number;
 } {
-  const round2 = (n: number) => Math.round(n * 100) / 100;
   const idsComprobantes = new Set<string>();
   let ventas = 0;
   let notasCredito = 0;
@@ -676,8 +671,8 @@ export function resumenIndicadoresCuentaCorriente(
   const masReciente = movimientos[0];
   return {
     cantComprobantes: idsComprobantes.size,
-    totalVendido: round2(ventas - notasCredito),
-    pendienteDeCobro: round2(masReciente?.saldoCc ?? 0),
+    totalVendido: redondear2(ventas - notasCredito),
+    pendienteDeCobro: redondear2(masReciente?.saldoCc ?? 0),
   };
 }
 

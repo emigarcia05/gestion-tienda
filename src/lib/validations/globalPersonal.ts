@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { nombreIngresaElNombreMax200Schema } from "@/lib/validations/common";
 
 export const sucursalPorDefectoSchema = z.enum(["guaymallen", "maipu"]);
 
@@ -22,11 +23,7 @@ export const idPersonalSchema = z.coerce
 
 export const vistaTableroSchema = z.enum(["gerente", "vendedor"]);
 
-const nombrePersonalSchema = z
-  .string()
-  .trim()
-  .min(1, "Ingresá el nombre.")
-  .max(200, "El nombre es demasiado largo.");
+const nombrePersonalSchema = nombreIngresaElNombreMax200Schema;
 
 const idDuxPersonalOpcionalSchema = z.preprocess((value) => {
   if (value == null) return null;

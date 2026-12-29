@@ -3,18 +3,12 @@
  * Crea la tabla si no existe o aplica la migración (sufijo, codigo_unico, updated_at, id TEXT).
  * Ejecutar: npm run db:init-schema
  */
-import { readFileSync, existsSync } from "fs";
+import { readFileSync } from "fs";
 import { join } from "path";
 import { getClient } from "../src/lib/db";
+import { loadEnvArchivoRaiz } from "./loadEnv";
 
-const envPath = join(__dirname, "..", ".env");
-if (existsSync(envPath)) {
-  const env = readFileSync(envPath, "utf-8");
-  for (const line of env.split("\n")) {
-    const m = line.match(/^([^#=]+)=(.*)$/);
-    if (m) process.env[m[1].trim()] = m[2].trim().replace(/^["']|["']$/g, "");
-  }
-}
+loadEnvArchivoRaiz();
 
 async function main() {
   const sqlPath = join(__dirname, "migrate-proveedores-to-prisma.sql");

@@ -1,24 +1,21 @@
 import { z } from "zod";
 import { TERMINACIONES_PROD_LISTA } from "@/lib/prodListaTerminacion";
+import { normalizarTextoMayusculasEsAr } from "@/lib/textoMayusculas";
 import { formatoCodSchema } from "@/lib/tintometricoFormatoCod";
-import { listaPreciosCodExtSchema, listaPreciosCodTiendaSchema } from "@/lib/validations/common";
+import { listaPreciosCodExtSchema, listaPreciosCodTiendaSchema, nombreIngresaMax120Schema, urlHttpOpcionalSchema } from "@/lib/validations/common";
 import { componentesCompuestoSchema } from "@/lib/validations/productoCompuesto";
 
 /** `prod_marcas.id` / `prod_rubros.id` / `prod_sub_rubros.id`: CUID o UUID (backfill SQL). */
 const idCatalogoSchema = z.string().trim().min(1, "ID inválido.").max(64, "ID inválido.");
 
-const nombreCatalogoSchema = z
-  .string()
-  .trim()
-  .min(1, "Ingresá un nombre.")
-  .max(120, "El nombre es demasiado largo.");
+const nombreCatalogoSchema = nombreIngresaMax120Schema;
 
 /** `prod_familias.familia_nombre`. Se guarda en mayúsculas. El alta del catálogo lo exige no vacío. */
 export const familiaNombreSchema = z
   .string()
   .trim()
   .max(120, "El nombre de la familia es demasiado largo.")
-  .transform((valor) => valor.replace(/\s+/g, " ").toLocaleUpperCase("es-AR"));
+  .transform((valor) => normalizarTextoMayusculasEsAr(valor));
 
 /** Campos de catálogo comunes al alta y a la edición de un producto de tienda. */
 const camposProductoTiendaSchema = z.object({
@@ -142,11 +139,7 @@ export const crearFamiliaSchema = z.object({
 });
 
 /** Vacío = sin enlace. Si hay texto, tiene que ser http(s). */
-const familiaUrlSchema = z
-  .string()
-  .trim()
-  .max(2048, "La URL es demasiado larga.")
-  .refine((valor) => valor.length === 0 || /^https?:\/\//i.test(valor), "Ingresá una URL válida (http/https).");
+const familiaUrlSchema = urlHttpOpcionalSchema;
 
 export const editarFamiliaSchema = z.object({
   id: idCatalogoSchema,

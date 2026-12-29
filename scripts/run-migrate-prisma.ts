@@ -2,26 +2,10 @@
  * Ejecuta la migración para alinear la tabla proveedores con el schema de Prisma.
  * Ejecutar desde la raíz: npm run db:migrate-neon
  */
-import { readFileSync, existsSync } from "fs";
+import { readFileSync } from "fs";
 import { join } from "path";
+import { loadEnv } from "./loadEnv";
 
-// Cargar .env desde la raíz del proyecto (cwd = raíz cuando se usa npm run)
-function loadEnv() {
-  const root = process.cwd();
-  for (const name of [".env", ".env.local"]) {
-    const envPath = join(root, name);
-    if (existsSync(envPath)) {
-      const env = readFileSync(envPath, "utf-8");
-      for (const line of env.split(/\r?\n/)) {
-        const trimmed = line.trim();
-        if (!trimmed || trimmed.startsWith("#")) continue;
-        const m = trimmed.match(/^([^=]+)=(.*)$/);
-        if (m) process.env[m[1].trim()] = m[2].trim().replace(/^["']|["']$/g, "");
-      }
-      return;
-    }
-  }
-}
 loadEnv();
 
 const dbUrl = process.env.DATABASE_URL;

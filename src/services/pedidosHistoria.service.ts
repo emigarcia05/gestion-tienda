@@ -7,8 +7,11 @@ import type {
 } from "@/services/pedidosEnvio.service";
 import { getItemsYProveedorParaEnviar } from "@/services/pedidosEnvio.service";
 import { PAGE_SIZE, skipForPagina, totalPaginasFromTotal } from "@/lib/pagination";
+import { redondear2 } from "@/lib/format";
+import { esErrorUnicoPrisma } from "@/lib/prismaErrorUnico";
 import {
   dateToIsoYmdArgentina,
+  fechaUtcMediodiaDesdeIsoYmd,
   isoYmdFromPrismaDateOnly,
 } from "@/lib/fechaArgentina";
 import { fechaFacturaIsoSchema } from "@/lib/validations/pedidosMutaciones";
@@ -25,10 +28,6 @@ import { sincronizarIvaComprasDePedido } from "@/services/balIvaSync.service";
 import { esItemProdVarioRecepcion } from "@/lib/prodVarioRecepcion";
 
 const COD_TIENDA_FALLBACK = "1503";
-
-function dateFromIsoYmd(isoYmd: string): Date {
-  return new Date(`${isoYmd}T12:00:00.000Z`);
-}
 
 function fechaRecepcionIsoDesdePedido(
   fechaRecepcion: Date | null,
@@ -172,10 +171,6 @@ export interface PedidoHistoriaComprobanteCompra {
 }
 
 export { TIPO_COMP_COMPRA };
-
-function round2(n: number): number {
-  return Math.round(n * 100) / 100;
-}
 
 /**
  * Convierte el detalle a **solo valores JSON** (strings, números, null).
@@ -536,7 +531,7 @@ export async function getPedidoHistoriaDetalle(params: {
             numero: c.comprobante,
             total,
             montoAplicado,
-            saldo: round2(total - montoAplicado),
+            saldo: redondear2(total - montoAplicado),
           };
         })(),
         items: pedido.items.map((i) => ({
@@ -846,7 +841,7 @@ function errorEscrituraPedido(e: unknown): string | null {
   if (!(e instanceof Prisma.PrismaClientKnownRequestError)) return null;
   if (e.code === "P2025") return MSG_RECEPCION_CAMBIO_CONCURRENTE;
   if (e.code === "P2003") return MSG_USUARIO_INVALIDO;
-  if (e.code === "P2002") {
+  if (esErrorUnicoPrisma(e)) {
     return "Ya existe un comprobante con ese número para el proveedor y la fecha.";
   }
   return null;
@@ -971,7 +966,7 @@ export async function guardarRecepcionPedidoHistoria(params: {
       if (fechaParsed.success) {
         await tx.pedidoHistoria.update({
           where: { id },
-          data: { fechaRecepcion: dateFromIsoYmd(fechaParsed.data) },
+          data: { fechaRecepcion: fechaUtcMediodiaDesdeIsoYmd(fechaParsed.data) },
         });
       }
       return normalizarEstadoPedidoHistoria(pedido.estado);
@@ -1073,7 +1068,7 @@ export async function marcarPedidoHistoriaRegistrado(params: {
       data: {
         estado: "RECEPCIONADO",
         ...(pedido.estado === "RECEPCIONADO" ? {} : { registradoAt: new Date() }),
-        fechaRecepcion: dateFromIsoYmd(fechaParsed.data),
+        fechaRecepcion: fechaUtcMediodiaDesdeIsoYmd(fechaParsed.data),
         total: new Prisma.Decimal(totalPedido.toFixed(2)),
       },
       comprobanteCompra: {
@@ -1081,7 +1076,7 @@ export async function marcarPedidoHistoriaRegistrado(params: {
         tipoComp: params.fiscal ? TIPO_COMP_COMPRA.FISCAL : TIPO_COMP_COMPRA.NO_FISCAL,
         fiscal: params.fiscal,
         comprobante: numero,
-        fechaComp: dateFromIsoYmd(fechaParsed.data),
+        fechaComp: fechaUtcMediodiaDesdeIsoYmd(fechaParsed.data),
         idProveedor: idProveedorDux,
         total: new Prisma.Decimal(totalPedido.toFixed(2)),
         montoAplicado: new Prisma.Decimal(0),
@@ -1113,7 +1108,7 @@ export async function registrarNotaCreditoCompraPedido(params: {
 }): Promise<ServiceResult<{ numero: string; saldo: number }>> {
   const id = params.pedidoHistoriaId.trim();
   if (!id) return { success: false, error: "ID inválido." };
-  const total = round2(params.total);
+  const total = redondear2(params.total);
   if (!Number.isFinite(total) || total <= 0) {
     return { success: false, error: "El total de la nota de crédito debe ser mayor a 0." };
   }
@@ -1158,7 +1153,7 @@ export async function registrarNotaCreditoCompraPedido(params: {
     const errIva = validarFiscalSegunIva(pedido.proveedor.iva, params.fiscal);
     if (errIva) return { success: false, error: errIva };
 
-    const saldo = round2(Number(original.total) - Number(original.montoAplicado));
+    const saldo = redondear2(Number(original.total) - Number(original.montoAplicado));
     if (total > saldo) {
       return {
         success: false,
@@ -1207,7 +1202,7 @@ export async function registrarNotaCreditoCompraPedido(params: {
               tipoComp: TIPO_COMP_COMPRA.NOTA_CREDITO,
               fiscal: params.fiscal,
               comprobante: numero.data,
-              fechaComp: dateFromIsoYmd(fechaParsed.data),
+              fechaComp: fechaUtcMediodiaDesdeIsoYmd(fechaParsed.data),
               idProveedor: original.idProveedor,
               total: totalDec,
               montoAplicado: totalDec,
@@ -1247,7 +1242,7 @@ export async function registrarNotaCreditoCompraPedido(params: {
       await sincronizarIvaComprasDePedido(id, tx);
     });
 
-    return { success: true, data: { numero: numero.data, saldo: round2(saldo - total) } };
+    return { success: true, data: { numero: numero.data, saldo: redondear2(saldo - total) } };
   } catch (e) {
     const err = errorEscrituraPedido(e);
     if (err) return { success: false, error: err };
@@ -1306,7 +1301,7 @@ export async function getPedidoHistoriaPdfPayload(params: {
               codExt: true,
               codProdProveedor: true,
               descripcionProveedor: true,
-              prodTienda: { select: { codTienda: true, descripcionTienda: true } },
+              prodTienda: { select: { descripcionTienda: true } },
             },
           })
         : [];

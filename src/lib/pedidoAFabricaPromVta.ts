@@ -141,11 +141,6 @@ export function calcularFechaStockeoPedidoIso(
   return addDaysToIsoYmdArgentina(llegada, Math.trunc(tiempoStockeo));
 }
 
-/** Redondeo half-up a 1 decimal, solo para mostrar PROM. VTA. */
-export function redondearPromVtaUnDecimal(n: number): number {
-  return Math.round(n * 10) / 10;
-}
-
 /**
  * Stock proyectado al llegar el pedido: stock − (días hábiles hasta la llegada × prom).
  * No requiere **TIEMPO STOCKEO**. `null` si no hay stock numérico.

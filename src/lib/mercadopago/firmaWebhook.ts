@@ -1,13 +1,7 @@
 import "server-only";
 
-import { createHmac, timingSafeEqual } from "node:crypto";
-
-function iguales(a: string, b: string): boolean {
-  const izquierda = Buffer.from(a);
-  const derecha = Buffer.from(b);
-  if (izquierda.length !== derecha.length) return false;
-  return timingSafeEqual(izquierda, derecha);
-}
+import { createHmac } from "node:crypto";
+import { igualesTimingSafe } from "@/lib/igualesTimingSafe";
 
 function valorFirma(header: string, clave: "ts" | "v1"): string | null {
   for (const parte of header.split(",")) {
@@ -60,6 +54,6 @@ export function firmaWebhookPointValida(input: {
       ts,
     });
     const esperado = createHmac("sha256", input.secret).update(mensaje, "utf8").digest("hex");
-    return iguales(esperado, recibido);
+    return igualesTimingSafe(esperado, recibido);
   });
 }

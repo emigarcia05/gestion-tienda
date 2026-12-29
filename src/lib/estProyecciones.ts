@@ -1,9 +1,11 @@
 import {
   diaSemanaProyeccion,
+  diasDelMesProyeccion,
   fechaComparacionSemanalProyeccion,
   isoDiaProyeccion,
   mapaFeriadosProyeccion,
   pesoDiaHabilProyeccion,
+  retrocederMesCalendario,
   sumaDiasHabilesMesProyeccion,
   type FeriadoProyeccion,
 } from "@/lib/estProyeccionCalendario";
@@ -32,27 +34,11 @@ export function ventaHastaHoyProyeccion(
 
 export type TramoBaseProyeccion = { mes: number; anio: number; diaHasta: number };
 
-/** Días del mes civil. Febrero usa 28 o 29. */
-export function diasDelMesProyeccion(anio: number, mes: number): number {
-  return new Date(Date.UTC(anio, mes, 0)).getUTCDate();
-}
+export { diasDelMesProyeccion };
 
 function avanzarMes(mes: number, anio: number): { mes: number; anio: number } {
   if (mes >= 12) return { mes: 1, anio: anio + 1 };
   return { mes: mes + 1, anio };
-}
-
-function retrocederMes(mes: number, anio: number, pasos: number): { mes: number; anio: number } {
-  let mesCursor = mes;
-  let anioCursor = anio;
-  for (let i = 0; i < pasos; i += 1) {
-    mesCursor -= 1;
-    if (mesCursor < 1) {
-      mesCursor = 12;
-      anioCursor -= 1;
-    }
-  }
-  return { mes: mesCursor, anio: anioCursor };
 }
 
 /**
@@ -64,8 +50,8 @@ function retrocederMes(mes: number, anio: number, pasos: number): { mes: number;
 export function tramosBaseProyeccion(hoy: HoyProyeccion): TramoBaseProyeccion[] {
   const diasCurso = diasDelMesProyeccion(hoy.anio, hoy.mes);
   const dia = Math.min(Math.max(Math.trunc(hoy.dia), 1), diasCurso);
-  const uno = retrocederMes(hoy.mes, hoy.anio, 1);
-  const dos = retrocederMes(hoy.mes, hoy.anio, 2);
+  const uno = retrocederMesCalendario(hoy.mes, hoy.anio, 1);
+  const dos = retrocederMesCalendario(hoy.mes, hoy.anio, 2);
   return [
     { mes: hoy.mes, anio: hoy.anio, diaHasta: dia },
     { mes: uno.mes, anio: uno.anio, diaHasta: diasDelMesProyeccion(uno.anio, uno.mes) },
@@ -90,7 +76,7 @@ export function mesesEquivalentesBaseProyeccion(hoy: HoyProyeccion): number {
 
 function diaAnteriorProyeccion(hoy: HoyProyeccion): HoyProyeccion {
   if (hoy.dia > 1) return { anio: hoy.anio, mes: hoy.mes, dia: hoy.dia - 1 };
-  const previo = retrocederMes(hoy.mes, hoy.anio, 1);
+  const previo = retrocederMesCalendario(hoy.mes, hoy.anio, 1);
   return {
     anio: previo.anio,
     mes: previo.mes,
@@ -182,7 +168,7 @@ export const MESES_EJE_PROYECCION_ADELANTE = 5;
 export function mesesEjeProyeccion(
   hoy: HoyProyeccion
 ): { mes: number; anio: number }[] {
-  const inicio = retrocederMes(hoy.mes, hoy.anio, MESES_EJE_PROYECCION_ATRAS);
+  const inicio = retrocederMesCalendario(hoy.mes, hoy.anio, MESES_EJE_PROYECCION_ATRAS);
   const out: { mes: number; anio: number }[] = [];
   let cursor = inicio;
   for (let i = 0; i < MESES_EJE_PROYECCION_ATRAS + 1 + MESES_EJE_PROYECCION_ADELANTE; i += 1) {
@@ -389,7 +375,7 @@ function claveDiaProductoProyeccion(
 }
 
 function ultimoMesCompletoProyeccion(hoy: HoyProyeccion): { mes: number; anio: number } {
-  return retrocederMes(hoy.mes, hoy.anio, 1);
+  return retrocederMesCalendario(hoy.mes, hoy.anio, 1);
 }
 
 type TotalesMesProyeccion = Map<string, number>;
@@ -479,7 +465,7 @@ export function ritmosDiariosHabilesProyeccion(params: {
     params.hoy.mes,
     params.hoy.dia
   );
-  const previo = retrocederMes(params.hoy.mes, params.hoy.anio, 1);
+  const previo = retrocederMesCalendario(params.hoy.mes, params.hoy.anio, 1);
   const diasPrevio = diasDelMesProyeccion(previo.anio, previo.mes);
   const diasHabilesPrevio = sumaDiasHabilesMesProyeccion({
     anio: previo.anio,
@@ -677,7 +663,7 @@ export function proyectarVentasEst(params: {
         })
       : 0;
 
-    const mesPrevio = retrocederMes(mesDestino.mes, mesDestino.anio, 1);
+    const mesPrevio = retrocederMesCalendario(mesDestino.mes, mesDestino.anio, 1);
     const totalesPrevio = esMesCurso
       ? totalesHistoricos(params.hoy.anio, params.hoy.mes, params.hoy.dia)
       : (totalesMes(mesPrevio.anio, mesPrevio.mes) ?? new Map<string, number>());
@@ -932,7 +918,7 @@ export function proyectarIngresosEst(params: {
           feriados,
         })
       : 0;
-    const mesPrevio = retrocederMes(mesDestino.mes, mesDestino.anio, 1);
+    const mesPrevio = retrocederMesCalendario(mesDestino.mes, mesDestino.anio, 1);
     const pesosPrevio = esMesCurso
       ? pesosHistoricosMes(params.hoy.anio, params.hoy.mes, params.hoy.dia)
       : (totalesMesPesos(mesPrevio.anio, mesPrevio.mes) ?? new Map<string, number>());

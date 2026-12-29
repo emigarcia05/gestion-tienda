@@ -3,9 +3,10 @@
  * Auditoría: campos Prisma vs referencias camelCase/snake en src/.
  * Uso: node scripts/audit-schema-columns.mjs
  */
-import { readFileSync, readdirSync, statSync } from "fs";
+import { readFileSync } from "fs";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
+import { walkSrcTs } from "./auditWalkSrc.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const schemaPath = join(root, "prisma", "schema.prisma");
@@ -13,16 +14,7 @@ const srcDir = join(root, "src");
 
 const schema = readFileSync(schemaPath, "utf8");
 
-function walk(dir, acc = []) {
-  for (const name of readdirSync(dir)) {
-    const p = join(dir, name);
-    if (statSync(p).isDirectory()) walk(p, acc);
-    else if (/\.(ts|tsx)$/.test(name)) acc.push(p);
-  }
-  return acc;
-}
-
-const corpus = walk(srcDir).map((f) => readFileSync(f, "utf8")).join("\n");
+const corpus = walkSrcTs(srcDir).map((f) => readFileSync(f, "utf8")).join("\n");
 
 const modelBlocks = [...schema.matchAll(/^model (\w+) \{([\s\S]*?)^\}/gm)];
 

@@ -13,6 +13,7 @@ import {
   obtenerPxVtaSugeridoPorCompetenciaId,
 } from "@/services/competenciaPxSugerido.service";
 import { guardarPrecioListaEdicionDesdePx } from "@/services/pxListasPrecioEdicion.service";
+import { listarNombresListasPrecio } from "@/services/prodTiendaPrecios.service";
 
 type CompetenciaEtiquetaRow = {
   id: string;
@@ -72,10 +73,7 @@ export type ResultadoGuardarCompRefPxListas = {
 };
 
 async function resolverIdListaGeneral(): Promise<number | null> {
-  const listas = await prisma.prodPropioListaPrecioNombre.findMany({
-    select: { idLista: true, nombreLista: true },
-    orderBy: [{ idLista: "asc" }],
-  });
+  const listas = await listarNombresListasPrecio();
   return encontrarIdListaGeneralPxListas(listas);
 }
 

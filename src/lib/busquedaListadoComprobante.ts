@@ -1,4 +1,4 @@
-import { matchByMultiTerm } from "@/lib/busqueda";
+import { matchByMultiTerm, tokensBusqueda } from "@/lib/busqueda";
 import { ultimosDigitosNroComprobante } from "@/lib/facturaFiscal";
 
 function esTokenNro(token: string): boolean {
@@ -32,11 +32,7 @@ export function coincideBusquedaListadoComprobante(
   nroComprobante: string,
   consulta: string
 ): boolean {
-  const terms = consulta
-    .trim()
-    .split(/\s+/)
-    .map((term) => term.trim())
-    .filter(Boolean);
+  const terms = tokensBusqueda(consulta);
   if (terms.length === 0) return true;
   const nros = terms.filter(esTokenNro);
   const textos = terms.filter((term) => !esTokenNro(term));

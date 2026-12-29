@@ -6,6 +6,7 @@ import { leerArcaEnv, urlWsaa, type ArcaEnvConfig } from "@/lib/arca/env";
 import { postSoap } from "@/lib/arca/soap";
 import { xmlEscape, xmlText, isRecord } from "@/lib/arca/xml";
 import { TIMEZONE_ARGENTINA } from "@/lib/fechaArgentina";
+import { pad2 } from "@/lib/pad2";
 import { ARCA_SERVICIO_WSFE, type ArcaAmbiente } from "@/lib/facturaFiscal";
 
 const loginTicketResponseSchema = z.object({
@@ -29,10 +30,6 @@ function nextUniqueId(): number {
   const n = Math.floor(Date.now() / 1000);
   lastUniqueId = n <= lastUniqueId ? lastUniqueId + 1 : n;
   return lastUniqueId;
-}
-
-function pad2(n: number): string {
-  return String(n).padStart(2, "0");
 }
 
 function formatArcaDateTime(d: Date): string {

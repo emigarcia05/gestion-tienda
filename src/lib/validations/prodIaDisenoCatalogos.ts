@@ -1,11 +1,7 @@
 import { z } from "zod";
-import { prismaCuidSchema } from "@/lib/validations/common";
+import { nombreIngresaElNombreMax200Schema, prismaCuidSchema } from "@/lib/validations/common";
 
-const nombreSchema = z
-  .string()
-  .trim()
-  .min(1, "Ingresá el nombre.")
-  .max(200, "El nombre es demasiado largo.");
+const nombreSchema = nombreIngresaElNombreMax200Schema;
 
 const textoSchema = z
   .string()

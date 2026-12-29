@@ -26,6 +26,16 @@ export function formatRgbTuple({ r, g, b }: RgbColor): string {
   return `(${r},${g},${b})`;
 }
 
+/** HEX `#RRGGBB` o `RRGGBB` a RGB. No valida el texto. */
+export function hexToRgb(hex: string): RgbColor {
+  const h = hex.replace(/^#/, "");
+  return {
+    r: Number.parseInt(h.slice(0, 2), 16),
+    g: Number.parseInt(h.slice(2, 4), 16),
+    b: Number.parseInt(h.slice(4, 6), 16),
+  };
+}
+
 /**
  * Promedia píxeles opacos en el rectángulo del bitmap del canvas.
  * Coordenadas en espacio del canvas (no CSS).

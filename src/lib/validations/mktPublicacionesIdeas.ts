@@ -1,11 +1,8 @@
 import { z } from "zod";
 import { prismaCuidSchema } from "@/lib/validations/common";
+import { nombreMktCatalogoSchema } from "@/lib/validations/mktPublicacionesCatalogo";
 
-const ideaNombreSchema = z
-  .string()
-  .trim()
-  .min(1, "Ingresá un nombre.")
-  .max(200, "El nombre es demasiado largo.");
+const ideaNombreSchema = nombreMktCatalogoSchema;
 
 const ideaResumenSchema = z
   .string()

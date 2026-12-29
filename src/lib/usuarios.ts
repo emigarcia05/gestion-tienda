@@ -5,7 +5,7 @@ import {
   type MainAppAreaId,
 } from "@/lib/main-app-areas";
 import {
-  SUCURSALES_PREFERIDAS,
+  sucursalPreferidaLabel,
   type SucursalPreferida,
 } from "@/lib/sucursalPreferida";
 
@@ -57,10 +57,7 @@ export function etiquetaSucursalPorDefecto(
   codigo: SucursalPreferida | null
 ): string {
   if (!codigo) return "";
-  return (
-    SUCURSALES_PREFERIDAS.find((s) => s.value === codigo)?.label ??
-    codigo.toLocaleUpperCase("es")
-  );
+  return sucursalPreferidaLabel(codigo);
 }
 
 export function primerModuloPermitido(

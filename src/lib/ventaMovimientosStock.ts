@@ -1,3 +1,4 @@
+import { redondearCantidadUnDecimal } from "@/lib/cantidadUnDecimal";
 import { evaluarCoberturaStock } from "@/lib/facturaStockCobertura";
 import { normalizarCodColor } from "@/lib/codColorTintometrico";
 import { sucursalPorDefectoSchema } from "@/lib/validations/globalPersonal";
@@ -62,10 +63,6 @@ export function planMovimientosVentaVacio(plan: PlanMovimientosVenta | null): bo
   return plan == null || (plan.transferencias.length === 0 && plan.compras.length === 0);
 }
 
-function unDecimal(n: number): number {
-  return Math.round(n * 10) / 10;
-}
-
 function claveColor(c: { codColor: string; codColorIdMarca: string | null }): string {
   return `${c.codColor}|${c.codColorIdMarca ?? ""}`;
 }
@@ -78,7 +75,7 @@ export function sumarColoresMovimiento(
   const porClave = new Map<string, ColorMovimientoVenta>();
   for (const c of [...a, ...b]) {
     const previo = porClave.get(claveColor(c));
-    if (previo) previo.cantidad = unDecimal(previo.cantidad + c.cantidad);
+    if (previo) previo.cantidad = redondearCantidadUnDecimal(previo.cantidad + c.cantidad);
     else porClave.set(claveColor(c), { ...c });
   }
   return [...porClave.values()];
@@ -91,17 +88,17 @@ function crearRepartidorColores(partes: readonly ParteLinea[]): (cant: number) =
   const cola = partes.map((p) => ({ ...p }));
   return (cant) => {
     let tomados: ColorMovimientoVenta[] = [];
-    let resto = unDecimal(cant);
+    let resto = redondearCantidadUnDecimal(cant);
     while (resto > 0 && cola.length > 0) {
       const p = cola[0]!;
-      const t = unDecimal(Math.min(resto, p.cantidad));
+      const t = redondearCantidadUnDecimal(Math.min(resto, p.cantidad));
       if (t > 0 && p.codColor) {
         tomados = sumarColoresMovimiento(tomados, [
           { codColor: p.codColor, codColorIdMarca: p.codColorIdMarca, cantidad: t },
         ]);
       }
-      p.cantidad = unDecimal(p.cantidad - t);
-      resto = unDecimal(resto - t);
+      p.cantidad = redondearCantidadUnDecimal(p.cantidad - t);
+      resto = redondearCantidadUnDecimal(resto - t);
       if (p.cantidad <= 0 || t <= 0) cola.shift();
     }
     return tomados;
@@ -134,11 +131,11 @@ export function armarPlanMovimientosVenta(params: {
     const parte: ParteLinea = {
       codColor: normalizarCodColor(l.codColor),
       codColorIdMarca: l.codColorIdMarca?.trim() || null,
-      cantidad: unDecimal(l.cantidad),
+      cantidad: redondearCantidadUnDecimal(l.cantidad),
     };
     const previo = porCod.get(cod);
     if (previo) {
-      previo.item.cantidad = unDecimal(previo.item.cantidad + parte.cantidad);
+      previo.item.cantidad = redondearCantidadUnDecimal(previo.item.cantidad + parte.cantidad);
       previo.partes.push(parte);
     } else {
       porCod.set(cod, {
@@ -169,7 +166,7 @@ export function armarPlanMovimientosVenta(params: {
       const colores = tomarColores(aporte.aTraer);
       const origen = sucursalPorDefectoSchema.safeParse(aporte.codigo.trim().toLowerCase());
       if (!origen.success || origen.data === destino.data) {
-        aComprar = unDecimal(aComprar + aporte.aTraer);
+        aComprar = redondearCantidadUnDecimal(aComprar + aporte.aTraer);
         coloresCompra = sumarColoresMovimiento(coloresCompra, colores);
         continue;
       }
@@ -182,7 +179,7 @@ export function armarPlanMovimientosVenta(params: {
         ...item,
         cantidad: aporte.aTraer,
         colores,
-        stockOrigen: Math.max(0, unDecimal(aporte.stock)),
+        stockOrigen: Math.max(0, redondearCantidadUnDecimal(aporte.stock)),
       });
       grupos.set(origen.data, grupo);
     }

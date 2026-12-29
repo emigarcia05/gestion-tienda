@@ -5,6 +5,7 @@
 import { jsPDF } from "jspdf";
 import type { ItemPedidoParaPdf } from "@/services/pedidosEnvio.service";
 import { formatFechaLargaNotaPedidoArgentina } from "@/lib/fechaArgentina";
+import { uint8ArrayDesdeSalidaPdf } from "@/lib/pdfOutput";
 
 const MARGIN = 14;
 const ROW_HEIGHT = 7;
@@ -62,7 +63,7 @@ export function generarPdfPedido(
   if (items.length === 0) {
     doc.text("Sin ítems con cantidad.", MARGIN, y);
     const buf = doc.output("arraybuffer");
-    return new Uint8Array(buf instanceof ArrayBuffer ? buf : (buf as unknown as ArrayBuffer));
+    return uint8ArrayDesdeSalidaPdf(buf);
   }
 
   const itemsOrdenados = [...items].sort((a, b) =>
@@ -198,5 +199,5 @@ export function generarPdfPedido(
   }
 
   const buf = doc.output("arraybuffer");
-  return new Uint8Array(buf instanceof ArrayBuffer ? buf : (buf as unknown as ArrayBuffer));
+  return uint8ArrayDesdeSalidaPdf(buf);
 }

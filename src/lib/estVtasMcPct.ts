@@ -3,9 +3,11 @@ import {
   cantidadPeriodosFiltro,
   cumpleFiltroPeriodo,
   etiquetaEjeYProducto,
+  mapaNombreSucursal,
+  nombreSucursal,
+  resolverPeriodo,
   type BarraUnidadesTiempo,
   type EjeTiempoUnidades,
-  type EstVtasFiltroPeriodo,
 } from "@/lib/estVtasAgregar";
 import type {
   EstVtasBarraDimension,
@@ -16,28 +18,14 @@ import type {
   EstVtasProductoItem,
   EstVtasVentaItem,
 } from "@/lib/estVtasTypes";
-import { parseClavePeriodoEstPorProd } from "@/lib/estPorProdPeriodo";
+import {
+  ETIQUETAS_DIA_SEM_EST,
+  etiquetaMesCortoEstPorProd,
+} from "@/lib/estPorProdPeriodo";
 
 const FILTRO_TODOS = "none";
 
 type AcumMc = { ingresos: number; mc: number };
-
-const ETIQUETAS_DIA_SEM = ["LUN", "MAR", "MIE", "JUE", "VIE", "SAB", "DOM"] as const;
-const ETIQUETAS_MES = [
-  "",
-  "ENE",
-  "FEB",
-  "MAR",
-  "ABR",
-  "MAY",
-  "JUN",
-  "JUL",
-  "AGO",
-  "SEP",
-  "OCT",
-  "NOV",
-  "DIC",
-] as const;
 
 /**
  * M.C. en porcentaje: suma del M.C. / suma de INGRESOS × 100.
@@ -65,37 +53,6 @@ function sumar(actual: AcumMc | undefined, ingresos: number, mc: number): AcumMc
     ingresos: (actual?.ingresos ?? 0) + ingresos,
     mc: (actual?.mc ?? 0) + mc,
   };
-}
-
-function periodoDe(params: {
-  anios?: readonly number[];
-  meses?: readonly number[];
-  fechaClave?: string;
-}): EstVtasFiltroPeriodo | null {
-  if (params.anios != null || params.meses != null) {
-    return { anios: params.anios ?? [], meses: params.meses ?? [] };
-  }
-  if (params.fechaClave) {
-    const p = parseClavePeriodoEstPorProd(params.fechaClave);
-    if (!p) return null;
-    return { anios: [p.anio], meses: [p.mes] };
-  }
-  return null;
-}
-
-function nombreSucursal(
-  sucursalId: string,
-  nombrePorId: Map<string, string>
-): string {
-  return nombrePorId.get(sucursalId) ?? sucursalId;
-}
-
-function mapaNombreSucursal(
-  sucursales: readonly { id: string; nombre: string }[] | undefined
-): Map<string, string> {
-  return new Map(
-    (sucursales ?? []).map((s) => [s.id, s.nombre.trim() || s.id] as const)
-  );
 }
 
 function claveDimension(
@@ -132,7 +89,7 @@ export function agregarMcPctPorEjeY(params: {
   filtros?: readonly EstVtasFiltroDimension[] | null;
   sucursales?: readonly { id: string; nombre: string }[];
 }): EstVtasBarraDimension[] {
-  const periodo = periodoDe(params);
+  const periodo = resolverPeriodo(params);
   if (!periodo) return [];
   const productos = aplicarFiltrosDimension(params.productosFiltrados, params.filtros);
   const porCod = new Map(productos.map((p) => [p.codTienda, p] as const));
@@ -181,7 +138,7 @@ export function agregarMcPctPorDobleDimension(params: {
   filtros?: readonly EstVtasFiltroDimension[] | null;
   sucursalId?: string;
 }): EstVtasGrupoDimension[] {
-  const periodo = periodoDe(params);
+  const periodo = resolverPeriodo(params);
   if (!periodo) return [];
   if (params.dimension === params.desglose) return [];
   const productos = aplicarFiltrosDimension(params.productosFiltrados, params.filtros);
@@ -261,7 +218,7 @@ export function agregarTopProductosMcPct(params: {
   filtros?: EstVtasFiltroDimension[] | null;
   topN?: number;
 }): { filas: EstVtasBarraProducto[]; totalUnidades: number } {
-  const periodo = periodoDe(params);
+  const periodo = resolverPeriodo(params);
   if (!periodo) return { filas: [], totalUnidades: 0 };
   const nPeriodos = cantidadPeriodosFiltro(periodo);
   const productos = aplicarFiltrosDimension(params.productosFiltrados, params.filtros);
@@ -403,7 +360,7 @@ export function agregarMcPesosPorEjeTiempo(params: {
   const mapa = new Map<number, BarraMcPesos>();
   const conDesglose = params.desglose != null;
   if (params.eje === "diaSem") {
-    ETIQUETAS_DIA_SEM.forEach((etiqueta, i) => {
+    ETIQUETAS_DIA_SEM_EST.forEach((etiqueta, i) => {
       mapa.set(i + 1, barraTiempoVacia(i + 1, etiqueta, false, conDesglose));
     });
   } else if (params.eje === "diaMes") {
@@ -414,7 +371,7 @@ export function agregarMcPesosPorEjeTiempo(params: {
     for (const mes of claves) {
       mapa.set(
         mes,
-        barraTiempoVacia(mes, ETIQUETAS_MES[mes] ?? String(mes), params.mesMarca === mes, conDesglose)
+        barraTiempoVacia(mes, etiquetaMesCortoEstPorProd(mes), params.mesMarca === mes, conDesglose)
       );
     }
   }
@@ -471,7 +428,7 @@ export function agregarMcPesosPorMesAnio(params: {
   const mapa = new Map<number, BarraMcPesos>();
   for (const periodo of params.periodos) {
     const clave = periodo.anio * 12 + periodo.mes;
-    const mes = ETIQUETAS_MES[periodo.mes] ?? String(periodo.mes);
+    const mes = etiquetaMesCortoEstPorProd(periodo.mes);
     mapa.set(
       clave,
       barraTiempoVacia(

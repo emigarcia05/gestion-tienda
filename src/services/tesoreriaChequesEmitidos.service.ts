@@ -1,6 +1,7 @@
 import { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
 import { imputarPagoFifoVentas } from "@/lib/factura";
+import { redondear2 } from "@/lib/format";
+import { prisma } from "@/lib/prisma";
 import {
   dateToIsoYmdArgentina,
   isoYmdFromPrismaDateOnly,
@@ -47,10 +48,6 @@ export type ChequeEmitidoFlujoFila = {
   monto: number;
 };
 
-function roundArs2(n: number): number {
-  return Math.round(n * 100) / 100;
-}
-
 function hoyIso(): string {
   return dateToIsoYmdArgentina(new Date());
 }
@@ -93,7 +90,7 @@ export async function emitirEcheqPagoProveedor(
       return { success: false, error: "La caja no está habilitada para emitir cheques." };
     }
 
-    const montoPesos = roundArs2(input.montoCents / 100);
+    const montoPesos = redondear2(input.montoCents / 100);
     const montoLedger = Math.round(montoPesos);
     if (montoLedger <= 0) return { success: false, error: "Ingresá un monto a pagar." };
 
@@ -134,7 +131,7 @@ export async function emitirEcheqPagoProveedor(
           imputaciones: {
             create: imputaciones.map((fila) => ({
               comprobanteId: fila.id,
-              monto: new Prisma.Decimal(roundArs2(fila.asignado).toFixed(2)),
+              monto: new Prisma.Decimal(redondear2(fila.asignado).toFixed(2)),
             })),
           },
         },
@@ -203,17 +200,24 @@ export async function anularChequeEmitido(id: string): Promise<ServiceResult<voi
         where: { chequeEmitidoId: id },
         select: { comprobanteId: true, monto: true },
       });
+      const idsComp = [...new Set(imputaciones.map((imp) => imp.comprobanteId))];
+      const comprobantes =
+        idsComp.length === 0
+          ? []
+          : await tx.comprobanteProveedor.findMany({
+              where: { id: { in: idsComp } },
+              select: { id: true, montoAplicado: true },
+            });
+      const montoPorId = new Map(comprobantes.map((row) => [row.id, row.montoAplicado]));
       for (const imp of imputaciones) {
-        const row = await tx.comprobanteProveedor.findUnique({
-          where: { id: imp.comprobanteId },
-          select: { montoAplicado: true },
-        });
-        if (!row) continue;
-        const nuevo = Math.max(0, roundArs2(Number(row.montoAplicado) - Number(imp.monto)));
+        const montoAplicado = montoPorId.get(imp.comprobanteId);
+        if (montoAplicado == null) continue;
+        const nuevo = Math.max(0, redondear2(Number(montoAplicado) - Number(imp.monto)));
         await tx.comprobanteProveedor.update({
           where: { id: imp.comprobanteId },
           data: { montoAplicado: new Prisma.Decimal(nuevo.toFixed(2)) },
         });
+        montoPorId.set(imp.comprobanteId, new Prisma.Decimal(nuevo.toFixed(2)));
       }
       await tx.tesoreriaChequeEmitidoImputacion.deleteMany({ where: { chequeEmitidoId: id } });
       await tx.tesoreriaMovimiento.deleteMany({ where: { chequeEmitidoId: id } });
@@ -234,7 +238,7 @@ export async function listarChequesEmitidosDeCaja(
 ): Promise<ServiceResult<ChequesEmitidosCaja>> {
   const caja = await prisma.cajaTesoreria.findUnique({
     where: { id: cajaId },
-    select: { emiteCheque: true },
+    select: { id: true },
   });
   if (!caja) return { success: false, error: "Caja inexistente." };
 
@@ -257,7 +261,7 @@ export async function listarChequesEmitidosDeCaja(
     const fechaPagoIso = isoYmdFromPrismaDateOnly(row.fechaPago);
     const monto = Number(row.monto);
     const pendiente = row.estado === "EMITIDO" && fechaPagoIso > hoy;
-    if (pendiente) totalADebitar = roundArs2(totalADebitar + monto);
+    if (pendiente) totalADebitar = redondear2(totalADebitar + monto);
     return {
       id: row.id,
       numero: row.numero,

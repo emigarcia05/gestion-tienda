@@ -1,6 +1,7 @@
 import { z } from "zod";
+import { sucursalPorDefectoSchema } from "@/lib/validations/globalPersonal";
 
-export const sucursalPedidoCodigoSchema = z.enum(["guaymallen", "maipu"]);
+export const sucursalPedidoCodigoSchema = sucursalPorDefectoSchema;
 
 export const tipoPedidoMercaderiaSchema = z.enum([
   "URGENTE",

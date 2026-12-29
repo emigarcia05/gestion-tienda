@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { prismaCuidSchema } from "@/lib/validations/common";
+import { fechaIsoYmdSchema, prismaCuidSchema } from "@/lib/validations/common";
 import {
   PLAZOS_PAGO_DIAS_PERMITIDOS,
   PLAZOS_PAGO_DIAS_PERMITIDOS_LABEL,
@@ -123,9 +123,7 @@ export type RegistrarPagoCuentaCorrienteProveedoresInput = z.infer<
   typeof registrarPagoCuentaCorrienteProveedoresSchema
 >;
 
-const isoYmdSchema = z
-  .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha inválida (use YYYY-MM-DD).");
+const isoYmdSchema = fechaIsoYmdSchema;
 
 /** Pago CC con eCheq propio: imputa al proveedor y se debita de la caja en `fechaPago`. */
 export const emitirEcheqPagoProveedorSchema = z

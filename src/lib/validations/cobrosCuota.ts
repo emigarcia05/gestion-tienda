@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { normalizarTextoMayusculasEsAr } from "@/lib/textoMayusculas";
 import { prismaCuidOrUuidSchema } from "@/lib/validations/common";
 
 /** Nombre de la cuota. Se guarda en `cobros_cuotas.cuotas`, MAYÚSCULAS es-AR. */
@@ -7,7 +8,7 @@ const nombreCuotaSchema = z
   .trim()
   .min(1, "Ingresá un nombre.")
   .max(60, "El nombre es demasiado largo.")
-  .transform((value) => value.replace(/\s+/g, " ").toLocaleUpperCase("es-AR"))
+  .transform((value) => normalizarTextoMayusculasEsAr(value))
   .refine((value) => value.length > 0, "Ingresá un nombre.");
 
 /** `cobros_cuotas.numero`. Entero >= 0. */

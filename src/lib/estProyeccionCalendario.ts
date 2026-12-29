@@ -37,6 +37,11 @@ export function semanaDelDiaMesProyeccion(anio: number, mes: number, dia: number
   return semana;
 }
 
+/** Días del mes civil. Febrero usa 28 o 29. */
+export function diasDelMesProyeccion(anio: number, mes: number): number {
+  return new Date(Date.UTC(anio, mes, 0)).getUTCDate();
+}
+
 /** Día del mes de la semana pedida. Si esa semana no existe, devuelve null. */
 export function diaDeSemanaEnMesProyeccion(
   anio: number,
@@ -45,7 +50,7 @@ export function diaDeSemanaEnMesProyeccion(
   semana: number
 ): number | null {
   let n = 0;
-  const diasMes = new Date(Date.UTC(anio, mes, 0)).getUTCDate();
+  const diasMes = diasDelMesProyeccion(anio, mes);
   for (let dia = 1; dia <= diasMes; dia += 1) {
     if (diaSemanaProyeccion(anio, mes, dia) !== diaSemana) continue;
     n += 1;
@@ -54,7 +59,7 @@ export function diaDeSemanaEnMesProyeccion(
   return null;
 }
 
-function retrocederMesCalendario(
+export function retrocederMesCalendario(
   mes: number,
   anio: number,
   pasos: number
@@ -193,7 +198,7 @@ export function sumaDiasHabilesMesProyeccion(params: {
   diaHasta: number;
   feriados: ReadonlyMap<string, AperturaFeriadoProyeccion>;
 }): number {
-  const diasMes = new Date(Date.UTC(params.anio, params.mes, 0)).getUTCDate();
+  const diasMes = diasDelMesProyeccion(params.anio, params.mes);
   const hasta = Math.min(Math.max(Math.trunc(params.diaHasta), 0), diasMes);
   let suma = 0;
   for (let dia = 1; dia <= hasta; dia += 1) {
@@ -225,7 +230,7 @@ export function sumaDiasHabilesSiguientesProyeccion(params: {
   let dia = dia0 ?? 1;
   let suma = 0;
   for (let i = 0; i < dias; i += 1) {
-    const diasMes = new Date(Date.UTC(anio, mes, 0)).getUTCDate();
+    const diasMes = diasDelMesProyeccion(anio, mes);
     if (dia < diasMes) {
       dia += 1;
     } else {

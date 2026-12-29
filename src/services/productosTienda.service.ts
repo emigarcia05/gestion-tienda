@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@prisma/client";
+import { tokensBusqueda } from "@/lib/busqueda";
 import { RUBRO_TINTOMETRICO } from "@/lib/codColorTintometrico";
 import { esProveedorHabilitadoTintometrico } from "@/services/tintometrico.service";
 import type { ServiceResult } from "@/types";
@@ -8,14 +9,6 @@ export interface ProductoTiendaRowBusqueda {
   id: string;
   codTienda: string;
   descripcionTienda: string;
-}
-
-function normalizeTokens(q: string): string[] {
-  return q
-    .trim()
-    .split(/\s+/)
-    .map((t) => t.trim())
-    .filter(Boolean);
 }
 
 export async function buscarProductosTiendaPorDescripcion(params: {
@@ -33,7 +26,7 @@ export async function buscarProductosTiendaPorDescripcion(params: {
 
   try {
     const query = q.trim();
-    const tokens = normalizeTokens(query);
+    const tokens = tokensBusqueda(query);
 
     // Si no hay búsqueda, mostramos un subset estable para que el modal sea útil.
     // Recepción: vínculo del proveedor. Si además es tintométrico, suma el rubro TINTOMETRICO.

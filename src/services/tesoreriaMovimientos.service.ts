@@ -16,6 +16,7 @@ import {
 import {
   addDaysToIsoYmdArgentina,
   dateToIsoYmdArgentina,
+  fechaUtcMediodiaDesdeIsoYmd,
   isoYmdFromPrismaDateOnly,
   prismaDateOnlyFromIsoYmd,
 } from "@/lib/fechaArgentina";
@@ -44,10 +45,6 @@ export type TesoreriaMovimientoCreado = {
   sucursalId: string;
 };
 
-function fechaNegocio(iso: string): Date {
-  return new Date(`${iso}T12:00:00.000Z`);
-}
-
 /** `fecha_acreditacion` = registro + días (0 si null/negativo). */
 function fechasRegistroYAcreditacion(
   fechaRegistroIso: string,
@@ -56,8 +53,8 @@ function fechasRegistroYAcreditacion(
   const dias = Math.max(0, diasAcreditacion ?? 0);
   const acredIso = addDaysToIsoYmdArgentina(fechaRegistroIso, dias);
   return {
-    fechaRegistro: fechaNegocio(fechaRegistroIso),
-    fechaAcreditacion: fechaNegocio(acredIso),
+    fechaRegistro: fechaUtcMediodiaDesdeIsoYmd(fechaRegistroIso),
+    fechaAcreditacion: fechaUtcMediodiaDesdeIsoYmd(acredIso),
   };
 }
 
@@ -366,7 +363,6 @@ export async function crearMovimientoTesoreria(
     },
     select: {
       id: true,
-      cajaId: true,
       tipoMovimiento: true,
       catMovimiento: true,
       monto: true,
@@ -511,7 +507,7 @@ export async function crearTransferenciaEntreCajas(
 export async function saldosPorCajaDesdeMovimientos(
   cajaIds?: readonly string[]
 ): Promise<Map<string, number>> {
-  const hoy = fechaNegocio(dateToIsoYmdArgentina(new Date()));
+  const hoy = fechaUtcMediodiaDesdeIsoYmd(dateToIsoYmdArgentina(new Date()));
   const rows = await prisma.tesoreriaMovimiento.groupBy({
     by: ["cajaId", "tipoMovimiento"],
     where: {
@@ -543,7 +539,7 @@ export async function saldosPorCajaDesdeMovimientos(
 export async function saldosPendientesAcreditacionPorCaja(
   cajaIds?: readonly string[]
 ): Promise<Map<string, number>> {
-  const hoy = fechaNegocio(dateToIsoYmdArgentina(new Date()));
+  const hoy = fechaUtcMediodiaDesdeIsoYmd(dateToIsoYmdArgentina(new Date()));
   const rows = await prisma.tesoreriaMovimiento.groupBy({
     by: ["cajaId"],
     where: {
@@ -603,7 +599,7 @@ function origenPendienteAcreditacion(args: {
 export async function listarPendientesAcreditacionCaja(
   cajaId: string
 ): Promise<ResumenPendientesAcreditacionCaja> {
-  const hoy = fechaNegocio(dateToIsoYmdArgentina(new Date()));
+  const hoy = fechaUtcMediodiaDesdeIsoYmd(dateToIsoYmdArgentina(new Date()));
   const rows = await prisma.tesoreriaMovimiento.findMany({
     where: {
       cajaId,
@@ -1409,8 +1405,8 @@ export async function prepararMovimientosCobroDesdeSnapshots(
           error: `Ingresá la fecha de acreditación de «${pagoNombre}».`,
         };
       }
-      fechaRegistro = fechaNegocio(args.fechaIso);
-      fechaAcreditacion = fechaNegocio(iso);
+      fechaRegistro = fechaUtcMediodiaDesdeIsoYmd(args.fechaIso);
+      fechaAcreditacion = fechaUtcMediodiaDesdeIsoYmd(iso);
     } else {
       ({ fechaRegistro, fechaAcreditacion } = fechasRegistroYAcreditacion(
         args.fechaIso,

@@ -1,10 +1,8 @@
 import { z } from "zod";
-import { globalSucursalIdSchema, prismaIdSchema } from "@/lib/validations/common";
-import { idPersonalSchema } from "@/lib/validations/globalPersonal";
+import { fechaIsoYmdSchema, globalSucursalIdSchema, prismaIdSchema } from "@/lib/validations/common";
+import { idPersonalSchema, sucursalPorDefectoSchema } from "@/lib/validations/globalPersonal";
 
-const isoYmdSchema = z
-  .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha inválida (use YYYY-MM-DD).");
+const isoYmdSchema = fechaIsoYmdSchema;
 
 const categoriasConCobro = ["COBRO", "NOTA_CREDITO"] as const;
 const categoriasSinTransferencia = [
@@ -67,7 +65,7 @@ export const crearTransferenciaEntreCajasSchema = z.object({
   monto: z.number().int().positive("El monto tiene que ser mayor a cero."),
   /** Por defecto, hoy (AR). */
   fecha: isoYmdSchema.optional(),
-  sucursalCodigo: z.enum(["guaymallen", "maipu"]).optional(),
+  sucursalCodigo: sucursalPorDefectoSchema.optional(),
   personalId: idPersonalSchema,
   observacion: z.string().max(2000).default(""),
 }).superRefine((data, ctx) => {
@@ -98,7 +96,7 @@ export const ajustarMontoCajaTesoreriaSchema = z.object({
    * Código de sucursal del operador (`guaymallen` | `maipu`).
    * Obligatorio si la caja no tiene `sucursal_id` (p. ej. CHEQUE).
    */
-  sucursalCodigo: z.enum(["guaymallen", "maipu"]).optional(),
+  sucursalCodigo: sucursalPorDefectoSchema.optional(),
   fecha: isoYmdSchema.optional(),
   observacion: z.string().max(2000).default(""),
 });

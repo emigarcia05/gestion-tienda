@@ -16,6 +16,7 @@ import {
   resolverCostoCompraTienda,
   SELECT_COSTO_COMPRA_TIENDA,
 } from "@/services/costoListaTienda.service";
+import { listarNombresListasPrecio } from "@/services/prodTiendaPrecios.service";
 import type { ServiceResult } from "@/types/service.types";
 
 type ResultadoPrecioListaEdicion = {
@@ -314,10 +315,7 @@ export async function publicarPreciosDefinitivosDeItem(
 ): Promise<number> {
   const ids = new Set(idListas);
   if (incluirListaGeneral) {
-    const listas = await prisma.prodPropioListaPrecioNombre.findMany({
-      select: { idLista: true, nombreLista: true },
-      orderBy: [{ idLista: "asc" }],
-    });
+    const listas = await listarNombresListasPrecio();
     const idGeneral = encontrarIdListaGeneralPxListas(listas);
     if (idGeneral != null) ids.add(idGeneral);
   }

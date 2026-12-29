@@ -5,11 +5,9 @@
  * - Si la tabla no existe o las columnas no coinciden, Prisma lanzará error.
  * - Si todo está bien, imprime las columnas esperadas y un conteo de filas.
  */
-import dotenv from "dotenv";
-import { join } from "path";
+import { loadEnvDotenv } from "./loadEnv";
 
-dotenv.config({ path: join(__dirname, "..", ".env") });
-dotenv.config({ path: join(process.cwd(), ".env") });
+loadEnvDotenv();
 
 if (!process.env.DATABASE_URL) {
   console.error("DATABASE_URL no está definida. Crea un archivo .env en la raíz del proyecto con DATABASE_URL=...");

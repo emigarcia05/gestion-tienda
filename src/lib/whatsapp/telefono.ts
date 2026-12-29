@@ -1,6 +1,8 @@
+import { soloDigitos } from "@/lib/envios";
+
 /** Deja el teléfono como E.164 con +. Meta manda el `from` sin +. */
 export function telefonoWhatsappCanonico(raw: string): string | null {
-  const digits = raw.replace(/\D/g, "");
+  const digits = soloDigitos(raw);
   if (digits.length < 8 || digits.length > 15) return null;
   return `+${digits}`;
 }
@@ -35,7 +37,7 @@ export function claveChatWhatsapp(raw: string): string | null {
  * y el que manda Meta (`+549261…`).
  */
 export function telefonosEquivalentesWhatsapp(canonico: string): string[] {
-  const digits = canonico.replace(/\D/g, "");
+  const digits = soloDigitos(canonico);
   const variantes = new Set<string>([`+${digits}`]);
   if (digits.startsWith("549") && digits.length > 4) {
     variantes.add(`+54${digits.slice(3)}`);

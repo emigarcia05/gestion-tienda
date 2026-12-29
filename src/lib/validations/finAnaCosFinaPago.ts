@@ -1,12 +1,13 @@
 import { z } from "zod";
-import { prismaCuidOrUuidSchema } from "@/lib/validations/common";
+import { normalizarTextoMayusculasEsAr } from "@/lib/textoMayusculas";
+import { nombreIngresaMax120Schema, prismaCuidOrUuidSchema } from "@/lib/validations/common";
 
 const nombreCobrosMetodoSchema = z
   .string()
   .trim()
   .min(1, "Ingresá un nombre.")
   .max(120, "El nombre es demasiado largo.")
-  .transform((value) => value.replace(/\s+/g, " ").toLocaleUpperCase("es-AR"));
+  .transform((value) => normalizarTextoMayusculasEsAr(value));
 
 export const crearCobrosMetodoSchema = z.object({
   nombre: nombreCobrosMetodoSchema,
@@ -24,11 +25,7 @@ export const eliminarCobrosMetodoSchema = z.object({
 export type CrearCobrosMetodoInput = z.infer<typeof crearCobrosMetodoSchema>;
 export type EditarCobrosMetodoInput = z.infer<typeof editarCobrosMetodoSchema>;
 
-const nombreFinAnaCosFinaPagoSchema = z
-  .string()
-  .trim()
-  .min(1, "Ingresá un nombre.")
-  .max(120, "El nombre es demasiado largo.");
+const nombreFinAnaCosFinaPagoSchema = nombreIngresaMax120Schema;
 
 const entidadIdsFormaPagoSchema = z
   .array(prismaCuidOrUuidSchema)

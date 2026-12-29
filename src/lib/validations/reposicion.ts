@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { sucursalPorDefectoSchema } from "@/lib/validations/globalPersonal";
 
 /** Valores persistidos en `prod_ped_merc.reposicion_forma_pedido`. */
 export const REPOSICION_FORMA_PEDIDO_VALUES = [
@@ -96,7 +97,7 @@ export function esFormaCantFijaReposicion(
   return forma === "POR_BULTO" || forma === "UNIDADES_FIJAS";
 }
 
-export const sucursalReposicionSchema = z.enum(["guaymallen", "maipu"]);
+export const sucursalReposicionSchema = sucursalPorDefectoSchema;
 
 export const getReposicionParamsSchema = z.object({
   q: z.string().max(500).optional().default(""),

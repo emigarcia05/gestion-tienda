@@ -62,7 +62,7 @@ export function ambienteConstancia(): ArcaAmbiente | { error: string } {
   return parseAmbienteValor(envRuntime("ARCA_CONSTANCIA_ENV"), "ARCA_CONSTANCIA_ENV") ?? general;
 }
 
-function parseTimeoutMs(): number {
+export function parseTimeoutMs(): number {
   const timeoutRaw = Number.parseInt(process.env.ARCA_TIMEOUT_MS ?? "30000", 10);
   return Number.isFinite(timeoutRaw) && timeoutRaw >= 3000 ? timeoutRaw : 30_000;
 }

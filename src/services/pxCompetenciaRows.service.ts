@@ -144,7 +144,7 @@ export async function buildPxCompetenciaItemsDesdeFilas(
         estado: true,
         errorMensaje: true,
         relevadoAt: true,
-        competencia: { select: { id: true, nombre: true, idProveedor: true } },
+        competencia: { select: { nombre: true, idProveedor: true } },
       },
       orderBy: { competencia: { nombre: "asc" } },
     }),

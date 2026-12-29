@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { globalSucursalIdSchema } from "@/lib/validations/common";
+import { globalSucursalIdSchema, urlHttpOpcionalSchema } from "@/lib/validations/common";
 
 const horaSchema = z
   .string()
@@ -94,15 +94,7 @@ const sucursalCatalogoCamposSchema = z.object({
     .max(300, "La dirección es demasiado larga.")
     .default(""),
   telefono: z.string().trim().max(40, "El teléfono es demasiado largo.").default(""),
-  maps: z
-    .string()
-    .trim()
-    .max(2048, "La URL es demasiado larga.")
-    .refine(
-      (s) => s === "" || /^https?:\/\//i.test(s),
-      "Ingresá una URL válida (http/https)."
-    )
-    .default(""),
+  maps: urlHttpOpcionalSchema.default(""),
   horario: horarioSucursalSchema,
 });
 

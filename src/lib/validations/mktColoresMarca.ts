@@ -1,17 +1,14 @@
 import { z } from "zod";
 import { parseCodHexadecimalesInput } from "@/lib/mktColoresMarca";
 import { prismaCuidSchema } from "@/lib/validations/common";
+import {
+  descripcionMktSchema,
+  nombreMktCatalogoSchema,
+} from "@/lib/validations/mktPublicacionesCatalogo";
 
-const nombreSchema = z
-  .string()
-  .trim()
-  .min(1, "Ingresá un nombre.")
-  .max(200, "El nombre es demasiado largo.");
+const nombreSchema = nombreMktCatalogoSchema;
 
-const descripcionSchema = z
-  .string()
-  .trim()
-  .max(10000, "La descripción es demasiado larga.");
+const descripcionSchema = descripcionMktSchema;
 
 const codHexadecimalesSchema = z
   .string()

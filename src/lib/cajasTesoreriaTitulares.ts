@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { normalizarTextoMayusculasEsAr } from "@/lib/textoMayusculas";
 
 /** Ítem del catálogo `tesoreria_titulares`. */
 export interface TesoreriaTitularItem {
@@ -14,7 +15,7 @@ export const titularCajaTesoreriaSchema = z
   .max(200, "El titular es demasiado largo.");
 
 export function normalizarNombreTitularCaja(nombre: string): string {
-  return nombre.trim().replace(/\s+/g, " ").toLocaleUpperCase("es-AR");
+  return normalizarTextoMayusculasEsAr(nombre);
 }
 
 /** Catálogo de `personal` (titular financiero) + valor actual si es legado. */

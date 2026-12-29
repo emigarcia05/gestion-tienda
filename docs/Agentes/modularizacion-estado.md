@@ -2,9 +2,9 @@
 
 Plan de recorrido. No es un agente: no va en la tabla de `docs/Agentes/README.md`.
 
-- Siguiente: 37
+- Siguiente: ninguno
 - Total de pasos: 57
-- Hechos: 36
+- Hechos: 57
 - Archivos en el plan: 979
 - Líneas en el plan: 203041
 
@@ -52,27 +52,27 @@ Fuera del plan, contados y sin paso porque no hay código para modularizar: `src
 34. src/services (8/14) — hecho — 2866 líneas revisadas, 5 oportunidades, 0 líneas borradas. Dudosos: el recuento posterior dio 2935 porque los `select` explícitos sumaron más líneas de las que se sacaron; `fechaDevengoGasto` e `isoFechaDevengo` no son la misma; `mapDbError` de personal, pto. vtas. y catálogo de gastos tiene mensajes distintos; `comentariosGastoFinalNormalizado` no colapsa espacios como `normalizarTextoMayusculasEsAr`; `listarSucursalesParaGastos` excluye CORPORATIVO y `listarSucursalesParaPtoVtas` no; las lecturas de flujo siguen trayendo todas las imputaciones y filtran el vencimiento en JS porque esa fecha no está persistida; `listarHistoricoMontosGastoFinalBalance` llama `ventasPorSucursalNombreMes` una vez por periodo distinto; `aplicarImportListaPdf` vuelve a leer `prodPrecioRex` después de `createMany`; `trozos` solo está en `importListaPdf`; `Math.round` del token de posición IVA es entero, no `redondear2`; los wrappers de posición IVA son de una línea sobre `balIva`; `T12:00:00.000Z` sigue en `tesoreriaMovimientos`, `pedidosHistoria` y `mktPublicaciones`; `pad2` sigue copiado en `wsaa`; el 3.1 dejó el cuerpo del paso 150 en pendiente aunque el índice y el siguiente dicen cerrado
 35. src/services (9/14) — hecho — 3813 líneas revisadas, 4 oportunidades, 0 líneas borradas. Dudosos: el plan decía 3792 y el recuento dio 3813 (`listaProductos` 886 vs 878; `mktPublicacionesCatalogo` 193 vs 180); el recuento posterior dio 3841 porque los `select` explícitos sumaron más líneas de las que se sacaron; `tokensBusquedaProductosVincular` y los `split(/\s+/).filter(Boolean)` de la grilla, vincular y pedido urgente no recortan cada token como `tokensBusqueda`; las altas de Marketing usan `trim().toLocaleUpperCase` sin colapsar espacios, distinto a `normalizarTextoMayusculasEsAr`; `mapDbError` de tipos Drive y catálogo de publicaciones tiene mensajes distintos; `guardarDescuentoMargenContribucion` y `guardarParticipacionMargenContribucion` repiten el `findUnique` de `finAnaCosFina` dentro del mismo archivo; `simularMcPondPromedio` recorre upserts de participaciones; `getProveedoresDisponiblesListaPrecios` / `getMarcasDisponiblesListaPrecios` llaman `getListaPreciosConTiendaFiltrada` y uniquean en JS porque el filtro JS `matchByMultiTerm` puede cambiar el resultado; el `findMany` de `prod_lista` habilitado del pedido urgente hace falta para el match Dux; `centavosCosto` es `Math.round(valor * 100)`, no `redondear2`; `aumentoPct` usa `Math.round(... * 10000) / 100`, no `redondear2`; `listarTerminalesPoint` y `crearOrdenPoint` no tienen Action ni UI; el webhook sí llama `consultarOrdenPoint`; `normalizarFormato` usa `toUpperCase`, no `toLocaleUpperCase("es-AR")`; los P2025 de colores marca y URL Drive son locales y con mensajes distintos; `dateFromIsoYmd` sigue en `pedidosHistoria`; `T12:00:00.000Z` sigue en `tesoreriaMovimientos`; `producto.service.ts` sigue con `include: { proveedor: true }`; el filtro JS de la grilla de Lista Prod. Prov. no incluye `codExt` aunque Prisma sí; Lista Productos, Lista Prod. Prov., Pedir Mercadería, Margen Contribución, Calendario, Base Multimedia y Colores Marca siguen siendo pantallas distintas; el 3.1 dejó el cuerpo del paso 150 en pendiente aunque el índice y el siguiente dicen cerrado
 36. src/services (10/14) — hecho — 2283 líneas revisadas, 3 oportunidades, 0 líneas borradas. Dudosos: el recuento posterior dio 2285 porque el `select` de opciones de Pedidos A Fábrica sumó más líneas de las que se sacaron; `mapDbError` de ideas, objetivos y catálogo de publicaciones tiene mensajes distintos; el título del detalle de idea usa `trim().toLocaleUpperCase` sin colapsar espacios; `filtroTextoDescripcion` parte tokens sin `map(trim)` como `tokensBusqueda`; `hoyProyeccionArgentina` solo está en `pedidoAFabrica`; `opcionesCampoTienda` sigue trayendo todas las filas de lista para unique en JS, y `listarNombresMarcasProdPropios` usa otro `where`; STOCK QUEBRADO y PROM. VTA. siguen en el cliente; `parseMatrizTabularListaPrecios` lo usa `scripts/test-aplanar-pdf-matriz.ts`; `globalPersonal.findUnique` se repite en notificaciones con selects distintos; `quienEmite` trata ACEPTADA y RECHAZADA y no CANCELADA, distinto de `esNotificacionResultadoTransferencia`; Ideas, Objetivos, Pedidos A Fábrica y las notificaciones siguen siendo pantallas distintas; el 3.1 dejó el cuerpo del paso 150 en pendiente aunque el índice y el siguiente dicen cerrado
-37. src/services (11/14) — pendiente — 6 archivos, 3763 líneas
-38. src/services (12/14) — pendiente — 19 archivos, 3829 líneas
-39. src/services (13/14) — pendiente — 9 archivos, 3683 líneas
-40. src/services (14/14) — pendiente — 11 archivos, 3370 líneas
-41. src/lib (raiz) (1/13) — pendiente — 25 archivos, 3309 líneas
-42. src/lib (raiz) (2/13) — pendiente — 25 archivos, 2601 líneas
-43. src/lib (raiz) (3/13) — pendiente — 15 archivos, 3891 líneas
-44. src/lib (raiz) (4/13) — pendiente — 16 archivos, 3763 líneas
-45. src/lib (raiz) (5/13) — pendiente — 13 archivos, 2841 líneas
-46. src/lib (raiz) (6/13) — pendiente — 25 archivos, 3727 líneas
-47. src/lib (raiz) (7/13) — pendiente — 25 archivos, 2046 líneas
-48. src/lib (raiz) (8/13) — pendiente — 25 archivos, 1907 líneas
-49. src/lib/raiz a mercadopago (9/13) — pendiente — 25 archivos, 2960 líneas
-50. src/lib/mercadopago a validations (10/13) — pendiente — 25 archivos, 2142 líneas
-51. src/lib/validations (11/13) — pendiente — 25 archivos, 2075 líneas
-52. src/lib/validations (12/13) — pendiente — 25 archivos, 1511 líneas
-53. src/lib/validations a whatsapp (13/13) — pendiente — 12 archivos, 928 líneas
-54. src/hooks — pendiente — 1 archivos, 70 líneas
-55. src/types — pendiente — 4 archivos, 48 líneas
-56. scripts + alba-scraper + alba-scraper/src (1/2) — pendiente — 30 archivos, 2315 líneas
-57. alba-scraper/src + alba-scraper (2/2) — pendiente — 11 archivos, 1137 líneas
+37. src/services (11/14) — hecho — 3841 líneas revisadas, 6 oportunidades, 34 líneas borradas. Dudosos: el plan decía 3763 y el recuento dio 3841 (`pedidosEnvio` 1772 vs 1753; `prodIaDisenoPromp` 258 vs 199); `mapDbError` de catálogos y prompts de IA Diseño tiene mensajes distintos; `normalizarTexto` de catálogos usa sentence case o minúsculas de `combinar`, no MAYÚSCULAS; `mapRow` de variables de prompt usa `trim().toUpperCase`, no `toLocaleUpperCase("es-AR")`; `proveedorEtiquetaPedidoDesdeRow` usa `[prefijo] nombre` en mayúsculas, distinto de `etiquetaProveedorConPrefijo`; `normalizarTokensBusquedaHistorial` recorta el `q` entero y no cada token como `tokensBusqueda`; `getSucursalIdByCodigo` tira si falta la sucursal y `obtenerIdSucursalPorCodigo` devuelve `null`; el `findUnique` de sucursal se repite dentro de `pedidosEnvio` y de `pedidosHistoria`; `compras.service` sigue importando `TIPO_COMP_COMPRA` desde el re-export de `pedidosHistoria`; los P2002 de catálogos, prompts y variables de IA Diseño comprueban `code` sin exigir `PrismaClientKnownRequestError`; `guardarProdIaDisenoPrompVars` usa `$transaction` interactivo; `T12:00:00.000Z` sigue en `tesoreriaMovimientos`; Prisma en Actions de reposición sigue aceptado en §5; Pedir Mercadería, Compras Emitidas, Compras Recepcionadas, Pedidos A Fábrica y las pantallas de IA Diseño siguen siendo distintas; el 3.1 dejó el cuerpo del paso 150 en pendiente aunque el índice y el siguiente dicen cerrado
+38. src/services (12/14) — hecho — 3865 líneas revisadas, 4 oportunidades, 0 líneas borradas. Dudosos: el plan decía 3829 y el recuento dio 3865 (`proveedor` 472 vs 448; `rubrosProdTienda` 61 vs 49); el recuento posterior dio 3887 porque los `select` explícitos y `listarNombresListasPrecio` sumaron más líneas de las que se sacaron; `filtroTexto` parte tokens sin `map(trim)` como `tokensBusqueda`; `fechaArchivoArgentina` usa `en-CA` y `dateToIsoYmdArgentina` arma `YYYY-MM-DD` con partes; `ptoVtaFactura` usa `toLocaleUpperCase("es-AR")` sin recortar ni colapsar espacios; el nombre de proveedor usa `trim()` y el prefijo `toUpperCase`, no `toLocaleUpperCase("es-AR")`; `guardarCambiosPxListasLote` y `asegurarOpcionCompetenciaRefSeleccionada` releen en un loop; el SQL de contar y publicar en `pxListasPrecioEdicion` se parece dentro del mismo archivo; `refrescarNombresFamilia` actualiza en loop; `getStockReal` arma un mapa de un ítem; `normalizarWhatsapp` solo está en `proveedor.service.ts`; Prisma en `vinculos.ts` sigue aceptado en §5; las copias de `prodPropioListaPrecioNombre.findMany` sin `orderBy` siguen en `facturaProductos`, `estProyeccionIngresos`, `analisisCatFamilias` y `whatsappIa`; `listarColumnasListas` quedó como wrapper de una línea; Lista Productos, Px Listas, Px Competencia, Proveedores y Reposición Corp. siguen siendo pantallas distintas; el 3.1 dejó el cuerpo del paso 150 en pendiente aunque el índice y el siguiente dicen cerrado
+39. src/services (13/14) — hecho — 3773 líneas revisadas, 5 oportunidades, 12 líneas borradas. Dudosos: el plan decía 3683 y el recuento dio 3773 (`syncCompetenciaPrecios` 553 vs 463); `roundArs2` de `@/lib/facturaFiscal` trata no finitos y el local de eCheq no; `compararTexto` se copia en `finAnaMcColumnas`; `mapDbError` de sucursales tiene mensajes propios; `esNoEncontrado` de transferencias exige `PrismaClientKnownRequestError`; `obtenerSucursalIdPorCodigo` recorta y pasa a minúsculas y el `findUnique` de transferencias no; `isoMes` usa `padStart`, no `pad2`; `countVinculosRelevablesCompetencia` y `obtenerPxVtaSugeridoParaCompetencia` se leen en loop; las ventas vencidas del tablero se filtran por sucursal en JS; `TIPOS_VENTA` sigue copiado en `estProyeccionIngresos` y `redondear2` en `ventasMensuales`; el tablero usa `toLocaleUpperCase("es")`; Prisma en `stock.ts` sigue aceptado en §5; Tablero, Seguimiento Fiscal, Movimientos, Trans. Depósitos, Cajas y Sucursales siguen siendo pantallas distintas; el 3.1 dejó el cuerpo del paso 150 en pendiente aunque el índice y el siguiente dicen cerrado
+40. src/services (14/14) — hecho — 3371 líneas revisadas, 4 oportunidades, 10 líneas borradas. Dudosos: el plan decía 3370 y el recuento dio 3371 (`ventasMensuales` 262 vs 261); `claveVinculoCaja` admite `pagoId` nulo y no es `claveVinculoCobro`; `toNum` de `ventaMovimientosStock` no trata `null` como el de `costoListaTienda`; `buscarBasesTintometricas` parte tokens sin `map(trim)`; `mapDbError` de tipo caja y de titulares tiene mensajes distintos y titulares también mapea P2003; la copia de `prodPropioListaPrecioNombre.findMany` sin `orderBy` sigue en `whatsappIa`; el filtro corporativo de `whatsappIa` solo mira `codigo`, no `esSucursalCorporativo`; `decimalPctToNumber` trata null y `decimalToNumber` no; `normalizarTextoCobro` no colapsa espacios; `prepararMovimientosCobroDesdeSnapshots` lee el catálogo en un loop; el webhook de WhatsApp actualiza estados en un loop; `mapTipoCaja` usa `toLocaleUpperCase("es-AR")` sin recortar ni colapsar; `listarSucursalesGeneraBalance` usa `toLocaleUpperCase("es")`; el `Math.round` de `restarCobroDeVenta` sigue inline; `vencimientosPorFecha` une proveedores por nombre; `TIPOS_VENTA` sigue copiado en `estProyeccionIngresos`; Prisma en `stock.ts` sigue aceptado en §5; Movimientos, Cajas, Flujo De Fondos, Trans. Depósitos, WhatsApp Prueba, Balance mensual, Pedir Mercadería y Px Tintométrico siguen siendo pantallas distintas; el 3.1 dejó el cuerpo del paso 150 en pendiente aunque el índice y el siguiente dicen cerrado
+41. src/lib (raiz) (1/13) — hecho — 3394 líneas revisadas, 4 oportunidades, 7 líneas borradas. Dudosos: el plan decía 3309 y el recuento dio 3394 (`actionGates` 162 vs 154; `actionResult` 55 vs 27; `apiRouteJson` 66 vs 50; `balanceMensual` 244 vs 236; `balanceMensualHistorialFila` 116 vs 96; `busqueda` 81 vs 76); `filtroTexto` parte tokens sin `map(trim)` como `tokensBusqueda`; `balIva` usa `padStart`, no `pad2`; `iibbDesdeTotalVenta` redondea inline, no con `redondear2`; `requireEnviosOFacturacion` y `requireClientesMutacion` tienen el mismo cuerpo y distinto mensaje; `isAdmGroupActive` no tiene uso de runtime; `guardIndicadorSlidenavLectura` sigue en la guía y no aparece en src; `MESES_CORTO_ES` es minúscula y `etiquetaMesCortoEstPorProd` es MAYÚSCULA; `fmtCx` y `fmtMontoBalanceMensual` no tratan el 0 igual; `paramsCxFinCobros` y `paramsCxMercVend` se parecen y no son la misma función; `normalizarNombreTipoCaja` y `normalizarSubmoduloPromp` no colapsan espacios; los guards de `apiRouteAuth` se parecen y no son la misma función; IVA y IIBB, Cajas y Cobros & Cajas, Facturas y Presupuestos siguen siendo pantallas distintas; el 3.1 dejó el cuerpo del paso 150 en pendiente aunque el índice y el siguiente dicen cerrado
+42. src/lib (raiz) (2/13) — hecho — 2610 líneas revisadas, 2 oportunidades, 0 líneas borradas. Dudosos: el plan decía 2601 y el recuento dio 2610 (`cantidadUnDecimal` 106 vs 97); el recuento posterior dio 2624 porque los `select` explícitos de `competenciaPreciosProgressDb` sumaron más líneas de las que se sacaron; `clampPercent` recorta 0–100 y después redondea a 2, no es `redondear2`; `roundPrecioListaTienda` y `costoNuevoLoteDescPromo` redondean a 4; `redondear` de `cxMercaderiaSinCostoCompra` también hace 4 decimales; `addDaysIso` recorta a 10, usa `Math.max(0, dias)` y `toISOString`, y `addDaysToIsoYmdArgentina` no; `normalizarCodColor` usa `toUpperCase` y puede devolver null; `esRubroTintometrico` usa `toLowerCase`, no `claveRubro`; `importProgressDb` y `competenciaPreciosProgressDb` tienen estados distintos; `formatStockInputValor` solo envuelve `formatCantidadInputValor`; Comp. Para Vta. y Comp. Para Compra siguen siendo pantallas distintas; el 3.1 dejó el cuerpo del paso 150 en pendiente aunque el índice y el siguiente dicen cerrado
+43. src/lib (raiz) (3/13) — hecho — 3941 líneas revisadas, 5 oportunidades, 18 líneas borradas. Dudosos: el plan decía 3891 y el recuento dio 3941 (`envios` 637 vs 632; `estFiltrosMulti` 55 vs 39; `estPorProdPeriodo` 127 vs 113; `estPorProdUnPresentacion` 113 vs 98); `detalleMedida` de `estVtasIva` redondea inline, no con `redondear2`; `diaSemanaProyeccion` arma el `Date` y `partesFechaUtcDateOnly` lo recibe; `isoDiaProyeccion` y `clavePeriodoEstPorProd` usan `padStart`, no `pad2`; `soloDigitos` sigue copiado en `facturaComprobanteQr.ts`; las etiquetas de mes y día siguen copiadas en `estVtasMcPct.ts`; `ETIQUETAS_MES` de `tableroVentas` no lleva el hueco 0; `matchColoresEnDescripcion`, `matchPresentacionEnDescripcion`, `promediosMensualesProyeccion`, `promedioDiarioProyeccion`, `pesosDiaSemanaDesdeHistoria` y `pesosDiasMesProyeccion` no tienen uso de runtime; Envios Programados y Conductor, Vtas por Prod., Vtas, Ptos y Cobros y Vtas & Proyecciones siguen siendo pantallas distintas; el 3.1 dejó el cuerpo del paso 150 en pendiente aunque el índice y el siguiente dicen cerrado
+44. src/lib (raiz) (4/13) — hecho — 3773 líneas revisadas, 6 oportunidades, 57 líneas borradas. Dudosos: el plan decía 3763 y el recuento dio 3773 (`factura` 1339 vs 1329); `roundArs2` trata no finitos y `redondear2` no; `unDecimal` de cobertura trata no finitos y `redondearCantidadUnDecimal` no; `nombreClienteFactura` recorta y pasa a mayúsculas sin colapsar espacios; `formatoCuitPdf` devuelve el original si no hay 11 dígitos y `formatearCuitMascara` no; `digitosWhatsapp` trata `null` y `soloDigitos` no; `esTipoComprobanteFiscal` recibe string y `esFacturaTipoFiscal` recibe `FacturaTipo`; `totalLineaConDescuento` hace piso después de los centavos; `saldoPendienteTrasCobro` e `impCobradoDesdeCobros` redondean inline; los logos de aproximación y del comprobante cargan fuentes y tipos distintos; `ETIQUETAS_MES` de `tableroVentas` no lleva el hueco 0; Facturas, Presupuestos y Crear siguen siendo pantallas distintas; Vtas por Prod., Vtas, Ptos y Cobros y Vtas & Proyecciones siguen siendo pantallas distintas; el 3.1 dejó el cuerpo del paso 150 en pendiente aunque el índice y el siguiente dicen cerrado
+45. src/lib (raiz) (5/13) — hecho — 2910 líneas revisadas, 3 oportunidades, 7 líneas borradas. Dudosos: el plan decía 2841 y el recuento dio 2910 (`fechaArgentina` 384 vs 346; `format` 171 vs 140); `fechaArgentina` usa `padStart`, no `pad2`; `fetchPedidoHistoriaDetalle` no es `fetchApiJson` (Ref. soporte y mensajes por status); `ivaRatioMargenContribucion` e `iibbRatioMargenContribucion` usan alícuotas distintas; `filtrarPagosMargenContribucion` y `filtrarPagosCostosFinancieros` filtran flags distintos; `LogoTiendaColorPdf` y `FacturaComprobantePdfLogo` tienen la misma forma y nombres distintos; `Math.round(porc * 100) / 100` de la serie MC es `redondear2` inline; `mcPondPromedioDeMarcacion` redondea a 1 decimal; `diasCalendarioDesdeHastaIsoYmdArgentina` y `diffCalendarDaysIsoYmdArgentina` no tratan igual el orden de fechas; `nombrePagoNormalizado` no recorta ni colapsa espacios; `normalizarNombreLista` de `pxListasPreciosCategoria` y la descripción de Lista Productos siguen con el cuerpo de `normalizarTextoMayusculasEsAr`; Cobros & Cx Financiero y Margen Contribución siguen siendo pantallas distintas; el 3.1 dejó el cuerpo del paso 150 en pendiente aunque el índice y el siguiente dicen cerrado
+46. src/lib (raiz) (6/13) — hecho — 3727 líneas revisadas, 3 oportunidades, 0 líneas borradas. Dudosos: el recuento posterior dio 3739 porque los `select` explícitos y los imports sumaron más líneas de las que se sacaron; `partesIsoYmd` no valida el día gregoriano y `parseIsoYmdParts` sí; `etiquetaCondicionIvaArca` recorta y pasa a mayúsculas sin colapsar espacios; `pesosFormaPagoPdf` redondea a centavos y después hace techo al peso; `ivaCreditoDesdeTotalConIva21` redondea al peso entero, no con `redondear2`; `generarPdfAproximacionCodigoImagen` arma el `Uint8Array` sin el chequeo `instanceof ArrayBuffer`; `mktCalendarioPublicaciones` y `mktPublicacionesEstadisticas` usan `padStart`, no `pad2`; `importProgressDb` y `competenciaPreciosProgressDb` tienen estados distintos; Facturas, Presupuestos y Crear, Calendario, Ideas y Objetivos, Lista Prod. Prov. e Imp. Lista PDF siguen siendo pantallas distintas; el 3.1 dejó el cuerpo del paso 150 en pendiente aunque el índice y el siguiente dicen cerrado
+47. src/lib (raiz) (7/13) — hecho — 2047 líneas revisadas, 2 oportunidades, 5 líneas borradas. Dudosos: el plan decía 2046 y el recuento dio 2047 (`pedidosTintometrico` 44 vs 34; `parseRespuestaIaCoincidencias` 151 vs 160); `parsePrecio` conserva centavos y `parsePrecioArgentino` devuelve pesos enteros; `redondearCantidadComponente` redondea a 4 decimales y la guía pide no usar `cantidadUnDecimal` ahí; `unDecimal` de `ventaMovimientosStock` es el mismo cuerpo que `redondearCantidadUnDecimal`; `unDecimal` de `facturaStockCobertura` trata no finitos; varios listados siguen armando `totalPaginas` y `skip` sin `totalPaginasFromTotal` / `skipForPagina`; `listaPrecios` devuelve 1 página si `pagina` es null; la clave de `pxCompetenciaRows` es `codTienda:idProveedor`, no `idReferenciaPxCompetencia`; `pedidoUrgenteCantidades` importa el tipo desde `TablaPedidoUrgente`; `pxCompetenciaVinculos` importa el tipo desde el servicio; `MIN_CARACTERES` = 3 sigue como constantes distintas; `hayFiltroActivoPxListas` y `hayFiltroExtraPedidoUrgente` no son la misma; `descripcionPedidoTintometrico` sigue siendo `BASE - COD. X`; `fmtPromVtaUnDecimal` muestra siempre 1 decimal y `fmtCantidad` oculta el `,0`; Pedir Mercadería, Px Competencia, Pedidos A Fábrica y Ptos. Vtas. siguen siendo pantallas distintas; el 3.1 dejó el cuerpo del paso 150 en pendiente aunque el índice y el siguiente dicen cerrado
+48. src/lib (raiz) (8/13) — hecho — 1920 líneas revisadas, 3 oportunidades, 4 líneas borradas. Dudosos: el plan decía 1907 y el recuento dio 1920 (`sesion-arranque` 27 vs 14); `roundMargenPxListaPct` recorta a ≥ 0 y después redondea a 2, no es `redondear2`; `escaparRegex` de formato tintométrico también escapa `/` y `-`; `normalizeSelectSearchText` usa `toLocaleLowerCase("es")` y `normalizeForSearch` usa `toLowerCase`; `SucursalPedido`, `SucursalPreferida`, `SucursalTransf` y `SucursalTransfDepositos` son el mismo union con nombres distintos; `SUCURSAL_LABEL_PEDIDO` va en Title Case y `SUCURSAL_LABEL_TRANSF` en MAYÚSCULAS; `textoMatch` pasa a mayúsculas sin colapsar espacios; la descripción de Lista Productos sigue con el cuerpo inline de `normalizarTextoMayusculasEsAr`; `fmtNumeroTransferenciaInterna` usa `padStart`, no `pad2`; `stockTransferenciasClient` importa tipos desde servicios; `matchColoresEnDescripcion` no tiene uso de runtime; `revalidateListaPrecios` recorre otras rutas; Px Listas y Px Competencia, Calc. Litros y Px Tintométrico, Trans. Depósitos y Control Stock siguen siendo pantallas distintas; el 3.1 dejó el cuerpo del paso 150 en pendiente aunque el índice y el siguiente dicen cerrado
+49. src/lib/raiz a mercadopago (9/13) — hecho — 3105 líneas revisadas, 4 oportunidades, 10 líneas borradas. Dudosos: el plan decía 2960 y el recuento dio 3105 (`ui-classes` 406 vs 261); `unDecimal` de `facturaStockCobertura` trata no finitos y `redondearCantidadUnDecimal` no; `BALANCE_MODAL_TH_DERECHA_CLASS` y `TH_NUM_DERECHA_CLASS` son el mismo string y la guía nombra las dos; `BALANCE_MODAL_CELL_MIN_CLASS` y `CELDA_MIN_CLASS` también; `BALANCE_MODAL_TD_DERECHA_CLASS` suma `font-normal`; `wsfeDummy` trata un `ARCA_ENV` inválido como `homo` y `parseAmbiente` devuelve error; `leerPems` y `leerPemsConstancia` leen nombres ENV distintos; `vwTextPdfFuente` es el blob Base64 de las fuentes; `ventaMovimientosStock` y `facturaStockCobertura` importan el tipo desde el servicio; `useProductoCompuestoTienda` importa `aFilaComponente` desde el componente; `HEADER_ACCIONES_PANEL_CLASS` y otras constantes de `ui-classes` unen con `.join(" ")`; `vtasCobrosRoutes` importa `./appRoutes`; `usuarioSesion` usa `as Record<string, unknown>`; WSAA, WSFEv1 y Constancia, y env vs firma de Mercado Pago, siguen siendo clientes distintos; Facturas, Presupuestos y Crear, Lista Productos y Usuarios, Consulta Técnica y WhatsApp Prueba siguen siendo pantallas distintas; el 3.1 dejó el cuerpo del paso 150 en pendiente aunque el índice y el siguiente dicen cerrado
+50. src/lib/mercadopago a validations (10/13) — hecho — 2142 líneas revisadas, 4 oportunidades, 27 líneas borradas. Dudosos: `fechaIsoYmdSchema` sigue copiado en `tesoreriaMovimientos`, `mktPublicaciones` y `globalPtoVtas`; el `isoYmdSchema` de Envios y de Marketing valida el día gregoriano y el de Comp. Compras no; `nombreCobrosMetodoSchema` y `familiaNombreSchema` conservan el cuerpo de `normalizarTextoMayusculasEsAr`; el nombre de desc. especial usa `toUpperCase`, no `es-AR`; `refineAlMenosUnFiltroCategoria` y `refineAlMenosUnaCondicion` tienen mensajes distintos; IVA e IIBB siguen siendo libros distintos; `guardarRelacionObjetivoBalIvaSchema` solo está en IVA; Comp. Compras, Envios, Feriados, Cuotas, Cajas, Consulta Técnica y Mercado Pago Point siguen siendo contratos distintos; `listarTerminalesPoint` y `crearOrdenPoint` no tienen Action ni UI; el 3.1 dejó el cuerpo del paso 150 en pendiente aunque el índice y el siguiente dicen cerrado
+51. src/lib/validations (11/13) — hecho — 2075 líneas revisadas, 8 oportunidades, 40 líneas borradas. Dudosos: `fechaIsoYmdSchema` sigue copiado en `tesoreriaMovimientos`; `urlHttpOpcionalSchema` sigue copiado en `sucursalCatalogo`; el `isoYmdSchema` de Factura usa el mensaje «Fecha inválida.» y no `fechaIsoYmdSchema`; Comp. Compras no valida el día gregoriano; `condicionIvaSchema` de Ptos. Vtas. y `clienteCondicionIvaSchema` de Envios no son idénticos; la URL de Drive es obligatoria y la de Envios tiene otro mensaje; `nombreCatalogoSchema` de Gastos usa `toUpperCase`, no `es-AR`; `iiBb` y `domicilioComercial` de Ptos. Vtas. no colapsan espacios; `comentariosFinBalGastoFinalSchema` no colapsa espacios; `ivaPoliticaFormSchema` usa `toUpperCase`; `crearFinBalGastoFinalSchemaBase` y `editarFinBalGastoFinalSchemaBase` repiten el `superRefine` dentro del mismo archivo; `primerErrorZod` de lista precios saltea strings vacíos; Marketing, Facturas, Presupuestos, Crear, Lista Productos, Ptos. Vtas., Cobros & Cx Financiero, Gastos y Mercado Pago Point siguen siendo contratos distintos; `listarTerminalesPoint` y `crearOrdenPoint` no tienen Action ni UI; el 3.1 dejó el cuerpo del paso 150 en pendiente aunque el índice y el siguiente dicen cerrado
+52. src/lib/validations (12/13) — hecho — 1511 líneas revisadas, 6 oportunidades, 20 líneas borradas. Dudosos: `fechaFacturaIsoSchema` usa otro mensaje y no es `fechaIsoYmdSchema`; el `isoYmdSchema` de Factura usa «Fecha inválida.»; Comp. Compras no valida el día gregoriano; el nombre de Sucursales usa «Ingresá el nombre.» y tope 120; `nombreCobrosMetodoSchema` suma el transform de mayúsculas; `nombreCatalogoSchema` de Gastos usa `toUpperCase`; los flags SI/NO de proveedor se parecen dentro del mismo archivo; `motivoSchema` y `comentarioSchema` de transferencias tienen mensajes distintos; la unión de competidor de Px Listas se repite dentro del mismo archivo; los params de página de Tienda, Stock, Px Listas, Px Competencia y Pedidos no son el mismo objeto; `codTienda` de reposición y de confirmar/reservar stock no es `listaPreciosCodTiendaSchema`; Prisma en Actions de stock y reposición sigue aceptado en §5; Pedir Mercadería, Reposición, Control Stock, Trans. Depósitos, Px Listas, Px Competencia, Proveedores, Sucursales, Cajas, Titulares e IA Diseño siguen siendo contratos distintos; el 3.1 dejó el cuerpo del paso 150 en pendiente aunque el índice y el siguiente dicen cerrado
+53. src/lib/validations a whatsapp (13/13) — hecho — 928 líneas revisadas, 2 oportunidades, 4 líneas borradas. Dudosos: `completarWhatsappIa` y `completarConsultaTecnica` se parecen dentro del mismo archivo, con topes, logs y reintento distintos; `sinAcento` de `armado` no es `normalizeForSearch`; el fetch de estado en `SincronizarCompetenciaModal` solo lee `running`; `telefonoWhatsappSchema` exige `+` y `telefonoWhatsappCanonico` no; WhatsApp Prueba y Consulta Técnica siguen siendo clientes distintos del mismo HTTP; Mercado Pago y WhatsApp siguen siendo firmas distintas; el 3.1 dejó el cuerpo del paso 150 en pendiente aunque el índice y el siguiente dicen cerrado
+54. src/hooks — hecho — 70 líneas revisadas, 0 oportunidades, 0 líneas borradas. Dudosos: el poll no usa `fetchApiJson` porque el status de competencia no es el payload `{ ok, data }`; `ImportStatusIndicator` tiene otro intervalo y otro endpoint
+55. src/types — hecho — 48 líneas revisadas, 0 oportunidades, 0 líneas borradas. Dudosos: `ProveedorResumen` solo se usa dentro de `producto.types`; `ProductoCompleto` y `ServiceResult` siguen en uso; `qrcode.d.ts` declara el módulo
+56. scripts + alba-scraper + alba-scraper/src (1/2) — hecho — 2315 líneas revisadas, 5 oportunidades, 127 líneas borradas. Dudosos: `loadEnv` de `prisma.config.ts` parsea distinto; `parseArgs` de los one-shot tienen textos de ayuda distintos; el chequeo de `DATABASE_URL` de ejemplo tiene mensajes distintos; los `main` de create/migrate se parecen, con SQL y log distintos; varios scripts siguen importando `src/lib/db.ts`, que §5 da por reemplazado por Prisma y el archivo no está; la clave de `seed-px-listas-ref-mer-gar` es `codTienda:idProveedor`, no `idReferenciaPxCompetencia`; `catalog.ts` ya usa `utils` del scraper; `db:simulate-api-tienda` apunta a un archivo que no está; `rawUsage` de `audit-schema-usage` se calcula y no se imprime; el 3.1 dejó el cuerpo del paso 150 en pendiente aunque el índice y el siguiente dicen cerrado
+57. alba-scraper/src + alba-scraper (2/2) — hecho — 1137 líneas revisadas, 1 oportunidad, 12 líneas borradas. Dudosos: `hexToRgb` del scraper normaliza y puede devolver null, y el de `colorMuestraImagen` no valida; `hexToRgbString` repite el parseo de `hexToRgb` dentro de `utils`; `slugify` usa NFKD y no es `normalizeForSearch`; `writeCsvFile` no crea el directorio y `writeCsv` sí; `familiaVisual` devuelve `Azulado` en las dos ramas del mismo `if`; el comentario de `index.ts` dice salida `../output` y el default es `docs/IA_DISEÑO`; `jpeg-js.d.ts` declara `decode` y el scraper solo usa `encode`; no se corrió el scraper contra Alba; el 3.1 dejó el cuerpo del paso 150 en pendiente aunque el índice y el siguiente dicen cerrado
 
 ### 1. src/app/administrador a api (1/4)
 
@@ -1151,13 +1151,13 @@ Archivos:
 
 ### 37. src/services (11/14)
 
-- Estado: pendiente
+- Estado: hecho
 - Archivos: 6
 - Líneas: 3763
-- Líneas revisadas: —
-- Oportunidades aplicadas: —
-- Líneas borradas por quedar obsoletas: —
-- Dudosos: —
+- Líneas revisadas: 3841
+- Oportunidades aplicadas: 6
+- Líneas borradas por quedar obsoletas: 34
+- Dudosos: el plan decía 3763 y el recuento dio 3841 (`pedidosEnvio` 1772 vs 1753; `prodIaDisenoPromp` 258 vs 199); `mapDbError` de catálogos y prompts de IA Diseño tiene mensajes distintos; `normalizarTexto` de catálogos usa sentence case o minúsculas de `combinar`, no MAYÚSCULAS; `mapRow` de variables de prompt usa `trim().toUpperCase`, no `toLocaleUpperCase("es-AR")`; `proveedorEtiquetaPedidoDesdeRow` usa `[prefijo] nombre` en mayúsculas, distinto de `etiquetaProveedorConPrefijo`; `normalizarTokensBusquedaHistorial` recorta el `q` entero y no cada token como `tokensBusqueda`; `getSucursalIdByCodigo` tira si falta la sucursal y `obtenerIdSucursalPorCodigo` devuelve `null`; el `findUnique` de sucursal se repite dentro de `pedidosEnvio` y de `pedidosHistoria`; `compras.service` sigue importando `TIPO_COMP_COMPRA` desde el re-export de `pedidosHistoria`; los P2002 de catálogos, prompts y variables de IA Diseño comprueban `code` sin exigir `PrismaClientKnownRequestError`; `guardarProdIaDisenoPrompVars` usa `$transaction` interactivo; `T12:00:00.000Z` sigue en `tesoreriaMovimientos`; Prisma en Actions de reposición sigue aceptado en §5; Pedir Mercadería, Compras Emitidas, Compras Recepcionadas, Pedidos A Fábrica y las pantallas de IA Diseño siguen siendo distintas; el 3.1 dejó el cuerpo del paso 150 en pendiente aunque el índice y el siguiente dicen cerrado
 
 Archivos:
 
@@ -1170,13 +1170,13 @@ Archivos:
 
 ### 38. src/services (12/14)
 
-- Estado: pendiente
+- Estado: hecho
 - Archivos: 19
 - Líneas: 3829
-- Líneas revisadas: —
-- Oportunidades aplicadas: —
-- Líneas borradas por quedar obsoletas: —
-- Dudosos: —
+- Líneas revisadas: 3865
+- Oportunidades aplicadas: 4
+- Líneas borradas por quedar obsoletas: 0
+- Dudosos: el plan decía 3829 y el recuento dio 3865 (`proveedor` 472 vs 448; `rubrosProdTienda` 61 vs 49); el recuento posterior dio 3887 porque los `select` explícitos y `listarNombresListasPrecio` sumaron más líneas de las que se sacaron; `filtroTexto` parte tokens sin `map(trim)` como `tokensBusqueda`; `fechaArchivoArgentina` usa `en-CA` y `dateToIsoYmdArgentina` arma `YYYY-MM-DD` con partes; `ptoVtaFactura` usa `toLocaleUpperCase("es-AR")` sin recortar ni colapsar espacios; el nombre de proveedor usa `trim()` y el prefijo `toUpperCase`, no `toLocaleUpperCase("es-AR")`; `guardarCambiosPxListasLote` y `asegurarOpcionCompetenciaRefSeleccionada` releen en un loop; el SQL de contar y publicar en `pxListasPrecioEdicion` se parece dentro del mismo archivo; `refrescarNombresFamilia` actualiza en loop; `getStockReal` arma un mapa de un ítem; `normalizarWhatsapp` solo está en `proveedor.service.ts`; Prisma en `vinculos.ts` sigue aceptado en §5; las copias de `prodPropioListaPrecioNombre.findMany` sin `orderBy` siguen en `facturaProductos`, `estProyeccionIngresos`, `analisisCatFamilias` y `whatsappIa`; `listarColumnasListas` quedó como wrapper de una línea; Lista Productos, Px Listas, Px Competencia, Proveedores y Reposición Corp. siguen siendo pantallas distintas; el 3.1 dejó el cuerpo del paso 150 en pendiente aunque el índice y el siguiente dicen cerrado
 
 Archivos:
 
@@ -1202,13 +1202,13 @@ Archivos:
 
 ### 39. src/services (13/14)
 
-- Estado: pendiente
+- Estado: hecho
 - Archivos: 9
 - Líneas: 3683
-- Líneas revisadas: —
-- Oportunidades aplicadas: —
-- Líneas borradas por quedar obsoletas: —
-- Dudosos: —
+- Líneas revisadas: 3773
+- Oportunidades aplicadas: 5
+- Líneas borradas por quedar obsoletas: 12
+- Dudosos: el plan decía 3683 y el recuento dio 3773 (`syncCompetenciaPrecios` 553 vs 463); `roundArs2` de `@/lib/facturaFiscal` trata no finitos y el local de eCheq no; `compararTexto` se copia en `finAnaMcColumnas`; `mapDbError` de sucursales tiene mensajes propios; `esNoEncontrado` de transferencias exige `PrismaClientKnownRequestError`; `obtenerSucursalIdPorCodigo` recorta y pasa a minúsculas y el `findUnique` de transferencias no; `isoMes` usa `padStart`, no `pad2`; `countVinculosRelevablesCompetencia` y `obtenerPxVtaSugeridoParaCompetencia` se leen en loop; las ventas vencidas del tablero se filtran por sucursal en JS; `TIPOS_VENTA` sigue copiado en `estProyeccionIngresos` y `redondear2` en `ventasMensuales`; el tablero usa `toLocaleUpperCase("es")`; Prisma en `stock.ts` sigue aceptado en §5; Tablero, Seguimiento Fiscal, Movimientos, Trans. Depósitos, Cajas y Sucursales siguen siendo pantallas distintas; el 3.1 dejó el cuerpo del paso 150 en pendiente aunque el índice y el siguiente dicen cerrado
 
 Archivos:
 
@@ -1224,13 +1224,13 @@ Archivos:
 
 ### 40. src/services (14/14)
 
-- Estado: pendiente
+- Estado: hecho
 - Archivos: 11
 - Líneas: 3370
-- Líneas revisadas: —
-- Oportunidades aplicadas: —
-- Líneas borradas por quedar obsoletas: —
-- Dudosos: —
+- Líneas revisadas: 3371
+- Oportunidades aplicadas: 4
+- Líneas borradas por quedar obsoletas: 10
+- Dudosos: el plan decía 3370 y el recuento dio 3371 (`ventasMensuales` 262 vs 261); `claveVinculoCaja` admite `pagoId` nulo y no es `claveVinculoCobro`; `toNum` de `ventaMovimientosStock` no trata `null` como el de `costoListaTienda`; `buscarBasesTintometricas` parte tokens sin `map(trim)`; `mapDbError` de tipo caja y de titulares tiene mensajes distintos y titulares también mapea P2003; la copia de `prodPropioListaPrecioNombre.findMany` sin `orderBy` sigue en `whatsappIa`; el filtro corporativo de `whatsappIa` solo mira `codigo`, no `esSucursalCorporativo`; `decimalPctToNumber` trata null y `decimalToNumber` no; `normalizarTextoCobro` no colapsa espacios; `prepararMovimientosCobroDesdeSnapshots` lee el catálogo en un loop; el webhook de WhatsApp actualiza estados en un loop; `mapTipoCaja` usa `toLocaleUpperCase("es-AR")` sin recortar ni colapsar; `listarSucursalesGeneraBalance` usa `toLocaleUpperCase("es")`; el `Math.round` de `restarCobroDeVenta` sigue inline; `vencimientosPorFecha` une proveedores por nombre; `TIPOS_VENTA` sigue copiado en `estProyeccionIngresos`; Prisma en `stock.ts` sigue aceptado en §5; Movimientos, Cajas, Flujo De Fondos, Trans. Depósitos, WhatsApp Prueba, Balance mensual, Pedir Mercadería y Px Tintométrico siguen siendo pantallas distintas; el 3.1 dejó el cuerpo del paso 150 en pendiente aunque el índice y el siguiente dicen cerrado
 
 Archivos:
 
@@ -1248,13 +1248,13 @@ Archivos:
 
 ### 41. src/lib (raiz) (1/13)
 
-- Estado: pendiente
+- Estado: hecho
 - Archivos: 25
 - Líneas: 3309
-- Líneas revisadas: —
-- Oportunidades aplicadas: —
-- Líneas borradas por quedar obsoletas: —
-- Dudosos: —
+- Líneas revisadas: 3394
+- Oportunidades aplicadas: 4
+- Líneas borradas por quedar obsoletas: 7
+- Dudosos: el plan decía 3309 y el recuento dio 3394 (`actionGates` 162 vs 154; `actionResult` 55 vs 27; `apiRouteJson` 66 vs 50; `balanceMensual` 244 vs 236; `balanceMensualHistorialFila` 116 vs 96; `busqueda` 81 vs 76); `filtroTexto` parte tokens sin `map(trim)` como `tokensBusqueda`; `balIva` usa `padStart`, no `pad2`; `iibbDesdeTotalVenta` redondea inline, no con `redondear2`; `requireEnviosOFacturacion` y `requireClientesMutacion` tienen el mismo cuerpo y distinto mensaje; `isAdmGroupActive` no tiene uso de runtime; `guardIndicadorSlidenavLectura` sigue en la guía y no aparece en src; `MESES_CORTO_ES` es minúscula y `etiquetaMesCortoEstPorProd` es MAYÚSCULA; `fmtCx` y `fmtMontoBalanceMensual` no tratan el 0 igual; `paramsCxFinCobros` y `paramsCxMercVend` se parecen y no son la misma función; `normalizarNombreTipoCaja` y `normalizarSubmoduloPromp` no colapsan espacios; los guards de `apiRouteAuth` se parecen y no son la misma función; IVA y IIBB, Cajas y Cobros & Cajas, Facturas y Presupuestos siguen siendo pantallas distintas; el 3.1 dejó el cuerpo del paso 150 en pendiente aunque el índice y el siguiente dicen cerrado
 
 Archivos:
 
@@ -1286,13 +1286,13 @@ Archivos:
 
 ### 42. src/lib (raiz) (2/13)
 
-- Estado: pendiente
+- Estado: hecho
 - Archivos: 25
 - Líneas: 2601
-- Líneas revisadas: —
-- Oportunidades aplicadas: —
-- Líneas borradas por quedar obsoletas: —
-- Dudosos: —
+- Líneas revisadas: 2610
+- Oportunidades aplicadas: 2
+- Líneas borradas por quedar obsoletas: 0
+- Dudosos: el plan decía 2601 y el recuento dio 2610 (`cantidadUnDecimal` 106 vs 97); el recuento posterior dio 2624 porque los `select` explícitos de `competenciaPreciosProgressDb` sumaron más líneas de las que se sacaron; `clampPercent` recorta 0–100 y después redondea a 2, no es `redondear2`; `roundPrecioListaTienda` y `costoNuevoLoteDescPromo` redondean a 4; `redondear` de `cxMercaderiaSinCostoCompra` también hace 4 decimales; `addDaysIso` recorta a 10, usa `Math.max(0, dias)` y `toISOString`, y `addDaysToIsoYmdArgentina` no; `normalizarCodColor` usa `toUpperCase` y puede devolver null; `esRubroTintometrico` usa `toLowerCase`, no `claveRubro`; `importProgressDb` y `competenciaPreciosProgressDb` tienen estados distintos; `formatStockInputValor` solo envuelve `formatCantidadInputValor`; Comp. Para Vta. y Comp. Para Compra siguen siendo pantallas distintas; el 3.1 dejó el cuerpo del paso 150 en pendiente aunque el índice y el siguiente dicen cerrado
 
 Archivos:
 
@@ -1324,13 +1324,13 @@ Archivos:
 
 ### 43. src/lib (raiz) (3/13)
 
-- Estado: pendiente
+- Estado: hecho
 - Archivos: 15
 - Líneas: 3891
-- Líneas revisadas: —
-- Oportunidades aplicadas: —
-- Líneas borradas por quedar obsoletas: —
-- Dudosos: —
+- Líneas revisadas: 3941
+- Oportunidades aplicadas: 5
+- Líneas borradas por quedar obsoletas: 18
+- Dudosos: el plan decía 3891 y el recuento dio 3941 (`envios` 637 vs 632; `estFiltrosMulti` 55 vs 39; `estPorProdPeriodo` 127 vs 113; `estPorProdUnPresentacion` 113 vs 98); `detalleMedida` de `estVtasIva` redondea inline, no con `redondear2`; `diaSemanaProyeccion` arma el `Date` y `partesFechaUtcDateOnly` lo recibe; `isoDiaProyeccion` y `clavePeriodoEstPorProd` usan `padStart`, no `pad2`; `soloDigitos` sigue copiado en `facturaComprobanteQr.ts`; las etiquetas de mes y día siguen copiadas en `estVtasMcPct.ts`; `ETIQUETAS_MES` de `tableroVentas` no lleva el hueco 0; `matchColoresEnDescripcion`, `matchPresentacionEnDescripcion`, `promediosMensualesProyeccion`, `promedioDiarioProyeccion`, `pesosDiaSemanaDesdeHistoria` y `pesosDiasMesProyeccion` no tienen uso de runtime; Envios Programados y Conductor, Vtas por Prod., Vtas, Ptos y Cobros y Vtas & Proyecciones siguen siendo pantallas distintas; el 3.1 dejó el cuerpo del paso 150 en pendiente aunque el índice y el siguiente dicen cerrado
 
 Archivos:
 
@@ -1352,13 +1352,13 @@ Archivos:
 
 ### 44. src/lib (raiz) (4/13)
 
-- Estado: pendiente
+- Estado: hecho
 - Archivos: 16
 - Líneas: 3763
-- Líneas revisadas: —
-- Oportunidades aplicadas: —
-- Líneas borradas por quedar obsoletas: —
-- Dudosos: —
+- Líneas revisadas: 3773
+- Oportunidades aplicadas: 6
+- Líneas borradas por quedar obsoletas: 57
+- Dudosos: el plan decía 3763 y el recuento dio 3773 (`factura` 1339 vs 1329); `roundArs2` trata no finitos y `redondear2` no; `unDecimal` de cobertura trata no finitos y `redondearCantidadUnDecimal` no; `nombreClienteFactura` recorta y pasa a mayúsculas sin colapsar espacios; `formatoCuitPdf` devuelve el original si no hay 11 dígitos y `formatearCuitMascara` no; `digitosWhatsapp` trata `null` y `soloDigitos` no; `esTipoComprobanteFiscal` recibe string y `esFacturaTipoFiscal` recibe `FacturaTipo`; `totalLineaConDescuento` hace piso después de los centavos; `saldoPendienteTrasCobro` e `impCobradoDesdeCobros` redondean inline; los logos de aproximación y del comprobante cargan fuentes y tipos distintos; `ETIQUETAS_MES` de `tableroVentas` no lleva el hueco 0; Facturas, Presupuestos y Crear siguen siendo pantallas distintas; Vtas por Prod., Vtas, Ptos y Cobros y Vtas & Proyecciones siguen siendo pantallas distintas; el 3.1 dejó el cuerpo del paso 150 en pendiente aunque el índice y el siguiente dicen cerrado
 
 Archivos:
 
@@ -1381,13 +1381,13 @@ Archivos:
 
 ### 45. src/lib (raiz) (5/13)
 
-- Estado: pendiente
+- Estado: hecho
 - Archivos: 13
 - Líneas: 2841
-- Líneas revisadas: —
-- Oportunidades aplicadas: —
-- Líneas borradas por quedar obsoletas: —
-- Dudosos: —
+- Líneas revisadas: 2910
+- Oportunidades aplicadas: 3
+- Líneas borradas por quedar obsoletas: 7
+- Dudosos: el plan decía 2841 y el recuento dio 2910 (`fechaArgentina` 384 vs 346; `format` 171 vs 140); `fechaArgentina` usa `padStart`, no `pad2`; `fetchPedidoHistoriaDetalle` no es `fetchApiJson` (Ref. soporte y mensajes por status); `ivaRatioMargenContribucion` e `iibbRatioMargenContribucion` usan alícuotas distintas; `filtrarPagosMargenContribucion` y `filtrarPagosCostosFinancieros` filtran flags distintos; `LogoTiendaColorPdf` y `FacturaComprobantePdfLogo` tienen la misma forma y nombres distintos; `Math.round(porc * 100) / 100` de la serie MC es `redondear2` inline; `mcPondPromedioDeMarcacion` redondea a 1 decimal; `diasCalendarioDesdeHastaIsoYmdArgentina` y `diffCalendarDaysIsoYmdArgentina` no tratan igual el orden de fechas; `nombrePagoNormalizado` no recorta ni colapsa espacios; `normalizarNombreLista` de `pxListasPreciosCategoria` y la descripción de Lista Productos siguen con el cuerpo de `normalizarTextoMayusculasEsAr`; Cobros & Cx Financiero y Margen Contribución siguen siendo pantallas distintas; el 3.1 dejó el cuerpo del paso 150 en pendiente aunque el índice y el siguiente dicen cerrado
 
 Archivos:
 
@@ -1407,13 +1407,13 @@ Archivos:
 
 ### 46. src/lib (raiz) (6/13)
 
-- Estado: pendiente
+- Estado: hecho
 - Archivos: 25
 - Líneas: 3727
-- Líneas revisadas: —
-- Oportunidades aplicadas: —
-- Líneas borradas por quedar obsoletas: —
-- Dudosos: —
+- Líneas revisadas: 3727
+- Oportunidades aplicadas: 3
+- Líneas borradas por quedar obsoletas: 0
+- Dudosos: el recuento posterior dio 3739 porque los `select` explícitos y los imports sumaron más líneas de las que se sacaron; `partesIsoYmd` no valida el día gregoriano y `parseIsoYmdParts` sí; `etiquetaCondicionIvaArca` recorta y pasa a mayúsculas sin colapsar espacios; `pesosFormaPagoPdf` redondea a centavos y después hace techo al peso; `ivaCreditoDesdeTotalConIva21` redondea al peso entero, no con `redondear2`; `generarPdfAproximacionCodigoImagen` arma el `Uint8Array` sin el chequeo `instanceof ArrayBuffer`; `mktCalendarioPublicaciones` y `mktPublicacionesEstadisticas` usan `padStart`, no `pad2`; `importProgressDb` y `competenciaPreciosProgressDb` tienen estados distintos; Facturas, Presupuestos y Crear, Calendario, Ideas y Objetivos, Lista Prod. Prov. e Imp. Lista PDF siguen siendo pantallas distintas; el 3.1 dejó el cuerpo del paso 150 en pendiente aunque el índice y el siguiente dicen cerrado
 
 Archivos:
 
@@ -1445,13 +1445,13 @@ Archivos:
 
 ### 47. src/lib (raiz) (7/13)
 
-- Estado: pendiente
+- Estado: hecho
 - Archivos: 25
 - Líneas: 2046
-- Líneas revisadas: —
-- Oportunidades aplicadas: —
-- Líneas borradas por quedar obsoletas: —
-- Dudosos: —
+- Líneas revisadas: 2047
+- Oportunidades aplicadas: 2
+- Líneas borradas por quedar obsoletas: 5
+- Dudosos: el plan decía 2046 y el recuento dio 2047 (`pedidosTintometrico` 44 vs 34; `parseRespuestaIaCoincidencias` 151 vs 160); `parsePrecio` conserva centavos y `parsePrecioArgentino` devuelve pesos enteros; `redondearCantidadComponente` redondea a 4 decimales y la guía pide no usar `cantidadUnDecimal` ahí; `unDecimal` de `ventaMovimientosStock` es el mismo cuerpo que `redondearCantidadUnDecimal`; `unDecimal` de `facturaStockCobertura` trata no finitos; varios listados siguen armando `totalPaginas` y `skip` sin `totalPaginasFromTotal` / `skipForPagina`; `listaPrecios` devuelve 1 página si `pagina` es null; la clave de `pxCompetenciaRows` es `codTienda:idProveedor`, no `idReferenciaPxCompetencia`; `pedidoUrgenteCantidades` importa el tipo desde `TablaPedidoUrgente`; `pxCompetenciaVinculos` importa el tipo desde el servicio; `MIN_CARACTERES` = 3 sigue como constantes distintas; `hayFiltroActivoPxListas` y `hayFiltroExtraPedidoUrgente` no son la misma; `descripcionPedidoTintometrico` sigue siendo `BASE - COD. X`; `fmtPromVtaUnDecimal` muestra siempre 1 decimal y `fmtCantidad` oculta el `,0`; Pedir Mercadería, Px Competencia, Pedidos A Fábrica y Ptos. Vtas. siguen siendo pantallas distintas; el 3.1 dejó el cuerpo del paso 150 en pendiente aunque el índice y el siguiente dicen cerrado
 
 Archivos:
 
@@ -1483,13 +1483,13 @@ Archivos:
 
 ### 48. src/lib (raiz) (8/13)
 
-- Estado: pendiente
+- Estado: hecho
 - Archivos: 25
 - Líneas: 1907
-- Líneas revisadas: —
-- Oportunidades aplicadas: —
-- Líneas borradas por quedar obsoletas: —
-- Dudosos: —
+- Líneas revisadas: 1920
+- Oportunidades aplicadas: 3
+- Líneas borradas por quedar obsoletas: 4
+- Dudosos: el plan decía 1907 y el recuento dio 1920 (`sesion-arranque` 27 vs 14); `roundMargenPxListaPct` recorta a ≥ 0 y después redondea a 2, no es `redondear2`; `escaparRegex` de formato tintométrico también escapa `/` y `-`; `normalizeSelectSearchText` usa `toLocaleLowerCase("es")` y `normalizeForSearch` usa `toLowerCase`; `SucursalPedido`, `SucursalPreferida`, `SucursalTransf` y `SucursalTransfDepositos` son el mismo union con nombres distintos; `SUCURSAL_LABEL_PEDIDO` va en Title Case y `SUCURSAL_LABEL_TRANSF` en MAYÚSCULAS; `textoMatch` pasa a mayúsculas sin colapsar espacios; la descripción de Lista Productos sigue con el cuerpo inline de `normalizarTextoMayusculasEsAr`; `fmtNumeroTransferenciaInterna` usa `padStart`, no `pad2`; `stockTransferenciasClient` importa tipos desde servicios; `matchColoresEnDescripcion` no tiene uso de runtime; `revalidateListaPrecios` recorre otras rutas; Px Listas y Px Competencia, Calc. Litros y Px Tintométrico, Trans. Depósitos y Control Stock siguen siendo pantallas distintas; el 3.1 dejó el cuerpo del paso 150 en pendiente aunque el índice y el siguiente dicen cerrado
 
 Archivos:
 
@@ -1521,13 +1521,13 @@ Archivos:
 
 ### 49. src/lib/raiz a mercadopago (9/13)
 
-- Estado: pendiente
+- Estado: hecho
 - Archivos: 25
 - Líneas: 2960
-- Líneas revisadas: —
-- Oportunidades aplicadas: —
-- Líneas borradas por quedar obsoletas: —
-- Dudosos: —
+- Líneas revisadas: 3105
+- Oportunidades aplicadas: 4
+- Líneas borradas por quedar obsoletas: 10
+- Dudosos: el plan decía 2960 y el recuento dio 3105 (`ui-classes` 406 vs 261); `unDecimal` de `facturaStockCobertura` trata no finitos y `redondearCantidadUnDecimal` no; `BALANCE_MODAL_TH_DERECHA_CLASS` y `TH_NUM_DERECHA_CLASS` son el mismo string y la guía nombra las dos; `BALANCE_MODAL_CELL_MIN_CLASS` y `CELDA_MIN_CLASS` también; `BALANCE_MODAL_TD_DERECHA_CLASS` suma `font-normal`; `wsfeDummy` trata un `ARCA_ENV` inválido como `homo` y `parseAmbiente` devuelve error; `leerPems` y `leerPemsConstancia` leen nombres ENV distintos; `vwTextPdfFuente` es el blob Base64 de las fuentes; `ventaMovimientosStock` y `facturaStockCobertura` importan el tipo desde el servicio; `useProductoCompuestoTienda` importa `aFilaComponente` desde el componente; `HEADER_ACCIONES_PANEL_CLASS` y otras constantes de `ui-classes` unen con `.join(" ")`; `vtasCobrosRoutes` importa `./appRoutes`; `usuarioSesion` usa `as Record<string, unknown>`; WSAA, WSFEv1 y Constancia, y env vs firma de Mercado Pago, siguen siendo clientes distintos; Facturas, Presupuestos y Crear, Lista Productos y Usuarios, Consulta Técnica y WhatsApp Prueba siguen siendo pantallas distintas; el 3.1 dejó el cuerpo del paso 150 en pendiente aunque el índice y el siguiente dicen cerrado
 
 Archivos:
 
@@ -1559,13 +1559,13 @@ Archivos:
 
 ### 50. src/lib/mercadopago a validations (10/13)
 
-- Estado: pendiente
+- Estado: hecho
 - Archivos: 25
 - Líneas: 2142
-- Líneas revisadas: —
-- Oportunidades aplicadas: —
-- Líneas borradas por quedar obsoletas: —
-- Dudosos: —
+- Líneas revisadas: 2142
+- Oportunidades aplicadas: 4
+- Líneas borradas por quedar obsoletas: 27
+- Dudosos: `fechaIsoYmdSchema` sigue copiado en `tesoreriaMovimientos`, `mktPublicaciones` y `globalPtoVtas`; el `isoYmdSchema` de Envios y de Marketing valida el día gregoriano y el de Comp. Compras no; `nombreCobrosMetodoSchema` y `familiaNombreSchema` conservan el cuerpo de `normalizarTextoMayusculasEsAr`; el nombre de desc. especial usa `toUpperCase`, no `es-AR`; `refineAlMenosUnFiltroCategoria` y `refineAlMenosUnaCondicion` tienen mensajes distintos; IVA e IIBB siguen siendo libros distintos; `guardarRelacionObjetivoBalIvaSchema` solo está en IVA; Comp. Compras, Envios, Feriados, Cuotas, Cajas, Consulta Técnica y Mercado Pago Point siguen siendo contratos distintos; `listarTerminalesPoint` y `crearOrdenPoint` no tienen Action ni UI; el 3.1 dejó el cuerpo del paso 150 en pendiente aunque el índice y el siguiente dicen cerrado
 
 Archivos:
 
@@ -1597,13 +1597,13 @@ Archivos:
 
 ### 51. src/lib/validations (11/13)
 
-- Estado: pendiente
+- Estado: hecho
 - Archivos: 25
 - Líneas: 2075
-- Líneas revisadas: —
-- Oportunidades aplicadas: —
-- Líneas borradas por quedar obsoletas: —
-- Dudosos: —
+- Líneas revisadas: 2075
+- Oportunidades aplicadas: 8
+- Líneas borradas por quedar obsoletas: 40
+- Dudosos: `fechaIsoYmdSchema` sigue copiado en `tesoreriaMovimientos`; `urlHttpOpcionalSchema` sigue copiado en `sucursalCatalogo`; el `isoYmdSchema` de Factura usa el mensaje «Fecha inválida.» y no `fechaIsoYmdSchema`; Comp. Compras no valida el día gregoriano; `condicionIvaSchema` de Ptos. Vtas. y `clienteCondicionIvaSchema` de Envios no son idénticos; la URL de Drive es obligatoria y la de Envios tiene otro mensaje; `nombreCatalogoSchema` de Gastos usa `toUpperCase`, no `es-AR`; `iiBb` y `domicilioComercial` de Ptos. Vtas. no colapsan espacios; `comentariosFinBalGastoFinalSchema` no colapsa espacios; `ivaPoliticaFormSchema` usa `toUpperCase`; `crearFinBalGastoFinalSchemaBase` y `editarFinBalGastoFinalSchemaBase` repiten el `superRefine` dentro del mismo archivo; `primerErrorZod` de lista precios saltea strings vacíos; Marketing, Facturas, Presupuestos, Crear, Lista Productos, Ptos. Vtas., Cobros & Cx Financiero, Gastos y Mercado Pago Point siguen siendo contratos distintos; `listarTerminalesPoint` y `crearOrdenPoint` no tienen Action ni UI; el 3.1 dejó el cuerpo del paso 150 en pendiente aunque el índice y el siguiente dicen cerrado
 
 Archivos:
 
@@ -1635,13 +1635,13 @@ Archivos:
 
 ### 52. src/lib/validations (12/13)
 
-- Estado: pendiente
+- Estado: hecho
 - Archivos: 25
 - Líneas: 1511
-- Líneas revisadas: —
-- Oportunidades aplicadas: —
-- Líneas borradas por quedar obsoletas: —
-- Dudosos: —
+- Líneas revisadas: 1511
+- Oportunidades aplicadas: 6
+- Líneas borradas por quedar obsoletas: 20
+- Dudosos: `fechaFacturaIsoSchema` usa otro mensaje y no es `fechaIsoYmdSchema`; el `isoYmdSchema` de Factura usa «Fecha inválida.»; Comp. Compras no valida el día gregoriano; el nombre de Sucursales usa «Ingresá el nombre.» y tope 120; `nombreCobrosMetodoSchema` suma el transform de mayúsculas; `nombreCatalogoSchema` de Gastos usa `toUpperCase`; los flags SI/NO de proveedor se parecen dentro del mismo archivo; `motivoSchema` y `comentarioSchema` de transferencias tienen mensajes distintos; la unión de competidor de Px Listas se repite dentro del mismo archivo; los params de página de Tienda, Stock, Px Listas, Px Competencia y Pedidos no son el mismo objeto; `codTienda` de reposición y de confirmar/reservar stock no es `listaPreciosCodTiendaSchema`; Prisma en Actions de stock y reposición sigue aceptado en §5; Pedir Mercadería, Reposición, Control Stock, Trans. Depósitos, Px Listas, Px Competencia, Proveedores, Sucursales, Cajas, Titulares e IA Diseño siguen siendo contratos distintos; el 3.1 dejó el cuerpo del paso 150 en pendiente aunque el índice y el siguiente dicen cerrado
 
 Archivos:
 
@@ -1673,13 +1673,13 @@ Archivos:
 
 ### 53. src/lib/validations a whatsapp (13/13)
 
-- Estado: pendiente
+- Estado: hecho
 - Archivos: 12
 - Líneas: 928
-- Líneas revisadas: —
-- Oportunidades aplicadas: —
-- Líneas borradas por quedar obsoletas: —
-- Dudosos: —
+- Líneas revisadas: 928
+- Oportunidades aplicadas: 2
+- Líneas borradas por quedar obsoletas: 4
+- Dudosos: `completarWhatsappIa` y `completarConsultaTecnica` se parecen dentro del mismo archivo, con topes, logs y reintento distintos; `sinAcento` de `armado` no es `normalizeForSearch`; el fetch de estado en `SincronizarCompetenciaModal` solo lee `running`; `telefonoWhatsappSchema` exige `+` y `telefonoWhatsappCanonico` no; WhatsApp Prueba y Consulta Técnica siguen siendo clientes distintos del mismo HTTP; Mercado Pago y WhatsApp siguen siendo firmas distintas; el 3.1 dejó el cuerpo del paso 150 en pendiente aunque el índice y el siguiente dicen cerrado
 
 Archivos:
 
@@ -1698,13 +1698,13 @@ Archivos:
 
 ### 54. src/hooks
 
-- Estado: pendiente
+- Estado: hecho
 - Archivos: 1
 - Líneas: 70
-- Líneas revisadas: —
-- Oportunidades aplicadas: —
-- Líneas borradas por quedar obsoletas: —
-- Dudosos: —
+- Líneas revisadas: 70
+- Oportunidades aplicadas: 0
+- Líneas borradas por quedar obsoletas: 0
+- Dudosos: el poll no usa `fetchApiJson` porque el status de competencia no es el payload `{ ok, data }`; `ImportStatusIndicator` tiene otro intervalo y otro endpoint
 
 Archivos:
 
@@ -1712,13 +1712,13 @@ Archivos:
 
 ### 55. src/types
 
-- Estado: pendiente
+- Estado: hecho
 - Archivos: 4
 - Líneas: 48
-- Líneas revisadas: —
-- Oportunidades aplicadas: —
-- Líneas borradas por quedar obsoletas: —
-- Dudosos: —
+- Líneas revisadas: 48
+- Oportunidades aplicadas: 0
+- Líneas borradas por quedar obsoletas: 0
+- Dudosos: `ProveedorResumen` solo se usa dentro de `producto.types`; `ProductoCompleto` y `ServiceResult` siguen en uso; `qrcode.d.ts` declara el módulo
 
 Archivos:
 
@@ -1729,13 +1729,13 @@ Archivos:
 
 ### 56. scripts + alba-scraper + alba-scraper/src (1/2)
 
-- Estado: pendiente
+- Estado: hecho
 - Archivos: 30
 - Líneas: 2315
-- Líneas revisadas: —
-- Oportunidades aplicadas: —
-- Líneas borradas por quedar obsoletas: —
-- Dudosos: —
+- Líneas revisadas: 2315
+- Oportunidades aplicadas: 5
+- Líneas borradas por quedar obsoletas: 127
+- Dudosos: `loadEnv` de `prisma.config.ts` parsea distinto; `parseArgs` de los one-shot tienen textos de ayuda distintos; el chequeo de `DATABASE_URL` de ejemplo tiene mensajes distintos; los `main` de create/migrate se parecen, con SQL y log distintos; varios scripts siguen importando `src/lib/db.ts`, que §5 da por reemplazado por Prisma y el archivo no está; la clave de `seed-px-listas-ref-mer-gar` es `codTienda:idProveedor`, no `idReferenciaPxCompetencia`; `catalog.ts` ya usa `utils` del scraper; `db:simulate-api-tienda` apunta a un archivo que no está; `rawUsage` de `audit-schema-usage` se calcula y no se imprime; el 3.1 dejó el cuerpo del paso 150 en pendiente aunque el índice y el siguiente dicen cerrado
 
 Archivos:
 
@@ -1772,13 +1772,13 @@ Archivos:
 
 ### 57. alba-scraper/src + alba-scraper (2/2)
 
-- Estado: pendiente
+- Estado: hecho
 - Archivos: 11
 - Líneas: 1137
-- Líneas revisadas: —
-- Oportunidades aplicadas: —
-- Líneas borradas por quedar obsoletas: —
-- Dudosos: —
+- Líneas revisadas: 1137
+- Oportunidades aplicadas: 1
+- Líneas borradas por quedar obsoletas: 12
+- Dudosos: `hexToRgb` del scraper normaliza y puede devolver null, y el de `colorMuestraImagen` no valida; `hexToRgbString` repite el parseo de `hexToRgb` dentro de `utils`; `slugify` usa NFKD y no es `normalizeForSearch`; `writeCsvFile` no crea el directorio y `writeCsv` sí; `familiaVisual` devuelve `Azulado` en las dos ramas del mismo `if`; el comentario de `index.ts` dice salida `../output` y el default es `docs/IA_DISEÑO`; `jpeg-js.d.ts` declara `decode` y el scraper solo usa `encode`; no se corrió el scraper contra Alba; el 3.1 dejó el cuerpo del paso 150 en pendiente aunque el índice y el siguiente dicen cerrado
 
 Archivos:
 

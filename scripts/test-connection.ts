@@ -2,18 +2,10 @@
  * Prueba de conexión a Neon/PostgreSQL.
  * Ejecutar: npm run db:test
  */
-import { readFileSync, existsSync } from "fs";
-import { join } from "path";
 import { query } from "../src/lib/db";
+import { loadEnvArchivoRaiz } from "./loadEnv";
 
-const envPath = join(__dirname, "..", ".env");
-if (existsSync(envPath)) {
-  const env = readFileSync(envPath, "utf-8");
-  for (const line of env.split("\n")) {
-    const m = line.match(/^([^#=]+)=(.*)$/);
-    if (m) process.env[m[1].trim()] = m[2].trim().replace(/^["']|["']$/g, "");
-  }
-}
+loadEnvArchivoRaiz();
 
 async function main() {
   console.log("Probando conexión a la base de datos...");

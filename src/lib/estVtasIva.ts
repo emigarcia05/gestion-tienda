@@ -1,5 +1,9 @@
 import { cumpleFiltroIn } from "@/lib/estFiltrosMulti";
 import {
+  ETIQUETAS_DIA_SEM_EST,
+  etiquetaMesCortoEstPorProd,
+} from "@/lib/estPorProdPeriodo";
+import {
   categoriaDeMontoVenta,
   montoVentaEnRango,
   type EstVtasMontoCatItem,
@@ -182,10 +186,6 @@ export const EJES_TIEMPO_VTAS = [
 
 export type EjeTiempoVtas = (typeof EJES_TIEMPO_VTAS)[number]["id"];
 
-const ETIQUETAS_DIA_SEM = ["LUN", "MAR", "MIE", "JUE", "VIE", "SAB", "DOM"] as const;
-
-const ETIQUETAS_MES = ["", "ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"] as const;
-
 export type TrozoEjeTiempo = {
   id: string;
   etiqueta: string;
@@ -227,7 +227,7 @@ function slotsEjeTiempo(
   meses: readonly number[]
 ): { clave: number; etiqueta: string; marcado: boolean }[] {
   if (eje === "diaSem") {
-    return ETIQUETAS_DIA_SEM.map((etiqueta, i) => ({
+    return ETIQUETAS_DIA_SEM_EST.map((etiqueta, i) => ({
       clave: i + 1,
       etiqueta,
       marcado: false,
@@ -244,7 +244,7 @@ function slotsEjeTiempo(
   const lista = elegidos.length > 0 ? elegidos : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
   return lista.map((mes) => ({
     clave: mes,
-    etiqueta: ETIQUETAS_MES[mes] ?? String(mes),
+    etiqueta: etiquetaMesCortoEstPorProd(mes),
     marcado: mesMarca === mes,
   }));
 }

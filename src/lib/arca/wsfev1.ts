@@ -2,6 +2,7 @@ import "server-only";
 
 import {
   leerArcaConexion,
+  parseTimeoutMs,
   urlWsfev1,
   type ArcaConexionConfig,
 } from "@/lib/arca/env";
@@ -145,9 +146,7 @@ function optionalYyyymmdd(tag: string, value: string | undefined, concepto: numb
 export async function wsfeDummy(): Promise<
   { ok: true; data: WsfeDummyResult } | { ok: false; error: string }
 > {
-  const timeoutRaw = Number.parseInt(process.env.ARCA_TIMEOUT_MS ?? "30000", 10);
-  const timeoutMs =
-    Number.isFinite(timeoutRaw) && timeoutRaw >= 3000 ? timeoutRaw : 30_000;
+  const timeoutMs = parseTimeoutMs();
   const ambiente =
     (process.env.ARCA_ENV ?? "homo").trim().toLowerCase() === "prod" ? "prod" : "homo";
   const soap = await postSoap({

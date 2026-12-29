@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { normalizarTextoMayusculasEsAr } from "@/lib/textoMayusculas";
 import type {
   ProdIaDisenoCatalogoKind,
   ProdIaDisenoCatalogoNombreItem,
@@ -11,10 +12,6 @@ import type {
 import type { ServiceResult } from "@/types/service.types";
 
 const select = { id: true, nombre: true, texto: true } as const;
-
-function normalizarNombre(value: string): string {
-  return value.trim().replace(/\s+/g, " ").toLocaleUpperCase("es-AR");
-}
 
 /** Texto de prompt: trim + espacios. Combinar → minúsculas; resto → sentence case. */
 function normalizarTexto(kind: ProdIaDisenoCatalogoKind, value: string): string {
@@ -86,7 +83,7 @@ export async function crearProdIaDisenoCatalogoNombre(
     const row = await prisma.prodIaDisenoCatalogo.create({
       data: {
         kind,
-        nombre: normalizarNombre(input.nombre),
+        nombre: normalizarTextoMayusculasEsAr(input.nombre),
         texto: normalizarTexto(kind, input.texto),
       },
       select,
@@ -112,7 +109,7 @@ export async function editarProdIaDisenoCatalogoNombre(
     const row = await prisma.prodIaDisenoCatalogo.update({
       where: { id: input.id },
       data: {
-        nombre: normalizarNombre(input.nombre),
+        nombre: normalizarTextoMayusculasEsAr(input.nombre),
         texto: normalizarTexto(kind, input.texto),
       },
       select,

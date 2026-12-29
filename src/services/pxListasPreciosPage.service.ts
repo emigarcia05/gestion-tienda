@@ -30,6 +30,7 @@ import {
   resolverCostoCompraTienda,
   SELECT_COSTO_COMPRA_TIENDA,
 } from "@/services/costoListaTienda.service";
+import { listarNombresListasPrecio } from "@/services/prodTiendaPrecios.service";
 import {
   listarNombresCatalogoProdPropios,
   whereCatalogoProdPropio,
@@ -179,14 +180,7 @@ function whereDistinctOpciones(q: string): Prisma.ProdPropioWhereInput {
 }
 
 async function listarColumnasListas(): Promise<ListaPrecioPxListasColumna[]> {
-  const rows = await prisma.prodPropioListaPrecioNombre.findMany({
-    orderBy: [{ idLista: "asc" }],
-    select: { idLista: true, nombreLista: true },
-  });
-  return rows.map((r) => ({
-    idLista: r.idLista,
-    nombreLista: r.nombreLista,
-  }));
+  return listarNombresListasPrecio();
 }
 
 async function cargarMetaEstaticoPxListas(): Promise<MetaEstaticoPxListas> {

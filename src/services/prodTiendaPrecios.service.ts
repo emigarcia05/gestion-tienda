@@ -5,6 +5,16 @@ import { mapCostoCompraPorCodTienda } from "@/services/costoListaTienda.service"
 /** `id_lista` de la lista principal en `prod_lista_precios` (id heredado de DUX). */
 const ID_LISTA_PRECIO_PRINCIPAL = 56994;
 
+/** Catálogo de listas (`idLista` + `nombreLista`), orden `idLista` asc. */
+export async function listarNombresListasPrecio(): Promise<
+  Array<{ idLista: number; nombreLista: string }>
+> {
+  return prisma.prodPropioListaPrecioNombre.findMany({
+    orderBy: [{ idLista: "asc" }],
+    select: { idLista: true, nombreLista: true },
+  });
+}
+
 export function getIdPrecioListaPrincipal(): number {
   return ID_LISTA_PRECIO_PRINCIPAL;
 }

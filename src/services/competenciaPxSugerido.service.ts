@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { ESTADO_RELEVAMIENTO_COMPETENCIA } from "@/lib/competenciaRelevamiento";
+import { idReferenciaPxCompetencia } from "@/lib/pxCompetencia";
 import type { DatoVinculoCompetenciaCliente } from "@/services/competenciaVinculo.service";
 
 /**
@@ -142,7 +143,7 @@ export async function listarCompetenciasConPxSugeridoPorCodTiendas(
     if (!codTienda) continue;
     const comp = competenciasPorProveedor.get(row.idProveedor);
     if (!comp) continue;
-    const key = `${codTienda}:${comp.id}`;
+    const key = idReferenciaPxCompetencia(codTienda, comp.id);
     if (seen.has(key)) continue;
     seen.add(key);
     const px = Number(row.pxVtaSugerido);

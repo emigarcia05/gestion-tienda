@@ -141,7 +141,7 @@ function formasAlcanzadas(
   return formas;
 }
 
-function compararTexto(a: string, b: string): number {
+export function compararTexto(a: string, b: string): number {
   return a.localeCompare(b, "es", { sensitivity: "base", numeric: true });
 }
 

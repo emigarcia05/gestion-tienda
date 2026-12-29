@@ -7,15 +7,12 @@ import {
 } from "@/lib/familiaCombinacion";
 import type { FamiliaCatalogoItem, ItemSelectorFamilia, OpcionCatalogoItem } from "@/lib/listaProductos";
 import { prisma } from "@/lib/prisma";
+import { esErrorUnicoPrisma } from "@/lib/prismaErrorUnico";
 import type {
   CrearFamiliaInput,
   EditarFamiliaInput,
 } from "@/lib/validations/listaProductos";
 import type { ServiceResult } from "@/types";
-
-function nombreFamiliaOcupado(error: unknown): boolean {
-  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
-}
 
 const SELECT_NOMBRES_FAMILIA = {
   rubro: { select: { nombre: true } },
@@ -82,7 +79,7 @@ export async function asegurarFamiliaCombinacion(
     });
     return creada.id;
   } catch (error: unknown) {
-    if (!nombreFamiliaOcupado(error)) throw error;
+    if (!esErrorUnicoPrisma(error)) throw error;
     const otra = await tx.prodFamilia.findUnique({ where: { clave }, select: { id: true } });
     if (!otra) throw error;
     return otra.id;
@@ -166,7 +163,7 @@ export async function editarFamilia(input: EditarFamiliaInput): Promise<ServiceR
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
       return { success: false, error: "La familia ya no existe." };
     }
-    if (nombreFamiliaOcupado(error)) {
+    if (esErrorUnicoPrisma(error)) {
       return { success: false, error: "Ya existe una familia con ese nombre." };
     }
     console.error("[prodProducto] editar flia:", error instanceof Error ? error.name : "error");

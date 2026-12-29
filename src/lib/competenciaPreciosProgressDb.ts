@@ -14,7 +14,18 @@ export interface CompetenciaSyncProgressState {
 }
 
 export async function getCompetenciaSyncProgressFromDb(): Promise<CompetenciaSyncProgressState> {
-  const row = await prisma.importProgress.findUnique({ where: { id: PROGRESS_ID } });
+  const row = await prisma.importProgress.findUnique({
+    where: { id: PROGRESS_ID },
+    select: {
+      running: true,
+      processed: true,
+      total: true,
+      error: true,
+      resultCreados: true,
+      resultActualizados: true,
+      resultEliminados: true,
+    },
+  });
   if (!row) {
     return {
       running: false,
@@ -89,12 +100,18 @@ export async function setCompetenciaSyncResultInDb(result: {
 
 /** Cancelación cooperativa: el worker comprueba `running` entre lotes. */
 export async function shouldAbortCompetenciaSyncInDb(): Promise<boolean> {
-  const row = await prisma.importProgress.findUnique({ where: { id: PROGRESS_ID } });
+  const row = await prisma.importProgress.findUnique({
+    where: { id: PROGRESS_ID },
+    select: { running: true },
+  });
   return row != null && !row.running;
 }
 
 export async function requestCancelCompetenciaSyncInDb(): Promise<boolean> {
-  const row = await prisma.importProgress.findUnique({ where: { id: PROGRESS_ID } });
+  const row = await prisma.importProgress.findUnique({
+    where: { id: PROGRESS_ID },
+    select: { running: true },
+  });
   if (!row?.running) return false;
   await prisma.importProgress.update({
     where: { id: PROGRESS_ID },
@@ -108,7 +125,10 @@ export async function requestCancelCompetenciaSyncInDb(): Promise<boolean> {
 }
 
 export async function clearCompetenciaSyncRunningStateInDb(): Promise<void> {
-  const row = await prisma.importProgress.findUnique({ where: { id: PROGRESS_ID } });
+  const row = await prisma.importProgress.findUnique({
+    where: { id: PROGRESS_ID },
+    select: { running: true },
+  });
   if (!row) return;
   await prisma.importProgress.update({
     where: { id: PROGRESS_ID },

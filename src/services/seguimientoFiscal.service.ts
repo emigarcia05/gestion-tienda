@@ -8,7 +8,10 @@
  * y el rango de relación objetivo para armar ACCIÓN y RELACIÓN.
  */
 import type { RangoRelacionObjetivoIva } from "@/lib/balIva";
+import { claveVinculoCobro } from "@/lib/claveVinculoCobro";
 import { clavePeriodoEstPorProd, parseClavePeriodoEstPorProd } from "@/lib/estPorProdPeriodo";
+import { compararTexto } from "@/lib/finAnaMcColumnas";
+import { redondear2 } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { seguimientoFiscalParamsSchema } from "@/lib/validations/seguimientoFiscal";
 import {
@@ -47,25 +50,13 @@ export interface SeguimientoFiscalData {
   filtros: { periodo: string };
 }
 
-function compararTexto(a: string, b: string): number {
-  return a.localeCompare(b, "es", { sensitivity: "base", numeric: true });
-}
-
-function claveVinculo(pagoId: string, entidadId: string | null, sucursalId: string): string {
-  return `${pagoId}|${entidadId ?? ""}|${sucursalId}`;
-}
-
 function claveVinculoCaja(
   pagoId: string,
   entidadId: string | null,
   sucursalId: string,
   cajaId: string
 ): string {
-  return `${claveVinculo(pagoId, entidadId, sucursalId)}|${cajaId}`;
-}
-
-function redondear2(n: number): number {
-  return Math.round(n * 100) / 100;
+  return `${claveVinculoCobro(pagoId, entidadId, sucursalId)}|${cajaId}`;
 }
 
 function fechaMinima(a: Date | null, b: Date | null): Date | null {
@@ -135,7 +126,7 @@ export async function listarSeguimientoFiscalData(raw: {
   const titularPorCaja = new Map<string, string | null>();
   for (const v of vinculos) {
     const nombre = v.titular ? v.titular.nombre.toLocaleUpperCase("es-AR") : null;
-    const trio = claveVinculo(v.pagoId, v.entidadId, v.sucursalId);
+    const trio = claveVinculoCobro(v.pagoId, v.entidadId, v.sucursalId);
     if (!titularPorTrio.has(trio)) titularPorTrio.set(trio, nombre);
     if (!v.cajaDestinoId) continue;
     const porCaja = claveVinculoCaja(v.pagoId, v.entidadId, v.sucursalId, v.cajaDestinoId);
@@ -171,7 +162,7 @@ export async function listarSeguimientoFiscalData(raw: {
 
   for (const m of movimientos) {
     if (!m.pagoId) continue;
-    const trio = claveVinculo(m.pagoId, m.entidadId, m.sucursalId);
+    const trio = claveVinculoCobro(m.pagoId, m.entidadId, m.sucursalId);
     const porCaja = m.cajaId
       ? titularPorCaja.get(claveVinculoCaja(m.pagoId, m.entidadId, m.sucursalId, m.cajaId))
       : undefined;

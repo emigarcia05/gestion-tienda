@@ -5,6 +5,7 @@
  */
 
 import { esFacturaTipo, esFacturaTipoNotaCredito } from "@/lib/factura";
+import { redondear2 } from "@/lib/format";
 import { esSucursalCorporativo } from "@/lib/sucursalCorporativo";
 import { prismaDateOnlyFromIsoYmd } from "@/lib/fechaArgentina";
 import { prisma } from "@/lib/prisma";
@@ -23,10 +24,6 @@ export const TIPOS_VENTA = [
 export interface SucursalGeneraBalanceOption {
   id: string;
   nombre: string;
-}
-
-function redondear2(n: number): number {
-  return Math.round(n * 100) / 100;
 }
 
 function clavePeriodo(mes: number, anio: number): string {

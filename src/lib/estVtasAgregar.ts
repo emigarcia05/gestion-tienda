@@ -10,7 +10,11 @@ import type {
   EstVtasVentaItem,
 } from "@/lib/estVtasTypes";
 import { esEstVtasEjeY, esEstVtasModoPesos } from "@/lib/estVtasTypes";
-import { parseClavePeriodoEstPorProd } from "@/lib/estPorProdPeriodo";
+import {
+  ETIQUETAS_DIA_SEM_EST,
+  etiquetaMesCortoEstPorProd,
+  parseClavePeriodoEstPorProd,
+} from "@/lib/estPorProdPeriodo";
 
 function factorMedida(prod: EstVtasProductoItem, modo: EstVtasModoMedida): number {
   if (modo === "suma") return prod.factorLitros ?? 0;
@@ -112,14 +116,14 @@ export function aplicarFiltrosDimension(
   );
 }
 
-function nombreSucursal(
+export function nombreSucursal(
   sucursalId: string,
   nombrePorId: Map<string, string>
 ): string {
   return nombrePorId.get(sucursalId) ?? sucursalId;
 }
 
-function mapaNombreSucursal(
+export function mapaNombreSucursal(
   sucursales: readonly { id: string; nombre: string }[] | undefined
 ): Map<string, string> {
   return new Map((sucursales ?? []).map((s) => [s.id, s.nombre.trim() || s.id] as const));
@@ -150,7 +154,7 @@ function hijosDesgloseTiempo(
     );
 }
 
-function resolverPeriodo(params: {
+export function resolverPeriodo(params: {
   anios?: readonly number[];
   meses?: readonly number[];
   fechaClave?: string;
@@ -360,23 +364,6 @@ export function agregarUnidadesPorDobleDimension(params: {
   );
 }
 
-const ETIQUETAS_DIA_SEM_UN = ["LUN", "MAR", "MIE", "JUE", "VIE", "SAB", "DOM"] as const;
-const ETIQUETAS_MES_UN = [
-  "",
-  "ENE",
-  "FEB",
-  "MAR",
-  "ABR",
-  "MAY",
-  "JUN",
-  "JUL",
-  "AGO",
-  "SEP",
-  "OCT",
-  "NOV",
-  "DIC",
-] as const;
-
 export type EjeTiempoUnidades = "diaSem" | "diaMes" | "meses";
 
 export type BarraUnidadesTiempo = {
@@ -508,7 +495,7 @@ export function agregarUnidadesPorMesAnio(params: {
 
   return params.periodos.map((periodo) => {
     const clave = periodo.anio * 12 + periodo.mes;
-    const mes = ETIQUETAS_MES_UN[periodo.mes] ?? String(periodo.mes);
+    const mes = etiquetaMesCortoEstPorProd(periodo.mes);
     const partes = params.desglose ? hijosDesgloseTiempo(hijos.get(clave)) : undefined;
     return {
       clave,
@@ -599,12 +586,12 @@ export function agregarUnidadesPorEjeTiempo(
   }
 
   if (params.eje === "diaSem") {
-    return ETIQUETAS_DIA_SEM_UN.map((etiqueta, i) => barra(i + 1, etiqueta, false));
+    return ETIQUETAS_DIA_SEM_EST.map((etiqueta, i) => barra(i + 1, etiqueta, false));
   }
   if (params.eje === "diaMes") {
     return claves.map((dia) => barra(dia, String(dia), false));
   }
-  return claves.map((mes) => barra(mes, ETIQUETAS_MES_UN[mes] ?? String(mes), params.mesMarca === mes));
+  return claves.map((mes) => barra(mes, etiquetaMesCortoEstPorProd(mes), params.mesMarca === mes));
 }
 
 /**

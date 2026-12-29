@@ -13,6 +13,7 @@ import {
   isoYmdFromPrismaDateOnly,
   prismaDateOnlyFromIsoYmd,
 } from "@/lib/fechaArgentina";
+import { redondear2 } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { listarEstProyFeriados } from "@/services/estProyFeriado.service";
 import { listarVentasEstVtas } from "@/services/estVtas.service";
@@ -23,17 +24,10 @@ import {
   mapaSucursalIdPorCodigo,
   SELECT_SUCURSAL_VENTA,
   sucursalIdDeVenta,
+  TIPOS_VENTA,
   VENTAS_MENSUALES_DESDE_ISO,
 } from "@/services/ventasMensuales.service";
 import type { ServiceResult } from "@/types/service.types";
-
-/** Misma canasta que las ventas del balance: factura y NC, fiscal y no fiscal. */
-const TIPOS_VENTA = [
-  "factura_fiscal",
-  "factura_no_fiscal",
-  "nota_credito_fiscal",
-  "nota_credito_no_fiscal",
-] as const;
 
 const TIPOS_VENTA_SALDO = ["factura_fiscal", "factura_no_fiscal"] as const;
 
@@ -183,10 +177,6 @@ export interface TableroVentasDatos {
 export interface TableroPendienteLinea {
   id: string;
   etiqueta: string;
-}
-
-function redondear2(n: number): number {
-  return Math.round(n * 100) / 100;
 }
 
 function comparacionIgual(): ComparacionVentas {

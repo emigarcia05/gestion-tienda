@@ -3,9 +3,10 @@
  * Auditoría rápida: modelos Prisma vs referencias prisma.<camelCase> en src/.
  * Uso: node scripts/audit-schema-usage.mjs
  */
-import { readFileSync, readdirSync, statSync } from "fs";
+import { readFileSync } from "fs";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
+import { walkSrcTs } from "./auditWalkSrc.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const schemaPath = join(root, "prisma", "schema.prisma");
@@ -14,16 +15,7 @@ const srcDir = join(root, "src");
 const schema = readFileSync(schemaPath, "utf8");
 const models = [...schema.matchAll(/^model (\w+)/gm)].map((m) => m[1]);
 
-function walk(dir, acc = []) {
-  for (const name of readdirSync(dir)) {
-    const p = join(dir, name);
-    if (statSync(p).isDirectory()) walk(p, acc);
-    else if (/\.(ts|tsx)$/.test(name)) acc.push(p);
-  }
-  return acc;
-}
-
-const files = walk(srcDir);
+const files = walkSrcTs(srcDir);
 const corpus = files.map((f) => readFileSync(f, "utf8")).join("\n");
 
 const prismaClient = models.map((m) => {

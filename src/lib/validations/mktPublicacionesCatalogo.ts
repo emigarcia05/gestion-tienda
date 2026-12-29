@@ -1,11 +1,12 @@
 import { z } from "zod";
-import { prismaCuidSchema } from "@/lib/validations/common";
+import { nombreIngresaMax200Schema, prismaCuidSchema } from "@/lib/validations/common";
 
-const nombreMktCatalogoSchema = z
+export const nombreMktCatalogoSchema = nombreIngresaMax200Schema;
+
+export const descripcionMktSchema = z
   .string()
   .trim()
-  .min(1, "Ingresá un nombre.")
-  .max(200, "El nombre es demasiado largo.");
+  .max(10000, "La descripción es demasiado larga.");
 
 export const crearMktCatalogoNombreSchema = z.object({
   nombre: nombreMktCatalogoSchema,

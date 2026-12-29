@@ -3,6 +3,8 @@
  * Pagos (`monto_aplicado`) se aplican FIFO a las cuotas 1→4.
  */
 
+import { redondear2 } from "@/lib/format";
+
 /** 0 = vence el mismo día del comprobante (vencido desde el día siguiente). */
 export const PLAZOS_PAGO_DIAS_PERMITIDOS = [0, 30, 60, 90, 120, 150] as const;
 export const PLAZOS_PAGO_DIAS_PERMITIDOS_LABEL = "0, 30, 60, 90, 120 o 150";
@@ -23,10 +25,6 @@ export type CuotaVencimiento = {
   saldoCuota: number;
 };
 
-function round2(n: number): number {
-  return Math.round(n * 100) / 100;
-}
-
 /** Plazos efectivos no nulos en orden (1.º default 30 si falta). */
 export function resolverPlazosEfectivos(
   override: PlanPlazosPago | null | undefined,
@@ -44,15 +42,15 @@ export function resolverPlazosEfectivos(
 
 export function montosCuotasIguales(total: number, n: number): number[] {
   if (n < 1) return [];
-  if (n === 1) return [round2(total)];
-  const base = round2(total / n);
+  if (n === 1) return [redondear2(total)];
+  const base = redondear2(total / n);
   const montos: number[] = [];
   let acum = 0;
   for (let i = 0; i < n - 1; i++) {
     montos.push(base);
-    acum = round2(acum + base);
+    acum = redondear2(acum + base);
   }
-  montos.push(round2(total - acum));
+  montos.push(redondear2(total - acum));
   return montos;
 }
 
@@ -82,14 +80,14 @@ export function expandirCuotasComprobante(params: {
 }): CuotaVencimiento[] {
   const plazos = resolverPlazosEfectivos(params.override, params.proveedor);
   const montos = montosCuotasIguales(params.total, plazos.length);
-  let restoPago = round2(Math.max(0, params.montoAplicado));
+  let restoPago = redondear2(Math.max(0, params.montoAplicado));
   const cuotas: CuotaVencimiento[] = [];
 
   for (let i = 0; i < plazos.length; i++) {
     const montoCuota = montos[i] ?? 0;
-    const aplicado = round2(Math.min(montoCuota, Math.max(0, restoPago)));
-    restoPago = round2(restoPago - aplicado);
-    const saldoCuota = round2(montoCuota - aplicado);
+    const aplicado = redondear2(Math.min(montoCuota, Math.max(0, restoPago)));
+    restoPago = redondear2(restoPago - aplicado);
+    const saldoCuota = redondear2(montoCuota - aplicado);
     const nro = i + 1;
     const dias = plazos[i]!;
     cuotas.push({
@@ -118,10 +116,6 @@ export type ResumenVencimientosCompras = {
   venc90: number;
   venc120: number;
 };
-
-function round2Resumen(n: number): number {
-  return Math.round(n * 100) / 100;
-}
 
 /**
  * Saldo pendiente de cuotas (FIFO) en horizontes desde hoy (AR).
@@ -161,13 +155,13 @@ export function resumirSaldosVencimientosCompras(
     for (const c of cuotas) {
       const saldo = c.saldoCuota;
       if (!(saldo > 0)) continue;
-      acc.total = round2Resumen(acc.total + saldo);
+      acc.total = redondear2(acc.total + saldo);
       const fv = c.fechaVencIso.slice(0, 10);
-      if (fv <= lim15) acc.venc15 = round2Resumen(acc.venc15 + saldo);
-      else if (fv <= lim30) acc.venc30 = round2Resumen(acc.venc30 + saldo);
-      else if (fv <= lim60) acc.venc60 = round2Resumen(acc.venc60 + saldo);
-      else if (fv <= lim90) acc.venc90 = round2Resumen(acc.venc90 + saldo);
-      else acc.venc120 = round2Resumen(acc.venc120 + saldo);
+      if (fv <= lim15) acc.venc15 = redondear2(acc.venc15 + saldo);
+      else if (fv <= lim30) acc.venc30 = redondear2(acc.venc30 + saldo);
+      else if (fv <= lim60) acc.venc60 = redondear2(acc.venc60 + saldo);
+      else if (fv <= lim90) acc.venc90 = redondear2(acc.venc90 + saldo);
+      else acc.venc120 = redondear2(acc.venc120 + saldo);
     }
   }
   return acc;

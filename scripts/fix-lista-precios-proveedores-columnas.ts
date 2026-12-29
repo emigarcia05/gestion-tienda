@@ -7,25 +7,8 @@
  *
  * Requiere DATABASE_URL en .env.
  */
-import { existsSync, readFileSync } from "fs";
-import { join } from "path";
+import { loadEnv } from "./loadEnv";
 
-function loadEnv() {
-  const root = process.cwd();
-  for (const name of [".env", ".env.local"]) {
-    const envPath = join(root, name);
-    if (existsSync(envPath)) {
-      const env = readFileSync(envPath, "utf-8");
-      for (const line of env.split(/\r?\n/)) {
-        const trimmed = line.trim();
-        if (!trimmed || trimmed.startsWith("#")) continue;
-        const m = trimmed.match(/^([^=]+)=(.*)$/);
-        if (m) process.env[m[1].trim()] = m[2].trim().replace(/^["']|["']$/g, "");
-      }
-      return;
-    }
-  }
-}
 loadEnv();
 
 // Mapeo: DESC. PROD. -> dto_producto, DESC. CANT. -> dto_cantidad, CX. APROX TRANSPORTE -> cx_aprox_transporte

@@ -15,11 +15,9 @@ import {
 import AppModal from "@/components/shared/AppModal";
 import { CELDA_NUMERO_CENTRO_CLASS } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
+import { redondearCantidadUnDecimal } from "@/lib/cantidadUnDecimal";
 import { fmtCantidad, fmtCelda } from "@/lib/format";
-import {
-  redondearPromVtaUnDecimal,
-  sucursalPedidoAFabricaTieneDeposito,
-} from "@/lib/pedidoAFabricaPromVta";
+import { sucursalPedidoAFabricaTieneDeposito } from "@/lib/pedidoAFabricaPromVta";
 import type {
   ProductoPedidoAFabricaItem,
   SucursalPedidoAFabrica,
@@ -92,7 +90,7 @@ export default function DetalleSucursalesPedidoAFabricaModal({
       .filter((v): v is number => v != null && !Number.isNaN(v));
     const totalPromVtaPorDia =
       promsValidos.length > 0
-        ? redondearPromVtaUnDecimal(promsValidos.reduce((acc, n) => acc + n, 0))
+        ? redondearCantidadUnDecimal(promsValidos.reduce((acc, n) => acc + n, 0))
         : null;
     const stocksValidos = filasCalc
       .map((f) => f.stockActual)

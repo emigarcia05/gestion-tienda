@@ -39,6 +39,7 @@ import {
   type SucursalPiePdf,
 } from "@/lib/facturaComprobantePdfRedes";
 import type { LineaFormaPagoPdf } from "@/lib/facturaFormasPagoPdf";
+import { uint8ArrayDesdeSalidaPdf } from "@/lib/pdfOutput";
 
 const MARGIN = 14;
 /** Recuadro de contacto (Instagram / WhatsApp / sucursal), en mm. */
@@ -959,9 +960,7 @@ export function generarPdfFacturaComprobante(
   }
 
   const buf = doc.output("arraybuffer");
-  return new Uint8Array(
-    buf instanceof ArrayBuffer ? buf : (buf as unknown as ArrayBuffer)
-  );
+  return uint8ArrayDesdeSalidaPdf(buf);
 }
 
 function dibujarDiscriminacionIva(

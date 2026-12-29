@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ANIO_BALANCE_MAX, ANIO_BALANCE_MIN } from "@/lib/balancePeriodo";
 import { globalSucursalIdSchema, prismaCuidSchema } from "@/lib/validations/common";
 
 const IVA_POR_GASTO_MAX_KEYS = 500;
@@ -6,7 +7,7 @@ const IVA_POR_GASTO_MAX_KEYS = 500;
 /** Periodo calendario para Balance · Gastos y acciones relacionadas (`bal_gasto_mensual`). */
 export const mesAnioQuerySchema = z.object({
   mes: z.coerce.number().int().min(1).max(12),
-  anio: z.coerce.number().int().min(2026).max(2046),
+  anio: z.coerce.number().int().min(ANIO_BALANCE_MIN).max(ANIO_BALANCE_MAX),
 });
 
 export const cargarImputacionesMesParamsSchema = mesAnioQuerySchema
@@ -43,7 +44,7 @@ export const eliminarFinBalGastoMensualSchema = z.object({
 export const obtenerMontoMesAnteriorSchema = z.object({
   gastoFinalId: prismaCuidSchema,
   mes: z.coerce.number().int().min(1).max(12),
-  anio: z.coerce.number().int().min(2026).max(2046),
+  anio: z.coerce.number().int().min(ANIO_BALANCE_MIN).max(ANIO_BALANCE_MAX),
 });
 
 export const listarGastosFinalesNoMensualesParamsSchema = mesAnioQuerySchema;
@@ -80,14 +81,14 @@ export const serieHistorialFilaBalanceSchema = z.object({
   filaConceptoId: filaConceptoHistorialBalanceEnum,
   columna: columnaSerieHistorialFilaSchema,
   mesFin: z.coerce.number().int().min(1).max(12),
-  anioFin: z.coerce.number().int().min(2026).max(2046),
+  anioFin: z.coerce.number().int().min(ANIO_BALANCE_MIN).max(ANIO_BALANCE_MAX),
   cantidadMeses: z.coerce.number().int().min(1).max(60).optional().default(12),
 });
 
 /** Desglose de ventas de un mes (barra del historial de Ventas). */
 export const detalleVentasBalanceMensualSchema = z.object({
   mes: z.coerce.number().int().min(1).max(12),
-  anio: z.coerce.number().int().min(2026).max(2046),
+  anio: z.coerce.number().int().min(ANIO_BALANCE_MIN).max(ANIO_BALANCE_MAX),
   columna: columnaSerieHistorialFilaSchema,
 });
 
@@ -97,7 +98,7 @@ export const crearImputacionGastoUnicoBalanceSchema = z
     /** Sucursal de imputación (obligatoria en alta desde Balance · Gastos eventual). */
     sucursalId: globalSucursalIdSchema,
     mes: z.coerce.number().int().min(1).max(12),
-    anio: z.coerce.number().int().min(2026).max(2046),
+    anio: z.coerce.number().int().min(ANIO_BALANCE_MIN).max(ANIO_BALANCE_MAX),
     monto: z.coerce.number().int().min(1, "El monto es obligatorio."),
     pagado: z.coerce.number().int().min(0).optional().default(0),
     /** ISO `YYYY-MM-DD`, obligatorio y acotado al período seleccionado. */

@@ -1,9 +1,8 @@
 import { z } from "zod";
+import { fechaIsoIngresaSchema } from "@/lib/validations/balLibroIvaIibb";
 import { prismaCuidSchema } from "@/lib/validations/common";
 
-const fechaIsoSchema = z
-  .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, "Ingresá la fecha.");
+const fechaIsoSchema = fechaIsoIngresaSchema;
 
 const nombreSchema = z
   .string()

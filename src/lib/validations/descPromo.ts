@@ -10,6 +10,7 @@ import { cantidadUnDecimalPositivaSchema } from "@/lib/cantidadUnDecimal";
 import { parseIsoYmdParts } from "@/lib/fechaArgentina";
 import {
   listaPreciosCodTiendaSchema,
+  nombreIngresaMax120Schema,
   prismaCuidOrUuidSchema,
   prismaIdOptionalNullableSchema,
 } from "@/lib/validations/common";
@@ -41,11 +42,7 @@ const loteDescPromoSchema = z
     }
   });
 
-const nombreDescPromoSchema = z
-  .string()
-  .trim()
-  .min(1, "Ingresá un nombre.")
-  .max(120, "El nombre es demasiado largo.");
+const nombreDescPromoSchema = nombreIngresaMax120Schema;
 
 const descuentoDescPromoSchema = z
   .number()

@@ -39,6 +39,16 @@ export function importProgressIdleState(): ImportProgressState {
 export async function getImportProgressFromDb(): Promise<ImportProgressState> {
   const row = await prisma.importProgress.findUnique({
     where: { id: IMPORT_PROGRESS_ID },
+    select: {
+      running: true,
+      processed: true,
+      total: true,
+      error: true,
+      resultCreados: true,
+      resultActualizados: true,
+      resultEliminados: true,
+      resultErrores: true,
+    },
   });
   if (!row) {
     return importProgressIdleState();

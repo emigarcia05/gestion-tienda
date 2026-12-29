@@ -415,7 +415,7 @@ export const ADM_PILLARS: AdmPillarDef[] = [
   },
 ];
 
-function collectGroupScreens(group: AdmGroupDef): AdmScreenDef[] {
+export function collectGroupScreens(group: AdmGroupDef): AdmScreenDef[] {
   const fromScreens = group.screens ?? [];
   const fromGroups = (group.groups ?? []).flatMap(collectGroupScreens);
   return [...fromScreens, ...fromGroups];

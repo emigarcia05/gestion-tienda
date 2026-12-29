@@ -3,6 +3,8 @@
  * (`fin_ana_mc_cat`). En Gestionar Cat. M.C. el usuario edita el M.C BRUTO C/ IVA
  * equivalente; al guardar se traduce de nuevo a marcación.
  */
+import { normalizarTextoMayusculasEsAr } from "@/lib/textoMayusculas";
+
 export type FinAnaMcCategoriaItem = {
   id: string;
   categoria: string;
@@ -92,7 +94,7 @@ export function resolverCategoriaMcPorPct(
 }
 
 export function normalizarNombreCategoriaMc(nombre: string): string {
-  return nombre.trim().replace(/\s+/g, " ").toLocaleUpperCase("es-AR");
+  return normalizarTextoMayusculasEsAr(nombre);
 }
 
 /** Fila editable en el modal Gestionar Cat. M.C. */

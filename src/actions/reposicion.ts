@@ -132,7 +132,7 @@ export async function getProductosReposicionSelector(
 }
 
 const upsertReglaSchema = z.object({
-  sucursalCodigo: z.enum(["guaymallen", "maipu"]),
+  sucursalCodigo: sucursalReposicionSchema,
   codTienda: z.string().min(1, "Código tienda requerido"),
   formaPedir: reposicionFormaPedidoVendedorSchema,
   puntoReposicion: z.number().int().min(0, "Punto reposición inválido"),

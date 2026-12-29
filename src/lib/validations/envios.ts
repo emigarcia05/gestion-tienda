@@ -11,7 +11,9 @@ import {
   normalizarNombreCliente,
   properTextoEnvio,
 } from "@/lib/envios";
+import { parseIsoYmdParts } from "@/lib/fechaArgentina";
 import {
+  fechaIsoYmdSchema,
   prismaCuidSchema,
   prismaIdOptionalNullableSchema,
   globalSucursalIdSchema,
@@ -275,14 +277,10 @@ function refinePersonasEnvio(
   }
 }
 
-const isoYmdSchema = z
-  .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha inválida (use YYYY-MM-DD).")
-  .refine((s) => {
-    const [y, m, d] = s.split("-").map(Number);
-    const dt = new Date(Date.UTC(y, m - 1, d));
-    return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
-  }, "Fecha de calendario inválida.");
+const isoYmdSchema = fechaIsoYmdSchema.refine(
+  (s) => parseIsoYmdParts(s) != null,
+  "Fecha de calendario inválida."
+);
 
 const horaEnvioSchema = z.enum(ENVIOS_HORA_VALUES, "Seleccioná un horario válido.");
 

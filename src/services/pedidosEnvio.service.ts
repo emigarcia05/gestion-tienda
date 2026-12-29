@@ -337,15 +337,7 @@ export async function upsertPedidoMercaderiaUrgenteItem(params: {
     const sucursalId = await getSucursalIdByCodigo(sucursal);
     const item = await prisma.listaPrecioProveedor.findUnique({
       where: { codExt: listaPrecioProveedorId },
-      select: {
-        idProveedor: true,
-        codExt: true,
-        codProdProveedor: true,
-        descripcionProveedor: true,
-        prodTienda: {
-          select: { codTienda: true, descripcionTienda: true },
-        },
-      },
+      select: { codExt: true },
     });
 
     if (!item) return { ok: false, error: "Producto no encontrado." };
@@ -610,7 +602,6 @@ export async function getPedidoTintometricoItems(filtro?: {
     orderBy: [{ id: "desc" }],
     select: {
       id: true,
-      sucursalId: true,
       sucursal: { select: { codigo: true } },
       tintometricoProveedor: true,
       tintometrioCantPedir: true,
@@ -755,15 +746,6 @@ function stockTiendaParaSucursalCodigo(
   return getStockSucursalPrincipal(codTienda, codigoSucursal, stockMaps);
 }
 
-function proveedorEtiquetaDesdeRow(p: {
-  prefijo: string | null;
-  nombre: string | null;
-}): string {
-  const pref = (p.prefijo ?? "").trim();
-  const nom = (p.nombre ?? "").trim();
-  return pref.length > 0 ? `[${pref}] ${nom}`.trim().toUpperCase() : nom.toUpperCase();
-}
-
 /**
  * Convierte `reposicion_cant_conf` a unidades a pedir.
  * POR_BULTO: `cantConf` es cantidad de bultos; se multiplica por unidades de `prod_lista.bulto`.
@@ -846,7 +828,7 @@ export type LpRowPick = {
   idProveedor: string;
   descripcionProveedor: string;
   codProdProveedor?: string | null;
-  codTiendaVinculo: string | null;
+  codTiendaVinculo?: string | null;
   prodTienda?: { codTienda: string } | null;
   proveedor: { prefijo: string | null; nombre: string | null };
 };
@@ -900,9 +882,7 @@ export async function getItemsTablaEnviarPedido(params: {
     where: whereMerc2,
     orderBy: [{ sucursalId: "asc" }, { tipoDePedido: "asc" }, { id: "asc" }],
     select: {
-      id: true,
       tipoDePedido: true,
-      sucursalId: true,
       urgenteCodExt: true,
       urgenteCantPedir: true,
       tintometricoDescripcion: true,
@@ -912,7 +892,6 @@ export async function getItemsTablaEnviarPedido(params: {
       reposicionPuntoPedido: true,
       reposicionCantConf: true,
       reposicionOmitirPedido: true,
-      reposicionCantPedir: true,
       reposicionCodTienda: true,
       sucursal: { select: { codigo: true, nombre: true } },
     },
@@ -975,10 +954,7 @@ export async function getItemsTablaEnviarPedido(params: {
           select: {
             codExt: true,
             idProveedor: true,
-            codProdProveedor: true,
             descripcionProveedor: true,
-            codTiendaVinculo: true,
-            prodTienda: { select: { codTienda: true } },
             proveedor: { select: { prefijo: true, nombre: true } },
           },
           orderBy: [{ idProveedor: "asc" }],
@@ -1061,7 +1037,7 @@ export async function getItemsTablaEnviarPedido(params: {
       const provRow = pickListaPrecioProveedorUrgente(listaLp, pidFiltro);
       if (!provRow) continue;
       idProveedorResuelto = provRow.idProveedor;
-      proveedorEtiqueta = proveedorEtiquetaDesdeRow(provRow.proveedor);
+      proveedorEtiqueta = proveedorEtiquetaPedidoDesdeRow(provRow.proveedor);
       descripcion = (provRow.descripcionProveedor ?? "").trim();
       cantPedir = Math.max(0, Math.floor(Number(r.urgenteCantPedir) || 0));
     } else if (r.tipoDePedido === TIPO_TINTOMETRICO) {
@@ -1074,7 +1050,7 @@ export async function getItemsTablaEnviarPedido(params: {
       const codTiendaExisteEnTienda =
         codTiendaTint.length > 0 && tiendaByCodTienda.has(codTiendaTint);
       idProveedorResuelto = p.id;
-      proveedorEtiqueta = proveedorEtiquetaDesdeRow(p);
+      proveedorEtiqueta = proveedorEtiquetaPedidoDesdeRow(p);
       descripcion = (r.tintometricoDescripcion ?? "").trim();
       cantPedir = Math.max(0, Math.floor(Number(r.tintometrioCantPedir) || 0));
       if (!descripcion && codTiendaExisteEnTienda) {
@@ -1177,7 +1153,6 @@ export async function getItemsYProveedorParaEnviar(
       select: {
         id: true,
         tipoDePedido: true,
-        sucursalId: true,
         urgenteCodExt: true,
         urgenteCantPedir: true,
         tintometricoDescripcion: true,
@@ -1189,7 +1164,6 @@ export async function getItemsYProveedorParaEnviar(
         reposicionPuntoPedido: true,
         reposicionCantConf: true,
         reposicionOmitirPedido: true,
-        reposicionCantPedir: true,
         reposicionCodTienda: true,
         sucursal: { select: { codigo: true } },
       },

@@ -10,6 +10,7 @@ import {
 } from "@/lib/factura";
 import { cantidadUnDecimalPositivaSchema } from "@/lib/cantidadUnDecimal";
 import { codColorSchema } from "@/lib/codColorTintometrico";
+import { parseIsoYmdParts } from "@/lib/fechaArgentina";
 import {
   listaPreciosCodTiendaSchema,
   montoPesoEnteroCentsSchema,
@@ -29,11 +30,7 @@ export const listarCatalogoCobroFacturaSchema = z.object({
 const isoYmdSchema = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha inválida.")
-  .refine((s) => {
-    const [y, m, d] = s.split("-").map(Number);
-    const dt = new Date(Date.UTC(y, m - 1, d));
-    return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
-  }, "Fecha de calendario inválida.");
+  .refine((s) => parseIsoYmdParts(s) != null, "Fecha de calendario inválida.");
 
 /**
  * Búsqueda typeahead de productos para Factura · Crear.

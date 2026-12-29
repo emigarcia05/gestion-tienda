@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { prismaCuidOrUuidSchema } from "@/lib/validations/common";
+import { nombreIngresaMax120Schema, prismaCuidOrUuidSchema } from "@/lib/validations/common";
 
 const TIPOS_CAJA_CODIGO = [
   "BANCO",
@@ -15,11 +15,7 @@ const codigoTipoCajaSchema = z
   .transform((v) => v.toLocaleUpperCase("es-AR").replace(/\s+/g, "_"))
   .pipe(z.enum(TIPOS_CAJA_CODIGO, "Código inválido. Debe coincidir con un TipoCajaTesoreria."));
 
-const nombreTipoCajaSchema = z
-  .string()
-  .trim()
-  .min(1, "Ingresá un nombre.")
-  .max(120, "El nombre es demasiado largo.");
+const nombreTipoCajaSchema = nombreIngresaMax120Schema;
 
 const ordenTipoCajaSchema = z.coerce
   .number()

@@ -10,7 +10,20 @@ export async function getProductosVinculadosPorItemTienda(codTienda: string): Pr
   try {
     const rows = await prisma.listaPrecioProveedor.findMany({
       where: { codTiendaVinculo: codTienda },
-      include: { proveedor: true },
+      select: {
+        codExt: true,
+        codProdProveedor: true,
+        descripcionProveedor: true,
+        pxListaProveedor: true,
+        pxVtaSugerido: true,
+        dtoRubro: true,
+        dtoCantidad: true,
+        cxTransporte: true,
+        pxCompraFinalSinIva: true,
+        createdAt: true,
+        updatedAt: true,
+        proveedor: { select: { id: true, nombre: true, prefijo: true } },
+      },
       orderBy: { codExt: "asc" },
     });
     const data: ProductoCompleto[] = rows.map((r) => ({

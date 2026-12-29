@@ -5,6 +5,8 @@
  */
 import { jsPDF } from "jspdf";
 import { formatDdMmHhMmArgentina } from "@/lib/fechaArgentina";
+import { redondear2 } from "@/lib/format";
+import { uint8ArrayDesdeSalidaPdf } from "@/lib/pdfOutput";
 
 export interface AumentoImportListaPdfItem {
   marca: string;
@@ -48,7 +50,7 @@ function fmtAumento(pct: number): string {
 
 function promedio(items: readonly { aumentoPct: number }[]): number {
   const suma = items.reduce((acc, item) => acc + item.aumentoPct, 0);
-  return Math.round((suma / items.length) * 100) / 100;
+  return redondear2(suma / items.length);
 }
 
 export function generarPdfResumenAumentosImport(resumen: ResumenAumentosImportListaPdf): Uint8Array {
@@ -237,5 +239,5 @@ export function generarPdfResumenAumentosImport(resumen: ResumenAumentosImportLi
   }
 
   const buf = doc.output("arraybuffer");
-  return new Uint8Array(buf instanceof ArrayBuffer ? buf : (buf as unknown as ArrayBuffer));
+  return uint8ArrayDesdeSalidaPdf(buf);
 }

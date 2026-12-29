@@ -3,13 +3,10 @@ import {
   type FinAnaMcCategoriaItem,
 } from "@/lib/finAnaMcCategorias";
 import type { ListaPrecioPxListasColumna } from "@/lib/pxListasPrecios";
+import { normalizarTextoMayusculasEsAr } from "@/lib/textoMayusculas";
 
 /** Nombre canónico de la lista DUX usada para CATEGORÍA MARGEN. */
 export const NOMBRE_LISTA_GENERAL_PX_LISTAS = "1 - GENERAL";
-
-function normalizarNombreLista(nombre: string): string {
-  return nombre.trim().replace(/\s+/g, " ").toLocaleUpperCase("es-AR");
-}
 
 /**
  * Resuelve el `idLista` de **1 - GENERAL** (match exacto normalizado;
@@ -19,12 +16,12 @@ export function encontrarIdListaGeneralPxListas(
   listas: ListaPrecioPxListasColumna[]
 ): number | null {
   const exact = listas.find(
-    (l) => normalizarNombreLista(l.nombreLista) === NOMBRE_LISTA_GENERAL_PX_LISTAS
+    (l) => normalizarTextoMayusculasEsAr(l.nombreLista) === NOMBRE_LISTA_GENERAL_PX_LISTAS
   );
   if (exact) return exact.idLista;
 
   const fuzzy = listas.find((l) =>
-    /\bGENERAL\b/i.test(normalizarNombreLista(l.nombreLista))
+    /\bGENERAL\b/i.test(normalizarTextoMayusculasEsAr(l.nombreLista))
   );
   return fuzzy?.idLista ?? null;
 }

@@ -1,15 +1,8 @@
 import { z } from "zod";
 import { prismaCuidSchema } from "@/lib/validations/common";
+import { porcentajeListaPreciosSchema } from "@/lib/validations/listaPrecios";
 
-function tieneMaxDosDecimales(n: number): boolean {
-  return Math.abs(n * 100 - Math.round(n * 100)) < 1e-6;
-}
-
-const porcentajeFinAnaCosFinaSchema = z
-  .number()
-  .min(0)
-  .max(100)
-  .refine(tieneMaxDosDecimales, "El porcentaje admite hasta 2 decimales.");
+const porcentajeFinAnaCosFinaSchema = porcentajeListaPreciosSchema;
 
 export const actualizarFinAnaCosFinaCamposSchema = z
   .object({

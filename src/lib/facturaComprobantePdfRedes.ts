@@ -1,6 +1,7 @@
 /** Pie de redes del PDF de comprobante. Instagram es único; WhatsApp sale de `sucursales.whatsapp`. */
 
 import logoWhatsapp from "../../fuentes_logos/Logo Whatsapp.png";
+import type { QrCodeApi } from "@/lib/facturaComprobanteQr";
 
 export const INSTAGRAM_COMPROBANTE = "tiendacolor.pinturerias";
 export const INSTAGRAM_COMPROBANTE_URL = "https://www.instagram.com/tiendacolor.pinturerias";
@@ -78,13 +79,6 @@ export function urlWhatsappPdf(raw: string | null | undefined): string | null {
   if (!digitos.startsWith("54")) digitos = `549${digitos}`;
   return `https://wa.me/${digitos}`;
 }
-
-type QrCodeApi = {
-  toDataURL: (
-    text: string,
-    options: { errorCorrectionLevel: "M"; margin: number; width: number }
-  ) => Promise<string>;
-};
 
 async function dataUrlQr(texto: string): Promise<string> {
   const cargado = (await import("qrcode")) as QrCodeApi & { default?: QrCodeApi };

@@ -5,8 +5,8 @@ import { prisma } from "@/lib/prisma";
 import { filtroTexto } from "@/lib/busqueda";
 import { getRol } from "@/lib/sesion";
 import { PERMISOS, puede } from "@/lib/permisos";
-import { z } from "zod";
 import { PAGE_SIZE } from "@/lib/pagination";
+import { sucursalPorDefectoSchema } from "@/lib/validations/globalPersonal";
 import { getControlStockParamsSchema } from "@/lib/validations/stock";
 import { whereProdTiendaStockeable } from "@/services/prodTiendaStock.service";
 import {
@@ -86,7 +86,7 @@ export async function getControlStock(
   if (!sucursal) {
     return emptyControlStock;
   }
-  if (!z.enum(["guaymallen", "maipu"]).safeParse(sucursal).success) {
+  if (!sucursalPorDefectoSchema.safeParse(sucursal).success) {
     return emptyControlStock;
   }
 

@@ -66,3 +66,39 @@ export const listaPreciosCodTiendaSchema = z
   .min(1, "Cód. tienda inválido.")
   .max(200, "Cód. tienda demasiado largo.");
 
+/** Fecha `YYYY-MM-DD` sin validar el día gregoriano. */
+export const fechaIsoYmdSchema = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha inválida (use YYYY-MM-DD).");
+
+/** Nombre recortado, obligatorio, hasta 200 caracteres. */
+export const nombreIngresaMax200Schema = z
+  .string()
+  .trim()
+  .min(1, "Ingresá un nombre.")
+  .max(200, "El nombre es demasiado largo.");
+
+/** Nombre recortado, obligatorio, hasta 120 caracteres. */
+export const nombreIngresaMax120Schema = z
+  .string()
+  .trim()
+  .min(1, "Ingresá un nombre.")
+  .max(120, "El nombre es demasiado largo.");
+
+/** Nombre recortado, obligatorio, hasta 200 caracteres. Mensaje «Ingresá el nombre.» */
+export const nombreIngresaElNombreMax200Schema = z
+  .string()
+  .trim()
+  .min(1, "Ingresá el nombre.")
+  .max(200, "El nombre es demasiado largo.");
+
+/** Vacío = sin URL; si hay texto, debe ser http(s). */
+export const urlHttpOpcionalSchema = z
+  .string()
+  .trim()
+  .max(2048, "La URL es demasiado larga.")
+  .refine(
+    (s) => s === "" || /^https?:\/\//i.test(s),
+    "Ingresá una URL válida (http/https)."
+  );
+

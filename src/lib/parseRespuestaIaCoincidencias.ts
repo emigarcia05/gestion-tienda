@@ -7,7 +7,7 @@
  */
 
 import type { RgbColor } from "@/lib/colorMuestraImagen";
-import { rgbToHex } from "@/lib/colorMuestraImagen";
+import { hexToRgb, rgbToHex } from "@/lib/colorMuestraImagen";
 
 export interface CoincidenciaAlbaPdf {
   nombre: string;
@@ -25,15 +25,6 @@ function normalizarHex(raw: string): string | null {
   const t = raw.trim().replace(/^#/, "");
   if (!/^[0-9A-Fa-f]{6}$/.test(t)) return null;
   return `#${t.toUpperCase()}`;
-}
-
-function hexToRgbLocal(hex: string): RgbColor {
-  const h = hex.replace(/^#/, "");
-  return {
-    r: Number.parseInt(h.slice(0, 2), 16),
-    g: Number.parseInt(h.slice(2, 4), 16),
-    b: Number.parseInt(h.slice(4, 6), 16),
-  };
 }
 
 /** Acepta `(143,144,128)`, `143, 144, 128`, `RGB: (143,144,128)`, etc. */
@@ -150,7 +141,7 @@ export function parseRespuestaIaCoincidencias(
       }
     }
 
-    if (!rgb && hex) rgb = hexToRgbLocal(hex);
+    if (!rgb && hex) rgb = hexToRgb(hex);
     if (!hex && rgb) hex = rgbToHex(rgb);
 
     rows.push({ nombre, codigo, similitud, url, rgb, hex });

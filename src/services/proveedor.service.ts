@@ -273,7 +273,25 @@ async function listarProveedoresInterno(
     prisma.proveedor.findMany({
       where: where ?? undefined,
       orderBy: { nombre: "asc" },
-      include: { _count: { select: { listaPrecios: true } } },
+      select: {
+        id: true,
+        nombre: true,
+        codigoUnico: true,
+        prefijo: true,
+        idProveedorDux: true,
+        whatsapp: true,
+        coeficienteTintometrico: true,
+        plazoPago1Dias: true,
+        plazoPago2Dias: true,
+        plazoPago3Dias: true,
+        plazoPago4Dias: true,
+        tiempoEntregaEnDias: true,
+        proveedorMercaderia: true,
+        esFabrica: true,
+        pedidoUrgente: true,
+        iva: true,
+        _count: { select: { listaPrecios: true } },
+      },
     }),
     prisma.listaPrecioProveedor.groupBy({
       by: ["idProveedor"],
@@ -391,6 +409,7 @@ export async function createProveedor(
       pedidoUrgente: input.esFabrica ? false : input.pedidoUrgente,
       iva: input.iva,
     },
+    select: { id: true, codigoUnico: true },
   });
   return { id: proveedor.id, codigoUnico: proveedor.codigoUnico };
 }

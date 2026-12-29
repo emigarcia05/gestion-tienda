@@ -1,11 +1,7 @@
 import { z } from "zod";
-import { prismaCuidOrUuidSchema } from "@/lib/validations/common";
+import { nombreIngresaMax200Schema, prismaCuidOrUuidSchema } from "@/lib/validations/common";
 
-const nombreTesoreriaTitularSchema = z
-  .string()
-  .trim()
-  .min(1, "Ingresá un nombre.")
-  .max(200, "El nombre es demasiado largo.");
+const nombreTesoreriaTitularSchema = nombreIngresaMax200Schema;
 
 export const crearTesoreriaTitularSchema = z.object({
   nombre: nombreTesoreriaTitularSchema,

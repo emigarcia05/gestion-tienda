@@ -4,6 +4,7 @@
  * El cuerpo de esa especificación fija la URL. El ejemplo del pie todavía muestra afip.gob.ar.
  */
 
+import { soloDigitos } from "@/lib/envios";
 import { roundArs2 } from "@/lib/facturaFiscal";
 
 /** URL normativa del cuerpo de la especificación vigente. */
@@ -22,10 +23,6 @@ export type QrComprobanteFiscalInput = {
   receptorDocNro: string;
   cae: string;
 };
-
-function soloDigitos(raw: string): string {
-  return raw.replace(/\D/g, "");
-}
 
 function importeJson(n: number): string {
   const v = roundArs2(n);
@@ -85,7 +82,7 @@ export function urlQrComprobanteFiscal(input: QrComprobanteFiscalInput): string 
   return `${ARCA_QR_URL}?p=${base64Ascii(jsonQrComprobanteFiscal(input))}`;
 }
 
-type QrCodeApi = {
+export type QrCodeApi = {
   toDataURL: (
     text: string,
     options: { errorCorrectionLevel: "M"; margin: number; width: number }

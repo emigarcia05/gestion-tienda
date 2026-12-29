@@ -31,6 +31,7 @@ async function main() {
   for (const c of COMPETIDORES) {
     const existente = await prisma.prodCompetencia.findUnique({
       where: { nombre: c.nombre.trim() },
+      select: { id: true },
     });
     if (existente) {
       await prisma.prodCompetencia.update({

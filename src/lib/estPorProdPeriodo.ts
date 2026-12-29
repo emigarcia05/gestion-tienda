@@ -56,6 +56,9 @@ export function etiquetaMesCortoEstPorProd(mes: number): string {
   return MESES_CORTO[mes] ?? String(mes);
 }
 
+/** Lunes → domingo. Eje DÍA SEM de los gráficos de Estadísticas. */
+export const ETIQUETAS_DIA_SEM_EST = ["LUN", "MAR", "MIE", "JUE", "VIE", "SAB", "DOM"] as const;
+
 /** Ej.: `Enero 2026` */
 export function etiquetaPeriodoCortoEstPorProd(mes: number, anio: number): string {
   return `${etiquetaMesEstPorProd(mes)} ${anio}`;

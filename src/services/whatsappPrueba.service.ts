@@ -2,6 +2,7 @@ import "server-only";
 
 import { Prisma, type WhatsappPruebaEstado } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { esErrorUnicoPrisma } from "@/lib/prismaErrorUnico";
 import { enviarTextoWhatsapp } from "@/lib/whatsapp/enviarTexto";
 import { leerWhatsappEnv } from "@/lib/whatsapp/env";
 import {
@@ -30,10 +31,6 @@ const ORDEN_ESTADO: Record<WhatsappPruebaEstado, number> = {
   LEIDO: 4,
   FALLIDO: 5,
 };
-
-function esUnico(e: unknown): boolean {
-  return e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002";
-}
 
 function instanteWhatsapp(unixSegundos: string | number | null | undefined): Date | null {
   if (unixSegundos == null) return null;
@@ -185,7 +182,7 @@ async function guardarEntrante(input: {
       },
     });
   } catch (e) {
-    if (!esUnico(e)) throw e;
+    if (!esErrorUnicoPrisma(e)) throw e;
     if (input.bsuid) {
       await prisma.whatsappPruebaMensaje.updateMany({
         where: { waMessageId: input.waMessageId, bsuid: null },
@@ -221,7 +218,7 @@ export async function enviarTextoWhatsappPrueba(input: {
       },
     });
   } catch (e) {
-    if (esUnico(e)) return envio;
+    if (esErrorUnicoPrisma(e)) return envio;
     console.error("[whatsappPrueba][guardar]", e instanceof Error ? e.name : "error");
     return { success: false, error: "Meta aceptó el mensaje, pero no quedó guardado." };
   }
