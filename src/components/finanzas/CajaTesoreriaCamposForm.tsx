@@ -18,7 +18,11 @@ import {
   siguienteTipoValorAlCambiarTipoCaja,
 } from "@/lib/cajasTesoreriaTipos";
 import type { FinTesoreriaEntidadItem } from "@/lib/cajasTesoreriaEntidades";
-import { MODAL_SECCION_TITULO_CLASS } from "@/lib/ui-classes";
+import {
+  MODAL_SECCION_TITULO_CLASS,
+  FLEX_COL_GAP_1_CLASS,
+  GRID_MIN_H_0_COLS_1_GAP_3_CLASS,
+} from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 import type { SucursalTesoreriaOption } from "@/services/cajasTesoreria.service";
 import type { TipoCajaTesoreria, TipoValorTesoreria } from "@prisma/client";
@@ -74,9 +78,9 @@ export default function CajaTesoreriaCamposForm({
   const muestraTipoValor = cajaTesoreriaUsaSucursal(tipoCaja);
 
   return (
-    <div className="grid min-h-0 grid-cols-1 gap-3">
+    <div className={GRID_MIN_H_0_COLS_1_GAP_3_CLASS}>
       {encabezado}
-      <label className="flex flex-col gap-1">
+      <label className={FLEX_COL_GAP_1_CLASS}>
         <ModalMicroLabel>TIPO DE CAJA</ModalMicroLabel>
         <Select
           value={tipoCaja}
@@ -101,7 +105,7 @@ export default function CajaTesoreriaCamposForm({
         </Select>
       </label>
 
-      <label className="flex flex-col gap-1">
+      <label className={FLEX_COL_GAP_1_CLASS}>
         <ModalMicroLabel>ENTIDAD</ModalMicroLabel>
         <Select
           value={entidadId || "none"}
@@ -123,7 +127,7 @@ export default function CajaTesoreriaCamposForm({
       </label>
 
       {cajaTesoreriaUsaSucursal(tipoCaja) ? (
-        <label className="flex flex-col gap-1">
+        <label className={FLEX_COL_GAP_1_CLASS}>
           <ModalMicroLabel>SUCURSAL</ModalMicroLabel>
           <Select
             value={sucursalId || "none"}
@@ -145,7 +149,7 @@ export default function CajaTesoreriaCamposForm({
         </label>
       ) : null}
 
-      <label className="flex flex-col gap-1">
+      <label className={FLEX_COL_GAP_1_CLASS}>
         <ModalMicroLabel>TITULAR</ModalMicroLabel>
         <Select
           value={titular || "none"}
@@ -167,7 +171,7 @@ export default function CajaTesoreriaCamposForm({
       </label>
 
       {muestraTipoValor ? (
-        <label className="flex flex-col gap-1">
+        <label className={FLEX_COL_GAP_1_CLASS}>
           <ModalMicroLabel>TIPO DE VALOR</ModalMicroLabel>
           <Select
             value={tipoValor}

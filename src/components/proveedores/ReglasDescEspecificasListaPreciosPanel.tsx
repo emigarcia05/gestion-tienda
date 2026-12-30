@@ -35,6 +35,12 @@ import {
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
   TD_DATOS_DERECHA_CLASS,
+  CELDA_ACCION_RELLENO_P0_CLASS,
+  TABLA_VINCULOS_MODAL_W_FULL_MIN_W_0_CLASS,
+  CELDA_TABULAR_CLASS,
+  CELDA_CENTRO_TABULAR_CLASS,
+  CELDA_WHITESPACE_NORMAL_BREAK_WORDS_CLASS,
+  JUSTIFY_CENTER_GAP_05_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 
@@ -147,7 +153,7 @@ export default function ReglasDescEspecificasListaPreciosPanel({
   return (
     <>
       <div className={tablaClassName}>
-          <Table variant="compact" className="tabla-vinculos-modal w-full min-w-0">
+          <Table variant="compact" className={TABLA_VINCULOS_MODAL_W_FULL_MIN_W_0_CLASS}>
             <ColgroupAnchosPct anchos={COL_WIDTHS_PCT} />
             <TableHeader>
               <TableRow className="hover:bg-transparent">
@@ -177,8 +183,8 @@ export default function ReglasDescEspecificasListaPreciosPanel({
               ) : (
                 reglasOrdenadas.map((regla) => (
                   <TableRow key={regla.id}>
-                    <TableCell className="celda-datos whitespace-normal break-words">{regla.nombre}</TableCell>
-                    <TableCell className="celda-datos tabular-nums">
+                    <TableCell className={CELDA_WHITESPACE_NORMAL_BREAK_WORDS_CLASS}>{regla.nombre}</TableCell>
+                    <TableCell className={CELDA_TABULAR_CLASS}>
                       {celdaCondicionReglaDescuento(
                         {
                           idProveedor: regla.idProveedor,
@@ -202,16 +208,16 @@ export default function ReglasDescEspecificasListaPreciosPanel({
                     <TableCell className={TD_DATOS_DERECHA_CLASS}>
                       {fmtPorcentajeTabla(regla.valor)}
                     </TableCell>
-                    <TableCell className="celda-datos text-center tabular-nums">
+                    <TableCell className={CELDA_CENTRO_TABULAR_CLASS}>
                       {regla.cantidadProductos}
                     </TableCell>
                     <TableCell
                       className={cn(
-                        "celda-datos celda-datos--accion-relleno-fila p-0",
+                        CELDA_ACCION_RELLENO_P0_CLASS,
                         REGLAS_DESCUENTOS_ACCIONES_CELL_DIVIDER_CLASS
                       )}
                     >
-                      <div className={cn(TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS, "justify-center gap-0.5")}>
+                      <div className={cn(TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS, JUSTIFY_CENTER_GAP_05_CLASS)}>
                         <Button
                           type="button"
                           variant="ghost"

@@ -13,7 +13,6 @@ import FilterBar, {
   FilaFiltrosDesplegables,
   FilterRowSelection,
   LimpiarFiltrosButton,
-  SELECT_TRIGGER_FILTER_CLASS,
 } from "@/components/FilterBar";
 import DetalleMovimientoTesoreriaCuerpo from "@/components/finanzas/DetalleMovimientoTesoreriaCuerpo";
 import AppModal from "@/components/shared/AppModal";
@@ -49,6 +48,12 @@ import {
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
   TD_DATOS_DERECHA_CLASS,
+  FILTROS_CONTENEDOR_TIENDA_CARD_CLASS,
+  FLEX_COL_GAP_1_CLASS,
+  FLEX_COL_GAP_3_CLASS,
+  INPUT_FILTRO_W_FULL_CLASS,
+  TEXT_SM_FOREGROUND_CLASS,
+  TEXT_SM_TABULAR_FOREGROUND_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 import type { TesoreriaMovimientoFila } from "@/services/tesoreriaMovimientos.service";
@@ -222,7 +227,7 @@ export default function FinanzasTesoreriaMovimientosPageClient({ filas }: Props)
       title="TESORERIA"
       subtitle="Movimientos"
       filters={
-        <FilterBar className="filtros-contenedor-tienda bg-card">
+        <FilterBar className={FILTROS_CONTENEDOR_TIENDA_CARD_CLASS}>
           <FilaFiltrosDesplegables columnas={5}>
             <FiltroIndividualContainer
               className={FILTER_SELECT_WRAPPER_CLASS}
@@ -231,7 +236,7 @@ export default function FinanzasTesoreriaMovimientosPageClient({ filas }: Props)
             >
               <Select value={periodo} onValueChange={onPeriodoChange}>
                 <SelectTrigger
-                  className={cn(SELECT_TRIGGER_FILTER_CLASS, "w-full")}
+                  className={INPUT_FILTRO_W_FULL_CLASS}
                 >
                   {periodo === PERIODO_RANGO && rangoDesde && rangoHasta ? (
                     <span data-slot="select-value" className="truncate">
@@ -279,7 +284,7 @@ export default function FinanzasTesoreriaMovimientosPageClient({ filas }: Props)
                 }}
               >
                 <SelectTrigger
-                  className={cn(SELECT_TRIGGER_FILTER_CLASS, "w-full")}
+                  className={INPUT_FILTRO_W_FULL_CLASS}
                 >
                   <SelectValue placeholder="TIPO" />
                 </SelectTrigger>
@@ -307,7 +312,7 @@ export default function FinanzasTesoreriaMovimientosPageClient({ filas }: Props)
                 onValueChange={setFiltroCategoria}
               >
                 <SelectTrigger
-                  className={cn(SELECT_TRIGGER_FILTER_CLASS, "w-full")}
+                  className={INPUT_FILTRO_W_FULL_CLASS}
                 >
                   <SelectValue placeholder="CATEGORÍA" />
                 </SelectTrigger>
@@ -335,7 +340,7 @@ export default function FinanzasTesoreriaMovimientosPageClient({ filas }: Props)
                 onValueChange={setFiltroSucursal}
               >
                 <SelectTrigger
-                  className={cn(SELECT_TRIGGER_FILTER_CLASS, "w-full")}
+                  className={INPUT_FILTRO_W_FULL_CLASS}
                 >
                   <SelectValue placeholder="SUCURSAL" />
                 </SelectTrigger>
@@ -363,7 +368,7 @@ export default function FinanzasTesoreriaMovimientosPageClient({ filas }: Props)
                 onValueChange={setFiltroUsuario}
               >
                 <SelectTrigger
-                  className={cn(SELECT_TRIGGER_FILTER_CLASS, "w-full")}
+                  className={INPUT_FILTRO_W_FULL_CLASS}
                 >
                   <SelectValue placeholder="USUARIO" />
                 </SelectTrigger>
@@ -524,24 +529,24 @@ export default function FinanzasTesoreriaMovimientosPageClient({ filas }: Props)
               </>
             }
           >
-            <div className="flex flex-col gap-3">
-              <p className="text-sm text-foreground">
+            <div className={FLEX_COL_GAP_3_CLASS}>
+              <p className={TEXT_SM_FOREGROUND_CLASS}>
                 ¿Querés borrar este movimiento? Esta acción no se puede deshacer. Si es un
                 cobro de una venta, esa venta queda sin ese pago.
               </p>
-              <div className="flex flex-col gap-1">
+              <div className={FLEX_COL_GAP_1_CLASS}>
                 <ModalMicroLabel>FECHA</ModalMicroLabel>
-                <p className="text-sm text-foreground">
+                <p className={TEXT_SM_FOREGROUND_CLASS}>
                   {formatIsoYmdDdMmYyyyArgentina(filaParaEliminar.fechaRegistroIso)}
                 </p>
               </div>
-              <div className="flex flex-col gap-1">
+              <div className={FLEX_COL_GAP_1_CLASS}>
                 <ModalMicroLabel>CATEGORÍA</ModalMicroLabel>
-                <p className="text-sm text-foreground">{fmtCelda(filaParaEliminar.categoriaEtiqueta)}</p>
+                <p className={TEXT_SM_FOREGROUND_CLASS}>{fmtCelda(filaParaEliminar.categoriaEtiqueta)}</p>
               </div>
-              <div className="flex flex-col gap-1">
+              <div className={FLEX_COL_GAP_1_CLASS}>
                 <ModalMicroLabel>MONTO</ModalMicroLabel>
-                <p className="text-sm tabular-nums text-foreground">
+                <p className={TEXT_SM_TABULAR_FOREGROUND_CLASS}>
                   ${fmtPrecio(filaParaEliminar.monto)}
                 </p>
               </div>

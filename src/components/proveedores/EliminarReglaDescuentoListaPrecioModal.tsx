@@ -14,6 +14,12 @@ import {
 } from "@/lib/descuentosListaPrecioReglasUi";
 import { fmtPorcentajeTabla } from "@/lib/format";
 
+import {
+  LOADER_H4_SPIN_CLASS,
+  MODAL_FOOTER_ACTIONS_CLASS,
+  TEXT_SM_MUTED_CLASS,
+} from "@/lib/ui-classes";
+
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -58,7 +64,7 @@ export default function EliminarReglaDescuentoListaPrecioModal({
         title="Eliminar Regla De Descuento"
         size="sm"
         actions={
-          <div className="flex w-full justify-end gap-2">
+          <div className={MODAL_FOOTER_ACTIONS_CLASS}>
             <Button
               type="button"
               variant="outline"
@@ -73,7 +79,7 @@ export default function EliminarReglaDescuentoListaPrecioModal({
               disabled={pending || !regla}
               onClick={handleEliminar}
             >
-              {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : "Sí, Eliminar"}
+              {pending ? <Loader2 className={LOADER_H4_SPIN_CLASS} /> : "Sí, Eliminar"}
             </Button>
           </div>
         }
@@ -92,7 +98,7 @@ export default function EliminarReglaDescuentoListaPrecioModal({
             </ul>
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground">Seleccioná una regla para eliminar.</p>
+          <p className={TEXT_SM_MUTED_CLASS}>Seleccioná una regla para eliminar.</p>
         )}
       </AppModal>
     </Dialog>

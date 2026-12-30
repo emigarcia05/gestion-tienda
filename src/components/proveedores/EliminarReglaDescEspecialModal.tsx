@@ -10,6 +10,11 @@ import { eliminarReglaDescEspecialAction } from "@/actions/descEspecialReglas";
 import type { ReglaDescEspecialListaPrecio } from "@/actions/descEspecialReglas";
 import { fmtPorcentajeTabla } from "@/lib/format";
 
+import {
+  LOADER_H4_SPIN_CLASS,
+  TEXT_SM_MUTED_CLASS,
+} from "@/lib/ui-classes";
+
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -53,13 +58,13 @@ export default function EliminarReglaDescEspecialModal({
               Cancelar
             </Button>
             <Button type="button" variant="destructive" onClick={handleEliminar} disabled={pending || !regla}>
-              {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : "Eliminar"}
+              {pending ? <Loader2 className={LOADER_H4_SPIN_CLASS} /> : "Eliminar"}
             </Button>
           </>
         }
       >
         {!regla ? (
-          <p className="text-sm text-muted-foreground">Sin regla seleccionada.</p>
+          <p className={TEXT_SM_MUTED_CLASS}>Sin regla seleccionada.</p>
         ) : (
           <div className="space-y-2 text-sm">
             <p>

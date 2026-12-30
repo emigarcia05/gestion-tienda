@@ -33,9 +33,19 @@ import type { ActionResult } from "@/lib/types";
 import {
   GESTIONAR_LIST_ROW_CLASS,
   GESTIONAR_LIST_UL_CLASS,
+  FLEX_COL_GAP_1_CLASS,
+  FLEX_COL_GAP_3_CLASS,
+  FLEX_COL_GAP_4_CLASS,
+  FONT_SEMIBOLD_FOREGROUND_CLASS,
+  INPUT_FILTRO_W_FULL_CLASS,
+  MIN_H_12REM_CLASS,
+  MIN_W_0_FLEX_1_TEXT_LEFT_CLASS,
+  MODAL_FOOTER_ACTIONS_CLASS,
+  MODAL_MAX_W_XL_CLASS,
+  TEXT_SM_MUTED_CLASS,
+  TEXT_XS_MUTED_CLASS,
+  TRUNCATE_FONT_MEDIUM_FOREGROUND_CLASS,
 } from "@/lib/ui-classes";
-
-const SELECT_TRIGGER_CLASS = "input-filtro-unificado w-full";
 
 interface Props {
   open: boolean;
@@ -195,7 +205,7 @@ export default function GestionarEstPorProdUnPresentacionModal({
         <AppModal
           title="Gestion Unidades"
           size="lg"
-          className="max-w-xl"
+          className={MODAL_MAX_W_XL_CLASS}
           scrollBody
           hideBodyScrollbars
           actions={
@@ -209,7 +219,7 @@ export default function GestionarEstPorProdUnPresentacionModal({
             </Button>
           }
         >
-          <div className="flex flex-col gap-4">
+          <div className={FLEX_COL_GAP_4_CLASS}>
             <GestionarListaBusquedaBar
               value={busqueda}
               onValueChange={setBusqueda}
@@ -221,15 +231,15 @@ export default function GestionarEstPorProdUnPresentacionModal({
               onAgregar={abrirCrear}
             />
 
-            <div className="min-h-[12rem]">
+            <div className={MIN_H_12REM_CLASS}>
               {loading ? (
-                <p className="text-sm text-muted-foreground">Cargando...</p>
+                <p className={TEXT_SM_MUTED_CLASS}>Cargando...</p>
               ) : items.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
+                <p className={TEXT_SM_MUTED_CLASS}>
                   No hay unidades. Usá el botón + para agregar la primera.
                 </p>
               ) : listaFiltrada.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
+                <p className={TEXT_SM_MUTED_CLASS}>
                   Ninguna unidad coincide con la búsqueda.
                 </p>
               ) : (
@@ -239,9 +249,9 @@ export default function GestionarEstPorProdUnPresentacionModal({
                       key={item.id}
                       className={GESTIONAR_LIST_ROW_CLASS}
                     >
-                      <div className="min-w-0 flex-1 text-left">
-                        <p className="truncate font-medium text-foreground">{item.unidad}</p>
-                        <p className="text-xs text-muted-foreground">
+                      <div className={MIN_W_0_FLEX_1_TEXT_LEFT_CLASS}>
+                        <p className={TRUNCATE_FONT_MEDIUM_FOREGROUND_CLASS}>{item.unidad}</p>
+                        <p className={TEXT_XS_MUTED_CLASS}>
                           {etiquetaPosicionUnidad(item.posicionUnidad)} · SUMA{" "}
                           {etiquetaSuma(item.suma)}
                         </p>
@@ -275,7 +285,7 @@ export default function GestionarEstPorProdUnPresentacionModal({
           title={editingItem ? "Editar Unidad" : "Nueva Unidad"}
           size="sm"
           actions={
-            <div className="flex w-full justify-end gap-2">
+            <div className={MODAL_FOOTER_ACTIONS_CLASS}>
               <Button
                 type="button"
                 variant="outline"
@@ -297,8 +307,8 @@ export default function GestionarEstPorProdUnPresentacionModal({
             </div>
           }
         >
-          <div className="flex flex-col gap-3">
-            <div className="flex flex-col gap-1">
+          <div className={FLEX_COL_GAP_3_CLASS}>
+            <div className={FLEX_COL_GAP_1_CLASS}>
               <ModalMicroLabel>Unidad</ModalMicroLabel>
               <Input
                 value={formUnidad}
@@ -308,14 +318,14 @@ export default function GestionarEstPorProdUnPresentacionModal({
                 autoFocus
               />
             </div>
-            <div className="flex flex-col gap-1">
+            <div className={FLEX_COL_GAP_1_CLASS}>
               <ModalMicroLabel>Posicion unidad</ModalMicroLabel>
               <Select
                 value={formPosicion}
                 onValueChange={(v) => setFormPosicion(v as EstPorProdPosicionUnidad)}
                 disabled={pending}
               >
-                <SelectTrigger className={SELECT_TRIGGER_CLASS} aria-label="Posicion unidad">
+                <SelectTrigger className={INPUT_FILTRO_W_FULL_CLASS} aria-label="Posicion unidad">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent
@@ -348,7 +358,7 @@ export default function GestionarEstPorProdUnPresentacionModal({
           title="Eliminar Unidad"
           size="sm"
           actions={
-            <div className="flex w-full justify-end gap-2">
+            <div className={MODAL_FOOTER_ACTIONS_CLASS}>
               <Button
                 type="button"
                 variant="outline"
@@ -368,9 +378,9 @@ export default function GestionarEstPorProdUnPresentacionModal({
             </div>
           }
         >
-          <p className="text-sm text-muted-foreground">
+          <p className={TEXT_SM_MUTED_CLASS}>
             ¿Eliminar la unidad{" "}
-            <span className="font-semibold text-foreground">{borrarTarget?.unidad}</span>?
+            <span className={FONT_SEMIBOLD_FOREGROUND_CLASS}>{borrarTarget?.unidad}</span>?
             Esta acción no se puede deshacer.
           </p>
         </AppModal>

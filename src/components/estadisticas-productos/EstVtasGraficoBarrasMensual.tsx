@@ -17,8 +17,15 @@ import { textoNetoComprobantes, type BarraEjeTiempo } from "@/lib/estVtasIva";
 import type { EstVtasPuntoMensual } from "@/lib/estVtasTypes";
 import { fmtCantidadEstadistica } from "@/lib/format";
 import {
+  EST_VTAS_GRAFICO_HEADER_CLASS,
+  EST_VTAS_HEADER_TITULO_COL_CLASS,
+  EST_VTAS_LEYENDA_CLASS,
   EST_VTAS_SELECT_DESGLOSE_CLASS,
   EST_VTAS_SELECT_TITULO_CLASS,
+  EST_VTAS_VACIO_PLOT_CLASS,
+  FLEX_ITEMS_CENTER_GAP_1_CLASS,
+  FLEX_JUSTIFY_START_CLASS,
+  TEXT_CENTER_XS_MUTED_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 
@@ -242,9 +249,9 @@ export default function EstVtasGraficoBarrasMensual({
         anio ? `${etiquetaSerie} por mes — ${anio}` : `${etiquetaSerie} por mes`
       }
     >
-      <header className="grid w-full shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-y-0.5">
-        <div className="flex justify-start">{accionTitulo}</div>
-        <div className="flex min-w-0 flex-col items-center gap-0.5">
+      <header className={EST_VTAS_GRAFICO_HEADER_CLASS}>
+        <div className={FLEX_JUSTIFY_START_CLASS}>{accionTitulo}</div>
+        <div className={EST_VTAS_HEADER_TITULO_COL_CLASS}>
         {ejes && ejeId && onEjeChange ? (
           <Select value={ejeId} onValueChange={onEjeChange}>
             <SelectTrigger size="sm" className={EST_VTAS_SELECT_TITULO_CLASS} aria-label="Dimensión del eje X">
@@ -265,7 +272,7 @@ export default function EstVtasGraficoBarrasMensual({
           </h2>
         )}
         {desgloses && onDesgloseChange ? (
-          <div className="flex items-center gap-1">
+          <div className={FLEX_ITEMS_CENTER_GAP_1_CLASS}>
             <Select value={desgloseId} onValueChange={onDesgloseChange}>
               <SelectTrigger size="sm" className={EST_VTAS_SELECT_DESGLOSE_CLASS} aria-label="Desglose del gráfico de tiempo">
                 <SelectValue placeholder="SIN DESGLOSE" />
@@ -289,8 +296,8 @@ export default function EstVtasGraficoBarrasMensual({
 
       <div className="flex min-h-0 flex-1 flex-col">
         {bloqueado || (sinDatos && sinVentasCargadas) ? (
-          <div className="flex min-h-[14rem] flex-1 items-center justify-center border-l border-b border-border">
-            <p className="max-w-[18rem] px-2 text-center text-xs text-muted-foreground">
+          <div className={EST_VTAS_VACIO_PLOT_CLASS}>
+            <p className={cn("max-w-[18rem] px-2", TEXT_CENTER_XS_MUTED_CLASS)}>
               {vacioPorDependencia
                 ? vacioPorDependencia
                 : sinVentasCargadas
@@ -540,7 +547,7 @@ export default function EstVtasGraficoBarrasMensual({
               })}
             </svg>
             {sinDatos ? (
-              <p className="pointer-events-none absolute inset-0 flex items-center justify-center px-4 text-center text-xs text-muted-foreground">
+              <p className={cn("pointer-events-none absolute inset-0 flex items-center justify-center px-4", TEXT_CENTER_XS_MUTED_CLASS)}>
                 Sin ventas en este año para la selección actual.
               </p>
             ) : null}
@@ -550,14 +557,14 @@ export default function EstVtasGraficoBarrasMensual({
           {haySeriePartida ? (
             <>
               <span className="inline-block h-2.5 w-1.5 rounded-sm bg-primary" aria-hidden />
-              <span className="text-[9px] font-medium uppercase tracking-wide text-muted-foreground">
+              <span className={EST_VTAS_LEYENDA_CLASS}>
                 Histórico
               </span>
               <span
                 className="inline-block h-2.5 w-2.5 border-x-2 border-t-2 border-dotted border-foreground"
                 aria-hidden
               />
-              <span className="text-[9px] font-medium uppercase tracking-wide text-muted-foreground">
+              <span className={EST_VTAS_LEYENDA_CLASS}>
                 Proyectados
               </span>
             </>
@@ -572,7 +579,7 @@ export default function EstVtasGraficoBarrasMensual({
                   )}
                   aria-hidden
                 />
-                <span className="text-[9px] font-medium uppercase tracking-wide text-muted-foreground">
+                <span className={EST_VTAS_LEYENDA_CLASS}>
                   {resumenTresLetrasEstVtas(hijo.etiqueta)}
                 </span>
               </span>
@@ -580,7 +587,7 @@ export default function EstVtasGraficoBarrasMensual({
           ) : !haySeriePartida ? (
             <>
               <span className="inline-block h-2.5 w-1.5 rounded-sm bg-primary" aria-hidden />
-              <span className="text-[9px] font-medium uppercase tracking-wide text-muted-foreground">
+              <span className={EST_VTAS_LEYENDA_CLASS}>
                 {leyenda}
               </span>
             </>

@@ -4,7 +4,10 @@ import type { ReactNode } from "react";
 import { Dialog } from "@/components/ui/dialog";
 import AppModal from "@/components/shared/AppModal";
 import { Button } from "@/components/ui/button";
-import { BALANCE_MODAL_SUBTITULO_CLASS } from "@/lib/ui-classes";
+import {
+  BALANCE_MODAL_SUBTITULO_CLASS,
+  BALANCE_MODAL_CUERPO_CLASS,
+} from "@/lib/ui-classes";
 
 interface Props {
   open: boolean;
@@ -45,7 +48,7 @@ export default function BalanceMensualDetalleModalCascaron({
           </Button>
         }
       >
-        <div className="flex min-h-0 flex-1 flex-col gap-3 text-sm">
+        <div className={BALANCE_MODAL_CUERPO_CLASS}>
           {subtitulo ? <p className={BALANCE_MODAL_SUBTITULO_CLASS}>{subtitulo}</p> : null}
           {children}
         </div>

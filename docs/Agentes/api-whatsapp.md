@@ -9,7 +9,7 @@ Hoy no hay cliente de Meta. No inventes uno paralelo ni des por integrada la API
 
 DOCUMENTACIÓN DEL PROYECTO (leer primero, solo lo que toque la tarea)
 1. docs/README.md
-2. docs/BACKEND_GUIDELINES.md — tabla «Qué estás haciendo» + §1 (seguridad, ActionResult, Prisma) + §2 + §4 + §5. El § de dominio de WhatsApp se crea cuando exista la integración; hasta entonces no hay § que la describa.
+2. docs/BACKEND_GUIDELINES.md — tabla «Qué estás haciendo» + §1 (seguridad, ActionResult, Prisma) + §2 + §3.16 + §4 + §5. Contrato HTTP de Meta: docs/BACKEND_API_GUIDELINES.md §3.
 3. docs/FRONTEND_GUIDELINES.md — solo la subsección de la pantalla que cambie (Facturación si el envío sale del comprobante; Sucursales si cambia el teléfono del local; Pedir Mercadería si el destinatario es un proveedor).
 4. .cursor/rules/manuales-obligatorios.mdc y flujo-fullstack-end-to-end.mdc
 

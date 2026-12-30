@@ -3,6 +3,10 @@
 import { Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+import {
+  RELATIVE_W_FULL_MIN_W_0_CLASS,
+} from "@/lib/ui-classes";
+
 export interface SelectSearchInputProps {
   value: string;
   onValueChange: (value: string) => void;
@@ -26,7 +30,7 @@ export default function SelectSearchInput({
   inputClassName,
 }: SelectSearchInputProps) {
   return (
-    <div className={cn("relative w-full min-w-0", className)}>
+    <div className={cn(RELATIVE_W_FULL_MIN_W_0_CLASS, className)}>
       <Search
         className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground"
         aria-hidden

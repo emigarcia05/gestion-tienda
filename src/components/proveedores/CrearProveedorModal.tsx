@@ -12,6 +12,10 @@ import {
 } from "@/components/ui/tooltip";
 import ProveedorModal from "./ProveedorModal";
 
+import {
+  BTN_PRIMARIO_GESTION_GAP_2_CLASS,
+} from "@/lib/ui-classes";
+
 export default function CrearProveedorModal() {
   const [open, setOpen] = useState(false);
   const router = useRouter();
@@ -21,7 +25,7 @@ export default function CrearProveedorModal() {
       <Tooltip>
         <TooltipTrigger asChild>
           <DialogTrigger asChild>
-            <Button variant="default" size="default" className="btn-primario-gestion gap-2">
+            <Button variant="default" size="default" className={BTN_PRIMARIO_GESTION_GAP_2_CLASS}>
               <Plus className="h-4 w-4" />
               Nuevo Proveedor
             </Button>

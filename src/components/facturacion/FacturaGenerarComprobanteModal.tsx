@@ -58,6 +58,23 @@ import {
   FACTURA_COBRO_SECCION_MODAL_CLASS,
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  BTN_H9_SHRINK_GAP_2_CLASS,
+  FACTURA_CAE_BOX_CLASS,
+  FACTURA_COBRO_ETIQUETA_CLASS,
+  FACTURA_COBRO_ETIQUETA_SALDO_CLASS,
+  FACTURA_COBRO_LISTA_CLASS,
+  FACTURA_COBRO_MONTO_CLASS,
+  FACTURA_COBRO_TITULO_CLASS,
+  FACTURA_PDF_ACCION_ETIQUETA_CLASS,
+  FLEX_COL_GAP_3_CLASS,
+  FLEX_COL_GAP_5_CLASS,
+  FLEX_ITEMS_END_JUSTIFY_CENTER_GAP_2_CLASS,
+  FONT_SEMIBOLD_TABULAR_CLASS,
+  GRID_COLS_4_GAP_2_CLASS,
+  LABEL_MONTO_COBRO_CLASS,
+  LOADER_H4_SPIN_CLASS,
+  TEXT_CENTER_SM_MUTED_CLASS,
+  TEXT_CENTER_SM_TABULAR_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 import type { CobroFacturaEmitirInput } from "@/lib/validations/factura";
@@ -495,17 +512,17 @@ export default function FacturaGenerarComprobanteModal({
           </>
         }
       >
-        <div className="flex flex-col gap-5">
+        <div className={FLEX_COL_GAP_5_CLASS}>
           {mostrarPasoCobro ? (
             <section className={FACTURA_COBRO_SECCION_MODAL_CLASS}>
-              <p className="text-center text-xl font-bold uppercase tracking-wide tabular-nums text-foreground">
+              <p className={FACTURA_COBRO_TITULO_CLASS}>
                 SALDO PENDIENTE: {montoArCentsToDisplayPesoEntero(pendienteCents, "$")}
               </p>
 
               {formCobroVisible ? (
-                <div className="flex flex-col gap-3">
+                <div className={FLEX_COL_GAP_3_CLASS}>
                   {pagosDisponibles.length === 0 ? (
-                    <p className="text-center text-sm text-muted-foreground">
+                    <p className={TEXT_CENTER_SM_MUTED_CLASS}>
                       {nombresPagoPromo.length > 0
                         ? `Este descuento solo admite ${nombresPagoPromo.join(" / ")}.`
                         : "No hay formas de pago cargadas."}
@@ -527,8 +544,8 @@ export default function FacturaGenerarComprobanteModal({
                     />
                     )}
 
-                  <div className="flex items-end justify-center gap-2">
-                  <label className="flex w-[8.5rem] shrink-0 flex-col gap-1">
+                  <div className={FLEX_ITEMS_END_JUSTIFY_CENTER_GAP_2_CLASS}>
+                  <label className={LABEL_MONTO_COBRO_CLASS}>
                     <ModalMicroLabel>MONTO</ModalMicroLabel>
                     <MontoArInput
                       valueNormalized={montoNorm}
@@ -549,7 +566,7 @@ export default function FacturaGenerarComprobanteModal({
                   ) : null}
                   <Button
                     type="button"
-                    className="h-9 shrink-0 gap-2"
+                    className={BTN_H9_SHRINK_GAP_2_CLASS}
                     disabled={ocupado || !seleccionCobroCompleta}
                     onClick={agregarCobro}
                   >
@@ -562,7 +579,7 @@ export default function FacturaGenerarComprobanteModal({
 
               {cobros.length > 0 ? (
                 <div
-                  className="mx-auto flex w-full max-w-md flex-col px-4"
+                  className={FACTURA_COBRO_LISTA_CLASS}
                   role="table"
                   aria-label="Cobros y saldo pendiente"
                 >
@@ -581,12 +598,12 @@ export default function FacturaGenerarComprobanteModal({
                         )}
                       >
                         <span
-                          className="min-w-0 truncate text-center text-sm font-medium uppercase"
+                          className={FACTURA_COBRO_ETIQUETA_CLASS}
                           title={etiquetaFormaPago}
                         >
                           {etiquetaFormaPago}
                         </span>
-                        <span className="text-center text-sm font-medium tabular-nums">
+                        <span className={FACTURA_COBRO_MONTO_CLASS}>
                           {montoArCentsToDisplayPesoEntero(cobro.montoCents, "$")}
                         </span>
                         <Button
@@ -610,10 +627,10 @@ export default function FacturaGenerarComprobanteModal({
                     role="row"
                     className={cn(COBRO_RESUMEN_FILA_CLASS, "font-semibold")}
                   >
-                    <span className="min-w-0 truncate text-center text-sm uppercase">
+                    <span className={FACTURA_COBRO_ETIQUETA_SALDO_CLASS}>
                       SALDO PENDIENTE
                     </span>
-                    <span className="text-center text-sm tabular-nums">
+                    <span className={TEXT_CENTER_SM_TABULAR_CLASS}>
                       {montoArCentsToDisplayPesoEntero(pendienteCents, "$")}
                     </span>
                     <span aria-hidden className="justify-self-center" />
@@ -638,8 +655,8 @@ export default function FacturaGenerarComprobanteModal({
           {mostrarPasoGenerar ? (
           <section className={FACTURA_COBRO_SECCION_MODAL_CLASS}>
             {comprobante?.cae ? (
-              <div className="rounded-md border border-border bg-muted/40 p-3 text-sm">
-                <p className="font-semibold tabular-nums">CAE: {comprobante.cae}</p>
+              <div className={FACTURA_CAE_BOX_CLASS}>
+                <p className={FONT_SEMIBOLD_TABULAR_CLASS}>CAE: {comprobante.cae}</p>
               <p className="tabular-nums">
                   N°: {comprobante.nroComprobante.trim() || ""}
               </p>
@@ -651,7 +668,7 @@ export default function FacturaGenerarComprobanteModal({
               </p>
             </div>
           ) : null}
-            <div className="grid grid-cols-4 gap-2">
+            <div className={GRID_COLS_4_GAP_2_CLASS}>
           <Button
             type="button"
             variant="outline"
@@ -661,7 +678,7 @@ export default function FacturaGenerarComprobanteModal({
                 onClick={() => void ejecutar("emitir")}
           >
                 {pending === "emitir" ? (
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+              <Loader2 className={LOADER_H4_SPIN_CLASS} aria-hidden />
             ) : (
                   <span className="text-center text-[0.7rem] font-semibold uppercase leading-tight tracking-wide">
                     GENERAR
@@ -679,9 +696,9 @@ export default function FacturaGenerarComprobanteModal({
                   onClick={() => void ejecutar(accion.id)}
           >
                   {pending === accion.id ? (
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+              <Loader2 className={LOADER_H4_SPIN_CLASS} aria-hidden />
             ) : (
-                    <span className="flex flex-col items-center justify-center gap-0.5 text-center text-[0.7rem] font-semibold uppercase leading-tight tracking-wide">
+                    <span className={FACTURA_PDF_ACCION_ETIQUETA_CLASS}>
                       <span>GENERAR</span>
                       <span>{accion.linea2}</span>
                     </span>

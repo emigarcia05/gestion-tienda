@@ -31,7 +31,17 @@ import {
 import type { TesoreriaTitularItem } from "@/lib/cajasTesoreriaTitulares";
 import { formatIsoYmdDdMmYyyyArgentina } from "@/lib/fechaArgentina";
 import { abrirSelectorFechaNativo } from "@/lib/selectorFechaNativo";
-import { TABLE_ROW_ACTION_ICON_CLASS } from "@/lib/ui-classes";
+import {
+  TABLE_ROW_ACTION_ICON_CLASS,
+  BTN_CALENDARIO_CAMPO_CLASS,
+  FLEX_COL_GAP_1_CLASS,
+  FLEX_COL_GAP_2_CLASS,
+  FLEX_COL_GAP_4_CLASS,
+  INPUT_FILTRO_W_FULL_CLASS,
+  MODAL_FOOTER_ACTIONS_CLASS,
+  RELATIVE_W_FULL_CLASS,
+  TEXT_SM_MUTED_CLASS,
+} from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 
 const CONDICION_VACIA = "__none__";
@@ -195,7 +205,7 @@ export default function GestionarGlobalPtoVtasModal({
         size="lg"
         scrollBody
         actions={
-          <div className="flex w-full justify-end gap-2">
+          <div className={MODAL_FOOTER_ACTIONS_CLASS}>
             <Button
               type="button"
               variant="outline"
@@ -214,8 +224,8 @@ export default function GestionarGlobalPtoVtasModal({
           </div>
         }
       >
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1">
+        <div className={FLEX_COL_GAP_4_CLASS}>
+          <div className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>Pto. Venta</ModalMicroLabel>
             <Input
               value={formPtoVenta}
@@ -226,10 +236,10 @@ export default function GestionarGlobalPtoVtasModal({
               autoFocus
             />
           </div>
-          <div className="flex flex-col gap-1">
+          <div className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>Titular</ModalMicroLabel>
             {opcionesTitular.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
+              <p className={TEXT_SM_MUTED_CLASS}>
                 No hay titulares. Creá uno con Gestionar Titulares.
               </p>
             ) : (
@@ -241,7 +251,7 @@ export default function GestionarGlobalPtoVtasModal({
                 disabled={pending}
               >
                 <SelectTrigger
-                  className="input-filtro-unificado w-full"
+                  className={INPUT_FILTRO_W_FULL_CLASS}
                   aria-label="Titular"
                 >
                   <SelectValue placeholder="ELEGIR TITULAR" />
@@ -262,7 +272,7 @@ export default function GestionarGlobalPtoVtasModal({
               </Select>
             )}
           </div>
-          <div className="flex flex-col gap-1">
+          <div className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>CUIT</ModalMicroLabel>
             <Input
               value={formFiscal.cuit}
@@ -279,7 +289,7 @@ export default function GestionarGlobalPtoVtasModal({
               aria-label="CUIT"
             />
           </div>
-          <div className="flex flex-col gap-1">
+          <div className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>IIBB</ModalMicroLabel>
             <Input
               value={formFiscal.iiBb}
@@ -302,7 +312,7 @@ export default function GestionarGlobalPtoVtasModal({
             }
             disabled={pending}
           />
-          <div className="flex flex-col gap-1">
+          <div className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>Condición IVA</ModalMicroLabel>
             <Select
               value={
@@ -323,7 +333,7 @@ export default function GestionarGlobalPtoVtasModal({
               disabled={pending}
             >
               <SelectTrigger
-                className="input-filtro-unificado w-full"
+                className={INPUT_FILTRO_W_FULL_CLASS}
                 aria-label="Condición IVA"
               >
                 <SelectValue placeholder="ELEGIR CONDICIÓN" />
@@ -343,7 +353,7 @@ export default function GestionarGlobalPtoVtasModal({
               </SelectContent>
             </Select>
           </div>
-          <div className="flex flex-col gap-1">
+          <div className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>Domicilio Comercial</ModalMicroLabel>
             <Input
               value={formFiscal.domicilioComercial}
@@ -358,9 +368,9 @@ export default function GestionarGlobalPtoVtasModal({
               aria-label="Domicilio comercial"
             />
           </div>
-          <div className="flex flex-col gap-1">
+          <div className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>Inicia Actividad</ModalMicroLabel>
-            <div className="relative w-full">
+            <div className={RELATIVE_W_FULL_CLASS}>
               <Input
                 type="text"
                 readOnly
@@ -381,7 +391,7 @@ export default function GestionarGlobalPtoVtasModal({
                 variant="ghost"
                 size="icon"
                 className={cn(
-                  "absolute right-0 top-0 h-9 w-9 shrink-0 rounded-r-md text-muted-foreground hover:bg-muted hover:text-foreground"
+                  BTN_CALENDARIO_CAMPO_CLASS
                 )}
                 onClick={() => abrirSelectorFechaNativo(hiddenInicioRef.current)}
                 disabled={pending}
@@ -407,10 +417,10 @@ export default function GestionarGlobalPtoVtasModal({
               }}
             />
           </div>
-          <div className="flex flex-col gap-2">
+          <div className={FLEX_COL_GAP_2_CLASS}>
             <ModalMicroLabel>Suc. Asociadas</ModalMicroLabel>
             {sucursales.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No hay sucursales cargadas.</p>
+              <p className={TEXT_SM_MUTED_CLASS}>No hay sucursales cargadas.</p>
             ) : (
               <ul className="flex max-h-[12rem] flex-col gap-1 overflow-y-auto pr-1">
                 {sucursales.map((suc) => {

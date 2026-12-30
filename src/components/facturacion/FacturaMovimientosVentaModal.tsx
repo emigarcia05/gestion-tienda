@@ -29,6 +29,18 @@ import {
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  FLEX_COL_GAP_1_TEXT_CENTER_CLASS,
+  FLEX_COL_GAP_2_CLASS,
+  FLEX_COL_GAP_4_CLASS,
+  FLEX_GAP_2_CLASS,
+  ML_2_TEXT_XS_MUTED_CLASS,
+  MODAL_SECCION_FORM_GAP_2_CLASS,
+  MODAL_SECCION_FORM_GAP_3_CLASS,
+  TEXT_CENTER_SM_MUTED_CLASS,
+  TEXT_PRIMARY_HOVER_CLASS,
+  TEXT_SM_FONT_SEMIBOLD_CLASS,
+  TEXT_SM_FONT_SEMIBOLD_UPPER_FOREGROUND_CLASS,
+  TEXT_SM_MUTED_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 
@@ -44,7 +56,6 @@ const OPCIONES_TRANSFERENCIA: { value: AccionTransferencia; lineas: [string, str
 /** Botón de opción en dos renglones (control segmentado de TRANSFERENCIAS y botón de COMPRAS). */
 const OPCION_BTN_CLASS =
   "h-auto min-h-10 flex-col gap-0 whitespace-normal rounded-none px-2 py-1 text-xs font-semibold uppercase leading-tight shadow-none";
-const OPCION_BTN_INACTIVA_CLASS = "text-primary hover:text-primary";
 const FILA_GRID_CLASS = "grid grid-cols-[minmax(0,1fr)_8rem_22rem] items-center gap-3";
 const FILA_COMPRA_GRID_CLASS = "grid grid-cols-[minmax(0,1fr)_8rem_11rem_13rem] items-center gap-3";
 
@@ -99,7 +110,7 @@ function OpcionesAccion<T extends string>({
             role="radio"
             aria-checked={elegida}
             variant={elegida ? "default" : "ghost"}
-            className={cn(OPCION_BTN_CLASS, !elegida && OPCION_BTN_INACTIVA_CLASS)}
+            className={cn(OPCION_BTN_CLASS, !elegida && TEXT_PRIMARY_HOVER_CLASS)}
             disabled={disabled}
             onClick={() => onChange(o.value)}
           >
@@ -497,7 +508,7 @@ export default function FacturaMovimientosVentaModal({ open, onOpenChange, plan,
         size="xl"
         className="max-w-[60rem]"
         actions={
-          <div className="flex gap-2">
+          <div className={FLEX_GAP_2_CLASS}>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={pending}>
               Cerrar
             </Button>
@@ -507,10 +518,10 @@ export default function FacturaMovimientosVentaModal({ open, onOpenChange, plan,
           </div>
         }
       >
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1 text-center">
-            <p className="text-sm font-semibold text-foreground">¡La compra se ha registrado correctamente!</p>
-            <p className="text-sm text-muted-foreground">
+        <div className={FLEX_COL_GAP_4_CLASS}>
+          <div className={FLEX_COL_GAP_1_TEXT_CENTER_CLASS}>
+            <p className={TEXT_SM_FONT_SEMIBOLD_CLASS}>¡La compra se ha registrado correctamente!</p>
+            <p className={TEXT_SM_MUTED_CLASS}>
               {cantItemsSinStock === 1
                 ? "Existe un ítem que no tiene el stock suficiente para completar la entrega."
                 : "Existen ítems que no tienen el stock suficiente para completar la entrega."}{" "}
@@ -518,11 +529,11 @@ export default function FacturaMovimientosVentaModal({ open, onOpenChange, plan,
             </p>
           </div>
           {plan.transferencias.length > 0 ? (
-            <section className="modal-seccion-formulario flex flex-col gap-3">
+            <section className={MODAL_SECCION_FORM_GAP_3_CLASS}>
               <h3 className={MODAL_SECCION_TITULO_CLASS}>TRANSFERENCIAS</h3>
               {plan.transferencias.map((g) => (
-                <div key={g.origenCodigo} className="flex flex-col gap-2">
-                  <p className="text-sm font-semibold uppercase text-foreground">
+                <div key={g.origenCodigo} className={FLEX_COL_GAP_2_CLASS}>
+                  <p className={TEXT_SM_FONT_SEMIBOLD_UPPER_FOREGROUND_CLASS}>
                     Pedir a {g.origenNombre}
                   </p>
                   <div className={FILA_GRID_CLASS}>
@@ -576,10 +587,10 @@ export default function FacturaMovimientosVentaModal({ open, onOpenChange, plan,
             </section>
           ) : null}
 
-          <section className="modal-seccion-formulario flex flex-col gap-2">
+          <section className={MODAL_SECCION_FORM_GAP_2_CLASS}>
             <h3 className={MODAL_SECCION_TITULO_CLASS}>COMPRAS</h3>
             {compras.length === 0 ? (
-              <p className="text-center text-sm text-muted-foreground">SIN COMPRAS.</p>
+              <p className={TEXT_CENTER_SM_MUTED_CLASS}>SIN COMPRAS.</p>
             ) : (
               <>
                 <div className={FILA_COMPRA_GRID_CLASS}>
@@ -623,7 +634,7 @@ export default function FacturaMovimientosVentaModal({ open, onOpenChange, plan,
                           className={cn(
                             OPCION_BTN_CLASS,
                             "w-full rounded-md border border-primary",
-                            accion !== "comprar" && OPCION_BTN_INACTIVA_CLASS
+                            accion !== "comprar" && TEXT_PRIMARY_HOVER_CLASS
                           )}
                           disabled={pending || hecho}
                           onClick={() => elegirAccionCompra(c.codTienda, accion === "comprar" ? "nada" : "comprar")}
@@ -652,7 +663,7 @@ export default function FacturaMovimientosVentaModal({ open, onOpenChange, plan,
               </Button>
             }
           >
-            <div className="flex flex-col gap-2">
+            <div className={FLEX_COL_GAP_2_CLASS}>
               {itemSelector ? (
                 <p className="text-center text-sm font-medium uppercase text-foreground">
                   {itemSelector.descripcion} · {fmtCantidad(cantidadCompra(itemSelector))} un.
@@ -669,7 +680,7 @@ export default function FacturaMovimientosVentaModal({ open, onOpenChange, plan,
                   <span className="uppercase">
                     {p.proveedor}
                     {p.tipo === "lista" && p.esCxElegido ? (
-                      <span className="ml-2 text-xs text-muted-foreground">(CX)</span>
+                      <span className={ML_2_TEXT_XS_MUTED_CLASS}>(CX)</span>
                     ) : null}
                   </span>
                   {p.tipo === "lista" ? <span className="tabular-nums">${fmtPrecio(p.pxCompra)}</span> : null}

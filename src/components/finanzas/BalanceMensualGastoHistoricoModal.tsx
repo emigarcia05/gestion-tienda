@@ -6,7 +6,11 @@ import { Dialog } from "@/components/ui/dialog";
 import AppModal from "@/components/shared/AppModal";
 import { Button } from "@/components/ui/button";
 import { fmtPrecio, fmtTituloPalabras } from "@/lib/format";
-import { TEXT_SUCCESS_CLASS } from "@/lib/ui-classes";
+import {
+  TEXT_SUCCESS_CLASS,
+  BALANCE_MODAL_CUERPO_CLASS,
+  TEXT_XS_MUTED_CLASS,
+} from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 import {
   listarHistoricoMontosGastoFinalBalanceAction,
@@ -339,17 +343,17 @@ export default function BalanceMensualGastoHistoricoModal({
           </Button>
         }
       >
-        <div className="flex min-h-0 flex-1 flex-col gap-3 text-sm">
+        <div className={BALANCE_MODAL_CUERPO_CLASS}>
           {error ? (
             <p className="shrink-0 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive">
               {error}
             </p>
           ) : null}
           {pending && serie.length === 0 && !error ? (
-            <p className="text-xs text-muted-foreground">Cargando…</p>
+            <p className={TEXT_XS_MUTED_CLASS}>Cargando…</p>
           ) : null}
           {serie.length === 0 && !pending && !error && !historialFila ? (
-            <p className="text-xs text-muted-foreground">No hay otros meses imputados para este gasto.</p>
+            <p className={TEXT_XS_MUTED_CLASS}>No hay otros meses imputados para este gasto.</p>
           ) : null}
           {serieCronologica.length > 0 ? (
             <div className="flex min-h-[14rem] min-w-0 flex-1 flex-col gap-3">

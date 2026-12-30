@@ -30,6 +30,19 @@ import {
 import {
   CAT_RANGO_ICON_BTN_CLASS,
   TABLE_ROW_ACTION_ICON_CLASS,
+  COL_SPAN_2_FLEX_COL_ITEMS_STRETCH_GAP_05_CLASS,
+  FLEX_COL_GAP_2_CLASS,
+  FLEX_COL_GAP_3_CLASS,
+  FLEX_ITEMS_CENTER_JUSTIFY_CENTER_CLASS,
+  FLEX_JUSTIFY_CENTER_PT_1_CLASS,
+  FLEX_W_FULL_ITEMS_CENTER_JUSTIFY_END_GAP_2_CLASS,
+  FOCUS_VISIBLE_RING_0_OUTLINE_NONE_CLASS,
+  GRID_COLS_2_GAP_2_CLASS,
+  INPUT_MASCARA_PCT_INNER_CLASS,
+  INPUT_MASCARA_PCT_SHELL_CLASS,
+  INPUT_MASCARA_PCT_TEXT_CLASS,
+  INPUT_MASCARA_SUFIJO_PCT_CLASS,
+  TEXT_XS_DESTRUCTIVE_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 
@@ -44,20 +57,20 @@ interface Props {
 
 const MASCARA_PCT_CLASS = cn(
   "input-mascara-sufijo",
-  "flex h-9 w-full min-w-0 items-center rounded-md border border-primary bg-transparent"
+  INPUT_MASCARA_PCT_SHELL_CLASS
 );
 
 const INPUT_PCT_CLASS = cn(
-  "min-h-0 min-w-0 flex-1 border-0 bg-transparent px-1 py-0",
-  "text-center text-sm tabular-nums shadow-none outline-none",
-  "focus-visible:ring-0 focus-visible:outline-none"
+  INPUT_MASCARA_PCT_INNER_CLASS,
+  INPUT_MASCARA_PCT_TEXT_CLASS,
+  FOCUS_VISIBLE_RING_0_OUTLINE_NONE_CLASS
 );
 
 const GRILLA_CAT_MC_CLASS =
   "grid grid-cols-[minmax(0,1fr)_5.5rem_5.5rem_5.5rem_5.5rem_2.5rem] items-center gap-2";
 
 const SUFIJO_PCT_CLASS =
-  "input-mascara-sufijo__pct pointer-events-none select-none px-1.5 text-xs text-muted-foreground tabular-nums";
+  INPUT_MASCARA_SUFIJO_PCT_CLASS;
 
 function PctEnteroSoloLectura({
   value,
@@ -301,7 +314,7 @@ export default function GestionarCategoriasMargenContribucionModal({
         title="Gestionar Cat. M.C."
         size="xl"
         actions={
-          <div className="flex w-full items-center justify-end gap-2">
+          <div className={FLEX_W_FULL_ITEMS_CENTER_JUSTIFY_END_GAP_2_CLASS}>
             <Button
               type="button"
               variant="outline"
@@ -322,25 +335,25 @@ export default function GestionarCategoriasMargenContribucionModal({
           </div>
         }
       >
-        <div className="flex flex-col gap-3">
+        <div className={FLEX_COL_GAP_3_CLASS}>
           {escala ? null : (
-            <p className="text-xs text-destructive">
+            <p className={TEXT_XS_DESTRUCTIVE_CLASS}>
               No hay un M.C BRUTO C/ IVA para armar los rangos. Hace falta al
               menos una forma de pago habilitada.
             </p>
           )}
           <div className={cn(GRILLA_CAT_MC_CLASS, "items-end")}>
             <ModalMicroLabel className="self-end">CATEGORÍA</ModalMicroLabel>
-            <div className="col-span-2 flex flex-col items-stretch gap-0.5">
+            <div className={COL_SPAN_2_FLEX_COL_ITEMS_STRETCH_GAP_05_CLASS}>
               <ModalMicroLabel align="center">M.C BRUTO C/ IVA</ModalMicroLabel>
-              <div className="grid grid-cols-2 gap-2">
+              <div className={GRID_COLS_2_GAP_2_CLASS}>
                 <ModalMicroLabel align="center">MÍN.</ModalMicroLabel>
                 <ModalMicroLabel align="center">MÁX.</ModalMicroLabel>
               </div>
             </div>
-            <div className="col-span-2 flex flex-col items-stretch gap-0.5">
+            <div className={COL_SPAN_2_FLEX_COL_ITEMS_STRETCH_GAP_05_CLASS}>
               <ModalMicroLabel align="center">MARCACIÓN</ModalMicroLabel>
-              <div className="grid grid-cols-2 gap-2">
+              <div className={GRID_COLS_2_GAP_2_CLASS}>
                 <ModalMicroLabel align="center">MÍN.</ModalMicroLabel>
                 <ModalMicroLabel align="center">MÁX.</ModalMicroLabel>
               </div>
@@ -348,7 +361,7 @@ export default function GestionarCategoriasMargenContribucionModal({
             <span className="sr-only">Acciones</span>
           </div>
 
-          <div className="flex flex-col gap-2">
+          <div className={FLEX_COL_GAP_2_CLASS}>
             {filas.map((fila, index) => {
               const piso = escala?.min ?? 0;
               const techo = escala?.max ?? 0;
@@ -399,7 +412,7 @@ export default function GestionarCategoriasMargenContribucionModal({
                     value={fila.hastaPct}
                     ariaLabel={`Marcación sin IVA del máximo, fila ${index + 1}`}
                   />
-                  <div className="flex items-center justify-center">
+                  <div className={FLEX_ITEMS_CENTER_JUSTIFY_CENTER_CLASS}>
                     {esEditor &&
                     index === filas.length - 1 &&
                     filas.length > 1 ? (
@@ -426,7 +439,7 @@ export default function GestionarCategoriasMargenContribucionModal({
           </div>
 
           {esEditor ? (
-            <div className="flex justify-center pt-1">
+            <div className={FLEX_JUSTIFY_CENTER_PT_1_CLASS}>
               <Button
                 type="button"
                 variant="outline"

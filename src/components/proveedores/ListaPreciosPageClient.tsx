@@ -13,6 +13,10 @@ import ReglasDescuentosListaPrecioModal from "@/components/proveedores/ReglasDes
 import type { CotizacionUsdEstado } from "@/actions/cotizacionUsd";
 import { PERMISOS, puede, type Rol } from "@/lib/permisos";
 
+import {
+  FLEX_WRAP_ITEMS_CENTER_GAP_2_CLASS,
+} from "@/lib/ui-classes";
+
 interface ProveedorParaCliente {
   id: string;
   nombre: string;
@@ -65,7 +69,7 @@ export default function ListaPreciosPageClient({
 
   const actions =
     puedeImportar || puedeEdicionMasiva || puedeVerCotizacion || puedeGestionarReglas ? (
-      <div className="flex flex-wrap items-center gap-2">
+      <div className={FLEX_WRAP_ITEMS_CENTER_GAP_2_CLASS}>
         {puedeImportar && (
           <CrearProductoListaPreciosModal
             proveedores={proveedores}

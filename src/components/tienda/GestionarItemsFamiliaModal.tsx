@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import SelectorProductosCheckboxModal from "@/components/shared/SelectorProductosCheckboxModal";
 import { buscarItemsFamiliaAction, guardarItemsFamiliaAction } from "@/actions/listaProductos";
 import type { ItemSelectorFamilia } from "@/lib/listaProductos";
+import { MX_AUTO_SIZE_7_PRIMARY_FG_HOVER_CLASS } from "@/lib/ui-classes";
 
 interface Props {
   open: boolean;
@@ -149,7 +150,7 @@ export default function GestionarItemsFamiliaModal({ open, onOpenChange, familia
           type="button"
           variant="ghost"
           size="icon"
-          className="mx-auto size-7 text-primary-foreground hover:bg-primary/80 hover:text-primary-foreground"
+          className={MX_AUTO_SIZE_7_PRIMARY_FG_HOVER_CLASS}
           aria-label="Seleccionar todos los ítems filtrados"
           aria-pressed={todosFiltradosTildados}
           disabled={loading || items.length === 0}

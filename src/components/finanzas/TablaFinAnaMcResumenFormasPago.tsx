@@ -34,6 +34,13 @@ import {
 } from "@/lib/finAnaMargenContribucion";
 import type { ColumnaMargenContribucion } from "@/lib/finAnaMcColumnas";
 import { cn } from "@/lib/utils";
+import {
+  CELDA_PX2_PY1_LEADING_TIGHT_CLASS,
+  CONTENEDOR_TABLA_MIN_W_0_W_FULL_CLASS,
+  FLEX_COL_GAP_2_CLASS,
+  TEXT_CENTER_SM_FONT_SEMIBOLD_CLASS,
+  TEXT_SM_LEADING_RELAXED_FOREGROUND_CLASS,
+} from "@/lib/ui-classes";
 
 const PASO_DESCUENTO = 5;
 const ANCHO_COL_PAR_MC = "w-[8.5rem]";
@@ -293,7 +300,7 @@ export default function TablaFinAnaMcResumenFormasPago({
   }
 
   return (
-    <div className="contenedor-tabla-gestion min-w-0 w-full">
+    <div className={CONTENEDOR_TABLA_MIN_W_0_W_FULL_CLASS}>
       <Table variant="compact" scrollX={false} className="tabla-fin-ana-mc-resumen">
         <colgroup>
           <col className="w-[4.75rem]" />
@@ -403,12 +410,12 @@ export default function TablaFinAnaMcResumenFormasPago({
                     onValueChange={(siguiente) =>
                       onParticipacionColumnaChange(columna.id, siguiente)
                     }
-                    inputClassName="text-center text-sm font-semibold"
+                    inputClassName={TEXT_CENTER_SM_FONT_SEMIBOLD_CLASS}
                     aria-label={`Participación de ${columna.etiqueta}`}
                     title="Peso de esta forma en el PROM. de M.C POND. Entero de 0 a 100."
                   />
                 </TableCell>
-                <TableCell className="celda-datos px-2 py-1 leading-tight" title={columna.etiqueta}>
+                <TableCell className={CELDA_PX2_PY1_LEADING_TIGHT_CLASS} title={columna.etiqueta}>
                   <div className="flex min-w-0 items-center gap-1.5">
                     <span
                       className="size-2 shrink-0 rounded-full"
@@ -504,9 +511,9 @@ export default function TablaFinAnaMcResumenFormasPago({
               </Button>
             }
           >
-            <div className="flex flex-col gap-2">
+            <div className={FLEX_COL_GAP_2_CLASS}>
               {ayudaAbierta.lineas.map((linea) => (
-                <p key={linea} className="text-sm leading-relaxed text-foreground">
+                <p key={linea} className={TEXT_SM_LEADING_RELAXED_FOREGROUND_CLASS}>
                   {linea}
                 </p>
               ))}

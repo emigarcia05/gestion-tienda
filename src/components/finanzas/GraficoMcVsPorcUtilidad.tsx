@@ -8,6 +8,7 @@ import {
   type PuntoMcVsPorcUtilidad,
 } from "@/lib/finAnaMargenContribucion";
 import type { FinAnaMcCategoriaItem } from "@/lib/finAnaMcCategorias";
+import { H_FULL_W_FULL_CLASS } from "@/lib/ui-classes";
 
 export type SerieGraficoMcVsPorcUtilidad = {
   id: string;
@@ -285,7 +286,7 @@ export default function GraficoMcVsPorcUtilidad({
           ) : (
             <svg
               viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
-              className="h-full w-full"
+              className={H_FULL_W_FULL_CLASS}
               role="img"
               aria-label={tituloGrafico}
             >

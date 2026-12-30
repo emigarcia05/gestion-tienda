@@ -46,7 +46,15 @@ import {
   type CatalogosProductoTienda,
 } from "@/lib/hooks/useCatalogosProductoTienda";
 import type { CrearProductoTiendaItemInput } from "@/lib/validations/listaProductos";
-import { MODAL_SECCION_TITULO_CLASS } from "@/lib/ui-classes";
+import {
+  FLEX_COL_GAP_4_CLASS,
+  FLEX_W_FULL_FLEX_WRAP_JUSTIFY_END_GAP_2_CLASS,
+  H_10_W_10_CLASS,
+  H_9_PY_0_CLASS,
+  INVISIBLE_POINTER_EVENTS_NONE_CLASS,
+  MODAL_SECCION_FORM_GAP_3_CLASS,
+  MODAL_SECCION_TITULO_CLASS,
+} from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 
 interface Props {
@@ -263,7 +271,7 @@ export default function AgregarProductoTiendaModal({ open, onOpenChange, onCread
         size="xl"
         className="max-w-[56rem]"
         actions={
-          <div className="flex w-full flex-wrap justify-end gap-2">
+          <div className={FLEX_W_FULL_FLEX_WRAP_JUSTIFY_END_GAP_2_CLASS}>
             <Button type="button" variant="outline" disabled={pending} onClick={() => onOpenChange(false)}>
               Cancelar
             </Button>
@@ -276,8 +284,8 @@ export default function AgregarProductoTiendaModal({ open, onOpenChange, onCread
           </div>
         }
       >
-        <div className="flex flex-col gap-4">
-          <section className="modal-seccion-formulario flex flex-col gap-3">
+        <div className={FLEX_COL_GAP_4_CLASS}>
+          <section className={MODAL_SECCION_FORM_GAP_3_CLASS}>
             <h3 className={MODAL_SECCION_TITULO_CLASS}>DESCRIPCIÓN Y DATOS</h3>
             <ProductoTiendaCampos
               campos={campos}
@@ -288,7 +296,7 @@ export default function AgregarProductoTiendaModal({ open, onOpenChange, onCread
               onGestionar={setGestionando}
             />
           </section>
-          <section className="modal-seccion-formulario flex flex-col gap-3">
+          <section className={MODAL_SECCION_FORM_GAP_3_CLASS}>
             <h3 className={MODAL_SECCION_TITULO_CLASS}>Tipo & Costo</h3>
             <div className={cn(PRODUCTO_TIENDA_GRID_CLASS, "items-end")}>
               <ModalSiNoChoice label="PROD. PROPIO" value={esPropio} onChange={cambiarPropio} disabled={pending} />
@@ -300,7 +308,7 @@ export default function AgregarProductoTiendaModal({ open, onOpenChange, onCread
                   disabled={pending}
                 />
               ) : (
-                <div className="invisible pointer-events-none" aria-hidden>
+                <div className={INVISIBLE_POINTER_EVENTS_NONE_CLASS} aria-hidden>
                   <ModalSiNoChoice
                     label="PROD. COMPUESTO"
                     value={false}
@@ -333,7 +341,7 @@ export default function AgregarProductoTiendaModal({ open, onOpenChange, onCread
                         type="button"
                         variant="outline"
                         size="icon"
-                        className="h-10 w-10"
+                        className={H_10_W_10_CLASS}
                         aria-label="Quitar CX. VINC."
                         disabled={pending}
                         onClick={() => setVinculo(null)}
@@ -366,7 +374,7 @@ export default function AgregarProductoTiendaModal({ open, onOpenChange, onCread
               />
             ) : null}
           </section>
-          <section className="modal-seccion-formulario flex flex-col gap-3">
+          <section className={MODAL_SECCION_FORM_GAP_3_CLASS}>
             <h3 className={MODAL_SECCION_TITULO_CLASS}>Px Venta</h3>
             <PxListasItemEnProducto
               ref={pxVentaRef}
@@ -379,7 +387,7 @@ export default function AgregarProductoTiendaModal({ open, onOpenChange, onCread
               value={campos.precioEditable}
               onChange={(precioEditable) => setCampos((prev) => ({ ...prev, precioEditable }))}
               disabled={pending}
-              className="h-9 py-0"
+              className={H_9_PY_0_CLASS}
             />
           </section>
         </div>

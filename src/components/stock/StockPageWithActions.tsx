@@ -21,6 +21,12 @@ import {
 } from "@/lib/usuarioSesion";
 import type { RegistrarStockMovimientosResult } from "@/services/stockMovimientos.service";
 
+import {
+  CONTENEDOR_TABLA_NO_SCROLL_X_MIN_H_0_FLEX_1_CLASS,
+  FLEX_SHRINK_0_JUSTIFY_END_PT_2_CLASS,
+  FLEX_H_FULL_MIN_H_0_COL_GAP_05_CLASS,
+} from "@/lib/ui-classes";
+
 const CONTROL_STOCK_VACIO: ControlStockData = {
   items: [],
   total: 0,
@@ -235,8 +241,8 @@ export default function StockPageWithActions({
         actions={actions}
         filters={filters}
       >
-        <div className="flex flex-col h-full min-h-0 gap-0.5">
-          <div className="contenedor-tabla-gestion no-scroll-x flex-1 min-h-0">
+        <div className={FLEX_H_FULL_MIN_H_0_COL_GAP_05_CLASS}>
+          <div className={CONTENEDOR_TABLA_NO_SCROLL_X_MIN_H_0_FLEX_1_CLASS}>
             <TablaStock
               ref={tableRef}
               data={tieneSucursal ? data : CONTROL_STOCK_VACIO}
@@ -251,7 +257,7 @@ export default function StockPageWithActions({
             />
           </div>
           {tieneSucursal && data.totalPaginas > 1 && (
-            <div className="flex justify-end pt-2 shrink-0">
+            <div className={FLEX_SHRINK_0_JUSTIFY_END_PT_2_CLASS}>
               <PaginacionTabla
                 basePath={GP_ROUTES.ayudaVendedor.controlStock}
                 params={paramsPagina}

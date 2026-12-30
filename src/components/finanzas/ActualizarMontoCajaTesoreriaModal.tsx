@@ -15,6 +15,10 @@ import {
   montoArNumberToNormalizedString,
 } from "@/lib/montoArMask";
 import { leerUsuarioSesion } from "@/lib/usuarioSesion";
+import {
+  FLEX_COL_GAP_1_CLASS,
+  MODAL_FOOTER_ACTIONS_CLASS,
+} from "@/lib/ui-classes";
 
 interface Props {
   open: boolean;
@@ -94,7 +98,7 @@ export default function ActualizarMontoCajaTesoreriaModal({
         size="sm"
         className="max-w-md"
         actions={
-          <div className="flex w-full justify-end gap-2">
+          <div className={MODAL_FOOTER_ACTIONS_CLASS}>
             <Button
               type="button"
               variant="outline"
@@ -110,15 +114,15 @@ export default function ActualizarMontoCajaTesoreriaModal({
         }
       >
         <div className="grid grid-cols-1 gap-3">
-          <label className="flex flex-col gap-1">
+          <label className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>ENTIDAD</ModalMicroLabel>
             <Input value={caja?.entidadNombre ?? ""} disabled readOnly />
           </label>
-          <label className="flex flex-col gap-1">
+          <label className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>TITULAR</ModalMicroLabel>
             <Input value={caja?.titular ?? ""} disabled readOnly />
           </label>
-          <label className="flex flex-col gap-1">
+          <label className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>MONTO</ModalMicroLabel>
             <MontoArInput
               valueNormalized={montoNorm}

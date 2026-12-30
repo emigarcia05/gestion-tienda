@@ -31,7 +31,16 @@ import {
   textoIncumplimientoObjetivo,
   type MktPublicacionObjEvaluacion,
 } from "@/lib/mktPublicacionesObj";
-import { TEXT_SUCCESS_CLASS } from "@/lib/ui-classes";
+import {
+  TEXT_SUCCESS_CLASS,
+  FLEX_COL_GAP_3_CLASS,
+  FLEX_ITEMS_CENTER_GAP_2_BORDER_B_PX_3_PY_2_LAST_CLASS,
+  FLEX_MIN_H_0_FLEX_1_COL_OVERFLOW_Y_AUTO_CLASS,
+  FLEX_SHRINK_0_COL_GAP_2_PX_8_PB_2_PT_2_CLASS,
+  FLEX_WRAP_ITEMS_CENTER_GAP_2_CLASS,
+  TEXT_XS_FONT_BOLD_UPPER_TRACKING_PRIMARY_FG_CLASS,
+} from "@/lib/ui-classes";
+
 import { cn } from "@/lib/utils";
 
 function ColumnaStats({
@@ -49,18 +58,18 @@ function ColumnaStats({
       aria-label={titulo}
     >
       <header className="shrink-0 border-b border-border bg-primary px-3 py-2 text-center">
-        <h3 className="text-xs font-bold uppercase tracking-wide text-primary-foreground">
+        <h3 className={TEXT_XS_FONT_BOLD_UPPER_TRACKING_PRIMARY_FG_CLASS}>
           {titulo}
         </h3>
       </header>
-      <ul className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+      <ul className={FLEX_MIN_H_0_FLEX_1_COL_OVERFLOW_Y_AUTO_CLASS}>
         {filas.length === 0 ? (
           <li className="px-3 py-4 text-center text-xs text-muted-foreground">Sin datos</li>
         ) : (
           filas.map((fila) => (
             <li
               key={fila.id}
-              className="flex items-center gap-2 border-b border-border px-3 py-2 last:border-b-0"
+              className={FLEX_ITEMS_CENTER_GAP_2_BORDER_B_PX_3_PY_2_LAST_CLASS}
             >
               {mostrarIconoRed ? (
                 <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground">
@@ -105,7 +114,7 @@ function ColumnaObjetivos({
         aria-label="Objetivos"
       >
         <header className="relative flex shrink-0 items-center justify-center border-b border-border bg-primary px-10 py-2 text-center">
-          <h3 className="text-xs font-bold uppercase tracking-wide text-primary-foreground">
+          <h3 className={TEXT_XS_FONT_BOLD_UPPER_TRACKING_PRIMARY_FG_CLASS}>
             Objetivos
           </h3>
           <Button
@@ -119,7 +128,7 @@ function ColumnaObjetivos({
             <ListChecks className="size-4" aria-hidden />
           </Button>
         </header>
-        <ul className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+        <ul className={FLEX_MIN_H_0_FLEX_1_COL_OVERFLOW_Y_AUTO_CLASS}>
           {evaluaciones.length === 0 ? (
             <li className="px-3 py-4 text-center text-xs text-muted-foreground">
               Sin objetivos en este periodo
@@ -139,7 +148,7 @@ function ColumnaObjetivos({
                   {cumplidos}
                 </span>
               </li>
-              <li className="flex items-center gap-2 border-b border-border px-3 py-2 last:border-b-0">
+              <li className={FLEX_ITEMS_CENTER_GAP_2_BORDER_B_PX_3_PY_2_LAST_CLASS}>
                 <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
                   INCUMPLIDOS
                 </span>
@@ -169,7 +178,7 @@ function ColumnaObjetivos({
             </Button>
           }
         >
-          <div className="flex flex-col gap-3">
+          <div className={FLEX_COL_GAP_3_CLASS}>
             <ModalMicroLabel>Incumplidos</ModalMicroLabel>
             {faltantes.length === 0 ? (
               <p className="py-4 text-center text-sm text-muted-foreground">
@@ -224,10 +233,10 @@ export default function MktPublicacionesCuadroMando({
 
   return (
     <div
-      className="flex shrink-0 flex-col gap-2 px-8 pb-2 pt-2"
+      className={FLEX_SHRINK_0_COL_GAP_2_PX_8_PB_2_PT_2_CLASS}
       aria-label="Cuadro de mando de publicaciones"
     >
-      <div className="flex flex-wrap items-center gap-2">
+      <div className={FLEX_WRAP_ITEMS_CENTER_GAP_2_CLASS}>
         <Select
           value={valorSelectMesAnio(mesVista)}
           onValueChange={(value) => {

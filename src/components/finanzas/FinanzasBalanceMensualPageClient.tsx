@@ -40,6 +40,11 @@ import {
   CALLOUT_WARNING_CLASS,
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  FILTROS_CONTENEDOR_TIENDA_CARD_CLASS,
+  FLEX_ITEMS_CENTER_JUSTIFY_CENTER_CLASS,
+  FONT_NORMAL_FOREGROUND_CLASS,
+  TEXT_RIGHT_TABULAR_CLASS,
+  W_FULL_MIN_W_0_CLASS,
 } from "@/lib/ui-classes";
 import { Button } from "@/components/ui/button";
 import BalanceMensualDetallePorRubroModal from "@/components/finanzas/BalanceMensualDetallePorRubroModal";
@@ -155,7 +160,6 @@ const CLASE_VALOR_BALANCE_MENSUAL = cn(
   "grid w-max max-w-full items-center gap-1.5",
   "grid-cols-[4.5rem_7.75rem_1.75rem]"
 );
-const CLASE_PCT_BALANCE_MENSUAL = "text-right tabular-nums";
 const CLASE_MONTO_BALANCE_MENSUAL = "text-right tabular-nums whitespace-nowrap";
 
 type FilaBalance =
@@ -311,7 +315,7 @@ function TablaBalanceMensualAlineada({
                     "border-r border-border/80 text-sm leading-none whitespace-nowrap",
                     esFilaResultado
                       ? "border-[#0072BB]/20 pl-10 font-bold"
-                      : "font-normal text-foreground"
+                      : FONT_NORMAL_FOREGROUND_CLASS
                   )}
                   style={esFilaResultado ? { color: FG_FILA_RESULTADO } : undefined}
                 >
@@ -343,14 +347,14 @@ function TablaBalanceMensualAlineada({
                         </span>
                       ) : (
                       <div className={CLASE_VALOR_BALANCE_MENSUAL}>
-                        <span className={cn(CLASE_PCT_BALANCE_MENSUAL, "font-normal")}>
+                        <span className={cn(TEXT_RIGHT_TABULAR_CLASS, "font-normal")}>
                           {partes.pct}
                         </span>
                         <span className={cn(CLASE_MONTO_BALANCE_MENSUAL, "font-normal")}>
                           {partes.monto}
                         </span>
                         {mostrarColumnaConHistorico ? (
-                          <div className="flex items-center justify-center">
+                          <div className={FLEX_ITEMS_CENTER_JUSTIFY_CENTER_CLASS}>
                             <Button
                               type="button"
                               variant="ghost"
@@ -670,8 +674,8 @@ export default function FinanzasBalanceMensualPageClient({
         subtitle="Balance mensual"
         contentWidth="full"
         filters={
-          <FilterBar className="filtros-contenedor-tienda bg-card">
-            <FilterRowSelection className="w-full min-w-0">
+          <FilterBar className={FILTROS_CONTENEDOR_TIENDA_CARD_CLASS}>
+            <FilterRowSelection className={W_FULL_MIN_W_0_CLASS}>
               <FilaFiltrosDesplegables>
                 <FiltroIndividualContainer
                   className={FILTER_SELECT_WRAPPER_CLASS}

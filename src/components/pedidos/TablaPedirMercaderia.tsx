@@ -18,7 +18,18 @@ import {
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  CELDA_BLOQUE_SECUNDARIO_CELL_CLASS,
+  CELDA_BLOQUE_SECUNDARIO_DIVIDER_CLASS,
+  CELDA_MIN_TRUNCATE_CENTRO_TABULAR_CLASS,
+  CELDA_MIN_W_0_TRUNCATE_CLASS,
+  MIN_W_0_ALIGN_MIDDLE_CLASS,
+  TABLA_BLOQUE_SECUNDARIO_HEAD_CENTER_CLASS,
+  TABLA_GESTION_W_FULL_FIXED_CLASS,
+  TEXT_CENTER_ALIGN_MIDDLE_TABLA_BLOQUE_HEAD_DIVIDER_CLASS,
+  TEXT_CENTER_TABLA_BLOQUE_HEAD_CLASS,
+  TEXT_XS_MUTED_CLASS,
 } from "@/lib/ui-classes";
+
 import { fmtCantidad } from "@/lib/format";
 import { labelReposicionFormaPedidoVendedor } from "@/lib/validations/reposicion";
 import type { PedidoUrgenteItem } from "@/services/listaPrecios.service";
@@ -49,13 +60,13 @@ function FilaTintometrico({
   return (
     <TableRow>
       <TableCell className="celda-datos min-w-0 truncate text-center">{fila.prefijoProveedor}</TableCell>
-      <TableCell className="celda-datos min-w-0 truncate" title={fila.descripcion}>
+      <TableCell className={CELDA_MIN_W_0_TRUNCATE_CLASS} title={fila.descripcion}>
         {fila.descripcion}
       </TableCell>
-      <TableCell className="celda-datos tabla-bloque-secundario-cell-divider" />
-      <TableCell className="celda-datos tabla-bloque-secundario-cell" />
-      <TableCell className="celda-datos tabla-bloque-secundario-cell" />
-      <TableCell className="celda-datos tabla-bloque-secundario-cell-divider" />
+      <TableCell className={CELDA_BLOQUE_SECUNDARIO_DIVIDER_CLASS} />
+      <TableCell className={CELDA_BLOQUE_SECUNDARIO_CELL_CLASS} />
+      <TableCell className={CELDA_BLOQUE_SECUNDARIO_CELL_CLASS} />
+      <TableCell className={CELDA_BLOQUE_SECUNDARIO_DIVIDER_CLASS} />
       <TableCell className="celda-datos text-center tabular-nums font-medium tabla-bloque-secundario-cell">
         {fila.cantidad}
       </TableCell>
@@ -121,10 +132,10 @@ function FilaPedirMercaderia({
 
   return (
     <TableRow>
-      <TableCell className="celda-datos min-w-0 truncate text-center tabular-nums">
+      <TableCell className={CELDA_MIN_TRUNCATE_CENTRO_TABULAR_CLASS}>
         {prod.estaVinculadoTienda ? "" : (prod.prefijo ?? "").trim()}
       </TableCell>
-      <TableCell className="celda-datos min-w-0 truncate" title={prod.descripcion}>
+      <TableCell className={CELDA_MIN_W_0_TRUNCATE_CLASS} title={prod.descripcion}>
         {prod.descripcion}
       </TableCell>
       <TableCell className="celda-datos min-w-0 truncate text-center tabla-bloque-secundario-cell-divider">
@@ -136,7 +147,7 @@ function FilaPedirMercaderia({
       <TableCell
         className={cn(
           "celda-datos text-center tabular-nums tabla-bloque-secundario-cell",
-          regla?.omitidaEnPedido && "text-xs text-muted-foreground"
+          regla?.omitidaEnPedido && TEXT_XS_MUTED_CLASS
         )}
         title={regla?.omitidaEnPedido ? "No se pide en este pedido" : undefined}
       >
@@ -218,33 +229,33 @@ export default function TablaPedirMercaderia({
   ];
 
   return (
-    <Table variant="compact" scrollX={false} className="tabla-gestion-compacta w-full table-fixed">
+    <Table variant="compact" scrollX={false} className={TABLA_GESTION_W_FULL_FIXED_CLASS}>
       <ColgroupAnchosPct anchos={COL_WIDTHS_PCT} />
       <TableHeader>
         <TableRow className="hover:bg-transparent">
           <TableHead rowSpan={2} className="min-w-0 text-center align-middle">
             PROVEEDOR
           </TableHead>
-          <TableHead rowSpan={2} className="min-w-0 align-middle">
+          <TableHead rowSpan={2} className={MIN_W_0_ALIGN_MIDDLE_CLASS}>
             DESCRIPCIÓN
           </TableHead>
-          <TableHead colSpan={3} className="text-center align-middle tabla-bloque-secundario-head-divider">
+          <TableHead colSpan={3} className={TEXT_CENTER_ALIGN_MIDDLE_TABLA_BLOQUE_HEAD_DIVIDER_CLASS}>
             REPOSICIÓN
           </TableHead>
-          <TableHead colSpan={3} className="text-center align-middle tabla-bloque-secundario-head-divider">
+          <TableHead colSpan={3} className={TEXT_CENTER_ALIGN_MIDDLE_TABLA_BLOQUE_HEAD_DIVIDER_CLASS}>
             CANT. A PEDIR
           </TableHead>
-          <TableHead rowSpan={2} className="text-center align-middle tabla-bloque-secundario-head-divider">
+          <TableHead rowSpan={2} className={TEXT_CENTER_ALIGN_MIDDLE_TABLA_BLOQUE_HEAD_DIVIDER_CLASS}>
             ACCIONES
           </TableHead>
         </TableRow>
         <TableRow className="hover:bg-transparent">
-          <TableHead className="text-center tabla-bloque-secundario-head-divider">FORMA PEDIR</TableHead>
-          <TableHead className="text-center tabla-bloque-secundario-head">PTO. REPO.</TableHead>
-          <TableHead className="text-center tabla-bloque-secundario-head">CANT. A PEDIR</TableHead>
-          <TableHead className="text-center tabla-bloque-secundario-head-divider">STOCK</TableHead>
-          <TableHead className="text-center tabla-bloque-secundario-head">CANT. A PEDIR</TableHead>
-          <TableHead className="text-center tabla-bloque-secundario-head">FORMA DE PEDIDO</TableHead>
+          <TableHead className={TABLA_BLOQUE_SECUNDARIO_HEAD_CENTER_CLASS}>FORMA PEDIR</TableHead>
+          <TableHead className={TEXT_CENTER_TABLA_BLOQUE_HEAD_CLASS}>PTO. REPO.</TableHead>
+          <TableHead className={TEXT_CENTER_TABLA_BLOQUE_HEAD_CLASS}>CANT. A PEDIR</TableHead>
+          <TableHead className={TABLA_BLOQUE_SECUNDARIO_HEAD_CENTER_CLASS}>STOCK</TableHead>
+          <TableHead className={TEXT_CENTER_TABLA_BLOQUE_HEAD_CLASS}>CANT. A PEDIR</TableHead>
+          <TableHead className={TEXT_CENTER_TABLA_BLOQUE_HEAD_CLASS}>FORMA DE PEDIDO</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>

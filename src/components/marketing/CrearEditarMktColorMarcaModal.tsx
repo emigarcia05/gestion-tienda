@@ -16,7 +16,16 @@ import {
   formatCodHexadecimalesForInput,
   sanitizeHexDigitsInput,
 } from "@/lib/mktColoresMarca";
-import { TEXTAREA_CAMPO_CLASS } from "@/lib/ui-classes";
+import {
+  TEXTAREA_CAMPO_CLASS,
+  FLEX_COL_GAP_1_CLASS,
+  FLEX_COL_GAP_4_CLASS,
+  FOCUS_VISIBLE_RING_0_OUTLINE_NONE_CLASS,
+  FOCUS_WITHIN_BORDER_RING_CLASS,
+  MODAL_FOOTER_ACTIONS_CLASS,
+  POINTER_EVENTS_NONE_OPACITY_50_CLASS,
+} from "@/lib/ui-classes";
+
 import { cn } from "@/lib/utils";
 
 interface Props {
@@ -97,7 +106,7 @@ export default function CrearEditarMktColorMarcaModal({
         scrollBody
         hideBodyScrollbars
         actions={
-          <div className="flex w-full justify-end gap-2">
+          <div className={MODAL_FOOTER_ACTIONS_CLASS}>
             <Button
               type="button"
               variant="outline"
@@ -116,8 +125,8 @@ export default function CrearEditarMktColorMarcaModal({
           </div>
         }
       >
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1">
+        <div className={FLEX_COL_GAP_4_CLASS}>
+          <div className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>Nombre</ModalMicroLabel>
             <Input
               id="mkt-color-marca-nombre"
@@ -130,7 +139,7 @@ export default function CrearEditarMktColorMarcaModal({
               autoFocus
             />
           </div>
-          <div className="flex flex-col gap-1">
+          <div className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>Descripción</ModalMicroLabel>
             <textarea
               id="mkt-color-marca-descripcion"
@@ -142,13 +151,13 @@ export default function CrearEditarMktColorMarcaModal({
               className={cn(TEXTAREA_CAMPO_CLASS, "resize-y min-h-[4.5rem]")}
             />
           </div>
-          <div className="flex flex-col gap-1">
+          <div className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>Cód. Hexadecimales</ModalMicroLabel>
             <div
               className={cn(
                 "border-input flex h-9 w-full min-w-0 items-center rounded-md border bg-transparent shadow-xs",
-                "focus-within:border-ring focus-within:ring-ring/50 focus-within:ring-[3px]",
-                saving && "pointer-events-none opacity-50"
+                FOCUS_WITHIN_BORDER_RING_CLASS,
+                saving && POINTER_EVENTS_NONE_OPACITY_50_CLASS
               )}
             >
               <span
@@ -170,7 +179,7 @@ export default function CrearEditarMktColorMarcaModal({
                 autoComplete="off"
                 className={cn(
                   "placeholder:text-muted-foreground min-w-0 flex-1 border-0 bg-transparent py-1 pr-3 pl-0.5 font-mono text-sm shadow-none outline-none",
-                  "focus-visible:ring-0 focus-visible:outline-none",
+                  FOCUS_VISIBLE_RING_0_OUTLINE_NONE_CLASS,
                   "disabled:cursor-not-allowed"
                 )}
               />

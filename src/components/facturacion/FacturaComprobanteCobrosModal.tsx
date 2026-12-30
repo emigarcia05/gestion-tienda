@@ -72,6 +72,23 @@ import {
   FACTURA_COBRO_RESUMEN_LINEA_SUAVE_CLASS,
   FACTURA_COBRO_SECCION_MODAL_CLASS,
   TD_DATOS_DERECHA_CLASS,
+  BTN_H9_SHRINK_GAP_2_CLASS,
+  CELDA_CENTRO_CLASS,
+  CELDA_CENTRO_TABULAR_CLASS,
+  CELDA_TABULAR_CLASS,
+  CELDA_TEXT_LEFT_CLASS,
+  FACTURA_COBRO_ETIQUETA_CLASS,
+  FACTURA_COBRO_MONTO_CLASS,
+  FACTURA_COBRO_TABLA_SCROLL_CLASS,
+  FACTURA_COBRO_TITULO_CLASS,
+  FLEX_COL_GAP_3_CLASS,
+  FLEX_ITEMS_END_JUSTIFY_CENTER_GAP_2_CLASS,
+  LABEL_MONTO_COBRO_CLASS,
+  TABLE_W_FULL_FIXED_CENTER_CLASS,
+  TABLE_W_FULL_FIXED_CLASS,
+  TEXT_CENTER_SM_MUTED_CLASS,
+  TEXT_CENTER_SM_TABULAR_CLASS,
+  TEXT_SM_MUTED_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 
@@ -470,18 +487,18 @@ export default function FacturaComprobanteCobrosModal({
         }
       >
         {loading ? (
-          <p className="text-sm text-muted-foreground">Cargando…</p>
+          <p className={TEXT_SM_MUTED_CLASS}>Cargando…</p>
         ) : esNotaCredito ? (
           <section className={FACTURA_COBRO_SECCION_MODAL_CLASS}>
-            <p className="shrink-0 text-center text-xl font-bold uppercase tracking-wide tabular-nums text-foreground">
+            <p className={cn("shrink-0", FACTURA_COBRO_TITULO_CLASS)}>
               SALDO DISPONIBLE:{" "}
               {montoArCentsToDisplayPesoEntero(
                 Math.round((vistaNc?.saldoDisponible ?? 0) * 100),
                 "$"
               )}
             </p>
-            <div className="contenedor-tabla-gestion min-h-0 max-h-[40vh] overflow-auto">
-              <Table className="w-full table-fixed">
+            <div className={FACTURA_COBRO_TABLA_SCROLL_CLASS}>
+              <Table className={TABLE_W_FULL_FIXED_CLASS}>
                 <TableHeader>
                   <TableRow>
                     <TableHead className="w-[7.5rem]">FECHA</TableHead>
@@ -502,10 +519,10 @@ export default function FacturaComprobanteCobrosModal({
                         fila.kind === "dev" ? lineasFormaPagoCobro(fila.cobro) : null;
                       return (
                         <TableRow key={fila.id}>
-                          <TableCell className="celda-datos tabular-nums">
+                          <TableCell className={CELDA_TABULAR_CLASS}>
                             {formatInstanteDdMmYyHhMmArgentina(new Date(fila.createdAtIso))}
                           </TableCell>
-                          <TableCell className="celda-datos tabular-nums">
+                          <TableCell className={CELDA_TABULAR_CLASS}>
                             {fila.kind === "asig" ? (
                               <Button
                                 type="button"
@@ -528,7 +545,7 @@ export default function FacturaComprobanteCobrosModal({
                           <TableCell className={TD_DATOS_DERECHA_CLASS}>
                             {montoArCentsToDisplayPesoEntero(fila.montoCents, "$")}
                           </TableCell>
-                          <TableCell className="celda-datos text-left">
+                          <TableCell className={CELDA_TEXT_LEFT_CLASS}>
                             {fmtCelda(fila.personalNombre)}
                           </TableCell>
                         </TableRow>
@@ -541,8 +558,8 @@ export default function FacturaComprobanteCobrosModal({
             {!soloLectura &&
             (vistaNc?.saldoDisponible ?? 0) > 0 &&
             (vistaNc?.ventas.length ?? 0) > 0 ? (
-              <div className="contenedor-tabla-gestion min-h-0 max-h-[40vh] overflow-auto">
-                <Table className="w-full table-fixed text-center">
+              <div className={FACTURA_COBRO_TABLA_SCROLL_CLASS}>
+                <Table className={TABLE_W_FULL_FIXED_CENTER_CLASS}>
                   <colgroup>
                     <col className="w-[22%]" />
                     <col className="w-[34%]" />
@@ -560,10 +577,10 @@ export default function FacturaComprobanteCobrosModal({
                   <TableBody>
                     {vistaNc?.ventas.map((venta) => (
                       <TableRow key={venta.id}>
-                        <TableCell className="celda-datos text-center tabular-nums">
+                        <TableCell className={CELDA_CENTRO_TABULAR_CLASS}>
                           {formatIsoYmdDdMmYyyyArgentina(venta.fechaIso)}
                         </TableCell>
-                        <TableCell className="celda-datos text-center tabular-nums">
+                        <TableCell className={CELDA_CENTRO_TABULAR_CLASS}>
                           <Button
                             type="button"
                             variant="link"
@@ -574,10 +591,10 @@ export default function FacturaComprobanteCobrosModal({
                             {venta.nroComprobante}
                           </Button>
                         </TableCell>
-                        <TableCell className="celda-datos text-center tabular-nums">
+                        <TableCell className={CELDA_CENTRO_TABULAR_CLASS}>
                           ${fmtPrecio(venta.saldoPendiente)}
                         </TableCell>
-                        <TableCell className="celda-datos text-center">
+                        <TableCell className={CELDA_CENTRO_CLASS}>
                           <Button
                             type="button"
                             size="sm"
@@ -596,7 +613,7 @@ export default function FacturaComprobanteCobrosModal({
             ) : null}
             {puedeDevolverNc ? (
               <div className="flex shrink-0 flex-col gap-3">
-                <p className="shrink-0 text-center text-xl font-bold uppercase tracking-wide tabular-nums text-foreground">
+                <p className={cn("shrink-0", FACTURA_COBRO_TITULO_CLASS)}>
                   DEVOLUCIÓN:{" "}
                   {montoArCentsToDisplayPesoEntero(
                     Math.round((vistaNc?.saldoDisponible ?? 0) * 100),
@@ -604,7 +621,7 @@ export default function FacturaComprobanteCobrosModal({
                   )}
                 </p>
                 {pagosDisponibles.length === 0 ? (
-                  <p className="text-center text-sm text-muted-foreground">
+                  <p className={TEXT_CENTER_SM_MUTED_CLASS}>
                     No hay formas de pago cargadas.
                   </p>
                 ) : (
@@ -624,8 +641,8 @@ export default function FacturaComprobanteCobrosModal({
                     etiquetaForma="Forma de devolución"
                   />
                 )}
-                <div className="flex items-end justify-center gap-2">
-                  <label className="flex w-[8.5rem] shrink-0 flex-col gap-1">
+                <div className={FLEX_ITEMS_END_JUSTIFY_CENTER_GAP_2_CLASS}>
+                  <label className={LABEL_MONTO_COBRO_CLASS}>
                     <ModalMicroLabel>MONTO</ModalMicroLabel>
                     <MontoArInput
                       valueNormalized={montoNorm}
@@ -646,7 +663,7 @@ export default function FacturaComprobanteCobrosModal({
                   ) : null}
                   <Button
                     type="button"
-                    className="h-9 shrink-0 gap-2"
+                    className={BTN_H9_SHRINK_GAP_2_CLASS}
                     disabled={guardando || !seleccionCobroCompleta}
                     onClick={() => void persistirCobro()}
                   >
@@ -659,7 +676,7 @@ export default function FacturaComprobanteCobrosModal({
           </section>
         ) : (
           <section className={FACTURA_COBRO_SECCION_MODAL_CLASS}>
-            <p className="text-center text-xl font-bold uppercase tracking-wide tabular-nums text-foreground">
+            <p className={FACTURA_COBRO_TITULO_CLASS}>
               SALDO PENDIENTE:{" "}
               {montoArCentsToDisplayPesoEntero(
                 Math.round((saldoPendiente ?? 0) * 100),
@@ -667,9 +684,9 @@ export default function FacturaComprobanteCobrosModal({
               )}
             </p>
             {puedeAgregarCobro ? (
-              <div className="flex flex-col gap-3">
+              <div className={FLEX_COL_GAP_3_CLASS}>
                 {pagosDisponibles.length === 0 ? (
-                  <p className="text-center text-sm text-muted-foreground">
+                  <p className={TEXT_CENTER_SM_MUTED_CLASS}>
                     {descuento
                       ? "Este descuento no admite las formas de pago de la sucursal."
                       : "No hay formas de pago cargadas."}
@@ -690,8 +707,8 @@ export default function FacturaComprobanteCobrosModal({
                     disabled={guardando}
                   />
                 )}
-                <div className="flex items-end justify-center gap-2">
-                  <label className="flex w-[8.5rem] shrink-0 flex-col gap-1">
+                <div className={FLEX_ITEMS_END_JUSTIFY_CENTER_GAP_2_CLASS}>
+                  <label className={LABEL_MONTO_COBRO_CLASS}>
                     <ModalMicroLabel>MONTO</ModalMicroLabel>
                     <MontoArInput
                       valueNormalized={montoNorm}
@@ -712,7 +729,7 @@ export default function FacturaComprobanteCobrosModal({
                   ) : null}
                   <Button
                     type="button"
-                    className="h-9 shrink-0 gap-2"
+                    className={BTN_H9_SHRINK_GAP_2_CLASS}
                     disabled={guardando || !seleccionCobroCompleta}
                     onClick={() => void persistirCobro()}
                   >
@@ -761,13 +778,13 @@ export default function FacturaComprobanteCobrosModal({
                         </Button>
                       ) : (
                         <span
-                          className="min-w-0 truncate text-center text-sm font-medium uppercase"
+                          className={FACTURA_COBRO_ETIQUETA_CLASS}
                           title={etiquetaFormaPago}
                         >
                           {etiquetaFormaPago}
                         </span>
                       )}
-                      <span className="text-center text-sm font-medium tabular-nums">
+                      <span className={FACTURA_COBRO_MONTO_CLASS}>
                         {montoArCentsToDisplayPesoEntero(cobro.montoCents, "$")}
                       </span>
                     </div>
@@ -780,7 +797,7 @@ export default function FacturaComprobanteCobrosModal({
                   <span className="min-w-0 truncate text-center text-sm uppercase">
                     SALDO PENDIENTE
                   </span>
-                  <span className="text-center text-sm tabular-nums">
+                  <span className={TEXT_CENTER_SM_TABULAR_CLASS}>
                     {montoArCentsToDisplayPesoEntero(
                       Math.round((saldoPendiente ?? 0) * 100),
                       "$"

@@ -7,6 +7,10 @@ import AppModal from "@/components/shared/AppModal";
 import { Button } from "@/components/ui/button";
 import { restablecerContrasenaUsuarioAction } from "@/actions/globalPersonal";
 import type { GlobalPersonalItem } from "@/services/globalPersonal.service";
+import {
+  MODAL_FOOTER_ACTIONS_CLASS,
+  TEXT_SM_MUTED_CLASS,
+} from "@/lib/ui-classes";
 
 interface Props {
   open: boolean;
@@ -49,7 +53,7 @@ export default function RestablecerContrasenaUsuarioModal({
         size="sm"
         className="max-w-md"
         actions={
-          <div className="flex w-full justify-end gap-2">
+          <div className={MODAL_FOOTER_ACTIONS_CLASS}>
             <Button
               type="button"
               variant="outline"
@@ -68,7 +72,7 @@ export default function RestablecerContrasenaUsuarioModal({
           </div>
         }
       >
-        <p className="text-sm text-muted-foreground">
+        <p className={TEXT_SM_MUTED_CLASS}>
           {item
             ? `Se borra la contraseña de ${item.nombrePersonal}. En su próximo ingreso tendrá que crear una nueva.`
             : "Seleccioná un usuario."}

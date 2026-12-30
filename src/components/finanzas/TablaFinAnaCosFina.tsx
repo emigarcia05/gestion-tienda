@@ -20,8 +20,16 @@ import {
 import { cn } from "@/lib/utils";
 import { fmtCelda } from "@/lib/format";
 import {
+  CELDA_ACCION_RELLENO_CLASS,
+  CELDA_CENTRO_TEXT_XS_CLASS,
+  CELDA_CENTRO_TEXT_XS_FONT_MEDIUM_CLASS,
+  CONTENEDOR_TABLA_FLEX_OVERFLOW_HIDDEN_CLASS,
+  FLEX_H_FULL_W_FULL_CENTER_CLASS,
+  FLEX_ITEMS_CENTER_JUSTIFY_CENTER_CLASS,
+  MIN_H_0_FLEX_1_OVERFLOW_X_HIDDEN_Y_AUTO_CLASS,
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  TEXT_CENTER_LEADING_TIGHT_CLASS,
 } from "@/lib/ui-classes";
 import type { FinAnaCosFinaItem } from "@/services/finAnaCosFina.service";
 
@@ -32,8 +40,6 @@ interface Props {
   esEditor: boolean;
   onFilaActualizada: (fila: FinAnaCosFinaFila) => void;
 }
-
-const TH_COLUMNA_CLASS = "text-center leading-tight";
 
 function CeldaPorcentajeLectura({ valor, etiqueta }: { valor: number; etiqueta: string }) {
   return (
@@ -48,51 +54,51 @@ export default function TablaFinAnaCosFina({ filas, esEditor, onFilaActualizada 
 
   return (
     <>
-      <div className="contenedor-tabla-gestion flex min-h-0 flex-1 flex-col overflow-hidden">
-        <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
+      <div className={CONTENEDOR_TABLA_FLEX_OVERFLOW_HIDDEN_CLASS}>
+        <div className={MIN_H_0_FLEX_1_OVERFLOW_X_HIDDEN_Y_AUTO_CLASS}>
           <Table variant="compact">
             <TableHeader>
               <TableRow>
-                <TableHead className={cn("w-[14%]", TH_COLUMNA_CLASS)}>FORMA PAGO</TableHead>
-                <TableHead className={cn("w-[11%]", TH_COLUMNA_CLASS)}>ENTIDAD</TableHead>
-                <TableHead className={cn("w-[10%]", TH_COLUMNA_CLASS)}>CUOTAS</TableHead>
-                <TableHead className={cn("w-[13%]", TH_COLUMNA_CLASS)}>MÉTODO</TableHead>
-                <TableHead className={cn("w-[7%]", TH_COLUMNA_CLASS)}>IMP. CHEQUE</TableHead>
-                <TableHead className={cn("w-[8%]", TH_COLUMNA_CLASS)}>DÍAS ACRED.</TableHead>
-                <TableHead className={cn("w-[8%]", TH_COLUMNA_CLASS)}>ARANCEL</TableHead>
-                <TableHead className={cn("w-[8%]", TH_COLUMNA_CLASS)}>CX FIN.</TableHead>
-                <TableHead className={cn("w-[8%]", TH_COLUMNA_CLASS)}>
+                <TableHead className={cn("w-[14%]", TEXT_CENTER_LEADING_TIGHT_CLASS)}>FORMA PAGO</TableHead>
+                <TableHead className={cn("w-[11%]", TEXT_CENTER_LEADING_TIGHT_CLASS)}>ENTIDAD</TableHead>
+                <TableHead className={cn("w-[10%]", TEXT_CENTER_LEADING_TIGHT_CLASS)}>CUOTAS</TableHead>
+                <TableHead className={cn("w-[13%]", TEXT_CENTER_LEADING_TIGHT_CLASS)}>MÉTODO</TableHead>
+                <TableHead className={cn("w-[7%]", TEXT_CENTER_LEADING_TIGHT_CLASS)}>IMP. CHEQUE</TableHead>
+                <TableHead className={cn("w-[8%]", TEXT_CENTER_LEADING_TIGHT_CLASS)}>DÍAS ACRED.</TableHead>
+                <TableHead className={cn("w-[8%]", TEXT_CENTER_LEADING_TIGHT_CLASS)}>ARANCEL</TableHead>
+                <TableHead className={cn("w-[8%]", TEXT_CENTER_LEADING_TIGHT_CLASS)}>CX FIN.</TableHead>
+                <TableHead className={cn("w-[8%]", TEXT_CENTER_LEADING_TIGHT_CLASS)}>
                   CX TOTAL
                   <br />
                   S/ IVA
                 </TableHead>
-                <TableHead className={cn("w-[8%]", TH_COLUMNA_CLASS)}>
+                <TableHead className={cn("w-[8%]", TEXT_CENTER_LEADING_TIGHT_CLASS)}>
                   CX TOTAL
                   <br />
                   C/ IVA
                 </TableHead>
                 {esEditor ? (
-                  <TableHead className={cn("w-[5%]", TH_COLUMNA_CLASS)}>ACC</TableHead>
+                  <TableHead className={cn("w-[5%]", TEXT_CENTER_LEADING_TIGHT_CLASS)}>ACC</TableHead>
                 ) : null}
               </TableRow>
             </TableHeader>
             <TableBody>
               {filas.map((fila) => (
                 <TableRow key={fila.id}>
-                  <TableCell className="celda-datos text-center text-xs">
+                  <TableCell className={CELDA_CENTRO_TEXT_XS_CLASS}>
                     {fila.pagoNombre}
                   </TableCell>
-                  <TableCell className="celda-datos text-center text-xs font-medium">
+                  <TableCell className={CELDA_CENTRO_TEXT_XS_FONT_MEDIUM_CLASS}>
                     {fmtCelda(fila.terminalNombre)}
                   </TableCell>
-                  <TableCell className="celda-datos text-center text-xs">
+                  <TableCell className={CELDA_CENTRO_TEXT_XS_CLASS}>
                     {fmtCelda(fila.cuotas)}
                   </TableCell>
-                  <TableCell className="celda-datos text-center text-xs">
+                  <TableCell className={CELDA_CENTRO_TEXT_XS_CLASS}>
                     {fmtCelda(fila.metodoNombres.join(", "))}
                   </TableCell>
-                  <TableCell className="celda-datos celda-datos--accion-relleno-fila">
-                    <div className="flex h-full w-full items-center justify-center">
+                  <TableCell className={CELDA_ACCION_RELLENO_CLASS}>
+                    <div className={FLEX_H_FULL_W_FULL_CENTER_CLASS}>
                       {fila.impCheque ? (
                         <Check
                           className={cn(TABLE_ROW_ACTION_ICON_CLASS, "text-[#0072bb]")}
@@ -138,7 +144,7 @@ export default function TablaFinAnaCosFina({ filas, esEditor, onFilaActualizada 
                   </TableCell>
                   {esEditor ? (
                     <TableCell className="celda-datos">
-                      <div className="flex items-center justify-center">
+                      <div className={FLEX_ITEMS_CENTER_JUSTIFY_CENTER_CLASS}>
                         <Button
                           type="button"
                           variant="ghost"

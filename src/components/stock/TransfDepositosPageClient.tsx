@@ -54,6 +54,17 @@ import {
 import type { BorradorTransfDepositos } from "@/lib/transfDepositosControl";
 import type { SucursalTransf } from "@/lib/transfDepositosTypes";
 import {
+  BTN_H10_PX4_CLASS,
+  CELDA_ACCION_RELLENO_CLASS,
+  CELDA_DATOS_MIN_W_0_CLASS,
+  CELDA_MIN_W_0_TRUNCATE_CLASS,
+  CONTENEDOR_TABLA_NO_SCROLL_X_MIN_H_0_FLEX_1_CLASS,
+  FILTROS_CONTENEDOR_TIENDA_CARD_CLASS,
+  FLEX_COL_GAP_05_CLASS,
+  FLEX_COL_GAP_2_CLASS,
+  FLEX_H_FULL_MIN_H_0_COL_GAP_05_CLASS,
+  FLEX_ITEMS_CENTER_GAP_3_CLASS,
+  FLEX_SHRINK_0_JUSTIFY_END_PT_2_CLASS,
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
@@ -256,7 +267,7 @@ export default function TransfDepositosPageClient() {
   }
 
   const filters = (
-    <FilterBar className="filtros-contenedor-tienda bg-card">
+    <FilterBar className={FILTROS_CONTENEDOR_TIENDA_CARD_CLASS}>
       <FilterRowSelection>
         <FilaFiltrosDesplegables columnas={4}>
           <FiltroIndividualContainer
@@ -288,7 +299,7 @@ export default function TransfDepositosPageClient() {
           </FiltroIndividualContainer>
         </FilaFiltrosDesplegables>
       </FilterRowSelection>
-      <div className="flex items-center gap-3">
+      <div className={FLEX_ITEMS_CENTER_GAP_3_CLASS}>
         <FilterRowSearch className="flex-1">
           <FiltroBusquedaInput
             id="filtro-transf-historial-busqueda"
@@ -316,7 +327,7 @@ export default function TransfDepositosPageClient() {
         actions={
           <Button
             type="button"
-            className="h-10 px-4"
+            className={BTN_H10_PX4_CLASS}
             onClick={() => setCrearOpen(true)}
           >
             <ArrowRightLeft className="h-4 w-4 shrink-0" aria-hidden />
@@ -324,8 +335,8 @@ export default function TransfDepositosPageClient() {
           </Button>
         }
       >
-        <div className="flex h-full min-h-0 flex-col gap-0.5">
-          <div className="contenedor-tabla-gestion no-scroll-x min-h-0 flex-1">
+        <div className={FLEX_H_FULL_MIN_H_0_COL_GAP_05_CLASS}>
+          <div className={CONTENEDOR_TABLA_NO_SCROLL_X_MIN_H_0_FLEX_1_CLASS}>
             <Table variant="compact">
               <colgroup>
                 <col style={{ width: "18%" }} />
@@ -359,23 +370,23 @@ export default function TransfDepositosPageClient() {
                     return (
                       <TableRow key={fila.id}>
                         <TableCell className="celda-datos">
-                          <div className="flex flex-col gap-0.5">
+                          <div className={FLEX_COL_GAP_05_CLASS}>
                             <span className="tabular-nums">
                               {formatInstanteDdMmYyyyHhMmArgentina(new Date(fila.createdAtIso))}
                             </span>
                             <span className="text-muted-foreground">N° {fila.numeroEtiqueta}</span>
                           </div>
                         </TableCell>
-                        <TableCell className="celda-datos min-w-0 truncate" title={fila.origenNombre}>
+                        <TableCell className={CELDA_MIN_W_0_TRUNCATE_CLASS} title={fila.origenNombre}>
                           {fila.origenNombre}
                         </TableCell>
-                        <TableCell className="celda-datos min-w-0 truncate" title={fila.destinoNombre}>
+                        <TableCell className={CELDA_MIN_W_0_TRUNCATE_CLASS} title={fila.destinoNombre}>
                           {fila.destinoNombre}
                         </TableCell>
-                        <TableCell className="celda-datos min-w-0" title={fila.estadoEtiqueta}>
+                        <TableCell className={CELDA_DATOS_MIN_W_0_CLASS} title={fila.estadoEtiqueta}>
                           {fila.estadoEtiqueta}
                         </TableCell>
-                        <TableCell className="celda-datos celda-datos--accion-relleno-fila">
+                        <TableCell className={CELDA_ACCION_RELLENO_CLASS}>
                           <div className={cn(TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS, "gap-2")}>
                             <Tooltip>
                               <TooltipTrigger asChild>
@@ -457,7 +468,7 @@ export default function TransfDepositosPageClient() {
             </Table>
           </div>
           {usuario && !cargando && filtradas.length > PAGE_SIZE ? (
-            <div className="flex shrink-0 justify-end pt-2">
+            <div className={FLEX_SHRINK_0_JUSTIFY_END_PT_2_CLASS}>
               <PaginacionClient
                 paginaActual={paginaSafe}
                 totalPaginas={totalPaginas}
@@ -542,7 +553,7 @@ export default function TransfDepositosPageClient() {
             </>
           }
         >
-          <div className="flex flex-col gap-2">
+          <div className={FLEX_COL_GAP_2_CLASS}>
             <ModalMicroLabel>MOTIVO DE LA ELIMINACIÓN (OPCIONAL)</ModalMicroLabel>
             <Input
               value={motivo}

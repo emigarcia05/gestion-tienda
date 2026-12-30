@@ -14,7 +14,13 @@ import {
   ordenarFilasVinculosTienda,
   type ProductoVinculoTienda,
 } from "@/lib/vinculosTiendaUi";
-import { MODAL_SECCION_TITULO_CLASS } from "@/lib/ui-classes";
+import {
+  FLEX_COL_GAP_4_CLASS,
+  MODAL_FOOTER_ACTIONS_CLASS,
+  MODAL_SECCION_FORM_GAP_2_CLASS,
+  MODAL_SECCION_TITULO_CLASS,
+  TEXT_SM_MUTED_CLASS,
+} from "@/lib/ui-classes";
 
 function etiquetaVinculo(producto: ProductoVinculoTienda): string {
   const proveedor = (producto.proveedor.nombre || producto.proveedor.prefijo)
@@ -66,7 +72,7 @@ export default function VerProductoTiendaModal({
         title="VER PRODUCTO"
         size="lg"
         actions={
-          <div className="flex w-full justify-end gap-2">
+          <div className={MODAL_FOOTER_ACTIONS_CLASS}>
             <Button type="button" variant="outline" onClick={onClose}>
               Cerrar
             </Button>
@@ -78,8 +84,8 @@ export default function VerProductoTiendaModal({
           </div>
         }
       >
-        <div className="flex flex-col gap-4">
-          <section className="modal-seccion-formulario flex flex-col gap-2">
+        <div className={FLEX_COL_GAP_4_CLASS}>
+          <section className={MODAL_SECCION_FORM_GAP_2_CLASS}>
             <h3 className={MODAL_SECCION_TITULO_CLASS}>DATOS DEL PRODUCTO</h3>
             <LineaLecturaModal etiqueta="COD." valor={fmtCelda(item.codItem)} tabular />
             <LineaLecturaModal etiqueta="DESCRIPCIÓN" valor={fmtCelda(item.descripcion)} />
@@ -97,12 +103,12 @@ export default function VerProductoTiendaModal({
               tabular
             />
           </section>
-          <section className="modal-seccion-formulario flex flex-col gap-2">
+          <section className={MODAL_SECCION_FORM_GAP_2_CLASS}>
             <h3 className={MODAL_SECCION_TITULO_CLASS}>ITEM VINCULADOS</h3>
             {cargando ? (
-              <p className="text-sm text-muted-foreground">Cargando...</p>
+              <p className={TEXT_SM_MUTED_CLASS}>Cargando...</p>
             ) : vinculos.length === 0 ? (
-              <p className="text-sm text-muted-foreground">SIN VÍNCULOS CON PROVEEDORES.</p>
+              <p className={TEXT_SM_MUTED_CLASS}>SIN VÍNCULOS CON PROVEEDORES.</p>
             ) : (
               vinculos.map((producto, indice) => (
                 <LineaLecturaModal

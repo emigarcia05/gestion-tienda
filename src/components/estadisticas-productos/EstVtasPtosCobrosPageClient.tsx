@@ -55,6 +55,15 @@ import {
 } from "@/lib/estFiltrosMulti";
 import { nombreDesdeLimitesCatMonto, type EstVtasMontoCatItem } from "@/lib/estVtasMontoCat";
 import { filterItemsBySelectSearch } from "@/lib/selectSearch";
+import {
+  EST_VTAS_COLUMNA_RELATIVA_CLASS,
+  EST_VTAS_EXPANDIDO_OVERLAY_CLASS,
+  EST_VTAS_FILA_GRAFICOS_CLASS,
+  EST_VTAS_GRAFICO_EXPANDIDO_CLASS,
+  EST_VTAS_GRAFICO_LLENO_CLASS,
+  SELECT_CONTENT_FILTRO_MAX_H_60_CLASS,
+  W_FULL_MIN_W_0_CLASS,
+} from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 
 const FILTRO_TODOS = "none";
@@ -595,7 +604,7 @@ export default function EstVtasPtosCobrosPageClient({
         onExpandir={() => setTiempoExpandido((actual) => !actual)}
         expandido={expandido}
         className={
-          expandido ? "h-full min-h-0 w-full flex-1" : "h-full max-h-full w-full min-w-0"
+          expandido ? EST_VTAS_GRAFICO_EXPANDIDO_CLASS : EST_VTAS_GRAFICO_LLENO_CLASS
         }
       />
     );
@@ -616,7 +625,7 @@ export default function EstVtasPtosCobrosPageClient({
       filters={
         <div className="filtros-doble-bloque-compacto">
           <FilterBar className="filtros-contenedor-tienda bg-card">
-            <FilterRowSelection className="w-full min-w-0">
+            <FilterRowSelection className={W_FULL_MIN_W_0_CLASS}>
               <FilaFiltrosDesplegables>
               <FiltroIndividualContainer
                 className={FILTER_SELECT_WRAPPER_CLASS}
@@ -653,7 +662,7 @@ export default function EstVtasPtosCobrosPageClient({
                   <SelectTrigger className="input-filtro-unificado" aria-label="Sucursal">
                     <SelectValue placeholder="SUCURSAL" />
                   </SelectTrigger>
-                  <SelectContent position="popper" side="bottom" align="start" className="select-content-filtro max-h-60">
+                  <SelectContent position="popper" side="bottom" align="start" className={SELECT_CONTENT_FILTRO_MAX_H_60_CLASS}>
                     <SelectItem value={FILTRO_TODOS}>SUCURSAL</SelectItem>
                     {sucursales.map((s) => (
                       <SelectItem key={s.id} value={s.id}>
@@ -730,7 +739,7 @@ export default function EstVtasPtosCobrosPageClient({
           </FilterBar>
 
           <FilterBar className="filtros-contenedor-tienda bg-card">
-            <FilterRowSelection className="w-full min-w-0">
+            <FilterRowSelection className={W_FULL_MIN_W_0_CLASS}>
               <FilaFiltrosDesplegables columnas={7}>
               <FiltroIndividualContainer
                 className={cn(FILTER_SELECT_WRAPPER_CLASS, "relative")}
@@ -814,7 +823,7 @@ export default function EstVtasPtosCobrosPageClient({
         </div>
       }
     >
-      <div className="relative flex min-h-0 flex-1 gap-4 overflow-hidden">
+      <div className={EST_VTAS_FILA_GRAFICOS_CLASS}>
         <EstVtasPtosCobrosGrafico
           barras={barras1}
           grupos={grupos1}
@@ -851,11 +860,11 @@ export default function EstVtasPtosCobrosPageClient({
           formatearValor={formatearMedida}
           etiquetaColumna={etiquetaMedida}
         />
-        <div className="relative flex h-full max-h-full min-w-0 flex-1 self-start">
+        <div className={EST_VTAS_COLUMNA_RELATIVA_CLASS}>
           {graficoTiempo(false)}
         </div>
         {tiempoExpandido ? (
-          <div className="absolute inset-0 z-20 flex bg-background">{graficoTiempo(true)}</div>
+          <div className={EST_VTAS_EXPANDIDO_OVERLAY_CLASS}>{graficoTiempo(true)}</div>
         ) : null}
       </div>
       <GestionarCatMontoVtasModal

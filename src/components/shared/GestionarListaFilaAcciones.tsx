@@ -2,7 +2,10 @@
 
 import { Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { LIST_ROW_ICON_BTN_CLASS } from "@/lib/ui-classes";
+import {
+  LIST_ROW_ICON_BTN_CLASS,
+  ML_AUTO_FLEX_SHRINK_0_ITEMS_CENTER_JUSTIFY_END_GAP_15_CLASS,
+} from "@/lib/ui-classes";
 
 interface Props {
   etiqueta: string;
@@ -21,7 +24,7 @@ export default function GestionarListaFilaAcciones({
   onEliminar,
 }: Props) {
   return (
-    <div className="ml-auto flex shrink-0 items-center justify-end gap-1.5">
+    <div className={ML_AUTO_FLEX_SHRINK_0_ITEMS_CENTER_JUSTIFY_END_GAP_15_CLASS}>
       <Button
         type="button"
         variant="ghost"

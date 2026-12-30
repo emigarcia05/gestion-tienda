@@ -16,6 +16,12 @@ import {
 } from "@/lib/porcentajeCentMask";
 import { fmtCelda } from "@/lib/format";
 import type { FinAnaCosFinaFila } from "@/components/finanzas/TablaFinAnaCosFina";
+import {
+  FLEX_COL_GAP_1_CLASS,
+  FLEX_COL_GAP_4_CLASS,
+  FLEX_MIN_W_0_COL_GAP_1_CLASS,
+  TEXT_CENTER_TABULAR_CLASS,
+} from "@/lib/ui-classes";
 
 interface Props {
   open: boolean;
@@ -132,24 +138,24 @@ export default function EditarFinAnaCosFinaModal({
         }
       >
         {fila ? (
-          <div className="flex flex-col gap-4">
-            <div className="flex min-w-0 flex-col gap-1">
+          <div className={FLEX_COL_GAP_4_CLASS}>
+            <div className={FLEX_MIN_W_0_COL_GAP_1_CLASS}>
               <ModalMicroLabel>FORMA DE PAGO</ModalMicroLabel>
               <p className="truncate text-sm text-foreground">{fila.pagoNombre}</p>
             </div>
-            <div className="flex min-w-0 flex-col gap-1">
+            <div className={FLEX_MIN_W_0_COL_GAP_1_CLASS}>
               <ModalMicroLabel>ENTIDAD</ModalMicroLabel>
               <p className="truncate text-sm text-foreground">
                 {fmtCelda(fila.terminalNombre)}
               </p>
             </div>
-            <div className="flex min-w-0 flex-col gap-1">
+            <div className={FLEX_MIN_W_0_COL_GAP_1_CLASS}>
               <ModalMicroLabel>CUOTAS</ModalMicroLabel>
               <p className="truncate text-sm text-foreground">{fmtCelda(fila.cuotas)}</p>
             </div>
 
             <div className="grid grid-cols-3 items-end gap-3">
-              <div className="flex flex-col gap-1">
+              <div className={FLEX_COL_GAP_1_CLASS}>
                 <ModalMicroLabel>DÍAS ACRED.</ModalMicroLabel>
                 <Input
                   value={diasDraft}
@@ -157,11 +163,11 @@ export default function EditarFinAnaCosFinaModal({
                   inputMode="numeric"
                   autoComplete="off"
                   disabled={saving}
-                  className="text-center tabular-nums"
+                  className={TEXT_CENTER_TABULAR_CLASS}
                   aria-label="Días de acreditación"
                 />
               </div>
-              <div className="flex flex-col gap-1">
+              <div className={FLEX_COL_GAP_1_CLASS}>
                 <ModalMicroLabel>ARANCEL</ModalMicroLabel>
                 <PorcentajeCentInput
                   valueNormalized={arancelDraft}
@@ -172,7 +178,7 @@ export default function EditarFinAnaCosFinaModal({
                   aria-label="Arancel"
                 />
               </div>
-              <div className="flex flex-col gap-1">
+              <div className={FLEX_COL_GAP_1_CLASS}>
                 <ModalMicroLabel>CX FIN.</ModalMicroLabel>
                 <PorcentajeCentInput
                   valueNormalized={costoDraft}

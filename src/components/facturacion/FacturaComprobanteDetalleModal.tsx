@@ -1,6 +1,18 @@
 "use client";
 
-import { TD_DATOS_DERECHA_CLASS } from "@/lib/ui-classes";
+import {
+  CELDA_CENTRO_TABULAR_CLASS,
+  CELDA_TABULAR_CLASS,
+  FACTURA_CAE_BOX_CLASS,
+  FACTURA_COBRO_TABLA_SCROLL_CLASS,
+  FLEX_COL_GAP_05_CLASS,
+  FLEX_COL_GAP_4_CLASS,
+  FONT_SEMIBOLD_TABULAR_CLASS,
+  TABLE_W_FULL_FIXED_CLASS,
+  TD_DATOS_DERECHA_CLASS,
+  TEXT_SM_MUTED_CLASS,
+  W_45_TEXT_CENTER_CLASS,
+} from "@/lib/ui-classes";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -170,11 +182,11 @@ export default function FacturaComprobanteDetalleModal({
         }
       >
         {loading ? (
-          <p className="text-sm text-muted-foreground">Cargando…</p>
+          <p className={TEXT_SM_MUTED_CLASS}>Cargando…</p>
         ) : datos == null ? (
-          <p className="text-sm text-muted-foreground">No se pudo mostrar el comprobante.</p>
+          <p className={TEXT_SM_MUTED_CLASS}>No se pudo mostrar el comprobante.</p>
         ) : (
-          <div className="flex flex-col gap-4">
+          <div className={FLEX_COL_GAP_4_CLASS}>
             <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
               <p>
                 <span className="font-semibold">CLIENTE: </span>
@@ -196,15 +208,15 @@ export default function FacturaComprobanteDetalleModal({
               ) : null}
             </div>
 
-            <div className="contenedor-tabla-gestion min-h-0 max-h-[40vh] overflow-auto">
-              <Table className="w-full table-fixed">
+            <div className={FACTURA_COBRO_TABLA_SCROLL_CLASS}>
+              <Table className={TABLE_W_FULL_FIXED_CLASS}>
                 <TableHeader>
                   <TableRow>
                     <TableHead className="w-[4.5rem]">COD.</TableHead>
                     <TableHead>DESCRIPCIÓN</TableHead>
-                    <TableHead className="w-[4.5rem] text-center">CANT.</TableHead>
+                    <TableHead className={W_45_TEXT_CENTER_CLASS}>CANT.</TableHead>
                     <TableHead className="w-[5.5rem] text-right">PX. LISTA</TableHead>
-                    <TableHead className="w-[4.5rem] text-center">DESC.</TableHead>
+                    <TableHead className={W_45_TEXT_CENTER_CLASS}>DESC.</TableHead>
                     <TableHead className="w-[5.5rem] text-right">PX C/D</TableHead>
                     <TableHead className="w-[5.5rem] text-right">TOTAL</TableHead>
                   </TableRow>
@@ -220,24 +232,24 @@ export default function FacturaComprobanteDetalleModal({
                       const comentario = linea.comentario.trim();
                       return (
                         <TableRow key={linea.key}>
-                          <TableCell className="celda-datos tabular-nums">
+                          <TableCell className={CELDA_TABULAR_CLASS}>
                             {fmtCelda(linea.codTienda)}
                           </TableCell>
                           <TableCell className="celda-datos celda-datos--crece text-left">
-                            <span className="flex flex-col gap-0.5">
+                            <span className={FLEX_COL_GAP_05_CLASS}>
                               <span>{descripcionConCodColor(linea.descripcion, linea.codColor)}</span>
                               {comentario ? (
                                 <span className="font-normal">{comentario}</span>
                               ) : null}
                             </span>
                           </TableCell>
-                          <TableCell className="celda-datos text-center tabular-nums">
+                          <TableCell className={CELDA_CENTRO_TABULAR_CLASS}>
                             {fmtCantidad(linea.cantidad)}
                           </TableCell>
                           <TableCell className={TD_DATOS_DERECHA_CLASS}>
                             ${fmtPrecio(linea.pxLista)}
                           </TableCell>
-                          <TableCell className="celda-datos text-center tabular-nums">
+                          <TableCell className={CELDA_CENTRO_TABULAR_CLASS}>
                             {fmtPorcentajeTabla(pct)}
                           </TableCell>
                           <TableCell className={TD_DATOS_DERECHA_CLASS}>
@@ -257,8 +269,8 @@ export default function FacturaComprobanteDetalleModal({
             {resumen ? <FacturaRemitoPieTotales resumen={resumen} /> : null}
 
             {datos.cae?.trim() ? (
-              <div className="rounded-md border border-border bg-muted/40 p-3 text-sm">
-                <p className="font-semibold tabular-nums">CAE: {datos.cae.trim()}</p>
+              <div className={FACTURA_CAE_BOX_CLASS}>
+                <p className={FONT_SEMIBOLD_TABULAR_CLASS}>CAE: {datos.cae.trim()}</p>
                 <p className="tabular-nums">
                   VTO. CAE:{" "}
                   {datos.caeVtoIso

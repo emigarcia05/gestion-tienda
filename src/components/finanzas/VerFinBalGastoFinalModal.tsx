@@ -5,6 +5,7 @@ import LineaLecturaModal from "@/components/shared/LineaLecturaModal";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { fmtCelda } from "@/lib/format";
+import { FLEX_COL_GAP_2_CLASS } from "@/lib/ui-classes";
 
 export interface GastoFinalLectura {
   gastoNombre: string;
@@ -40,7 +41,7 @@ export default function VerFinBalGastoFinalModal({
           </Button>
         }
       >
-        <div className="flex flex-col gap-2">
+        <div className={FLEX_COL_GAP_2_CLASS}>
           <LineaLecturaModal etiqueta="SUCURSAL" valor={fmtCelda(item.sucursalNombre)} />
           <LineaLecturaModal etiqueta="PROVEEDOR" valor={fmtCelda(item.proveedorNombre)} />
           <LineaLecturaModal etiqueta="DÍA DEVENGADO" valor={fmtCelda(item.diaDevengado)} tabular />

@@ -40,9 +40,22 @@ import {
 import type { TesoreriaTitularItem } from "@/lib/cajasTesoreriaTitulares";
 import { useFiltrosConBusqueda } from "@/lib/hooks/useFiltrosConBusqueda";
 import {
+  CELDA_ACCION_DIVIDER_CLASS,
+  CELDA_CENTRO_CLASS,
+  CELDA_CENTRO_TABULAR_CLASS,
+  CELDA_UPPER_CLASS,
+  CONTENEDOR_TABLA_FLEX_CLASS,
+  FILTROS_CONTENEDOR_TIENDA_CARD_CLASS,
+  FLEX_ITEMS_CENTER_GAP_2_CLASS,
+  FLEX_ITEMS_CENTER_GAP_3_CLASS,
+  FONT_SEMIBOLD_FOREGROUND_CLASS,
+  MODAL_FOOTER_ACTIONS_CLASS,
+  TABLA_BLOQUE_SECUNDARIO_HEAD_CENTER_CLASS,
+  TABLA_GESTION_W_FULL_CLASS,
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  TEXT_SM_MUTED_CLASS,
 } from "@/lib/ui-classes";
 type Props = {
   ptoVtas: GlobalPtoVtaItem[];
@@ -136,7 +149,7 @@ export default function PtosVtasPageClient({
         subtitle="Ptos. Vtas."
         contentWidth="full"
         actions={
-          <div className="flex items-center gap-2">
+          <div className={FLEX_ITEMS_CENTER_GAP_2_CLASS}>
             <ToolbarActionButton
               type="button"
               icon={<ListOrdered aria-hidden />}
@@ -162,8 +175,8 @@ export default function PtosVtasPageClient({
           </div>
         }
         filters={
-          <FilterBar className="filtros-contenedor-tienda bg-card">
-            <div className="flex items-center gap-3">
+          <FilterBar className={FILTROS_CONTENEDOR_TIENDA_CARD_CLASS}>
+            <div className={FLEX_ITEMS_CENTER_GAP_3_CLASS}>
               <FilterRowSearch className="flex-1">
                 <FiltroBusquedaInput
                   id="filtro-ptos-vtas-busqueda"
@@ -179,8 +192,8 @@ export default function PtosVtasPageClient({
           </FilterBar>
         }
       >
-        <div className="contenedor-tabla-gestion min-h-0 flex-1">
-          <Table variant="compact" className="tabla-gestion-compacta w-full">
+        <div className={CONTENEDOR_TABLA_FLEX_CLASS}>
+          <Table variant="compact" className={TABLA_GESTION_W_FULL_CLASS}>
             <colgroup>
               <col className="w-[8%]" />
               <col className="w-[16%]" />
@@ -203,7 +216,7 @@ export default function PtosVtasPageClient({
                 <TableHead>DOM. COMERCIAL</TableHead>
                 <TableHead className="text-center">INICIO ACT.</TableHead>
                 {esEditor ? (
-                  <TableHead className="tabla-bloque-secundario-head-divider text-center">
+                  <TableHead className={TABLA_BLOQUE_SECUNDARIO_HEAD_CENTER_CLASS}>
                     ACCIONES
                   </TableHead>
                 ) : null}
@@ -225,31 +238,31 @@ export default function PtosVtasPageClient({
                     <TableCell className="celda-datos text-center tabular-nums font-medium">
                       {item.ptoVenta}
                     </TableCell>
-                    <TableCell className="celda-datos uppercase">
+                    <TableCell className={CELDA_UPPER_CLASS}>
                       {item.titular}
                     </TableCell>
-                    <TableCell className="celda-datos uppercase">
+                    <TableCell className={CELDA_UPPER_CLASS}>
                       {fmtCelda(etiquetaSucursalesPtoVta(item))}
                     </TableCell>
-                    <TableCell className="celda-datos text-center tabular-nums">
+                    <TableCell className={CELDA_CENTRO_TABULAR_CLASS}>
                       {fmtCelda(item.cuit)}
                     </TableCell>
-                    <TableCell className="celda-datos text-center tabular-nums">
+                    <TableCell className={CELDA_CENTRO_TABULAR_CLASS}>
                       {fmtCelda(item.iiBb)}
                     </TableCell>
-                    <TableCell className="celda-datos text-center">
+                    <TableCell className={CELDA_CENTRO_CLASS}>
                       {etiquetaConvMultilateral(item.iiBbMultilateral)}
                     </TableCell>
-                    <TableCell className="celda-datos uppercase">
+                    <TableCell className={CELDA_UPPER_CLASS}>
                       {fmtCelda(item.domicilioComercial)}
                     </TableCell>
-                    <TableCell className="celda-datos text-center tabular-nums">
+                    <TableCell className={CELDA_CENTRO_TABULAR_CLASS}>
                       {item.inicioActividades
                         ? formatIsoYmdDdMmYyyyArgentina(item.inicioActividades)
                         : ""}
                     </TableCell>
                     {esEditor ? (
-                      <TableCell className="celda-datos celda-datos--accion-relleno-fila tabla-bloque-secundario-cell-divider">
+                      <TableCell className={CELDA_ACCION_DIVIDER_CLASS}>
                         <div className={TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS}>
                           <Button
                             type="button"
@@ -312,7 +325,7 @@ export default function PtosVtasPageClient({
           title="ELIMINAR PUNTO DE VENTA"
           size="sm"
           actions={
-            <div className="flex w-full justify-end gap-2">
+            <div className={MODAL_FOOTER_ACTIONS_CLASS}>
               <Button
                 type="button"
                 variant="outline"
@@ -332,9 +345,9 @@ export default function PtosVtasPageClient({
             </div>
           }
         >
-          <p className="text-sm text-muted-foreground">
+          <p className={TEXT_SM_MUTED_CLASS}>
             ¿Eliminar el punto de venta{" "}
-            <span className="font-semibold text-foreground">
+            <span className={FONT_SEMIBOLD_FOREGROUND_CLASS}>
               {itemBorrar?.ptoVenta} · {itemBorrar?.titular}
             </span>
             ? Esta acción no se puede deshacer.

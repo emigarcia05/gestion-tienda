@@ -38,6 +38,14 @@ import {
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  CELDA_TABULAR_CLASS,
+  FONT_MEDIUM_FOREGROUND_CLASS,
+  INPUT_CANTIDAD_REMITO_CLASS,
+  TRANSITION_COLORS_DURATION_100_CLASS,
+  CELDA_MIN_W_0_TRUNCATE_CLASS,
+  CELDA_BLOQUE_SECUNDARIO_DIVIDER_CLASS,
+  PT_3_PB_3_CLASS,
+  W_15_TABLA_BLOQUE_HEAD_DIVIDER_CLASS,
 } from "@/lib/ui-classes";
 import type { UsuarioSesion } from "@/lib/usuarioSesion";
 import { cn } from "@/lib/utils";
@@ -203,7 +211,7 @@ export default function ConfirmarStockNotificacionModal({
         title="Confirmar Stock"
         size="xl"
         className="max-w-[56rem]"
-        headerClassName="pt-3 pb-3"
+        headerClassName={PT_3_PB_3_CLASS}
         footerClassName="py-3"
         padding="sm"
         actions={
@@ -234,7 +242,7 @@ export default function ConfirmarStockNotificacionModal({
               <TableHead className="w-[48%]">DESCRIPCIÓN</TableHead>
               <TableHead className="w-[12%]">STOCK</TableHead>
               <TableHead className="w-[20%]">CANT.</TableHead>
-              <TableHead className="w-[15%] tabla-bloque-secundario-head-divider">
+              <TableHead className={W_15_TABLA_BLOQUE_HEAD_DIVIDER_CLASS}>
                 ACCIONES
               </TableHead>
             </TableRow>
@@ -255,7 +263,7 @@ export default function ConfirmarStockNotificacionModal({
                   <TableRow
                     key={fila.codTienda}
                     className={cn(
-                      "transition-colors duration-100",
+                      TRANSITION_COLORS_DURATION_100_CLASS,
                       fila.verificado ? "recepcion-fila-verificada" : "recepcion-fila-activa"
                     )}
                   >
@@ -265,8 +273,8 @@ export default function ConfirmarStockNotificacionModal({
                     />
                     <TableCell
                       className={cn(
-                        "celda-datos min-w-0 truncate",
-                        fila.verificado && "font-medium text-foreground"
+                        CELDA_MIN_W_0_TRUNCATE_CLASS,
+                        fila.verificado && FONT_MEDIUM_FOREGROUND_CLASS
                       )}
                       title={`${fila.codTienda} — ${fila.descripcion}`}
                     >
@@ -274,7 +282,7 @@ export default function ConfirmarStockNotificacionModal({
                     </TableCell>
                     <TableCell
                       className={cn(
-                        "celda-datos tabular-nums",
+                        CELDA_TABULAR_CLASS,
                         fila.verificado && "text-foreground"
                       )}
                     >
@@ -282,7 +290,7 @@ export default function ConfirmarStockNotificacionModal({
                     </TableCell>
                     <TableCell
                       className={cn(
-                        "celda-datos tabular-nums",
+                        CELDA_TABULAR_CLASS,
                         fila.verificado && !estaEditando && "text-foreground"
                       )}
                     >
@@ -310,7 +318,7 @@ export default function ConfirmarStockNotificacionModal({
                             }}
                             disabled={guardando}
                             className={cn(
-                              "h-[1.75rem] w-[2.75rem] max-w-[2.75rem] shrink-0 px-0.5 text-center tabular-nums",
+                              INPUT_CANTIDAD_REMITO_CLASS,
                               INPUT_CANTIDAD_BORDE_MARCA_CLASS
                             )}
                             aria-label={`Cantidad de ${fila.descripcion}`}
@@ -341,7 +349,7 @@ export default function ConfirmarStockNotificacionModal({
                       )}
                     </TableCell>
                     <TableCell
-                      className="celda-datos tabla-bloque-secundario-cell-divider"
+                      className={CELDA_BLOQUE_SECUNDARIO_DIVIDER_CLASS}
                       inert={editando ? true : undefined}
                     >
                       <div className={TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS}>

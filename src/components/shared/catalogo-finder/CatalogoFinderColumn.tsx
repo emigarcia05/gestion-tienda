@@ -12,6 +12,8 @@ import {
   CATALOGO_FINDER_COLUMN_NOVO_BUTTON_CLASS,
   CATALOGO_FINDER_COLUMN_NOVO_BUTTON_COMPACT_CLASS,
   TABLE_ROW_ACTION_ICON_CLASS,
+  FLEX_MIN_W_0_ITEMS_CENTER_JUSTIFY_END_CLASS,
+  MIN_H_0_FLEX_1_OVERFLOW_Y_AUTO_CLASS,
 } from "@/lib/ui-classes";
 
 export default function CatalogoFinderColumn({
@@ -117,14 +119,14 @@ export default function CatalogoFinderColumn({
           <>
             <span className="min-w-0" aria-hidden />
             {tituloBlock}
-            <div className="flex min-w-0 items-center justify-end">{botonNuevo}</div>
+            <div className={FLEX_MIN_W_0_ITEMS_CENTER_JUSTIFY_END_CLASS}>{botonNuevo}</div>
           </>
         )}
       </header>
       {busqueda ? (
         <div className="shrink-0 border-b border-border px-2 py-1.5">{busqueda}</div>
       ) : null}
-      <div className="flex-1 min-h-0 overflow-y-auto">{children}</div>
+      <div className={MIN_H_0_FLEX_1_OVERFLOW_Y_AUTO_CLASS}>{children}</div>
     </section>
   );
 }

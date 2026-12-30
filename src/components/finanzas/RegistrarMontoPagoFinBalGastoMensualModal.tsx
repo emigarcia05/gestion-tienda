@@ -23,6 +23,17 @@ import {
   esGastoReemplazadoPorLibro,
   MENSAJE_GASTO_REEMPLAZADO_POR_LIBRO,
 } from "@/lib/balanceMensualLibros";
+import {
+  BTN_PAGO_TOTAL_ABS_CLASS,
+  FLEX_W_FULL_FLEX_WRAP_JUSTIFY_END_GAP_2_CLASS,
+  FONT_MEDIUM_FOREGROUND_CLASS,
+  FONT_NORMAL_FOREGROUND_CLASS,
+  FONT_SEMIBOLD_FOREGROUND_CLASS,
+  GASTO_RESUMEN_MUTED_CLASS,
+  LOADER_H4_SPIN_CLASS,
+  RELATIVE_W_FULL_CLASS,
+  TEXT_XS_MUTED_CLASS,
+} from "@/lib/ui-classes";
 
 interface Props {
   open: boolean;
@@ -162,7 +173,7 @@ export default function RegistrarMontoPagoFinBalGastoMensualModal({
         size="md"
         className="max-w-md"
         actions={
-          <div className="flex w-full flex-wrap justify-end gap-2">
+          <div className={FLEX_W_FULL_FLEX_WRAP_JUSTIFY_END_GAP_2_CLASS}>
             <Button
               type="button"
               variant="outline"
@@ -179,8 +190,8 @@ export default function RegistrarMontoPagoFinBalGastoMensualModal({
       >
         {fila ? (
           <div className="grid gap-3 text-sm">
-            <div className="rounded-md border border-border bg-muted/40 px-3 py-2 text-muted-foreground">
-              <div className="font-medium text-foreground">{fila.gastoNombre}</div>
+            <div className={GASTO_RESUMEN_MUTED_CLASS}>
+              <div className={FONT_MEDIUM_FOREGROUND_CLASS}>{fila.gastoNombre}</div>
               <div className="text-xs">
                 {fila.proveedorNombre} · {fila.sucursalNombre}
               </div>
@@ -197,7 +208,7 @@ export default function RegistrarMontoPagoFinBalGastoMensualModal({
                 aria-label="Monto en pesos"
               />
               {montoBloqueado ? (
-                <span className="text-xs text-muted-foreground">
+                <span className={TEXT_XS_MUTED_CLASS}>
                   {MENSAJE_GASTO_REEMPLAZADO_POR_LIBRO}
                 </span>
               ) : null}
@@ -206,14 +217,14 @@ export default function RegistrarMontoPagoFinBalGastoMensualModal({
             <div className="flex flex-wrap items-center justify-center gap-2 text-sm">
               {loadingUltMonto || ultMonto === undefined ? (
                 <>
-                  <span className="font-semibold text-foreground">Ult. Monto</span>
-                  <span className="font-normal text-foreground">…</span>
+                  <span className={FONT_SEMIBOLD_FOREGROUND_CLASS}>Ult. Monto</span>
+                  <span className={FONT_NORMAL_FOREGROUND_CLASS}>…</span>
                 </>
               ) : ultMonto !== null ? (
                 <>
                   <span className="inline-flex flex-wrap items-center justify-center gap-x-0">
-                    <span className="font-semibold text-foreground">Ult. Monto $</span>
-                    <span className="font-normal text-foreground">{fmtPrecio(ultMonto)}</span>
+                    <span className={FONT_SEMIBOLD_FOREGROUND_CLASS}>Ult. Monto $</span>
+                    <span className={FONT_NORMAL_FOREGROUND_CLASS}>{fmtPrecio(ultMonto)}</span>
                   </span>
                   <Button
                     type="button"
@@ -226,20 +237,20 @@ export default function RegistrarMontoPagoFinBalGastoMensualModal({
                     title="Repetir último monto"
                   >
                     {aplicandoRepetir ? (
-                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+                      <Loader2 className={LOADER_H4_SPIN_CLASS} aria-hidden />
                     ) : (
                       <Repeat2 className="h-4 w-4" aria-hidden />
                     )}
                   </Button>
                 </>
               ) : (
-                <span className="font-normal text-foreground">Sin monto en mes anterior</span>
+                <span className={FONT_NORMAL_FOREGROUND_CLASS}>Sin monto en mes anterior</span>
               )}
             </div>
 
             <label className="flex w-full flex-col items-center gap-1 text-center">
               <ModalMicroLabel>PAGADO</ModalMicroLabel>
-              <div className="relative w-full">
+              <div className={RELATIVE_W_FULL_CLASS}>
                 <MontoArInput
                   soloPesosEnteros
                   valueNormalized={pagadoNorm}
@@ -252,7 +263,7 @@ export default function RegistrarMontoPagoFinBalGastoMensualModal({
                   type="button"
                   variant="primaryIcon"
                   size="icon"
-                  className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2 rounded-md"
+                  className={BTN_PAGO_TOTAL_ABS_CLASS}
                   disabled={saving || !hayDatoMonto || montoPesosInt <= 0 || pagadoPesosInt >= montoPesosInt}
                   onClick={() => setPagadoNorm(montoArPesosEnterosToNormalizedString(montoPesosInt))}
                   aria-label="Marcar pago total"

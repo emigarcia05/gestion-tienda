@@ -6,6 +6,16 @@ import type { MktCatalogoNombreItem } from "@/lib/mktPublicacionesCatalogo";
 import { filterItemsBySelectSearch } from "@/lib/selectSearch";
 import SelectSearchInput from "@/components/shared/SelectSearchInput";
 import { cn } from "@/lib/utils";
+import {
+  DISABLED_POINTER_NONE_OPACITY_CLASS,
+  FLEX_W_FULL_CURSOR_POINTER_ITEMS_CENTER_GAP_2_ROUNDED_PX_2_PY_15_CLASS,
+  FOCUS_VISIBLE_BORDER_RING_CLASS,
+  MIN_H_0_FLEX_1_OVERFLOW_Y_AUTO_P_1_CLASS,
+  MIN_W_0_FLEX_1_TRUNCATE_CLASS,
+  PX_2_PY_15_TEXT_SM_MUTED_CLASS,
+  SHRINK_0_BORDER_B_P_1_CLASS,
+  SIZE_4_ACCENT_PRIMARY_CLASS,
+} from "@/lib/ui-classes";
 
 /** Multi-select de catálogo Marketing (redes, etc.). */
 export default function MktMultiSelectCatalogo({
@@ -79,8 +89,8 @@ export default function MktMultiSelectCatalogo({
         aria-label={ariaLabel}
         className={cn(
           "border-input flex h-9 w-full items-center justify-between gap-2 rounded-md border bg-transparent px-3 py-1 text-left text-sm shadow-xs outline-none",
-          "focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]",
-          "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
+          FOCUS_VISIBLE_BORDER_RING_CLASS,
+          DISABLED_POINTER_NONE_OPACITY_CLASS,
           selectedItems.length === 0 && "text-muted-foreground"
         )}
         onClick={() => setOpen((o) => {
@@ -89,7 +99,7 @@ export default function MktMultiSelectCatalogo({
           return next;
         })}
       >
-        <span className="min-w-0 flex-1 truncate">{label}</span>
+        <span className={MIN_W_0_FLEX_1_TRUNCATE_CLASS}>{label}</span>
         <ChevronDown
           className={cn("size-4 shrink-0 opacity-50 transition-transform", open && "rotate-180")}
           aria-hidden
@@ -101,16 +111,16 @@ export default function MktMultiSelectCatalogo({
           role="listbox"
           aria-multiselectable="true"
         >
-          <div className="shrink-0 border-b border-border p-1">
+          <div className={SHRINK_0_BORDER_B_P_1_CLASS}>
             <SelectSearchInput
               value={query}
               onValueChange={setQuery}
               autoFocus
             />
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto p-1">
+          <div className={MIN_H_0_FLEX_1_OVERFLOW_Y_AUTO_P_1_CLASS}>
             {opcionesFiltradas.length === 0 ? (
-              <p className="px-2 py-1.5 text-sm text-muted-foreground" role="status">
+              <p className={PX_2_PY_15_TEXT_SM_MUTED_CLASS} role="status">
                 SIN RESULTADOS
               </p>
             ) : (
@@ -122,17 +132,17 @@ export default function MktMultiSelectCatalogo({
                     role="option"
                     aria-selected={checked}
                     className={cn(
-                      "flex w-full cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm font-medium hover:bg-muted",
+                      FLEX_W_FULL_CURSOR_POINTER_ITEMS_CENTER_GAP_2_ROUNDED_PX_2_PY_15_CLASS,
                       checked && "bg-muted"
                     )}
                   >
                     <input
                       type="checkbox"
-                      className="size-4 accent-primary"
+                      className={SIZE_4_ACCENT_PRIMARY_CLASS}
                       checked={checked}
                       onChange={() => toggle(item.id)}
                     />
-                    <span className="min-w-0 flex-1 truncate">{item.nombre}</span>
+                    <span className={MIN_W_0_FLEX_1_TRUNCATE_CLASS}>{item.nombre}</span>
                   </label>
                 );
               })

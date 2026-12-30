@@ -6,6 +6,7 @@ import { getRol } from "@/lib/sesion";
 import { PERMISOS, puede } from "@/lib/permisos";
 import CrearProveedorModal from "@/components/proveedores/CrearProveedorModal";
 import TablaProveedoresLista from "@/components/proveedores/TablaProveedoresLista";
+import { FLEX_GAP_2_CLASS } from "@/lib/ui-classes";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +19,7 @@ export default async function ListaProveedoresPage() {
 
   const actions =
     puede(rol, p.acciones.nuevoProveedor) ? (
-      <div className="flex gap-2">
+      <div className={FLEX_GAP_2_CLASS}>
         <CrearProveedorModal />
       </div>
     ) : undefined;

@@ -20,16 +20,21 @@ import { calcularPxTintometrico, descripcionConCodColor } from "@/lib/codColorTi
 import { fmtPrecio } from "@/lib/format";
 import { montoArNormalizedStringToPesosNumber } from "@/lib/montoArMask";
 import { aplicarEntradaCodigoFormato, codigoCumpleFormatoCod } from "@/lib/tintometricoFormatoCod";
-import { MODAL_SECCION_TITULO_CLASS } from "@/lib/ui-classes";
+import {
+  MODAL_SECCION_TITULO_CLASS,
+  BTN_H10_W_FULL_CLASS,
+  FLEX_COL_GAP_3_CLASS,
+  FLEX_MIN_W_0_COL_GAP_1_CLASS,
+  GRID_COLS_2_ITEMS_START_GAP_3_CLASS,
+  TEXT_SM_FONT_MEDIUM_UPPER_FOREGROUND_CLASS,
+  VALOR_CALCULADO_TINTOMETRICO_CLASS,
+} from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 import type {
   MarcaTintometricaCatalogo,
   ProveedorCoefTintometrico,
 } from "@/services/tintometrico.service";
 
-const CAMPO_CLASS = "flex min-w-0 flex-col gap-1";
-const VALOR_CALCULADO_CLASS =
-  "flex h-10 items-center justify-center rounded-md border border-border bg-background px-3 text-sm tabular-nums text-foreground";
 
 const LISTAS = {
   general: "PX. LISTA GENERAL",
@@ -136,18 +141,18 @@ export default function FacturaTintometricoModal({
           </>
         }
       >
-        <div className="flex flex-col gap-3">
-          <p className="text-sm font-medium uppercase text-foreground">
+        <div className={FLEX_COL_GAP_3_CLASS}>
+          <p className={TEXT_SM_FONT_MEDIUM_UPPER_FOREGROUND_CLASS}>
             {descripcionConCodColor(descripcion, codigoValido ? codigoTrim : null)}
           </p>
 
           <section className="modal-seccion-formulario">
             <p className={MODAL_SECCION_TITULO_CLASS}>COD. COLOR</p>
-            <div className="grid grid-cols-2 items-start gap-3">
-              <div className={CAMPO_CLASS}>
+            <div className={GRID_COLS_2_ITEMS_START_GAP_3_CLASS}>
+              <div className={FLEX_MIN_W_0_COL_GAP_1_CLASS}>
                 <ModalMicroLabel>MARCA COD.</ModalMicroLabel>
                 <Select value={idMarcaCod} onValueChange={cambiarMarcaCod}>
-                  <SelectTrigger className="h-10 w-full" aria-label="Marca del código">
+                  <SelectTrigger className={BTN_H10_W_FULL_CLASS} aria-label="Marca del código">
                     <SelectValue placeholder="MARCA" />
                   </SelectTrigger>
                   <SelectContent position="popper" side="bottom" align="start">
@@ -159,7 +164,7 @@ export default function FacturaTintometricoModal({
                   </SelectContent>
                 </Select>
               </div>
-              <div className={CAMPO_CLASS}>
+              <div className={FLEX_MIN_W_0_COL_GAP_1_CLASS}>
                 <ModalMicroLabel>COD.</ModalMicroLabel>
                 <CodColorTintometricoInput
                   key={idMarcaCod}
@@ -175,11 +180,11 @@ export default function FacturaTintometricoModal({
 
           <section className="modal-seccion-formulario">
             <p className={MODAL_SECCION_TITULO_CLASS}>PRECIO</p>
-            <div className="grid grid-cols-2 items-start gap-3">
-              <div className={CAMPO_CLASS}>
+            <div className={GRID_COLS_2_ITEMS_START_GAP_3_CLASS}>
+              <div className={FLEX_MIN_W_0_COL_GAP_1_CLASS}>
                 <ModalMicroLabel>PROVEEDOR</ModalMicroLabel>
                 <Select value={proveedorId} onValueChange={setProveedorId}>
-                  <SelectTrigger className="h-10 w-full" aria-label="Proveedor">
+                  <SelectTrigger className={BTN_H10_W_FULL_CLASS} aria-label="Proveedor">
                     <SelectValue placeholder="SIN COEF." />
                   </SelectTrigger>
                   <SelectContent position="popper" side="bottom" align="start">
@@ -191,7 +196,7 @@ export default function FacturaTintometricoModal({
                   </SelectContent>
                 </Select>
               </div>
-              <div className={CAMPO_CLASS}>
+              <div className={FLEX_MIN_W_0_COL_GAP_1_CLASS}>
                 <ModalMicroLabel>PX. COMPRA</ModalMicroLabel>
                 <MontoArInput
                   valueNormalized={pxCompraNorm}
@@ -200,10 +205,10 @@ export default function FacturaTintometricoModal({
                   aria-label="Px. Compra"
                 />
               </div>
-              <div className={CAMPO_CLASS}>
+              <div className={FLEX_MIN_W_0_COL_GAP_1_CLASS}>
                 <ModalMicroLabel>LISTA</ModalMicroLabel>
                 <Select value={lista} onValueChange={(v) => setLista(v as ListaTintometrico)}>
-                  <SelectTrigger className="h-10 w-full" aria-label="Lista">
+                  <SelectTrigger className={BTN_H10_W_FULL_CLASS} aria-label="Lista">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent position="popper" side="bottom" align="start">
@@ -215,18 +220,18 @@ export default function FacturaTintometricoModal({
                   </SelectContent>
                 </Select>
               </div>
-              <div className={CAMPO_CLASS}>
+              <div className={FLEX_MIN_W_0_COL_GAP_1_CLASS}>
                 <ModalMicroLabel>PX. LISTA</ModalMicroLabel>
                 <div
                   className={cn(
-                    VALOR_CALCULADO_CLASS,
+                    VALOR_CALCULADO_TINTOMETRICO_CLASS,
                     usaManual && "text-muted-foreground line-through"
                   )}
                 >
                   {`$${fmtPrecio(pxCalculado)}`}
                 </div>
               </div>
-              <div className={cn(CAMPO_CLASS, "col-span-2")}>
+              <div className={cn(FLEX_MIN_W_0_COL_GAP_1_CLASS, "col-span-2")}>
                 <ModalMicroLabel>PX. MANUAL</ModalMicroLabel>
                 <MontoArInput
                   valueNormalized={pxManualNorm}

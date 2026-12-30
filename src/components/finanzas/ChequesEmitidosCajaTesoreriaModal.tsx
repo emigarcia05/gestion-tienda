@@ -29,6 +29,17 @@ import {
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
   TD_DATOS_DERECHA_CLASS,
+  CELDA_ACCION_DIVIDER_CLASS,
+  CELDA_BLOQUE_SECUNDARIO_DIVIDER_CLASS,
+  CELDA_CENTRO_CLASS,
+  CELDA_DERECHA_FONT_BOLD_TABULAR_CLASS,
+  CELDA_FONT_BOLD_CLASS,
+  CELDA_TABULAR_CLASS,
+  FLEX_COL_GAP_3_CLASS,
+  FLEX_NOWRAP_JUSTIFY_CENTER_CLASS,
+  MODAL_MAX_W_MIN_72REM_CLASS,
+  TABLA_BLOQUE_SECUNDARIO_HEAD_CENTER_CLASS,
+  TEXT_SM_TABULAR_FOREGROUND_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 import type {
@@ -126,8 +137,8 @@ export default function ChequesEmitidosCajaTesoreriaModal({
       </>
     );
     cuerpo = (
-      <div className="flex flex-col gap-3">
-        <p className="text-sm tabular-nums text-foreground">
+      <div className={FLEX_COL_GAP_3_CLASS}>
+        <p className={TEXT_SM_TABULAR_FOREGROUND_CLASS}>
           {chequeAnular.numero ? `N° ${chequeAnular.numero} — ` : ""}
           {chequeAnular.proveedorNombre} — ${fmtPrecio(chequeAnular.monto)} — pago{" "}
           {formatIsoYmdDdMmYyyyArgentina(chequeAnular.fechaPagoIso)}
@@ -162,7 +173,7 @@ export default function ChequesEmitidosCajaTesoreriaModal({
               <TableHead>PAGO</TableHead>
               <TableHead className="text-right">MONTO</TableHead>
               <TableHead className="text-center">ESTADO</TableHead>
-              <TableHead className="tabla-bloque-secundario-head-divider text-center">
+              <TableHead className={TABLA_BLOQUE_SECUNDARIO_HEAD_CENTER_CLASS}>
                 ACCIONES
               </TableHead>
             </TableRow>
@@ -179,29 +190,29 @@ export default function ChequesEmitidosCajaTesoreriaModal({
                   key={cheque.id}
                   className={cn(cheque.estado === "ANULADO" && "text-muted-foreground line-through")}
                 >
-                  <TableCell className="celda-datos tabular-nums">{fmtCelda(cheque.numero)}</TableCell>
+                  <TableCell className={CELDA_TABULAR_CLASS}>{fmtCelda(cheque.numero)}</TableCell>
                   <TableCell className="celda-datos">{cheque.proveedorNombre}</TableCell>
-                  <TableCell className="celda-datos tabular-nums">
+                  <TableCell className={CELDA_TABULAR_CLASS}>
                     {formatIsoYmdDdMmYyyyArgentina(cheque.fechaEmisionIso)}
                   </TableCell>
-                  <TableCell className="celda-datos tabular-nums">
+                  <TableCell className={CELDA_TABULAR_CLASS}>
                     {formatIsoYmdDdMmYyyyArgentina(cheque.fechaPagoIso)}
                   </TableCell>
                   <TableCell className={TD_DATOS_DERECHA_CLASS}>
                     ${fmtPrecio(cheque.monto)}
                   </TableCell>
-                  <TableCell className="celda-datos text-center">
+                  <TableCell className={CELDA_CENTRO_CLASS}>
                     {cheque.estado === "ANULADO"
                       ? "ANULADO"
                       : cheque.puedeAnular
                         ? "A DEBITAR"
                         : "DEBITADO"}
                   </TableCell>
-                  <TableCell className="celda-datos celda-datos--accion-relleno-fila tabla-bloque-secundario-cell-divider">
+                  <TableCell className={CELDA_ACCION_DIVIDER_CLASS}>
                     <div
                       className={cn(
                         TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
-                        "flex-nowrap justify-center"
+                        FLEX_NOWRAP_JUSTIFY_CENTER_CLASS
                       )}
                     >
                       <Button
@@ -229,14 +240,14 @@ export default function ChequesEmitidosCajaTesoreriaModal({
           {datos.cheques.length > 0 ? (
             <TableFooter>
               <TableRow>
-                <TableCell colSpan={4} className="celda-datos font-bold">
+                <TableCell colSpan={4} className={CELDA_FONT_BOLD_CLASS}>
                   TOTAL A DEBITAR
                 </TableCell>
-                <TableCell className="celda-datos text-right font-bold tabular-nums">
+                <TableCell className={CELDA_DERECHA_FONT_BOLD_TABULAR_CLASS}>
                   ${fmtPrecio(datos.totalADebitar)}
                 </TableCell>
                 <TableCell className="celda-datos" />
-                <TableCell className="celda-datos tabla-bloque-secundario-cell-divider" />
+                <TableCell className={CELDA_BLOQUE_SECUNDARIO_DIVIDER_CLASS} />
               </TableRow>
             </TableFooter>
           ) : null}
@@ -258,7 +269,7 @@ export default function ChequesEmitidosCajaTesoreriaModal({
         <AppModal
           title={titulo}
           size="lg"
-          className="max-w-[min(72rem,calc(100%-2rem))]"
+          className={MODAL_MAX_W_MIN_72REM_CLASS}
           actions={acciones}
         >
           {cuerpo}

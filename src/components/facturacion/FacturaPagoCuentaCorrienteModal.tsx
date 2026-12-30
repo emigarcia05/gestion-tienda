@@ -53,7 +53,21 @@ import {
   montoArCentsTopePesoEntero,
   montoArNormalizedStringToCents,
 } from "@/lib/montoArMask";
-import { TABLE_ROW_ACTION_ICON_CLASS } from "@/lib/ui-classes";
+import {
+  TABLE_ROW_ACTION_ICON_CLASS,
+  CELDA_ACCION_RELLENO_W10_CENTRO_CLASS,
+  CELDA_CENTRO_TABULAR_CLASS,
+  FACTURA_COBRO_TABLA_SCROLL_CLASS,
+  FLEX_H_FULL_W_FULL_CENTER_CLASS,
+  FLEX_ITEMS_END_JUSTIFY_CENTER_GAP_2_CLASS,
+  FLEX_MIN_H_0_COL_GAP_3_CLASS,
+  LABEL_MONTO_COBRO_CLASS,
+  TABLE_W_FULL_FIXED_CENTER_CLASS,
+  TEXT_CENTER_SM_FONT_SEMIBOLD_TABULAR_CLASS,
+  TEXT_CENTER_SM_MUTED_CLASS,
+  TEXT_SM_MUTED_CLASS,
+  W_10_TEXT_CENTER_CLASS,
+} from "@/lib/ui-classes";
 
 type Props = {
   open: boolean;
@@ -247,15 +261,15 @@ export default function FacturaPagoCuentaCorrienteModal({
         }
       >
         {loading ? (
-          <p className="text-sm text-muted-foreground">Cargando…</p>
+          <p className={TEXT_SM_MUTED_CLASS}>Cargando…</p>
         ) : (
-          <div className="flex min-h-0 flex-col gap-3">
+          <div className={FLEX_MIN_H_0_COL_GAP_3_CLASS}>
             <p className="shrink-0 text-center text-xl font-bold uppercase tracking-wide tabular-nums text-foreground">
               SALDO PENDIENTE:{" "}
               {montoArCentsToDisplayPesoEntero(Math.round(totalPendiente * 100), "$")}
             </p>
             {pagosForma.length === 0 ? (
-              <p className="text-center text-sm text-muted-foreground">
+              <p className={TEXT_CENTER_SM_MUTED_CLASS}>
                 No hay formas de pago cargadas.
               </p>
             ) : (
@@ -273,8 +287,8 @@ export default function FacturaPagoCuentaCorrienteModal({
                 disabled={guardando}
               />
             )}
-            <div className="flex items-end justify-center gap-2">
-              <label className="flex w-[8.5rem] shrink-0 flex-col gap-1">
+            <div className={FLEX_ITEMS_END_JUSTIFY_CENTER_GAP_2_CLASS}>
+              <label className={LABEL_MONTO_COBRO_CLASS}>
                 <ModalMicroLabel>MONTO</ModalMicroLabel>
                 <MontoArInput
                   valueNormalized={montoNormEfectivo}
@@ -287,12 +301,12 @@ export default function FacturaPagoCuentaCorrienteModal({
               </label>
             </div>
             {aFavor > 0 ? (
-              <p className="text-center text-sm font-semibold tabular-nums">
+              <p className={TEXT_CENTER_SM_FONT_SEMIBOLD_TABULAR_CLASS}>
                 SALDO A FAVOR: ${fmtPrecio(aFavor)}
               </p>
             ) : null}
-            <div className="contenedor-tabla-gestion min-h-0 max-h-[40vh] overflow-auto">
-              <Table className="w-full table-fixed text-center">
+            <div className={FACTURA_COBRO_TABLA_SCROLL_CLASS}>
+              <Table className={TABLE_W_FULL_FIXED_CENTER_CLASS}>
                 <colgroup>
                   <col className="w-10" />
                   <col className="w-[20%]" />
@@ -302,7 +316,7 @@ export default function FacturaPagoCuentaCorrienteModal({
                 </colgroup>
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="w-10 text-center">
+                    <TableHead className={W_10_TEXT_CENTER_CLASS}>
                       <Check
                         className="mx-auto h-4 w-4 shrink-0 text-primary-foreground"
                         aria-hidden
@@ -326,8 +340,8 @@ export default function FacturaPagoCuentaCorrienteModal({
                       const elegido = seleccionIds.includes(fila.id);
                       return (
                       <TableRow key={fila.id}>
-                        <TableCell className="celda-datos celda-datos--accion-relleno-fila w-10 text-center">
-                          <div className="flex h-full w-full items-center justify-center">
+                        <TableCell className={CELDA_ACCION_RELLENO_W10_CENTRO_CLASS}>
+                          <div className={FLEX_H_FULL_W_FULL_CENTER_CLASS}>
                             <Button
                               type="button"
                               variant="ghost"
@@ -354,16 +368,16 @@ export default function FacturaPagoCuentaCorrienteModal({
                             </Button>
                           </div>
                         </TableCell>
-                        <TableCell className="celda-datos text-center tabular-nums">
+                        <TableCell className={CELDA_CENTRO_TABULAR_CLASS}>
                           {formatIsoYmdDdMmYyyyArgentina(fila.fechaIso)}
                         </TableCell>
-                        <TableCell className="celda-datos text-center tabular-nums">
+                        <TableCell className={CELDA_CENTRO_TABULAR_CLASS}>
                           {fila.nroComprobante}
                         </TableCell>
-                        <TableCell className="celda-datos text-center tabular-nums">
+                        <TableCell className={CELDA_CENTRO_TABULAR_CLASS}>
                           ${fmtPrecio(fila.saldoPendiente)}
                         </TableCell>
-                        <TableCell className="celda-datos text-center tabular-nums">
+                        <TableCell className={CELDA_CENTRO_TABULAR_CLASS}>
                           {fila.asignado > 0
                             ? `$${fmtPrecio(fila.asignado)}`
                             : fmtCelda("")}

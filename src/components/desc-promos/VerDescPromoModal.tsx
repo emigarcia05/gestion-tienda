@@ -23,7 +23,7 @@ import {
   type DescPromoFila,
 } from "@/lib/descPromo";
 import { fmtCelda } from "@/lib/format";
-import { MODAL_SECCION_TITULO_CLASS } from "@/lib/ui-classes";
+import { MODAL_SECCION_TITULO_CLASS, TEXT_SM_MUTED_CLASS, FLEX_COL_GAP_4_CLASS, BLOCK_TRUNCATE_CLASS } from "@/lib/ui-classes";
 
 function textoConfigDescPromo(cfg: DescPromoFila["configs"][number]): string {
   if (cfg.rubroNombre && cfg.marcaNombre) return `${cfg.rubroNombre} · ${cfg.marcaNombre}`;
@@ -49,7 +49,7 @@ function AlcanceLectura({ item }: { item: DescPromoFila }) {
       ))}
       {item.items.length === 0 ? (
         item.configs.length === 0 ? (
-          <p className="text-sm text-muted-foreground">SIN PRODUCTOS.</p>
+          <p className={TEXT_SM_MUTED_CLASS}>SIN PRODUCTOS.</p>
         ) : null
       ) : (
       <div className="contenedor-tabla-gestion min-h-0 max-h-[min(18rem,40vh)] overflow-auto rounded-md border border-primary">
@@ -78,7 +78,7 @@ function AlcanceLectura({ item }: { item: DescPromoFila }) {
             return (
               <TableRow key={prod.codTienda}>
                 <TableCell className="celda-datos min-w-0">
-                  <span className="block truncate" title={etiqueta}>
+                  <span className={BLOCK_TRUNCATE_CLASS} title={etiqueta}>
                     {fmtCelda(etiqueta)}
                   </span>
                 </TableCell>
@@ -123,7 +123,7 @@ export default function VerDescPromoModal({ open, onOpenChange, item }: Props) {
         }
       >
         {item ? (
-          <div className="flex flex-col gap-4">
+          <div className={FLEX_COL_GAP_4_CLASS}>
             <ModalSeccionLectura titulo="DATOS">
               <LineaLecturaModal etiqueta="NOMBRE" valor={fmtCelda(item.nombre)} />
               <LineaLecturaModal
@@ -156,7 +156,7 @@ export default function VerDescPromoModal({ open, onOpenChange, item }: Props) {
             </ModalSeccionLectura>
             <ModalSeccionLectura titulo="FORMAS DE PAGO">
               {item.formasPago.length === 0 ? (
-                <p className="text-sm text-muted-foreground">SIN FORMAS DE PAGO.</p>
+                <p className={TEXT_SM_MUTED_CLASS}>SIN FORMAS DE PAGO.</p>
               ) : (
                 item.formasPago.map((fp, indice) => (
                   <LineaLecturaModal
@@ -174,7 +174,7 @@ export default function VerDescPromoModal({ open, onOpenChange, item }: Props) {
               />
               <p className={MODAL_SECCION_TITULO_CLASS}>FORMA DE PAGO EN PRESUPUESTO</p>
               {item.lineasPdf.length === 0 ? (
-                <p className="text-sm text-muted-foreground">SIN LÍNEAS.</p>
+                <p className={TEXT_SM_MUTED_CLASS}>SIN LÍNEAS.</p>
               ) : (
                 item.lineasPdf.map((linea, indice) => (
                   <LineaLecturaModal
@@ -186,7 +186,7 @@ export default function VerDescPromoModal({ open, onOpenChange, item }: Props) {
               )}
               <p className={MODAL_SECCION_TITULO_CLASS}>DESCUENTO VÁLIDO ABONANDO CON</p>
               {item.lineasValidaDesc.length === 0 ? (
-                <p className="text-sm text-muted-foreground">SIN LÍNEAS.</p>
+                <p className={TEXT_SM_MUTED_CLASS}>SIN LÍNEAS.</p>
               ) : (
                 item.lineasValidaDesc.map((linea, indice) => (
                   <LineaLecturaModal

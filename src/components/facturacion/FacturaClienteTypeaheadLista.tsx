@@ -23,6 +23,7 @@ import {
   TYPEAHEAD_LISTBOX_PANEL_HEIGHT_CLASS,
   TYPEAHEAD_LISTBOX_PANEL_WIDER_THAN_INPUT_CLASS,
   TYPEAHEAD_LISTBOX_UL_CLASS,
+  TEXT_PX3_PY3_SM_MUTED_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 
@@ -62,9 +63,9 @@ export default function FacturaClienteTypeaheadLista({
       )}
     >
       {loading || isDebouncing ? (
-        <p className="px-3 py-3 text-sm text-muted-foreground">Buscando…</p>
+        <p className={TEXT_PX3_PY3_SM_MUTED_CLASS}>Buscando…</p>
       ) : items.length === 0 ? (
-        <p className="px-3 py-3 text-sm text-muted-foreground">Sin resultados.</p>
+        <p className={TEXT_PX3_PY3_SM_MUTED_CLASS}>Sin resultados.</p>
       ) : (
         <div className={TYPEAHEAD_LISTBOX_BODY_SCROLL_CLASS}>
           <div

@@ -10,7 +10,14 @@ import { formatIsoYmdDdMmYyyyArgentina } from "@/lib/fechaArgentina";
 import {
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  FLEX_COL_GAP_4_CLASS,
+  FLEX_SHRINK_0_ITEMS_CENTER_GAP_1_CLASS,
+  FLEX_W_FULL_JUSTIFY_END_CLASS,
+  MIN_W_0_FLEX_1_FLEX_COL_GAP_05_CLASS,
+  TEXT_SM_MUTED_CLASS,
+  TRUNCATE_TEXT_11_MUTED_CLASS,
 } from "@/lib/ui-classes";
+
 import { cn } from "@/lib/utils";
 
 interface Props {
@@ -43,14 +50,14 @@ export default function MktPublicacionesDiaModal({
         scrollBody
         hideBodyScrollbars
         actions={
-          <div className="flex w-full justify-end">
+          <div className={FLEX_W_FULL_JUSTIFY_END_CLASS}>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cerrar
             </Button>
           </div>
         }
       >
-        <div className="flex flex-col gap-4">
+        <div className={FLEX_COL_GAP_4_CLASS}>
           {esEditor ? (
             <Button
               type="button"
@@ -64,7 +71,7 @@ export default function MktPublicacionesDiaModal({
           ) : null}
 
           {publicaciones.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No hay publicaciones para este día.</p>
+            <p className={TEXT_SM_MUTED_CLASS}>No hay publicaciones para este día.</p>
           ) : (
             <ul className="flex flex-col divide-y divide-border rounded-lg border border-border">
               {publicaciones.map((item) => (
@@ -72,7 +79,7 @@ export default function MktPublicacionesDiaModal({
                   key={item.id}
                   className="flex items-center gap-3 px-3 py-3"
                 >
-                  <div className="flex shrink-0 items-center gap-1">
+                  <div className={FLEX_SHRINK_0_ITEMS_CENTER_GAP_1_CLASS}>
                     {(item.redesNombres.length > 0 ? item.redesNombres : ["SIN RED"]).map(
                       (redNombre, idx) => (
                         <span
@@ -86,11 +93,11 @@ export default function MktPublicacionesDiaModal({
                       )
                     )}
                   </div>
-                  <div className="min-w-0 flex-1 flex flex-col gap-0.5">
+                  <div className={MIN_W_0_FLEX_1_FLEX_COL_GAP_05_CLASS}>
                     <p className="line-clamp-2 text-sm font-medium text-foreground" title={item.publicacion}>
                       {item.publicacion}
                     </p>
-                    <p className="truncate text-[11px] text-muted-foreground">
+                    <p className={TRUNCATE_TEXT_11_MUTED_CLASS}>
                       {item.tipoContenidoNombre}
                       {item.redesNombres.length > 0
                         ? ` · ${item.redesNombres.join(", ")}`
@@ -113,7 +120,7 @@ export default function MktPublicacionesDiaModal({
                     ) : null}
                   </div>
                   {esEditor ? (
-                    <div className="flex shrink-0 items-center gap-1">
+                    <div className={FLEX_SHRINK_0_ITEMS_CENTER_GAP_1_CLASS}>
                       <Button
                         type="button"
                         variant="ghost"

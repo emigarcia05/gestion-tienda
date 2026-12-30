@@ -7,7 +7,13 @@ import AppModal from "@/components/shared/AppModal";
 import ModalMicroLabel from "@/components/shared/ModalMicroLabel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { TEXTAREA_CAMPO_CLASS } from "@/lib/ui-classes";
+import {
+  TEXTAREA_CAMPO_CLASS,
+  FLEX_COL_GAP_1_CLASS,
+  FLEX_COL_GAP_4_CLASS,
+  MODAL_FOOTER_ACTIONS_CLASS,
+} from "@/lib/ui-classes";
+
 import {
   crearMktIdeaSeccionAction,
   editarMktIdeaSeccionAction,
@@ -77,7 +83,7 @@ export default function CrearEditarMktIdeaSeccionModal({
         scrollBody
         hideBodyScrollbars
         actions={
-          <div className="flex w-full justify-end gap-2">
+          <div className={MODAL_FOOTER_ACTIONS_CLASS}>
             <Button type="button" variant="outline" disabled={saving} onClick={() => onOpenChange(false)}>
               Cancelar
             </Button>
@@ -91,8 +97,8 @@ export default function CrearEditarMktIdeaSeccionModal({
           </div>
         }
       >
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1">
+        <div className={FLEX_COL_GAP_4_CLASS}>
+          <div className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>Nombre</ModalMicroLabel>
             <Input
               value={nombre}
@@ -108,7 +114,7 @@ export default function CrearEditarMktIdeaSeccionModal({
               }}
             />
           </div>
-          <div className="flex flex-col gap-1">
+          <div className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>Resumen</ModalMicroLabel>
             <textarea
               value={resumen}

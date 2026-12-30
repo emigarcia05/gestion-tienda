@@ -28,6 +28,12 @@ import {
 } from "@/lib/usuarioSesion";
 import { SUCURSALES_PREFERIDAS } from "@/lib/sucursalPreferida";
 
+import {
+  FILTROS_CONTENEDOR_TIENDA_CARD_CLASS,
+  FLEX_ITEMS_CENTER_GAP_3_CLASS,
+  INPUT_FILTRO_W_FULL_CLASS,
+} from "@/lib/ui-classes";
+
 export type FiltrosTransfDepositosCambio = {
   origen: Sucursal | null;
   destino: Sucursal | null;
@@ -267,7 +273,7 @@ export default function FiltrosTransfDepositos({
 
   return (
     <div className="filtros-doble-bloque-compacto">
-      <FilterBar className="filtros-contenedor-tienda bg-card">
+      <FilterBar className={FILTROS_CONTENEDOR_TIENDA_CARD_CLASS}>
         <FilterRowSelection className="justify-center">
           <div
             className="mx-auto grid w-full max-w-2xl grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3"
@@ -285,7 +291,7 @@ export default function FiltrosTransfDepositos({
               >
                 <SelectTrigger
                   id="filtro-transf-origen"
-                  className="input-filtro-unificado w-full"
+                  className={INPUT_FILTRO_W_FULL_CLASS}
                 >
                   <SelectValue placeholder="SUC. ORIGEN" />
                 </SelectTrigger>
@@ -321,7 +327,7 @@ export default function FiltrosTransfDepositos({
               >
                 <SelectTrigger
                   id="filtro-transf-destino"
-                  className="input-filtro-unificado w-full"
+                  className={INPUT_FILTRO_W_FULL_CLASS}
                 >
                   <SelectValue placeholder="SUC. DESTINO" />
                 </SelectTrigger>
@@ -345,7 +351,7 @@ export default function FiltrosTransfDepositos({
         </FilterRowSelection>
       </FilterBar>
 
-      <FilterBar className="filtros-contenedor-tienda bg-card">
+      <FilterBar className={FILTROS_CONTENEDOR_TIENDA_CARD_CLASS}>
         <FilterRowSelection>
           <FilaFiltrosDesplegables>
             <FiltroIndividualContainer
@@ -436,7 +442,7 @@ export default function FiltrosTransfDepositos({
             </FiltroIndividualContainer>
           </FilaFiltrosDesplegables>
         </FilterRowSelection>
-        <div className="flex items-center gap-3">
+        <div className={FLEX_ITEMS_CENTER_GAP_3_CLASS}>
           <FilterRowSearch className="flex-1">
             <FiltroBusquedaInput
               id="filtro-transf-busqueda"

@@ -11,6 +11,13 @@ import {
 import type { ProductoTiendaParaComparacionRow } from "@/services/comparacionCompetencia.service";
 import { toast } from "sonner";
 
+import {
+  BLOCK_TRUNCATE_CLASS,
+  FLEX_COL_GAP_2_CLASS,
+  TEXT_XS_DESTRUCTIVE_CLASS,
+  PY_2_PX_3_TEXT_XS_CLASS,
+} from "@/lib/ui-classes";
+
 const EMPTY: { items: ProductoTiendaParaComparacionRow[]; total: number } = {
   items: [],
   total: 0,
@@ -74,15 +81,15 @@ export default function AgregarProductoComparacionModal({
       {
         key: "marca",
         label: "MARCA",
-        className: "py-2 px-3 text-xs",
+        className: PY_2_PX_3_TEXT_XS_CLASS,
         render: (r) => r.marca ?? "—",
       },
       {
         key: "descripcionTienda",
         label: "DESCRIPCIÓN",
-        className: "py-2 px-3 text-xs",
+        className: PY_2_PX_3_TEXT_XS_CLASS,
         render: (r) => (
-          <span className="block truncate" title={r.descripcionTienda}>
+          <span className={BLOCK_TRUNCATE_CLASS} title={r.descripcionTienda}>
             {r.descripcionTienda}
           </span>
         ),
@@ -107,7 +114,7 @@ export default function AgregarProductoComparacionModal({
   }
 
   const filterContent = (
-    <div className="flex flex-col gap-2">
+    <div className={FLEX_COL_GAP_2_CLASS}>
       <FiltroBusquedaInput
         id="agregar-producto-comparacion-filtro"
         placeholder="BUSCAR POR DESCRIPCIÓN, CÓDIGO, MARCA O RUBRO..."
@@ -116,7 +123,7 @@ export default function AgregarProductoComparacionModal({
         isDebouncing={isDebouncing}
         inputRef={ref}
       />
-      {errorMsg ? <span className="text-xs text-destructive">{errorMsg}</span> : null}
+      {errorMsg ? <span className={TEXT_XS_DESTRUCTIVE_CLASS}>{errorMsg}</span> : null}
     </div>
   );
 

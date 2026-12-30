@@ -17,6 +17,9 @@ import {
 } from "@/lib/envios";
 import { formatIsoYmdDdMmYyyyArgentina } from "@/lib/fechaArgentina";
 import { fmtCelda } from "@/lib/format";
+import {
+  FLEX_COL_GAP_4_CLASS,
+} from "@/lib/ui-classes";
 
 const LINK_CLASS = "text-primary underline underline-offset-2";
 const LINEA_DOBLE_CLASS = "flex flex-wrap gap-x-8 gap-y-2";
@@ -51,7 +54,7 @@ export default function VerEnvioModal({ open, onOpenChange, item }: Props) {
         }
       >
         {item && dir ? (
-          <div className="flex flex-col gap-4">
+          <div className={FLEX_COL_GAP_4_CLASS}>
             <ModalSeccionLectura titulo="ENVÍO">
               <LineaLecturaModal
                 etiqueta="SUCURSAL"

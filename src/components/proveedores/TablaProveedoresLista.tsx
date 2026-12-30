@@ -22,6 +22,15 @@ import {
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  TEXT_SM_MUTED_CLASS,
+  FLEX_H_FULL_MIN_H_0_COL_GAP_05_CLASS,
+  FONT_MEDIUM_FOREGROUND_CLASS,
+  CONTENEDOR_TABLA_NO_SCROLL_X_MIN_H_0_FLEX_1_CLASS,
+  CELDA_DATOS_MIN_W_0_CLASS,
+  CELDA_NUMERO_CLASS,
+  CELDA_ACCION_DIVIDER_CLASS,
+  MODAL_FOOTER_ACTIONS_CLASS,
+  CELDA_MONO_NOWRAP_CLASS,
 } from "@/lib/ui-classes";
 import type { ProveedorListItem } from "@/services/proveedor.service";
 
@@ -83,8 +92,8 @@ export default function TablaProveedoresLista({ proveedores }: Props) {
 
   return (
     <>
-      <div className="flex h-full min-h-0 flex-col gap-0.5">
-        <div className="contenedor-tabla-gestion no-scroll-x min-h-0 flex-1">
+      <div className={FLEX_H_FULL_MIN_H_0_COL_GAP_05_CLASS}>
+        <div className={CONTENEDOR_TABLA_NO_SCROLL_X_MIN_H_0_FLEX_1_CLASS}>
           <Table variant="compact" scrollX={false}>
             <TableHeader>
               <TableRow className="hover:bg-transparent">
@@ -98,17 +107,17 @@ export default function TablaProveedoresLista({ proveedores }: Props) {
             <TableBody>
               {proveedores.map((prov) => (
                 <TableRow key={prov.id}>
-                  <TableCell className="celda-datos min-w-0">{fmtCelda(prov.nombre)}</TableCell>
-                  <TableCell className="celda-datos celda-mono whitespace-nowrap">
+                  <TableCell className={CELDA_DATOS_MIN_W_0_CLASS}>{fmtCelda(prov.nombre)}</TableCell>
+                  <TableCell className={CELDA_MONO_NOWRAP_CLASS}>
                     {fmtCelda(prov.prefijo)}
                   </TableCell>
-                  <TableCell className="celda-datos celda-numero">
+                  <TableCell className={CELDA_NUMERO_CLASS}>
                     {fmtCantidad(prov.cantProductos)}
                   </TableCell>
-                  <TableCell className="celda-datos celda-numero">
+                  <TableCell className={CELDA_NUMERO_CLASS}>
                     {fmtCantidad(prov.cantVinculados)}
                   </TableCell>
-                  <TableCell className="celda-datos celda-datos--accion-relleno-fila tabla-bloque-secundario-cell-divider">
+                  <TableCell className={CELDA_ACCION_DIVIDER_CLASS}>
                     <div className={TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS}>
                       <Button
                         type="button"
@@ -164,7 +173,7 @@ export default function TablaProveedoresLista({ proveedores }: Props) {
           title="Borrar Proveedor"
           size="sm"
           actions={
-            <div className="flex w-full justify-end gap-2">
+            <div className={MODAL_FOOTER_ACTIONS_CLASS}>
               <Button
                 type="button"
                 variant="outline"
@@ -184,9 +193,9 @@ export default function TablaProveedoresLista({ proveedores }: Props) {
             </div>
           }
         >
-          <p className="text-sm text-muted-foreground">
+          <p className={TEXT_SM_MUTED_CLASS}>
             ¿Confirmás borrar{" "}
-            <span className="font-medium text-foreground">{borrar?.nombre ?? ""}</span>? No se
+            <span className={FONT_MEDIUM_FOREGROUND_CLASS}>{borrar?.nombre ?? ""}</span>? No se
             puede deshacer.
           </p>
         </AppModal>

@@ -11,6 +11,10 @@ import {
   eliminarFinBalGastoTipoAction,
 } from "@/actions/finBalGastosCatalogo";
 import type { NivelCatalogo } from "./CrearEditarFinBalCatalogoItemModal";
+import {
+  MODAL_FOOTER_ACTIONS_CLASS,
+  TEXT_SM_MUTED_CLASS,
+} from "@/lib/ui-classes";
 
 /**
  * Confirmación de borrado para los 3 niveles del catálogo jerárquico
@@ -77,7 +81,7 @@ export default function EliminarFinBalCatalogoItemModal({
         size="sm"
         className="max-w-md"
         actions={
-          <div className="flex w-full justify-end gap-2">
+          <div className={MODAL_FOOTER_ACTIONS_CLASS}>
             <Button
               type="button"
               variant="outline"
@@ -97,7 +101,7 @@ export default function EliminarFinBalCatalogoItemModal({
           </div>
         }
       >
-        <p className="text-sm text-muted-foreground">
+        <p className={TEXT_SM_MUTED_CLASS}>
           {id && nombre
             ? `¿Estás seguro de eliminar ${labels.articuloDefinido} "${nombre}"? Esta acción no se puede deshacer.`
             : `Seleccioná ${labels.articuloDefinido} para eliminar.`}

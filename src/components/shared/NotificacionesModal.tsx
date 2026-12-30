@@ -26,6 +26,8 @@ import type {
 import {
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  CELDA_CENTRO_CLASS,
+  CELDA_TEXT_LEFT_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 
@@ -158,7 +160,7 @@ export default function NotificacionesModal({
                         {formatDdMmHhMmArgentina(new Date(n.createdAtIso))}
                       </span>
                     </TableCell>
-                    <TableCell className={cn("celda-datos text-left", n.leida && "text-muted-foreground")}>
+                    <TableCell className={cn(CELDA_TEXT_LEFT_CLASS, n.leida && "text-muted-foreground")}>
                       <ParteSucursalUsuario
                         sucursal={n.emiteSucursal}
                         usuario={n.emiteUsuario}
@@ -185,14 +187,14 @@ export default function NotificacionesModal({
                         {fmtCelda(n.tareaEtiqueta)}
                       </span>
                     </TableCell>
-                    <TableCell className={cn("celda-datos text-left", n.leida && "text-muted-foreground")}>
+                    <TableCell className={cn(CELDA_TEXT_LEFT_CLASS, n.leida && "text-muted-foreground")}>
                       <ParteSucursalUsuario
                         sucursal={n.recibeSucursal}
                         usuario={n.recibeUsuario}
                         leida={n.leida}
                       />
                     </TableCell>
-                    <TableCell className="celda-datos text-center">
+                    <TableCell className={CELDA_CENTRO_CLASS}>
                       {n.transferenciaId || n.codTienda ? (
                         <Button
                           type="button"

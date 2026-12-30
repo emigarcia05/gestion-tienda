@@ -16,6 +16,13 @@ import type {
   TableroVentasSerieMes,
   TableroVentasSerieSemana,
 } from "@/services/tableroVentas.service";
+import {
+  FLEX_MIN_H_0_FLEX_1_COL_GAP_2_CLASS,
+  FLEX_MIN_W_0_ITEMS_CENTER_GAP_2_CLASS,
+  FLEX_SHRINK_0_ITEMS_CENTER_JUSTIFY_BETWEEN_GAP_2_CLASS,
+  INLINE_FLEX_ITEMS_CENTER_GAP_1_TEXT_10_FONT_SEMIBOLD_UPPER_TRACKING_CLASS,
+  TABLERO_GRAFICO_FILTRO_W_FIT_MIN_W_0_CLASS,
+} from "@/lib/ui-classes";
 
 /** Deja lugar arriba de la barra más alta para el total en millones. */
 const ALTO_BARRA_MAX = 82;
@@ -511,7 +518,7 @@ function BarrasGrupos({ grupos }: { grupos: GrupoBarrasGrafico[] }) {
 
 function LeyendaProyectado() {
   return (
-    <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide">
+    <span className={INLINE_FLEX_ITEMS_CENTER_GAP_1_TEXT_10_FONT_SEMIBOLD_UPPER_TRACKING_CLASS}>
       <span
         className="h-2.5 w-2.5 border-x-2 border-t-2 border-dotted border-foreground"
         aria-hidden
@@ -531,7 +538,7 @@ function LeyendaBarras({
       {items.map((item) => (
         <span
           key={item.id}
-          className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide"
+          className={INLINE_FLEX_ITEMS_CENTER_GAP_1_TEXT_10_FONT_SEMIBOLD_UPPER_TRACKING_CLASS}
         >
           <span
             className="h-2.5 w-2.5 shrink-0 rounded-sm"
@@ -570,9 +577,9 @@ export default function GraficoMesesTablero({
       : VISTA_GLOBAL;
   if (series.length === 0 && seriesDias.length === 0 && seriesSemana.length === 0) return null;
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-2">
-      <div className="flex shrink-0 items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2">
+    <div className={FLEX_MIN_H_0_FLEX_1_COL_GAP_2_CLASS}>
+      <div className={FLEX_SHRINK_0_ITEMS_CENTER_JUSTIFY_BETWEEN_GAP_2_CLASS}>
+        <div className={FLEX_MIN_W_0_ITEMS_CENTER_GAP_2_CLASS}>
           <Select
             value={modo}
             onValueChange={(valor) => {
@@ -581,7 +588,7 @@ export default function GraficoMesesTablero({
           >
             <SelectTrigger
               size="sm"
-              className="tablero-grafico-filtro w-fit min-w-0"
+              className={TABLERO_GRAFICO_FILTRO_W_FIT_MIN_W_0_CLASS}
               aria-label="Tipo de gráfico"
             >
               <SelectValue />
@@ -596,7 +603,7 @@ export default function GraficoMesesTablero({
             <Select value={vista} onValueChange={setVistaId}>
           <SelectTrigger
             size="sm"
-            className="tablero-grafico-filtro w-fit min-w-0"
+            className={TABLERO_GRAFICO_FILTRO_W_FIT_MIN_W_0_CLASS}
             aria-label="Filtrar gráfico por sucursal"
           >
             <SelectValue />
@@ -618,7 +625,7 @@ export default function GraficoMesesTablero({
             {seriesDias.map((item, indice) => (
               <span
                 key={item.id}
-                className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide"
+                className={INLINE_FLEX_ITEMS_CENTER_GAP_1_TEXT_10_FONT_SEMIBOLD_UPPER_TRACKING_CLASS}
               >
                 <span className="inline-flex w-3 flex-col justify-center gap-0.5" aria-hidden>
                   <span
@@ -667,7 +674,7 @@ export default function GraficoMesesTablero({
           </div>
         ) : (
         <div className="flex items-center justify-end gap-3">
-          <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide">
+          <span className={INLINE_FLEX_ITEMS_CENTER_GAP_1_TEXT_10_FONT_SEMIBOLD_UPPER_TRACKING_CLASS}>
               <span
                 className="h-2.5 w-2.5 rounded-sm"
                 style={{

@@ -31,6 +31,15 @@ import {
 import { parsePorcentajeCentSignedNormalized } from "@/lib/porcentajeCentMask";
 import { cn } from "@/lib/utils";
 
+import {
+  BORDER_PRIMARY_W_FULL_MIN_W_0_CLASS,
+  BTN_PRIMARIO_GESTION_GAP_2_SHRINK_0_CLASS,
+  FLEX_COL_GAP_4_CLASS,
+  GAP_2_MIN_W_75_CLASS,
+  INPUT_TABULAR_PRIMARY_W_FULL_CLASS,
+  LOADER_H4_SPIN_CLASS,
+} from "@/lib/ui-classes";
+
 interface ProveedorOption {
   id: string;
   nombre: string;
@@ -48,7 +57,6 @@ interface RubroOption {
 }
 
 const FORM_GRID_CLASS = "grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 items-center";
-const INPUT_CONTROL_CLASS = "tabular-nums border-primary w-full min-w-0";
 
 function ModalFormDivider() {
   return (
@@ -266,7 +274,7 @@ export default function EdicionMasivaListaPreciosModal(props: Props) {
     !(rubroNombre && !marcaNombre);
 
   const formularioFila = (
-    <div className="flex flex-col gap-4">
+    <div className={FLEX_COL_GAP_4_CLASS}>
       {filaMode && props.fila && (
         <p className="text-sm">
           <strong>{props.fila.codExt}</strong>
@@ -281,7 +289,7 @@ export default function EdicionMasivaListaPreciosModal(props: Props) {
             onChange={(e) => setDescripcion(e.target.value)}
             maxLength={500}
             autoComplete="off"
-            className="border-primary w-full min-w-0"
+            className={BORDER_PRIMARY_W_FULL_MIN_W_0_CLASS}
           />
         </ModalFormRow>
         <ModalFormRow id="pxListaProveedor" label="PX. LISTA PROVEEDOR">
@@ -292,14 +300,14 @@ export default function EdicionMasivaListaPreciosModal(props: Props) {
             onValueNormalizedChange={setPxListaProveedorNorm}
             soloPesosEnteros
             treatEmptyNormalizedAsBlank
-            className={INPUT_CONTROL_CLASS}
+            className={INPUT_TABULAR_PRIMARY_W_FULL_CLASS}
           />
         </ModalFormRow>
         <ModalFormDivider />
 
         <ModalFormRow id="marca" label="MARCA">
           <Select value={marcaNombre || "none"} onValueChange={(v) => setMarcaNombre(v === "none" ? "" : v)}>
-            <SelectTrigger id="marca" className={cn("input-filtro-unificado", INPUT_CONTROL_CLASS)}>
+            <SelectTrigger id="marca" className={cn("input-filtro-unificado", INPUT_TABULAR_PRIMARY_W_FULL_CLASS)}>
               <SelectValue placeholder="SELECCIONAR MARCA" />
             </SelectTrigger>
             <SelectContent>
@@ -315,7 +323,7 @@ export default function EdicionMasivaListaPreciosModal(props: Props) {
 
         <ModalFormRow id="rubro" label="RUBRO">
           <Select value={rubroNombre || "none"} onValueChange={(v) => setRubroNombre(v === "none" ? "" : v)}>
-            <SelectTrigger id="rubro" className={cn("input-filtro-unificado", INPUT_CONTROL_CLASS)}>
+            <SelectTrigger id="rubro" className={cn("input-filtro-unificado", INPUT_TABULAR_PRIMARY_W_FULL_CLASS)}>
               <SelectValue placeholder="SELECCIONAR RUBRO" />
             </SelectTrigger>
             <SelectContent>
@@ -333,7 +341,7 @@ export default function EdicionMasivaListaPreciosModal(props: Props) {
   );
 
   const formularioMasiva = !filaMode ? (
-    <div className="flex flex-col gap-4">
+    <div className={FLEX_COL_GAP_4_CLASS}>
       <p className="text-sm">
         {!proveedorId
           ? "Seleccioná un proveedor para ver el alcance."
@@ -356,7 +364,7 @@ export default function EdicionMasivaListaPreciosModal(props: Props) {
           >
             <SelectTrigger
               id="edicion-masiva-proveedor"
-              className={cn("input-filtro-unificado", INPUT_CONTROL_CLASS)}
+              className={cn("input-filtro-unificado", INPUT_TABULAR_PRIMARY_W_FULL_CLASS)}
             >
               <SelectValue placeholder="SELECCIONAR PROVEEDOR" />
             </SelectTrigger>
@@ -380,7 +388,7 @@ export default function EdicionMasivaListaPreciosModal(props: Props) {
           >
             <SelectTrigger
               id="edicion-masiva-marca"
-              className={cn("input-filtro-unificado", INPUT_CONTROL_CLASS)}
+              className={cn("input-filtro-unificado", INPUT_TABULAR_PRIMARY_W_FULL_CLASS)}
             >
               <SelectValue placeholder="SELECCIONAR MARCA" />
             </SelectTrigger>
@@ -403,7 +411,7 @@ export default function EdicionMasivaListaPreciosModal(props: Props) {
           >
             <SelectTrigger
               id="edicion-masiva-rubro"
-              className={cn("input-filtro-unificado", INPUT_CONTROL_CLASS)}
+              className={cn("input-filtro-unificado", INPUT_TABULAR_PRIMARY_W_FULL_CLASS)}
               disabled={!marcaNombre}
             >
               <SelectValue placeholder="SELECCIONAR RUBRO" />
@@ -428,7 +436,7 @@ export default function EdicionMasivaListaPreciosModal(props: Props) {
             allowNegative
             pctSuffixAlwaysVisible
             treatEmptyNormalizedAsBlank
-            className={cn(INPUT_CONTROL_CLASS, "h-9")}
+            className={cn(INPUT_TABULAR_PRIMARY_W_FULL_CLASS, "h-9")}
           />
         </ModalFormRow>
       </div>
@@ -448,7 +456,7 @@ export default function EdicionMasivaListaPreciosModal(props: Props) {
                 Cancelar
               </Button>
               <Button type="button" onClick={() => void handleGuardarFila()} disabled={pending}>
-                {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : "Guardar"}
+                {pending ? <Loader2 className={LOADER_H4_SPIN_CLASS} /> : "Guardar"}
               </Button>
             </>
           }
@@ -466,7 +474,7 @@ export default function EdicionMasivaListaPreciosModal(props: Props) {
           type="button"
           variant="default"
           size="default"
-          className="btn-primario-gestion gap-2 shrink-0"
+          className={BTN_PRIMARIO_GESTION_GAP_2_SHRINK_0_CLASS}
           disabled={props.disabled}
         >
           <Pencil className="h-4 w-4 shrink-0" />
@@ -484,9 +492,9 @@ export default function EdicionMasivaListaPreciosModal(props: Props) {
               type="button"
               onClick={() => void handleConfirmarMasiva()}
               disabled={!confirmarMasivaHabilitado}
-              className="gap-2 min-w-[7.5rem]"
+              className={GAP_2_MIN_W_75_CLASS}
             >
-              {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : "Confirmar"}
+              {pending ? <Loader2 className={LOADER_H4_SPIN_CLASS} /> : "Confirmar"}
             </Button>
           </>
         }

@@ -22,7 +22,17 @@ import { fmtCx } from "@/lib/balCxMercVend";
 import { formatIsoYmdDdMmYyyyArgentina } from "@/lib/fechaArgentina";
 import { fmtCelda, fmtPorcentajeTabla } from "@/lib/format";
 import { PAGE_SIZE } from "@/lib/pagination";
-import { CELDA_NUMERO_DERECHA_CLASS } from "@/lib/ui-classes";
+import {
+  CELDA_NUMERO_DERECHA_CLASS,
+  CELDA_CENTRO_CLASS,
+  CELDA_CENTRO_TABULAR_CLASS,
+  CELDA_FONT_BOLD_UPPER_CLASS,
+  CELDA_TEXT_LEFT_CLASS,
+  CONTENEDOR_TABLA_PIE_FIJO_OVERFLOW_CLASS,
+  FLEX_H_FULL_MIN_H_0_COL_CLASS,
+  FLEX_SHRINK_0_JUSTIFY_END_PT_2_CLASS,
+  TABLA_GESTION_W_FULL_CLASS,
+} from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 import type { CxFinCobrosData, FilaCxFinCobros } from "@/services/balCxFinCobros.service";
 
@@ -85,10 +95,10 @@ export default function FinBalCxFinCobrosPageClient({ data }: Props) {
         />
       }
     >
-      <div className="flex h-full min-h-0 flex-col">
-        <div className="contenedor-tabla-gestion contenedor-tabla-gestion--pie-fijo flex min-h-0 flex-1 flex-col overflow-hidden">
+      <div className={FLEX_H_FULL_MIN_H_0_COL_CLASS}>
+        <div className={CONTENEDOR_TABLA_PIE_FIJO_OVERFLOW_CLASS}>
           <div className="contenedor-tabla-gestion--pie-fijo-scroll">
-          <Table variant="compact" className="tabla-gestion-compacta w-full">
+          <Table variant="compact" className={TABLA_GESTION_W_FULL_CLASS}>
             <ColgroupCxFinCobros />
             <TableHeader>
               <TableRow>
@@ -109,14 +119,14 @@ export default function FinBalCxFinCobrosPageClient({ data }: Props) {
               ) : (
                 filas.map((f) => (
                   <TableRow key={f.id}>
-                    <TableCell className="celda-datos text-center tabular-nums">
+                    <TableCell className={CELDA_CENTRO_TABULAR_CLASS}>
                       {formatIsoYmdDdMmYyyyArgentina(f.fechaIso)}
                     </TableCell>
-                    <TableCell className="celda-datos text-center tabular-nums">
+                    <TableCell className={CELDA_CENTRO_TABULAR_CLASS}>
                       {fmtCelda(f.comprobante)}
                     </TableCell>
-                    <TableCell className="celda-datos text-left">{fmtCelda(f.cliente)}</TableCell>
-                    <TableCell className="celda-datos text-left">{f.formaPago}</TableCell>
+                    <TableCell className={CELDA_TEXT_LEFT_CLASS}>{fmtCelda(f.cliente)}</TableCell>
+                    <TableCell className={CELDA_TEXT_LEFT_CLASS}>{f.formaPago}</TableCell>
                     <TableCell className={cn(CELDA_NUMERO_DERECHA_CLASS, f.esDevolucion && "text-destructive")}>
                       {fmtCx(f.cobrado)}
                     </TableCell>
@@ -124,7 +134,7 @@ export default function FinBalCxFinCobrosPageClient({ data }: Props) {
                     <TableCell className={cn(CELDA_NUMERO_DERECHA_CLASS, f.esDevolucion && "text-destructive")}>
                       {fmtCx(f.cx)}
                     </TableCell>
-                    <TableCell className="celda-datos text-center">{f.sucursalNombre}</TableCell>
+                    <TableCell className={CELDA_CENTRO_CLASS}>{f.sucursalNombre}</TableCell>
                     <CeldaVerComprobante titulo="Ver Cobros" onVer={() => setCobrosVer(f)} />
                   </TableRow>
                 ))
@@ -134,11 +144,11 @@ export default function FinBalCxFinCobrosPageClient({ data }: Props) {
           </div>
           {data.total > 0 ? (
             <div className="contenedor-tabla-gestion--pie-fijo-pie">
-              <Table variant="compact" className="tabla-gestion-compacta w-full">
+              <Table variant="compact" className={TABLA_GESTION_W_FULL_CLASS}>
                 <ColgroupCxFinCobros />
                 <TableFooter>
                   <TableRow className="hover:bg-transparent">
-                    <TableCell colSpan={6} className="celda-datos font-bold uppercase">
+                    <TableCell colSpan={6} className={CELDA_FONT_BOLD_UPPER_CLASS}>
                       TOTAL CX
                     </TableCell>
                     <TableCell className={cn(CELDA_NUMERO_DERECHA_CLASS, "font-bold")}>{fmtCx(data.totalCx)}</TableCell>
@@ -150,7 +160,7 @@ export default function FinBalCxFinCobrosPageClient({ data }: Props) {
           ) : null}
         </div>
         {data.totalPaginas > 1 ? (
-          <div className="flex justify-end pt-2 shrink-0">
+          <div className={FLEX_SHRINK_0_JUSTIFY_END_PT_2_CLASS}>
             <PaginacionTabla
               basePath={BASE_PATH}
               params={params}

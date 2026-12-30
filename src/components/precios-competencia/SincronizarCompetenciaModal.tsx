@@ -24,7 +24,16 @@ import { textoDiasSinActividadCompetencia } from "@/lib/competenciaUltimaCompara
 import {
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  CELDA_CENTRO_TABULAR_CLASS,
+  CELDA_MAX_W_0_CLASS,
+  CELDA_P1_CLASS,
+  FLEX_COL_GAP_4_CLASS,
+  FLEX_JUSTIFY_CENTER_CLASS,
+  SEARCH_ICON_ABS_LEFT_3_CLASS,
+  TEXT_SM_MUTED_CLASS,
+  W_FULL_PL_9_CLASS,
 } from "@/lib/ui-classes";
+
 import { cn } from "@/lib/utils";
 
 const COL_WIDTHS = [52, 28, 20] as const;
@@ -136,7 +145,7 @@ export default function SincronizarCompetenciaModal({
           )
         }
       >
-        <div className="flex flex-col gap-4">
+        <div className={FLEX_COL_GAP_4_CLASS}>
           {syncing ? (
             <div
               className={cn(
@@ -152,7 +161,7 @@ export default function SincronizarCompetenciaModal({
 
           <div className="relative">
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary"
+              className={SEARCH_ICON_ABS_LEFT_3_CLASS}
               aria-hidden
             />
             <Input
@@ -160,19 +169,19 @@ export default function SincronizarCompetenciaModal({
               onChange={(e) => setBusqueda(e.target.value)}
               placeholder="BUSCAR COMPETIDOR..."
               disabled={syncing || loadingLista}
-              className="w-full pl-9"
+              className={W_FULL_PL_9_CLASS}
               aria-label="Filtrar competidores"
             />
           </div>
 
           {loadingLista ? (
-            <p className="text-sm text-muted-foreground">Cargando competidores...</p>
+            <p className={TEXT_SM_MUTED_CLASS}>Cargando competidores...</p>
           ) : lista.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
+            <p className={TEXT_SM_MUTED_CLASS}>
               No hay competidores registrados. Usá Gestionar Competidores para agregar uno.
             </p>
           ) : listaFiltrada.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
+            <p className={TEXT_SM_MUTED_CLASS}>
               Ningún competidor coincide con la búsqueda.
             </p>
           ) : (
@@ -193,16 +202,16 @@ export default function SincronizarCompetenciaModal({
                     const esFilaActiva = syncingCompetenciaId === c.id;
                     return (
                       <TableRow key={c.id}>
-                        <TableCell className="celda-datos max-w-0">
+                        <TableCell className={CELDA_MAX_W_0_CLASS}>
                           <span className="block truncate font-medium" title={c.nombre}>
                             {c.nombre}
                           </span>
                         </TableCell>
-                        <TableCell className="celda-datos text-center tabular-nums">
+                        <TableCell className={CELDA_CENTRO_TABULAR_CLASS}>
                           {textoDiasSinActividadCompetencia(c.ultimaComparacionAt)}
                         </TableCell>
-                        <TableCell className="celda-datos p-1">
-                          <div className="flex justify-center">
+                        <TableCell className={CELDA_P1_CLASS}>
+                          <div className={FLEX_JUSTIFY_CENTER_CLASS}>
                             <Button
                               type="button"
                               variant="ghost"

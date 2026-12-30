@@ -4,6 +4,10 @@ import { Dialog } from "@/components/ui/dialog";
 import AppModal from "@/components/shared/AppModal";
 import { Button } from "@/components/ui/button";
 
+import {
+  FLEX_COL_GAP_3_CLASS,
+} from "@/lib/ui-classes";
+
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -31,7 +35,7 @@ export default function NuevoItemCompraAnalisisCatModal({
           </Button>
         }
       >
-        <div className="flex flex-col gap-3">
+        <div className={FLEX_COL_GAP_3_CLASS}>
           <Button type="button" variant="outline" className="h-12 w-full border-primary" onClick={onElegirReferencia}>
             Px Referencia
           </Button>

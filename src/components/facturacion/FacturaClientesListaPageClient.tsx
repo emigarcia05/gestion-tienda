@@ -59,6 +59,14 @@ import {
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
   TD_DATOS_DERECHA_CLASS,
+  CELDA_ACCION_DIVIDER_CLASS,
+  CELDA_CENTRO_TABULAR_CLASS,
+  CELDA_FONT_MEDIUM_UPPER_CLASS,
+  CONTENEDOR_TABLA_FLEX_CLASS,
+  FLEX_ITEMS_CENTER_GAP_3_CLASS,
+  MODAL_FOOTER_ACTIONS_CLASS,
+  TABLA_GESTION_W_FULL_CLASS,
+  TEXT_SM_FOREGROUND_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 
@@ -231,7 +239,7 @@ export default function FacturaClientesListaPageClient({ items, condicionesIva }
                 </Select>
               </FiltroIndividualContainer>
             </FilaFiltrosDesplegables>
-            <div className="flex items-center gap-3">
+            <div className={FLEX_ITEMS_CENTER_GAP_3_CLASS}>
               <FilterRowSearch className="flex-1">
                 <FiltroBusquedaInput
                   id="filtro-clientes-lista-busqueda"
@@ -247,8 +255,8 @@ export default function FacturaClientesListaPageClient({ items, condicionesIva }
           </FilterBar>
         }
       >
-        <div className="contenedor-tabla-gestion min-h-0 flex-1">
-          <Table variant="compact" className="tabla-gestion-compacta w-full">
+        <div className={CONTENEDOR_TABLA_FLEX_CLASS}>
+          <Table variant="compact" className={TABLA_GESTION_W_FULL_CLASS}>
             <colgroup>
               <col className="w-[22%]" />
               <col className="w-[12%]" />
@@ -298,16 +306,16 @@ export default function FacturaClientesListaPageClient({ items, condicionesIva }
                   return (
                     <Fragment key={item.id}>
                       <TableRow>
-                        <TableCell className="celda-datos font-medium uppercase">
+                        <TableCell className={CELDA_FONT_MEDIUM_UPPER_CLASS}>
                           {nombre}
                         </TableCell>
-                        <TableCell className="celda-datos text-center tabular-nums">
+                        <TableCell className={CELDA_CENTRO_TABULAR_CLASS}>
                           {item.cuit ? formatearCuitMascara(item.cuit) : fmtCelda("")}
                         </TableCell>
                         <TableCell className="celda-datos">
                           {fmtCelda(etiquetaCondicionIvaCliente(item.condicionIva, condicionesIva))}
                         </TableCell>
-                        <TableCell className="celda-datos text-center tabular-nums">
+                        <TableCell className={CELDA_CENTRO_TABULAR_CLASS}>
                           {fmtCelda(item.cel)}
                         </TableCell>
                         <TableCell className="celda-datos">
@@ -316,7 +324,7 @@ export default function FacturaClientesListaPageClient({ items, condicionesIva }
                         <TableCell className={TD_DATOS_DERECHA_CLASS}>
                           {`$${fmtPrecio(item.saldoCuentaCorriente)}`}
                         </TableCell>
-                        <TableCell className="celda-datos celda-datos--accion-relleno-fila tabla-bloque-secundario-cell-divider">
+                        <TableCell className={CELDA_ACCION_DIVIDER_CLASS}>
                           <div
                             className={cn(
                               TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
@@ -506,7 +514,7 @@ export default function FacturaClientesListaPageClient({ items, condicionesIva }
           }
           size="sm"
           actions={
-            <div className="flex w-full justify-end gap-2">
+            <div className={MODAL_FOOTER_ACTIONS_CLASS}>
               <Button
                 type="button"
                 variant="outline"
@@ -521,7 +529,7 @@ export default function FacturaClientesListaPageClient({ items, condicionesIva }
             </div>
           }
         >
-          <p className="text-sm text-foreground">
+          <p className={TEXT_SM_FOREGROUND_CLASS}>
             ¿Eliminar {modalEliminar.open ? modalEliminar.label : ""}?
           </p>
         </AppModal>

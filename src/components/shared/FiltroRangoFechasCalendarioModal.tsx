@@ -7,6 +7,12 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
+import {
+  FLEX_COL_GAP_3_CLASS,
+  FLEX_ITEMS_CENTER_JUSTIFY_BETWEEN_GAP_2_CLASS,
+  H_9_W_9_SHRINK_0_CLASS,
+} from "@/lib/ui-classes";
+
 const DIAS_SEMANA = ["L", "M", "X", "J", "V", "S", "D"] as const;
 
 function isoYmdDesdeDate(d: Date): string {
@@ -147,17 +153,17 @@ export default function FiltroRangoFechasCalendarioModal({
           </>
         }
       >
-        <div className="flex flex-col gap-3">
+        <div className={FLEX_COL_GAP_3_CLASS}>
           <p className="text-xs text-muted-foreground uppercase tracking-wide">
             PRIMER CLICK EN EL CALENDARIO: FECHA DESDE. SEGUNDO CLICK: FECHA HASTA. AL ELEGIR LA
             SEGUNDA FECHA SE APLICA EL FILTRO.
           </p>
-          <div className="flex items-center justify-between gap-2">
+          <div className={FLEX_ITEMS_CENTER_JUSTIFY_BETWEEN_GAP_2_CLASS}>
             <Button
               type="button"
               variant="outline"
               size="icon"
-              className="h-9 w-9 shrink-0"
+              className={H_9_W_9_SHRINK_0_CLASS}
               aria-label="Mes anterior"
               onClick={() =>
                 setMesCursor((prev) => new Date(prev.getFullYear(), prev.getMonth() - 1, 1))
@@ -172,7 +178,7 @@ export default function FiltroRangoFechasCalendarioModal({
               type="button"
               variant="outline"
               size="icon"
-              className="h-9 w-9 shrink-0"
+              className={H_9_W_9_SHRINK_0_CLASS}
               aria-label="Mes siguiente"
               onClick={() =>
                 setMesCursor((prev) => new Date(prev.getFullYear(), prev.getMonth() + 1, 1))

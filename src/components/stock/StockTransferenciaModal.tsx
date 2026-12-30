@@ -42,6 +42,27 @@ import {
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  FONT_MEDIUM_FOREGROUND_CLASS,
+  TEXT_SM_LEADING_SNUG_FOREGROUND_CLASS,
+  TRANSITION_COLORS_DURATION_100_CLASS,
+  CELDA_MIN_W_0_TRUNCATE_W_50_CLASS,
+  CELDA_TABULAR_W_10_CLASS,
+  CELDA_TABULAR_W_20_CLASS,
+  CELDA_W_15_BLOQUE_DIVIDER_CLASS,
+  CONTENEDOR_TABLA_NO_SCROLL_X_FLEX_COL_OVERFLOW_HIDDEN_CLASS,
+  FLEX_MIN_H_0_FLEX_1_COL_GAP_0_CLASS,
+  FLEX_MIN_H_0_FLEX_1_COL_GAP_2_OVERFLOW_HIDDEN_CLASS,
+  GRID_MIN_H_0_FLEX_1_ROWS_AUTO_OVERFLOW_HIDDEN_CLASS,
+  H_10_MIN_H_10_CLASS,
+  MIN_W_0_FLEX_1_CLASS,
+  POINTER_EVENTS_NONE_CURSOR_NOT_ALLOWED_OPACITY_50_CLASS,
+  RECEPCION_FILA_VERIFICADA_CURSOR_CLASS,
+  RELATIVE_TABLA_SCROLL_Y_CLASS,
+  TEXT_SM_FONT_SEMIBOLD_UPPER_LEADING_SNUG_FOREGROUND_CLASS,
+  PT_3_PB_3_CLASS,
+  PY_6_TEXT_CENTER_SM_FOREGROUND_CLASS,
+  TEXT_SM_LEADING_NONE_CLASS,
+  W_15_TABLA_BLOQUE_HEAD_DIVIDER_CLASS,
 } from "@/lib/ui-classes";
 import { estaAbiertaTransferencia } from "@/lib/stockTransferenciaNumero";
 import type { UsuarioSesion } from "@/lib/usuarioSesion";
@@ -104,13 +125,13 @@ function ColumnaResumenSucursal({
   const meta = metaSucursalResumen(detalle, codigo);
   return (
     <div className="flex min-w-0 flex-col items-center gap-0.5 text-center">
-      <p className="text-sm font-semibold uppercase leading-snug text-foreground">
+      <p className={TEXT_SM_FONT_SEMIBOLD_UPPER_LEADING_SNUG_FOREGROUND_CLASS}>
         {nombreSucursal}
       </p>
       <p className="text-xs font-semibold uppercase leading-snug text-foreground">
         {meta.rol}
       </p>
-      <p className="text-sm leading-snug text-foreground">{meta.nombre}</p>
+      <p className={TEXT_SM_LEADING_SNUG_FOREGROUND_CLASS}>{meta.nombre}</p>
       <p className="text-sm tabular-nums leading-snug text-foreground">
         {meta.iso ? formatInstanteDdMmYyHhMmArgentina(new Date(meta.iso)) : ""}
       </p>
@@ -392,7 +413,7 @@ export default function StockTransferenciaModal({
           className="max-w-[52.8rem] h-[95vh] max-h-[95vh]"
           bodyShellClassName="p-0"
           padding="sm"
-          headerClassName="pt-3 pb-3"
+          headerClassName={PT_3_PB_3_CLASS}
           footerClassName="py-3"
           bodyClassName="py-2.5"
           actions={acciones}
@@ -401,11 +422,11 @@ export default function StockTransferenciaModal({
             <p className="py-6 text-center text-sm text-destructive">{error}</p>
           ) : null}
           {!error && !detalle ? (
-            <p className="py-6 text-center text-sm text-foreground">Cargando…</p>
+            <p className={PY_6_TEXT_CENTER_SM_FOREGROUND_CLASS}>Cargando…</p>
           ) : null}
 
           {detalle ? (
-            <div className="flex min-h-0 flex-1 flex-col gap-0">
+            <div className={FLEX_MIN_H_0_FLEX_1_COL_GAP_0_CLASS}>
               <section aria-labelledby="transf-revision-resumen-title" className="shrink-0">
                 <h2 id="transf-revision-resumen-title" className="sr-only">
                   Resumen de la transferencia
@@ -468,14 +489,14 @@ export default function StockTransferenciaModal({
                 </div>
               </section>
 
-              <div className="grid min-h-0 w-full flex-1 grid-cols-1 grid-rows-[auto_minmax(0,1fr)] gap-x-3 gap-y-0 overflow-hidden">
+              <div className={GRID_MIN_H_0_FLEX_1_ROWS_AUTO_OVERFLOW_HIDDEN_CLASS}>
                 <section
                   aria-labelledby="transf-agregar-producto-titulo"
                   className={cn(
                     "min-w-0 bg-transparent flex shrink-0 flex-col gap-0 pb-2 pt-0",
                     !tablaEditable &&
                       !soloLectura &&
-                      "pointer-events-none cursor-not-allowed opacity-50"
+                      POINTER_EVENTS_NONE_CURSOR_NOT_ALLOWED_OPACITY_50_CLASS
                   )}
                   inert={
                     !soloLectura && (!tablaEditable || bloqueadoPorEdicion)
@@ -488,7 +509,7 @@ export default function StockTransferenciaModal({
                   </span>
                   <div className="flex w-full min-w-0 flex-row items-center justify-between gap-x-10 pt-1 pb-0">
                     <div className="flex min-w-0 max-w-[36rem] flex-1 items-center gap-2">
-                      <div className="min-w-0 flex-1">
+                      <div className={MIN_W_0_FLEX_1_CLASS}>
                         <FiltroBusquedaInput
                           id="transf-agregar-producto-filtro"
                           placeholder="BUSCAR POR DESCRIPCIÓN..."
@@ -496,7 +517,7 @@ export default function StockTransferenciaModal({
                           onChange={setBusqueda}
                           isDebouncing={false}
                           inputRef={busquedaRef}
-                          className="h-10 min-h-10"
+                          className={H_10_MIN_H_10_CLASS}
                         />
                       </div>
                     </div>
@@ -517,17 +538,17 @@ export default function StockTransferenciaModal({
 
                 <section
                   aria-label="Ítems de la transferencia"
-                  className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden"
+                  className={FLEX_MIN_H_0_FLEX_1_COL_GAP_2_OVERFLOW_HIDDEN_CLASS}
                 >
                   <div className="min-w-0 bg-transparent flex min-h-0 flex-1 flex-col overflow-hidden">
                     <div
-                      className="contenedor-tabla-gestion no-scroll-x flex min-h-0 flex-1 flex-col overflow-hidden"
+                      className={CONTENEDOR_TABLA_NO_SCROLL_X_FLEX_COL_OVERFLOW_HIDDEN_CLASS}
                       style={{ height: "auto" }}
                     >
-                      <div className="relative min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto no-scrollbar">
+                      <div className={RELATIVE_TABLA_SCROLL_Y_CLASS}>
                         <div
                           className={cn(
-                            cierre && "pointer-events-none cursor-not-allowed opacity-50"
+                            cierre && POINTER_EVENTS_NONE_CURSOR_NOT_ALLOWED_OPACITY_50_CLASS
                           )}
                         >
                           <Table variant="compact" className="tabla-recepcion-pedido" scrollX={false}>
@@ -537,7 +558,7 @@ export default function StockTransferenciaModal({
                                 <TableHead className="w-[50%]">DESCRIPCIÓN</TableHead>
                                 <TableHead className="w-[10%]">CANT. ENV.</TableHead>
                                 <TableHead className="w-[20%]">CANT. REC.</TableHead>
-                                <TableHead className="w-[15%] tabla-bloque-secundario-head-divider">
+                                <TableHead className={W_15_TABLA_BLOQUE_HEAD_DIVIDER_CLASS}>
                                   ACCIONES
                                 </TableHead>
                               </TableRow>
@@ -568,9 +589,9 @@ export default function StockTransferenciaModal({
                                         editingKey != null && !isEditing ? true : undefined
                                       }
                                       className={cn(
-                                        "transition-colors duration-100",
+                                        TRANSITION_COLORS_DURATION_100_CLASS,
                                         fila.verificado
-                                          ? "recepcion-fila-verificada cursor-not-allowed"
+                                          ? RECEPCION_FILA_VERIFICADA_CURSOR_CLASS
                                           : "recepcion-fila-activa"
                                       )}
                                     >
@@ -581,8 +602,8 @@ export default function StockTransferenciaModal({
                                       />
                                       <TableCell
                                         className={cn(
-                                          "celda-datos min-w-0 truncate w-[50%]",
-                                          fila.verificado && "font-medium text-foreground"
+                                          CELDA_MIN_W_0_TRUNCATE_W_50_CLASS,
+                                          fila.verificado && FONT_MEDIUM_FOREGROUND_CLASS
                                         )}
                                         title={`${fila.codItem} — ${fila.descripcion}`}
                                       >
@@ -590,7 +611,7 @@ export default function StockTransferenciaModal({
                                       </TableCell>
                                       <TableCell
                                         className={cn(
-                                          "celda-datos tabular-nums w-[10%]",
+                                          CELDA_TABULAR_W_10_CLASS,
                                           fila.verificado && "text-foreground"
                                         )}
                                       >
@@ -598,7 +619,7 @@ export default function StockTransferenciaModal({
                                       </TableCell>
                                       <TableCell
                                         className={cn(
-                                          "celda-datos tabular-nums w-[20%]",
+                                          CELDA_TABULAR_W_20_CLASS,
                                           fila.verificado && !isEditing && "text-foreground"
                                         )}
                                       >
@@ -648,7 +669,7 @@ export default function StockTransferenciaModal({
                                               aria-label="Disminuir"
                                               title="Disminuir"
                                             >
-                                              <span className="text-sm leading-none">-</span>
+                                              <span className={TEXT_SM_LEADING_NONE_CLASS}>-</span>
                                             </Button>
                                             <Button
                                               type="button"
@@ -660,7 +681,7 @@ export default function StockTransferenciaModal({
                                               aria-label="Aumentar"
                                               title="Aumentar"
                                             >
-                                              <span className="text-sm leading-none">+</span>
+                                              <span className={TEXT_SM_LEADING_NONE_CLASS}>+</span>
                                             </Button>
                                             <Button
                                               type="button"
@@ -682,7 +703,7 @@ export default function StockTransferenciaModal({
                                           cantRecCelda
                                         )}
                                       </TableCell>
-                                      <TableCell className="celda-datos w-[15%] tabla-bloque-secundario-cell-divider">
+                                      <TableCell className={CELDA_W_15_BLOQUE_DIVIDER_CLASS}>
                                         <div
                                           className={cn(
                                             TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,

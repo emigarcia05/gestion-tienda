@@ -1,7 +1,9 @@
 "use client";
 
-import { TD_DATOS_DERECHA_CLASS } from "@/lib/ui-classes";
-
+import {
+  TD_DATOS_DERECHA_CLASS,
+  W_8REM_TEXT_RIGHT_CLASS,
+} from "@/lib/ui-classes";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import {
@@ -107,9 +109,9 @@ export default function DetalleCalculoFamiliaAnalisisCatModal({ info, onOpenChan
                 <TableRow className="hover:bg-transparent">
                   <TableHead>PRESENTACIÓN</TableHead>
                   <TableHead className="w-[6rem] text-right">VOLUMEN</TableHead>
-                  <TableHead className="w-[8rem] text-right">PORC.</TableHead>
-                  {esMc ? <TableHead className="w-[8rem] text-right">PX</TableHead> : null}
-                  <TableHead className="w-[8rem] text-right">APORTE</TableHead>
+                  <TableHead className={W_8REM_TEXT_RIGHT_CLASS}>PORC.</TableHead>
+                  {esMc ? <TableHead className={W_8REM_TEXT_RIGHT_CLASS}>PX</TableHead> : null}
+                  <TableHead className={W_8REM_TEXT_RIGHT_CLASS}>APORTE</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

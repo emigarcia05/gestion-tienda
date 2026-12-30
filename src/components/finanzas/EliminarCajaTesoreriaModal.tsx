@@ -9,6 +9,12 @@ import { eliminarCajaTesoreriaAction } from "@/actions/cajasTesoreria";
 import type { TesoreriaCajaFila } from "@/components/finanzas/TablaTesoreriaCajas";
 import { etiquetaTipoCajaEnPantalla } from "@/lib/cajasTesoreriaTipos";
 import type { TipoCajaTesoreria } from "@prisma/client";
+import {
+  FLEX_COL_GAP_2_CLASS,
+  FONT_SEMIBOLD_FOREGROUND_CLASS,
+  MODAL_FOOTER_ACTIONS_CLASS,
+  TEXT_SM_MUTED_CLASS,
+} from "@/lib/ui-classes";
 
 interface Props {
   open: boolean;
@@ -49,7 +55,7 @@ export default function EliminarCajaTesoreriaModal({
         title="ELIMINAR CAJA"
         size="sm"
         actions={
-          <div className="flex w-full justify-end gap-2">
+          <div className={MODAL_FOOTER_ACTIONS_CLASS}>
             <Button type="button" variant="outline" disabled={pending} onClick={() => onOpenChange(false)}>
               Cancelar
             </Button>
@@ -60,14 +66,14 @@ export default function EliminarCajaTesoreriaModal({
         }
       >
         {caja ? (
-          <div className="flex flex-col gap-2">
-            <p className="text-sm text-muted-foreground">
+          <div className={FLEX_COL_GAP_2_CLASS}>
+            <p className={TEXT_SM_MUTED_CLASS}>
               ¿Eliminar la caja{" "}
-              <span className="font-semibold text-foreground">{caja.entidadNombre}</span>
+              <span className={FONT_SEMIBOLD_FOREGROUND_CLASS}>{caja.entidadNombre}</span>
               {caja.titular ? (
                 <>
                   {" "}
-                  (<span className="font-semibold text-foreground">{caja.titular}</span>)
+                  (<span className={FONT_SEMIBOLD_FOREGROUND_CLASS}>{caja.titular}</span>)
                 </>
               ) : null}
               {caja.tipoCaja ? (
@@ -79,13 +85,13 @@ export default function EliminarCajaTesoreriaModal({
               ? Esta acción no se puede deshacer.
             </p>
             {esCheque ? (
-              <p className="text-sm text-muted-foreground">
+              <p className={TEXT_SM_MUTED_CLASS}>
                 Si la caja tiene cheques asociados, primero hay que transferirlos o eliminarlos.
               </p>
             ) : null}
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground">Seleccioná una caja para eliminar.</p>
+          <p className={TEXT_SM_MUTED_CLASS}>Seleccioná una caja para eliminar.</p>
         )}
       </AppModal>
     </Dialog>

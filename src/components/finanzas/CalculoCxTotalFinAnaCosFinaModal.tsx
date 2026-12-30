@@ -9,6 +9,13 @@ import {
   FIN_ANA_COS_FINA_IVA_FACTOR,
 } from "@/lib/finAnaCosFina";
 import { cn } from "@/lib/utils";
+import {
+  FLEX_COL_GAP_2_BORDER_T_PT_4_CLASS,
+  FLEX_COL_GAP_2_CLASS,
+  FLEX_COL_GAP_5_CLASS,
+  MODAL_MAX_W_XL_CLASS,
+  TEXT_SM_LEADING_RELAXED_FOREGROUND_CLASS,
+} from "@/lib/ui-classes";
 
 interface Props {
   open: boolean;
@@ -17,7 +24,7 @@ interface Props {
 
 function FormulaLinea({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <p className={cn("text-sm leading-relaxed text-foreground", className)}>
+    <p className={cn(TEXT_SM_LEADING_RELAXED_FOREGROUND_CLASS, className)}>
       {children}
     </p>
   );
@@ -42,7 +49,7 @@ export default function CalculoCxTotalFinAnaCosFinaModal({ open, onOpenChange }:
       <AppModal
         title="Cálculo Cx. Total"
         size="lg"
-        className="max-w-xl"
+        className={MODAL_MAX_W_XL_CLASS}
         scrollBody
         actions={
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
@@ -50,8 +57,8 @@ export default function CalculoCxTotalFinAnaCosFinaModal({ open, onOpenChange }:
           </Button>
         }
       >
-        <div className="flex flex-col gap-5">
-          <div className="flex flex-col gap-2">
+        <div className={FLEX_COL_GAP_5_CLASS}>
+          <div className={FLEX_COL_GAP_2_CLASS}>
             <ModalMicroLabel>COMPONENTES</ModalMicroLabel>
             <FormulaLinea>
               <strong>CX TERMINAL</strong> = ARANCEL + CX FINANCIERO
@@ -77,7 +84,7 @@ export default function CalculoCxTotalFinAnaCosFinaModal({ open, onOpenChange }:
             </div>
           </div>
 
-          <div className="flex flex-col gap-2 border-t border-border pt-4">
+          <div className={FLEX_COL_GAP_2_BORDER_T_PT_4_CLASS}>
             <ModalMicroLabel>CX TOTAL</ModalMicroLabel>
             <FormulaLinea>
               <strong>S/ IVA</strong> = CX TERMINAL + IMP. CHEQUE

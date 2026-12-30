@@ -32,7 +32,12 @@ import {
 } from "@/components/shared/TableEmptyState";
 import { cn } from "@/lib/utils";
 import {
+  CELDA_ACCION_RELLENO_CLASS,
+  CELDA_CENTRO_CLASS,
+  CELDA_CENTRO_TABULAR_CLASS,
+  CELDA_MIN_W_0_OVERFLOW_HIDDEN_CLASS,
   ICON_WARNING_INTERACTIVE_CLASS,
+  MIN_W_0_ALIGN_MIDDLE_CLASS,
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
@@ -407,7 +412,7 @@ const TablaTransfDepositos = forwardRef<TablaTransfDepositosHandle, Props>(
         </colgroup>
         <TableHeader>
           <TableRow className="hover:bg-transparent">
-            <TableHead className="min-w-0 align-middle">DESCRIPCIÓN</TableHead>
+            <TableHead className={MIN_W_0_ALIGN_MIDDLE_CLASS}>DESCRIPCIÓN</TableHead>
             <TableHead className="text-center align-middle">CANT.</TableHead>
             <TableHead className="text-center align-middle">
               {origen ? SUCURSAL_LABEL_TRANSF[origen] : "SUC. ORIGEN"}
@@ -457,10 +462,10 @@ const TablaTransfDepositos = forwardRef<TablaTransfDepositosHandle, Props>(
 
             return (
               <TableRow key={item.id}>
-                <TableCell className="celda-datos min-w-0 overflow-hidden">
+                <TableCell className={CELDA_MIN_W_0_OVERFLOW_HIDDEN_CLASS}>
                   {item.descripcion}
                 </TableCell>
-                <TableCell className="celda-datos text-center">
+                <TableCell className={CELDA_CENTRO_CLASS}>
                   <div className={TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS}>
                     <Input
                       type="text"
@@ -488,7 +493,7 @@ const TablaTransfDepositos = forwardRef<TablaTransfDepositosHandle, Props>(
                 </TableCell>
                 <TableCell
                   className={cn(
-                    "celda-datos text-center tabular-nums",
+                    CELDA_CENTRO_TABULAR_CLASS,
                     item.stockOrigen != null &&
                       item.stockOrigen < 0 &&
                       "text-destructive"
@@ -501,7 +506,7 @@ const TablaTransfDepositos = forwardRef<TablaTransfDepositosHandle, Props>(
                 </TableCell>
                 <TableCell
                   className={cn(
-                    "celda-datos text-center tabular-nums",
+                    CELDA_CENTRO_TABULAR_CLASS,
                     item.stockDestino != null &&
                       item.stockDestino < 0 &&
                       "text-destructive"
@@ -512,7 +517,7 @@ const TablaTransfDepositos = forwardRef<TablaTransfDepositosHandle, Props>(
                     delta={deltaDestino}
                   />
                 </TableCell>
-                <TableCell className="celda-datos celda-datos--accion-relleno-fila">
+                <TableCell className={CELDA_ACCION_RELLENO_CLASS}>
                   <div className={TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS}>
                     <Button
                       type="button"

@@ -16,7 +16,11 @@ import {
 import type { FilaFlujoDeFondoCalculada } from "@/lib/flujoDeFondoFilas";
 import { fmtMontoAr } from "@/lib/format";
 import {
+  BLOCK_TRUNCATE_CLASS,
+  CELDA_CENTRO_CLASS,
   CELDA_MIN_CLASS,
+  H_FULL_MIN_H_0_FLEX_1_CLASS,
+  MIN_H_0_FLEX_1_CLASS,
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
   TD_DATOS_DERECHA_CLASS,
@@ -119,7 +123,7 @@ export function TablaFlujoDeFondo({
                   >
                     {fmtMontoAr(fila.saldo)}
                   </TableCell>
-                  <TableCell className={cn("celda-datos text-center", CELDA_MIN_CLASS)}>
+                  <TableCell className={cn(CELDA_CENTRO_CLASS, CELDA_MIN_CLASS)}>
                     <Button
                       type="button"
                       variant="ghost"
@@ -170,14 +174,14 @@ export function TablaFlujoDeFondoDetalleDia({
     <div
       className={cn(
         "contenedor-tabla-gestion overflow-hidden",
-        llenarAlto ? "min-h-0 flex-1" : "max-h-full"
+        llenarAlto ? MIN_H_0_FLEX_1_CLASS : "max-h-full"
       )}
     >
       <div
         className={cn(
           "no-scrollbar min-w-0 overflow-x-auto overflow-y-auto",
           llenarAlto
-            ? "h-full min-h-0 flex-1"
+            ? H_FULL_MIN_H_0_FLEX_1_CLASS
             : "min-h-[14rem] max-h-[min(28rem,70vh)] flex-1"
         )}
       >
@@ -205,7 +209,7 @@ export function TablaFlujoDeFondoDetalleDia({
                     className={cn("celda-datos max-w-[14rem] text-left celda-destacado", CELDA_MIN_CLASS)}
                     title={fila.proveedor}
                   >
-                    <span className="block truncate">
+                    <span className={BLOCK_TRUNCATE_CLASS}>
                       {fechaDdMmAa && fila.proveedorPrefijo
                         ? fila.proveedorPrefijo
                         : fila.proveedor}
@@ -215,12 +219,12 @@ export function TablaFlujoDeFondoDetalleDia({
                     className={cn("celda-datos max-w-[18rem] text-left", CELDA_MIN_CLASS)}
                     title={fila.detalle}
                   >
-                    <span className="block truncate">{fila.detalle}</span>
+                    <span className={BLOCK_TRUNCATE_CLASS}>{fila.detalle}</span>
                   </TableCell>
                   <TableCell className={cn(TD_DATOS_DERECHA_CLASS, CELDA_MIN_CLASS)}>
                     {fmtMontoAr(fila.monto)}
                   </TableCell>
-                  <TableCell className={cn("celda-datos text-center", CELDA_MIN_CLASS)}>
+                  <TableCell className={cn(CELDA_CENTRO_CLASS, CELDA_MIN_CLASS)}>
                     <Button
                       type="button"
                       variant="ghost"
@@ -285,12 +289,12 @@ export function TablaFlujoDeFondoIngresosCaja({
                     className={cn("celda-datos text-left celda-destacado", CELDA_MIN_CLASS)}
                     title={fila.cajaEtiqueta}
                   >
-                    <span className="block truncate">{fila.cajaEtiqueta}</span>
+                    <span className={BLOCK_TRUNCATE_CLASS}>{fila.cajaEtiqueta}</span>
                   </TableCell>
                   <TableCell className={cn(TD_DATOS_DERECHA_CLASS, CELDA_MIN_CLASS)}>
                     {fmtMontoAr(fila.montoAcreditado)}
                   </TableCell>
-                  <TableCell className={cn("celda-datos text-center", CELDA_MIN_CLASS)}>
+                  <TableCell className={cn(CELDA_CENTRO_CLASS, CELDA_MIN_CLASS)}>
                     <Button
                       type="button"
                       variant="ghost"

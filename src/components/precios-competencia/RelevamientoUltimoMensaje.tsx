@@ -4,7 +4,12 @@ import {
   ESTADO_RELEVAMIENTO_COMPETENCIA,
   etiquetaEstadoRelevamiento,
 } from "@/lib/competenciaRelevamiento";
-import { CALLOUT_WARNING_CLASS } from "@/lib/ui-classes";
+import {
+  CALLOUT_WARNING_CLASS,
+  FONT_MEDIUM_FOREGROUND_CLASS,
+  TEXT_XS_MUTED_CLASS,
+} from "@/lib/ui-classes";
+
 import type { DatoVinculoCompetenciaCliente } from "@/services/competenciaVinculo.service";
 import { cn } from "@/lib/utils";
 
@@ -40,7 +45,7 @@ export default function RelevamientoUltimoMensaje({ vinculo, tieneUrlEnEdicion }
 
   if (estado === ESTADO_RELEVAMIENTO_COMPETENCIA.PENDIENTE) {
     return (
-      <p className="text-xs text-muted-foreground">
+      <p className={TEXT_XS_MUTED_CLASS}>
         {relevado
           ? `Último registro: pendiente de comparar (${relevado}).`
           : "Pendiente: ejecutá Comparar Precios para relevar el precio."}
@@ -51,7 +56,7 @@ export default function RelevamientoUltimoMensaje({ vinculo, tieneUrlEnEdicion }
   if (estado === ESTADO_RELEVAMIENTO_COMPETENCIA.OK) {
     if (!relevado) return null;
     return (
-      <p className="text-xs text-muted-foreground">
+      <p className={TEXT_XS_MUTED_CLASS}>
         Última comparación OK{relevado ? ` · ${relevado}` : ""}.
       </p>
     );
@@ -77,7 +82,7 @@ export default function RelevamientoUltimoMensaje({ vinculo, tieneUrlEnEdicion }
       )}
       role="status"
     >
-      <p className="font-medium text-foreground">
+      <p className={FONT_MEDIUM_FOREGROUND_CLASS}>
         Último intento: {etiquetaEstadoRelevamiento(estado)}
         {relevado ? ` · ${relevado}` : ""}
       </p>

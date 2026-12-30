@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 import { eliminarPedidoHistoriaAction } from "@/actions/pedidosHistoria";
+import { TEXT_SM_LEADING_RELAXED_FOREGROUND_CLASS } from "@/lib/ui-classes";
 
 interface Props {
   open: boolean;
@@ -73,7 +74,7 @@ export default function PedidoHistoriaBorrarConfirmModal({
             className="h-10 w-10 shrink-0 text-destructive"
             aria-hidden
           />
-          <p className="text-sm leading-relaxed text-foreground">
+          <p className={TEXT_SM_LEADING_RELAXED_FOREGROUND_CLASS}>
             ¿Está seguro que desea borrar este pedido? Esta acción no se puede
             deshacer.
           </p>

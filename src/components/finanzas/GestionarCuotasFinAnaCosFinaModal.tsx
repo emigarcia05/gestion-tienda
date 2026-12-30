@@ -22,6 +22,15 @@ import { useIgnorarCierrePadreGestionar } from "@/lib/hooks/useIgnorarCierrePadr
 import {
   GESTIONAR_LIST_ROW_CLASS,
   GESTIONAR_LIST_UL_CLASS,
+  FLEX_COL_GAP_1_CLASS,
+  FLEX_COL_GAP_4_CLASS,
+  FONT_SEMIBOLD_FOREGROUND_CLASS,
+  MIN_H_12REM_CLASS,
+  MIN_W_0_FLEX_1_CLASS,
+  MODAL_FOOTER_ACTIONS_CLASS,
+  TEXT_SM_MUTED_CLASS,
+  TRUNCATE_TEXT_LEFT_FONT_MEDIUM_FOREGROUND_CLASS,
+  TRUNCATE_TEXT_XS_MUTED_CLASS,
 } from "@/lib/ui-classes";
 
 interface Props {
@@ -186,7 +195,7 @@ export default function GestionarCuotasFinAnaCosFinaModal({
             </Button>
           }
         >
-          <div className="flex flex-col gap-4">
+          <div className={FLEX_COL_GAP_4_CLASS}>
             <GestionarListaBusquedaBar
               value={busqueda}
               onValueChange={setBusqueda}
@@ -197,15 +206,15 @@ export default function GestionarCuotasFinAnaCosFinaModal({
               addDisabled={bloqueado}
               onAgregar={abrirCrear}
             />
-            <div className="min-h-[12rem]">
+            <div className={MIN_H_12REM_CLASS}>
               {loading ? (
-                <p className="text-sm text-muted-foreground">Cargando...</p>
+                <p className={TEXT_SM_MUTED_CLASS}>Cargando...</p>
               ) : items.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
+                <p className={TEXT_SM_MUTED_CLASS}>
                   No hay cuotas. Usá el botón + para agregar la primera.
                 </p>
               ) : listaFiltrada.length === 0 ? (
-                <p className="text-sm text-muted-foreground">Ninguna cuota coincide con la búsqueda.</p>
+                <p className={TEXT_SM_MUTED_CLASS}>Ninguna cuota coincide con la búsqueda.</p>
               ) : (
                 <ul className={GESTIONAR_LIST_UL_CLASS}>
                   {listaFiltrada.map((item) => (
@@ -213,9 +222,9 @@ export default function GestionarCuotasFinAnaCosFinaModal({
                       key={item.id}
                       className={GESTIONAR_LIST_ROW_CLASS}
                     >
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-left font-medium text-foreground">{item.cuotas}</p>
-                        <p className="truncate text-xs text-muted-foreground">
+                      <div className={MIN_W_0_FLEX_1_CLASS}>
+                        <p className={TRUNCATE_TEXT_LEFT_FONT_MEDIUM_FOREGROUND_CLASS}>{item.cuotas}</p>
+                        <p className={TRUNCATE_TEXT_XS_MUTED_CLASS}>
                           {item.numero == null ? "" : `${item.numero} CUOTAS`}
                         </p>
                       </div>
@@ -249,7 +258,7 @@ export default function GestionarCuotasFinAnaCosFinaModal({
           title={editingItem ? "EDITAR CUOTA" : "NUEVA CUOTA"}
           size="sm"
           actions={
-            <div className="flex w-full justify-end gap-2">
+            <div className={MODAL_FOOTER_ACTIONS_CLASS}>
               <Button
                 type="button"
                 variant="outline"
@@ -268,8 +277,8 @@ export default function GestionarCuotasFinAnaCosFinaModal({
             </div>
           }
         >
-          <div className="flex flex-col gap-4">
-            <div className="flex flex-col gap-1">
+          <div className={FLEX_COL_GAP_4_CLASS}>
+            <div className={FLEX_COL_GAP_1_CLASS}>
               <ModalMicroLabel>Nombre</ModalMicroLabel>
               <InputNombreMayusculas
                 value={formNombre}
@@ -278,7 +287,7 @@ export default function GestionarCuotasFinAnaCosFinaModal({
                 autoFocus
               />
             </div>
-            <div className="flex flex-col gap-1">
+            <div className={FLEX_COL_GAP_1_CLASS}>
               <ModalMicroLabel>Cant. cuotas</ModalMicroLabel>
               <Input
                 value={formCant}
@@ -306,7 +315,7 @@ export default function GestionarCuotasFinAnaCosFinaModal({
           title="ELIMINAR CUOTA"
           size="sm"
           actions={
-            <div className="flex w-full justify-end gap-2">
+            <div className={MODAL_FOOTER_ACTIONS_CLASS}>
               <Button
                 type="button"
                 variant="outline"
@@ -324,8 +333,8 @@ export default function GestionarCuotasFinAnaCosFinaModal({
             </div>
           }
         >
-          <p className="text-sm text-muted-foreground">
-            ¿Eliminar <span className="font-semibold text-foreground">{borrarTarget?.cuotas}</span>?
+          <p className={TEXT_SM_MUTED_CLASS}>
+            ¿Eliminar <span className={FONT_SEMIBOLD_FOREGROUND_CLASS}>{borrarTarget?.cuotas}</span>?
           </p>
         </AppModal>
       </Dialog>

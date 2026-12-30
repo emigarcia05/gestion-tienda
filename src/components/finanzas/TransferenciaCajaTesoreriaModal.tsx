@@ -8,7 +8,6 @@ import ModalMicroLabel from "@/components/shared/ModalMicroLabel";
 import MontoArInput from "@/components/shared/MontoArInput";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { SELECT_TRIGGER_FILTER_CLASS } from "@/components/FilterBar";
 import {
   Select,
   SelectContent,
@@ -26,6 +25,14 @@ import { montoArNormalizedStringToPesosIntRounded } from "@/lib/montoArMask";
 import { fmtPrecio } from "@/lib/format";
 import { leerUsuarioSesion } from "@/lib/usuarioSesion";
 import { cn } from "@/lib/utils";
+import {
+  FLEX_COL_GAP_15_CLASS,
+  FLEX_COL_GAP_4_CLASS,
+  INPUT_FILTRO_W_FULL_CLASS,
+  MODAL_FOOTER_ACTIONS_CLASS,
+  TEXT_XS_DESTRUCTIVE_CLASS,
+  TEXT_XS_MUTED_CLASS,
+} from "@/lib/ui-classes";
 
 interface Props {
   open: boolean;
@@ -134,7 +141,7 @@ export default function TransferenciaCajaTesoreriaModal({
         size="sm"
         className="max-w-lg"
         actions={
-          <div className="flex w-full justify-end gap-2">
+          <div className={MODAL_FOOTER_ACTIONS_CLASS}>
             <Button
               type="button"
               variant="outline"
@@ -149,16 +156,16 @@ export default function TransferenciaCajaTesoreriaModal({
           </div>
         }
       >
-        <div className="flex flex-col gap-4">
-          <label className="flex flex-col gap-1.5">
+        <div className={FLEX_COL_GAP_4_CLASS}>
+          <label className={FLEX_COL_GAP_15_CLASS}>
             <ModalMicroLabel>CAJA ORIGEN</ModalMicroLabel>
             <Input value={caja ? etiquetaCajaFila(caja) : ""} disabled readOnly />
-            <span className="text-xs text-muted-foreground">
+            <span className={TEXT_XS_MUTED_CLASS}>
               Disponible: ${fmtPrecio(disponible)}
             </span>
           </label>
 
-          <div className="flex flex-col gap-1.5">
+          <div className={FLEX_COL_GAP_15_CLASS}>
             <ModalMicroLabel>CAJA DESTINO</ModalMicroLabel>
             <Select
               value={cajaDestinoId || undefined}
@@ -166,7 +173,7 @@ export default function TransferenciaCajaTesoreriaModal({
               disabled={saving}
             >
               <SelectTrigger
-                className={cn(SELECT_TRIGGER_FILTER_CLASS, "w-full")}
+                className={INPUT_FILTRO_W_FULL_CLASS}
                 aria-label="Caja destino"
               >
                 <SelectValue placeholder="Seleccionar caja" />
@@ -181,7 +188,7 @@ export default function TransferenciaCajaTesoreriaModal({
             </Select>
           </div>
 
-          <label className="flex flex-col gap-1.5">
+          <label className={FLEX_COL_GAP_15_CLASS}>
             <ModalMicroLabel>MONTO</ModalMicroLabel>
             <MontoArInput
               valueNormalized={montoNorm}
@@ -191,13 +198,13 @@ export default function TransferenciaCajaTesoreriaModal({
               aria-label="Monto a transferir"
             />
             {superaDisponible ? (
-              <span className="text-xs text-destructive">
+              <span className={TEXT_XS_DESTRUCTIVE_CLASS}>
                 El monto supera el disponible de la caja origen.
               </span>
             ) : null}
           </label>
 
-          <div className="flex flex-col gap-1.5">
+          <div className={FLEX_COL_GAP_15_CLASS}>
             <ModalMicroLabel>OBSERVACIÓN</ModalMicroLabel>
             <textarea
               value={observacion}

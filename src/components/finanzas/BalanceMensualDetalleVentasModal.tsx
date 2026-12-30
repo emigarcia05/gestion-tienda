@@ -18,6 +18,10 @@ import {
   BALANCE_MODAL_TABLA_WRAP_CLASS,
   BALANCE_MODAL_TD_DERECHA_CLASS,
   BALANCE_MODAL_TH_DERECHA_CLASS,
+  BALANCE_MODAL_ALIGN_MIDDLE_PX_2_CLASS,
+  BALANCE_MODAL_CELDA_ALIGN_LEFT_CLASS,
+  BALANCE_MODAL_TABLA_MIN_28_CLASS,
+  FONT_MEDIUM_FOREGROUND_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 import type { DetalleVentaRubroBalance } from "@/services/ventasMensuales.service";
@@ -59,7 +63,7 @@ export default function BalanceMensualDetalleVentasModal({
           <Table
             variant="compact"
             scrollX={false}
-            className="tabla-gestion-compacta table-fixed w-full min-w-[28rem]"
+            className={BALANCE_MODAL_TABLA_MIN_28_CLASS}
           >
             <colgroup>
               <col className="w-[46%]" />
@@ -86,13 +90,13 @@ export default function BalanceMensualDetalleVentasModal({
               ) : (
                 filas.map((f) => (
                   <TableRow key={f.rubroNombre}>
-                    <TableCell className={cn(BALANCE_MODAL_CELL_MIN_CLASS, "celda-datos align-middle !text-left")}>
-                      <span className="font-medium text-foreground">{f.rubroNombre}</span>
+                    <TableCell className={cn(BALANCE_MODAL_CELL_MIN_CLASS, BALANCE_MODAL_CELDA_ALIGN_LEFT_CLASS)}>
+                      <span className={FONT_MEDIUM_FOREGROUND_CLASS}>{f.rubroNombre}</span>
                     </TableCell>
-                    <TableCell className={cn(BALANCE_MODAL_TD_DERECHA_CLASS, "align-middle px-2")}>
+                    <TableCell className={cn(BALANCE_MODAL_TD_DERECHA_CLASS, BALANCE_MODAL_ALIGN_MIDDLE_PX_2_CLASS)}>
                       {fmtMontoBalanceMensual(f.monto)}
                     </TableCell>
-                    <TableCell className={cn(BALANCE_MODAL_TD_DERECHA_CLASS, "align-middle px-2")}>
+                    <TableCell className={cn(BALANCE_MODAL_TD_DERECHA_CLASS, BALANCE_MODAL_ALIGN_MIDDLE_PX_2_CLASS)}>
                       {fmtPct(f.monto, total)}
                     </TableCell>
                   </TableRow>

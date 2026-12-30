@@ -25,6 +25,10 @@ import {
 } from "@/components/ui/select";
 import { PLAZOS_PAGO_DIAS_PERMITIDOS } from "@/lib/comprobanteCuotasPlazoPago";
 import type { ProveedorMercaderiaPlazosFila } from "@/services/proveedor.service";
+import {
+  CELDA_P1_CLASS,
+  CELDA_TEXT_LEFT_FONT_MEDIUM_CLASS,
+} from "@/lib/ui-classes";
 
 type PlanRow = {
   plazo1: string;
@@ -160,8 +164,8 @@ export default function GestionarVencimientosProveedorModal({
                   };
                   return (
                     <TableRow key={p.id}>
-                      <TableCell className="celda-datos text-left font-medium">{p.nombre}</TableCell>
-                      <TableCell className="celda-datos p-1">
+                      <TableCell className={CELDA_TEXT_LEFT_FONT_MEDIUM_CLASS}>{p.nombre}</TableCell>
+                      <TableCell className={CELDA_P1_CLASS}>
                         <PlazoSelect
                           value={plan.plazo1}
                           onChange={(v) => setSlot(p.id, "plazo1", v)}
@@ -169,21 +173,21 @@ export default function GestionarVencimientosProveedorModal({
                           disabled={isPending}
                         />
                       </TableCell>
-                      <TableCell className="celda-datos p-1">
+                      <TableCell className={CELDA_P1_CLASS}>
                         <PlazoSelect
                           value={plan.plazo2}
                           onChange={(v) => setSlot(p.id, "plazo2", v)}
                           disabled={isPending}
                         />
                       </TableCell>
-                      <TableCell className="celda-datos p-1">
+                      <TableCell className={CELDA_P1_CLASS}>
                         <PlazoSelect
                           value={plan.plazo3}
                           onChange={(v) => setSlot(p.id, "plazo3", v)}
                           disabled={isPending}
                         />
                       </TableCell>
-                      <TableCell className="celda-datos p-1">
+                      <TableCell className={CELDA_P1_CLASS}>
                         <PlazoSelect
                           value={plan.plazo4}
                           onChange={(v) => setSlot(p.id, "plazo4", v)}

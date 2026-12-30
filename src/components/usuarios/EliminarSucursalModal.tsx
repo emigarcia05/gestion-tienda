@@ -7,6 +7,10 @@ import AppModal from "@/components/shared/AppModal";
 import { Button } from "@/components/ui/button";
 import { eliminarSucursalCatalogoAction } from "@/actions/sucursalesCatalogo";
 import type { SucursalCatalogoItem } from "@/services/sucursalesCatalogo.service";
+import {
+  MODAL_FOOTER_ACTIONS_CLASS,
+  TEXT_SM_MUTED_CLASS,
+} from "@/lib/ui-classes";
 
 interface Props {
   open: boolean;
@@ -47,7 +51,7 @@ export default function EliminarSucursalModal({
         size="sm"
         className="max-w-md"
         actions={
-          <div className="flex w-full justify-end gap-2">
+          <div className={MODAL_FOOTER_ACTIONS_CLASS}>
             <Button
               type="button"
               variant="outline"
@@ -67,7 +71,7 @@ export default function EliminarSucursalModal({
           </div>
         }
       >
-        <p className="text-sm text-muted-foreground">
+        <p className={TEXT_SM_MUTED_CLASS}>
           {item
             ? `¿Estás seguro de eliminar ${item.nombre}? Esta acción no se puede deshacer.`
             : "Seleccioná una sucursal para eliminar."}

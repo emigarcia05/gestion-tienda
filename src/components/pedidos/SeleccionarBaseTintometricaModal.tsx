@@ -9,6 +9,11 @@ import FiltroBusquedaInput from "@/components/shared/FiltroBusquedaInput";
 import { useFiltrosConBusqueda } from "@/lib/hooks/useFiltrosConBusqueda";
 import { buscarBasesTintometricasAction } from "@/actions/tintometrico";
 import type { BaseTintometricaRow } from "@/services/tintometrico.service";
+import {
+  FLEX_COL_GAP_2_CLASS,
+  MIN_W_0_FLEX_1_CLASS,
+  TEXT_XS_DESTRUCTIVE_CLASS,
+} from "@/lib/ui-classes";
 
 const EMPTY: { items: BaseTintometricaRow[]; total: number } = { items: [], total: 0 };
 
@@ -90,8 +95,8 @@ export default function SeleccionarBaseTintometricaModal({
   );
 
   const filterContent = (
-    <div className="flex flex-col gap-2">
-      <div className="flex-1 min-w-0">
+    <div className={FLEX_COL_GAP_2_CLASS}>
+      <div className={MIN_W_0_FLEX_1_CLASS}>
         <FiltroBusquedaInput
           id="busqueda-base-tintometrica"
           placeholder="BUSCAR POR DESCRIPCIÓN O CÓDIGO..."
@@ -101,7 +106,7 @@ export default function SeleccionarBaseTintometricaModal({
           inputRef={ref}
         />
       </div>
-      {errorMsg && <span className="text-xs text-destructive">{errorMsg}</span>}
+      {errorMsg && <span className={TEXT_XS_DESTRUCTIVE_CLASS}>{errorMsg}</span>}
     </div>
   );
 

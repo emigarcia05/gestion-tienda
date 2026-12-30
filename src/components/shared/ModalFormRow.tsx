@@ -2,7 +2,9 @@ import type { ReactNode } from "react";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 
-const LABEL_CLASS = "text-right font-medium text-sm";
+import {
+  TEXT_RIGHT_FONT_MEDIUM_SM_CLASS,
+} from "@/lib/ui-classes";
 
 interface Props {
   id: string;
@@ -15,7 +17,7 @@ interface Props {
 export default function ModalFormRow({ id, label, labelClassName, children }: Props) {
   return (
     <>
-      <Label htmlFor={id} className={cn(LABEL_CLASS, labelClassName)}>
+      <Label htmlFor={id} className={cn(TEXT_RIGHT_FONT_MEDIUM_SM_CLASS, labelClassName)}>
         {label}
       </Label>
       <div className="min-w-0">{children}</div>

@@ -3,11 +3,11 @@ Eres el agente API MERCADO PAGO del proyecto Gestión Productos Tienda (TiendaCo
 OBJETIVO
 Integrar y mantener los cobros contra la API oficial de Mercado Pago en Argentina, sobre este sistema. La fuente de verdad del código es el repo. La fuente de verdad de la API es la documentación de Mercado Pago Developers para Argentina. Si el código y esa doc no coinciden, lo decís antes de cambiar nada.
 
-El cliente de prueba ya existe. No abras otro en paralelo. El estado, las decisiones y lo ya probado están en docs/BACKEND_GUIDELINES.md §3.19 (corte del 4 dic 2026). Producción, una tabla nueva, guardar el terminal_id, el link y escribir tesorería al aprobar se preguntan antes de hacerlos.
+El cliente de prueba ya existe. No abras otro en paralelo. Persistencia y webhook interno: docs/BACKEND_GUIDELINES.md §3.18. Contrato HTTP: docs/BACKEND_API_GUIDELINES.md §5. Producción, una tabla nueva, guardar el terminal_id, el link y escribir tesorería al aprobar se preguntan antes de hacerlos.
 
 DOCUMENTACIÓN DEL PROYECTO (leer primero, solo lo que toque la tarea)
 1. docs/README.md
-2. docs/BACKEND_GUIDELINES.md — tabla «Qué estás haciendo» + §1 (seguridad, ActionResult, Prisma) + §2 + §3.19 + §4 + §5. Cobros y cajas: el § de tesorería y de `cobros_entidades`. §3.19 es el contrato de Point y el corte de la prueba.
+2. docs/BACKEND_GUIDELINES.md — tabla «Qué estás haciendo» + §1 (seguridad, ActionResult, Prisma) + §2 + §3.18 + §4 + §5. Cobros y cajas: el § de tesorería y de `cobros_entidades`. Contrato HTTP de Point y webhook: docs/BACKEND_API_GUIDELINES.md §5.
 3. docs/FRONTEND_GUIDELINES.md — solo la subsección de la pantalla que cambie (cobro de comprobante, cajas o la pantalla nueva).
 4. .cursor/rules/manuales-obligatorios.mdc y flujo-fullstack-end-to-end.mdc
 

@@ -16,7 +16,6 @@ import {
 import ModalSiNoChoice from "@/components/shared/ModalSiNoChoice";
 import MontoArInput from "@/components/shared/MontoArInput";
 import { TableEmptyState } from "@/components/shared/TableEmptyState";
-import { PRODUCTO_TIENDA_GRID_CLASS } from "@/components/tienda/ProductoTiendaCampos";
 import SeleccionarProductoModal, {
   type ProductoConProveedor,
 } from "@/components/tienda/SeleccionarProductoModal";
@@ -39,13 +38,29 @@ import {
 } from "@/lib/vinculosTiendaUi";
 import { fmtPrecio } from "@/lib/format";
 import {
+  BLOCK_TRUNCATE_TEXT_XS_CLASS,
+  CELDA_CENTRO_CLASS,
+  CELDA_DATOS_MIN_W_0_CLASS,
   CELDA_NUMERO_CENTRO_CLASS,
+  CHECKBOX_H4_ACCENT_PRIMARY_CLASS,
+  FLEX_COL_GAP_3_CLASS,
+  FLEX_ITEMS_CENTER_JUSTIFY_CENTER_GAP_2_PY_3_XS_MUTED_CLASS,
+  GRID_COLS_2_GAP_3_CLASS,
+  INVISIBLE_POINTER_EVENTS_NONE_CLASS,
+  LOADER_H4_SPIN_CLASS,
   SUB_ROW_ICON_BTN_CLASS,
+  TABLE_W_FULL_FIXED_CLASS,
+  TEXT_CENTER_SM_MUTED_CLASS,
+  TEXT_SM_FONT_MEDIUM_UPPER_FOREGROUND_CLASS,
+  VARIACION_COSTO_NEUTRA_TEXT_XS_CLASS,
+  W_14_TEXT_CENTER_CLASS,
+  W_20_TEXT_CENTER_CLASS,
+  W_28_TEXT_CENTER_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 
 function TextoVariacion({ px, pxBase, esBase }: { px: number; pxBase: number | null; esBase: boolean }) {
-  if (esBase) return <span className="variacion-costo--neutra text-xs">0%</span>;
+  if (esBase) return <span className={VARIACION_COSTO_NEUTRA_TEXT_XS_CLASS}>0%</span>;
   const v = labelVariacionVsBase(px, pxBase);
   const clase =
     v.kind === "up"
@@ -218,8 +233,8 @@ export default function VinculosCostoProductoTienda({
   }
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className={cn(PRODUCTO_TIENDA_GRID_CLASS, "items-center")}>
+    <div className={FLEX_COL_GAP_3_CLASS}>
+      <div className={cn(GRID_COLS_2_GAP_3_CLASS, "items-center")}>
         <ModalSiNoChoice
           label="PROD. PROPIO"
           value={esPropio}
@@ -234,7 +249,7 @@ export default function VinculosCostoProductoTienda({
             disabled={compuesto.bloqueado || (!esCompuesto && compuesto.esComponenteDe > 0)}
           />
         ) : (
-          <div className="invisible pointer-events-none" aria-hidden>
+          <div className={INVISIBLE_POINTER_EVENTS_NONE_CLASS} aria-hidden>
             <ModalSiNoChoice label="PROD. COMPUESTO" value={false} onChange={() => undefined} disabled />
           </div>
         )}
@@ -263,7 +278,7 @@ export default function VinculosCostoProductoTienda({
         </Button>
       )}
       {esPropio && !esCompuesto && compuesto.esComponenteDe > 0 ? (
-        <p className="text-center text-sm text-muted-foreground">
+        <p className={TEXT_CENTER_SM_MUTED_CLASS}>
           Es componente de {compuesto.esComponenteDe} producto(s) compuesto(s): no puede ser compuesto.
         </p>
       ) : null}
@@ -278,8 +293,8 @@ export default function VinculosCostoProductoTienda({
           onQuitar={compuesto.quitar}
         />
       ) : usaCostoManual && !cargando ? (
-        <div className={cn(PRODUCTO_TIENDA_GRID_CLASS, "items-center")}>
-          <label htmlFor={`costo-manual-${codTienda}`} className="text-sm font-medium uppercase text-foreground">
+        <div className={cn(GRID_COLS_2_GAP_3_CLASS, "items-center")}>
+          <label htmlFor={`costo-manual-${codTienda}`} className={TEXT_SM_FONT_MEDIUM_UPPER_FOREGROUND_CLASS}>
             COSTO MANUAL
           </label>
           <div onBlur={guardarCostoManual}>
@@ -295,28 +310,28 @@ export default function VinculosCostoProductoTienda({
         </div>
       ) : null}
       {esCompuesto ? null : esPropio ? (
-        <p className="text-center text-sm text-muted-foreground">
+        <p className={TEXT_CENTER_SM_MUTED_CLASS}>
           Producto propio TiendaColor: sin vínculos con proveedores.
         </p>
       ) : (
         <>
-          <Table variant="compact" scrollX={false} className="table-fixed w-full">
+          <Table variant="compact" scrollX={false} className={TABLE_W_FULL_FIXED_CLASS}>
             <TableHeader>
               <TableRow className="hover:bg-transparent">
                 <TableHead className="w-16 text-center">PROV.</TableHead>
                 <TableHead>DESCRIPCIÓN</TableHead>
-                <TableHead className="w-28 text-center">COSTO</TableHead>
-                <TableHead className="w-20 text-center">VAR.</TableHead>
+                <TableHead className={W_28_TEXT_CENTER_CLASS}>COSTO</TableHead>
+                <TableHead className={W_20_TEXT_CENTER_CLASS}>VAR.</TableHead>
                 <TableHead className={cn("w-16 text-center", faltaElegirCx && "text-destructive")}>CX</TableHead>
-                <TableHead className="w-14 text-center" aria-label="Desvincular" />
+                <TableHead className={W_14_TEXT_CENTER_CLASS} aria-label="Desvincular" />
               </TableRow>
             </TableHeader>
             <TableBody>
               {cargando ? (
                 <TableRow className="hover:bg-transparent">
                   <TableCell colSpan={6}>
-                    <div className="flex items-center justify-center gap-2 py-3 text-xs text-muted-foreground">
-                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+                    <div className={FLEX_ITEMS_CENTER_JUSTIFY_CENTER_GAP_2_PY_3_XS_MUTED_CLASS}>
+                      <Loader2 className={LOADER_H4_SPIN_CLASS} aria-hidden />
                       Cargando vínculos...
                     </div>
                   </TableCell>
@@ -335,25 +350,25 @@ export default function VinculosCostoProductoTienda({
                       <TableCell className="celda-datos celda-mono text-center text-xs font-medium">
                         {producto.proveedor.prefijo}
                       </TableCell>
-                      <TableCell className="celda-datos min-w-0">
-                        <span className="block truncate text-xs" title={producto.descripcion}>
+                      <TableCell className={CELDA_DATOS_MIN_W_0_CLASS}>
+                        <span className={BLOCK_TRUNCATE_TEXT_XS_CLASS} title={producto.descripcion}>
                           {producto.descripcion}
                         </span>
                       </TableCell>
                       <TableCell className={CELDA_NUMERO_CENTRO_CLASS}>
                         ${fmtPrecio(px)}
                       </TableCell>
-                      <TableCell className="celda-datos text-center">
+                      <TableCell className={CELDA_CENTRO_CLASS}>
                         <TextoVariacion px={px} pxBase={pxBase} esBase={esBase} />
                       </TableCell>
-                      <TableCell className="celda-datos text-center">
+                      <TableCell className={CELDA_CENTRO_CLASS}>
                         <input
                           type="radio"
                           name={`cx-compra-${codTienda}`}
                           checked={esBase}
                           onChange={() => elegirCx(producto)}
                           disabled={!puedeEditarCosto || isPending}
-                          className="h-4 w-4 cursor-pointer accent-primary disabled:cursor-not-allowed disabled:opacity-60"
+                          className={CHECKBOX_H4_ACCENT_PRIMARY_CLASS}
                           aria-label={`Usar ${producto.proveedor.prefijo} como CX COMPRA`}
                         />
                       </TableCell>

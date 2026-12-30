@@ -36,6 +36,14 @@ import { Button } from "@/components/ui/button";
 import {
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  FLEX_H_FULL_MIN_H_0_COL_GAP_05_CLASS,
+  FILTROS_CONTENEDOR_TIENDA_CARD_CLASS,
+  FLEX_ITEMS_CENTER_GAP_3_CLASS,
+  W_12_TEXT_CENTER_CLASS,
+  CELDA_CENTRO_CLASS,
+  CELDA_MONO_NOWRAP_CLASS,
+  CELDA_MIN_W_0_OVERFLOW_HIDDEN_CLASS,
+  CONTENEDOR_TABLA_NO_SCROLL_X_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 import type { FilaListaPrecioParaCliente } from "@/services/listaPrecios.service";
@@ -177,8 +185,8 @@ export default function SugeridosTablaConFiltros({
   }
 
   return (
-    <div className="flex flex-col h-full min-h-0 gap-0.5">
-      <FilterBar className="filtros-contenedor-tienda bg-card">
+    <div className={FLEX_H_FULL_MIN_H_0_COL_GAP_05_CLASS}>
+      <FilterBar className={FILTROS_CONTENEDOR_TIENDA_CARD_CLASS}>
         <FilterRowSelection>
           <FilaFiltrosDesplegables>
             <FiltroIndividualContainer
@@ -235,7 +243,7 @@ export default function SugeridosTablaConFiltros({
             </FiltroIndividualContainer>
           </FilaFiltrosDesplegables>
         </FilterRowSelection>
-        <div className="flex items-center gap-3">
+        <div className={FLEX_ITEMS_CENTER_GAP_3_CLASS}>
           <FilterRowSearch className="flex-1">
             <FiltroBusquedaInput
               id="filtro-sugeridos-busqueda"
@@ -250,7 +258,7 @@ export default function SugeridosTablaConFiltros({
         </div>
       </FilterBar>
 
-      <div className="contenedor-tabla-gestion no-scroll-x">
+      <div className={CONTENEDOR_TABLA_NO_SCROLL_X_CLASS}>
         <Table variant="compact" scrollX={false}>
           <TableHeader>
             <TableRow className="hover:bg-transparent">
@@ -258,7 +266,7 @@ export default function SugeridosTablaConFiltros({
               <TableHead className="min-w-0">DESCRIPCIÓN</TableHead>
               <TableHead className="w-28">PX. LISTA GENERAL</TableHead>
               {onElegir ? (
-                <TableHead className="w-12 text-center" aria-label="Cargar">
+                <TableHead className={W_12_TEXT_CENTER_CLASS} aria-label="Cargar">
                   <Check className="mx-auto h-4 w-4" aria-hidden />
                 </TableHead>
               ) : null}
@@ -267,10 +275,10 @@ export default function SugeridosTablaConFiltros({
           <TableBody>
             {hasFilterActive && !loading && filteredFilas.map((fila) => (
               <TableRow key={fila.id}>
-                <TableCell className="celda-datos celda-mono whitespace-nowrap">
+                <TableCell className={CELDA_MONO_NOWRAP_CLASS}>
                   {fila.codExt}
                 </TableCell>
-                <TableCell className="celda-datos min-w-0 overflow-hidden">
+                <TableCell className={CELDA_MIN_W_0_OVERFLOW_HIDDEN_CLASS}>
                   <div className="celda-destacado truncate text-xs font-bold" title={fila.descripcion}>
                     {fila.descripcion}
                   </div>
@@ -279,7 +287,7 @@ export default function SugeridosTablaConFiltros({
                   {fila.pxVtaSugerido != null ? `$${fmtPrecio(Number(fila.pxVtaSugerido))}` : ""}
                 </TableCell>
                 {onElegir ? (
-                  <TableCell className="celda-datos text-center">
+                  <TableCell className={CELDA_CENTRO_CLASS}>
                     <div className={cn(TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS, "justify-center")}>
                       <Button
                         type="button"

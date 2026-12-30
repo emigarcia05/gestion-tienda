@@ -37,6 +37,18 @@ import {
   GESTIONAR_LIST_ROW_CLASS,
   GESTIONAR_LIST_UL_CLASS,
   LIST_ROW_ICON_BTN_CLASS,
+  FLEX_COL_GAP_1_CLASS,
+  FLEX_COL_GAP_2_CLASS,
+  FLEX_COL_GAP_4_CLASS,
+  FLEX_ITEMS_CENTER_GAP_2_CLASS,
+  FONT_SEMIBOLD_FOREGROUND_CLASS,
+  MIN_H_12REM_CLASS,
+  MIN_W_0_FLEX_1_CLASS,
+  ML_2_TEXT_XS_FONT_SEMIBOLD_MUTED_CLASS,
+  MODAL_FOOTER_ACTIONS_CLASS,
+  TEXT_SM_MUTED_CLASS,
+  TRUNCATE_TEXT_LEFT_FONT_MEDIUM_FOREGROUND_CLASS,
+  TRUNCATE_TEXT_XS_MUTED_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 import FiltroMultiSelect from "@/components/shared/FiltroMultiSelect";
@@ -352,7 +364,7 @@ export default function GestionarPagosFinAnaCosFinaModal({
             </Button>
           }
         >
-          <div className="flex flex-col gap-4">
+          <div className={FLEX_COL_GAP_4_CLASS}>
             <GestionarListaBusquedaBar
               value={busqueda}
               onValueChange={setBusqueda}
@@ -365,21 +377,21 @@ export default function GestionarPagosFinAnaCosFinaModal({
             />
 
             {esEditor ? (
-              <p className="text-sm text-muted-foreground">
+              <p className={TEXT_SM_MUTED_CLASS}>
                 Alias y aceptar cuotas exigen al menos una entidad.
                 Las cuotas se vinculan desde Gestionar Cuotas. Los métodos, desde Gestionar Métodos.
               </p>
             ) : null}
 
-            <div className="min-h-[12rem]">
+            <div className={MIN_H_12REM_CLASS}>
               {loading ? (
-                <p className="text-sm text-muted-foreground">Cargando...</p>
+                <p className={TEXT_SM_MUTED_CLASS}>Cargando...</p>
               ) : items.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
+                <p className={TEXT_SM_MUTED_CLASS}>
                   No hay formas de pago. Usá el botón + para agregar la primera.
                 </p>
               ) : listaFiltrada.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
+                <p className={TEXT_SM_MUTED_CLASS}>
                   Ninguna forma de pago coincide con la búsqueda.
                 </p>
               ) : (
@@ -389,14 +401,14 @@ export default function GestionarPagosFinAnaCosFinaModal({
                       key={pago.id}
                       className={GESTIONAR_LIST_ROW_CLASS}
                     >
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-left font-medium text-foreground">
+                      <div className={MIN_W_0_FLEX_1_CLASS}>
+                        <p className={TRUNCATE_TEXT_LEFT_FONT_MEDIUM_FOREGROUND_CLASS}>
                           {pago.nombre}
-                          <span className="ml-2 text-xs font-semibold text-muted-foreground">
+                          <span className={ML_2_TEXT_XS_FONT_SEMIBOLD_MUTED_CLASS}>
                             {pago.habilitada ? "HABILITADA" : "DESHABILITADA"}
                           </span>
                         </p>
-                        <p className="truncate text-xs text-muted-foreground">
+                        <p className={TRUNCATE_TEXT_XS_MUTED_CLASS}>
                           {pago.entidadNombres.length > 0
                             ? pago.entidadNombres.join(", ")
                             : "Sin entidades"}
@@ -434,7 +446,7 @@ export default function GestionarPagosFinAnaCosFinaModal({
           size="lg"
           scrollBody
           actions={
-            <div className="flex w-full justify-end gap-2">
+            <div className={MODAL_FOOTER_ACTIONS_CLASS}>
               <Button
                 type="button"
                 variant="outline"
@@ -457,8 +469,8 @@ export default function GestionarPagosFinAnaCosFinaModal({
             </div>
           }
         >
-          <div className="flex flex-col gap-4">
-            <div className="flex flex-col gap-1">
+          <div className={FLEX_COL_GAP_4_CLASS}>
+            <div className={FLEX_COL_GAP_1_CLASS}>
               <ModalMicroLabel>Nombre</ModalMicroLabel>
               <InputNombreMayusculas
                 value={formNombre}
@@ -489,10 +501,10 @@ export default function GestionarPagosFinAnaCosFinaModal({
               disabled={pending}
             />
             {pideEntidad ? (
-              <div className="flex flex-col gap-1">
+              <div className={FLEX_COL_GAP_1_CLASS}>
                 <ModalMicroLabel>Entidad</ModalMicroLabel>
                 {entidades.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">
+                  <p className={TEXT_SM_MUTED_CLASS}>
                     No hay entidades. Cargá una desde Gestionar Entidades.
                   </p>
                 ) : (
@@ -511,14 +523,14 @@ export default function GestionarPagosFinAnaCosFinaModal({
               </div>
             ) : null}
             {formAceptaCuotas ? (
-              <div className="flex flex-col gap-2">
+              <div className={FLEX_COL_GAP_2_CLASS}>
                 <ModalMicroLabel>Cuotas</ModalMicroLabel>
                 {opcionesCuota.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">
+                  <p className={TEXT_SM_MUTED_CLASS}>
                     No hay cuotas. Cargalas en Gestionar Cuotas.
                   </p>
                 ) : opcionesMetodos.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">
+                  <p className={TEXT_SM_MUTED_CLASS}>
                     No hay métodos. Cargalos en Gestionar Métodos.
                   </p>
                 ) : (
@@ -530,7 +542,7 @@ export default function GestionarPagosFinAnaCosFinaModal({
                         .map((otra) => otra.cuotaId)
                     );
                     return (
-                      <div key={fila.key} className="flex items-center gap-2">
+                      <div key={fila.key} className={FLEX_ITEMS_CENTER_GAP_2_CLASS}>
                         <Select
                           value={fila.cuotaId || undefined}
                           disabled={pending}
@@ -560,7 +572,7 @@ export default function GestionarPagosFinAnaCosFinaModal({
                               ))}
                           </SelectContent>
                         </Select>
-                        <div className="min-w-0 flex-1">
+                        <div className={MIN_W_0_FLEX_1_CLASS}>
                           <FiltroMultiSelect
                             opciones={opcionesMetodos}
                             selected={fila.metodoIds}
@@ -623,7 +635,7 @@ export default function GestionarPagosFinAnaCosFinaModal({
           title="ELIMINAR FORMA DE PAGO"
           size="sm"
           actions={
-            <div className="flex w-full justify-end gap-2">
+            <div className={MODAL_FOOTER_ACTIONS_CLASS}>
               <Button
                 type="button"
                 variant="outline"
@@ -654,9 +666,9 @@ export default function GestionarPagosFinAnaCosFinaModal({
             </div>
           }
         >
-          <p className="text-sm text-muted-foreground">
+          <p className={TEXT_SM_MUTED_CLASS}>
             ¿Eliminar la forma de pago{" "}
-            <span className="font-semibold text-foreground">{borrarTarget?.nombre}</span>? Si ya tiene
+            <span className={FONT_SEMIBOLD_FOREGROUND_CLASS}>{borrarTarget?.nombre}</span>? Si ya tiene
             cobros o descuentos, no se puede borrar. Deshabilitarla la deja en el catálogo y no aparece
             al registrar un pago.
           </p>

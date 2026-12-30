@@ -24,6 +24,13 @@ import type { ActionResult } from "@/lib/types";
 import {
   GESTIONAR_LIST_ROW_CLASS,
   GESTIONAR_LIST_UL_CLASS,
+  TEXT_SM_MUTED_CLASS,
+  MODAL_FOOTER_ACTIONS_CLASS,
+  FLEX_COL_GAP_1_CLASS,
+  FLEX_COL_GAP_3_CLASS,
+  FLEX_COL_GAP_4_CLASS,
+  MIN_H_12REM_CLASS,
+  MIN_W_0_FLEX_1_CLASS,
 } from "@/lib/ui-classes";
 
 type CatalogoCopy = {
@@ -319,7 +326,7 @@ export default function GestionarProdIaDisenoCatalogoNombreModal({
             </Button>
           }
         >
-          <div className="flex flex-col gap-4">
+          <div className={FLEX_COL_GAP_4_CLASS}>
             <GestionarListaBusquedaBar
               value={busqueda}
               onValueChange={setBusqueda}
@@ -331,13 +338,13 @@ export default function GestionarProdIaDisenoCatalogoNombreModal({
               onAgregar={abrirCrear}
             />
 
-            <div className="min-h-[12rem]">
+            <div className={MIN_H_12REM_CLASS}>
               {loading ? (
-                <p className="text-sm text-muted-foreground">Cargando...</p>
+                <p className={TEXT_SM_MUTED_CLASS}>Cargando...</p>
               ) : items.length === 0 ? (
-                <p className="text-sm text-muted-foreground">{copy.emptyMessage}</p>
+                <p className={TEXT_SM_MUTED_CLASS}>{copy.emptyMessage}</p>
               ) : listaFiltrada.length === 0 ? (
-                <p className="text-sm text-muted-foreground">{copy.emptyFilterMessage}</p>
+                <p className={TEXT_SM_MUTED_CLASS}>{copy.emptyFilterMessage}</p>
               ) : (
                 <ul className={GESTIONAR_LIST_UL_CLASS}>
                   {listaFiltrada.map((item) => (
@@ -345,7 +352,7 @@ export default function GestionarProdIaDisenoCatalogoNombreModal({
                       key={item.id}
                       className={GESTIONAR_LIST_ROW_CLASS}
                     >
-                      <div className="min-w-0 flex-1">
+                      <div className={MIN_W_0_FLEX_1_CLASS}>
                         <p className="truncate text-left font-medium text-foreground">
                           {item.nombre}
                         </p>
@@ -386,7 +393,7 @@ export default function GestionarProdIaDisenoCatalogoNombreModal({
           title={editingItem ? copy.formEditTitle : copy.formCreateTitle}
           size="sm"
           actions={
-            <div className="flex w-full justify-end gap-2">
+            <div className={MODAL_FOOTER_ACTIONS_CLASS}>
               <Button
                 type="button"
                 variant="outline"
@@ -412,8 +419,8 @@ export default function GestionarProdIaDisenoCatalogoNombreModal({
             </div>
           }
         >
-          <div className="flex flex-col gap-3">
-            <div className="flex flex-col gap-1">
+          <div className={FLEX_COL_GAP_3_CLASS}>
+            <div className={FLEX_COL_GAP_1_CLASS}>
               <ModalMicroLabel>{copy.formLabelNombre}</ModalMicroLabel>
               <Input
                 value={formNombre}
@@ -423,7 +430,7 @@ export default function GestionarProdIaDisenoCatalogoNombreModal({
                 autoFocus
               />
             </div>
-            <div className="flex flex-col gap-1">
+            <div className={FLEX_COL_GAP_1_CLASS}>
               <ModalMicroLabel>{copy.formLabelTexto}</ModalMicroLabel>
               <Input
                 value={formTexto}
@@ -447,7 +454,7 @@ export default function GestionarProdIaDisenoCatalogoNombreModal({
           title={copy.deleteTitle}
           size="sm"
           actions={
-            <div className="flex w-full justify-end gap-2">
+            <div className={MODAL_FOOTER_ACTIONS_CLASS}>
               <Button type="button" variant="outline" disabled={borrando} onClick={() => setBorrarTarget(null)}>
                 Cancelar
               </Button>
@@ -462,7 +469,7 @@ export default function GestionarProdIaDisenoCatalogoNombreModal({
             </div>
           }
         >
-          <p className="text-sm text-muted-foreground">
+          <p className={TEXT_SM_MUTED_CLASS}>
             ¿Eliminar {copy.deleteNoun}{" "}
             <span className="font-semibold text-foreground">{borrarTarget?.nombre}</span>? Esta acción no se
             puede deshacer.

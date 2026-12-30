@@ -28,6 +28,12 @@ import {
 } from "@/lib/transfDepositosTypes";
 import { leerUsuarioSesion } from "@/lib/usuarioSesion";
 
+import {
+  CONTENEDOR_TABLA_NO_SCROLL_X_MIN_H_0_FLEX_1_CLASS,
+  FLEX_MIN_H_0_FLEX_1_COL_GAP_2_CLASS,
+  PT_3_PB_3_CLASS,
+} from "@/lib/ui-classes";
+
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -200,7 +206,7 @@ export default function CrearTransferenciaModal({
         className="max-w-[min(96rem,calc(100%-2rem))] h-[95vh] max-h-[95vh]"
         bodyShellClassName="p-0"
         padding="sm"
-        headerClassName="pt-3 pb-3"
+        headerClassName={PT_3_PB_3_CLASS}
         footerClassName="py-3"
         bodyClassName="flex min-h-0 flex-1 flex-col overflow-hidden py-2.5"
         actions={
@@ -219,7 +225,7 @@ export default function CrearTransferenciaModal({
           </>
         }
       >
-        <div className="flex min-h-0 flex-1 flex-col gap-2">
+        <div className={FLEX_MIN_H_0_FLEX_1_COL_GAP_2_CLASS}>
           <FiltrosTransfDepositos
             data={data}
             origenActual={origen}
@@ -231,7 +237,7 @@ export default function CrearTransferenciaModal({
             onCambiar={onCambiarFiltros}
             parFijo={modo === "editar"}
           />
-          <div className="contenedor-tabla-gestion no-scroll-x min-h-0 flex-1">
+          <div className={CONTENEDOR_TABLA_NO_SCROLL_X_MIN_H_0_FLEX_1_CLASS}>
             <TablaTransfDepositos
               key={`${modo}:${transferenciaId ?? "nueva"}:${origen ?? ""}:${destino ?? ""}`}
               ref={tablaRef}

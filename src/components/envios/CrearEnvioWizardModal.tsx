@@ -60,6 +60,18 @@ import {
 import { dateToIsoYmdArgentina, formatIsoYmdDdMmYyyyArgentina } from "@/lib/fechaArgentina";
 import { useFiltrosConBusqueda } from "@/lib/hooks/useFiltrosConBusqueda";
 import { cn } from "@/lib/utils";
+import {
+  BTN_H10_W_FULL_CLASS,
+  FLEX_COL_GAP_1_CLASS,
+  FLEX_COL_GAP_2_CLASS,
+  FLEX_GAP_2_CLASS,
+  FLEX_W_FULL_COL_GAP_2_CLASS,
+  MODAL_FOOTER_ACTIONS_CLASS,
+  MODAL_H_85VH_CLASS,
+  TEXT_CENTER_SM_FOREGROUND_CLASS,
+  TEXT_CENTER_SM_MUTED_CLASS,
+  TEXT_SM_FOREGROUND_CLASS,
+} from "@/lib/ui-classes";
 
 interface Props {
   open: boolean;
@@ -458,7 +470,7 @@ export default function CrearEnvioWizardModal({
           size="xl"
           scrollBody={false}
           padding="sm"
-          className="h-[85vh] max-h-[85vh]"
+          className={MODAL_H_85VH_CLASS}
           bodyShellClassName="h-full min-h-0"
           bodyClassName="flex h-full min-h-0 flex-col overflow-hidden p-0"
           actions={
@@ -466,7 +478,7 @@ export default function CrearEnvioWizardModal({
               <Button type="button" variant="outline" disabled={saving} onClick={handleCerrar}>
                 Cancelar
               </Button>
-              <div className="flex gap-2">
+              <div className={FLEX_GAP_2_CLASS}>
                 {paso > 1 ? (
                   <Button type="button" variant="outline" disabled={saving} onClick={handleAtras}>
                     Atrás
@@ -516,9 +528,9 @@ export default function CrearEnvioWizardModal({
                 >
                   {paso === 1 ? (
                     <div className="flex min-h-full items-center justify-center p-4">
-                      <div className="flex w-full flex-col gap-2">
+                      <div className={FLEX_W_FULL_COL_GAP_2_CLASS}>
                         {sucursales.length === 0 ? (
-                          <p className="text-center text-sm text-muted-foreground">
+                          <p className={TEXT_CENTER_SM_MUTED_CLASS}>
                             No hay sucursales habilitadas para envíos.
                           </p>
                         ) : (
@@ -527,7 +539,7 @@ export default function CrearEnvioWizardModal({
                               key={item.id}
                               type="button"
                               variant={sucursalId === item.id ? "default" : "outline"}
-                              className="h-10 w-full"
+                              className={BTN_H10_W_FULL_CLASS}
                               disabled={saving}
                               onClick={() => handleSelectSucursal(item.id)}
                             >
@@ -677,12 +689,12 @@ export default function CrearEnvioWizardModal({
                   {paso === 5 ? (
                     <div className="flex min-h-full items-center justify-center overflow-y-auto p-4">
                       <div className="flex w-full flex-col gap-4">
-                      <div className="flex flex-col gap-2">
+                      <div className={FLEX_COL_GAP_2_CLASS}>
                         <ModalMicroLabel align="center">PDF MERCADERÍA</ModalMicroLabel>
                         {pdfAdjunto ? (
-                          <p className="text-center text-sm text-foreground">{pdfAdjunto.nombre}</p>
+                          <p className={TEXT_CENTER_SM_FOREGROUND_CLASS}>{pdfAdjunto.nombre}</p>
                         ) : item?.tienePdf && !quitarPdf ? (
-                          <p className="text-center text-sm text-foreground">
+                          <p className={TEXT_CENTER_SM_FOREGROUND_CLASS}>
                             {item.pdfComprobanteNombre ?? "comprobante.pdf"}
                           </p>
                         ) : null}
@@ -718,7 +730,7 @@ export default function CrearEnvioWizardModal({
                           </Button>
                         ) : null}
                       </div>
-                      <div className="flex flex-col gap-1">
+                      <div className={FLEX_COL_GAP_1_CLASS}>
                         <ModalMicroLabel align="center">FORMA DE PAGO</ModalMicroLabel>
                         <Select
                           value={formaPagado || undefined}
@@ -737,7 +749,7 @@ export default function CrearEnvioWizardModal({
                           </SelectContent>
                         </Select>
                       </div>
-                      <label className="flex flex-col gap-1">
+                      <label className={FLEX_COL_GAP_1_CLASS}>
                         <ModalMicroLabel align="center">OBSERVACIÓN ENVÍO</ModalMicroLabel>
                         <textarea
                           value={observacionEnvio}
@@ -762,7 +774,7 @@ export default function CrearEnvioWizardModal({
                 <div className="shrink-0 p-4">
                   <Button
                     type="button"
-                    className="h-10 w-full"
+                    className={BTN_H10_W_FULL_CLASS}
                     title="Nuevo"
                     aria-label={paso === 2 ? "Nuevo Cliente" : "Nueva Dirección"}
                     onClick={() => {
@@ -821,7 +833,7 @@ export default function CrearEnvioWizardModal({
           title={modalEliminar.open && modalEliminar.kind === "cliente" ? "Eliminar Cliente" : "Eliminar Dirección"}
           size="sm"
           actions={
-            <div className="flex w-full justify-end gap-2">
+            <div className={MODAL_FOOTER_ACTIONS_CLASS}>
               <Button
                 type="button"
                 variant="outline"
@@ -836,7 +848,7 @@ export default function CrearEnvioWizardModal({
             </div>
           }
         >
-          <p className="text-sm text-foreground">
+          <p className={TEXT_SM_FOREGROUND_CLASS}>
             ¿Eliminar {modalEliminar.open ? modalEliminar.label : ""}?
           </p>
         </AppModal>

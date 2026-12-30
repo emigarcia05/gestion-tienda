@@ -40,7 +40,15 @@ import {
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
   TD_DATOS_DERECHA_CLASS,
+  CELDA_ACCION_RELLENO_TEXT_RIGHT_CLASS,
+  CONTENEDOR_TABLA_NO_SCROLL_X_MIN_H_0_FLEX_1_CLASS,
+  FILTROS_CONTENEDOR_TIENDA_CARD_CLASS,
+  FLEX_H_FULL_MIN_H_0_COL_GAP_05_CLASS,
+  FLEX_ITEMS_CENTER_GAP_2_CLASS,
+  FLEX_ITEMS_CENTER_GAP_3_CLASS,
+  TABLA_GESTION_W_FULL_FIXED_CLASS,
 } from "@/lib/ui-classes";
+
 import type { ProveedorTintometrico, SucursalTintometrica } from "@/services/tintometrico.service";
 import FiltroBusquedaInput from "@/components/shared/FiltroBusquedaInput";
 import NuevoItemTintometricoModal, {
@@ -209,7 +217,7 @@ export default function PedidoTintometricoPageClient({
   }
 
   const filters = (
-    <FilterBar className="filtros-contenedor-tienda bg-card">
+    <FilterBar className={FILTROS_CONTENEDOR_TIENDA_CARD_CLASS}>
       <FilterRowSelection>
         <FilaFiltrosDesplegables>
           <div className={FILTER_SELECT_WRAPPER_CLASS}>
@@ -254,7 +262,7 @@ export default function PedidoTintometricoPageClient({
         </FilaFiltrosDesplegables>
       </FilterRowSelection>
 
-      <div className="flex items-center gap-3">
+      <div className={FLEX_ITEMS_CENTER_GAP_3_CLASS}>
         <FilterRowSearch className="flex-1">
           <FiltroBusquedaInput
             id="filtro-tintometrico-busqueda"
@@ -275,7 +283,7 @@ export default function PedidoTintometricoPageClient({
       subtitle="Cant. Pedida"
       subtitleSecondary="Tintométrico"
       actions={
-        <div className="flex items-center gap-2">
+        <div className={FLEX_ITEMS_CENTER_GAP_2_CLASS}>
           <Button
             type="button"
             variant="default"
@@ -305,9 +313,9 @@ export default function PedidoTintometricoPageClient({
       }
       filters={filters}
     >
-      <div className="flex h-full min-h-0 flex-col gap-0.5">
-        <div className="contenedor-tabla-gestion no-scroll-x flex-1 min-h-0">
-          <Table variant="compact" className="tabla-gestion-compacta w-full table-fixed">
+      <div className={FLEX_H_FULL_MIN_H_0_COL_GAP_05_CLASS}>
+        <div className={CONTENEDOR_TABLA_NO_SCROLL_X_MIN_H_0_FLEX_1_CLASS}>
+          <Table variant="compact" className={TABLA_GESTION_W_FULL_FIXED_CLASS}>
             <colgroup>
               <col className="w-[10%]" />
               <col className="w-[10%]" />
@@ -365,7 +373,7 @@ export default function PedidoTintometricoPageClient({
                       <TableCell className="celda-datos">
                         {i.descripcion}
                       </TableCell>
-                      <TableCell className="celda-datos celda-datos--accion-relleno-fila text-right">
+                      <TableCell className={CELDA_ACCION_RELLENO_TEXT_RIGHT_CLASS}>
                         <div
                           className={cn(
                             TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,

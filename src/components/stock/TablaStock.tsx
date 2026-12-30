@@ -21,6 +21,8 @@ import {
 } from "@/components/shared/TableEmptyState";
 import { cn } from "@/lib/utils";
 import {
+  CONTENEDOR_TABLA_NO_SCROLL_X_CLASS,
+  FLEX_ITEMS_CENTER_JUSTIFY_CENTER_GAP_1_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
 } from "@/lib/ui-classes";
@@ -169,7 +171,7 @@ const TablaStock = forwardRef<TablaStockHandle, Props>(function TablaStock(
 
   return (
     <>
-      <div className="contenedor-tabla-gestion no-scroll-x">
+      <div className={CONTENEDOR_TABLA_NO_SCROLL_X_CLASS}>
         {!sucursalSeleccionada ? (
           <TableEmptyState
             placement="blockedPanel"
@@ -251,7 +253,7 @@ const TablaStock = forwardRef<TablaStockHandle, Props>(function TablaStock(
                     </TableCell>
                     <TableCell className="celda-datos tabular-nums w-[15%]">
                       {variacion ? (
-                        <div className="flex items-center justify-center gap-1">
+                        <div className={FLEX_ITEMS_CENTER_JUSTIFY_CENTER_GAP_1_CLASS}>
                           {variacion.sube ? (
                             <ArrowUp className="h-3.5 w-3.5 text-primary" aria-hidden />
                           ) : (

@@ -25,6 +25,21 @@ import {
 } from "@/actions/finBalGastoMensualBalance";
 import type { FinBalGastoFinalNoMensualListItem } from "@/services/finBalGastoMensualBalance.service";
 import { montoArNormalizedStringToPesosIntRounded } from "@/lib/montoArMask";
+import {
+  BTN_PAGO_TOTAL_ABS_CLASS,
+  FLEX_W_FULL_FLEX_WRAP_JUSTIFY_END_GAP_2_CLASS,
+  FONT_MEDIUM_FOREGROUND_CLASS,
+  GASTO_RESUMEN_MUTED_CLASS,
+  GRID_COLS_2_GAP_2_CLASS,
+  INPUT_FILTRO_W_FULL_CLASS,
+  MIN_W_0_FLEX_1_CLASS,
+  MODAL_MAX_W_XL_CLASS,
+  RELATIVE_W_FULL_CLASS,
+  SELECT_CONTENT_FILTRO_MAX_H_60_CLASS,
+  TEXT_XS_MUTED_CLASS,
+  TRUNCATE_TEXT_11_MUTED_CLASS,
+} from "@/lib/ui-classes";
+
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -255,17 +270,17 @@ export default function GastoUnicoBalanceModal({
       <AppModal
         title={tituloModal}
         size="lg"
-        className="max-w-xl"
+        className={MODAL_MAX_W_XL_CLASS}
         padding="sm"
         actions={
           vista === "lista" ? (
-            <div className="flex w-full flex-wrap justify-end gap-2">
+            <div className={FLEX_W_FULL_FLEX_WRAP_JUSTIFY_END_GAP_2_CLASS}>
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
                 Cerrar
               </Button>
             </div>
           ) : (
-            <div className="flex w-full flex-wrap justify-end gap-2">
+            <div className={FLEX_W_FULL_FLEX_WRAP_JUSTIFY_END_GAP_2_CLASS}>
               <Button type="button" variant="outline" disabled={guardando} onClick={volverALista}>
                 Volver
               </Button>
@@ -280,7 +295,7 @@ export default function GastoUnicoBalanceModal({
           {vista === "lista" ? (
             <>
               {!cargandoLista && items.length > 0 ? (
-                <div className="grid grid-cols-2 gap-2">
+                <div className={GRID_COLS_2_GAP_2_CLASS}>
                   <FiltroIndividualContainer
                     className={FILTER_SELECT_WRAPPER_CLASS}
                     activo={!!filtRubro}
@@ -290,7 +305,7 @@ export default function GastoUnicoBalanceModal({
                       value={filtRubro || "none"}
                       onValueChange={(v) => setFiltRubro(v === "none" ? "" : v)}
                     >
-                      <SelectTrigger className="input-filtro-unificado w-full" aria-label="Rubro (opcional)">
+                      <SelectTrigger className={INPUT_FILTRO_W_FULL_CLASS} aria-label="Rubro (opcional)">
                         <SelectValue placeholder="RUBRO" />
                       </SelectTrigger>
                       <SelectContent position="popper" side="bottom" align="start" className="select-content-filtro">
@@ -312,7 +327,7 @@ export default function GastoUnicoBalanceModal({
                       value={filtGastoFinalId || "none"}
                       onValueChange={(v) => setFiltGastoFinalId(v === "none" ? "" : v)}
                     >
-                      <SelectTrigger className="input-filtro-unificado w-full" aria-label="Gasto (opcional)">
+                      <SelectTrigger className={INPUT_FILTRO_W_FULL_CLASS} aria-label="Gasto (opcional)">
                         <SelectValue placeholder="GASTO" />
                       </SelectTrigger>
                       <SelectContent position="popper" side="bottom" align="start" className="select-content-filtro">
@@ -348,12 +363,12 @@ export default function GastoUnicoBalanceModal({
                         key={it.gastoFinalId}
                         className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5"
                       >
-                        <div className="min-w-0 flex-1">
-                          <div className="font-medium text-foreground">{it.gastoNombre}</div>
-                          <div className="truncate text-[11px] text-muted-foreground">
+                        <div className={MIN_W_0_FLEX_1_CLASS}>
+                          <div className={FONT_MEDIUM_FOREGROUND_CLASS}>{it.gastoNombre}</div>
+                          <div className={TRUNCATE_TEXT_11_MUTED_CLASS}>
                             {it.tipoGastoNombre} · {it.proveedorNombre} · {it.sucursalNombre}
                           </div>
-                          <div className="truncate text-[11px] text-muted-foreground">
+                          <div className={TRUNCATE_TEXT_11_MUTED_CLASS}>
                             {it.rubroNombre} · Día {it.diaDevengado ?? "-"} · Vencimiento{" "}
                             {it.vencimiento == null ? "-" : `${it.vencimiento} días`}
                           </div>
@@ -394,8 +409,8 @@ export default function GastoUnicoBalanceModal({
                 <ArrowLeft className="h-4 w-4" aria-hidden />
                 Lista
               </Button>
-              <div className="rounded-md border border-border bg-muted/40 px-3 py-2 text-muted-foreground">
-                <div className="font-medium text-foreground">{seleccion.gastoNombre}</div>
+              <div className={GASTO_RESUMEN_MUTED_CLASS}>
+                <div className={FONT_MEDIUM_FOREGROUND_CLASS}>{seleccion.gastoNombre}</div>
                 <div className="text-xs">
                   {seleccion.proveedorNombre} · {seleccion.sucursalNombre}
                 </div>
@@ -426,7 +441,7 @@ export default function GastoUnicoBalanceModal({
                   onValueChange={(v) => setImputacionSucursalId(v === "none" ? "" : v)}
                   disabled={guardando || sucursalesCentroCosto.length === 0}
                 >
-                  <SelectTrigger className="input-filtro-unificado w-full" autoFocus aria-label="Sucursal de imputación">
+                  <SelectTrigger className={INPUT_FILTRO_W_FULL_CLASS} autoFocus aria-label="Sucursal de imputación">
                     <SelectValue placeholder="SELECCIONAR SUCURSAL" />
                   </SelectTrigger>
                   <SelectContent position="popper" side="bottom" align="start" className="select-content-filtro">
@@ -439,7 +454,7 @@ export default function GastoUnicoBalanceModal({
                   </SelectContent>
                 </Select>
                 {sucursalesCentroCosto.length === 0 ? (
-                  <span className="text-xs text-muted-foreground">
+                  <span className={TEXT_XS_MUTED_CLASS}>
                     No hay sucursales para imputar.
                   </span>
                 ) : null}
@@ -458,7 +473,7 @@ export default function GastoUnicoBalanceModal({
               </label>
               <label className="flex w-full flex-col gap-1">
                 <ModalMicroLabel>Pagado</ModalMicroLabel>
-                <div className="relative w-full">
+                <div className={RELATIVE_W_FULL_CLASS}>
                   <MontoArInput
                     soloPesosEnteros
                     valueNormalized={pagadoNorm}
@@ -471,7 +486,7 @@ export default function GastoUnicoBalanceModal({
                     type="button"
                     variant="primaryIcon"
                     size="icon"
-                    className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2 rounded-md"
+                    className={BTN_PAGO_TOTAL_ABS_CLASS}
                     disabled={guardando || imputacionSucursalId === "" || montoPesosInt < 1}
                     onClick={() => setPagadoNorm(montoNorm)}
                     aria-label="Marcar gasto eventual como pagado (pago total)"
@@ -516,7 +531,7 @@ export default function GastoUnicoBalanceModal({
                     position="popper"
                     side="bottom"
                     align="start"
-                    className="select-content-filtro max-h-60"
+                    className={SELECT_CONTENT_FILTRO_MAX_H_60_CLASS}
                   >
                     {Array.from({ length: 31 }, (_, i) => i).map((d) => (
                       <SelectItem key={d} value={String(d)}>

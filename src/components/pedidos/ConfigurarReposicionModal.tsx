@@ -8,6 +8,10 @@ import { Button } from "@/components/ui/button";
 import AppModal from "@/components/shared/AppModal";
 import ReposicionConfigCampos, { useReposicionConfigForm } from "./ReposicionConfigForm";
 import type { ItemReposicion, SucursalReposicion } from "@/actions/reposicion";
+import {
+  FLEX_GAP_2_CLASS,
+  TEXT_SM_FONT_MEDIUM_FOREGROUND_CLASS,
+} from "@/lib/ui-classes";
 
 interface Props {
   open: boolean;
@@ -49,7 +53,7 @@ export default function ConfigurarReposicionModal({
         title={modo === "corp" ? "CONFIGURAR REPOSICIÓN CORP." : "Configurar Reposición"}
         className="max-w-[56rem] max-h-[100vh]"
         actions={
-          <div className="flex gap-2">
+          <div className={FLEX_GAP_2_CLASS}>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cerrar
             </Button>
@@ -61,8 +65,8 @@ export default function ConfigurarReposicionModal({
       >
         <div className="flex flex-col gap-6 items-stretch text-center">
           <div className="flex flex-col items-center gap-2 w-full">
-            <p className="text-sm text-foreground font-medium">{item.descripcionTienda ?? "—"}</p>
-            <div className="w-full h-px bg-[#0072BB]" />
+            <p className={TEXT_SM_FONT_MEDIUM_FOREGROUND_CLASS}>{item.descripcionTienda ?? "—"}</p>
+            <div className="w-full h-px bg-primary" />
           </div>
           <ReposicionConfigCampos
             form={form}

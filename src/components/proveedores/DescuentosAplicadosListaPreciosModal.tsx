@@ -32,6 +32,19 @@ import type {
   FilaListaPrecioParaCliente,
 } from "@/services/listaPrecios.service";
 
+import {
+  CELDA_ACCION_RELLENO_P0_CLASS,
+  CELDA_NUMERO_TEXT_CENTER_CLASS,
+  CELDA_TEXT_LEFT_FONT_MEDIUM_CLASS,
+  FLEX_COL_CLASS,
+  LOADER_H4_SPIN_CLASS,
+  MIN_W_0_TRUNCATE_CLASS,
+  OVERFLOW_HIDDEN_ROUNDED_MD_BORDER_BORDER_CLASS,
+  TABLA_CONTROL_ITEM_BADGE_ICON_CLASS,
+  TEXT_MUTED_LINE_THROUGH_CLASS,
+  TEXT_SM_MUTED_CLASS,
+} from "@/lib/ui-classes";
+
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -146,7 +159,7 @@ function fmtNominalCuenta(
   return tipo === "descuento" ? `−${monto}` : `+${monto}`;
 }
 
-const REGLA_ANULADA_CLASS = "text-muted-foreground line-through";
+const REGLA_ANULADA_CLASS = TEXT_MUTED_LINE_THROUGH_CLASS;
 const HUECO_INFO_CLASS = "flex h-7 w-7 shrink-0 items-center justify-center";
 
 function CeldaPctRegla({
@@ -161,7 +174,7 @@ function CeldaPctRegla({
   ariaLabelRegla?: string;
 }) {
   return (
-    <TableCell className="celda-datos celda-datos--accion-relleno-fila p-0">
+    <TableCell className={CELDA_ACCION_RELLENO_P0_CLASS}>
       <div className="flex h-full w-full items-center">
         <div className="flex min-w-0 flex-1 items-center justify-center gap-0.5">
           {porcentaje}
@@ -219,7 +232,7 @@ function FilaReglaAplicada({
       </TableCell>
       <TableCell
         className={cn(
-          "celda-datos celda-numero text-center",
+          CELDA_NUMERO_TEXT_CENTER_CLASS,
           anuladoPorPromo && REGLA_ANULADA_CLASS
         )}
       >
@@ -233,7 +246,7 @@ function FilaReglaAplicada({
           <span
             className={cn(
               MONTO_CLASS,
-              "min-w-0 truncate",
+              MIN_W_0_TRUNCATE_CLASS,
               anuladoPorPromo && REGLA_ANULADA_CLASS
             )}
           >
@@ -297,17 +310,17 @@ function FilaDescPxPromoFijo({
       <TableCell className="celda-datos text-left font-normal">
         DESC. PX. PROMO FIJO
       </TableCell>
-      <TableCell className="celda-datos celda-numero text-center">
+      <TableCell className={CELDA_NUMERO_TEXT_CENTER_CLASS}>
         {fmtNominalCuenta(monto, "descuento")}
       </TableCell>
       <CeldaPctRegla
         porcentaje={
-          <span className={cn(MONTO_CLASS, "min-w-0 truncate")}>
+          <span className={cn(MONTO_CLASS, MIN_W_0_TRUNCATE_CLASS)}>
             {pct == null ? VACIO : fmtPorcentajeTabla(pct)}
           </span>
         }
         iconoSentido={
-          <ArrowDown className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden />
+          <ArrowDown className={TABLA_CONTROL_ITEM_BADGE_ICON_CLASS} aria-hidden />
         }
       />
     </TableRow>
@@ -436,7 +449,7 @@ export default function DescuentosAplicadosListaPreciosModal({
               >
                 {pending ? (
                   <>
-                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+                    <Loader2 className={LOADER_H4_SPIN_CLASS} aria-hidden />
                     Guardando
                   </>
                 ) : (
@@ -448,9 +461,9 @@ export default function DescuentosAplicadosListaPreciosModal({
         }
       >
         {!fila ? (
-          <p className="text-sm text-muted-foreground">Sin datos del ítem.</p>
+          <p className={TEXT_SM_MUTED_CLASS}>Sin datos del ítem.</p>
         ) : (
-          <div className="flex flex-col">
+          <div className={FLEX_COL_CLASS}>
             <p
               className="text-center text-sm font-medium text-foreground"
               title={fila.descripcion}
@@ -503,7 +516,7 @@ export default function DescuentosAplicadosListaPreciosModal({
               </div>
             </div>
 
-            <div className="overflow-hidden rounded-md border border-border">
+            <div className={OVERFLOW_HIDDEN_ROUNDED_MD_BORDER_BORDER_CLASS}>
               <Table variant="compact" scrollX={false}>
                 <colgroup>
                   <col className="w-[40%]" />
@@ -512,10 +525,10 @@ export default function DescuentosAplicadosListaPreciosModal({
                 </colgroup>
                 <TableBody>
                   <TableRow>
-                    <TableCell className="celda-datos text-left font-medium">
+                    <TableCell className={CELDA_TEXT_LEFT_FONT_MEDIUM_CLASS}>
                       PX. LISTA
                     </TableCell>
-                    <TableCell className="celda-datos celda-numero text-center">
+                    <TableCell className={CELDA_NUMERO_TEXT_CENTER_CLASS}>
                       {fmtPesos(fila.pxListaProveedor)}
                     </TableCell>
                     <TableCell className="celda-datos" />

@@ -19,6 +19,12 @@ import { ADM_ICON_MAP } from "@/lib/administracionNavIcons";
 import { puede, type Rol } from "@/lib/permisos";
 import SidebarModulosRecuadro from "@/components/layout/SidebarModulosRecuadro";
 import SidebarNavVacio from "@/components/layout/SidebarNavVacio";
+import {
+  FLEX_COL_GAP_05_CLASS,
+  FLEX_MIN_H_0_FLEX_1_COL_GAP_3_CLASS,
+  MIN_W_0_TRUNCATE_CLASS,
+  SIDEBAR_NAV_SCROLL_COL_CLASS,
+} from "@/lib/ui-classes";
 
 const iconClass = "h-5 w-5 shrink-0";
 const subIconClass = "h-4 w-4 shrink-0";
@@ -42,7 +48,7 @@ function ScreenLink({
       aria-current={active ? "page" : undefined}
     >
       <Icon className={subIconClass} aria-hidden />
-      <span className="min-w-0 truncate">{screen.label}</span>
+      <span className={MIN_W_0_TRUNCATE_CLASS}>{screen.label}</span>
     </Link>
   );
 }
@@ -55,7 +61,7 @@ function ScreensList({
   pathname: string;
 }) {
   return (
-    <div className="flex flex-col gap-0.5">
+    <div className={FLEX_COL_GAP_05_CLASS}>
       {screens.map((screen) => (
         <div key={screen.id}>
           <ScreenLink screen={screen} pathname={pathname} />
@@ -111,7 +117,7 @@ export default function AdministracionAccordionNav({
     : null;
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3">
+    <div className={FLEX_MIN_H_0_FLEX_1_COL_GAP_3_CLASS}>
       <SidebarModulosRecuadro
         modulos={visiblePillars.map((pillar) => {
           const Icon = ADM_ICON_MAP[pillar.icon];
@@ -138,12 +144,12 @@ export default function AdministracionAccordionNav({
         }}
       />
       <nav
-        className="sidebar-nav-scroll flex min-h-0 flex-1 flex-col gap-0.5"
+        className={SIDEBAR_NAV_SCROLL_COL_CLASS}
         aria-label="Submódulos"
       >
         {selectedPillar ? (
           <div className={TREE_PANEL}>
-            <div className="flex flex-col gap-0.5">
+            <div className={FLEX_COL_GAP_05_CLASS}>
               {screens.length > 0 ? (
                 <ScreensList screens={screens} pathname={pathname} />
               ) : null}

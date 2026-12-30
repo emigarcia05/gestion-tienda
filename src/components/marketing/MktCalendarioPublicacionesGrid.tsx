@@ -19,7 +19,13 @@ import {
   filtrarPublicacionesPorRangoIsoYmd,
   type MktCuadroMandoSemanaFiltro,
 } from "@/lib/mktPublicacionesEstadisticas";
-import { TEXT_SUCCESS_CLASS } from "@/lib/ui-classes";
+import {
+  TEXT_SUCCESS_CLASS,
+  FLEX_COL_CLASS,
+  FLEX_SHRINK_0_COL_GAP_2_PX_8_PB_2_PT_2_CLASS,
+  TEXT_XS_MUTED_CLASS,
+} from "@/lib/ui-classes";
+
 import { cn } from "@/lib/utils";
 
 const GRID_COLS_CLASS = "grid-cols-[2.75rem_repeat(7,minmax(0,1fr))]";
@@ -101,7 +107,7 @@ export default function MktCalendarioPublicacionesGrid({
   }, [objetivos, publicaciones, mesVista]);
 
   return (
-    <div className="flex shrink-0 flex-col gap-2 px-8 pb-2 pt-2">
+    <div className={FLEX_SHRINK_0_COL_GAP_2_PX_8_PB_2_PT_2_CLASS}>
       <div
         className="overflow-auto rounded-lg border border-border bg-card"
         role="grid"
@@ -126,7 +132,7 @@ export default function MktCalendarioPublicacionesGrid({
           ))}
         </div>
 
-        <div className="flex flex-col">
+        <div className={FLEX_COL_CLASS}>
           {semanas.map((semana) => {
             const esSemanaSeleccionada =
               semanaSeleccionada !== "TODAS" && semana.numero === semanaSeleccionada;
@@ -158,7 +164,7 @@ export default function MktCalendarioPublicacionesGrid({
                     {semana.numero}
                   </span>
                   {cumplimiento === null ? (
-                    <span className="text-xs text-muted-foreground">—</span>
+                    <span className={TEXT_XS_MUTED_CLASS}>—</span>
                   ) : cumplimiento ? (
                     <Check
                       className={cn("size-5 shrink-0", TEXT_SUCCESS_CLASS)}
@@ -277,7 +283,7 @@ export default function MktCalendarioPublicacionesGrid({
             >
               <span>Objetivos Mensuales</span>
               {cumplimientoMensual === null ? (
-                <span className="text-xs text-muted-foreground">—</span>
+                <span className={TEXT_XS_MUTED_CLASS}>—</span>
               ) : cumplimientoMensual ? (
                 <Check
                   className={cn("size-5 shrink-0", TEXT_SUCCESS_CLASS)}

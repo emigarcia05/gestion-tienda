@@ -6,6 +6,8 @@ import {
   TABLA_FILA_DETALLE_COMPETENCIA_CELDA_CLASS,
   TABLA_FILA_DETALLE_COMPETENCIA_CLASS,
   TABLA_FILA_DETALLE_COMPETENCIA_HUECA_CLASS,
+  CELDA_MAX_W_0_CLASS,
+  TEXT_XS_MUTED_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 
@@ -26,7 +28,7 @@ export default function FacturaClienteAsociadosDetalle({ asociados }: Props) {
         <TableCell className={cn("celda-datos", TABLA_FILA_DETALLE_COMPETENCIA_HUECA_CLASS)} aria-hidden />
         <TableCell
           colSpan={6}
-          className={cn("celda-datos text-xs text-muted-foreground", TABLA_FILA_DETALLE_COMPETENCIA_CELDA_CLASS)}
+          className={cn("celda-datos", TEXT_XS_MUTED_CLASS, TABLA_FILA_DETALLE_COMPETENCIA_CELDA_CLASS)}
         >
           NO HAY CLIENTES ASOCIADOS.
         </TableCell>
@@ -51,7 +53,7 @@ export default function FacturaClienteAsociadosDetalle({ asociados }: Props) {
             <TableCell className={cn("celda-datos", TABLA_FILA_DETALLE_COMPETENCIA_HUECA_CLASS)} aria-hidden />
             <TableCell
               colSpan={6}
-              className={cn("celda-datos max-w-0", TABLA_FILA_DETALLE_COMPETENCIA_CELDA_CLASS)}
+              className={cn(CELDA_MAX_W_0_CLASS, TABLA_FILA_DETALLE_COMPETENCIA_CELDA_CLASS)}
             >
               <span className="block truncate text-xs text-foreground" title={nombre}>
                 {nombre}

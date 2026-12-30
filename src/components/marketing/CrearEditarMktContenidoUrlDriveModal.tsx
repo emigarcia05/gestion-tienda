@@ -22,7 +22,12 @@ import type {
   MktContenidoDriveTipoItem,
   MktContenidoUrlDriveItem,
 } from "@/lib/mktContenidoUrlDrive";
-import { TEXTAREA_CAMPO_CLASS } from "@/lib/ui-classes";
+import {
+  TEXTAREA_CAMPO_CLASS,
+  FLEX_COL_GAP_1_CLASS,
+  FLEX_COL_GAP_4_CLASS,
+  MODAL_FOOTER_ACTIONS_CLASS,
+} from "@/lib/ui-classes";
 
 interface Props {
   open: boolean;
@@ -109,7 +114,7 @@ export default function CrearEditarMktContenidoUrlDriveModal({
         scrollBody
         hideBodyScrollbars
         actions={
-          <div className="flex w-full justify-end gap-2">
+          <div className={MODAL_FOOTER_ACTIONS_CLASS}>
             <Button type="button" variant="outline" disabled={saving} onClick={() => onOpenChange(false)}>
               Cancelar
             </Button>
@@ -123,8 +128,8 @@ export default function CrearEditarMktContenidoUrlDriveModal({
           </div>
         }
       >
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1">
+        <div className={FLEX_COL_GAP_4_CLASS}>
+          <div className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>Nombre</ModalMicroLabel>
             <Input
               value={nombre}
@@ -155,7 +160,7 @@ export default function CrearEditarMktContenidoUrlDriveModal({
               ))}
             </SelectContent>
           </Select>
-          <div className="flex flex-col gap-1">
+          <div className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>Descripción</ModalMicroLabel>
             <textarea
               value={descripcion}
@@ -167,7 +172,7 @@ export default function CrearEditarMktContenidoUrlDriveModal({
               className={TEXTAREA_CAMPO_CLASS}
             />
           </div>
-          <div className="flex flex-col gap-1">
+          <div className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>URL (Google Drive)</ModalMicroLabel>
             <Input
               type="url"

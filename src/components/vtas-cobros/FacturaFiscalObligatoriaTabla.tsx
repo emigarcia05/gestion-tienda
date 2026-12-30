@@ -19,6 +19,11 @@ import {
   montoArNormalizedStringToCents,
 } from "@/lib/montoArMask";
 import type { FacturaFiscalObligatoriaFila } from "@/services/facturaFiscalObligatoria.service";
+import {
+  CELDA_CENTRO_TABULAR_CLASS,
+  CELDA_TEXT_LEFT_FONT_MEDIUM_CLASS,
+  TABLA_GESTION_W_FULL_CLASS,
+} from "@/lib/ui-classes";
 
 /** Restante a mostrar en pesos enteros (≤ 0 = cumplida → 0); `null` = sin obligación. */
 function restantePesos(restante: number | null): number | null {
@@ -95,7 +100,7 @@ export default function FacturaFiscalObligatoriaTabla({ filasIniciales, esEditor
   }
 
   return (
-    <Table variant="compact" className="tabla-gestion-compacta w-full">
+    <Table variant="compact" className={TABLA_GESTION_W_FULL_CLASS}>
       <colgroup>
         <col />
         <col className="w-[40%]" />
@@ -112,8 +117,8 @@ export default function FacturaFiscalObligatoriaTabla({ filasIniciales, esEditor
         ) : (
           filas.map((fila) => (
             <TableRow key={fila.titularId}>
-              <TableCell className="celda-datos text-left font-medium">{fila.titular}</TableCell>
-              <TableCell className="celda-datos text-center tabular-nums">
+              <TableCell className={CELDA_TEXT_LEFT_FONT_MEDIUM_CLASS}>{fila.titular}</TableCell>
+              <TableCell className={CELDA_CENTRO_TABULAR_CLASS}>
                 <CeldaFacturaObligatoria
                   fila={fila}
                   esEditor={esEditor}

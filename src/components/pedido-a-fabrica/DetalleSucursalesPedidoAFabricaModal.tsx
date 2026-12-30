@@ -13,7 +13,15 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import AppModal from "@/components/shared/AppModal";
-import { CELDA_NUMERO_CENTRO_CLASS } from "@/lib/ui-classes";
+import {
+  CELDA_NUMERO_CENTRO_CLASS,
+  BLOCK_TRUNCATE_CLASS,
+  CELDA_DATOS_MIN_W_0_CLASS,
+  MIN_W_0_ALIGN_MIDDLE_CLASS,
+  TABLA_BLOQUE_SECUNDARIO_HEAD_CENTER_CLASS,
+  TEXT_SM_MUTED_CLASS,
+} from "@/lib/ui-classes";
+
 import { cn } from "@/lib/utils";
 import { redondearCantidadUnDecimal } from "@/lib/cantidadUnDecimal";
 import { fmtCantidad, fmtCelda } from "@/lib/format";
@@ -122,7 +130,7 @@ export default function DetalleSucursalesPedidoAFabricaModal({
         }
       >
         {!producto || filas.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
+          <p className={TEXT_SM_MUTED_CLASS}>
             {esStock
               ? "No hay sucursales con depósito para mostrar."
               : "No hay sucursales de pedido para mostrar."}
@@ -136,10 +144,10 @@ export default function DetalleSucursalesPedidoAFabricaModal({
               </colgroup>
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
-                  <TableHead className="min-w-0 align-middle">
+                  <TableHead className={MIN_W_0_ALIGN_MIDDLE_CLASS}>
                     SUCURSALES
                   </TableHead>
-                  <TableHead className="text-center tabla-bloque-secundario-head-divider">
+                  <TableHead className={TABLA_BLOQUE_SECUNDARIO_HEAD_CENTER_CLASS}>
                     {esStock ? "UN. ACT." : "PROM. VTA POR DÍA"}
                   </TableHead>
                 </TableRow>
@@ -147,8 +155,8 @@ export default function DetalleSucursalesPedidoAFabricaModal({
               <TableBody>
                 {filas.map((f) => (
                   <TableRow key={f.id}>
-                    <TableCell className="celda-datos min-w-0">
-                      <span className="block truncate" title={f.nombre}>
+                    <TableCell className={CELDA_DATOS_MIN_W_0_CLASS}>
+                      <span className={BLOCK_TRUNCATE_CLASS} title={f.nombre}>
                         {f.nombre}
                       </span>
                     </TableCell>

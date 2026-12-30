@@ -50,11 +50,24 @@ import {
   formatIsoYmdDdMmYyArgentina,
 } from "@/lib/fechaArgentina";
 import {
+  CELDA_NUMERO_CLASS,
+  CELDA_TEXT_LEFT_CLASS,
+  CELDA_TEXT_LEFT_FONT_MEDIUM_CLASS,
+  CONTENEDOR_TABLA_PIE_FIJO_CARD_CLASS,
+  FILTROS_CONTENEDOR_TIENDA_CARD_CLASS,
+  FLEX_W_FULL_FLEX_WRAP_ITEMS_STRETCH_JUSTIFY_CENTER_GAP_2_CLASS,
+  FLEX_W_FULL_ITEMS_CENTER_GAP_2_CLASS,
+  FONT_SEMIBOLD_PRIMARY_CLASS,
+  FONT_SEMIBOLD_UPPER_CLASS,
+  GRID_COLS_4_GAP_2_CLASS,
   PIE_RESUMEN_ETIQUETA_CLASS,
   PIE_RESUMEN_VALOR_CLASS,
+  PIE_W_FULL_SHRINK_PX2_PY2_CLASS,
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  TEXT_XS_MUTED_CLASS,
+  W_FULL_MIN_W_0_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 
@@ -308,7 +321,7 @@ export default function TablaControlComprobantes({
 
   return (
     <div className="flex flex-1 min-h-0 flex-col gap-2 px-8 pb-4">
-      <FilterBar className="filtros-contenedor-tienda bg-card">
+      <FilterBar className={FILTROS_CONTENEDOR_TIENDA_CARD_CLASS}>
         <FilterRowSelection>
           <FilaFiltrosDesplegables>
             <FiltroIndividualContainer
@@ -422,14 +435,14 @@ export default function TablaControlComprobantes({
         </FilterRowSelection>
         <FilterRowDateRange>
           <FiltroIndividualContainer
-            className="w-full min-w-0"
+            className={W_FULL_MIN_W_0_CLASS}
             activo={Boolean(filtroFechaDesde || filtroFechaHasta)}
             onLimpiar={() => {
               setFiltroFechaDesde("");
               setFiltroFechaHasta("");
             }}
           >
-            <div className="flex w-full items-center gap-2">
+            <div className={FLEX_W_FULL_ITEMS_CENTER_GAP_2_CLASS}>
               <Button
                 type="button"
                 variant="outline"
@@ -446,7 +459,7 @@ export default function TablaControlComprobantes({
           </FiltroIndividualContainer>
         </FilterRowDateRange>
       </FilterBar>
-      <div className="contenedor-tabla-gestion contenedor-tabla-gestion--pie-fijo flex min-h-0 flex-1 flex-col overflow-hidden rounded-md border border-border bg-card">
+      <div className={CONTENEDOR_TABLA_PIE_FIJO_CARD_CLASS}>
         <div className="contenedor-tabla-gestion--pie-fijo-scroll flex-1 min-h-0 min-w-0 overflow-x-auto overflow-y-auto">
           <Table variant="compact" scrollX={false}>
             <TableHeader>
@@ -476,23 +489,23 @@ export default function TablaControlComprobantes({
                       <TableCell className="celda-datos celda-mono">
                         {fmtFechaComp(fila.fechaComp)}
                       </TableCell>
-                      <TableCell className="celda-datos text-left" title={fila.sucursalNombre}>
+                      <TableCell className={CELDA_TEXT_LEFT_CLASS} title={fila.sucursalNombre}>
                         {fila.sucursalNombre}
                       </TableCell>
                       <TableCell
-                        className="celda-datos text-left font-medium"
+                        className={CELDA_TEXT_LEFT_FONT_MEDIUM_CLASS}
                         title={fila.proveedorNombre}
                       >
                         {fila.proveedorPrefijo}
                       </TableCell>
                       <TableCell className="celda-datos celda-mono">{fila.comprobante}</TableCell>
-                      <TableCell className="celda-datos celda-numero">
+                      <TableCell className={CELDA_NUMERO_CLASS}>
                         {fmtMonto(fila.total)}
                       </TableCell>
                       <TableCell
                         className={cn(
                           "celda-datos celda-mono",
-                          plazoCustom && "font-semibold text-primary"
+                          plazoCustom && FONT_SEMIBOLD_PRIMARY_CLASS
                         )}
                         title={
                           plazoCustom
@@ -545,12 +558,12 @@ export default function TablaControlComprobantes({
           </Table>
         </div>
         <div
-          className={cn("pie-pagina", "w-full shrink-0 px-2 py-2")}
+          className={cn("pie-pagina", PIE_W_FULL_SHRINK_PX2_PY2_CLASS)}
           role="region"
           aria-label="Resumen de vencimientos del listado visible"
           aria-live="polite"
         >
-          <div className="flex w-full flex-wrap items-stretch justify-center gap-2">
+          <div className={FLEX_W_FULL_FLEX_WRAP_ITEMS_STRETCH_JUSTIFY_CENTER_GAP_2_CLASS}>
             <TarjetaResumenCompras etiqueta="TOTAL" valor={resumenVenc.total} />
             <TarjetaResumenCompras etiqueta="VENC. A 15 DÍAS" valor={resumenVenc.venc15} />
             <TarjetaResumenCompras etiqueta="VENC. A 30" valor={resumenVenc.venc30} />
@@ -642,7 +655,7 @@ export default function TablaControlComprobantes({
                 </Select>
               </div>
               {planEdit.modo === "custom" ? (
-                <div className="grid grid-cols-4 gap-2">
+                <div className={GRID_COLS_4_GAP_2_CLASS}>
                   {(
                     [
                       { key: "plazo1" as const, label: "1.º", required: true },
@@ -652,7 +665,7 @@ export default function TablaControlComprobantes({
                     ] as const
                   ).map((slot) => (
                     <div key={slot.key} className="space-y-1">
-                      <span className="text-xs text-muted-foreground">{slot.label}</span>
+                      <span className={TEXT_XS_MUTED_CLASS}>{slot.label}</span>
                       <Select
                         value={planEdit[slot.key] || "none"}
                         onValueChange={(v) =>
@@ -682,11 +695,11 @@ export default function TablaControlComprobantes({
               ) : null}
               <div className="space-y-2">
                 <p>
-                  <span className="font-semibold uppercase">Comprobante</span>{" "}
+                  <span className={FONT_SEMIBOLD_UPPER_CLASS}>Comprobante</span>{" "}
                   {fmtMonto(filaPlazoPago.total)}
                 </p>
                 <p>
-                  <span className="font-semibold uppercase">Plazo De Pago</span>{" "}
+                  <span className={FONT_SEMIBOLD_UPPER_CLASS}>Plazo De Pago</span>{" "}
                   {planPreviewSlash}
                 </p>
                 <ul className="space-y-1 tabular-nums">

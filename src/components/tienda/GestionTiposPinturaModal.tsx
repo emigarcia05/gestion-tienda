@@ -7,6 +7,9 @@ import AppModal from "@/components/shared/AppModal";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
+  FLEX_W_FULL_ITEMS_CENTER_JUSTIFY_END_GAP_2_CLASS,
+  H_FULL_MIN_H_0_OVERFLOW_Y_AUTO_NO_SCROLLBAR_CLASS,
+  MIN_H_0_FLEX_1_OVERFLOW_HIDDEN_ROUNDED_LG_BORDER_BG_CLASS,
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
@@ -161,7 +164,7 @@ export default function GestionTiposPinturaModal({
         padding="sm"
         scrollBody={false}
         actions={
-          <div className="flex w-full items-center justify-end gap-2">
+          <div className={FLEX_W_FULL_ITEMS_CENTER_JUSTIFY_END_GAP_2_CLASS}>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>
               Cancelar
             </Button>
@@ -171,8 +174,8 @@ export default function GestionTiposPinturaModal({
           </div>
         }
       >
-        <div className="min-h-0 flex-1 overflow-hidden rounded-lg border border-border bg-background">
-          <div className="h-full min-h-0 overflow-y-auto no-scrollbar">
+        <div className={MIN_H_0_FLEX_1_OVERFLOW_HIDDEN_ROUNDED_LG_BORDER_BG_CLASS}>
+          <div className={H_FULL_MIN_H_0_OVERFLOW_Y_AUTO_NO_SCROLLBAR_CLASS}>
             <Table variant="compact" scrollX={false}>
               <TableHeader>
                 <TableRow>

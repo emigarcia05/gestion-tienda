@@ -10,6 +10,7 @@ import {
 import { createPortal } from "react-dom";
 import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { MIN_W_0_FLEX_1_TEXT_LEFT_CLASS } from "@/lib/ui-classes";
 
 const CLOSE_DELAY_MS = 140;
 
@@ -185,7 +186,7 @@ export default function SidebarModulosRecuadro({
                         <span className="flex h-5 w-5 shrink-0 items-center justify-center">
                           {modulo.icon}
                         </span>
-                        <span className="min-w-0 flex-1 text-left">{modulo.label}</span>
+                        <span className={MIN_W_0_FLEX_1_TEXT_LEFT_CLASS}>{modulo.label}</span>
                       </button>
                     </li>
                   );

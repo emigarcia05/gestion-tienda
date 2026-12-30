@@ -19,6 +19,15 @@ import type { ItemPxCompetenciaTabla } from "@/lib/pxCompetencia";
 import type { CompetenciaParaCliente } from "@/services/competencia.service";
 import { PERMISOS, puede, type Rol } from "@/lib/permisos";
 
+import {
+  FLEX_H_FULL_MIN_H_0_COL_GAP_05_CLASS,
+  BTN_PRIMARIO_GESTION_GAP_2_SHRINK_0_CLASS,
+  CONTENEDOR_TABLA_NO_SCROLL_X_MIN_H_0_FLEX_1_CLASS,
+  FLEX_WRAP_ITEMS_CENTER_JUSTIFY_END_GAP_2_CLASS,
+  AREA_PAGE_SHELL_GRIS_CLASS,
+  FLEX_SHRINK_0_JUSTIFY_END_PT_2_CLASS,
+} from "@/lib/ui-classes";
+
 const BASE_PATH = GP_ROUTES.analisisPrecios.pxCompetencia;
 
 interface Props {
@@ -58,11 +67,11 @@ export default function PxCompetenciaPageClient({
   const puedeGestionarCompetidores = puede(rol, PERMISOS.competenciaPrecios.editar);
 
   const headerActions = puedeGestionarCompetidores ? (
-    <div className="flex flex-wrap items-center justify-end gap-2">
+    <div className={FLEX_WRAP_ITEMS_CENTER_JUSTIFY_END_GAP_2_CLASS}>
       <Button
         type="button"
         variant="default"
-        className="btn-primario-gestion gap-2 shrink-0"
+        className={BTN_PRIMARIO_GESTION_GAP_2_SHRINK_0_CLASS}
         onClick={() => setAgregarProductoOpen(true)}
       >
         <Plus className="h-4 w-4 shrink-0" aria-hidden />
@@ -71,7 +80,7 @@ export default function PxCompetenciaPageClient({
       <Button
         type="button"
         variant="default"
-        className="btn-primario-gestion gap-2 shrink-0"
+        className={BTN_PRIMARIO_GESTION_GAP_2_SHRINK_0_CLASS}
         onClick={() => setGestionCompetidoresOpen(true)}
       >
         <Users className="h-4 w-4 shrink-0" aria-hidden />
@@ -80,7 +89,7 @@ export default function PxCompetenciaPageClient({
       <Button
         type="button"
         variant="default"
-        className="btn-primario-gestion gap-2 shrink-0"
+        className={BTN_PRIMARIO_GESTION_GAP_2_SHRINK_0_CLASS}
         onClick={() => setSyncCompetenciaOpen(true)}
       >
         <RefreshCw className="h-4 w-4 shrink-0" aria-hidden />
@@ -104,14 +113,14 @@ export default function PxCompetenciaPageClient({
   );
 
   return (
-    <div className="area-page-shell bg-gris">
+    <div className={AREA_PAGE_SHELL_GRIS_CLASS}>
       <ClassicFilteredTableLayout
         title="Px Competencia"
         filters={filters}
         actions={headerActions}
       >
-        <div className="flex flex-col h-full min-h-0 gap-0.5">
-          <div className="contenedor-tabla-gestion no-scroll-x flex-1 min-h-0">
+        <div className={FLEX_H_FULL_MIN_H_0_COL_GAP_05_CLASS}>
+          <div className={CONTENEDOR_TABLA_NO_SCROLL_X_MIN_H_0_FLEX_1_CLASS}>
             <TablaPxCompetencia
               items={items}
               competencias={competencias}
@@ -120,7 +129,7 @@ export default function PxCompetenciaPageClient({
             />
           </div>
           {totalPaginas > 1 && (
-            <div className="flex justify-end pt-2 shrink-0">
+            <div className={FLEX_SHRINK_0_JUSTIFY_END_PT_2_CLASS}>
               <PaginacionTabla
                 basePath={BASE_PATH}
                 params={{ q, rubro, marca, filtroPxPromedio }}

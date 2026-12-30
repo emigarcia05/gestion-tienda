@@ -5,6 +5,10 @@ import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
 import type { NotificacionDto } from "@/services/notificaciones.service";
 
+import {
+  FLEX_COL_GAP_1_TEXT_CENTER_CLASS,
+} from "@/lib/ui-classes";
+
 type Props = {
   notificacion: NotificacionDto;
   onResolver: () => void;
@@ -42,7 +46,7 @@ export default function NotificacionUrgenteCartel({
         aria-labelledby="notificacion-urgente-titulo"
         className="flex w-full max-w-md flex-col gap-4 rounded-lg border bg-background p-6 text-foreground shadow-lg"
       >
-        <div className="flex flex-col gap-1 text-center">
+        <div className={FLEX_COL_GAP_1_TEXT_CENTER_CLASS}>
           <p className="text-sm font-semibold uppercase tracking-wide text-destructive">
             {notificacion.prioridad === "urgente" ? "Urgente" : "Importante"}
           </p>

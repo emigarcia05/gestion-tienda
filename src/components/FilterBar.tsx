@@ -1,6 +1,10 @@
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import {
+  FLEX_WRAP_ITEMS_CENTER_GAP_3_CLASS,
+  MIN_W_0_FLEX_1_CLASS,
+} from "@/lib/ui-classes";
 
 /**
  * FILTROS — Estilo madre reutilizable.
@@ -32,7 +36,7 @@ export default function FilterBar({
 /** Fila 1 (Selección): solo menús desplegables (Select). items-center + gap-3 para alineación con inputs. */
 export function FilterRowSelection({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={cn("flex flex-wrap items-center gap-3", className)}>
+    <div className={cn(FLEX_WRAP_ITEMS_CENTER_GAP_3_CLASS, className)}>
       {children}
     </div>
   );
@@ -133,7 +137,7 @@ export const INPUT_FILTER_CLASS = "input-filtro-unificado";
  * Wrapper para cada Select de filtros. Con flex-1 min-w-0, hasta 5 desplegables
  * entran en una fila repartiendo el ancho por igual. Heredable.
  */
-export const FILTER_SELECT_WRAPPER_CLASS = "min-w-0 flex-1";
+export const FILTER_SELECT_WRAPPER_CLASS = MIN_W_0_FLEX_1_CLASS;
 
 /** Misma clase global que INPUT_FILTER_CLASS: un solo estilo para input y trigger. */
 export const SELECT_TRIGGER_FILTER_CLASS = "input-filtro-unificado";

@@ -6,6 +6,10 @@ import { Dialog } from "@/components/ui/dialog";
 import AppModal from "@/components/shared/AppModal";
 import { Button } from "@/components/ui/button";
 import { eliminarMktPublicacionAction } from "@/actions/mktPublicaciones";
+import {
+  MODAL_FOOTER_ACTIONS_CLASS,
+  TEXT_SM_FOREGROUND_CLASS,
+} from "@/lib/ui-classes";
 
 interface Props {
   open: boolean;
@@ -53,7 +57,7 @@ export default function EliminarMktPublicacionModal({
         title="Eliminar Publicación"
         size="sm"
         actions={
-          <div className="flex w-full justify-end gap-2">
+          <div className={MODAL_FOOTER_ACTIONS_CLASS}>
             <Button type="button" variant="outline" disabled={pending} onClick={() => onOpenChange(false)}>
               Cancelar
             </Button>
@@ -68,7 +72,7 @@ export default function EliminarMktPublicacionModal({
           </div>
         }
       >
-        <p className="text-sm text-foreground">
+        <p className={TEXT_SM_FOREGROUND_CLASS}>
           ¿Confirmás eliminar{label ? ` “${label.slice(0, 80)}${label.length > 80 ? "…" : ""}”` : " esta publicación"}?
         </p>
       </AppModal>

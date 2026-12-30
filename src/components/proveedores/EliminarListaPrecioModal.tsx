@@ -8,6 +8,12 @@ import { Button } from "@/components/ui/button";
 import { eliminarListaPrecioAction } from "@/actions/listaPrecios";
 import type { FilaListaPrecioParaCliente } from "@/services/listaPrecios.service";
 
+import {
+  FONT_MEDIUM_FOREGROUND_CLASS,
+  MODAL_FOOTER_ACTIONS_CLASS,
+  TEXT_SM_MUTED_CLASS,
+} from "@/lib/ui-classes";
+
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -50,7 +56,7 @@ export default function EliminarListaPrecioModal({ open, onOpenChange, fila, onS
         size="sm"
         className="max-w-md"
         actions={
-          <div className="flex w-full justify-end gap-2">
+          <div className={MODAL_FOOTER_ACTIONS_CLASS}>
             <Button
               type="button"
               variant="outline"
@@ -65,9 +71,9 @@ export default function EliminarListaPrecioModal({ open, onOpenChange, fila, onS
           </div>
         }
       >
-        <p className="text-sm text-muted-foreground">
+        <p className={TEXT_SM_MUTED_CLASS}>
           ¿Confirmás eliminar{" "}
-          <span className="font-medium text-foreground">{descripcion}</span>
+          <span className={FONT_MEDIUM_FOREGROUND_CLASS}>{descripcion}</span>
           {fila?.codExt ? (
             <>
               {" "}

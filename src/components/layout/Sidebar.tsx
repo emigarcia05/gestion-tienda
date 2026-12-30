@@ -47,6 +47,11 @@ import { FACTURA_CREAR_QUERY_CLASE, FACTURACION_ROUTES } from "@/lib/facturacion
 import AdministracionAccordionNav from "@/components/layout/AdministracionAccordionNav";
 import { FIN_PILLARS } from "@/lib/administracionNav";
 import SidebarModulosRecuadro from "@/components/layout/SidebarModulosRecuadro";
+import {
+  FLEX_JUSTIFY_CENTER_CLASS,
+  MIN_W_0_TRUNCATE_CLASS,
+  SIDEBAR_NAV_SCROLL_COL_CLASS,
+} from "@/lib/ui-classes";
 
 const iconClass = "h-5 w-5 shrink-0";
 
@@ -347,7 +352,7 @@ export default function Sidebar({ rol, usuario }: { rol: Rol; usuario: UsuarioSe
             aria-current={active ? "page" : undefined}
           >
             {sub.icon}
-            <span className="min-w-0 truncate">{sub.label}</span>
+            <span className={MIN_W_0_TRUNCATE_CLASS}>{sub.label}</span>
           </Link>
         </div>
       );
@@ -386,7 +391,7 @@ export default function Sidebar({ rol, usuario }: { rol: Rol; usuario: UsuarioSe
               onSelect={onSelectModule}
             />
             <nav
-              className="sidebar-nav-scroll flex min-h-0 flex-1 flex-col gap-0.5"
+              className={SIDEBAR_NAV_SCROLL_COL_CLASS}
               aria-label="Submódulos"
             >
               {selectedModule && !selectedModule.href ? (
@@ -398,7 +403,7 @@ export default function Sidebar({ rol, usuario }: { rol: Rol; usuario: UsuarioSe
           </>
         ) : (
           <nav
-            className="sidebar-nav-scroll flex min-h-0 flex-1 flex-col gap-0.5"
+            className={SIDEBAR_NAV_SCROLL_COL_CLASS}
             aria-label="Navegación principal"
           >
             {navVacio}
@@ -407,7 +412,7 @@ export default function Sidebar({ rol, usuario }: { rol: Rol; usuario: UsuarioSe
       </div>
       <div className="mt-auto flex flex-col gap-2 px-4 pb-3">
         <ImportStatusIndicator pollEnabled={rol === "editor"} />
-        <div className="flex justify-center" aria-hidden>
+        <div className={FLEX_JUSTIFY_CENTER_CLASS} aria-hidden>
           <div className="h-px w-[80%] shrink-0 bg-sidebar-foreground/85" />
         </div>
         <div

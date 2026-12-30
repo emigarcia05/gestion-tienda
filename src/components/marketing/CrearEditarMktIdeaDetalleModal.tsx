@@ -12,7 +12,13 @@ import {
   editarMktIdeaDetalleAction,
 } from "@/actions/mktPublicacionesIdeas";
 import type { MktIdeaDetalleItem } from "@/lib/mktPublicacionesIdeas";
-import { TEXTAREA_CAMPO_CLASS } from "@/lib/ui-classes";
+import {
+  TEXTAREA_CAMPO_CLASS,
+  FLEX_COL_GAP_1_CLASS,
+  FLEX_COL_GAP_4_CLASS,
+  MODAL_FOOTER_ACTIONS_CLASS,
+  TEXT_SM_FONT_MEDIUM_FOREGROUND_CLASS,
+} from "@/lib/ui-classes";
 
 interface Props {
   open: boolean;
@@ -99,7 +105,7 @@ export default function CrearEditarMktIdeaDetalleModal({
         scrollBody
         hideBodyScrollbars
         actions={
-          <div className="flex w-full justify-end gap-2">
+          <div className={MODAL_FOOTER_ACTIONS_CLASS}>
             <Button type="button" variant="outline" disabled={saving} onClick={() => onOpenChange(false)}>
               Cancelar
             </Button>
@@ -113,11 +119,11 @@ export default function CrearEditarMktIdeaDetalleModal({
           </div>
         }
       >
-        <div className="flex flex-col gap-4">
+        <div className={FLEX_COL_GAP_4_CLASS}>
           {seccionNombre ? (
-            <div className="flex flex-col gap-1">
+            <div className={FLEX_COL_GAP_1_CLASS}>
               <ModalMicroLabel>Sección</ModalMicroLabel>
-              <p className="text-sm font-medium text-foreground">{seccionNombre}</p>
+              <p className={TEXT_SM_FONT_MEDIUM_FOREGROUND_CLASS}>{seccionNombre}</p>
             </div>
           ) : null}
           <Input

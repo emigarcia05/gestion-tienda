@@ -22,6 +22,7 @@ import {
   type ProdIaDisenoPrompVarItem,
 } from "@/lib/asistenteIa";
 import type { ActionResult } from "@/lib/types";
+import { TEXT_SM_MUTED_CLASS, FLEX_COL_GAP_3_CLASS, TEXT_XS_MUTED_CLASS, MIN_W_0_FLEX_1_CLASS, TEXT_SM_FONT_SEMIBOLD_CLASS } from "@/lib/ui-classes";
 
 interface Props {
   open: boolean;
@@ -192,31 +193,31 @@ export default function GestionarProdIaDisenoPrompVarsModal({
           </>
         }
       >
-        <div className="flex flex-col gap-3">
-          <p className="text-sm text-muted-foreground">
+        <div className={FLEX_COL_GAP_3_CLASS}>
+          <p className={TEXT_SM_MUTED_CLASS}>
             Fuentes que la app puede inyectar en este módulo. Asigná el nombre
             de variable en MAYÚSCULA (se inserta como{" "}
             <span className="font-mono text-foreground">{"{{NOMBRE}}"}</span>).
           </p>
           {loading ? (
-            <p className="text-sm text-muted-foreground">Cargando...</p>
+            <p className={TEXT_SM_MUTED_CLASS}>Cargando...</p>
           ) : filas.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
+            <p className={TEXT_SM_MUTED_CLASS}>
               Este submódulo no tiene fuentes de variable configuradas.
             </p>
           ) : (
-            <ul className="flex flex-col gap-3">
+            <ul className={FLEX_COL_GAP_3_CLASS}>
               {filas.map((fila) => (
                 <li
                   key={fila.fuente}
                   className="rounded-lg border border-border bg-muted/30 p-3"
                 >
                   <div className="flex items-end gap-3">
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-semibold text-foreground">
+                    <div className={MIN_W_0_FLEX_1_CLASS}>
+                      <p className={TEXT_SM_FONT_SEMIBOLD_CLASS}>
                         {fila.etiqueta}
                       </p>
-                      <p className="text-xs text-muted-foreground">
+                      <p className={TEXT_XS_MUTED_CLASS}>
                         {fila.descripcion}
                       </p>
                       <p className="mt-1 font-mono text-xs text-muted-foreground">

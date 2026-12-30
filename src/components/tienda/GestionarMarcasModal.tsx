@@ -25,8 +25,28 @@ import type { LineaMarcaCatalogoItem, MarcaCatalogoItem } from "@/lib/listaProdu
 import type { ActionResult } from "@/lib/types";
 import { describirFormatoCod, parsearFormatoCod } from "@/lib/tintometricoFormatoCod";
 import {
+  FLEX_COL_GAP_15_BORDER_T_PX_3_PY_2_PL_12_CLASS,
+  FLEX_COL_GAP_1_CLASS,
+  FLEX_COL_GAP_4_CLASS,
+  FLEX_ITEMS_CENTER_GAP_2_CLASS,
+  FLEX_ITEMS_CENTER_GAP_2_PX_3_PY_2_CLASS,
+  FLEX_SHRINK_0_ITEMS_CENTER_GAP_15_CLASS,
+  FONT_SEMIBOLD_FOREGROUND_CLASS,
+  GESTIONAR_LIST_UL_55VH_CLASS,
+  H_7_W_7_SHRINK_0_TEXT_PRIMARY_CLASS,
   LIST_ROW_ICON_BTN_CLASS,
+  MIN_H_12REM_CLASS,
+  MIN_W_0_FLEX_1_TRUNCATE_FONT_MEDIUM_FOREGROUND_CLASS,
+  MIN_W_0_FLEX_1_TRUNCATE_SM_FOREGROUND_CLASS,
+  ML_2_FLEX_SHRINK_0_ITEMS_CENTER_GAP_15_CLASS,
+  ML_2_TEXT_XS_FONT_NORMAL_MUTED_CLASS,
+  MODAL_FOOTER_ACTIONS_CLASS,
+  MT_1_W_FIT_GAP_15_CLASS,
+  ROUNDED_MD_BORDER_BORDER_BG_CARD_CLASS,
   SUB_ROW_ICON_BTN_CLASS,
+  TEXT_SM_FOREGROUND_CLASS,
+  TEXT_SM_MUTED_CLASS,
+  TEXT_XS_MUTED_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 
@@ -293,7 +313,7 @@ export default function GestionarMarcasModal({
             </Button>
           }
         >
-          <div className="flex flex-col gap-4">
+          <div className={FLEX_COL_GAP_4_CLASS}>
             <GestionarListaBusquedaBar
               value={busqueda}
               onValueChange={setBusqueda}
@@ -305,40 +325,40 @@ export default function GestionarMarcasModal({
               onAgregar={() => abrirFormMarca(null)}
             />
 
-            <div className="min-h-[12rem]">
+            <div className={MIN_H_12REM_CLASS}>
               {loading && items.length === 0 ? (
-                <p className="text-sm text-muted-foreground">Cargando...</p>
+                <p className={TEXT_SM_MUTED_CLASS}>Cargando...</p>
               ) : listaFiltrada.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
+                <p className={TEXT_SM_MUTED_CLASS}>
                   {items.length === 0 ? "No hay marcas." : "Ninguna marca coincide con la búsqueda."}
                 </p>
               ) : (
-                <ul className="flex max-h-[55vh] flex-col gap-2 overflow-y-auto pr-1">
+                <ul className={GESTIONAR_LIST_UL_55VH_CLASS}>
                   {listaFiltrada.map((marca) => {
                     const expandido = Boolean(q) || expandidos.has(marca.id);
                     const Chevron = expandido ? ChevronDown : ChevronRight;
                     return (
-                      <li key={marca.id} className="rounded-md border border-border bg-card">
-                        <div className="flex items-center gap-2 px-3 py-2">
+                      <li key={marca.id} className={ROUNDED_MD_BORDER_BORDER_BG_CARD_CLASS}>
+                        <div className={FLEX_ITEMS_CENTER_GAP_2_PX_3_PY_2_CLASS}>
                           <Button
                             type="button"
                             variant="ghost"
                             size="icon"
-                            className="h-7 w-7 shrink-0 text-primary"
+                            className={H_7_W_7_SHRINK_0_TEXT_PRIMARY_CLASS}
                             aria-label={expandido ? `Contraer ${marca.nombre}` : `Ver líneas de ${marca.nombre}`}
                             aria-expanded={expandido}
                             onClick={() => alternarExpandido(marca.id)}
                           >
                             <Chevron className="h-4 w-4" />
                           </Button>
-                          <p className="min-w-0 flex-1 truncate font-medium text-foreground">
+                          <p className={MIN_W_0_FLEX_1_TRUNCATE_FONT_MEDIUM_FOREGROUND_CLASS}>
                             {marca.nombre}
-                            <span className="ml-2 text-xs font-normal text-muted-foreground">
+                            <span className={ML_2_TEXT_XS_FONT_NORMAL_MUTED_CLASS}>
                               {marca.lineas.length} LINEA(S)
                             </span>
                           </p>
                           {esEditor ? (
-                            <div className="ml-2 flex shrink-0 items-center gap-1.5">
+                            <div className={ML_2_FLEX_SHRINK_0_ITEMS_CENTER_GAP_15_CLASS}>
                               <Button
                                 type="button"
                                 variant="ghost"
@@ -372,15 +392,15 @@ export default function GestionarMarcasModal({
                           ) : null}
                         </div>
                         {expandido ? (
-                          <div className="flex flex-col gap-1.5 border-t border-border px-3 py-2 pl-12">
+                          <div className={FLEX_COL_GAP_15_BORDER_T_PX_3_PY_2_PL_12_CLASS}>
                             {marca.lineas.length === 0 ? (
-                              <p className="text-xs text-muted-foreground">SIN LINEAS.</p>
+                              <p className={TEXT_XS_MUTED_CLASS}>SIN LINEAS.</p>
                             ) : (
                               marca.lineas.map((linea) => (
-                                <div key={linea.id} className="flex items-center gap-2">
-                                  <p className="min-w-0 flex-1 truncate text-sm text-foreground">{linea.nombre}</p>
+                                <div key={linea.id} className={FLEX_ITEMS_CENTER_GAP_2_CLASS}>
+                                  <p className={MIN_W_0_FLEX_1_TRUNCATE_SM_FOREGROUND_CLASS}>{linea.nombre}</p>
                                   {esEditor ? (
-                                    <div className="flex shrink-0 items-center gap-1.5">
+                                    <div className={FLEX_SHRINK_0_ITEMS_CENTER_GAP_15_CLASS}>
                                       <Button
                                         type="button"
                                         variant="ghost"
@@ -420,7 +440,7 @@ export default function GestionarMarcasModal({
                                 type="button"
                                 variant="outline"
                                 size="sm"
-                                className="mt-1 w-fit gap-1.5"
+                                className={MT_1_W_FIT_GAP_15_CLASS}
                                 disabled={pending}
                                 onClick={() => abrirFormLinea(marca, null)}
                               >
@@ -452,7 +472,7 @@ export default function GestionarMarcasModal({
           title={tituloForm}
           size={form?.tipo === "marca" ? "md" : "sm"}
           actions={
-            <div className="flex w-full justify-end gap-2">
+            <div className={MODAL_FOOTER_ACTIONS_CLASS}>
               <Button
                 type="button"
                 variant="outline"
@@ -475,12 +495,12 @@ export default function GestionarMarcasModal({
           }
         >
           {form?.tipo === "linea" ? (
-            <div className="flex flex-col gap-4">
-              <div className="flex flex-col gap-1">
+            <div className={FLEX_COL_GAP_4_CLASS}>
+              <div className={FLEX_COL_GAP_1_CLASS}>
                 <ModalMicroLabel>MARCA</ModalMicroLabel>
-                <p className="text-sm text-foreground">{form.marcaNombre}</p>
+                <p className={TEXT_SM_FOREGROUND_CLASS}>{form.marcaNombre}</p>
               </div>
-              <div className="flex flex-col gap-1">
+              <div className={FLEX_COL_GAP_1_CLASS}>
                 <ModalMicroLabel>NOMBRE</ModalMicroLabel>
                 <Input
                   value={form.nombre}
@@ -505,8 +525,8 @@ export default function GestionarMarcasModal({
               </div>
             </div>
           ) : (
-            <div className="flex flex-col gap-4">
-              <div className="flex flex-col gap-1">
+            <div className={FLEX_COL_GAP_4_CLASS}>
+              <div className={FLEX_COL_GAP_1_CLASS}>
                 <ModalMicroLabel>NOMBRE</ModalMicroLabel>
                 <Input
                   value={form?.tipo === "marca" ? form.nombre : ""}
@@ -526,7 +546,7 @@ export default function GestionarMarcasModal({
                 }
                 disabled={pending}
               />
-              <div className="flex flex-col gap-1">
+              <div className={FLEX_COL_GAP_1_CLASS}>
                 <ModalMicroLabel>FORMATO TINTOMÉTRICO</ModalMicroLabel>
                 <Input
                   value={form?.tipo === "marca" ? form.formato : ""}
@@ -546,7 +566,7 @@ export default function GestionarMarcasModal({
                 </p>
               </div>
               {form?.tipo === "marca" && form.id && form.productos > 0 ? (
-                <p className="text-xs text-muted-foreground">
+                <p className={TEXT_XS_MUTED_CLASS}>
                   Al renombrar también se actualiza la lista de precios de proveedores.
                 </p>
               ) : null}
@@ -560,7 +580,7 @@ export default function GestionarMarcasModal({
           title={borrarTarget?.tipo === "linea" ? "ELIMINAR LINEA" : "ELIMINAR MARCA"}
           size="sm"
           actions={
-            <div className="flex w-full justify-end gap-2">
+            <div className={MODAL_FOOTER_ACTIONS_CLASS}>
               <Button type="button" variant="outline" disabled={borrando} onClick={() => setBorrarTarget(null)}>
                 Cancelar
               </Button>
@@ -570,9 +590,9 @@ export default function GestionarMarcasModal({
             </div>
           }
         >
-          <p className="text-sm text-muted-foreground">
+          <p className={TEXT_SM_MUTED_CLASS}>
             {borrarTarget?.tipo === "linea" ? "¿Eliminar la línea " : "¿Eliminar la marca "}
-            <span className="font-semibold text-foreground">{borrarTarget?.nombre}</span>?
+            <span className={FONT_SEMIBOLD_FOREGROUND_CLASS}>{borrarTarget?.nombre}</span>?
             {borrarTarget && borrarTarget.productos > 0
               ? ` Tiene ${borrarTarget.productos} producto(s): no se podrá eliminar.`
               : " Esta acción no se puede deshacer."}

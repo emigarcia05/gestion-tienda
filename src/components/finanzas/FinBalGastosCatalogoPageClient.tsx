@@ -9,6 +9,15 @@ import { cn } from "@/lib/utils";
 import {
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  BTN_H10_PX4_CLASS,
+  BTN_H7_W7_P1_CLASS,
+  FLEX_H_FULL_MIN_H_0_COL_CLASS,
+  FLEX_ITEMS_CENTER_JUSTIFY_CENTER_CLASS,
+  FLEX_MIN_H_0_FLEX_1_COL_CLASS,
+  H_10_PL_9_CLASS,
+  MIN_H_0_FLEX_1_OVERFLOW_Y_AUTO_CLASS,
+  TRUNCATE_FONT_MEDIUM_FOREGROUND_CLASS,
+  TRUNCATE_TEXT_11_MUTED_CLASS,
 } from "@/lib/ui-classes";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -326,7 +335,7 @@ export default function FinBalGastosCatalogoPageClient({
           <Button
             type="button"
             variant="outline"
-            className="h-10 px-4"
+            className={BTN_H10_PX4_CLASS}
             onClick={() => setProveedoresModalOpen(true)}
           >
             Proveedores
@@ -587,14 +596,14 @@ export default function FinBalGastosCatalogoPageClient({
             {!gastoSeleccionado ? (
               <CatalogoFinderEmpty mensaje="Seleccioná un gasto para ver indicadores." />
             ) : (
-              <div className="flex h-full min-h-0 flex-col">
+              <div className={FLEX_H_FULL_MIN_H_0_COL_CLASS}>
                 <section className="flex min-h-0 flex-1 flex-col border-b border-border">
                   <header className="shrink-0 border-b border-border bg-muted/60 px-3 py-2">
                     <h3 className="text-center text-[11px] font-semibold uppercase tracking-wide text-foreground">
                       SUCURSALES
                     </h3>
                   </header>
-                  <div className="min-h-0 flex-1 overflow-y-auto">
+                  <div className={MIN_H_0_FLEX_1_OVERFLOW_Y_AUTO_CLASS}>
                     {sucursalesIndicador.map((s) => {
                       const activa = sucursalIdsConGastoActivo.has(s.id);
                       return (
@@ -602,7 +611,7 @@ export default function FinBalGastosCatalogoPageClient({
                           key={s.id}
                           className="grid grid-cols-[10%_90%] items-center border-b px-3 py-2 text-[11px] text-foreground"
                         >
-                          <div className="flex items-center justify-center">
+                          <div className={FLEX_ITEMS_CENTER_JUSTIFY_CENTER_CLASS}>
                             {activa ? <Check className="h-4 w-4 shrink-0 text-primary" aria-hidden /> : null}
                           </div>
                           <span className="truncate text-left">{s.nombre}</span>
@@ -611,13 +620,13 @@ export default function FinBalGastosCatalogoPageClient({
                     })}
                   </div>
                 </section>
-                <section className="flex min-h-0 flex-1 flex-col">
+                <section className={FLEX_MIN_H_0_FLEX_1_COL_CLASS}>
                   <header className="shrink-0 border-b border-border bg-muted/60 px-3 py-2">
                     <h3 className="text-center text-[11px] font-semibold uppercase tracking-wide text-foreground">
                       PROVEEDORES
                     </h3>
                   </header>
-                  <div className="min-h-0 flex-1 overflow-y-auto">
+                  <div className={MIN_H_0_FLEX_1_OVERFLOW_Y_AUTO_CLASS}>
                     {proveedoresConGastoActivo.length === 0 ? (
                       <CatalogoFinderEmpty mensaje="Sin proveedores activos." />
                     ) : (
@@ -744,7 +753,7 @@ export default function FinBalGastosCatalogoPageClient({
               </>
             }
           >
-            <div className="flex h-full min-h-0 flex-col">
+            <div className={FLEX_H_FULL_MIN_H_0_COL_CLASS}>
               <div className="border-b border-border p-3">
                 <label className="relative block" aria-label="Buscar proveedor por nombre">
                   <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -752,11 +761,11 @@ export default function FinBalGastosCatalogoPageClient({
                     value={qProveedor}
                     onChange={(e) => setQProveedor(e.target.value)}
                     placeholder="BUSCAR PROVEEDOR..."
-                    className="h-10 pl-9"
+                    className={H_10_PL_9_CLASS}
                   />
                 </label>
               </div>
-              <div className="min-h-0 flex-1 overflow-y-auto">
+              <div className={MIN_H_0_FLEX_1_OVERFLOW_Y_AUTO_CLASS}>
                 {proveedoresFiltrados.length === 0 ? (
                   <CatalogoFinderEmpty mensaje="No hay proveedores para el criterio ingresado." />
                 ) : (
@@ -779,15 +788,15 @@ export default function FinBalGastosCatalogoPageClient({
                       }}
                     >
                       <div className="min-w-0">
-                        <p className="truncate font-medium text-foreground">{p.nombre}</p>
-                        <p className="truncate text-[11px] text-muted-foreground">{p.prefijo || ""}</p>
+                        <p className={TRUNCATE_FONT_MEDIUM_FOREGROUND_CLASS}>{p.nombre}</p>
+                        <p className={TRUNCATE_TEXT_11_MUTED_CLASS}>{p.prefijo || ""}</p>
                       </div>
                       {esEditor ? (
                         <Button
                           type="button"
                           variant="ghost"
                           size="icon"
-                          className={cn(TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS, "!h-7 !w-7 !p-1")}
+                          className={cn(TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS, BTN_H7_W7_P1_CLASS)}
                           title="Editar"
                           aria-label={`Editar ${p.nombre}`}
                           onClick={(e) => {

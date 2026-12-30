@@ -64,9 +64,14 @@ import {
 import { fmtCelda } from "@/lib/format";
 import { useFiltrosConBusqueda } from "@/lib/hooks/useFiltrosConBusqueda";
 import {
+  BTN_W_FULL_JUSTIFY_START_CLASS,
+  FLEX_ITEMS_CENTER_GAP_3_CLASS,
+  FLEX_W_FULL_ITEMS_CENTER_JUSTIFY_CENTER_CLASS,
+  MODAL_FOOTER_ACTIONS_CLASS,
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  TEXT_SM_FOREGROUND_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 
@@ -88,7 +93,7 @@ function CeldaTilte({
 }) {
   return (
     <TableCell className="celda-datos text-center">
-      <div className="flex w-full items-center justify-center">
+      <div className={FLEX_W_FULL_ITEMS_CENTER_JUSTIFY_CENTER_CLASS}>
         <span
           className="tabla-check-toggle"
           aria-label={activo ? ariaLabelSi : ariaLabelNo}
@@ -250,14 +255,14 @@ export default function EnviosPageClient({ envios, clientes, direcciones, sucurs
               type="button"
               icon={<Plus />}
               label="Nuevo Envío"
-              className="w-full justify-start"
+              className={BTN_W_FULL_JUSTIFY_START_CLASS}
               onClick={() => setModalWizard({ open: true, item: null })}
             />
             <ToolbarActionButton
               type="button"
               icon={<Share2 />}
               label="COMPARTIR MÓDULO CONDUCTOR"
-              className="w-full justify-start"
+              className={BTN_W_FULL_JUSTIFY_START_CLASS}
               loading={compartiendo}
               onClick={() => void compartirModuloConductor()}
             />
@@ -324,7 +329,7 @@ export default function EnviosPageClient({ envios, clientes, direcciones, sucurs
                 </Select>
               </FiltroIndividualContainer>
             </FilaFiltrosDesplegables>
-            <div className="flex items-center gap-3">
+            <div className={FLEX_ITEMS_CENTER_GAP_3_CLASS}>
               <FilterRowSearch className="flex-1">
                 <FiltroBusquedaInput
                   id="filtro-envios-busqueda"
@@ -500,7 +505,7 @@ export default function EnviosPageClient({ envios, clientes, direcciones, sucurs
           title="Eliminar Envío"
           size="sm"
           actions={
-            <div className="flex w-full justify-end gap-2">
+            <div className={MODAL_FOOTER_ACTIONS_CLASS}>
               <Button
                 type="button"
                 variant="outline"
@@ -515,7 +520,7 @@ export default function EnviosPageClient({ envios, clientes, direcciones, sucurs
             </div>
           }
         >
-          <p className="text-sm text-foreground">
+          <p className={TEXT_SM_FOREGROUND_CLASS}>
             ¿Eliminar el envío a {modalEliminar.open ? modalEliminar.label : ""}?
           </p>
         </AppModal>

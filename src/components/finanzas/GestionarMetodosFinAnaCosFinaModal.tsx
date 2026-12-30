@@ -21,6 +21,13 @@ import { useIgnorarCierrePadreGestionar } from "@/lib/hooks/useIgnorarCierrePadr
 import {
   GESTIONAR_LIST_ROW_CLASS,
   GESTIONAR_LIST_UL_CLASS,
+  FLEX_COL_GAP_1_CLASS,
+  FLEX_COL_GAP_4_CLASS,
+  FONT_SEMIBOLD_FOREGROUND_CLASS,
+  GESTIONAR_FILA_TEXTO_CLASS,
+  MIN_H_12REM_CLASS,
+  MODAL_FOOTER_ACTIONS_CLASS,
+  TEXT_SM_MUTED_CLASS,
 } from "@/lib/ui-classes";
 
 interface Props {
@@ -169,7 +176,7 @@ export default function GestionarMetodosFinAnaCosFinaModal({
             </Button>
           }
         >
-          <div className="flex flex-col gap-4">
+          <div className={FLEX_COL_GAP_4_CLASS}>
             <GestionarListaBusquedaBar
               value={busqueda}
               onValueChange={setBusqueda}
@@ -180,15 +187,15 @@ export default function GestionarMetodosFinAnaCosFinaModal({
               addDisabled={bloqueado}
               onAgregar={abrirCrear}
             />
-            <div className="min-h-[12rem]">
+            <div className={MIN_H_12REM_CLASS}>
               {loading ? (
-                <p className="text-sm text-muted-foreground">Cargando...</p>
+                <p className={TEXT_SM_MUTED_CLASS}>Cargando...</p>
               ) : items.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
+                <p className={TEXT_SM_MUTED_CLASS}>
                   No hay métodos. Usá el botón + para agregar el primero.
                 </p>
               ) : listaFiltrada.length === 0 ? (
-                <p className="text-sm text-muted-foreground">Ningún método coincide con la búsqueda.</p>
+                <p className={TEXT_SM_MUTED_CLASS}>Ningún método coincide con la búsqueda.</p>
               ) : (
                 <ul className={GESTIONAR_LIST_UL_CLASS}>
                   {listaFiltrada.map((item) => (
@@ -196,7 +203,7 @@ export default function GestionarMetodosFinAnaCosFinaModal({
                       key={item.id}
                       className={GESTIONAR_LIST_ROW_CLASS}
                     >
-                      <p className="min-w-0 flex-1 truncate text-left font-medium text-foreground">
+                      <p className={GESTIONAR_FILA_TEXTO_CLASS}>
                         {item.nombre}
                       </p>
                       {esEditor ? (
@@ -229,7 +236,7 @@ export default function GestionarMetodosFinAnaCosFinaModal({
           title={editingItem ? "EDITAR MÉTODO" : "NUEVO MÉTODO"}
           size="sm"
           actions={
-            <div className="flex w-full justify-end gap-2">
+            <div className={MODAL_FOOTER_ACTIONS_CLASS}>
               <Button
                 type="button"
                 variant="outline"
@@ -248,8 +255,8 @@ export default function GestionarMetodosFinAnaCosFinaModal({
             </div>
           }
         >
-          <div className="flex flex-col gap-4">
-            <div className="flex flex-col gap-1">
+          <div className={FLEX_COL_GAP_4_CLASS}>
+            <div className={FLEX_COL_GAP_1_CLASS}>
               <ModalMicroLabel>Nombre</ModalMicroLabel>
               <InputNombreMayusculas
                 value={formNombre}
@@ -275,7 +282,7 @@ export default function GestionarMetodosFinAnaCosFinaModal({
           title="ELIMINAR MÉTODO"
           size="sm"
           actions={
-            <div className="flex w-full justify-end gap-2">
+            <div className={MODAL_FOOTER_ACTIONS_CLASS}>
               <Button
                 type="button"
                 variant="outline"
@@ -293,9 +300,9 @@ export default function GestionarMetodosFinAnaCosFinaModal({
             </div>
           }
         >
-          <p className="text-sm text-muted-foreground">
+          <p className={TEXT_SM_MUTED_CLASS}>
             ¿Eliminar el método{" "}
-            <span className="font-semibold text-foreground">{borrarTarget?.nombre}</span>?
+            <span className={FONT_SEMIBOLD_FOREGROUND_CLASS}>{borrarTarget?.nombre}</span>?
           </p>
         </AppModal>
       </Dialog>

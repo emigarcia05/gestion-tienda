@@ -43,6 +43,15 @@ import {
   formatIsoYmdDdMmYyyyArgentina,
 } from "@/lib/fechaArgentina";
 import { cn } from "@/lib/utils";
+import {
+  BTN_H12_W_FULL_CLASS,
+  FLEX_COL_GAP_1_CLASS,
+  FLEX_COL_GAP_3_CLASS,
+  FLEX_MIN_W_0_COL_GAP_1_CLASS,
+  MODAL_FOOTER_ACTIONS_CLASS,
+  TEXT_CENTER_SM_MUTED_CLASS,
+  TEXT_SM_FOREGROUND_CLASS,
+} from "@/lib/ui-classes";
 
 const FILTRO_SUCURSAL_TODAS = "__todos__";
 const FILTRO_DIA_HOY = "hoy";
@@ -124,19 +133,19 @@ export default function EnviosConductorPageClient({
 
   return (
     <div className="flex h-full min-h-0 justify-center">
-      <div className="flex h-full w-[24rem] min-h-0 flex-col gap-3 p-4">
+      <div className={cn("h-full w-[24rem] min-h-0 p-4", FLEX_COL_GAP_3_CLASS)}>
         <h1 className="text-center text-sm font-semibold uppercase tracking-wide text-foreground">
           CONDUCTOR
         </h1>
         <Button
           type="button"
-          className="h-12 w-full"
+          className={BTN_H12_W_FULL_CLASS}
           onClick={() => setModalDireccionesOpen(true)}
         >
           DIRECCIONES
         </Button>
         <div className="grid grid-cols-2 gap-3">
-          <div className="flex min-w-0 flex-col gap-1">
+          <div className={FLEX_MIN_W_0_COL_GAP_1_CLASS}>
             <ModalMicroLabel align="center">SUCURSAL</ModalMicroLabel>
             <Select value={filtroSucursal} onValueChange={setFiltroSucursal}>
               <SelectTrigger className={SELECT_TRIGGER_FILTER_CLASS}>
@@ -152,7 +161,7 @@ export default function EnviosConductorPageClient({
               </SelectContent>
             </Select>
           </div>
-          <div className="flex min-w-0 flex-col gap-1">
+          <div className={FLEX_MIN_W_0_COL_GAP_1_CLASS}>
             <ModalMicroLabel align="center">DÍA</ModalMicroLabel>
             <Select value={filtroDia} onValueChange={setFiltroDia}>
               <SelectTrigger className={SELECT_TRIGGER_FILTER_CLASS}>
@@ -181,7 +190,7 @@ export default function EnviosConductorPageClient({
             title="Entregado"
             size="sm"
             actions={
-              <div className={cn("flex w-full justify-end gap-2")}>
+              <div className={MODAL_FOOTER_ACTIONS_CLASS}>
                 <Button
                   type="button"
                   variant="outline"
@@ -200,7 +209,7 @@ export default function EnviosConductorPageClient({
               </div>
             }
           >
-            <p className="text-sm text-foreground">
+            <p className={TEXT_SM_FOREGROUND_CLASS}>
               ¿Confirmás la entrega
               {modalEntregar.open && modalEntregar.label !== ""
                 ? ` a ${modalEntregar.label}`
@@ -211,11 +220,11 @@ export default function EnviosConductorPageClient({
         </Dialog>
         <div className="min-h-0 flex-1 overflow-y-auto">
           {enviosVisibles.length === 0 ? (
-            <p className="py-8 text-center text-sm text-muted-foreground">
+            <p className={cn("py-8", TEXT_CENTER_SM_MUTED_CLASS)}>
               NO HAY ENVÍOS PENDIENTES.
             </p>
           ) : (
-            <div className="flex flex-col gap-3">
+            <div className={FLEX_COL_GAP_3_CLASS}>
               {enviosVisibles.map((item) => {
                 const abierto = abiertoId === item.id;
                 const atrasado = esEnvioConductorAtrasado(item.fechaEnvioIso, hoyIso);
@@ -239,11 +248,12 @@ export default function EnviosConductorPageClient({
                       else tarjetasRef.current.delete(item.id);
                     }}
                     className={cn(
-                      "flex flex-col gap-3 rounded-lg border bg-card p-4 shadow-sm",
+                      FLEX_COL_GAP_3_CLASS,
+                      "rounded-lg border bg-card p-4 shadow-sm",
                       atrasado ? "border-destructive" : "border-border"
                     )}
                   >
-                    <div className="flex flex-col gap-1">
+                    <div className={FLEX_COL_GAP_1_CLASS}>
                       <p className="font-semibold text-foreground">
                         <span>{nombreDestinatario}</span>
                         {nombrePintorAsociado ? (
@@ -262,14 +272,14 @@ export default function EnviosConductorPageClient({
                         {etiquetaHorarioEnvio(item.horaDesde, item.horaHasta)}
                       </p>
                       {item.observacionEnvio.trim() !== "" ? (
-                        <p className="whitespace-pre-wrap text-sm text-foreground">
+                        <p className={cn("whitespace-pre-wrap", TEXT_SM_FOREGROUND_CLASS)}>
                           {item.observacionEnvio.trim()}
                         </p>
                       ) : null}
                     </div>
                     <Button
                       type="button"
-                      className="h-12 w-full"
+                      className={BTN_H12_W_FULL_CLASS}
                       variant={abierto ? "outline" : "default"}
                       aria-expanded={abierto}
                       onClick={() => setAbiertoId(abierto ? null : item.id)}
@@ -277,8 +287,8 @@ export default function EnviosConductorPageClient({
                       {abierto ? "Cerrar" : "Ver"}
                     </Button>
                     {abierto ? (
-                      <div className="flex flex-col gap-3">
-                        <div className="text-sm text-foreground">
+                      <div className={FLEX_COL_GAP_3_CLASS}>
+                        <div className={TEXT_SM_FOREGROUND_CLASS}>
                           {lineaCalle !== "" ? (
                             <p className="font-semibold">{lineaCalle}.</p>
                           ) : null}
@@ -291,20 +301,20 @@ export default function EnviosConductorPageClient({
                         </div>
                         <EnviosConductorMapsButton url={maps} />
                         {telHref !== "" ? (
-                          <Button asChild className="h-12 w-full">
+                          <Button asChild className={BTN_H12_W_FULL_CLASS}>
                             <a href={telHref}>
                               <Phone className="h-4 w-4 shrink-0" aria-hidden />
                               Llamar
                             </a>
                           </Button>
                         ) : (
-                          <Button type="button" className="h-12 w-full" disabled>
+                          <Button type="button" className={BTN_H12_W_FULL_CLASS} disabled>
                             <Phone className="h-4 w-4 shrink-0" aria-hidden />
                             Llamar
                           </Button>
                         )}
                         {item.tienePdf ? (
-                          <Button asChild className="h-12 w-full">
+                          <Button asChild className={BTN_H12_W_FULL_CLASS}>
                             <a
                               href={`/api/envios/${item.id}/comprobante`}
                               target="_blank"
@@ -315,14 +325,14 @@ export default function EnviosConductorPageClient({
                             </a>
                           </Button>
                         ) : (
-                          <Button type="button" className="h-12 w-full" disabled>
+                          <Button type="button" className={BTN_H12_W_FULL_CLASS} disabled>
                             <FileText className="h-4 w-4 shrink-0" aria-hidden />
                             PDF
                           </Button>
                         )}
                         <Button
                           type="button"
-                          className="h-12 w-full"
+                          className={BTN_H12_W_FULL_CLASS}
                           onClick={() =>
                             setModalEntregar({
                               open: true,

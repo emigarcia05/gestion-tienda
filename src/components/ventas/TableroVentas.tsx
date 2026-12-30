@@ -17,9 +17,15 @@ import { cn } from "@/lib/utils";
 import { hrefCuentaCorrienteCliente } from "@/lib/facturacionRoutes";
 import { GP_ROUTES } from "@/lib/gestionProductosRoutes";
 import {
+  CONTENEDOR_TABLA_FLEX_CLASS,
+  FLEX_MIN_H_0_COL_CLASS,
+  FLEX_MIN_H_0_FLEX_1_COL_GAP_2_CLASS,
+  FLEX_MIN_H_0_MIN_W_0_COL_GAP_2_CLASS,
+  TABLERO_GRAFICO_FILTRO_W_FIT_MIN_W_0_CLASS,
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  TEXT_CENTER_XS_MUTED_CLASS,
   TITULO_SECCION_CLASS,
 } from "@/lib/ui-classes";
 import GraficoMesesTablero from "@/components/ventas/GraficoMesesTablero";
@@ -137,7 +143,7 @@ function ListaPendientes({
       <p className="shrink-0 text-center text-[10px] font-bold uppercase tracking-wide">{titulo}</p>
       <ul className="flex min-h-0 flex-1 flex-col items-center gap-1 overflow-auto">
         {lineas.length === 0 ? (
-          <li className="text-center text-xs text-muted-foreground">Sin pendientes</li>
+          <li className={TEXT_CENTER_XS_MUTED_CLASS}>Sin pendientes</li>
         ) : (
           lineas.map((linea) => {
             const href = hrefDe?.(linea) ?? null;
@@ -191,7 +197,7 @@ function PendientesSucursalTablero({
           asChild
           size="sm"
           variant="outline"
-          className="tablero-grafico-filtro w-fit min-w-0"
+          className={TABLERO_GRAFICO_FILTRO_W_FIT_MIN_W_0_CLASS}
         >
           <Link
             href={GP_ROUTES.envios.programados}
@@ -262,7 +268,7 @@ export default function TableroVentas({
     <ClassicFilteredTableLayout title="Ventas" subtitle="Tablero" contentWidth="full">
       <div className="flex h-full min-h-0 flex-col gap-3 overflow-hidden">
         {error ? <p className="shrink-0 text-sm text-destructive">{error}</p> : null}
-        <section className="flex min-h-0 flex-1 flex-col gap-2" aria-label={tituloSucursal}>
+        <section className={FLEX_MIN_H_0_FLEX_1_COL_GAP_2_CLASS} aria-label={tituloSucursal}>
           <h2 className={TITULO_SECCION_CLASS}>{tituloSucursal}</h2>
           <div className="grid min-h-0 flex-1 grid-cols-2 grid-rows-1 gap-4">
             <div className="grid min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)] gap-2 overflow-hidden">
@@ -274,8 +280,8 @@ export default function TableroVentas({
                 sucursalCodigo={datos.sucursalCodigo}
               />
             </div>
-            <div className="flex min-h-0 flex-col">
-              <div className="contenedor-tabla-gestion min-h-0 flex-1" aria-label="Clientes con saldos vencidos">
+            <div className={FLEX_MIN_H_0_COL_CLASS}>
+              <div className={CONTENEDOR_TABLA_FLEX_CLASS} aria-label="Clientes con saldos vencidos">
                 <Table>
                   <ColgroupAnchosPct anchos={[62, 28, 10]} />
                   <TableHeader>
@@ -323,10 +329,10 @@ export default function TableroVentas({
           </div>
         </section>
         {vista === "vendedor" ? null : (
-        <section className="flex min-h-0 flex-1 flex-col gap-2" aria-label="Ventas globales">
+        <section className={FLEX_MIN_H_0_FLEX_1_COL_GAP_2_CLASS} aria-label="Ventas globales">
           <h2 className={TITULO_SECCION_CLASS}>Ventas globales</h2>
           <div className="grid min-h-0 flex-1 grid-cols-2 grid-rows-1 gap-4">
-            <div className="flex min-h-0 min-w-0 flex-col gap-2">
+            <div className={FLEX_MIN_H_0_MIN_W_0_COL_GAP_2_CLASS}>
               <MetricasVentas montos={datos.globales} />
               <ParticipacionTablero filas={datos.participacionSucursales} />
             </div>

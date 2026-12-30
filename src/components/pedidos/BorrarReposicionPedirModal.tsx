@@ -4,6 +4,11 @@ import { useState } from "react";
 import { Dialog } from "@/components/ui/dialog";
 import AppModal from "@/components/shared/AppModal";
 import { Button } from "@/components/ui/button";
+import {
+  FLEX_W_FULL_COL_GAP_2_CLASS,
+  TEXT_SM_FONT_MEDIUM_FOREGROUND_CLASS,
+  TEXT_SM_MUTED_CLASS,
+} from "@/lib/ui-classes";
 
 export type OpcionBorrarReposicion = "no-pedir" | "borrar-configuracion";
 
@@ -49,12 +54,12 @@ export default function BorrarReposicionPedirModal({
         }
       >
         <div className="flex flex-col items-center gap-4 text-center">
-          <p className="text-sm font-medium text-foreground">{descripcion}</p>
-          <p className="text-sm text-muted-foreground">
+          <p className={TEXT_SM_FONT_MEDIUM_FOREGROUND_CLASS}>{descripcion}</p>
+          <p className={TEXT_SM_MUTED_CLASS}>
             El producto tiene reposición configurada.
             {tieneUrgente ? " La cantidad urgente se borra con cualquiera de las dos opciones." : ""}
           </p>
-          <div className="flex w-full flex-col gap-2">
+          <div className={FLEX_W_FULL_COL_GAP_2_CLASS}>
             <Button type="button" onClick={() => void elegir("no-pedir")} disabled={!!procesando}>
               {procesando === "no-pedir" ? "Guardando..." : "NO PEDIR EN ESTE PEDIDO"}
             </Button>

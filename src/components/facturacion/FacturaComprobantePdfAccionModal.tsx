@@ -15,6 +15,11 @@ import {
   imprimirYDescargarPdfFacturaComprobante,
 } from "@/lib/facturaComprobantePdfClient";
 import { lineasDesdeTextosFormasPagoPresupuesto } from "@/lib/facturaFormasPagoPdf";
+import {
+  FACTURA_PDF_ACCION_ETIQUETA_CLASS,
+  FLEX_COL_GAP_3_CLASS,
+  LOADER_H4_SPIN_CLASS,
+} from "@/lib/ui-classes";
 
 type AccionPdf = "imprimir" | "descargar" | "ambos";
 
@@ -140,7 +145,7 @@ export default function FacturaComprobantePdfAccionModal({
           </Button>
         }
       >
-        <div className="flex flex-col gap-3">
+        <div className={FLEX_COL_GAP_3_CLASS}>
         <div className="grid grid-cols-3 gap-2">
           {ACCIONES.map((accion) => (
             <Button
@@ -153,9 +158,9 @@ export default function FacturaComprobantePdfAccionModal({
               onClick={() => void ejecutar(accion.id)}
             >
               {pending === accion.id ? (
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+                <Loader2 className={LOADER_H4_SPIN_CLASS} aria-hidden />
               ) : (
-                <span className="flex flex-col items-center justify-center gap-0.5 text-center text-[0.7rem] font-semibold uppercase leading-tight tracking-wide">
+                <span className={FACTURA_PDF_ACCION_ETIQUETA_CLASS}>
                   <span>{accion.linea1}</span>
                   {accion.linea2 ? <span>{accion.linea2}</span> : null}
                 </span>

@@ -21,6 +21,11 @@ import FiltroCatalogo from "@/components/shared/FiltroCatalogo";
 import { useFiltrosConBusqueda } from "@/lib/hooks/useFiltrosConBusqueda";
 import type { ControlStockData, Sucursal } from "@/actions/stock";
 
+import {
+  FILTROS_CONTENEDOR_TIENDA_CARD_CLASS,
+  FLEX_ITEMS_CENTER_GAP_3_CLASS,
+} from "@/lib/ui-classes";
+
 interface Props {
   data: ControlStockData;
   sucursalActual: Sucursal | null;
@@ -112,7 +117,7 @@ export default function FiltrosStock({
   const sucursalSeleccionada = sucursalActual !== null;
 
   return (
-    <FilterBar className="filtros-contenedor-tienda bg-card">
+    <FilterBar className={FILTROS_CONTENEDOR_TIENDA_CARD_CLASS}>
       <FilterRowSelection>
         <FilaFiltrosDesplegables columnas={6}>
           <FiltroCatalogo
@@ -190,7 +195,7 @@ export default function FiltrosStock({
           </FiltroIndividualContainer>
         </FilaFiltrosDesplegables>
       </FilterRowSelection>
-      <div className="flex items-center gap-3">
+      <div className={FLEX_ITEMS_CENTER_GAP_3_CLASS}>
         <FilterRowSearch className="flex-1">
           <FiltroBusquedaInput
             id="filtro-stock-busqueda"

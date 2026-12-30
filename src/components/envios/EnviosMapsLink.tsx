@@ -1,7 +1,11 @@
 "use client";
 
 import { MapPin } from "lucide-react";
-import { CATALOGO_FINDER_COLUMN_NOVO_BUTTON_CLASS, TABLE_ROW_ACTION_ICON_CLASS } from "@/lib/ui-classes";
+import {
+  CATALOGO_FINDER_COLUMN_NOVO_BUTTON_CLASS,
+  INLINE_FLEX_CENTER_CLASS,
+  TABLE_ROW_ACTION_ICON_CLASS,
+} from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 
 export default function EnviosMapsLink({ url }: { url: string }) {
@@ -10,7 +14,7 @@ export default function EnviosMapsLink({ url }: { url: string }) {
     return (
       <span
         className={cn(
-          "inline-flex items-center justify-center",
+          INLINE_FLEX_CENTER_CLASS,
           CATALOGO_FINDER_COLUMN_NOVO_BUTTON_CLASS,
           "pointer-events-none opacity-50"
         )}
@@ -30,7 +34,7 @@ export default function EnviosMapsLink({ url }: { url: string }) {
       title="Ver en Maps"
       aria-label="Ver en Maps"
       className={cn(
-        "inline-flex items-center justify-center",
+        INLINE_FLEX_CENTER_CLASS,
         CATALOGO_FINDER_COLUMN_NOVO_BUTTON_CLASS
       )}
       onClick={(e) => e.stopPropagation()}

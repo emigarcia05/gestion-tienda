@@ -18,6 +18,12 @@ import type { ItemTiendaParaTabla } from "@/actions/tienda";
 import { GP_ROUTES } from "@/lib/gestionProductosRoutes";
 import { PAGE_SIZE } from "@/lib/pagination";
 import { PERMISOS, puede, type Rol } from "@/lib/permisos";
+import {
+  AREA_PAGE_SHELL_GRIS_CLASS,
+  CONTENEDOR_TABLA_NO_SCROLL_X_MIN_H_0_FLEX_1_CLASS,
+  FLEX_H_FULL_MIN_H_0_COL_GAP_05_CLASS,
+  FLEX_SHRINK_0_JUSTIFY_END_PT_2_CLASS,
+} from "@/lib/ui-classes";
 
 export type FiltrosListaProductosUrl = {
   q: string;
@@ -109,7 +115,7 @@ export default function ListaProductosPageClient({
   );
 
   return (
-    <div className="area-page-shell bg-gris">
+    <div className={AREA_PAGE_SHELL_GRIS_CLASS}>
       <ClassicFilteredTableLayout
         title="Lista Productos"
         actions={actions}
@@ -132,12 +138,12 @@ export default function ListaProductosPageClient({
           />
         }
       >
-        <div className="flex h-full min-h-0 flex-col gap-0.5">
-          <div className="contenedor-tabla-gestion no-scroll-x flex-1 min-h-0">
+        <div className={FLEX_H_FULL_MIN_H_0_COL_GAP_05_CLASS}>
+          <div className={CONTENEDOR_TABLA_NO_SCROLL_X_MIN_H_0_FLEX_1_CLASS}>
             <TablaTienda items={items} rol={rol} puedeEditarCxProd={puedeEditarCxProd} esEditor={esEditor} />
           </div>
           {totalPaginas > 1 ? (
-            <div className="flex shrink-0 justify-end pt-2">
+            <div className={FLEX_SHRINK_0_JUSTIFY_END_PT_2_CLASS}>
               <PaginacionTabla
                 basePath={GP_ROUTES.analisisPrecios.listaPropia.listaProductos}
                 params={filtros}

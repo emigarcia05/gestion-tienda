@@ -29,6 +29,14 @@ import { useIgnorarCierrePadreGestionar } from "@/lib/hooks/useIgnorarCierrePadr
 import {
   GESTIONAR_LIST_ROW_CLASS,
   GESTIONAR_LIST_UL_CLASS,
+  FLEX_COL_GAP_1_CLASS,
+  FLEX_COL_GAP_3_CLASS,
+  FLEX_COL_GAP_4_CLASS,
+  FONT_SEMIBOLD_FOREGROUND_CLASS,
+  GESTIONAR_FILA_TEXTO_CLASS,
+  MIN_H_12REM_CLASS,
+  MODAL_FOOTER_ACTIONS_CLASS,
+  TEXT_SM_MUTED_CLASS,
 } from "@/lib/ui-classes";
 
 interface Props {
@@ -201,7 +209,7 @@ export default function GestionarTesoreriaTipoCajaModal({
             </Button>
           }
         >
-          <div className="flex flex-col gap-4">
+          <div className={FLEX_COL_GAP_4_CLASS}>
             <GestionarListaBusquedaBar
               value={busqueda}
               onValueChange={setBusqueda}
@@ -213,15 +221,15 @@ export default function GestionarTesoreriaTipoCajaModal({
               onAgregar={abrirCrear}
             />
 
-            <div className="min-h-[12rem]">
+            <div className={MIN_H_12REM_CLASS}>
               {loading ? (
-                <p className="text-sm text-muted-foreground">Cargando...</p>
+                <p className={TEXT_SM_MUTED_CLASS}>Cargando...</p>
               ) : items.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
+                <p className={TEXT_SM_MUTED_CLASS}>
                   No hay tipos de caja. Usá el botón + para agregar el primero.
                 </p>
               ) : listaFiltrada.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
+                <p className={TEXT_SM_MUTED_CLASS}>
                   Ningún tipo de caja coincide con la búsqueda.
                 </p>
               ) : (
@@ -231,7 +239,7 @@ export default function GestionarTesoreriaTipoCajaModal({
                       key={item.id}
                       className={GESTIONAR_LIST_ROW_CLASS}
                     >
-                      <p className="min-w-0 flex-1 truncate text-left font-medium text-foreground">
+                      <p className={GESTIONAR_FILA_TEXTO_CLASS}>
                         {item.nombre}
                       </p>
                       {esEditor ? (
@@ -264,7 +272,7 @@ export default function GestionarTesoreriaTipoCajaModal({
           title={editingItem ? "EDITAR TIPO DE CAJA" : "NUEVO TIPO DE CAJA"}
           size="sm"
           actions={
-            <div className="flex w-full justify-end gap-2">
+            <div className={MODAL_FOOTER_ACTIONS_CLASS}>
               <Button
                 type="button"
                 variant="outline"
@@ -287,11 +295,11 @@ export default function GestionarTesoreriaTipoCajaModal({
             </div>
           }
         >
-          <div className="flex flex-col gap-3">
+          <div className={FLEX_COL_GAP_3_CLASS}>
             {editingItem ? (
-              <p className="text-sm text-muted-foreground">Código: {editingItem.codigo}</p>
+              <p className={TEXT_SM_MUTED_CLASS}>Código: {editingItem.codigo}</p>
             ) : (
-              <div className="flex flex-col gap-1">
+              <div className={FLEX_COL_GAP_1_CLASS}>
                 <ModalMicroLabel>Código</ModalMicroLabel>
                 <Select
                   value={formCodigo || undefined}
@@ -317,7 +325,7 @@ export default function GestionarTesoreriaTipoCajaModal({
                 </Select>
               </div>
             )}
-            <div className="flex flex-col gap-1">
+            <div className={FLEX_COL_GAP_1_CLASS}>
               <ModalMicroLabel>Nombre</ModalMicroLabel>
               <InputNombreMayusculas
                 value={formNombre}
@@ -343,7 +351,7 @@ export default function GestionarTesoreriaTipoCajaModal({
           title="ELIMINAR TIPO DE CAJA"
           size="sm"
           actions={
-            <div className="flex w-full justify-end gap-2">
+            <div className={MODAL_FOOTER_ACTIONS_CLASS}>
               <Button
                 type="button"
                 variant="outline"
@@ -366,9 +374,9 @@ export default function GestionarTesoreriaTipoCajaModal({
             </div>
           }
         >
-          <p className="text-sm text-muted-foreground">
+          <p className={TEXT_SM_MUTED_CLASS}>
             ¿Eliminar el tipo{" "}
-            <span className="font-semibold text-foreground">{borrarTarget?.nombre}</span>
+            <span className={FONT_SEMIBOLD_FOREGROUND_CLASS}>{borrarTarget?.nombre}</span>
             {borrarTarget?.codigo ? ` (${borrarTarget.codigo})` : ""}? No se puede deshacer. Si hay
             cajas con ese tipo, la baja fallará.
           </p>

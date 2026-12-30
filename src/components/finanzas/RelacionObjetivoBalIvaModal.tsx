@@ -9,6 +9,10 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import type { RangoRelacionObjetivoIva } from "@/lib/balIva";
+import {
+  FLEX_COL_GAP_1_CLASS,
+  FLEX_COL_GAP_3_CLASS,
+} from "@/lib/ui-classes";
 
 function enteroPct(raw: string): number | null {
   const texto = raw.trim();
@@ -71,8 +75,8 @@ export default function RelacionObjetivoBalIvaModal({
           </>
         }
       >
-        <div className="flex flex-col gap-3">
-          <div className="flex flex-col gap-1">
+        <div className={FLEX_COL_GAP_3_CLASS}>
+          <div className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>MÍNIMO</ModalMicroLabel>
             <Input
               value={minimo}
@@ -83,7 +87,7 @@ export default function RelacionObjetivoBalIvaModal({
               disabled={guardando}
             />
           </div>
-          <div className="flex flex-col gap-1">
+          <div className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>MÁXIMO</ModalMicroLabel>
             <Input
               value={maximo}

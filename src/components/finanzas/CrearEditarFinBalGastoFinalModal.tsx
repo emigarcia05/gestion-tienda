@@ -21,7 +21,22 @@ import {
 import ModalMicroLabel from "@/components/shared/ModalMicroLabel";
 import ProveedorModal from "@/components/proveedores/ProveedorModal";
 import { esSucursalCorporativo } from "@/lib/sucursalCorporativo";
-import { SELECT_SIDE_ICON_BTN_CLASS } from "@/lib/ui-classes";
+import {
+  SELECT_SIDE_ICON_BTN_CLASS,
+  CAMPO_LECTURA_MUTED_CLASS,
+  DISABLED_POINTER_NONE_OPACITY_CLASS,
+  FLEX_COL_GAP_1_CLASS,
+  FLEX_ITEMS_CENTER_GAP_2_CLASS,
+  FLEX_MIN_W_0_COL_GAP_1_CLASS,
+  GRID_COLS_2_GAP_3_CLASS,
+  GRID_MIN_H_0_COLS_1_GAP_3_CLASS,
+  INPUT_FILTRO_W_FULL_CLASS,
+  MIN_W_0_FLEX_1_CLASS,
+  MODAL_FOOTER_ACTIONS_CLASS,
+  SELECT_CONTENT_FILTRO_MAX_H_60_CLASS,
+  TEXT_XS_DESTRUCTIVE_CLASS,
+  TEXT_XS_MUTED_CLASS,
+} from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 
 /** Trigger de selects en este modal: asegura texto visible (p. ej. plazo **0**) sobre `bg-card`. */
@@ -370,7 +385,7 @@ export default function CrearEditarFinBalGastoFinalModal({
         title={titulo}
         size="lg"
         actions={
-          <div className="flex w-full justify-end gap-2">
+          <div className={MODAL_FOOTER_ACTIONS_CLASS}>
             <Button
               type="button"
               variant="outline"
@@ -385,15 +400,15 @@ export default function CrearEditarFinBalGastoFinalModal({
           </div>
         }
       >
-        <div className="grid min-h-0 grid-cols-1 gap-3">
-          <div className="flex flex-col gap-1">
+        <div className={GRID_MIN_H_0_COLS_1_GAP_3_CLASS}>
+          <div className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>GASTO</ModalMicroLabel>
-            <div className="rounded-md border border-input bg-muted px-3 py-2 text-sm font-medium">
+            <div className={CAMPO_LECTURA_MUTED_CLASS}>
               {gastoNombre}
             </div>
           </div>
 
-          <label className="flex flex-col gap-1">
+          <label className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>TIPO DE GASTO</ModalMicroLabel>
             <Select
               value={
@@ -418,7 +433,7 @@ export default function CrearEditarFinBalGastoFinalModal({
             </Select>
           </label>
 
-          <label className="flex flex-col gap-1">
+          <label className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>SUCURSAL</ModalMicroLabel>
             {gastoMensual === true ? (
               <>
@@ -440,7 +455,7 @@ export default function CrearEditarFinBalGastoFinalModal({
                   </SelectContent>
                 </Select>
                 {sucursalId === SUCURSAL_SIN_LOCAL ? (
-                  <p className="text-xs text-muted-foreground">
+                  <p className={TEXT_XS_MUTED_CLASS}>
                     El monto se reparte en partes iguales entre las sucursales.
                   </p>
                 ) : null}
@@ -457,7 +472,7 @@ export default function CrearEditarFinBalGastoFinalModal({
                 >
                   NO APLICA (GASTO EVENTUAL)
                 </div>
-                <p className="text-xs text-muted-foreground">
+                <p className={TEXT_XS_MUTED_CLASS}>
                   En gasto eventual la sucursal no se guarda (valor vacío en base de datos).
                 </p>
               </>
@@ -475,10 +490,10 @@ export default function CrearEditarFinBalGastoFinalModal({
             )}
           </label>
 
-          <div className="flex flex-col gap-1">
+          <div className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>PROVEEDOR</ModalMicroLabel>
-            <div className="flex items-center gap-2">
-              <div className="min-w-0 flex-1">
+            <div className={FLEX_ITEMS_CENTER_GAP_2_CLASS}>
+              <div className={MIN_W_0_FLEX_1_CLASS}>
                 <Select
                   value={proveedorId ?? ""}
                   onValueChange={setProveedorId}
@@ -488,7 +503,7 @@ export default function CrearEditarFinBalGastoFinalModal({
                     (gastoMensual === true && !sucursalId)
                   }
                 >
-                  <SelectTrigger className={cn(SELECT_TRIGGER_FILTER_CLASS, "w-full")}>
+                  <SelectTrigger className={INPUT_FILTRO_W_FULL_CLASS}>
                     <SelectValue placeholder="SELECCIONAR PROVEEDOR" />
                   </SelectTrigger>
                   <SelectContent className="select-content-filtro" position="popper" side="bottom" align="start">
@@ -515,8 +530,8 @@ export default function CrearEditarFinBalGastoFinalModal({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <label className="flex min-w-0 flex-col gap-1">
+          <div className={GRID_COLS_2_GAP_3_CLASS}>
+            <label className={FLEX_MIN_W_0_COL_GAP_1_CLASS}>
               <ModalMicroLabel>DÍA DEVENGADO</ModalMicroLabel>
               <Select
                 value={
@@ -536,7 +551,7 @@ export default function CrearEditarFinBalGastoFinalModal({
                     }
                   />
                 </SelectTrigger>
-                <SelectContent className="select-content-filtro max-h-60" position="popper" side="bottom" align="start">
+                <SelectContent className={SELECT_CONTENT_FILTRO_MAX_H_60_CLASS} position="popper" side="bottom" align="start">
                   {diasOpciones.map((d) => (
                     <SelectItem key={d} value={String(d)}>
                       {d}
@@ -546,7 +561,7 @@ export default function CrearEditarFinBalGastoFinalModal({
               </Select>
             </label>
 
-            <label className="flex min-w-0 flex-col gap-1">
+            <label className={FLEX_MIN_W_0_COL_GAP_1_CLASS}>
               <ModalMicroLabel>PLAZO DE PAGO</ModalMicroLabel>
               <Select
                 value={
@@ -572,7 +587,7 @@ export default function CrearEditarFinBalGastoFinalModal({
                       : undefined}
                   </SelectValue>
                 </SelectTrigger>
-                <SelectContent className="select-content-filtro max-h-60" position="popper" side="bottom" align="start">
+                <SelectContent className={SELECT_CONTENT_FILTRO_MAX_H_60_CLASS} position="popper" side="bottom" align="start">
                   {plazoPagoOpciones.map((d) => (
                     <SelectItem key={d} value={String(d)}>
                       {d}
@@ -590,7 +605,7 @@ export default function CrearEditarFinBalGastoFinalModal({
             </p>
           ) : null}
 
-          <label className="flex flex-col gap-1">
+          <label className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>GENERA IVA CRÉDITO</ModalMicroLabel>
             <Select
               value={iva === "" ? undefined : iva}
@@ -613,7 +628,7 @@ export default function CrearEditarFinBalGastoFinalModal({
             </Select>
           </label>
 
-          <label className="flex flex-col gap-1">
+          <label className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>COMENTARIOS</ModalMicroLabel>
             <textarea
               value={comentarios}
@@ -629,19 +644,19 @@ export default function CrearEditarFinBalGastoFinalModal({
               className={cn(
                 SELECT_TRIGGER_FILTER_CLASS,
                 "resize-none overflow-y-auto leading-snug",
-                "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50"
+                DISABLED_POINTER_NONE_OPACITY_CLASS
               )}
             />
-            <span className="text-xs text-muted-foreground">{comentarios.length} / 10000</span>
+            <span className={TEXT_XS_MUTED_CLASS}>{comentarios.length} / 10000</span>
             {hayOtraFilaMismaProveedorSucursal ? (
-              <p className="text-xs text-muted-foreground">
+              <p className={TEXT_XS_MUTED_CLASS}>
                 {gastoMensual
                   ? "Ya hay otra fila con el mismo proveedor y sucursal para este gasto. Podés usar COMENTARIOS para distinguirlas (obligatorio si el texto coincide con otra fila)."
                   : "Ya hay otra fila eventual con el mismo proveedor para este gasto. Podés usar COMENTARIOS para distinguirlas (obligatorio si el texto coincide con otra fila)."}
               </p>
             ) : null}
             {comentarioChocaConOtro ? (
-              <p className="text-xs text-destructive">
+              <p className={TEXT_XS_DESTRUCTIVE_CLASS}>
                 {gastoMensual
                   ? "Ese texto en COMENTARIOS coincide con otra fila del mismo proveedor y sucursal. Cambie el texto."
                   : "Ese texto en COMENTARIOS coincide con otra fila eventual del mismo proveedor. Cambie el texto."}

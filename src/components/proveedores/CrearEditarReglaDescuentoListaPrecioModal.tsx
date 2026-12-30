@@ -33,6 +33,14 @@ import {
 } from "@/lib/porcentajeCentMask";
 import { cn } from "@/lib/utils";
 
+import {
+  FLEX_COL_GAP_4_CLASS,
+  INPUT_FILTRO_W_FULL_MIN_W_0_CLASS,
+  LOADER_H4_SPIN_CLASS,
+  RECUADRO_MUTED_30_CLASS,
+  TEXT_SM_TABULAR_CLASS,
+} from "@/lib/ui-classes";
+
 type Modo = "crear" | "editar";
 
 interface Props {
@@ -45,7 +53,6 @@ interface Props {
 }
 
 const FORM_GRID_CLASS = "grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-4 gap-y-2 items-center";
-const SELECT_CLASS = "input-filtro-unificado w-full min-w-0";
 
 export default function CrearEditarReglaDescuentoListaPrecioModal({
   open,
@@ -144,19 +151,19 @@ export default function CrearEditarReglaDescuentoListaPrecioModal({
               Cancelar
             </Button>
             <Button type="button" onClick={handleGuardar} disabled={pending}>
-              {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : "Guardar"}
+              {pending ? <Loader2 className={LOADER_H4_SPIN_CLASS} /> : "Guardar"}
             </Button>
           </>
         }
       >
-          <div className="flex flex-col gap-4">
+          <div className={FLEX_COL_GAP_4_CLASS}>
             <div className={cn(FORM_GRID_CLASS, "py-1")}>
             <ModalFormRow id="campo-regla" label="CAMPO">
               <Select
                 value={campo}
                 onValueChange={(v) => setCampo(v as CampoReglaDescuentoListaPrecioInput)}
               >
-                <SelectTrigger id="campo-regla" className={SELECT_CLASS}>
+                <SelectTrigger id="campo-regla" className={INPUT_FILTRO_W_FULL_MIN_W_0_CLASS}>
                   <SelectValue placeholder="SELECCIONAR CAMPO" />
                 </SelectTrigger>
                 <SelectContent>
@@ -174,7 +181,7 @@ export default function CrearEditarReglaDescuentoListaPrecioModal({
                 value={idProveedor || "none"}
                 onValueChange={(v) => setIdProveedor(v === "none" ? "" : v)}
               >
-                <SelectTrigger id="proveedor-regla" className={SELECT_CLASS}>
+                <SelectTrigger id="proveedor-regla" className={INPUT_FILTRO_W_FULL_MIN_W_0_CLASS}>
                   <SelectValue placeholder="TODOS" />
                 </SelectTrigger>
                 <SelectContent>
@@ -191,7 +198,7 @@ export default function CrearEditarReglaDescuentoListaPrecioModal({
 
             <ModalFormRow id="marca-regla" label="MARCA">
               <Select value={idMarca || "none"} onValueChange={(v) => setIdMarca(v === "none" ? "" : v)}>
-                <SelectTrigger id="marca-regla" className={SELECT_CLASS}>
+                <SelectTrigger id="marca-regla" className={INPUT_FILTRO_W_FULL_MIN_W_0_CLASS}>
                   <SelectValue placeholder="TODAS" />
                 </SelectTrigger>
                 <SelectContent>
@@ -207,7 +214,7 @@ export default function CrearEditarReglaDescuentoListaPrecioModal({
 
             <ModalFormRow id="rubro-regla" label="RUBRO">
               <Select value={idRubro || "none"} onValueChange={(v) => setIdRubro(v === "none" ? "" : v)}>
-                <SelectTrigger id="rubro-regla" className={SELECT_CLASS}>
+                <SelectTrigger id="rubro-regla" className={INPUT_FILTRO_W_FULL_MIN_W_0_CLASS}>
                   <SelectValue placeholder="TODOS" />
                 </SelectTrigger>
                 <SelectContent>
@@ -233,9 +240,9 @@ export default function CrearEditarReglaDescuentoListaPrecioModal({
             </ModalFormRow>
           </div>
 
-          <div className="rounded-md border border-border bg-muted/30 px-3 py-2">
+          <div className={RECUADRO_MUTED_30_CLASS}>
             <ModalMicroLabel>ESPECIFICIDAD</ModalMicroLabel>
-            <p className="text-sm tabular-nums">
+            <p className={TEXT_SM_TABULAR_CLASS}>
               {especificidadPreview} condición{especificidadPreview !== 1 ? "es" : ""} activa
               {especificidadPreview > 0 ? ` (prioridad ${especificidadPreview})` : ""}
             </p>

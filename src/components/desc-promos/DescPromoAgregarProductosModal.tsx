@@ -9,6 +9,7 @@ import { matchByMultiTerm } from "@/lib/busqueda";
 import { fmtCelda } from "@/lib/format";
 import { useFiltrosConBusqueda } from "@/lib/hooks/useFiltrosConBusqueda";
 import type { DescPromoOpcionProductoUi } from "@/components/desc-promos/CrearEditarDescPromoModal";
+import { BLOCK_TRUNCATE_CLASS } from "@/lib/ui-classes";
 
 interface Props {
   open: boolean;
@@ -24,7 +25,7 @@ const COLUMNAS: ColumnaModalTabla<DescPromoOpcionProductoUi>[] = [
     label: "DESCRIPCIÓN",
     className: "min-w-0",
     render: (row) => (
-      <span className="block truncate" title={row.descripcion || row.codTienda}>
+      <span className={BLOCK_TRUNCATE_CLASS} title={row.descripcion || row.codTienda}>
         {fmtCelda(row.descripcion || row.codTienda)}
       </span>
     ),

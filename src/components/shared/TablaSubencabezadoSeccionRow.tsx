@@ -4,6 +4,10 @@ import { TableCell, TableRow } from "@/components/ui/table";
 import { fmtPrecio } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
+import {
+  MIN_W_0_TRUNCATE_CLASS,
+} from "@/lib/ui-classes";
+
 type Props = {
   /** Texto del bloque (se muestra en MAYÚSCULAS). */
   titulo: string;
@@ -38,7 +42,7 @@ export default function TablaSubencabezadoSeccionRow({
         className="tabla-fila-seccion-subencabezado-celda celda-datos !text-left"
       >
         <div className="flex min-w-0 items-center justify-between gap-3">
-          <span className="min-w-0 truncate">{etiqueta}</span>
+          <span className={MIN_W_0_TRUNCATE_CLASS}>{etiqueta}</span>
           {totalBloque !== undefined ? (
             <span className="shrink-0 text-[11px] font-medium tabular-nums text-muted-foreground">
               {totalBloque === 0 ? "—" : `$${fmtPrecio(totalBloque)}`}

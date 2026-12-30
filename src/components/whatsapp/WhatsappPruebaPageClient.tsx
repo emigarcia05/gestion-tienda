@@ -14,10 +14,21 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatInstanteDdMmYyHhMmArgentina } from "@/lib/fechaArgentina";
 import {
+  BORDER_INPUT_PLACEHOLDER_MUTED_FOCUS_VISIBLE_CLASS,
   CALLOUT_WARNING_CLASS,
   CHAT_DOS_COLUMNAS_GRID_CLASS,
   CHAT_PANEL_CLASS,
   CHAT_PANEL_TITULO_CLASS,
+  FLEX_COL_GAP_1_CLASS,
+  FLEX_MIN_H_0_FLEX_1_COL_GAP_2_OVERFLOW_Y_AUTO_P_4_CLASS,
+  FOCUS_VISIBLE_RING_3_DISABLED_OPACITY_50_CLASS,
+  MIN_H_0_FLEX_1_OVERFLOW_Y_AUTO_P_2_CLASS,
+  M_AUTO_TEXT_SM_MUTED_CLASS,
+  PX_2_PY_6_TEXT_CENTER_SM_MUTED_CLASS,
+  SELF_END_BG_SIDEBAR_TEXT_SIDEBAR_FOREGROUND_CLASS,
+  SELF_START_BORDER_BG_MUTED_TEXT_FOREGROUND_CLASS,
+  TEXT_XS_TABULAR_CLASS,
+  WHITESPACE_PRE_WRAP_TEXT_SM_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 import { claveChatWhatsapp } from "@/lib/whatsapp/telefono";
@@ -218,11 +229,11 @@ export default function WhatsappPruebaPageClient() {
               Abrir
             </Button>
           </form>
-          <div className="min-h-0 flex-1 overflow-y-auto p-2">
+          <div className={MIN_H_0_FLEX_1_OVERFLOW_Y_AUTO_P_2_CLASS}>
             {chats.length === 0 ? (
-              <p className="px-2 py-6 text-center text-sm text-muted-foreground">NO HAY CHATS.</p>
+              <p className={PX_2_PY_6_TEXT_CENTER_SM_MUTED_CLASS}>NO HAY CHATS.</p>
             ) : (
-              <ul className="flex flex-col gap-1">
+              <ul className={FLEX_COL_GAP_1_CLASS}>
                 {chats.map((chat) => {
                   const activo = seleccionado != null && mismoChat(chat.telefono, seleccionado);
                   return (
@@ -282,11 +293,11 @@ export default function WhatsappPruebaPageClient() {
           <h2 className={cn(CHAT_PANEL_TITULO_CLASS, "text-center")}>
             {tituloChat ?? "Mensajes"}
           </h2>
-          <div ref={hiloRef} className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-4">
+          <div ref={hiloRef} className={FLEX_MIN_H_0_FLEX_1_COL_GAP_2_OVERFLOW_Y_AUTO_P_4_CLASS}>
             {!seleccionado ? (
-              <p className="m-auto text-sm text-muted-foreground">ELEGÍ UN CHAT.</p>
+              <p className={M_AUTO_TEXT_SM_MUTED_CLASS}>ELEGÍ UN CHAT.</p>
             ) : filas.length === 0 ? (
-              <p className="m-auto text-sm text-muted-foreground">NO HAY MENSAJES.</p>
+              <p className={M_AUTO_TEXT_SM_MUTED_CLASS}>NO HAY MENSAJES.</p>
             ) : (
               filas.map((fila) => {
                 const saliente = fila.direccion === "SALIENTE";
@@ -296,14 +307,14 @@ export default function WhatsappPruebaPageClient() {
                     className={cn(
                       "flex w-fit max-w-[32rem] flex-col gap-1 rounded-lg px-3 py-2",
                       saliente
-                        ? "self-end bg-sidebar text-sidebar-foreground"
-                        : "self-start border border-border bg-muted text-foreground"
+                        ? SELF_END_BG_SIDEBAR_TEXT_SIDEBAR_FOREGROUND_CLASS
+                        : SELF_START_BORDER_BG_MUTED_TEXT_FOREGROUND_CLASS
                     )}
                   >
-                    <p className="whitespace-pre-wrap text-sm">{fila.cuerpo}</p>
+                    <p className={WHITESPACE_PRE_WRAP_TEXT_SM_CLASS}>{fila.cuerpo}</p>
                     <p
                       className={cn(
-                        "text-xs tabular-nums",
+                        TEXT_XS_TABULAR_CLASS,
                         saliente ? "text-sidebar-foreground" : "text-muted-foreground"
                       )}
                       title={fila.errorTexto ?? undefined}
@@ -367,9 +378,9 @@ export default function WhatsappPruebaPageClient() {
                   disabled={pending || redactando || !seleccionado}
                   aria-label="Mensaje"
                   className={cn(
-                    "border-input placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50",
+                    BORDER_INPUT_PLACEHOLDER_MUTED_FOCUS_VISIBLE_CLASS,
                     "flex w-full min-w-0 resize-none rounded-md border bg-transparent px-3 py-2 text-sm shadow-xs outline-none",
-                    "focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50"
+                    FOCUS_VISIBLE_RING_3_DISABLED_OPACITY_50_CLASS
                   )}
                 />
               </label>

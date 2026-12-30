@@ -3,6 +3,7 @@ import ClassicFilteredTableLayout from "@/components/shared/ClassicFilteredTable
 import { GP_ROUTES } from "@/lib/gestionProductosRoutes";
 import { PERMISOS, puede } from "@/lib/permisos";
 import { getRol } from "@/lib/sesion";
+import { TEXT_SM_MUTED_CLASS } from "@/lib/ui-classes";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +16,7 @@ export default async function PedidoReposicionPage() {
   return (
     <div className="area-page-shell">
       <ClassicFilteredTableLayout title="COMPRAS CORP." subtitle="Pedido Reposición">
-        <p className="text-sm text-muted-foreground">
+        <p className={TEXT_SM_MUTED_CLASS}>
           Pedido Reposición se va a configurar más adelante.
         </p>
       </ClassicFilteredTableLayout>

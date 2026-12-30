@@ -11,6 +11,10 @@ import { buscarProductosTiendaPorDescripcionAction } from "@/actions/productosTi
 import { sanitizeEnteroConSignoInput } from "@/lib/cantidadUnDecimal";
 import type { ProductoTiendaRowBusqueda } from "@/services/productosTienda.service";
 import { toast } from "sonner";
+import {
+  FLEX_W_FULL_COL_GAP_2_CLASS,
+  TEXT_XS_DESTRUCTIVE_CLASS,
+} from "@/lib/ui-classes";
 
 const EMPTY: { items: ProductoTiendaRowBusqueda[]; total: number } = { items: [], total: 0 };
 
@@ -121,7 +125,7 @@ export default function AgregarProductosModal({
   }
 
   const filterContent = (
-    <div className="flex w-full flex-col gap-2">
+    <div className={FLEX_W_FULL_COL_GAP_2_CLASS}>
       <div className="grid w-full grid-cols-[1fr_10rem] items-center gap-2">
         <div className="min-w-0">
           <FiltroBusquedaInput
@@ -162,7 +166,7 @@ export default function AgregarProductosModal({
           </FiltroIndividualContainer>
         )}
       </div>
-      {errorMsg && <span className="text-xs text-destructive">{errorMsg}</span>}
+      {errorMsg && <span className={TEXT_XS_DESTRUCTIVE_CLASS}>{errorMsg}</span>}
     </div>
   );
 

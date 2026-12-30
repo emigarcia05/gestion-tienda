@@ -10,7 +10,10 @@ import {
   maskDigitsToDdMmYyyyDisplay,
 } from "@/lib/fechaArgentina";
 import { abrirSelectorFechaNativo } from "@/lib/selectorFechaNativo";
-import { cn } from "@/lib/utils";
+import {
+  BTN_CALENDARIO_CAMPO_CLASS,
+  RELATIVE_W_FULL_CLASS,
+} from "@/lib/ui-classes";
 
 /** Campo FECHA ACREDITACIÓN: máscara dd/mm/aaaa + calendario nativo. */
 export default function FacturaFechaAcreditacionCampo({
@@ -29,7 +32,7 @@ export default function FacturaFechaAcreditacionCampo({
   return (
     <label className="flex w-[10.5rem] shrink-0 flex-col gap-1">
       <ModalMicroLabel>FECHA ACREDITACIÓN</ModalMicroLabel>
-      <div className="relative w-full">
+      <div className={RELATIVE_W_FULL_CLASS}>
         <Input
           type="text"
           inputMode="numeric"
@@ -53,9 +56,7 @@ export default function FacturaFechaAcreditacionCampo({
           variant="ghost"
           size="icon"
           disabled={disabled}
-          className={cn(
-            "absolute right-0 top-0 h-9 w-9 shrink-0 rounded-r-md text-muted-foreground hover:bg-muted hover:text-foreground"
-          )}
+          className={BTN_CALENDARIO_CAMPO_CLASS}
           onClick={(e) => {
             e.preventDefault();
             abrirSelectorFechaNativo(hiddenInputRef.current);

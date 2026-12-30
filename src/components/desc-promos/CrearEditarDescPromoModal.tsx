@@ -9,7 +9,20 @@ import FiltroMultiSelect, {
   type FiltroMultiSelectOpcion,
 } from "@/components/shared/FiltroMultiSelect";
 import ModalMicroLabel from "@/components/shared/ModalMicroLabel";
-import { MODAL_SECCION_TITULO_CLASS } from "@/lib/ui-classes";
+import {
+  MODAL_SECCION_TITULO_CLASS,
+  TEXT_SM_MUTED_CLASS,
+  MODAL_FOOTER_ACTIONS_CLASS,
+  FLEX_COL_GAP_1_CLASS,
+  FLEX_ITEMS_CENTER_GAP_2_CLASS,
+  FLEX_COL_GAP_2_CLASS,
+  FLEX_COL_GAP_4_CLASS,
+  MIN_W_0_FLEX_1_CLASS,
+  BLOCK_TRUNCATE_CLASS,
+  TABLE_ROW_ACTION_ICON_CLASS,
+  TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
+  TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+} from "@/lib/ui-classes";
 import ModalSiNoChoice from "@/components/shared/ModalSiNoChoice";
 import MontoArInput from "@/components/shared/MontoArInput";
 import PorcentajeCentInput from "@/components/shared/PorcentajeCentInput";
@@ -64,11 +77,6 @@ import { fmtCelda } from "@/lib/format";
 import { montoArNormalizedStringToCents } from "@/lib/montoArMask";
 import type { MarcaCatalogoItem, RubroCatalogoItem } from "@/lib/listaProductos";
 import { montoArCentsToDisplayWithCurrency } from "@/lib/montoArMask";
-import {
-  TABLE_ROW_ACTION_ICON_CLASS,
-  TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
-  TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
-} from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 import type { CrearDescPromoInput } from "@/lib/validations/descPromo";
 
@@ -482,7 +490,7 @@ export default function CrearEditarDescPromoModal({
         className="max-w-[min(33rem,calc(100%-2rem))]"
         title={esAlta ? "NUEVO DESCUENTO" : "EDITAR DESCUENTO"}
         actions={
-          <div className="flex w-full justify-end gap-2">
+          <div className={MODAL_FOOTER_ACTIONS_CLASS}>
             <Button
               type="button"
               variant="outline"
@@ -501,10 +509,10 @@ export default function CrearEditarDescPromoModal({
           </div>
         }
       >
-        <div className="flex flex-col gap-4">
+        <div className={FLEX_COL_GAP_4_CLASS}>
           <section className="flex flex-col gap-3 rounded-md border border-primary p-3">
             <p className={MODAL_SECCION_TITULO_CLASS}>DATOS PRINCIPALES</p>
-          <div className="flex flex-col gap-1">
+          <div className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>Nombre</ModalMicroLabel>
             <Input
               value={nombre}
@@ -515,7 +523,7 @@ export default function CrearEditarDescPromoModal({
               className="uppercase"
             />
           </div>
-          <div className="flex flex-col gap-1">
+          <div className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>Duración</ModalMicroLabel>
             <Select
               value={duracion}
@@ -542,7 +550,7 @@ export default function CrearEditarDescPromoModal({
               </SelectContent>
             </Select>
           </div>
-          <div className="flex flex-col gap-1">
+          <div className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>Tipo</ModalMicroLabel>
             <Select
               value={tipoDesc}
@@ -576,7 +584,7 @@ export default function CrearEditarDescPromoModal({
           </div>
           {esFecha ? (
             <div className="grid grid-cols-2 gap-4">
-              <label className="flex flex-col gap-1">
+              <label className={FLEX_COL_GAP_1_CLASS}>
                 <ModalMicroLabel>Fecha Desde</ModalMicroLabel>
                 <input
                   type="date"
@@ -588,7 +596,7 @@ export default function CrearEditarDescPromoModal({
                   aria-label="Fecha desde"
                 />
               </label>
-              <label className="flex flex-col gap-1">
+              <label className={FLEX_COL_GAP_1_CLASS}>
                 <ModalMicroLabel>Fecha Hasta</ModalMicroLabel>
                 <input
                   type="date"
@@ -602,7 +610,7 @@ export default function CrearEditarDescPromoModal({
               </label>
             </div>
           ) : null}
-          <div className="flex flex-col gap-1">
+          <div className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>{esDevolucion ? "% Devolución" : "Desc. (%)"}</ModalMicroLabel>
             <Input
               value={descuentoTexto}
@@ -614,7 +622,7 @@ export default function CrearEditarDescPromoModal({
             />
           </div>
           {esDevolucion ? (
-            <div className="flex flex-col gap-1">
+            <div className={FLEX_COL_GAP_1_CLASS}>
               <ModalMicroLabel>Monto Máximo</ModalMicroLabel>
               <MontoArInput
                 valueNormalized={montoMaximoTexto}
@@ -626,7 +634,7 @@ export default function CrearEditarDescPromoModal({
               />
             </div>
           ) : null}
-          <div className="flex flex-col gap-1">
+          <div className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>Forma De Pago</ModalMicroLabel>
             <FiltroMultiSelect
               opciones={opcionesPago}
@@ -647,7 +655,7 @@ export default function CrearEditarDescPromoModal({
             />
           </div>
           {pagosConCuotas.map((row) => (
-            <div key={row.pagoId} className="flex flex-col gap-1">
+            <div key={row.pagoId} className={FLEX_COL_GAP_1_CLASS}>
               <ModalMicroLabel>
                 {pagosConCuotas.length === 1
                   ? "Cant. Cuotas"
@@ -683,7 +691,7 @@ export default function CrearEditarDescPromoModal({
             />
             <p className={MODAL_SECCION_TITULO_CLASS}>FORMA DE PAGO EN PRESUPUESTO</p>
             {lineasPdf.map((linea, indice) => (
-              <div key={indice} className="flex items-center gap-2">
+              <div key={indice} className={FLEX_ITEMS_CENTER_GAP_2_CLASS}>
                 <Input
                   value={linea}
                   maxLength={120}
@@ -717,7 +725,7 @@ export default function CrearEditarDescPromoModal({
             </Button>
             <p className={MODAL_SECCION_TITULO_CLASS}>DESCUENTO VÁLIDO ABONANDO CON</p>
             {lineasValidaDesc.map((linea, indice) => (
-              <div key={indice} className="flex items-center gap-2">
+              <div key={indice} className={FLEX_ITEMS_CENTER_GAP_2_CLASS}>
                 <Input
                   value={linea}
                   maxLength={120}
@@ -754,7 +762,7 @@ export default function CrearEditarDescPromoModal({
           </section>
           <section className="flex flex-col gap-3 rounded-md border border-primary p-3">
             <p className={MODAL_SECCION_TITULO_CLASS}>ALCANCE</p>
-            <div className="flex flex-col gap-1">
+            <div className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>Alcance</ModalMicroLabel>
             <Select
               value={modoAlcance}
@@ -774,13 +782,13 @@ export default function CrearEditarDescPromoModal({
             </Select>
           </div>
           {muestraRubroMarca ? (
-            <div className="flex flex-col gap-2">
+            <div className={FLEX_COL_GAP_2_CLASS}>
               <ModalMicroLabel>Rubro y marca</ModalMicroLabel>
-              <p className="text-sm text-muted-foreground">
+              <p className={TEXT_SM_MUTED_CLASS}>
                 Si la marca queda vacía, entra todo el rubro. Los ítems de abajo se suman.
               </p>
               {configs.map((cfg, indice) => (
-                <div key={cfg.key} className="flex items-center gap-2">
+                <div key={cfg.key} className={FLEX_ITEMS_CENTER_GAP_2_CLASS}>
                   <Select
                     value={cfg.idRubro || undefined}
                     onValueChange={(idRubro) =>
@@ -792,7 +800,7 @@ export default function CrearEditarDescPromoModal({
                     }
                     disabled={saving}
                   >
-                    <SelectTrigger className="min-w-0 flex-1" aria-label={`Rubro ${indice + 1}`}>
+                    <SelectTrigger className={MIN_W_0_FLEX_1_CLASS} aria-label={`Rubro ${indice + 1}`}>
                       <SelectValue placeholder="RUBRO" />
                     </SelectTrigger>
                     <SelectContent>
@@ -819,7 +827,7 @@ export default function CrearEditarDescPromoModal({
                     }
                     disabled={saving || cfg.idRubro === ""}
                   >
-                    <SelectTrigger className="min-w-0 flex-1" aria-label={`Marca ${indice + 1}`}>
+                    <SelectTrigger className={MIN_W_0_FLEX_1_CLASS} aria-label={`Marca ${indice + 1}`}>
                       <SelectValue placeholder="MARCA" />
                     </SelectTrigger>
                     <SelectContent>
@@ -864,7 +872,7 @@ export default function CrearEditarDescPromoModal({
             </div>
           ) : null}
           {(
-            <div className="flex flex-col gap-2">
+            <div className={FLEX_COL_GAP_2_CLASS}>
               <div className="flex items-center justify-between gap-2">
                 <ModalMicroLabel>
                   {esStock
@@ -939,7 +947,7 @@ export default function CrearEditarDescPromoModal({
                         return (
                           <TableRow key={producto.codTienda}>
                             <TableCell className="celda-datos min-w-0">
-                              <span className="block truncate" title={etiqueta}>
+                              <span className={BLOCK_TRUNCATE_CLASS} title={etiqueta}>
                                 {fmtCelda(etiqueta)}
                               </span>
                             </TableCell>

@@ -22,8 +22,27 @@ import { matchByMultiTerm } from "@/lib/busqueda";
 import type { RubroCatalogoItem } from "@/lib/listaProductos";
 import type { ActionResult } from "@/lib/types";
 import {
+  FLEX_COL_GAP_15_BORDER_T_PX_3_PY_2_PL_12_CLASS,
+  FLEX_COL_GAP_1_CLASS,
+  FLEX_COL_GAP_4_CLASS,
+  FLEX_ITEMS_CENTER_GAP_2_CLASS,
+  FLEX_ITEMS_CENTER_GAP_2_PX_3_PY_2_CLASS,
+  FLEX_SHRINK_0_ITEMS_CENTER_GAP_15_CLASS,
+  FONT_SEMIBOLD_FOREGROUND_CLASS,
+  GESTIONAR_LIST_UL_55VH_CLASS,
+  H_7_W_7_SHRINK_0_TEXT_PRIMARY_CLASS,
   LIST_ROW_ICON_BTN_CLASS,
+  MIN_H_12REM_CLASS,
+  MIN_W_0_FLEX_1_TRUNCATE_FONT_MEDIUM_FOREGROUND_CLASS,
+  MIN_W_0_FLEX_1_TRUNCATE_SM_FOREGROUND_CLASS,
+  ML_2_FLEX_SHRINK_0_ITEMS_CENTER_GAP_15_CLASS,
+  ML_2_TEXT_XS_FONT_NORMAL_MUTED_CLASS,
+  MODAL_FOOTER_ACTIONS_CLASS,
+  MT_1_W_FIT_GAP_15_CLASS,
+  ROUNDED_MD_BORDER_BORDER_BG_CARD_CLASS,
   SUB_ROW_ICON_BTN_CLASS,
+  TEXT_SM_MUTED_CLASS,
+  TEXT_XS_MUTED_CLASS,
 } from "@/lib/ui-classes";
 
 type TipoCatalogo = "rubro" | "subRubro";
@@ -255,7 +274,7 @@ export default function GestionarRubrosModal({
             </Button>
           }
         >
-          <div className="flex flex-col gap-4">
+          <div className={FLEX_COL_GAP_4_CLASS}>
             <GestionarListaBusquedaBar
               value={busqueda}
               onValueChange={setBusqueda}
@@ -267,40 +286,40 @@ export default function GestionarRubrosModal({
               onAgregar={() => abrirFormRubro(null)}
             />
 
-            <div className="min-h-[12rem]">
+            <div className={MIN_H_12REM_CLASS}>
               {loading && items.length === 0 ? (
-                <p className="text-sm text-muted-foreground">Cargando...</p>
+                <p className={TEXT_SM_MUTED_CLASS}>Cargando...</p>
               ) : listaFiltrada.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
+                <p className={TEXT_SM_MUTED_CLASS}>
                   {items.length === 0 ? "No hay rubros." : "Ningún rubro coincide con la búsqueda."}
                 </p>
               ) : (
-                <ul className="flex max-h-[55vh] flex-col gap-2 overflow-y-auto pr-1">
+                <ul className={GESTIONAR_LIST_UL_55VH_CLASS}>
                   {listaFiltrada.map((r) => {
                     const expandido = Boolean(q) || expandidos.has(r.id);
                     const Chevron = expandido ? ChevronDown : ChevronRight;
                     return (
-                      <li key={r.id} className="rounded-md border border-border bg-card">
-                        <div className="flex items-center gap-2 px-3 py-2">
+                      <li key={r.id} className={ROUNDED_MD_BORDER_BORDER_BG_CARD_CLASS}>
+                        <div className={FLEX_ITEMS_CENTER_GAP_2_PX_3_PY_2_CLASS}>
                           <Button
                             type="button"
                             variant="ghost"
                             size="icon"
-                            className="h-7 w-7 shrink-0 text-primary"
+                            className={H_7_W_7_SHRINK_0_TEXT_PRIMARY_CLASS}
                             aria-label={expandido ? `Contraer ${r.nombre}` : `Ver sub-rubros de ${r.nombre}`}
                             aria-expanded={expandido}
                             onClick={() => alternarExpandido(r.id)}
                           >
                             <Chevron className="h-4 w-4" />
                           </Button>
-                          <p className="min-w-0 flex-1 truncate font-medium text-foreground">
+                          <p className={MIN_W_0_FLEX_1_TRUNCATE_FONT_MEDIUM_FOREGROUND_CLASS}>
                             {r.nombre}
-                            <span className="ml-2 text-xs font-normal text-muted-foreground">
+                            <span className={ML_2_TEXT_XS_FONT_NORMAL_MUTED_CLASS}>
                               {r.subRubros.length} SUB-RUBRO(S)
                             </span>
                           </p>
                           {esEditor ? (
-                            <div className="ml-2 flex shrink-0 items-center gap-1.5">
+                            <div className={ML_2_FLEX_SHRINK_0_ITEMS_CENTER_GAP_15_CLASS}>
                               <Button
                                 type="button"
                                 variant="ghost"
@@ -329,15 +348,15 @@ export default function GestionarRubrosModal({
                           ) : null}
                         </div>
                         {expandido ? (
-                          <div className="flex flex-col gap-1.5 border-t border-border px-3 py-2 pl-12">
+                          <div className={FLEX_COL_GAP_15_BORDER_T_PX_3_PY_2_PL_12_CLASS}>
                             {r.subRubros.length === 0 ? (
-                              <p className="text-xs text-muted-foreground">SIN SUB-RUBROS.</p>
+                              <p className={TEXT_XS_MUTED_CLASS}>SIN SUB-RUBROS.</p>
                             ) : (
                               r.subRubros.map((s) => (
-                                <div key={s.id} className="flex items-center gap-2">
-                                  <p className="min-w-0 flex-1 truncate text-sm text-foreground">{s.nombre}</p>
+                                <div key={s.id} className={FLEX_ITEMS_CENTER_GAP_2_CLASS}>
+                                  <p className={MIN_W_0_FLEX_1_TRUNCATE_SM_FOREGROUND_CLASS}>{s.nombre}</p>
                                   {esEditor ? (
-                                    <div className="flex shrink-0 items-center gap-1.5">
+                                    <div className={FLEX_SHRINK_0_ITEMS_CENTER_GAP_15_CLASS}>
                                       <Button
                                         type="button"
                                         variant="ghost"
@@ -377,7 +396,7 @@ export default function GestionarRubrosModal({
                                 type="button"
                                 variant="outline"
                                 size="sm"
-                                className="mt-1 w-fit gap-1.5"
+                                className={MT_1_W_FIT_GAP_15_CLASS}
                                 disabled={pending}
                                 onClick={() => abrirFormSubRubro(r, null)}
                               >
@@ -409,7 +428,7 @@ export default function GestionarRubrosModal({
           title={tituloForm}
           size="sm"
           actions={
-            <div className="flex w-full justify-end gap-2">
+            <div className={MODAL_FOOTER_ACTIONS_CLASS}>
               <Button
                 type="button"
                 variant="outline"
@@ -427,10 +446,10 @@ export default function GestionarRubrosModal({
             </div>
           }
         >
-          <div className="flex flex-col gap-1">
+          <div className={FLEX_COL_GAP_1_CLASS}>
             {form?.tipo === "subRubro" ? (
-              <p className="text-xs text-muted-foreground">
-                RUBRO: <span className="font-semibold text-foreground">{form.rubroNombre}</span>
+              <p className={TEXT_XS_MUTED_CLASS}>
+                RUBRO: <span className={FONT_SEMIBOLD_FOREGROUND_CLASS}>{form.rubroNombre}</span>
               </p>
             ) : null}
             <ModalMicroLabel>NOMBRE</ModalMicroLabel>
@@ -448,7 +467,7 @@ export default function GestionarRubrosModal({
               }}
             />
             {form?.tipo === "rubro" && form.id && form.productos > 0 ? (
-              <p className="text-xs text-muted-foreground">
+              <p className={TEXT_XS_MUTED_CLASS}>
                 Al renombrar también se actualiza la lista de precios de proveedores.
               </p>
             ) : null}
@@ -461,7 +480,7 @@ export default function GestionarRubrosModal({
           title={borrarTarget?.tipo === "subRubro" ? "ELIMINAR SUB-RUBRO" : "ELIMINAR RUBRO"}
           size="sm"
           actions={
-            <div className="flex w-full justify-end gap-2">
+            <div className={MODAL_FOOTER_ACTIONS_CLASS}>
               <Button type="button" variant="outline" disabled={borrando} onClick={() => setBorrarTarget(null)}>
                 Cancelar
               </Button>
@@ -471,9 +490,9 @@ export default function GestionarRubrosModal({
             </div>
           }
         >
-          <p className="text-sm text-muted-foreground">
+          <p className={TEXT_SM_MUTED_CLASS}>
             ¿Eliminar el {entidadBorrar}{" "}
-            <span className="font-semibold text-foreground">{borrarTarget?.nombre}</span>?
+            <span className={FONT_SEMIBOLD_FOREGROUND_CLASS}>{borrarTarget?.nombre}</span>?
             {borrarTarget && borrarTarget.productos > 0
               ? ` Tiene ${borrarTarget.productos} producto(s): no se podrá eliminar.`
               : borrarTarget?.tipo === "rubro"

@@ -30,6 +30,7 @@ import {
   type EnviosDireccionItem,
 } from "@/lib/envios";
 import { cn } from "@/lib/utils";
+import { MODAL_FOOTER_ACTIONS_CLASS, FLEX_COL_GAP_1_CLASS, FLEX_COL_GAP_4_CLASS } from "@/lib/ui-classes";
 
 interface Props {
   open: boolean;
@@ -121,7 +122,7 @@ export default function CrearEditarEnviosDireccionModal({
         title={modo === "editar" ? "Editar Proyecto" : "Nuevo Proyecto"}
         size="md"
         actions={
-          <div className="flex w-full justify-end gap-2">
+          <div className={MODAL_FOOTER_ACTIONS_CLASS}>
             <Button type="button" variant="outline" disabled={saving} onClick={() => onOpenChange(false)}>
               Cancelar
             </Button>
@@ -131,8 +132,8 @@ export default function CrearEditarEnviosDireccionModal({
           </div>
         }
       >
-        <div className="flex flex-col gap-4">
-          <label className="flex flex-col gap-1">
+        <div className={FLEX_COL_GAP_4_CLASS}>
+          <label className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>NOMBRE PROYECTO</ModalMicroLabel>
             <Input
               value={nombreProyecto}
@@ -141,7 +142,7 @@ export default function CrearEditarEnviosDireccionModal({
               autoComplete="off"
             />
           </label>
-          <label className="flex flex-col gap-1">
+          <label className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>DIRECCIÓN</ModalMicroLabel>
             <Input
               value={direccion}
@@ -150,7 +151,7 @@ export default function CrearEditarEnviosDireccionModal({
               autoComplete="off"
             />
           </label>
-          <label className="flex flex-col gap-1">
+          <label className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>DISTRITO</ModalMicroLabel>
             <Input
               value={distrito}
@@ -158,7 +159,7 @@ export default function CrearEditarEnviosDireccionModal({
               autoComplete="off"
             />
           </label>
-          <div className="flex flex-col gap-1">
+          <div className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>DEPARTAMENTO</ModalMicroLabel>
             <Select
               value={departamento === "" ? undefined : departamento}
@@ -176,7 +177,7 @@ export default function CrearEditarEnviosDireccionModal({
               </SelectContent>
             </Select>
           </div>
-          <label className="flex flex-col gap-1">
+          <label className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>URL MAPS</ModalMicroLabel>
             <Input
               value={urlMaps}
@@ -185,7 +186,7 @@ export default function CrearEditarEnviosDireccionModal({
               placeholder="HTTPS://..."
             />
           </label>
-          <label className="flex flex-col gap-1">
+          <label className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>REFERENCIA</ModalMicroLabel>
             <Input
               value={referencia}

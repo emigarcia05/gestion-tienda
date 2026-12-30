@@ -28,6 +28,11 @@ import {
   filtrarPublicacionesPorVistaCalendario,
   type MktCuadroMandoSemanaFiltro,
 } from "@/lib/mktPublicacionesEstadisticas";
+import {
+  BTN_H10_PX4_GAP_2_CLASS,
+  FLEX_MIN_H_0_FLEX_1_COL_OVERFLOW_Y_AUTO_CLASS,
+  FLEX_WRAP_ITEMS_CENTER_GAP_2_CLASS,
+} from "@/lib/ui-classes";
 
 interface Props {
   redesIniciales: MktCatalogoNombreItem[];
@@ -121,11 +126,11 @@ export default function MarketingCalendarioPageClient({
         contentWidth="full"
         actions={
           esEditor ? (
-            <div className="flex flex-wrap items-center gap-2">
+            <div className={FLEX_WRAP_ITEMS_CENTER_GAP_2_CLASS}>
               <Button
                 type="button"
                 variant="default"
-                className="h-10 gap-2 px-4"
+                className={BTN_H10_PX4_GAP_2_CLASS}
                 onClick={() => setOpenRedes(true)}
               >
                 <Settings2 className="size-4 shrink-0" aria-hidden />
@@ -134,7 +139,7 @@ export default function MarketingCalendarioPageClient({
               <Button
                 type="button"
                 variant="default"
-                className="h-10 gap-2 px-4"
+                className={BTN_H10_PX4_GAP_2_CLASS}
                 onClick={() => setOpenContenidos(true)}
               >
                 <Settings2 className="size-4 shrink-0" aria-hidden />
@@ -144,7 +149,7 @@ export default function MarketingCalendarioPageClient({
           ) : null
         }
       >
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+        <div className={FLEX_MIN_H_0_FLEX_1_COL_OVERFLOW_Y_AUTO_CLASS}>
           <MktPublicacionesCuadroMando
             stats={stats}
             evaluacionesObjetivos={evaluacionesObjetivos}

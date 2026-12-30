@@ -6,6 +6,10 @@ import { Dialog } from "@/components/ui/dialog";
 import AppModal from "@/components/shared/AppModal";
 import { Button } from "@/components/ui/button";
 import { eliminarFinBalGastoFinalAction } from "@/actions/finBalGastosCatalogo";
+import {
+  MODAL_FOOTER_ACTIONS_CLASS,
+  TEXT_SM_MUTED_CLASS,
+} from "@/lib/ui-classes";
 
 interface Props {
   open: boolean;
@@ -58,7 +62,7 @@ export default function EliminarFinBalGastoFinalModal({
         size="sm"
         className="max-w-md"
         actions={
-          <div className="flex w-full justify-end gap-2">
+          <div className={MODAL_FOOTER_ACTIONS_CLASS}>
             <Button
               type="button"
               variant="outline"
@@ -78,7 +82,7 @@ export default function EliminarFinBalGastoFinalModal({
           </div>
         }
       >
-        <p className="text-sm text-muted-foreground">
+        <p className={TEXT_SM_MUTED_CLASS}>
           {id && proveedorNombre && gastoNombre
             ? sucursalNombre
               ? `¿Eliminar el gasto final "${gastoNombre}" — ${proveedorNombre} — ${sucursalNombre}? Esta acción no se puede deshacer.`

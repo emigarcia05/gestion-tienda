@@ -21,6 +21,14 @@ import {
 import {
   GESTIONAR_LIST_ROW_CLASS,
   GESTIONAR_LIST_UL_CLASS,
+  FLEX_COL_GAP_1_CLASS,
+  FLEX_COL_GAP_4_CLASS,
+  FONT_SEMIBOLD_FOREGROUND_CLASS,
+  GESTIONAR_FILA_TEXTO_CLASS,
+  MIN_H_12REM_CLASS,
+  MODAL_FOOTER_ACTIONS_CLASS,
+  MODAL_MAX_W_XL_CLASS,
+  TEXT_SM_MUTED_CLASS,
 } from "@/lib/ui-classes";
 
 interface Props {
@@ -151,7 +159,7 @@ export default function GestionarMktContenidoDriveTipoModal({
         <AppModal
           title="Gestionar Tipos De Contenido"
           size="lg"
-          className="max-w-xl"
+          className={MODAL_MAX_W_XL_CLASS}
           scrollBody
           hideBodyScrollbars
           actions={
@@ -160,7 +168,7 @@ export default function GestionarMktContenidoDriveTipoModal({
             </Button>
           }
         >
-          <div className="flex flex-col gap-4">
+          <div className={FLEX_COL_GAP_4_CLASS}>
             <GestionarListaBusquedaBar
               value={busqueda}
               onValueChange={setBusqueda}
@@ -172,15 +180,15 @@ export default function GestionarMktContenidoDriveTipoModal({
               onAgregar={abrirCrear}
             />
 
-            <div className="min-h-[12rem]">
+            <div className={MIN_H_12REM_CLASS}>
               {loading ? (
-                <p className="text-sm text-muted-foreground">Cargando...</p>
+                <p className={TEXT_SM_MUTED_CLASS}>Cargando...</p>
               ) : items.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
+                <p className={TEXT_SM_MUTED_CLASS}>
                   No hay tipos. Usá el botón + para agregar el primero.
                 </p>
               ) : listaFiltrada.length === 0 ? (
-                <p className="text-sm text-muted-foreground">Ningún tipo coincide con la búsqueda.</p>
+                <p className={TEXT_SM_MUTED_CLASS}>Ningún tipo coincide con la búsqueda.</p>
               ) : (
                 <ul className={GESTIONAR_LIST_UL_CLASS}>
                   {listaFiltrada.map((item) => (
@@ -188,7 +196,7 @@ export default function GestionarMktContenidoDriveTipoModal({
                       key={item.id}
                       className={GESTIONAR_LIST_ROW_CLASS}
                     >
-                      <p className="min-w-0 flex-1 truncate text-left font-medium text-foreground">
+                      <p className={GESTIONAR_FILA_TEXTO_CLASS}>
                         {item.tipo}
                       </p>
                       {esEditor ? (
@@ -223,7 +231,7 @@ export default function GestionarMktContenidoDriveTipoModal({
           title={editingItem ? "Editar Tipo" : "Nuevo Tipo"}
           size="sm"
           actions={
-            <div className="flex w-full justify-end gap-2">
+            <div className={MODAL_FOOTER_ACTIONS_CLASS}>
               <Button
                 type="button"
                 variant="outline"
@@ -246,7 +254,7 @@ export default function GestionarMktContenidoDriveTipoModal({
             </div>
           }
         >
-          <div className="flex flex-col gap-1">
+          <div className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>Tipo</ModalMicroLabel>
             <Input
               value={formTipo}
@@ -270,7 +278,7 @@ export default function GestionarMktContenidoDriveTipoModal({
           title="Eliminar Tipo"
           size="sm"
           actions={
-            <div className="flex w-full justify-end gap-2">
+            <div className={MODAL_FOOTER_ACTIONS_CLASS}>
               <Button type="button" variant="outline" disabled={borrando} onClick={() => setBorrarTarget(null)}>
                 Cancelar
               </Button>
@@ -285,9 +293,9 @@ export default function GestionarMktContenidoDriveTipoModal({
             </div>
           }
         >
-          <p className="text-sm text-muted-foreground">
+          <p className={TEXT_SM_MUTED_CLASS}>
             ¿Eliminar el tipo{" "}
-            <span className="font-semibold text-foreground">{borrarTarget?.tipo}</span>? Esta acción no se
+            <span className={FONT_SEMIBOLD_FOREGROUND_CLASS}>{borrarTarget?.tipo}</span>? Esta acción no se
             puede deshacer.
           </p>
         </AppModal>

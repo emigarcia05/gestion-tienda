@@ -13,6 +13,10 @@ import {
   TABLA_FILA_DETALLE_COMPETENCIA_CELDA_CLASS,
   TABLA_FILA_DETALLE_COMPETENCIA_CLASS,
   TABLA_FILA_DETALLE_COMPETENCIA_HUECA_CLASS,
+  TEXT_SM_FONT_MEDIUM_FOREGROUND_CLASS,
+  TEXT_CENTER_SM_MUTED_CLASS,
+  CELDA_TABULAR_CENTRO_BLOQUE_DIVIDER_CLASS,
+  CELDA_CENTRO_BLOQUE_SECUNDARIO_CELL_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 
@@ -46,13 +50,13 @@ function DetalleCompetidorOk({
       </TableCell>
       <TableCell
         className={cn(
-          "celda-datos tabular-nums text-center tabla-bloque-secundario-cell-divider",
+          CELDA_TABULAR_CENTRO_BLOQUE_DIVIDER_CLASS,
           TABLA_FILA_DETALLE_COMPETENCIA_CELDA_CLASS
         )}
       >
         {fmtPrecio(item.px)}
       </TableCell>
-      <TableCell className={cn("celda-datos text-center tabla-bloque-secundario-cell", TABLA_FILA_DETALLE_COMPETENCIA_CELDA_CLASS)}>
+      <TableCell className={cn(CELDA_CENTRO_BLOQUE_SECUNDARIO_CELL_CLASS, TABLA_FILA_DETALLE_COMPETENCIA_CELDA_CLASS)}>
         <CeldaDifPct pct={item.difPctVsTienda} />
       </TableCell>
       <TableCell className={cn("celda-datos", TABLA_FILA_DETALLE_COMPETENCIA_HUECA_CLASS)} aria-hidden />
@@ -85,7 +89,7 @@ function DetalleCompetidorFallo({
         )}
       >
         <div className="flex flex-col gap-1.5 max-w-full items-end text-right">
-          <span className="text-sm font-medium text-foreground">{item.nombre}</span>
+          <span className={TEXT_SM_FONT_MEDIUM_FOREGROUND_CLASS}>{item.nombre}</span>
           <RelevamientoUltimoMensaje vinculo={vinculo} />
         </div>
       </TableCell>
@@ -105,7 +109,7 @@ export function PxCompetenciaDetalleVacio({ codTienda }: { codTienda: string }) 
       )}
     >
       <TableCell colSpan={4} className={cn("celda-datos", TABLA_FILA_DETALLE_COMPETENCIA_CELDA_CLASS)}>
-        <p className="text-sm text-muted-foreground text-center">
+        <p className={TEXT_CENTER_SM_MUTED_CLASS}>
           Sin precios relevados de competidores para este producto.
         </p>
       </TableCell>

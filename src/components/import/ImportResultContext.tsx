@@ -5,7 +5,10 @@ import { toast } from "sonner";
 import { Dialog } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import AppModal from "@/components/shared/AppModal";
-import { TEXT_WARNING_CLASS } from "@/lib/ui-classes";
+import {
+  TEXT_SM_DESTRUCTIVE_CLASS,
+  TEXT_WARNING_CLASS,
+} from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 
 export interface ImportProgressResult {
@@ -105,7 +108,7 @@ export function ImportResultProvider({ children }: { children: React.ReactNode }
           }
         >
           {state.type === "error" && (
-            <p className="text-destructive text-sm">{state.message}</p>
+            <p className={TEXT_SM_DESTRUCTIVE_CLASS}>{state.message}</p>
           )}
           {state.type === "result" && (
             <div className="space-y-4 text-sm">

@@ -14,6 +14,11 @@ import {
 } from "@/components/ui/select";
 import type { CompetenciaParaCliente } from "@/services/competencia.service";
 import type { DatoVinculoCompetenciaCliente } from "@/services/competenciaVinculo.service";
+import {
+  FLEX_COL_GAP_2_CLASS,
+  INPUT_FILTRO_W_FULL_CLASS,
+  TEXT_SM_MUTED_CLASS,
+} from "@/lib/ui-classes";
 
 interface Props {
   open: boolean;
@@ -55,10 +60,10 @@ export default function AgregarProveedorUrlCompetenciaModal({
           </Button>
         }
       >
-        <div className="flex flex-col gap-2">
+        <div className={FLEX_COL_GAP_2_CLASS}>
           <ModalMicroLabel>PROVEEDOR</ModalMicroLabel>
           {competidoresDisponibles.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No hay más proveedores para agregar.</p>
+            <p className={TEXT_SM_MUTED_CLASS}>No hay más proveedores para agregar.</p>
           ) : (
             <Select
               onValueChange={(id) => {
@@ -68,7 +73,7 @@ export default function AgregarProveedorUrlCompetenciaModal({
             >
               <SelectTrigger
                 id="px-competencia-agregar-proveedor"
-                className="input-filtro-unificado w-full"
+                className={INPUT_FILTRO_W_FULL_CLASS}
                 aria-label="PROVEEDOR"
               >
                 <SelectValue placeholder="PROVEEDOR" />

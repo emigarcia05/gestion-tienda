@@ -24,6 +24,18 @@ import {
 } from "@/actions/analisisCatFamilias";
 import { useFiltrosConBusqueda } from "@/lib/hooks/useFiltrosConBusqueda";
 import type { ItemProveedorDisponibleAnalisisCat } from "@/services/analisisCatFamilias.service";
+import {
+  BLOCK_TRUNCATE_CLASS,
+  BLOCK_TRUNCATE_TEXT_XS_MUTED_CLASS,
+  BORDER_B_BORDER_CLASS,
+  FLEX_COL_CLASS,
+  FLEX_COL_MIN_H_0_MAX_H_MIN_28REM_62VH_CLASS,
+  FLEX_MIN_H_0_FLEX_1_COL_CLASS,
+  MIN_H_0_FLEX_1_OVERFLOW_Y_AUTO_CLASS,
+  PX_1_PB_2_TEXT_CENTER_SM_SEMIBOLD_UPPER_TRACKING_CLASS,
+  PX_1_PY_4_TEXT_SM_MUTED_CLASS,
+  SHRINK_0_PB_2_CLASS,
+} from "@/lib/ui-classes";
 
 const FILTRO_TODOS = "todos";
 
@@ -49,7 +61,7 @@ export default function AgregarItemCompraAnalisisCatModal({
       <AppModal
         title="Agregar ítem"
         size="lg"
-        bodyClassName="flex flex-col min-h-0 max-h-[min(28rem,62vh)]"
+        bodyClassName={FLEX_COL_MIN_H_0_MAX_H_MIN_28REM_62VH_CLASS}
         scrollBody={false}
         actions={
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
@@ -57,8 +69,8 @@ export default function AgregarItemCompraAnalisisCatModal({
           </Button>
         }
       >
-        <div className="flex min-h-0 flex-1 flex-col">
-          <p className="px-1 pb-2 text-center text-sm font-semibold uppercase tracking-wide text-foreground">
+        <div className={FLEX_MIN_H_0_FLEX_1_COL_CLASS}>
+          <p className={PX_1_PB_2_TEXT_CENTER_SM_SEMIBOLD_UPPER_TRACKING_CLASS}>
             {titulo}
           </p>
           {open ? (
@@ -159,7 +171,7 @@ function ListaItems({
 
   return (
     <>
-      <div className="shrink-0 pb-2">
+      <div className={SHRINK_0_PB_2_CLASS}>
         <div className="grid w-full grid-cols-2 gap-3">
           <FiltroIndividualContainer
             activo={proveedorId !== FILTRO_TODOS}
@@ -199,7 +211,7 @@ function ListaItems({
           </FiltroIndividualContainer>
         </div>
       </div>
-      <div className="shrink-0 pb-2">
+      <div className={SHRINK_0_PB_2_CLASS}>
         <FiltroBusquedaInput
           id="analisis-cat-buscar-item-compra"
           placeholder="DESCRIPCION..."
@@ -209,22 +221,22 @@ function ListaItems({
           inputRef={ref}
         />
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      <div className={MIN_H_0_FLEX_1_OVERFLOW_Y_AUTO_CLASS}>
         {cargando ? (
           <p className="flex items-center gap-2 px-1 py-4 text-sm text-muted-foreground">
             <Loader2 className="size-4 animate-spin" aria-hidden />
             Buscando ítems…
           </p>
         ) : !consulto ? (
-          <p className="px-1 py-4 text-sm text-muted-foreground">
+          <p className={PX_1_PY_4_TEXT_SM_MUTED_CLASS}>
             Elegí proveedor o marca, o escribí al menos 2 letras.
           </p>
         ) : items.length === 0 ? (
-          <p className="px-1 py-4 text-sm text-muted-foreground">Ningún ítem coincide.</p>
+          <p className={PX_1_PY_4_TEXT_SM_MUTED_CLASS}>Ningún ítem coincide.</p>
         ) : (
-          <ul className="flex flex-col">
+          <ul className={FLEX_COL_CLASS}>
             {items.map((item) => (
-              <li key={item.id} className="border-b border-border">
+              <li key={item.id} className={BORDER_B_BORDER_CLASS}>
                 <Button
                   type="button"
                   variant="ghost"
@@ -233,8 +245,8 @@ function ListaItems({
                   onClick={() => onElegir(item.id)}
                 >
                   <span className="block min-w-0">
-                    <span className="block truncate">{item.descripcion || item.id}</span>
-                    <span className="block truncate text-xs text-muted-foreground">
+                    <span className={BLOCK_TRUNCATE_CLASS}>{item.descripcion || item.id}</span>
+                    <span className={BLOCK_TRUNCATE_TEXT_XS_MUTED_CLASS}>
                       {[item.proveedor, item.marca].filter(Boolean).join(" · ")}
                     </span>
                   </span>

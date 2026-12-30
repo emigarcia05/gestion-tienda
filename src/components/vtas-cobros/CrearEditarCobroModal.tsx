@@ -9,7 +9,6 @@ import ModalMicroLabel from "@/components/shared/ModalMicroLabel";
 import ModalSiNoChoice from "@/components/shared/ModalSiNoChoice";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { SELECT_TRIGGER_FILTER_CLASS } from "@/components/FilterBar";
 import {
   Select,
   SelectContent,
@@ -21,8 +20,13 @@ import {
   actualizarCobroPorSucursalAction,
   crearCobroPorSucursalAction,
 } from "@/actions/cobrosPorSucursal";
-import { MODAL_SECCION_TITULO_CLASS } from "@/lib/ui-classes";
-import { cn } from "@/lib/utils";
+import {
+  FLEX_COL_GAP_15_CLASS,
+  FLEX_COL_GAP_4_CLASS,
+  INPUT_FILTRO_W_FULL_CLASS,
+  MODAL_FOOTER_ACTIONS_CLASS,
+  MODAL_SECCION_TITULO_CLASS,
+} from "@/lib/ui-classes";
 import type {
   CobrosPorSucursalCajaOption,
   CobrosPorSucursalCatalogoItem,
@@ -202,7 +206,7 @@ export default function CrearEditarCobroModal({
         title={esEditar ? "EDITAR COBRO" : "CREAR COBRO"}
         size="md"
         actions={
-          <div className="flex w-full justify-end gap-2">
+          <div className={MODAL_FOOTER_ACTIONS_CLASS}>
             <Button
               type="button"
               variant="outline"
@@ -221,8 +225,8 @@ export default function CrearEditarCobroModal({
           </div>
         }
       >
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1.5">
+        <div className={FLEX_COL_GAP_4_CLASS}>
+          <div className={FLEX_COL_GAP_15_CLASS}>
             <ModalMicroLabel>FORMA DE PAGO</ModalMicroLabel>
             <Select
               value={pagoId || undefined}
@@ -237,7 +241,7 @@ export default function CrearEditarCobroModal({
               disabled={saving || esEditar}
             >
               <SelectTrigger
-                className={cn(SELECT_TRIGGER_FILTER_CLASS, "w-full")}
+                className={INPUT_FILTRO_W_FULL_CLASS}
                 aria-label="Forma de pago"
               >
                 <SelectValue placeholder="Seleccionar forma de pago" />
@@ -255,7 +259,7 @@ export default function CrearEditarCobroModal({
           </div>
 
           {muestraEntidad ? (
-            <div className="flex flex-col gap-1.5">
+            <div className={FLEX_COL_GAP_15_CLASS}>
               <ModalMicroLabel>ENTIDAD</ModalMicroLabel>
               <Select
                 value={entidadId || undefined}
@@ -266,7 +270,7 @@ export default function CrearEditarCobroModal({
                 disabled={saving || esEditar || !pagoId}
               >
                 <SelectTrigger
-                  className={cn(SELECT_TRIGGER_FILTER_CLASS, "w-full")}
+                  className={INPUT_FILTRO_W_FULL_CLASS}
                   aria-label="Entidad"
                 >
                   <SelectValue placeholder="Seleccionar entidad" />
@@ -282,7 +286,7 @@ export default function CrearEditarCobroModal({
             </div>
           ) : null}
 
-          <div className="flex flex-col gap-1.5">
+          <div className={FLEX_COL_GAP_15_CLASS}>
             <ModalMicroLabel>SUCURSAL</ModalMicroLabel>
             <Select
               value={sucursalId || undefined}
@@ -290,7 +294,7 @@ export default function CrearEditarCobroModal({
               disabled={saving || esEditar}
             >
               <SelectTrigger
-                className={cn(SELECT_TRIGGER_FILTER_CLASS, "w-full")}
+                className={INPUT_FILTRO_W_FULL_CLASS}
                 aria-label="Sucursal"
               >
                 <SelectValue placeholder="Seleccionar sucursal" />
@@ -310,7 +314,7 @@ export default function CrearEditarCobroModal({
             </Select>
           </div>
 
-          <div className="flex flex-col gap-1.5">
+          <div className={FLEX_COL_GAP_15_CLASS}>
             <ModalMicroLabel>CAJA VINCULADA</ModalMicroLabel>
             <Select
               value={cajaDestinoId || undefined}
@@ -318,7 +322,7 @@ export default function CrearEditarCobroModal({
               disabled={!cajaLista}
             >
               <SelectTrigger
-                className={cn(SELECT_TRIGGER_FILTER_CLASS, "w-full")}
+                className={INPUT_FILTRO_W_FULL_CLASS}
                 aria-label="Caja vinculada"
               >
                 <SelectValue placeholder="Seleccionar caja" />
@@ -333,7 +337,7 @@ export default function CrearEditarCobroModal({
             </Select>
           </div>
 
-          <div className="flex flex-col gap-1.5">
+          <div className={FLEX_COL_GAP_15_CLASS}>
             <ModalMicroLabel>ALIAS</ModalMicroLabel>
             <Input
               value={pagoUsaAlias ? alias : ""}
@@ -377,7 +381,7 @@ export default function CrearEditarCobroModal({
               disabled={saving}
             />
             {seguimientoFiscal ? (
-              <div className="flex flex-col gap-1.5">
+              <div className={FLEX_COL_GAP_15_CLASS}>
                 <ModalMicroLabel>TITULAR</ModalMicroLabel>
                 <Select
                   value={titularId || undefined}
@@ -385,7 +389,7 @@ export default function CrearEditarCobroModal({
                   disabled={saving}
                 >
                   <SelectTrigger
-                    className={cn(SELECT_TRIGGER_FILTER_CLASS, "w-full")}
+                    className={INPUT_FILTRO_W_FULL_CLASS}
                     aria-label="Titular"
                   >
                     <SelectValue placeholder="Seleccionar titular" />

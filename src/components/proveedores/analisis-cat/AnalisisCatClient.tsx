@@ -68,6 +68,7 @@ import {
 } from "@/lib/comparacionCategoriasLayout";
 import { useFiltrosConBusqueda } from "@/lib/hooks/useFiltrosConBusqueda";
 import { PERMISOS, puede, type Rol } from "@/lib/permisos";
+
 import {
   CATALOGO_FINDER_COLUMN_HEADER_COMPACT_CLASS,
   CATALOGO_FINDER_COLUMN_HEADER_TITLE_CLASS,
@@ -76,10 +77,18 @@ import {
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  BTN_H7_W7_P1_CLASS,
+  CELDA_ACCION_RELLENO_CLASS,
+  CELDA_CENTRO_CLASS,
+  CONTENEDOR_TABLA_FLEX_CLASS,
+  FLEX_MIN_W_0_ITEMS_CENTER_GAP_2_CLASS,
+  FLEX_MIN_W_0_ITEMS_CENTER_JUSTIFY_END_CLASS,
+  INLINE_FLEX_ITEMS_CENTER_JUSTIFY_END_GAP_1_CLASS,
+  TABLA_CONTROL_ITEM_HEAD_ICON_CLASS,
+  TD_DATOS_DERECHA_CLASS,
 } from "@/lib/ui-classes";
 import { calcMargenSegunPxReferencia } from "@/lib/calculos";
 import { resolverCategoriaMargenPxListas } from "@/lib/pxListasPreciosCategoria";
-import { TABLA_CONTROL_ITEM_HEAD_ICON_CLASS, TD_DATOS_DERECHA_CLASS } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import type {
@@ -1028,7 +1037,7 @@ export default function AnalisisCatClient({
                 />
               </FilaFiltrosDesplegables>
             </div>
-            <div className="contenedor-tabla-gestion min-h-0 flex-1">
+            <div className={CONTENEDOR_TABLA_FLEX_CLASS}>
               <Table variant="compact" scrollX={false} className="tabla-gestion-compacta">
                 <TableBody>
                   {combinaciones.length === 0 ? (
@@ -1057,7 +1066,7 @@ export default function AnalisisCatClient({
                         >
                           <TableCell className="celda-datos">{fila.texto}</TableCell>
                           {puedeEditar ? (
-                            <TableCell className="celda-datos celda-datos--accion-relleno-fila">
+                            <TableCell className={CELDA_ACCION_RELLENO_CLASS}>
                               <div className={TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS}>
                                 {esCompra ? (
                                   <span className="inline-flex" onClick={(event) => event.stopPropagation()}>
@@ -1065,7 +1074,7 @@ export default function AnalisisCatClient({
                                     type="button"
                                     variant="ghost"
                                     size="icon"
-                                    className={cn(TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS, "!h-7 !w-7 !p-1")}
+                                    className={cn(TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS, BTN_H7_W7_P1_CLASS)}
                                     title={
                                       presentacionesFila.length === 0
                                         ? "Sin presentaciones"
@@ -1093,7 +1102,7 @@ export default function AnalisisCatClient({
                                   type="button"
                                   variant="ghost"
                                   size="icon"
-                                  className={cn(TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS, "!h-7 !w-7 !p-1")}
+                                  className={cn(TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS, BTN_H7_W7_P1_CLASS)}
                                   title="Editar"
                                   aria-label={`Editar ${fila.texto}`}
                                   disabled={quitarCombinacionPendingId != null}
@@ -1108,7 +1117,7 @@ export default function AnalisisCatClient({
                                   type="button"
                                   variant="ghost"
                                   size="icon"
-                                  className={cn(TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS, "!h-7 !w-7 !p-1")}
+                                  className={cn(TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS, BTN_H7_W7_P1_CLASS)}
                                   title="Quitar"
                                   aria-label={`Quitar ${fila.texto}`}
                                   disabled={quitarCombinacionPendingId != null}
@@ -1161,11 +1170,11 @@ export default function AnalisisCatClient({
 
           <Card className={cn("gap-0 py-0", ANALISIS_CAT_PANEL_ABAJO_CLASS)}>
             <header className={CATALOGO_FINDER_COLUMN_HEADER_COMPACT_CLASS}>
-              <div className="flex min-w-0 items-center gap-2">
+              <div className={FLEX_MIN_W_0_ITEMS_CENTER_GAP_2_CLASS}>
                 <span className="min-w-0" aria-hidden />
               </div>
               <h2 className={CATALOGO_FINDER_COLUMN_HEADER_TITLE_CLASS}>{esCompra ? "ITEMS" : "FAMILIAS"}</h2>
-              <div className="flex min-w-0 items-center justify-end">
+              <div className={FLEX_MIN_W_0_ITEMS_CENTER_JUSTIFY_END_CLASS}>
                 {puedeEditar && comparacion && !cargandoFamilias ? (
                   <Button
                     type="button"
@@ -1189,7 +1198,7 @@ export default function AnalisisCatClient({
                 )}
               </div>
             </header>
-            <div className="contenedor-tabla-gestion min-h-0 flex-1">
+            <div className={CONTENEDOR_TABLA_FLEX_CLASS}>
               <Table variant="compact" scrollX={false} className="tabla-gestion-compacta">
                 {esCompra ? (
                   <colgroup>
@@ -1275,7 +1284,7 @@ export default function AnalisisCatClient({
                             key={item.id}
                             className={esUltima ? "fila-px-referencia" : "fila-px-referencia-item"}
                           >
-                            <TableCell className="celda-datos text-center">
+                            <TableCell className={CELDA_CENTRO_CLASS}>
                               <button
                                 type="button"
                                 role="radio"
@@ -1310,7 +1319,7 @@ export default function AnalisisCatClient({
                                     type="button"
                                     variant="ghost"
                                     size="icon"
-                                    className={cn(TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS, "!h-7 !w-7 !p-1")}
+                                    className={cn(TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS, BTN_H7_W7_P1_CLASS)}
                                     title="Quitar referencia"
                                     aria-label={`Quitar referencia ${etiqueta}`}
                                     disabled={quitarPxRefPendingId != null}
@@ -1356,7 +1365,7 @@ export default function AnalisisCatClient({
                       const utilidad = calcMargenSegunPxReferencia(pxObjetivo, item.costo);
                       return (
                         <TableRow key={item.id}>
-                          <TableCell className="celda-datos text-center">
+                          <TableCell className={CELDA_CENTRO_CLASS}>
                             <button
                               type="button"
                               role="radio"
@@ -1383,7 +1392,7 @@ export default function AnalisisCatClient({
                           <TableCell className={TD_DATOS_DERECHA_CLASS}>
                             {diferencia == null ? null : (
                               <span
-                                className="inline-flex items-center justify-end gap-1"
+                                className={INLINE_FLEX_ITEMS_CENTER_JUSTIFY_END_GAP_1_CLASS}
                                 aria-label={
                                   diferencia.sentido === "menos"
                                     ? `${diferencia.texto} más barato que el costo base`
@@ -1433,7 +1442,7 @@ export default function AnalisisCatClient({
                                   type="button"
                                   variant="ghost"
                                   size="icon"
-                                  className={cn(TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS, "!h-7 !w-7 !p-1")}
+                                  className={cn(TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS, BTN_H7_W7_P1_CLASS)}
                                   title="Quitar"
                                   aria-label={`Quitar ${item.descripcion || item.id}`}
                                   disabled={ocupada}
@@ -1463,7 +1472,7 @@ export default function AnalisisCatClient({
                           <TableCell className="celda-datos">{familia.marcaNombre}</TableCell>
                           <TableCell className="celda-datos">{familia.familiaNombre}</TableCell>
                           <TableCell className={TD_DATOS_DERECHA_CLASS}>
-                            <span className="inline-flex items-center justify-end gap-1">
+                            <span className={INLINE_FLEX_ITEMS_CENTER_JUSTIFY_END_GAP_1_CLASS}>
                               <span>{fmtPorcUtilidad(familia.porcUtilidadPromedio)}</span>
                               {familia.detallePorc && familia.porcUtilidadPromedio != null ? (
                                 <Button
@@ -1495,7 +1504,7 @@ export default function AnalisisCatClient({
                           </TableCell>
                           <TableCell className="celda-datos">{familia.categoriaMc}</TableCell>
                           <TableCell className={TD_DATOS_DERECHA_CLASS}>
-                            <span className="inline-flex items-center justify-end gap-1">
+                            <span className={INLINE_FLEX_ITEMS_CENTER_JUSTIFY_END_GAP_1_CLASS}>
                               <span>{fmtMcPonderado(familia.mcPonderado)}</span>
                               {familia.detalleMc && familia.mcPonderado != null ? (
                                 <Button
@@ -1529,7 +1538,7 @@ export default function AnalisisCatClient({
                                   type="button"
                                   variant="ghost"
                                   size="icon"
-                                  className={cn(TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS, "!h-7 !w-7 !p-1")}
+                                  className={cn(TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS, BTN_H7_W7_P1_CLASS)}
                                   title={
                                     familia.prioridadEstrategica == null
                                       ? "Prioridad estratégica"
@@ -1545,7 +1554,7 @@ export default function AnalisisCatClient({
                                   type="button"
                                   variant="ghost"
                                   size="icon"
-                                  className={cn(TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS, "!h-7 !w-7 !p-1")}
+                                  className={cn(TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS, BTN_H7_W7_P1_CLASS)}
                                   title="Quitar"
                                   aria-label={`Quitar ${familia.familiaNombre}`}
                                   disabled={ocupada}

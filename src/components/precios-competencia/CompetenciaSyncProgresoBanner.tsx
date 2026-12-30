@@ -3,6 +3,10 @@
 import { RefreshCw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useCompetenciaSyncStatusPoll } from "@/hooks/useCompetenciaSyncStatusPoll";
+import {
+  FONT_SEMIBOLD_FOREGROUND_CLASS,
+  MIN_W_0_FLEX_1_CLASS,
+} from "@/lib/ui-classes";
 
 export default function CompetenciaSyncProgresoBanner() {
   const { running, processed, total, error } = useCompetenciaSyncStatusPoll(true);
@@ -23,10 +27,10 @@ export default function CompetenciaSyncProgresoBanner() {
       {running ? (
         <RefreshCw className="h-4 w-4 shrink-0 animate-spin text-primary" aria-hidden />
       ) : null}
-      <div className="min-w-0 flex-1">
+      <div className={MIN_W_0_FLEX_1_CLASS}>
         {running ? (
           <>
-            <p className="font-semibold text-foreground">Comparación de competencia en curso</p>
+            <p className={FONT_SEMIBOLD_FOREGROUND_CLASS}>Comparación de competencia en curso</p>
             <p className="text-muted-foreground">
               Consultando URL {processed} de {total} ({pct}%)
             </p>

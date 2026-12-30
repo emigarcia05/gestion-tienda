@@ -13,6 +13,10 @@ import CompetidorProveedorNombrePaginaFields, {
   listarProveedoresCompetidorOption,
   type ProveedorCompetidorOption,
 } from "@/components/precios-competencia/CompetidorProveedorNombrePaginaFields";
+import {
+  FLEX_COL_GAP_3_CLASS,
+  TEXT_SM_MUTED_CLASS,
+} from "@/lib/ui-classes";
 
 interface Props {
   open: boolean;
@@ -86,8 +90,8 @@ export default function AltaCompetidorModal({ open, onOpenChange, onCreado }: Pr
           </>
         }
       >
-        <div className="flex flex-col gap-3">
-          <p className="text-sm text-muted-foreground">
+        <div className={FLEX_COL_GAP_3_CLASS}>
+          <p className={TEXT_SM_MUTED_CLASS}>
             Después de crearlo podés configurar cómo leer el precio en su sitio.
           </p>
           <CompetidorProveedorNombrePaginaFields

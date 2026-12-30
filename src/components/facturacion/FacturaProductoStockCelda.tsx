@@ -2,7 +2,10 @@
 
 import { Button } from "@/components/ui/button";
 import { fmtCantidad } from "@/lib/format";
-import { TYPEAHEAD_STOCK_CANT_BTN_CLASS } from "@/lib/ui-classes";
+import {
+  TYPEAHEAD_STOCK_CANT_BTN_CLASS,
+  FLEX_W_FULL_ITEMS_CENTER_JUSTIFY_CENTER_CLASS,
+} from "@/lib/ui-classes";
 import type { ProductoFacturaBusquedaItem } from "@/services/facturaProductos.service";
 
 interface FacturaProductoStockCeldaProps {
@@ -21,7 +24,7 @@ export default function FacturaProductoStockCelda({
     ? `Stock en la sucursal ${sucursalCodigo}`
     : "Stock";
   return (
-    <div className="flex w-full items-center justify-center">
+    <div className={FLEX_W_FULL_ITEMS_CENTER_JUSTIFY_CENTER_CLASS}>
       <Button
         type="button"
         variant="ghost"

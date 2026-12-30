@@ -14,6 +14,10 @@ import {
 import { useCatalogosCajaTesoreria } from "@/lib/hooks/useCatalogosCajaTesoreria";
 import { useTitularesFinancierosTesoreria } from "@/lib/hooks/useTitularesFinancierosTesoreria";
 import type { TipoCajaTesoreria, TipoValorTesoreria } from "@prisma/client";
+import {
+  MODAL_FOOTER_ACTIONS_CLASS,
+  MODAL_MAX_W_XL_CLASS,
+} from "@/lib/ui-classes";
 
 interface Props {
   open: boolean;
@@ -92,9 +96,9 @@ export default function NuevaCajaTesoreriaModal({ open, onOpenChange, onCreated 
       <AppModal
         title="CREAR CAJA"
         size="md"
-        className="max-w-xl"
+        className={MODAL_MAX_W_XL_CLASS}
         actions={
-          <div className="flex w-full justify-end gap-2">
+          <div className={MODAL_FOOTER_ACTIONS_CLASS}>
             <Button
               type="button"
               variant="outline"

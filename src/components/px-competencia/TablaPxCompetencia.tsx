@@ -32,6 +32,13 @@ import {
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  BLOCK_TRUNCATE_CLASS,
+  CELDA_ACCION_DIVIDER_CLASS,
+  CELDA_MAX_W_0_CLASS,
+  TABLA_BLOQUE_SECUNDARIO_HEAD_CENTER_CLASS,
+  TEXT_CENTER_TABLA_BLOQUE_HEAD_CLASS,
+  CELDA_TABULAR_CENTRO_BLOQUE_DIVIDER_CLASS,
+  CELDA_CENTRO_BLOQUE_SECUNDARIO_CELL_CLASS,
 } from "@/lib/ui-classes";
 
 const COL_COUNT = 4;
@@ -73,18 +80,18 @@ function FilaPxListas({
   return (
     <Fragment>
       <TableRow>
-        <TableCell className="celda-datos max-w-0">
-          <span className="block truncate" title={item.descripcion}>
+        <TableCell className={CELDA_MAX_W_0_CLASS}>
+          <span className={BLOCK_TRUNCATE_CLASS} title={item.descripcion}>
             {item.descripcion}
           </span>
         </TableCell>
-        <TableCell className="celda-datos tabular-nums text-center tabla-bloque-secundario-cell-divider">
+        <TableCell className={CELDA_TABULAR_CENTRO_BLOQUE_DIVIDER_CLASS}>
           {item.pxPromedio != null ? fmtPrecio(item.pxPromedio) : "—"}
         </TableCell>
-        <TableCell className="celda-datos text-center tabla-bloque-secundario-cell">
+        <TableCell className={CELDA_CENTRO_BLOQUE_SECUNDARIO_CELL_CLASS}>
           <CeldaDifPct pct={item.difPctTiendaVsPromedio} />
         </TableCell>
-        <TableCell className="celda-datos celda-datos--accion-relleno-fila tabla-bloque-secundario-cell-divider">
+        <TableCell className={CELDA_ACCION_DIVIDER_CLASS}>
           <div className={TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS}>
             <Button
               type="button"
@@ -246,13 +253,13 @@ export default function TablaPxCompetencia({
         <TableHeader>
           <TableRow className="hover:bg-transparent">
             <TableHead>DESCRIPCIÓN</TableHead>
-            <TableHead className="text-center tabla-bloque-secundario-head-divider">
+            <TableHead className={TABLA_BLOQUE_SECUNDARIO_HEAD_CENTER_CLASS}>
               PX PROMEDIO
             </TableHead>
-            <TableHead className="text-center tabla-bloque-secundario-head">
+            <TableHead className={TEXT_CENTER_TABLA_BLOQUE_HEAD_CLASS}>
               DIF TIENDA
             </TableHead>
-            <TableHead className="text-center tabla-bloque-secundario-head-divider">
+            <TableHead className={TABLA_BLOQUE_SECUNDARIO_HEAD_CENTER_CLASS}>
               ACCIONES
             </TableHead>
           </TableRow>

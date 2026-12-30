@@ -3,6 +3,12 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
+import {
+  LABEL_MONTO_COBRO_CLASS,
+  POINTER_EVENTS_NONE_OPACITY_50_CLASS,
+  TEXT_SM_FONT_SEMIBOLD_UPPER_TRACKING_FOREGROUND_CLASS,
+} from "@/lib/ui-classes";
+
 export interface ProcesoPasoProps {
   numero: number;
   titulo: string;
@@ -30,7 +36,7 @@ export default function ProcesoPaso({
     <div
       className={cn(
         tituloLado === "izquierda"
-          ? "flex w-[8.5rem] shrink-0 flex-col gap-1"
+          ? LABEL_MONTO_COBRO_CLASS
           : undefined
       )}
     >
@@ -44,7 +50,7 @@ export default function ProcesoPaso({
           </p>
         </>
       ) : (
-        <p className="text-sm font-semibold uppercase tracking-wide text-foreground">
+        <p className={TEXT_SM_FONT_SEMIBOLD_UPPER_TRACKING_FOREGROUND_CLASS}>
           {numero}. {titulo}
         </p>
       )}
@@ -58,7 +64,7 @@ export default function ProcesoPaso({
         tituloLado === "izquierda"
           ? "flex-row items-stretch"
           : "shrink-0 flex-col",
-        !activo && "pointer-events-none opacity-50",
+        !activo && POINTER_EVENTS_NONE_OPACITY_50_CLASS,
         className
       )}
       aria-disabled={!activo}

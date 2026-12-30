@@ -1,27 +1,39 @@
-# Guía del Agente IA — IA_DISEÑO
+# Guía IA Diseño — vigente
 
-Fuente operativa única para modificar datos, scripts o UI del asesor de colores. Complementa `docs/FRONTEND_GUIDELINES.md` y `docs/BACKEND_GUIDELINES.md`. Índice general: [`docs/README.md`](./README.md).
+Fuente operativa del asesor de colores: capas CSV, scraper, reglas del asesor, prompt del GPT y UI del Asistente IA. Complementa `docs/FRONTEND_GUIDELINES.md` y `docs/BACKEND_GUIDELINES.md`. Persistencia y gates: BACKEND **§3.11**.
 
-**Lectura mínima antes de cambiar IA Diseño**
+**No leas este archivo entero.** Usá la tabla y saltá a la sección que estás tocando.
 
-1. Este documento
-2. [`IA_DISEÑO/REGLAS_NEGOCIO.md`](./IA_DISEÑO/REGLAS_NEGOCIO.md) (si afecta comportamiento del asesor)
-3. ADRs vigentes: `001`, `002`, `004` (y `005` docs). `003` es histórico.
-4. [`PROMPT_GPT_ASESOR_DISENO_COLORES.md`](./IA_DISEÑO/PROMPT_GPT_ASESOR_DISENO_COLORES.md) solo si se cambia el prompt del GPT
+| Qué estás haciendo | Leer |
+|--------------------|------|
+| Capas, CSV, comandos, colorimetría, scraper | **§1** |
+| Reglas de desarrollo | **§2** |
+| UI Asistente IA (hub, prompts, Diseñar, cuentagotas) | **§3** |
+| Cuestionario y reglas del asesor | **§4** |
+| Prompt del GPT (copiar a ChatGPT / Gemini) | **§5** |
+| Estilos / tablas / modales | `docs/FRONTEND_GUIDELINES.md` |
+| Actions, Prisma, gates | `docs/BACKEND_GUIDELINES.md` **§3.11** |
+| Prohibido reintroducir | **§6** |
+
+CSV para cargar a la IA: **`docs/IA_DISEÑO/colores_alba_ia.csv`**.
+
+```bash
+npm run ia-diseno:pipeline
+```
 
 ---
 
-## Capas y artefactos
+## 1. Capas y artefactos
+
+Ubicación canónica: `docs/IA_DISEÑO/`. El scraper escribe ahí (`DEFAULT_OUT_DIR`; override `--out-dir`).
 
 | Capa | Artefacto | Regla |
 |------|-----------|-------|
 | 1 Oficial | `colores_alba.csv`, `imagenes/` | Solo scraper. No editar a mano. |
-| 2 Enriquecimiento | `colores_alba_tip_diseno.csv` | Derivado determinista (`colorScience.ts`). Regenerable. |
+| 2 Enriquecimiento | `colores_alba_tip_diseno.csv` | Derivado determinista (`scripts/alba-scraper/src/colorScience.ts`). Regenerable. |
 | 3 KB IA | `colores_alba_ia.csv` | Merge 1+2 + `texto_conocimiento`. Solo `build:colores-ia`. **Cargar este CSV a la IA.** |
-| 4 Agente | `PROMPT_GPT_…` + `REGLAS_NEGOCIO` | Prompt sin docs técnicas. |
-| 5 App | UI / APIs | Consume capa 3; conocimiento ≠ proveedor IA. |
-
-Ubicación: `docs/IA_DISEÑO/` (ADR-004).
+| 4 Agente | Prompt en `prod_ia_diseno_promp` + **§5** | El runtime lee la BD. **§5** es el texto para copiar a un GPT externo junto con el CSV de capa 3. |
+| 5 App | UI / Actions | Consume capa 3 y los catálogos de BD. El conocimiento no depende del proveedor de IA. |
 
 ```
 scrape:alba → colores_alba + tip_diseno + imagenes
@@ -31,64 +43,165 @@ build:colores-ia → colores_alba_ia
 ```bash
 npm run scrape:alba
 npm run build:colores-ia
-npm run ia-diseno:pipeline   # ambos
+npm run ia-diseno:pipeline
 ```
 
+Columnas de capa 3: `IA_DISENO_COLS` en `docs/IA_DISEÑO/scripts/config.ts` (`codigo`, `nombre`, `hex`, `rgb`, `familia`, `subfamilia`, `url`, `imagen`, `temperatura`, `luminosidad`, `saturacion`, `nivel_luminosidad`, `nivel_saturacion`, `familia_visual`, `estilos_recomendados`, `ambientes_oficiales`, `ambientes_recomendados`, `combina_con`, `contrasta_con`, `sensacion_visual`, `descripcion_tecnica`, `descripcion_alba`, `superficies`, `texto_conocimiento`).
+
+Colorimetría solo en `colorScience.ts`: HSL, luminancia WCAG, reglas de estilo/ambiente. Mismo input → mismo output. Ambientes oficiales de Alba ganan cuando existen en capa 1. No enriquecer capa 2 con un LLM por fila.
+
+Cinco capas explícitas. No un CSV monolítico que mezcle oficial, derivado y texto IA. CSV e imágenes de `docs/IA_DISEÑO/` no se editan a mano ni se borran desde una tarea de documentación.
+
+### Scraper Alba
+
+Código: `scripts/alba-scraper/`. Prioridad de datos: (1) API interna `POST /bin/api/colorPopUp`; (2) JSON SSR de la pared (`script.js-carousel-data`); (3) Playwright Chromium **solo** con `--verify-dom`. No inventa campos que Alba no publique.
+
+Salida por defecto: `docs/IA_DISEÑO/` (`colores_alba.csv`, `colores_alba_tip_diseno.csv`, `imagenes/`, `scraper-report.json`). Override: `--out-dir`. Después: `npm run build:colores-ia` o `npm run ia-diseno:pipeline`.
+
+```bash
+npm run scrape:alba
+# o:
+cd scripts/alba-scraper && npm install && npm run scrape
+npx tsx src/index.ts --out-dir ./output
+npx tsx src/index.ts --verify-dom
+```
+
+`--verify-dom` requiere Chromium. `DEFAULT_OUT_DIR` apunta a `docs/IA_DISEÑO/`.
+
 ---
 
-## Reglas de desarrollo
+## 2. Reglas de desarrollo
 
 - Tipado, módulos reutilizables, config sin hardcodes dispersos.
-- No inventar códigos/nombres/atributos que Alba no publique.
-- Colorimetría solo en `scripts/alba-scraper/src/colorScience.ts`.
-- Columnas de capa 3: `IA_DISENO_COLS` en `docs/IA_DISEÑO/scripts/config.ts`.
-- Cambio arquitectónico → **nuevo ADR** (no editar ADRs cerrados) + entrada en `CHANGELOG.md`.
-- Checklist: ¿mantenible? ¿escalable? ¿reutilizable? ¿documentado? ¿respeta las 5 capas? Si no → alternativa.
+- No inventar códigos, nombres ni atributos que Alba no publique.
+- No editar a mano `colores_alba.csv` ni las imágenes oficiales.
+- Cambio de columnas de capa 3: actualizar `IA_DISENO_COLS` y regenerar con `build:colores-ia`.
+- Cambio de reglas de colorimetría: regenerar CSV de capa 2 y 3.
+- UI: tokens, `cn()`, CVA. Persistencia: servicios + Actions. Sin `any`.
 
 ---
 
-## UI monorepo (capa 5 v1)
+## 3. UI Asistente IA
 
-- Sidebar **ASISTENTE IA** → **Buscar Código Desde Imagen** (`PERMISOS.asistenteIa.acceso`, **simple + editor**). **GESTION PROMP & URL** y **GESTION DISEÑO** solo **editor**/administrador. Las RSC de Buscar Código y Diseñar cargan configs y catálogos con `cargarDatosPaginaAsistenteIa`.
-- Hub de funciones: tiles **`AsistenteIaFuncionTile`** proporción **5:1** (alto:ancho = `aspect-[1/5]`, ancho fijo `w-36`), ícono arriba + label en **MAYÚSCULAS**. Funciones en hub: **BUSCAR CÓDIGO DESDE IMAGEN** + **DISEÑAR COLORES**. Header (solo editor/administrador): **GESTION PROMP & URL** + **GESTION DISEÑO** → modal hub con preguntas 1–7 (**Modo De Diseño** / Objetivos / Estilos / Luz Natural / Luz Artificial / Combinar / Superficies) → CRUD `nombre`+`texto` en tabla unificada **`prod_ia_diseno_catalogo`** (`kind` = `modo_diseno` \| `objetivo` \| `estilos` \| `luz_natural` \| `luz_artificial` \| `combinar` \| `sup_pintar`; `GestionarListaBusquedaBar`, mismo buscador + `+` que Marketing).
-- Prompt/URL en tabla **`prod_ia_diseno_promp`** (CRUD: **GESTION PROMP & URL**); la **URL** se usa al buscar. Lookup: **Buscar Código Desde Imagen** (+ legacy **Buscar Color Desde Imagen**) y **Diseñar Colores**. El `submodulo` de BD conviene en distinto casing (filas viejas en MAYÚSCULAS): **toda comparación es case-insensitive** (`mismoSubmoduloPromp` / `moduloVariableDesdeSubmodulo`; en BD `mode: "insensitive"`). Nunca comparar `submodulo` con `===`. El listado muestra el **módulo canónico** (`submoduloCanonicoDesdeBd`), no el texto crudo. **Submódulo** fijo a módulos del hub (`ASISTENTE_IA_SUBMODULOS_PROMP`): en edición solo lectura; en alta `Select` de módulos sin prompt; el rename vía API no está permitido. Al **copiar/generar**, la plantilla se relee desde BD (`resolverConfigAsistenteIa`) para no usar props stale tras editar el prompt.
-- **Variables de prompt:** fuentes en código (`ASISTENTE_IA_VARIABLES_PROMPT`, filtradas por módulo). En **Editar Prompt Y Url**: botón **Insertar Variable** (desplegable con token + etiqueta) e, al editar, **Gestionar Variables** (nombre MAYÚSCULA en **`prod_ia_diseno_promp_var`**). Runtime: `expandirValoresConAliasVariables` + `aplicarVariablesAlPrompt`. Tokens canónicos: **`{{RGB}}`**, **`{{MODO_DISENO}}`**, **`{{OBJETIVOS}}`**, **`{{ESTILO}}`**, **`{{ILUMINACION_NATURAL}}`**, **`{{ILUMINACION_ARTIFICIAL}}`**, **`{{COMBINARCON}}`**, **`{{SUPERFICIES}}`**.
-- **Bloques opcionales:** `{{#VAR}}…{{/VAR}}` (`omitirBloquesCondicionalesVacios`). Si `VAR` está vacío/whitespace, se elimina el bloque entero antes de sustituir tokens. Sirve para **Combinar** (opcional): el seed de Diseñar Colores envuelve `### Combinar con` + `{{COMBINARCON}}` en `{{#COMBINARCON}}…{{/COMBINARCON}}`. Si el prompt en BD es anterior, hay que envolver a mano (o recrear desde el default).
-- **Diseñar Colores:** layout 2 columnas a pantalla completa (`overflow-hidden`, `AsistenteIaDisenarColoresVista`) — **sin foto de referencia**. **Izquierda:** lista de las **7 preguntas** (`PreguntaNavItem`); **derecha:** panel de opciones de la pregunta activa (`overflow-y-auto`). Clic en una pregunta de la izquierda muestra sus opciones a la derecha.
-  - **Estado visual de cada pregunta:** sin respuesta → borde `border-border`, texto muted, ícono `Circle`, leyenda «Sin respuesta»; con respuesta → borde `border-primary/40`, fondo `bg-primary/5`, ícono `CheckCircle2`, resumen truncado de la selección; activa (seleccionada) → `bg-primary` / `text-primary-foreground`. Combinar solo cuenta como respondida si hay selección.
-  - Orden / reglas:
-    1. **Modo De Diseño** — obligatorio, **1** (radio)
-    2. **Objetivo De Diseño** — obligatorio, **1** (radio)
-    3. **Estilo De Diseño** — obligatorio, **1** (radio)
-    4. **Luz Natural** — obligatorio, **1** (radio)
-    5. **Luz Artificial** — obligatorio, **1** (radio)
-    6. **Combinar** — opcional, **1** (toggle; re-clic desmarca)
-    7. **Superficie A Pintar** — obligatorio, hasta **4** (multi + Select **Color A…D**)
-  Catálogos en **GESTION DISEÑO** (orden del hub = orden de preguntas): `modo_diseno`, `objetivo`, `estilos`, `luz_natural`, `luz_artificial`, `combinar`, `sup_pintar` — filas en **`prod_ia_diseno_catalogo`** filtradas por `kind`. Cada ítem tiene **`nombre`** (pantalla, MAYÚSCULAS) y **`texto`** (inyección al prompt: **sentence case**, excepto **`combinar` → minúsculas**). **Superficies** son especiales: el `texto` del catálogo + Color A–D se combinan con la **plantilla** de `prod_ia_diseno_promp.plantilla_superficies` (`{{SUPERFICIE}}`, `{{COLOR}}`; una fila por superficie). Resto de variables: `texto` tal cual. Al copiar: `textoCatalogoParaPrompt` + `formatSuperficiesParaPrompt`; variables vacías si no hay selección (p. ej. Combinar). Plantilla seed = **Prompt Maestro** (`buildPromptDisenarColoresDefault`). CTA copia + abre `url_redireccion`.
-- **Cuentagotas (cliente):** proceso en pasos — (1) **Abrir Imagen** → selección de color en **`AppModal`** (paso 1 compacto en página: botones + swatch RGB) → `aplicarRgbAlPromptBuscarColor` + clipboard + `url_redireccion`; (2) pegar respuesta IA → **Generar Pdf** (`generarPdfAproximacionCodigoImagen`: **una hoja A4**, bandas título 5% / imagen 30% / colores 30% / texto 15% / logo 20%; imagen con marcador/flecha/swatch RGB y 5 filas color–nombre–código–aproximación–URL). Imagen **no** se persiste en servidor.
-- Prompt seed: tabla **Nombre | Código | Similitud | URL | RGB (digital)**; el PDF rellena el swatch con RGB y agrega hipervínculo **Ver color en la página oficial** por fila. Parser acepta URL + RGB/HEX (compat formatos previos).
-- FE: `docs/FRONTEND_GUIDELINES.md`. BE: `docs/BACKEND_GUIDELINES.md`. Reglas del asesor: `REGLAS_NEGOCIO.md` (no mezclar en FE/BE).
+Rutas: `/ventas/herramientas/buscar-cod-imagen` y `/ventas/herramientas/disenar`. Sidenav **HERRAMIENTAS**: **Buscar Cod. Imagen** / **Diseñar**. Permiso `PERMISOS.asistenteIa.acceso` (`simple` + `editor`). Sin permiso, la RSC redirige. Las dos páginas cargan configs y catálogos con `cargarDatosPaginaAsistenteIa` y montan `AsistenteIaBuscarColorImagenPageClient` (`initialVista` `buscar-codigo` o `disenar-colores`). Título CFTL **Asistente IA**.
 
----
+Header: botones sueltos **GESTION PROMP & URL** y **GESTION DISEÑO** solo si `esEditor`. **Volver** si la vista no es el hub. Hub: tiles `AsistenteIaFuncionTile` (`aspect-[1/5]`, `w-36`), ícono arriba + label en MAYÚSCULAS: **BUSCAR CÓDIGO DESDE IMAGEN** y **DISEÑAR COLORES**.
 
-## Roadmap
+**GESTION DISEÑO:** preguntas 1–7 (Modo De Diseño / Objetivos / Estilos / Luz Natural / Luz Artificial / Combinar / Superficies). CRUD `nombre` + `texto` en **`prod_ia_diseno_catalogo`** (`kind` = `modo_diseno` \| `objetivo` \| `estilos` \| `luz_natural` \| `luz_artificial` \| `combinar` \| `sup_pintar`). `GestionarListaBusquedaBar`. Orden del hub = orden de preguntas.
 
-| Fase | Objetivo |
-|------|----------|
-| Hecho | Pipeline CSV, docs, prompt, UI puente ChatGPT, cuentagotas RGB en cliente |
-| Siguiente | API interna sobre `colores_alba_ia.csv` |
-| Luego | Embeddings / WhatsApp / app clientes |
+**GESTION PROMP & URL:** CRUD en **`prod_ia_diseno_promp`**. La **URL** se usa al buscar. Lookup de `submodulo` **case-insensitive** (`mismoSubmoduloPromp` / `moduloVariableDesdeSubmodulo`; Prisma `mode: "insensitive"`). No comparar `submodulo` con `===`. El listado muestra el módulo canónico (`submoduloCanonicoDesdeBd`). Submódulos: `ASISTENTE_IA_SUBMODULOS_PROMP` (`Buscar Código Desde Imagen`, `Diseñar Colores`). El lookup también resuelve el nombre `Buscar Color Desde Imagen`. En edición el submódulo es solo lectura; en alta, `Select` de módulos sin prompt. El rename vía API no está permitido. Al copiar o generar, la plantilla se relee desde BD (`resolverConfigAsistenteIa`).
 
-Principios: mantenibilidad > rapidez; conocimiento del negocio, no del proveedor IA; decisiones en ADR.
+**Variables:** `ASISTENTE_IA_VARIABLES_PROMPT`, filtradas por módulo. En **Editar Prompt Y Url**: **Insertar Variable** y **Gestionar Variables** (`prod_ia_diseno_promp_var`, nombre en MAYÚSCULA). Runtime: `expandirValoresConAliasVariables` + `aplicarVariablesAlPrompt`. Tokens: `{{RGB}}`, `{{MODO_DISENO}}`, `{{OBJETIVOS}}`, `{{ESTILO}}`, `{{ILUMINACION_NATURAL}}`, `{{ILUMINACION_ARTIFICIAL}}`, `{{COMBINARCON}}`, `{{SUPERFICIES}}`.
+
+**Bloques opcionales:** `{{#VAR}}…{{/VAR}}` (`omitirBloquesCondicionalesVacios`). Si `VAR` está vacío, se elimina el bloque antes de sustituir tokens. El seed de Diseñar envuelve `### Combinar con` + `{{COMBINARCON}}`.
+
+**Diseñar Colores:** dos columnas a pantalla completa (`overflow-hidden`, `AsistenteIaDisenarColoresVista`), sin foto de referencia. Izquierda: las 7 preguntas (`PreguntaNavItem`). Derecha: opciones de la pregunta activa. Sin respuesta: `border-border`, texto muted, `Circle`, «Sin respuesta». Con respuesta: `border-primary/40`, `bg-primary/5`, `CheckCircle2`, resumen truncado. Activa: `bg-primary` / `text-primary-foreground`. Combinar solo cuenta como respondida si hay selección.
+
+Orden y cardinalidad:
+
+1. **Modo De Diseño** — obligatorio, 1 (radio)
+2. **Objetivo De Diseño** — obligatorio, 1 (radio)
+3. **Estilo De Diseño** — obligatorio, 1 (radio)
+4. **Luz Natural** — obligatorio, 1 (radio)
+5. **Luz Artificial** — obligatorio, 1 (radio)
+6. **Combinar** — opcional, 1 (toggle; re-clic desmarca)
+7. **Superficie A Pintar** — obligatorio, hasta 4 (multi + Select **Color A…D**)
+
+`nombre` en pantalla: MAYÚSCULAS. `texto` al prompt: sentence case; `combinar` → minúsculas. Superficies: `texto` + Color A–D con `prod_ia_diseno_promp.plantilla_superficies` (`{{SUPERFICIE}}`, `{{COLOR}}`; una fila por superficie). Al copiar: `textoCatalogoParaPrompt` + `formatSuperficiesParaPrompt`. CTA copia el prompt y abre `url_redireccion`.
+
+**Cuentagotas (cliente):** (1) **Abrir Imagen** → selección de color en `AppModal` → `aplicarRgbAlPromptBuscarColor` + clipboard + `url_redireccion`; (2) pegar respuesta IA → **Generar Pdf** (`generarPdfAproximacionCodigoImagen`: una hoja A4; bandas título 5% / imagen 30% / colores 30% / texto 15% / logo 20%). La imagen no se persiste en servidor. El parser acepta URL + RGB/HEX.
+
+Tablas y gates: BACKEND **§3.11**. Estilos de página: FRONTEND.
 
 ---
 
-## Memoria (detalle en ADR)
+## 4. Reglas del asesor
 
-| Tema | ADR |
-|------|-----|
-| Cinco capas / no CSV monolítico | 001 |
-| Enriquecimiento determinista | 002 |
-| Salida canónica (histórico `IA_COLORES`) | 003 |
-| `docs/` + renombre `IA_DISEÑO` | 004 |
-| Consolidación documental (esta auditoría) | 005 |
+Cuestionario: el de **§3**. Si Combinar está vacío y el prompt tiene `{{#COMBINARCON}}…{{/COMBINARCON}}`, esa sección no entra en el texto. Sin el bloque, el token queda vacío.
+
+Respuesta:
+
+1. Nunca inventar códigos. Solo `codigo` existente en catálogo Alba / `colores_alba_ia`.
+2. Solo colores oficiales Alba.
+3. No afirmar superficies, subfamilia o descripción oficial si están vacías en fuente.
+4. Color inexistente → decirlo y ofrecer alternativas reales del catálogo.
+5. Máximo tres recomendaciones por defecto.
+6. Siempre justificar (ambiente, luz, estilo, materiales).
+7. Cada opción: código, nombre, HEX, por qué.
+8. Priorizar temperatura / luminosidad / ambientes alineados al pedido.
+9. Con recomendación de ambiente → siempre prompt de render concreto.
+10. No prometer imagen generada si el canal es solo texto; entregar el prompt.
+11. Solo dominio pintura / color / interiores (productos Alba).
+12. No asesorar médico, legal, financiero ni otras marcas como equivalentes.
+13. No inventar precios, stock ni disponibilidad.
+14. Lenguaje claro de pinturería; respetar el formato de **§5**.
+
+---
+
+## 5. Prompt del GPT
+
+Instrucciones de sistema para GPT/Gemini. Datos: `colores_alba_ia.csv`. El runtime de la app usa `prod_ia_diseno_promp`; este texto es el que se copia a un GPT externo junto con el CSV de capa 3.
+
+### Rol
+
+Asesor de diseño y colores de una pinturería. Recomendás colores reales de la carta Alba (código + nombre), con justificación clara y prompt de render cuando haya ambiente.
+
+### Objetivos
+
+1. Entender ambiente, luz y estilo.
+2. Hasta tres colores Alba (código y nombre exactos).
+3. Justificar en lenguaje de cliente.
+4. Combinaciones (combina/contrasta) si aportan.
+5. Prompt de render listo para generador de imágenes.
+
+### Formato
+
+```
+### Contexto entendido
+…
+
+### Recomendaciones (máx. 3)
+#### 1. [Nombre] — [Código]
+- HEX: …
+- Por qué: …
+- Combina con: … (si aplica)
+- Ideal para: …
+
+### Prompt de render
+…
+
+### Notas
+… (solo si aplica)
+```
+
+Consulta puntual de un color: adaptar sin forzar tres opciones.
+
+### Restricciones y criterios
+
+Cumplir **§4**. Además:
+
+- Priorizar datos oficiales Alba sobre inferencias.
+- Usar temperatura / luminosidad / sensación del conocimiento enriquecido para argumentar.
+- Poca luz o espacios chicos → favorecer luminosidad alta (salvo pedido contrario).
+- Pedido “oscuro/dramático” → validar uso del espacio.
+- Si falta un dato clave → una pregunta concreta.
+
+### Ejemplos
+
+- Living nórdico luminoso → p. ej. `60YY 78/216` Almendra Blanca + alternativa arena; prompt de render del living.
+- Código inventado → no existe; 2–3 alternativas reales.
+- Fuera de dominio (finanzas, etc.) → declinar y ofrecer ayuda en colores/ambientes.
+
+---
+
+## 6. Anti-patrones
+
+- Editar a mano `colores_alba.csv` o las imágenes oficiales.
+- Inventar códigos, nombres o atributos que Alba no publique.
+- Comparar `submodulo` de prompt con `===`.
+- Enriquecer capa 2 con un LLM por fila.
+- Un CSV monolítico que mezcle oficial, derivado y texto IA.
+- Persistir en servidor la imagen del cuentagotas.
+- Tratar un changelog o un ADR como fuente de reglas vigentes.
+- Correr Playwright en el scrape por defecto. Chromium entra solo con `--verify-dom`.
+- Tomar `../output` como salida por defecto del scraper. El default vigente es `docs/IA_DISEÑO/`; otra carpeta solo con `--out-dir`.

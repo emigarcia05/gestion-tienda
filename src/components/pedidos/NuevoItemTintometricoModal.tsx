@@ -36,6 +36,13 @@ import {
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  BTN_H10_W_FULL_CLASS,
+  CELDA_ACCION_RELLENO_TEXT_RIGHT_CLASS,
+  FLEX_COL_GAP_2_CLASS,
+  FLEX_COL_GAP_4_CLASS,
+  FLEX_ITEMS_CENTER_GAP_2_CLASS,
+  TABLE_W_FULL_FIXED_CLASS,
+  W_35REM_TEXT_CENTER_CLASS,
 } from "@/lib/ui-classes";
 
 export type NuevoItemTintometricoDraft = {
@@ -182,7 +189,7 @@ export default function NuevoItemTintometricoModal({
         title="Nuevo Ítem Tintométrico"
         scrollBody={false}
         className="max-w-[46.2rem] max-h-[99vh]"
-        bodyClassName="flex flex-col gap-4"
+        bodyClassName={FLEX_COL_GAP_4_CLASS}
         actions={
           <>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
@@ -201,7 +208,7 @@ export default function NuevoItemTintometricoModal({
               setSucursal(value === "" ? "" : (value as "guaymallen" | "maipu"))
             }
           >
-            <SelectTrigger className="h-10 w-full" aria-label="Sucursal">
+            <SelectTrigger className={BTN_H10_W_FULL_CLASS} aria-label="Sucursal">
               <SelectValue placeholder="SUCURSAL" />
             </SelectTrigger>
             <SelectContent
@@ -219,7 +226,7 @@ export default function NuevoItemTintometricoModal({
           </Select>
 
           <Select value={proveedorId} onValueChange={setProveedorId}>
-            <SelectTrigger className="h-10 w-full" aria-label="Proveedor">
+            <SelectTrigger className={BTN_H10_W_FULL_CLASS} aria-label="Proveedor">
               <SelectValue placeholder="PROVEEDOR" />
             </SelectTrigger>
             <SelectContent
@@ -236,7 +243,7 @@ export default function NuevoItemTintometricoModal({
             </SelectContent>
           </Select>
 
-          <div className="flex items-center gap-2">
+          <div className={FLEX_ITEMS_CENTER_GAP_2_CLASS}>
             <Input
               value={codTintometrico}
               onChange={(e) => setCodTintometrico(e.target.value)}
@@ -262,11 +269,11 @@ export default function NuevoItemTintometricoModal({
           </div>
 
           {bases.length > 0 && codValido && (
-            <div className="flex flex-col gap-2">
-              <Table variant="compact" className="w-full table-fixed">
+            <div className={FLEX_COL_GAP_2_CLASS}>
+              <Table variant="compact" className={TABLE_W_FULL_FIXED_CLASS}>
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="w-[3.5rem] text-center">CANT</TableHead>
+                    <TableHead className={W_35REM_TEXT_CENTER_CLASS}>CANT</TableHead>
                     <TableHead>DESCRIPCIÓN</TableHead>
                     <TableHead className="w-[3rem]" />
                   </TableRow>
@@ -306,7 +313,7 @@ export default function NuevoItemTintometricoModal({
                         <TableCell className="celda-datos text-xs">
                           {descripcion}
                         </TableCell>
-                        <TableCell className="celda-datos celda-datos--accion-relleno-fila text-right">
+                        <TableCell className={CELDA_ACCION_RELLENO_TEXT_RIGHT_CLASS}>
                           <div
                             className={cn(
                               TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,

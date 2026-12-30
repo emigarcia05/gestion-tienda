@@ -41,6 +41,12 @@ import {
   pxListaEnteroFromNumber,
 } from "@/lib/pxListaEnteroMask";
 import { cn } from "@/lib/utils";
+import {
+  BLOCK_TRUNCATE_CLASS,
+  CELDA_FONT_MEDIUM_CLASS,
+  CONTENEDOR_TABLA_MIN_W_0_W_FULL_CLASS,
+  TEXT_CENTER_LEADING_TIGHT_CLASS,
+} from "@/lib/ui-classes";
 
 const INPUT_FILA_CLASS =
   "h-full min-h-0 max-h-full min-w-0 w-full text-xs tabular-nums";
@@ -80,7 +86,7 @@ function CeldaConceptoMargenContribucion({
   return (
     <TableCell
       className={cn(
-        "celda-datos font-medium",
+        CELDA_FONT_MEDIUM_CLASS,
         COL_CONCEPTO_STICKY,
         esFilaMargen(filaId) && "font-bold"
       )}
@@ -353,7 +359,7 @@ export default function TablaFinAnaMargenContribucion({
   }
 
   return (
-    <div className="contenedor-tabla-gestion min-w-0 w-full">
+    <div className={CONTENEDOR_TABLA_MIN_W_0_W_FULL_CLASS}>
       <Table
         variant="compact"
         scrollX={false}
@@ -379,7 +385,7 @@ export default function TablaFinAnaMargenContribucion({
             {columnas.map((columna) => (
               <TableHead
                 key={columna.id}
-                className={cn("text-center leading-tight", COL_FORMA, SEP_FORMA)}
+                className={cn(TEXT_CENTER_LEADING_TIGHT_CLASS, COL_FORMA, SEP_FORMA)}
                 title={columna.etiqueta}
               >
                 <span
@@ -390,7 +396,7 @@ export default function TablaFinAnaMargenContribucion({
                 >
                   {columna.cuotaEtiqueta ?? "\u00a0"}
                 </span>
-                <span className="block truncate">{columna.formaNombre}</span>
+                <span className={BLOCK_TRUNCATE_CLASS}>{columna.formaNombre}</span>
                 <span
                   className={cn(
                     LINEA_CABEZAL_SECUNDARIA_MC,

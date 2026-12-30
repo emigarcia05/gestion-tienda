@@ -11,7 +11,6 @@ import FilterBar, {
   FILTER_SELECT_WRAPPER_CLASS,
   INPUT_FILTER_CLASS,
   LimpiarFiltrosButton,
-  SELECT_TRIGGER_FILTER_CLASS,
 } from "@/components/FilterBar";
 import FiltroBusquedaInput from "@/components/shared/FiltroBusquedaInput";
 import { Input } from "@/components/ui/input";
@@ -47,6 +46,16 @@ import GenerarPedidoToolbarButton from "@/components/pedidos/GenerarPedidoToolba
 import type { SucursalPedido } from "@/lib/pedidos";
 import type { FeriadoProyeccion } from "@/lib/estProyeccionCalendario";
 import { toast } from "sonner";
+import {
+  BTN_CALENDARIO_CAMPO_CLASS,
+  BTN_H10_PX4_CLASS,
+  FILTROS_CONTENEDOR_TIENDA_CARD_CLASS,
+  FLEX_ITEMS_CENTER_GAP_3_CLASS,
+  FLEX_WRAP_ITEMS_CENTER_GAP_2_CLASS,
+  INPUT_FILTRO_W_FULL_CLASS,
+  RELATIVE_W_FULL_MIN_W_0_CLASS,
+  W_FULL_PR_10_CLASS,
+} from "@/lib/ui-classes";
 
 export type ProveedorFabricaOption = {
   id: string;
@@ -385,7 +394,7 @@ export default function PedidoAFabricaPageClient({
         subtitle="Pedidos A Fábrica"
         contentWidth="full"
         actions={
-          <div className="flex flex-wrap items-center gap-2">
+          <div className={FLEX_WRAP_ITEMS_CENTER_GAP_2_CLASS}>
             <GenerarPedidoToolbarButton
               proveedores={
                 proveedorSeleccionado
@@ -402,7 +411,7 @@ export default function PedidoAFabricaPageClient({
               defaultProveedor={proveedorId}
               defaultTipos={["A FÁBRICA"]}
               modulo="a-fabrica"
-              triggerClassName="h-10 px-4"
+              triggerClassName={BTN_H10_PX4_CLASS}
               triggerSize="default"
               onGeneradoExito={handleGeneradoPedidoExito}
             />
@@ -410,14 +419,14 @@ export default function PedidoAFabricaPageClient({
               type="button"
               label="Info Formulas"
               icon={<Info aria-hidden />}
-              className="h-10 px-4"
+              className={BTN_H10_PX4_CLASS}
               onClick={() => setInfoPromedioOpen(true)}
             />
           </div>
         }
         filters={
           <div className="filtros-doble-bloque-compacto">
-            <FilterBar className="filtros-contenedor-tienda bg-card">
+            <FilterBar className={FILTROS_CONTENEDOR_TIENDA_CARD_CLASS}>
               <FilterRowSelection>
                 <FilaFiltrosDesplegables columnas={5}>
                   <FiltroIndividualContainer
@@ -429,7 +438,7 @@ export default function PedidoAFabricaPageClient({
                       onValueChange={handleProveedorChange}
                     >
                       <SelectTrigger
-                        className={cn(SELECT_TRIGGER_FILTER_CLASS, "w-full")}
+                        className={INPUT_FILTRO_W_FULL_CLASS}
                         aria-label="PROVEEDOR"
                       >
                         <SelectValue placeholder="PROVEEDOR" />
@@ -457,7 +466,7 @@ export default function PedidoAFabricaPageClient({
                     activo={fechaPedidoActiva}
                     onLimpiar={handleLimpiarFechaPedido}
                   >
-                    <div className="relative w-full min-w-0">
+                    <div className={RELATIVE_W_FULL_MIN_W_0_CLASS}>
                       <Input
                         type="text"
                         inputMode="numeric"
@@ -475,13 +484,13 @@ export default function PedidoAFabricaPageClient({
                             fechaPedidoPickerRef.current
                           );
                         }}
-                        className={cn(INPUT_FILTER_CLASS, "w-full pr-10")}
+                        className={cn(INPUT_FILTER_CLASS, W_FULL_PR_10_CLASS)}
                       />
                       <Button
                         type="button"
                         variant="ghost"
                         size="icon"
-                        className="absolute right-0 top-0 h-9 w-9 shrink-0 rounded-r-md text-muted-foreground hover:bg-muted hover:text-foreground"
+                        className={BTN_CALENDARIO_CAMPO_CLASS}
                         onClick={(e) => {
                           e.preventDefault();
                           abrirSelectorFechaNativo(
@@ -526,7 +535,7 @@ export default function PedidoAFabricaPageClient({
                       onChange={(e) =>
                         handleTiempoStockeoChange(e.target.value)
                       }
-                      className={cn(INPUT_FILTER_CLASS, "w-full")}
+                      className={INPUT_FILTRO_W_FULL_CLASS}
                     />
                   </FiltroIndividualContainer>
 
@@ -546,7 +555,7 @@ export default function PedidoAFabricaPageClient({
                       }}
                     >
                       <SelectTrigger
-                        className={cn(SELECT_TRIGGER_FILTER_CLASS, "w-full")}
+                        className={INPUT_FILTRO_W_FULL_CLASS}
                         aria-label="PROD. VINCULADO"
                       >
                         <SelectValue placeholder="PROD. VINCULADO" />
@@ -575,7 +584,7 @@ export default function PedidoAFabricaPageClient({
                       }
                     >
                       <SelectTrigger
-                        className={cn(SELECT_TRIGGER_FILTER_CLASS, "w-full")}
+                        className={INPUT_FILTRO_W_FULL_CLASS}
                         aria-label="STOCK QUEBRADO"
                       >
                         <SelectValue placeholder="STOCK QUEBRADO" />
@@ -595,7 +604,7 @@ export default function PedidoAFabricaPageClient({
               </FilterRowSelection>
             </FilterBar>
 
-            <FilterBar className="filtros-contenedor-tienda bg-card">
+            <FilterBar className={FILTROS_CONTENEDOR_TIENDA_CARD_CLASS}>
               <FilterRowSelection>
                 <FilaFiltrosDesplegables columnas={5}>
                   <FiltroIndividualContainer
@@ -614,7 +623,7 @@ export default function PedidoAFabricaPageClient({
                       disabled={!proveedorActivo}
                     >
                       <SelectTrigger
-                        className={cn(SELECT_TRIGGER_FILTER_CLASS, "w-full")}
+                        className={INPUT_FILTRO_W_FULL_CLASS}
                         aria-label="MARCA"
                       >
                         <SelectValue placeholder="MARCA" />
@@ -650,7 +659,7 @@ export default function PedidoAFabricaPageClient({
                       disabled={!proveedorActivo}
                     >
                       <SelectTrigger
-                        className={cn(SELECT_TRIGGER_FILTER_CLASS, "w-full")}
+                        className={INPUT_FILTRO_W_FULL_CLASS}
                         aria-label="RUBRO"
                       >
                         <SelectValue placeholder="RUBRO" />
@@ -685,7 +694,7 @@ export default function PedidoAFabricaPageClient({
                       disabled={!proveedorActivo}
                     >
                       <SelectTrigger
-                        className={cn(SELECT_TRIGGER_FILTER_CLASS, "w-full")}
+                        className={INPUT_FILTRO_W_FULL_CLASS}
                         aria-label="SUB-RUBRO"
                       >
                         <SelectValue placeholder="SUB-RUBRO" />
@@ -723,7 +732,7 @@ export default function PedidoAFabricaPageClient({
                       disabled={!proveedorActivo}
                     >
                       <SelectTrigger
-                        className={cn(SELECT_TRIGGER_FILTER_CLASS, "w-full")}
+                        className={INPUT_FILTRO_W_FULL_CLASS}
                         aria-label="PEDIDO"
                       >
                         <SelectValue placeholder="PEDIDO" />
@@ -742,7 +751,7 @@ export default function PedidoAFabricaPageClient({
                 </FilaFiltrosDesplegables>
               </FilterRowSelection>
 
-              <div className="flex items-center gap-3">
+              <div className={FLEX_ITEMS_CENTER_GAP_3_CLASS}>
                 <FilterRowSearch className="flex-1">
                   <FiltroBusquedaInput
                     id="filtro-pedido-a-fabrica-descripcion"

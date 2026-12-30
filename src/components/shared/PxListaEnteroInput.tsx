@@ -10,6 +10,10 @@ import {
   pxListaEnteroNormalizedToDisplay,
 } from "@/lib/pxListaEnteroMask";
 
+import {
+  TABULAR_NUMS_BORDER_PRIMARY_CLASS,
+} from "@/lib/ui-classes";
+
 export type PxListaEnteroInputProps = Omit<
   ComponentProps<typeof Input>,
   "value" | "onChange" | "onFocus" | "onBlur" | "onKeyDown" | "onPaste"
@@ -117,7 +121,7 @@ export default function PxListaEnteroInput({
       }}
       onKeyDown={handleKeyDown}
       onPaste={handlePaste}
-      className={cn("tabular-nums border-primary", className)}
+      className={cn(TABULAR_NUMS_BORDER_PRIMARY_CLASS, className)}
       {...props}
     />
   );

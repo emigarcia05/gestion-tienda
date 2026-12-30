@@ -63,6 +63,24 @@ import {
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
   TEXT_SUCCESS_CLASS,
   TEXT_WARNING_CLASS,
+  BLOCK_FONT_SEMIBOLD_TABULAR_CLASS,
+  BLOCK_TEXT_065_FONT_SEMIBOLD_CLASS,
+  BTN_W_FULL_JUSTIFY_START_CLASS,
+  CELDA_CENTRO_TABULAR_CLASS,
+  CELDA_FONT_BOLD_UPPER_CLASS,
+  CELDA_FONT_MEDIUM_CLASS,
+  CELDA_P0_CLASS,
+  CELDA_PX2_PY1_LEADING_TIGHT_CLASS,
+  CELDA_TEXT_LEFT_CLASS,
+  COL_SPAN_2_GAP_2_CLASS,
+  CONTENEDOR_TABLA_PIE_FIJO_OVERFLOW_CLASS,
+  FILTROS_CONTENEDOR_TIENDA_CARD_CLASS,
+  FLEX_COL_GAP_1_CLASS,
+  FLEX_COL_GAP_3_CLASS,
+  SELECT_CONTENT_FILTRO_MAX_H_60_CLASS,
+  TABLA_GESTION_W_FULL_CLASS,
+  TEXT_SM_FOREGROUND_CLASS,
+  TEXT_SM_TABULAR_FOREGROUND_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 import type {
@@ -134,16 +152,16 @@ function CeldaAccionIva({ debito, credito, objetivo }: {
   const accion = accionEquilibrioRelacionIva(debito, credito, objetivo);
   if (!accion) return <TableCell className="celda-datos" />;
   return (
-    <TableCell className="celda-datos px-2 py-1 leading-tight">
-      <span className="block font-semibold tabular-nums">{fmtCx(accion.monto)}</span>
-      <span className="block text-[0.65rem] font-semibold">{accion.etiqueta}</span>
+    <TableCell className={CELDA_PX2_PY1_LEADING_TIGHT_CLASS}>
+      <span className={BLOCK_FONT_SEMIBOLD_TABULAR_CLASS}>{fmtCx(accion.monto)}</span>
+      <span className={BLOCK_TEXT_065_FONT_SEMIBOLD_CLASS}>{accion.etiqueta}</span>
     </TableCell>
   );
 }
 
 function claseObjetivo(estado: EstadoObjetivoRelacionIva | null) {
   return cn(
-    "celda-datos font-medium",
+    CELDA_FONT_MEDIUM_CLASS,
     estado === "cumplido" && TEXT_SUCCESS_CLASS,
     estado === "fact_mas" && TEXT_WARNING_CLASS,
     estado === "fact_menos" && "text-destructive"
@@ -223,13 +241,13 @@ export default function FinBalBalanceIvaPageClient({
           <ToolbarActionButton
             label={vista === "saldos" ? "Ver Detalle Mensual" : "Ver Saldo Mensuales"}
             icon={<List />}
-            className="w-full justify-start"
+            className={BTN_W_FULL_JUSTIFY_START_CLASS}
             onClick={() => setVista((actual) => (actual === "saldos" ? "detalle" : "saldos"))}
           />
           <ToolbarActionButton
             label="Relación Objetivo"
             icon={<Target />}
-            className="w-full justify-start"
+            className={BTN_W_FULL_JUSTIFY_START_CLASS}
             disabled={!esEditor}
             title={esEditor ? "Relación Objetivo" : "Solo un editor puede guardar el objetivo"}
             onClick={() => setObjetivoAbierto(true)}
@@ -237,7 +255,7 @@ export default function FinBalBalanceIvaPageClient({
           <ToolbarActionButton
             label="Ajustar Saldo"
             icon={<Scale />}
-            className="w-full justify-start"
+            className={BTN_W_FULL_JUSTIFY_START_CLASS}
             disabled={!esEditor}
             title={esEditor ? "Ajustar Saldo" : "Solo un editor puede ajustar el saldo"}
             onClick={() => setAjusteAbierto(true)}
@@ -245,7 +263,7 @@ export default function FinBalBalanceIvaPageClient({
           <ToolbarActionButton
             label="Pago IVA"
             icon={<Banknote />}
-            className="w-full justify-start"
+            className={BTN_W_FULL_JUSTIFY_START_CLASS}
             disabled={!esEditor}
             title={esEditor ? "Pago IVA" : "Solo un editor puede registrar el pago"}
             onClick={() => setPagoAbierto(true)}
@@ -253,7 +271,7 @@ export default function FinBalBalanceIvaPageClient({
         </>
       }
       filters={
-        <FilterBar className="filtros-contenedor-tienda bg-card">
+        <FilterBar className={FILTROS_CONTENEDOR_TIENDA_CARD_CLASS}>
           <FilterRowSelection>
             <FilaFiltrosDesplegables columnas={5}>
               <FiltroIndividualContainer
@@ -278,7 +296,7 @@ export default function FinBalBalanceIvaPageClient({
                     position="popper"
                     side="bottom"
                     align="start"
-                    className="select-content-filtro max-h-60"
+                    className={SELECT_CONTENT_FILTRO_MAX_H_60_CLASS}
                   >
                     <SelectItem value={FILTRO_VACIO}>MES</SelectItem>
                     {MESES_FILTRO_EST_POR_PROD.map((mes) => (
@@ -309,7 +327,7 @@ export default function FinBalBalanceIvaPageClient({
                     position="popper"
                     side="bottom"
                     align="start"
-                    className="select-content-filtro max-h-60"
+                    className={SELECT_CONTENT_FILTRO_MAX_H_60_CLASS}
                   >
                     {data.anios.map((anio) => (
                       <SelectItem key={anio} value={String(anio)}>
@@ -319,7 +337,7 @@ export default function FinBalBalanceIvaPageClient({
                   </SelectContent>
                 </Select>
               </FiltroIndividualContainer>
-              <div className={cn(FILTER_INLINE_ACTION_SLOT_CLASS, "col-span-2 gap-2")}>
+              <div className={cn(FILTER_INLINE_ACTION_SLOT_CLASS, COL_SPAN_2_GAP_2_CLASS)}>
                 <LimpiarFiltrosButton onClick={() => irAFiltros(null, data.anioDefault)} />
               </div>
             </FilaFiltrosDesplegables>
@@ -328,9 +346,9 @@ export default function FinBalBalanceIvaPageClient({
       }
     >
       {vista === "saldos" ? (
-        <div className="contenedor-tabla-gestion contenedor-tabla-gestion--pie-fijo flex min-h-0 flex-1 flex-col overflow-hidden">
+        <div className={CONTENEDOR_TABLA_PIE_FIJO_OVERFLOW_CLASS}>
           <div className="contenedor-tabla-gestion--pie-fijo-scroll">
-            <Table variant="compact" className="tabla-gestion-compacta w-full">
+            <Table variant="compact" className={TABLA_GESTION_W_FULL_CLASS}>
               <ColgroupSaldosIva />
               <TableHeader>
                 <TableRow>
@@ -352,7 +370,7 @@ export default function FinBalBalanceIvaPageClient({
                     const objetivo = estadoObjetivoRelacionIva(fila.relacionPct, relacionObjetivo);
                     return (
                     <TableRow key={fila.periodo}>
-                      <TableCell className="celda-datos font-medium">{fila.etiqueta}</TableCell>
+                      <TableCell className={CELDA_FONT_MEDIUM_CLASS}>{fila.etiqueta}</TableCell>
                       <TableCell className={claseObjetivo(objetivo)}>
                         {objetivo ? ETIQUETA_OBJETIVO_RELACION_IVA[objetivo] : ""}
                       </TableCell>
@@ -378,11 +396,11 @@ export default function FinBalBalanceIvaPageClient({
             </Table>
           </div>
           <div className="contenedor-tabla-gestion--pie-fijo-pie">
-            <Table variant="compact" className="tabla-gestion-compacta w-full">
+            <Table variant="compact" className={TABLA_GESTION_W_FULL_CLASS}>
               <ColgroupSaldosIva />
               <TableFooter>
                 <TableRow className="hover:bg-transparent">
-                  <TableCell className="celda-datos font-bold uppercase">{etiquetaPie}</TableCell>
+                  <TableCell className={CELDA_FONT_BOLD_UPPER_CLASS}>{etiquetaPie}</TableCell>
                   <TableCell className={cn(claseObjetivo(objetivoTotales), "font-bold")}>
                     {objetivoTotales ? ETIQUETA_OBJETIVO_RELACION_IVA[objetivoTotales] : ""}
                   </TableCell>
@@ -412,9 +430,9 @@ export default function FinBalBalanceIvaPageClient({
           </div>
         </div>
       ) : (
-      <div className="contenedor-tabla-gestion contenedor-tabla-gestion--pie-fijo flex min-h-0 flex-1 flex-col overflow-hidden">
+      <div className={CONTENEDOR_TABLA_PIE_FIJO_OVERFLOW_CLASS}>
         <div className="contenedor-tabla-gestion--pie-fijo-scroll">
-        <Table variant="compact" className="tabla-gestion-compacta w-full">
+        <Table variant="compact" className={TABLA_GESTION_W_FULL_CLASS}>
           <ColgroupBalanceIva />
           <TableHeader>
             <TableRow>
@@ -433,16 +451,16 @@ export default function FinBalBalanceIvaPageClient({
             ) : (
               filas.map((f) => (
                 <TableRow key={f.id}>
-                  <TableCell className="celda-datos text-center tabular-nums">
+                  <TableCell className={CELDA_CENTRO_TABULAR_CLASS}>
                     {formatIsoYmdDdMmYyyyArgentina(f.fechaIso)}
                   </TableCell>
-                  <TableCell className="celda-datos text-left">{f.movimiento}</TableCell>
-                  <TableCell className="celda-datos text-left">{f.descripcion}</TableCell>
+                  <TableCell className={CELDA_TEXT_LEFT_CLASS}>{f.movimiento}</TableCell>
+                  <TableCell className={CELDA_TEXT_LEFT_CLASS}>{f.descripcion}</TableCell>
                   <TableCell className={claseImporteLibro(f.debito)}>{celdaImporte(f.debito)}</TableCell>
                   <TableCell className={claseImporteLibro(f.credito)}>{celdaImporte(f.credito)}</TableCell>
                   <TableCell className={claseImporteLibro(f.saldo)}>{fmtCx(f.saldo)}</TableCell>
                   {f.esAjuste && esEditor ? (
-                    <TableCell className="celda-datos p-0">
+                    <TableCell className={CELDA_P0_CLASS}>
                       <div className={TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS}>
                         <Button
                           type="button"
@@ -469,11 +487,11 @@ export default function FinBalBalanceIvaPageClient({
         </Table>
         </div>
         <div className="contenedor-tabla-gestion--pie-fijo-pie">
-          <Table variant="compact" className="tabla-gestion-compacta w-full">
+          <Table variant="compact" className={TABLA_GESTION_W_FULL_CLASS}>
             <ColgroupBalanceIva />
             <TableFooter>
               <TableRow className="hover:bg-transparent">
-                <TableCell colSpan={3} className="celda-datos font-bold uppercase">
+                <TableCell colSpan={3} className={CELDA_FONT_BOLD_UPPER_CLASS}>
                   {etiquetaPie}
                 </TableCell>
                 <TableCell className={cn(claseImporteLibro(data.totalDebito), "font-bold")}>
@@ -531,19 +549,19 @@ export default function FinBalBalanceIvaPageClient({
               </>
             }
           >
-            <div className="flex flex-col gap-3">
-              <p className="text-sm text-foreground">
+            <div className={FLEX_COL_GAP_3_CLASS}>
+              <p className={TEXT_SM_FOREGROUND_CLASS}>
                 ¿Querés borrar este ajuste de saldo? Esta acción no se puede deshacer.
               </p>
-              <div className="flex flex-col gap-1">
+              <div className={FLEX_COL_GAP_1_CLASS}>
                 <ModalMicroLabel>FECHA</ModalMicroLabel>
-                <p className="text-sm text-foreground">
+                <p className={TEXT_SM_FOREGROUND_CLASS}>
                   {formatIsoYmdDdMmYyyyArgentina(ajusteParaEliminar.fechaIso)}
                 </p>
               </div>
-              <div className="flex flex-col gap-1">
+              <div className={FLEX_COL_GAP_1_CLASS}>
                 <ModalMicroLabel>{ajusteParaEliminar.debito !== 0 ? "DÉBITO" : "CRÉDITO"}</ModalMicroLabel>
-                <p className="text-sm tabular-nums text-foreground">
+                <p className={TEXT_SM_TABULAR_FOREGROUND_CLASS}>
                   {fmtCx(ajusteParaEliminar.debito !== 0 ? ajusteParaEliminar.debito : ajusteParaEliminar.credito)}
                 </p>
               </div>

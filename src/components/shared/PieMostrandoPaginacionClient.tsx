@@ -2,6 +2,10 @@
 
 import PaginacionClient from "@/components/shared/PaginacionClient";
 
+import {
+  TEXT_SM_MUTED_TABULAR_CLASS,
+} from "@/lib/ui-classes";
+
 interface Props {
   hasFilterActive: boolean;
   total: number;
@@ -22,7 +26,7 @@ export default function PieMostrandoPaginacionClient({
 }: Props) {
   return (
     <div className="flex items-center justify-between gap-2 py-1.5 px-1 border-t bg-gris rounded-b-lg shrink-0">
-      <span className="text-sm text-muted-foreground tabular-nums">
+      <span className={TEXT_SM_MUTED_TABULAR_CLASS}>
         {!hasFilterActive || total === 0
           ? "Mostrando 0 de 0"
           : `Mostrando ${mostrados.toLocaleString()} de ${total.toLocaleString()}`}

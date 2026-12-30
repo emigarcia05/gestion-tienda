@@ -7,6 +7,10 @@ import { Button } from "@/components/ui/button";
 import AppModal from "@/components/shared/AppModal";
 import ProveedorForm from "./ProveedorForm";
 
+import {
+  LOADER_H4_SPIN_CLASS,
+} from "@/lib/ui-classes";
+
 const FORM_ID = "proveedor-form";
 
 export interface ProveedorParaModal {
@@ -85,7 +89,7 @@ export default function ProveedorModal({
             disabled={pending || (!isEdit && !mercaderiaListo)}
             className="gap-2"
           >
-            {pending && <Loader2 className="h-4 w-4 animate-spin" />}
+            {pending && <Loader2 className={LOADER_H4_SPIN_CLASS} />}
             {isEdit ? "Guardar Cambios" : "Guardar"}
           </Button>
         </>

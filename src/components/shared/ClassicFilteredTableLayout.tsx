@@ -2,6 +2,10 @@ import { cn } from "@/lib/utils";
 import { cva, type VariantProps } from "class-variance-authority";
 import ClassicPageHeader from "./ClassicPageHeader";
 
+import {
+  FLEX_H_FULL_MIN_H_0_COL_CLASS,
+} from "@/lib/ui-classes";
+
 export interface ClassicFilteredTableLayoutProps {
   /** Título del módulo (h1 en el header). */
   title: string;
@@ -31,7 +35,7 @@ export interface ClassicFilteredTableLayoutProps {
   overlay?: React.ReactNode;
 }
 
-const rootVariants = cva("h-full min-h-0 flex flex-col", {
+const rootVariants = cva(FLEX_H_FULL_MIN_H_0_COL_CLASS, {
   variants: {
     tone: {
       gray: "bg-gris",

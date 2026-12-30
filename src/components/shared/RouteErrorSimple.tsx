@@ -1,5 +1,10 @@
 "use client";
 
+import {
+  TEXT_SM_MUTED_CLASS,
+  TEXT_XS_MUTED_CLASS,
+} from "@/lib/ui-classes";
+
 export function RouteErrorSimple({
   mensaje,
   error,
@@ -11,7 +16,7 @@ export function RouteErrorSimple({
 }) {
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8">
-      <p className="text-sm text-muted-foreground">{mensaje}</p>
+      <p className={TEXT_SM_MUTED_CLASS}>{mensaje}</p>
       <button
         type="button"
         className="text-sm font-medium text-primary underline"
@@ -20,7 +25,7 @@ export function RouteErrorSimple({
         Reintentar
       </button>
       {error.digest ? (
-        <p className="text-xs text-muted-foreground">Ref: {error.digest}</p>
+        <p className={TEXT_XS_MUTED_CLASS}>Ref: {error.digest}</p>
       ) : null}
     </div>
   );

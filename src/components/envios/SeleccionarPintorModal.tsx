@@ -12,6 +12,10 @@ import EnviosTelLink from "@/components/envios/EnviosTelLink";
 import { nombreCompletoCliente, type ClienteItem } from "@/lib/envios";
 import { useFiltrosConBusqueda } from "@/lib/hooks/useFiltrosConBusqueda";
 import { cn } from "@/lib/utils";
+import {
+  FLEX_COL_GAP_3_CLASS,
+  FLEX_W_FULL_JUSTIFY_END_CLASS,
+} from "@/lib/ui-classes";
 
 interface Props {
   open: boolean;
@@ -56,14 +60,14 @@ export default function SeleccionarPintorModal({
         title="Pintores"
         size="md"
         actions={
-          <div className="flex w-full justify-end">
+          <div className={FLEX_W_FULL_JUSTIFY_END_CLASS}>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cancelar
             </Button>
           </div>
         }
       >
-        <div className={cn("flex min-h-0 flex-col gap-3")}>
+        <div className={cn("min-h-0", FLEX_COL_GAP_3_CLASS)}>
           <FiltroBusquedaInput
             id="filtro-seleccionar-pintor"
             placeholder="BUSCAR PINTOR..."

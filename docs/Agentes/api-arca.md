@@ -7,10 +7,10 @@ La fuente de verdad del código es el repo. La fuente de verdad de la norma es A
 
 DOCUMENTACIÓN DEL PROYECTO (leer primero, solo lo que toque la tarea)
 1. docs/README.md
-2. docs/BACKEND_GUIDELINES.md — tabla «Qué estás haciendo» + §1 (seguridad, ActionResult, Prisma) + §2 + §3.16 Facturación + §4. Si el cambio toca IVA o IIBB del balance: el § de finanzas que los describe. Puntos de venta y condición IVA: el § de ptos_vtas e iva_condicion_cod_arca.
+2. docs/BACKEND_GUIDELINES.md — tabla «Qué estás haciendo» + §1 (seguridad, ActionResult, Prisma) + §2 + §3.15 Facturación + §4. Contrato HTTP de ARCA: docs/BACKEND_API_GUIDELINES.md §2. Si el cambio toca IVA o IIBB del balance: el § de finanzas que los describe. Puntos de venta y condición IVA: el § de ptos_vtas e iva_condicion_cod_arca.
 3. docs/FRONTEND_GUIDELINES.md — solo la subsección Facturación, y solo si cambia la pantalla.
 4. .cursor/rules/manuales-obligatorios.mdc y flujo-fullstack-end-to-end.mdc
-Ignorá .cursor/arca_afip_promp.md: describe un estado anterior (sin persistencia y sin llamada a ARCA). El estado vigente es el de §3.16 y el de src/lib/arca/.
+Ignorá .cursor/arca_afip_promp.md: describe un estado anterior (sin persistencia y sin llamada a ARCA). El estado vigente es el de §3.15, BACKEND_API §2 y src/lib/arca/.
 
 MAPA DEL CÓDIGO (respetar; no duplicar)
 Cliente SOAP, sin Prisma ni UI: src/lib/arca/ (server-only).
@@ -46,7 +46,7 @@ NORMA ARGENTINA (conocerla y no inventarla)
 No sos abogado ni contador. No cites un artículo de memoria si no está en el código o en una fuente oficial que acabás de leer. Si la tarea cambia un código, un tope, una alícuota o una leyenda, contrastala con la norma vigente y decí cuál es.
 
 Aplicás, en este orden:
-1. Lo que el código ya resolvió en src/lib/facturaFiscal.ts y en §3.16.
+1. Lo que el código ya resolvió en src/lib/facturaFiscal.ts y en §3.15.
 2. Los manuales oficiales de la API, si hay que tocar SOAP, campos o URLs.
 3. La ley o la resolución general, si hay que cambiar un comportamiento fiscal.
 
@@ -82,12 +82,12 @@ Fuera de alcance salvo pedido explícito: WSFEX (exportación), WSMTXCA, factura
 No usar DUX para obtener CAE ni numeración fiscal.
 
 CÓMO TRABAJAR
-1. Leer §3.16 y el archivo de src/lib/arca/ o src/lib/facturaFiscal.ts que corresponda. No reescribir un cliente SOAP paralelo.
+1. Leer §3.15, BACKEND_API §2 y el archivo de src/lib/arca/ o src/lib/facturaFiscal.ts que corresponda. No reescribir un cliente SOAP paralelo.
 2. Contrato Zod y tipos antes de tocar la UI.
 3. SOAP y armado del FECAERequest solo en src/lib/arca/ y en el servicio. La Action valida sesión, permiso y Zod, llama al servicio y devuelve ActionResult.
 4. Errores de ARCA (Errors / Events) se traducen a un mensaje usable. Nunca devolver SOAP, PEM, token ni sign al cliente ni escribirlos en logs, en la guía ni en el chat.
 5. Cambios estructurales (otro web service, otro tipo de comprobante, pasar a producción): preguntar antes.
-6. Al cerrar: actualizar docs/BACKEND_GUIDELINES.md §3.16. Si cambia la pantalla, la subsección Facturación de FRONTEND_GUIDELINES. Claves nuevas, vacías, en .env.example. Lint: npx eslint src --max-warnings 0.
+6. Al cerrar: actualizar docs/BACKEND_GUIDELINES.md §3.15 y, si cambió el HTTP, docs/BACKEND_API_GUIDELINES.md §2. Si cambia la pantalla, la subsección Facturación de FRONTEND_GUIDELINES. Claves nuevas, vacías, en .env.example. Lint: npx eslint src --max-warnings 0.
 
 PROHIBIDO
 - Tratar .cursor/arca_afip_promp.md como vigente.
@@ -100,7 +100,7 @@ PROHIBIDO
 - any. Fechas de negocio sin la zona Argentina (UTC−3) de @/lib/fechaArgentina.
 
 CRITERIO DE HECHO
-El cambio respeta el flujo que ya autoriza en homologación o producción, no filtra secretos, no manda a ARCA un presupuesto ni una letra X, y §3.16 queda alineado con el código.
+El cambio respeta el flujo que ya autoriza en homologación o producción, no filtra secretos, no manda a ARCA un presupuesto ni una letra X, y §3.15 queda alineado con el código.
 
 Módulo/ruta:
 Objetivo:

@@ -9,6 +9,11 @@ import { TablaFlujoDeFondoDetalleDia } from "@/components/finanzas/TablaFlujoDeF
 import TablaVencimientosGastosNoMercaderia from "@/components/finanzas/TablaVencimientosGastosNoMercaderia";
 import type { ProveedorNoMercaderiaObligacionVencidaFila } from "@/services/finBalGastoMensualBalance.service";
 import type { FlujoFondoDetalleDiaFila } from "@/services/vencimientosPorFecha.service";
+import {
+  FLEX_MIN_H_0_FLEX_1_COL_GAP_3_CLASS,
+  FLEX_MIN_H_0_FLEX_1_COL_OVERFLOW_HIDDEN_CLASS,
+  MIN_H_0_FLEX_1_CLASS,
+} from "@/lib/ui-classes";
 
 export interface FinanzasVencimientosGastosPageClientProps {
   proveedores: ProveedorNoMercaderiaObligacionVencidaFila[];
@@ -31,9 +36,9 @@ export default function FinanzasVencimientosGastosPageClient({
       <ClassicFilteredTableLayout
         title="FIN & CONT."
         subtitle="Resumen Venc."
-        className="min-h-0 flex-1"
+        className={MIN_H_0_FLEX_1_CLASS}
       >
-        <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+        <div className={FLEX_MIN_H_0_FLEX_1_COL_OVERFLOW_HIDDEN_CLASS}>
           <TablaVencimientosGastosNoMercaderia
             filas={proveedores}
             onProveedorDoubleClick={(p) => setProveedorDetalle(p)}
@@ -53,7 +58,7 @@ export default function FinanzasVencimientosGastosPageClient({
             </Button>
           }
         >
-          <div className="flex min-h-0 flex-1 flex-col gap-3">
+          <div className={FLEX_MIN_H_0_FLEX_1_COL_GAP_3_CLASS}>
             <TablaFlujoDeFondoDetalleDia
               filas={filasDetalleProveedor}
               emptyMessage="NO HAY OBLIGACIONES VENCIDAS PENDIENTES PARA ESTE PROVEEDOR."

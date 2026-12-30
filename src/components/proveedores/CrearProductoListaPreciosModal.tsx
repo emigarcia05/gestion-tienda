@@ -21,6 +21,13 @@ import { montoArNormalizedStringToPesosNumber } from "@/lib/montoArMask";
 import { etiquetaProveedorConPrefijo } from "@/lib/proveedorEtiqueta";
 import { cn } from "@/lib/utils";
 
+import {
+  BTN_PRIMARIO_GESTION_GAP_2_SHRINK_0_CLASS,
+  GAP_2_MIN_W_75_CLASS,
+  INPUT_TABULAR_PRIMARY_W_FULL_CLASS,
+  LOADER_H4_SPIN_CLASS,
+} from "@/lib/ui-classes";
+
 interface ProveedorOption {
   id: string;
   nombre: string;
@@ -39,7 +46,6 @@ interface Props {
 }
 
 const FORM_GRID_CLASS = "grid grid-cols-[20%_80%] gap-x-4 gap-y-2 items-center w-full";
-const INPUT_CONTROL_CLASS = "tabular-nums border-primary w-full min-w-0";
 
 export default function CrearProductoListaPreciosModal({
   proveedores,
@@ -127,7 +133,7 @@ export default function CrearProductoListaPreciosModal({
         <Select value={proveedorId ?? ""} onValueChange={setProveedorId}>
           <SelectTrigger
             id="crear-prod-proveedor"
-            className={cn("input-filtro-unificado", INPUT_CONTROL_CLASS)}
+            className={cn("input-filtro-unificado", INPUT_TABULAR_PRIMARY_W_FULL_CLASS)}
           >
             <SelectValue placeholder="SELECCIONAR PROVEEDOR" />
           </SelectTrigger>
@@ -148,7 +154,7 @@ export default function CrearProductoListaPreciosModal({
         >
           <SelectTrigger
             id="crear-prod-marca"
-            className={cn("input-filtro-unificado", INPUT_CONTROL_CLASS)}
+            className={cn("input-filtro-unificado", INPUT_TABULAR_PRIMARY_W_FULL_CLASS)}
           >
             <SelectValue placeholder="SELECCIONAR MARCA" />
           </SelectTrigger>
@@ -169,7 +175,7 @@ export default function CrearProductoListaPreciosModal({
           value={codProdProveedor}
           onChange={(e) => setCodProdProveedor(e.target.value)}
           placeholder="CÓDIGO DEL PROVEEDOR"
-          className={INPUT_CONTROL_CLASS}
+          className={INPUT_TABULAR_PRIMARY_W_FULL_CLASS}
           autoComplete="off"
         />
       </ModalFormRow>
@@ -184,7 +190,7 @@ export default function CrearProductoListaPreciosModal({
           value={descripcionProveedor}
           onChange={(e) => setDescripcionProveedor(e.target.value)}
           placeholder="DESCRIPCIÓN DEL PRODUCTO"
-          className={INPUT_CONTROL_CLASS}
+          className={INPUT_TABULAR_PRIMARY_W_FULL_CLASS}
           autoComplete="off"
         />
       </ModalFormRow>
@@ -197,7 +203,7 @@ export default function CrearProductoListaPreciosModal({
           onValueNormalizedChange={setPxListaNorm}
           soloPesosEnteros
           treatEmptyNormalizedAsBlank
-          className={INPUT_CONTROL_CLASS}
+          className={INPUT_TABULAR_PRIMARY_W_FULL_CLASS}
         />
       </ModalFormRow>
     </div>
@@ -206,7 +212,7 @@ export default function CrearProductoListaPreciosModal({
   return (
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogTrigger asChild>
-        <Button variant="default" size="default" className="btn-primario-gestion gap-2 shrink-0">
+        <Button variant="default" size="default" className={BTN_PRIMARIO_GESTION_GAP_2_SHRINK_0_CLASS}>
           <Plus className="h-4 w-4 shrink-0" />
           Nuevo Producto
         </Button>
@@ -220,8 +226,8 @@ export default function CrearProductoListaPreciosModal({
             <Button variant="outline" onClick={() => handleClose(false)} disabled={pending}>
               Cancelar
             </Button>
-            <Button onClick={() => void handleGuardar()} disabled={pending} className="gap-2 min-w-[7.5rem]">
-              {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : "Guardar"}
+            <Button onClick={() => void handleGuardar()} disabled={pending} className={GAP_2_MIN_W_75_CLASS}>
+              {pending ? <Loader2 className={LOADER_H4_SPIN_CLASS} /> : "Guardar"}
             </Button>
           </>
         }

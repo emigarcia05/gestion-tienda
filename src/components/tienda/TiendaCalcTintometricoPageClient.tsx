@@ -17,6 +17,14 @@ import EditarCoeficientesModal from "@/components/stock/EditarCoeficientesModal"
 import MontoArInput from "@/components/shared/MontoArInput";
 import { montoArNormalizedStringToPesosNumber, montoArPesosEnterosToDisplay } from "@/lib/montoArMask";
 import { calcularPxTintometrico } from "@/lib/codColorTintometrico";
+import {
+  FLEX_COL_ITEMS_CENTER_GAP_1_CLASS,
+  FLEX_H_FULL_MIN_H_0_COL_GAP_3_CLASS,
+  FLEX_H_FULL_MIN_H_0_COL_ROUNDED_LG_BORDER_BG_CARD_P_4_CLASS,
+  H_05_W_70_ROUNDED_FULL_BG_PRIMARY_CLASS,
+  TEXT_CENTER_SM_FONT_SEMIBOLD_UPPER_FOREGROUND_CLASS,
+  VALOR_CALCULADO_TINTOMETRICO_CLASS,
+} from "@/lib/ui-classes";
 
 type ProveedorOption = {
   id: string;
@@ -84,13 +92,13 @@ export default function TiendaCalcTintometricoPageClient({
           ) : undefined
         }
       >
-        <section className="flex h-full min-h-0 flex-col rounded-lg border border-border bg-card p-4">
-          <div className="flex h-full min-h-0 flex-col gap-3">
-            <div className="flex flex-col items-center gap-1">
-              <h2 className="text-center text-sm font-semibold uppercase text-foreground">
+        <section className={FLEX_H_FULL_MIN_H_0_COL_ROUNDED_LG_BORDER_BG_CARD_P_4_CLASS}>
+          <div className={FLEX_H_FULL_MIN_H_0_COL_GAP_3_CLASS}>
+            <div className={FLEX_COL_ITEMS_CENTER_GAP_1_CLASS}>
+              <h2 className={TEXT_CENTER_SM_FONT_SEMIBOLD_UPPER_FOREGROUND_CLASS}>
                 CÁLCULO DE PX TINTOMÉTRICO
               </h2>
-              <span className="h-0.5 w-[70%] rounded-full bg-primary" aria-hidden />
+              <span className={H_05_W_70_ROUNDED_FULL_BG_PRIMARY_CLASS} aria-hidden />
             </div>
 
             <div className="mx-auto grid w-full max-w-xl grid-cols-[11rem_minmax(0,1fr)] items-center gap-x-3 gap-y-2">
@@ -134,14 +142,14 @@ export default function TiendaCalcTintometricoPageClient({
               <span className="text-xs font-semibold uppercase text-foreground">
                 Tienda - Px Lista General
               </span>
-              <div className="flex h-10 items-center justify-center rounded-md border border-border bg-background px-3 text-sm tabular-nums text-foreground">
+              <div className={VALOR_CALCULADO_TINTOMETRICO_CLASS}>
                 {pxListaGeneral}
               </div>
 
               <span className="text-xs font-semibold uppercase text-foreground">
                 Tienda - Px Lista Mayorista
               </span>
-              <div className="flex h-10 items-center justify-center rounded-md border border-border bg-background px-3 text-sm tabular-nums text-foreground">
+              <div className={VALOR_CALCULADO_TINTOMETRICO_CLASS}>
                 {pxListaMayorista}
               </div>
             </div>

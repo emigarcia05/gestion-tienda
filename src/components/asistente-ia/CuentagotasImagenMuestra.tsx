@@ -19,6 +19,7 @@ import {
   rgbToHex,
   type RgbColor,
 } from "@/lib/colorMuestraImagen";
+import { TEXT_SM_MUTED_CLASS, BTN_H10_PX4_CLASS, FLEX_COL_GAP_3_CLASS, FLEX_WRAP_ITEMS_CENTER_GAP_2_CLASS } from "@/lib/ui-classes";
 
 /** Preview grande solo dentro del modal de selección. */
 const MAX_PREVIEW_MODAL = 720;
@@ -197,8 +198,8 @@ export default function CuentagotasImagenMuestra({
   const tieneImagen = previewUrl != null;
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-2">
+    <div className={FLEX_COL_GAP_3_CLASS}>
+      <div className={FLEX_WRAP_ITEMS_CENTER_GAP_2_CLASS}>
         <input
           ref={fileInputRef}
           id={inputId}
@@ -209,7 +210,7 @@ export default function CuentagotasImagenMuestra({
         />
         <Button
           type="button"
-          className="h-10 px-4"
+          className={BTN_H10_PX4_CLASS}
           onClick={() => fileInputRef.current?.click()}
         >
           <ImagePlus className="h-4 w-4" aria-hidden />
@@ -220,7 +221,7 @@ export default function CuentagotasImagenMuestra({
             <Button
               type="button"
               variant="outline"
-              className="h-10 px-4"
+              className={BTN_H10_PX4_CLASS}
               onClick={() => setModalOpen(true)}
             >
               <Pipette className="h-4 w-4" aria-hidden />
@@ -229,7 +230,7 @@ export default function CuentagotasImagenMuestra({
             <Button
               type="button"
               variant="outline"
-              className="h-10 px-4"
+              className={BTN_H10_PX4_CLASS}
               onClick={clearImagen}
             >
               <X className="h-4 w-4" aria-hidden />
@@ -255,7 +256,7 @@ export default function CuentagotasImagenMuestra({
           </div>
         </div>
       ) : tieneImagen ? (
-        <p className="text-sm text-muted-foreground">
+        <p className={TEXT_SM_MUTED_CLASS}>
           Abrí el modal y hacé clic en la imagen para elegir el color.
         </p>
       ) : null}
@@ -275,15 +276,15 @@ export default function CuentagotasImagenMuestra({
             <Button
               type="button"
               variant="outline"
-              className="h-10 px-4"
+              className={BTN_H10_PX4_CLASS}
               onClick={() => setModalOpen(false)}
             >
               Cerrar
             </Button>
           }
         >
-          <div className="flex flex-col gap-3">
-            <p className="text-sm text-muted-foreground">
+          <div className={FLEX_COL_GAP_3_CLASS}>
+            <p className={TEXT_SM_MUTED_CLASS}>
               <Pipette
                 className="mr-1 inline h-4 w-4 align-text-bottom"
                 aria-hidden

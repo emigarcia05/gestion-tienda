@@ -10,6 +10,10 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import type { FilaListaPrecioParaCliente } from "@/services/listaPrecios.service";
 import type { CatalogoPxSugeridosFactura } from "@/services/facturaProductos.service";
+import {
+  FLEX_H_FULL_MIN_H_0_COL_CLASS,
+  TEXT_PX3_PY3_SM_MUTED_CLASS,
+} from "@/lib/ui-classes";
 
 interface Props {
   open: boolean;
@@ -51,7 +55,7 @@ export default function FacturaPxSugeridosModal({
         scrollBody={false}
         padding="sm"
         className="h-[85vh] max-w-5xl"
-        bodyClassName="flex h-full min-h-0 flex-col"
+        bodyClassName={FLEX_H_FULL_MIN_H_0_COL_CLASS}
         actions={
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
             Cerrar
@@ -67,7 +71,7 @@ export default function FacturaPxSugeridosModal({
             elegirOcupado={elegirOcupado}
           />
         ) : (
-          <p className="px-3 py-3 text-sm text-muted-foreground">Cargando…</p>
+          <p className={TEXT_PX3_PY3_SM_MUTED_CLASS}>Cargando…</p>
         )}
       </AppModal>
     </Dialog>

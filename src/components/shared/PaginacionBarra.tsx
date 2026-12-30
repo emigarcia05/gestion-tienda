@@ -7,6 +7,10 @@ import { Button } from "@/components/ui/button";
 import { paginasVisiblesPaginacion } from "@/lib/paginacion";
 import { cn } from "@/lib/utils";
 
+import {
+  H_7_W_7_CLASS,
+} from "@/lib/ui-classes";
+
 type Props = {
   paginaActual: number;
   totalPaginas: number;
@@ -30,7 +34,7 @@ function BotonNav({
 }) {
   if (href != null) {
     return (
-      <Button variant="outline" size="icon" className="h-7 w-7" asChild disabled={disabled}>
+      <Button variant="outline" size="icon" className={H_7_W_7_CLASS} asChild disabled={disabled}>
         <Link href={href} aria-label={ariaLabel}>
           {children}
         </Link>
@@ -41,7 +45,7 @@ function BotonNav({
     <Button
       variant="outline"
       size="icon"
-      className="h-7 w-7"
+      className={H_7_W_7_CLASS}
       disabled={disabled}
       onClick={onClick}
       aria-label={ariaLabel}

@@ -23,7 +23,17 @@ import {
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  CELDA_ACCION_DIVIDER_CLASS,
+  CELDA_MIN_W_0_TRUNCATE_CLASS,
+  CELDA_TABULAR_CLASS,
+  CONTENEDOR_TABLA_NO_SCROLL_X_MIN_H_0_FLEX_1_CLASS,
+  FLEX_1_MIN_H_0_COL_P_0_OVERFLOW_HIDDEN_CLASS,
+  FLEX_H_FULL_MIN_H_0_COL_GAP_0_CLASS,
+  FLEX_MIN_H_0_FLEX_1_COL_CLASS,
+  FLEX_SHRINK_0_JUSTIFY_END_PT_2_CLASS,
+  TABLA_GESTION_W_FULL_FIXED_CLASS,
 } from "@/lib/ui-classes";
+
 import { PAGE_SIZE } from "@/lib/pagination";
 import type { PedidoHistoriaResumen } from "@/services/pedidosHistoria.service";
 import PedidoHistoriaDetalleModal from "@/components/pedidos/PedidoHistoriaDetalleModal";
@@ -157,15 +167,15 @@ export default function HistorialPedidosPageClient({
           q={q}
         />
       }>
-      <div className="flex h-full min-h-0 flex-col gap-0">
+      <div className={FLEX_H_FULL_MIN_H_0_COL_GAP_0_CLASS}>
         <Card className="card-tabla-envoltorio">
-          <CardContent className="flex-1 min-h-0 flex flex-col p-0 overflow-hidden">
-            <div className="flex flex-col flex-1 min-h-0">
-              <div className="contenedor-tabla-gestion no-scroll-x flex-1 min-h-0">
+          <CardContent className={FLEX_1_MIN_H_0_COL_P_0_OVERFLOW_HIDDEN_CLASS}>
+            <div className={FLEX_MIN_H_0_FLEX_1_COL_CLASS}>
+              <div className={CONTENEDOR_TABLA_NO_SCROLL_X_MIN_H_0_FLEX_1_CLASS}>
                 <Table
                   variant="compact"
                   scrollX={false}
-                  className="tabla-gestion-compacta w-full table-fixed"
+                  className={TABLA_GESTION_W_FULL_FIXED_CLASS}
                 >
                   <ColgroupAnchosPct anchos={COL_WIDTHS_PCT} />
                   <TableHeader>
@@ -191,13 +201,13 @@ export default function HistorialPedidosPageClient({
                         const fechaStr = fecha ? formatDdMmHhMmArgentina(fecha) : "";
                         return (
                           <TableRow key={it.id}>
-                            <TableCell className="celda-datos tabular-nums">
+                            <TableCell className={CELDA_TABULAR_CLASS}>
                               {fechaStr}
                             </TableCell>
-                            <TableCell className="celda-datos min-w-0 truncate" title={it.proveedorNombre}>
+                            <TableCell className={CELDA_MIN_W_0_TRUNCATE_CLASS} title={it.proveedorNombre}>
                               {it.proveedorNombre}
                             </TableCell>
-                            <TableCell className="celda-datos min-w-0 truncate" title={it.sucursalNombre}>
+                            <TableCell className={CELDA_MIN_W_0_TRUNCATE_CLASS} title={it.sucursalNombre}>
                               {it.sucursalNombre}
                             </TableCell>
                             <TableCell className="celda-datos">
@@ -205,7 +215,7 @@ export default function HistorialPedidosPageClient({
                                 ? "RECEPCIONADO"
                                 : "EMITIDO"}
                             </TableCell>
-                            <TableCell className="celda-datos celda-datos--accion-relleno-fila tabla-bloque-secundario-cell-divider">
+                            <TableCell className={CELDA_ACCION_DIVIDER_CLASS}>
                               <div className={cn(TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS, "gap-2")}>
                                 <Tooltip>
                                   <TooltipTrigger asChild>
@@ -277,7 +287,7 @@ export default function HistorialPedidosPageClient({
           </CardContent>
         </Card>
         {!showingEmpty && totalPaginas > 1 ? (
-          <div className="flex justify-end pt-2 shrink-0">
+          <div className={FLEX_SHRINK_0_JUSTIFY_END_PT_2_CLASS}>
             <PaginacionTabla
               basePath={GP_ROUTES.pedidoMercaderia.recepcionPedido}
               params={{

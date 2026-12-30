@@ -16,6 +16,13 @@ import {
 } from "@/components/ui/select";
 import { useCatalogosProductoTienda } from "@/lib/hooks/useCatalogosProductoTienda";
 import { TERMINACIONES_PROD_LISTA } from "@/lib/prodListaTerminacion";
+import {
+  FLEX_COL_GAP_4_CLASS,
+  FLEX_MIN_W_0_COL_GAP_1_CLASS,
+  GRID_COLS_2_GAP_3_CLASS,
+  TEXT_SM_FOREGROUND_CLASS,
+  W_FULL_MIN_W_0_CLASS,
+} from "@/lib/ui-classes";
 
 const SIN_CAMBIO = "sin-cambio";
 
@@ -168,13 +175,13 @@ export default function EdicionMasivaListaProductosModal({
           </>
         }
       >
-        <div className="flex flex-col gap-4">
-          <p className="text-sm text-foreground">
+        <div className={FLEX_COL_GAP_4_CLASS}>
+          <p className={TEXT_SM_FOREGROUND_CLASS}>
             {total === 0
               ? "No hay productos en el filtro."
               : `Se actualizan ${total.toLocaleString("es-AR")} productos del filtro. Un campo vacío no se cambia.`}
           </p>
-          <div className="grid grid-cols-2 gap-3">
+          <div className={GRID_COLS_2_GAP_3_CLASS}>
             <Campo
               label="MARCA"
               value={valores.idMarca}
@@ -245,10 +252,10 @@ function Campo({
   disabled: boolean;
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1">
+    <div className={FLEX_MIN_W_0_COL_GAP_1_CLASS}>
       <ModalMicroLabel>{label}</ModalMicroLabel>
       <Select value={value} onValueChange={onChange} disabled={disabled}>
-        <SelectTrigger className="w-full min-w-0">
+        <SelectTrigger className={W_FULL_MIN_W_0_CLASS}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

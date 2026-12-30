@@ -21,6 +21,11 @@ import {
 import { dateToIsoYmdArgentina } from "@/lib/fechaArgentina";
 import { montoArNormalizedStringToCents } from "@/lib/montoArMask";
 import type { ActionResult } from "@/lib/types";
+import {
+  FLEX_COL_GAP_1_CLASS,
+  FLEX_COL_GAP_3_CLASS,
+  INPUT_FILTRO_TABULAR_CLASS,
+} from "@/lib/ui-classes";
 
 export interface AjusteSaldoLibroInput<T extends string> {
   fechaIso: string;
@@ -94,17 +99,17 @@ export default function AjusteSaldoLibroControl<T extends string>({
               </>
             }
           >
-            <div className="flex flex-col gap-3">
-              <label className="flex flex-col gap-1">
+            <div className={FLEX_COL_GAP_3_CLASS}>
+              <label className={FLEX_COL_GAP_1_CLASS}>
                 <ModalMicroLabel>FECHA</ModalMicroLabel>
                 <Input
                   type="date"
-                  className="input-filtro-unificado tabular-nums"
+                  className={INPUT_FILTRO_TABULAR_CLASS}
                   value={fechaIso}
                   onChange={(e) => setFechaIso(e.target.value)}
                 />
               </label>
-              <div className="flex flex-col gap-1">
+              <div className={FLEX_COL_GAP_1_CLASS}>
                 <ModalMicroLabel>MOVIMIENTO</ModalMicroLabel>
                 <Select
                   value={movimiento ?? undefined}
@@ -122,7 +127,7 @@ export default function AjusteSaldoLibroControl<T extends string>({
                   </SelectContent>
                 </Select>
               </div>
-              <label className="flex flex-col gap-1">
+              <label className={FLEX_COL_GAP_1_CLASS}>
                 <ModalMicroLabel>MONTO</ModalMicroLabel>
                 <MontoArInput
                   valueNormalized={montoNorm}

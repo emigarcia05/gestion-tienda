@@ -22,6 +22,17 @@ import {
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
   TEXT_WARNING_CLASS,
+  FLEX_W_FULL_FLEX_WRAP_ITEMS_CENTER_JUSTIFY_END_GAP_2_CLASS,
+  PT_4_PB_3_CLASS,
+  INPUT_CANTIDAD_BORDE_MARCA_CLASS,
+  FLEX_COL_GAP_1_CLASS,
+  FLEX_MIN_H_0_COL_CLASS,
+  TABLA_CONTROL_ITEM_PLACEHOLDER_CLASS,
+  TABLA_CONTROL_ITEM_HEAD_ICON_CLASS,
+  TEXT_SM_FONT_MEDIUM_FOREGROUND_CLASS,
+  H_FULL_MIN_H_0_OVERFLOW_Y_AUTO_NO_SCROLLBAR_CLASS,
+  MIN_H_0_OVERFLOW_HIDDEN_ROUNDED_LG_BORDER_BG_CLASS,
+  TEXT_SM_LEADING_NONE_CLASS,
 } from "@/lib/ui-classes";
 import type { SobreStockReposicionItem } from "@/services/sobreStock.service";
 import type { SucursalPedidoEnvio } from "@/services/pedidosEnvio.service";
@@ -30,7 +41,7 @@ function etiquetaSucursalTabla(codigo: SucursalPedidoEnvio): string {
   return codigo === "maipu" ? "MAIPÚ" : "GUAYMALLÉN";
 }
 
-const sobreStockAdvertenciaLayoutVariants = cva("flex min-h-0 flex-col", {
+const sobreStockAdvertenciaLayoutVariants = cva(FLEX_MIN_H_0_COL_CLASS, {
   variants: {
     gap: {
       default: "gap-3",
@@ -43,7 +54,7 @@ const sobreStockAdvertenciaLayoutVariants = cva("flex min-h-0 flex-col", {
 });
 
 const sobreStockAdvertenciaTableShellVariants = cva(
-  "min-h-0 overflow-hidden rounded-lg border border-border bg-background",
+  MIN_H_0_OVERFLOW_HIDDEN_ROUNDED_LG_BORDER_BG_CLASS,
   {
     variants: {
       flex: {
@@ -75,8 +86,6 @@ function fmtNumero(n: number): string {
   if (!Number.isFinite(n)) return "";
   return n.toLocaleString("es-AR");
 }
-
-const inputBorderClassName = "border-[#0072bb] focus-visible:ring-[#0072bb]";
 
 /**
  * Modal de advertencia antes de generar/enviar un pedido cuando hay sobrestock en la **otra** sucursal
@@ -173,10 +182,10 @@ export default function SobreStockReposicionAdvertenciaModal({
         className="max-w-[72rem]"
         padding="sm"
         scrollBody={false}
-        headerClassName="pt-4 pb-3"
+        headerClassName={PT_4_PB_3_CLASS}
         footerClassName="py-3"
         actions={
-          <div className="flex w-full flex-wrap items-center justify-end gap-2">
+          <div className={FLEX_W_FULL_FLEX_WRAP_ITEMS_CENTER_JUSTIFY_END_GAP_2_CLASS}>
             <Button
               type="button"
               variant="default"
@@ -199,22 +208,22 @@ export default function SobreStockReposicionAdvertenciaModal({
               className={cn("mt-0.5 h-5 w-5 shrink-0", TEXT_WARNING_CLASS)}
               aria-hidden
             />
-            <div className="flex flex-col gap-1">
-              <p className="text-sm font-medium text-foreground">
+            <div className={FLEX_COL_GAP_1_CLASS}>
+              <p className={TEXT_SM_FONT_MEDIUM_FOREGROUND_CLASS}>
                 Confirmar Cantidad Pedida al Proveedor
               </p>
             </div>
           </div>
 
           <div className={sobreStockAdvertenciaTableShellVariants({ flex: "grow" })}>
-            <div className="h-full min-h-0 overflow-y-auto no-scrollbar">
+            <div className={H_FULL_MIN_H_0_OVERFLOW_Y_AUTO_NO_SCROLLBAR_CLASS}>
               <Table variant="compact" scrollX={false}>
                 <TableHeader>
                   <TableRow>
                     <TableHead className="w-[6%] text-center">
                       <span className="sr-only">Confirmado</span>
                       <Check
-                        className="mx-auto my-0 block h-4 w-4 shrink-0 leading-none text-primary-foreground"
+                        className={TABLA_CONTROL_ITEM_HEAD_ICON_CLASS}
                         aria-hidden
                       />
                     </TableHead>
@@ -252,7 +261,7 @@ export default function SobreStockReposicionAdvertenciaModal({
                             />
                           ) : (
                             <span
-                              className="inline-block h-7 w-full"
+                              className={TABLA_CONTROL_ITEM_PLACEHOLDER_CLASS}
                               aria-label="Pendiente de confirmar"
                             />
                           )}
@@ -302,7 +311,7 @@ export default function SobreStockReposicionAdvertenciaModal({
                               aria-label="Disminuir Cant. Pedir"
                               title="Disminuir"
                             >
-                              <span className="text-sm leading-none">-</span>
+                              <span className={TEXT_SM_LEADING_NONE_CLASS}>-</span>
                             </Button>
                             <Input
                               type="number"
@@ -326,7 +335,7 @@ export default function SobreStockReposicionAdvertenciaModal({
                               }}
                               className={cn(
                                 "h-8 w-[3.5rem] min-w-[3.5rem] self-center text-center tabular-nums",
-                                inputBorderClassName
+                                INPUT_CANTIDAD_BORDE_MARCA_CLASS
                               )}
                               aria-label={`Cantidad a pedir para ${it.descripcionTienda ?? it.descripcionProveedor ?? it.codExt}`}
                             />
@@ -341,7 +350,7 @@ export default function SobreStockReposicionAdvertenciaModal({
                               aria-label="Aumentar Cant. Pedir"
                               title="Aumentar"
                             >
-                              <span className="text-sm leading-none">+</span>
+                              <span className={TEXT_SM_LEADING_NONE_CLASS}>+</span>
                             </Button>
                           </div>
                         </TableCell>

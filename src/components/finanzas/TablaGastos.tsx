@@ -12,11 +12,18 @@ import { Button } from "@/components/ui/button";
 import ColgroupAnchosPct from "@/components/shared/ColgroupAnchosPct";
 import { cn } from "@/lib/utils";
 import {
+  CELDA_DESTACADO_BLOCK_TRUNCATE_CLASS,
   CELDA_MIN_CLASS,
-  TABLE_ROW_ACTION_ICON_CLASS,
-  TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
+  CELDA_WHITESPACE_NOWRAP_CLASS,
+  CONTENEDOR_TABLA_PIE_FIJO_CARD_CLASS,
+  FLEX_FLEX_1_MIN_H_0_COL_PB_4_CLASS,
+  FLEX_MIN_W_0_COL_GAP_1_CLASS,
+  FLEX_W_FULL_FLEX_WRAP_ITEMS_STRETCH_JUSTIFY_CENTER_GAP_2_CLASS,
   PIE_RESUMEN_ETIQUETA_CLASS,
   PIE_RESUMEN_VALOR_CLASS,
+  PIE_W_FULL_SHRINK_PX2_PY2_CLASS,
+  TABLE_ROW_ACTION_ICON_CLASS,
+  TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
   TD_DATOS_DERECHA_CLASS,
   TH_NUM_DERECHA_CLASS,
@@ -105,19 +112,19 @@ export default function TablaGastos({
   function renderCeldasDatos(f: BalanceGastoMensualFila) {
     return (
       <>
-        <TableCell className={cn("celda-datos whitespace-nowrap", CELDA_MIN_CLASS)}>
+        <TableCell className={cn(CELDA_WHITESPACE_NOWRAP_CLASS, CELDA_MIN_CLASS)}>
           {formatIsoYmdDdMmYyyyArgentina(f.fechaDevengoIso)}
         </TableCell>
-        <TableCell className={cn("celda-datos whitespace-nowrap", CELDA_MIN_CLASS)}>
+        <TableCell className={cn(CELDA_WHITESPACE_NOWRAP_CLASS, CELDA_MIN_CLASS)}>
           {f.sucursalNombre}
         </TableCell>
-        <TableCell className={cn("celda-datos whitespace-nowrap", CELDA_MIN_CLASS)}>
+        <TableCell className={cn(CELDA_WHITESPACE_NOWRAP_CLASS, CELDA_MIN_CLASS)}>
           {f.tipoGastoNombre}
         </TableCell>
         <TableCell className={cn("celda-datos", CELDA_MIN_CLASS)} title={f.proveedorNombre}>
           <span className="truncate block">{f.proveedorNombre}</span>
         </TableCell>
-        <TableCell className={cn("celda-datos whitespace-nowrap", CELDA_MIN_CLASS)}>
+        <TableCell className={cn(CELDA_WHITESPACE_NOWRAP_CLASS, CELDA_MIN_CLASS)}>
           {f.rubroNombre}
         </TableCell>
         <TableCell
@@ -128,8 +135,8 @@ export default function TablaGastos({
               : f.gastoNombre
           }
         >
-          <div className="flex min-w-0 flex-col gap-1">
-            <span className="celda-destacado block truncate">{f.gastoNombre}</span>
+          <div className={FLEX_MIN_W_0_COL_GAP_1_CLASS}>
+            <span className={CELDA_DESTACADO_BLOCK_TRUNCATE_CLASS}>{f.gastoNombre}</span>
             {f.gastoFinalComentarios ? (
               <span
                 className="line-clamp-2 break-words text-[11px] font-normal leading-snug text-muted-foreground"
@@ -198,8 +205,8 @@ export default function TablaGastos({
   const colSpanVacio = 8 + (mostrarColumnaAcciones ? 1 : 0);
 
   return (
-    <div className="flex flex-1 min-h-0 flex-col pb-4">
-      <div className="contenedor-tabla-gestion contenedor-tabla-gestion--pie-fijo flex min-h-0 flex-1 flex-col overflow-hidden rounded-md border border-border bg-card">
+    <div className={FLEX_FLEX_1_MIN_H_0_COL_PB_4_CLASS}>
+      <div className={CONTENEDOR_TABLA_PIE_FIJO_CARD_CLASS}>
         <div className="contenedor-tabla-gestion--pie-fijo-scroll flex min-h-0 min-w-0 flex-1 flex-col">
           <div data-slot="table-container" className="relative min-h-0 w-full min-w-0 max-w-full">
             <table
@@ -240,12 +247,12 @@ export default function TablaGastos({
 
         {filas.length > 0 ? (
           <div
-            className={cn("pie-pagina", "w-full shrink-0 px-2 py-2")}
+            className={cn("pie-pagina", PIE_W_FULL_SHRINK_PX2_PY2_CLASS)}
             role="region"
             aria-label="Totales del listado visible"
             aria-live="polite"
           >
-            <div className="flex w-full flex-wrap items-stretch justify-center gap-2">
+            <div className={FLEX_W_FULL_FLEX_WRAP_ITEMS_STRETCH_JUSTIFY_CENTER_GAP_2_CLASS}>
               <TarjetaTotalGasto etiqueta="MONTO">
                 {totalMonto === 0 ? (
                   <span className="text-muted-foreground">—</span>

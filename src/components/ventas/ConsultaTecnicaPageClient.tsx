@@ -33,9 +33,27 @@ import {
 import { formatFechaCortaArgentina, formatInstanteDdMmYyHhMmArgentina } from "@/lib/fechaArgentina";
 import { useFiltrosConBusqueda } from "@/lib/hooks/useFiltrosConBusqueda";
 import {
+  BORDER_INPUT_PLACEHOLDER_MUTED_FOCUS_VISIBLE_CLASS,
   CHAT_DOS_COLUMNAS_GRID_CLASS,
   CHAT_PANEL_CLASS,
   CHAT_PANEL_TITULO_CLASS,
+  FLEX_COL_GAP_15_CLASS,
+  FLEX_COL_GAP_1_CLASS,
+  FLEX_COL_GAP_2_CLASS,
+  FLEX_COL_GAP_3_CLASS,
+  FLEX_MIN_H_0_FLEX_1_COL_GAP_2_OVERFLOW_Y_AUTO_P_4_CLASS,
+  FOCUS_VISIBLE_RING_3_DISABLED_OPACITY_50_CLASS,
+  FONT_SEMIBOLD_FOREGROUND_CLASS,
+  MIN_H_0_FLEX_1_OVERFLOW_Y_AUTO_P_2_CLASS,
+  MODAL_FOOTER_ACTIONS_CLASS,
+  M_AUTO_TEXT_SM_MUTED_CLASS,
+  PX_2_PY_6_TEXT_CENTER_SM_MUTED_CLASS,
+  SELF_END_BG_SIDEBAR_TEXT_SIDEBAR_FOREGROUND_CLASS,
+  SELF_START_BORDER_BG_MUTED_TEXT_FOREGROUND_CLASS,
+  TEXT_SM_MUTED_CLASS,
+  TEXT_XS_TABULAR_CLASS,
+  WHITESPACE_PRE_WRAP_TEXT_SM_CLASS,
+  W_FULL_BORDER_PRIMARY_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 import type { ItemConsultaTecnica } from "@/services/consultaTecnica.service";
@@ -92,7 +110,7 @@ function LineaInstructivo({ linea, indice }: { linea: string; indice: number }) 
 function TextoConEnlace({ texto }: { texto: string }) {
   const lineas = texto.split("\n");
   return (
-    <p className="whitespace-pre-wrap text-sm">
+    <p className={WHITESPACE_PRE_WRAP_TEXT_SM_CLASS}>
       {lineas.map((linea, indice) => (
         <LineaInstructivo key={`${indice}-${linea}`} linea={linea} indice={indice} />
       ))}
@@ -390,11 +408,11 @@ export default function ConsultaTecnicaPageClient({
               Nueva Consulta
             </Button>
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto p-2">
+          <div className={MIN_H_0_FLEX_1_OVERFLOW_Y_AUTO_P_2_CLASS}>
             {lista.length === 0 ? (
-              <p className="px-2 py-6 text-center text-sm text-muted-foreground">NO HAY CONSULTAS.</p>
+              <p className={PX_2_PY_6_TEXT_CENTER_SM_MUTED_CLASS}>NO HAY CONSULTAS.</p>
             ) : (
-              <ul className="flex flex-col gap-1">
+              <ul className={FLEX_COL_GAP_1_CLASS}>
                 {lista.map((fila) => (
                     <li key={fila.id} className="flex items-stretch gap-1">
                       <button
@@ -433,11 +451,11 @@ export default function ConsultaTecnicaPageClient({
           <h2 className={cn(CHAT_PANEL_TITULO_CLASS, "text-center")}>
             {activa ? activa.tipoEtiqueta : "Conversación"}
           </h2>
-          <div ref={hiloRef} className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-4">
+          <div ref={hiloRef} className={FLEX_MIN_H_0_FLEX_1_COL_GAP_2_OVERFLOW_Y_AUTO_P_4_CLASS}>
             {cargando ? (
-              <p className="m-auto text-sm text-muted-foreground">CARGANDO…</p>
+              <p className={M_AUTO_TEXT_SM_MUTED_CLASS}>CARGANDO…</p>
             ) : mensajes.length === 0 ? (
-              <p className="m-auto text-sm text-muted-foreground">ELEGÍ NUEVA CONSULTA.</p>
+              <p className={M_AUTO_TEXT_SM_MUTED_CLASS}>ELEGÍ NUEVA CONSULTA.</p>
             ) : (
               mensajes.map((mensaje) => {
                 const propio = mensaje.autor === CONSULTA_TECNICA_AUTOR_USUARIO;
@@ -449,13 +467,13 @@ export default function ConsultaTecnicaPageClient({
                       "flex max-w-[32rem] flex-col gap-1 rounded-lg px-3 py-2",
                       coincidencias ? "w-full" : "w-fit",
                       propio
-                        ? "self-end bg-sidebar text-sidebar-foreground"
-                        : "self-start border border-border bg-muted text-foreground"
+                        ? SELF_END_BG_SIDEBAR_TEXT_SIDEBAR_FOREGROUND_CLASS
+                        : SELF_START_BORDER_BG_MUTED_TEXT_FOREGROUND_CLASS
                     )}
                   >
                     <TextoConEnlace texto={coincidencias ? coincidencias.intro : mensaje.texto} />
                     {coincidencias ? (
-                      <div className="flex flex-col gap-1.5">
+                      <div className={FLEX_COL_GAP_15_CLASS}>
                         {coincidencias.opciones.map((opcion) => (
                           <Button
                             key={opcion.tipo === "familia" ? opcion.id : opcion.codTienda}
@@ -480,7 +498,7 @@ export default function ConsultaTecnicaPageClient({
                     ) : null}
                     <p
                       className={cn(
-                        "text-xs tabular-nums",
+                        TEXT_XS_TABULAR_CLASS,
                         propio ? "text-sidebar-foreground" : "text-muted-foreground"
                       )}
                     >
@@ -529,9 +547,9 @@ export default function ConsultaTecnicaPageClient({
                 disabled={enviando || creando}
                 aria-label="Consulta"
                 className={cn(
-                  "border-input placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50",
+                  BORDER_INPUT_PLACEHOLDER_MUTED_FOCUS_VISIBLE_CLASS,
                   "flex min-w-0 flex-1 resize-none rounded-md border bg-transparent px-3 py-2 text-sm shadow-xs outline-none",
-                  "focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50"
+                  FOCUS_VISIBLE_RING_3_DISABLED_OPACITY_50_CLASS
                 )}
               />
               <Button type="submit" className="shrink-0" disabled={enviando || creando || borrador.trim().length === 0}>
@@ -564,7 +582,7 @@ export default function ConsultaTecnicaPageClient({
           }
         >
           {paso === "tipo" ? (
-            <div className="flex flex-col gap-3">
+            <div className={FLEX_COL_GAP_3_CLASS}>
               <Button type="button" className="h-auto w-full justify-start whitespace-normal py-3 text-left" onClick={() => setPaso("item")}>
                 1. Cómo usar un producto
               </Button>
@@ -586,8 +604,8 @@ export default function ConsultaTecnicaPageClient({
               </Button>
             </div>
           ) : (
-            <div className="flex flex-col gap-3">
-              <label className="flex flex-col gap-1.5" htmlFor="consulta-tecnica-item">
+            <div className={FLEX_COL_GAP_3_CLASS}>
+              <label className={FLEX_COL_GAP_15_CLASS} htmlFor="consulta-tecnica-item">
                 <ModalMicroLabel>Descripción</ModalMicroLabel>
                 <FiltroBusquedaInput
                   id="consulta-tecnica-item"
@@ -600,11 +618,11 @@ export default function ConsultaTecnicaPageClient({
                 />
               </label>
               {q.trim().length < 3 ? (
-                <p className="text-sm text-muted-foreground">ESCRIBÍ AL MENOS 3 LETRAS.</p>
+                <p className={TEXT_SM_MUTED_CLASS}>ESCRIBÍ AL MENOS 3 LETRAS.</p>
               ) : items.length === 0 && !buscando && !isDebouncing ? (
-                <p className="text-sm text-muted-foreground">NO HAY ÍTEMS.</p>
+                <p className={TEXT_SM_MUTED_CLASS}>NO HAY ÍTEMS.</p>
               ) : (
-                <ul className="flex flex-col gap-2">
+                <ul className={FLEX_COL_GAP_2_CLASS}>
                   {items.map((item) => (
                     <li key={item.codTienda}>
                       <Button
@@ -647,14 +665,14 @@ export default function ConsultaTecnicaPageClient({
           }
         >
           {pasoAdjunto === "menu" ? (
-            <div className="flex flex-col gap-3">
+            <div className={FLEX_COL_GAP_3_CLASS}>
               <Button type="button" className="w-full" onClick={() => fotoRef.current?.click()}>
                 Foto
               </Button>
               <Button
                 type="button"
                 variant="outline"
-                className="w-full border-primary"
+                className={W_FULL_BORDER_PRIMARY_CLASS}
                 onClick={() => {
                   setItems([]);
                   setQ("");
@@ -665,8 +683,8 @@ export default function ConsultaTecnicaPageClient({
               </Button>
             </div>
           ) : (
-            <div className="flex flex-col gap-3">
-              <label className="flex flex-col gap-1.5" htmlFor="consulta-tecnica-adjunto-item">
+            <div className={FLEX_COL_GAP_3_CLASS}>
+              <label className={FLEX_COL_GAP_15_CLASS} htmlFor="consulta-tecnica-adjunto-item">
                 <ModalMicroLabel>Descripción</ModalMicroLabel>
                 <FiltroBusquedaInput
                   id="consulta-tecnica-adjunto-item"
@@ -679,11 +697,11 @@ export default function ConsultaTecnicaPageClient({
                 />
               </label>
               {q.trim().length < 3 ? (
-                <p className="text-sm text-muted-foreground">ESCRIBÍ AL MENOS 3 LETRAS.</p>
+                <p className={TEXT_SM_MUTED_CLASS}>ESCRIBÍ AL MENOS 3 LETRAS.</p>
               ) : items.length === 0 && !buscando && !isDebouncing ? (
-                <p className="text-sm text-muted-foreground">NO HAY ÍTEMS.</p>
+                <p className={TEXT_SM_MUTED_CLASS}>NO HAY ÍTEMS.</p>
               ) : (
-                <ul className="flex flex-col gap-2">
+                <ul className={FLEX_COL_GAP_2_CLASS}>
                   {items.map((item) => (
                     <li key={item.codTienda}>
                       <Button
@@ -714,7 +732,7 @@ export default function ConsultaTecnicaPageClient({
           title="BORRAR CONSULTA"
           size="sm"
           actions={
-            <div className="flex w-full justify-end gap-2">
+            <div className={MODAL_FOOTER_ACTIONS_CLASS}>
               <Button type="button" variant="outline" disabled={borrando} onClick={() => setBorrarId(null)}>
                 Cancelar
               </Button>
@@ -724,9 +742,9 @@ export default function ConsultaTecnicaPageClient({
             </div>
           }
         >
-          <p className="text-sm text-muted-foreground">
+          <p className={TEXT_SM_MUTED_CLASS}>
             ¿Borrar la consulta de{" "}
-            <span className="font-semibold text-foreground">
+            <span className={FONT_SEMIBOLD_FOREGROUND_CLASS}>
               {lista.find((fila) => fila.id === borrarId)?.usuario ?? ""}
             </span>
             ?

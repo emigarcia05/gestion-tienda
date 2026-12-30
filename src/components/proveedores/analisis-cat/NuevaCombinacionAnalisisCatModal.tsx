@@ -21,6 +21,12 @@ import type {
   SubrubroAnalisisCat,
 } from "@/services/analisisCatFamilias.service";
 
+import {
+  FLEX_COL_GAP_15_CLASS,
+  FLEX_COL_GAP_3_CLASS,
+  INPUT_FILTRO_W_FULL_CLASS,
+} from "@/lib/ui-classes";
+
 const SIN_ATRIBUTO = "none";
 
 interface Props {
@@ -106,15 +112,15 @@ export default function NuevaCombinacionAnalisisCatModal({
           </>
         }
       >
-        <div className="flex flex-col gap-3">
-          <div className="flex flex-col gap-1.5">
+        <div className={FLEX_COL_GAP_3_CLASS}>
+          <div className={FLEX_COL_GAP_15_CLASS}>
             <Label htmlFor="analisis-cat-combo-rubro">RUBRO</Label>
             <Select
               value={rubroId || undefined}
               onValueChange={onElegirRubro}
               disabled={cargandoRubros || pending}
             >
-              <SelectTrigger id="analisis-cat-combo-rubro" className="input-filtro-unificado w-full">
+              <SelectTrigger id="analisis-cat-combo-rubro" className={INPUT_FILTRO_W_FULL_CLASS}>
                 <SelectValue placeholder={cargandoRubros ? "Cargando rubros…" : "RUBRO"} />
               </SelectTrigger>
               <SelectContent position="popper" side="bottom" align="start">
@@ -126,14 +132,14 @@ export default function NuevaCombinacionAnalisisCatModal({
               </SelectContent>
             </Select>
           </div>
-          <div className="flex flex-col gap-1.5">
+          <div className={FLEX_COL_GAP_15_CLASS}>
             <Label htmlFor="analisis-cat-combo-subrubro">SUBRUBRO</Label>
             <Select
               value={subrubroId || (atributosOpcionales ? SIN_ATRIBUTO : undefined)}
               onValueChange={(valor) => elegirOpcional(valor, onElegirSubrubro)}
               disabled={rubroId === "" || cargandoSubrubros || pending}
             >
-              <SelectTrigger id="analisis-cat-combo-subrubro" className="input-filtro-unificado w-full">
+              <SelectTrigger id="analisis-cat-combo-subrubro" className={INPUT_FILTRO_W_FULL_CLASS}>
                 <SelectValue placeholder={cargandoSubrubros ? "Cargando subrubros…" : "SUBRUBRO"} />
               </SelectTrigger>
               <SelectContent position="popper" side="bottom" align="start">
@@ -148,14 +154,14 @@ export default function NuevaCombinacionAnalisisCatModal({
           </div>
           {atributosOpcionales ? (
             <>
-              <div className="flex flex-col gap-1.5">
+              <div className={FLEX_COL_GAP_15_CLASS}>
                 <Label htmlFor="analisis-cat-combo-color">COLOR</Label>
                 <Select
                   value={colorId || SIN_ATRIBUTO}
                   onValueChange={(valor) => elegirOpcional(valor, (id) => onElegirColor?.(id))}
                   disabled={pending}
                 >
-                  <SelectTrigger id="analisis-cat-combo-color" className="input-filtro-unificado w-full">
+                  <SelectTrigger id="analisis-cat-combo-color" className={INPUT_FILTRO_W_FULL_CLASS}>
                     <SelectValue placeholder="COLOR" />
                   </SelectTrigger>
                   <SelectContent position="popper" side="bottom" align="start">
@@ -168,14 +174,14 @@ export default function NuevaCombinacionAnalisisCatModal({
                   </SelectContent>
                 </Select>
               </div>
-              <div className="flex flex-col gap-1.5">
+              <div className={FLEX_COL_GAP_15_CLASS}>
                 <Label htmlFor="analisis-cat-combo-terminacion">TERMINACIÓN</Label>
                 <Select
                   value={terminacion || SIN_ATRIBUTO}
                   onValueChange={(valor) => elegirOpcional(valor, (id) => onElegirTerminacion?.(id))}
                   disabled={pending}
                 >
-                  <SelectTrigger id="analisis-cat-combo-terminacion" className="input-filtro-unificado w-full">
+                  <SelectTrigger id="analisis-cat-combo-terminacion" className={INPUT_FILTRO_W_FULL_CLASS}>
                     <SelectValue placeholder="TERMINACIÓN" />
                   </SelectTrigger>
                   <SelectContent position="popper" side="bottom" align="start">
@@ -190,14 +196,14 @@ export default function NuevaCombinacionAnalisisCatModal({
               </div>
             </>
           ) : null}
-          <div className="flex flex-col gap-1.5">
+          <div className={FLEX_COL_GAP_15_CLASS}>
             <Label htmlFor="analisis-cat-combo-calidad">CALIDAD</Label>
             <Select
               value={calidadId || (atributosOpcionales ? SIN_ATRIBUTO : undefined)}
               onValueChange={(valor) => elegirOpcional(valor, onElegirCalidad)}
               disabled={(!atributosOpcionales && subrubroId === "") || pending}
             >
-              <SelectTrigger id="analisis-cat-combo-calidad" className="input-filtro-unificado w-full">
+              <SelectTrigger id="analisis-cat-combo-calidad" className={INPUT_FILTRO_W_FULL_CLASS}>
                 <SelectValue placeholder="CALIDAD" />
               </SelectTrigger>
               <SelectContent position="popper" side="bottom" align="start">
@@ -211,7 +217,7 @@ export default function NuevaCombinacionAnalisisCatModal({
             </Select>
           </div>
           {mostrarPresentaciones ? (
-            <div className="flex flex-col gap-1.5">
+            <div className={FLEX_COL_GAP_15_CLASS}>
               <Label>PRESENTACIÓN</Label>
               <FiltroMultiSelect
                 opciones={presentaciones.map((presentacion) => ({

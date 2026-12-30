@@ -43,6 +43,12 @@ import {
 import type { PendienteDiscriminaIvaCargaMesItem } from "@/services/finBalGastoMensualBalance.service";
 import { cn } from "@/lib/utils";
 import { filterItemsBySelectSearch } from "@/lib/selectSearch";
+import {
+  BTN_H10_PX4_GAP_2_CLASS,
+  FILTROS_CONTENEDOR_TIENDA_CARD_CLASS,
+  FLEX_ITEMS_CENTER_GAP_3_CLASS,
+  W_FULL_MIN_W_0_CLASS,
+} from "@/lib/ui-classes";
 
 /** Valores del filtro ESTADO (combinación monto / pago). */
 type FiltroEstadoBalanceGastos =
@@ -347,7 +353,7 @@ export default function FinanzasBalanceGastosPageClient({
                     ? "Elegí un solo mes para cargar gastos fijos"
                     : undefined
                 }
-                className="h-10 px-4 gap-2"
+                className={BTN_H10_PX4_GAP_2_CLASS}
               >
                 {loading ? (
                   <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden />
@@ -362,7 +368,7 @@ export default function FinanzasBalanceGastosPageClient({
                 type="button"
                 onClick={() => setGastoUnicoOpen(true)}
                 disabled={loading}
-                className="h-10 px-4 gap-2"
+                className={BTN_H10_PX4_GAP_2_CLASS}
               >
                 <Plus className="h-4 w-4 shrink-0" aria-hidden />
                 Nuevo Gasto Eventual
@@ -371,7 +377,7 @@ export default function FinanzasBalanceGastosPageClient({
             <Button
               type="button"
               onClick={() => setCatalogoOpen(true)}
-              className="h-10 px-4 gap-2"
+              className={BTN_H10_PX4_GAP_2_CLASS}
             >
               <FolderTree className="h-4 w-4 shrink-0" aria-hidden />
               Gestionar Gastos
@@ -379,8 +385,8 @@ export default function FinanzasBalanceGastosPageClient({
           </>
         }
         filters={
-          <FilterBar className="filtros-contenedor-tienda bg-card">
-            <FilterRowSelection className="w-full min-w-0">
+          <FilterBar className={FILTROS_CONTENEDOR_TIENDA_CARD_CLASS}>
+            <FilterRowSelection className={W_FULL_MIN_W_0_CLASS}>
               <FilaFiltrosDesplegables>
                 <FiltroIndividualContainer
                   className={FILTER_SELECT_WRAPPER_CLASS}
@@ -515,7 +521,7 @@ export default function FinanzasBalanceGastosPageClient({
                 </FiltroIndividualContainer>
               </FilaFiltrosDesplegables>
             </FilterRowSelection>
-            <div className="flex items-center gap-3">
+            <div className={FLEX_ITEMS_CENTER_GAP_3_CLASS}>
               <FilterRowSearch className="flex-1">
                 <FiltroBusquedaInput
                   id="filtro-balance-gastos-busqueda"

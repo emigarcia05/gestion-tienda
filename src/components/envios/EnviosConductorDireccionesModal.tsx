@@ -22,6 +22,12 @@ import {
 } from "@/lib/envios";
 import { useFiltrosConBusqueda } from "@/lib/hooks/useFiltrosConBusqueda";
 import { cn } from "@/lib/utils";
+import {
+  FLEX_COL_GAP_3_CLASS,
+  MODAL_H_85VH_CLASS,
+  TEXT_SM_FOREGROUND_CLASS,
+  TEXT_SM_MUTED_CLASS,
+} from "@/lib/ui-classes";
 
 type PasoDirecciones = 1 | 2 | 3;
 
@@ -122,7 +128,7 @@ export default function EnviosConductorDireccionesModal({
       <AppModal
         title="Direcciones"
         size="sm"
-        className="h-[85vh] max-h-[85vh]"
+        className={MODAL_H_85VH_CLASS}
         scrollBody={false}
         bodyClassName="flex min-h-0 flex-1 flex-col"
         actions={
@@ -138,7 +144,7 @@ export default function EnviosConductorDireccionesModal({
           </div>
         }
       >
-        <div className={cn("flex min-h-0 flex-1 flex-col gap-3")}>
+        <div className={cn("min-h-0 flex-1", FLEX_COL_GAP_3_CLASS)}>
           {paso === 1 ? (
             <>
               <FiltroBusquedaInput
@@ -201,13 +207,13 @@ export default function EnviosConductorDireccionesModal({
           ) : null}
 
           {paso === 3 && direccionSeleccionada ? (
-            <div className={cn("flex min-h-0 flex-1 flex-col gap-3")}>
+            <div className={cn("min-h-0 flex-1", FLEX_COL_GAP_3_CLASS)}>
               <ModalMicroLabel align="center">{nombreCliente}</ModalMicroLabel>
-              <p className="text-sm text-foreground">
+              <p className={TEXT_SM_FOREGROUND_CLASS}>
                 {etiquetaDireccionEnvio(direccionSeleccionada)}
               </p>
               {referencia !== "" ? (
-                <p className="text-sm text-muted-foreground">{referencia}</p>
+                <p className={TEXT_SM_MUTED_CLASS}>{referencia}</p>
               ) : null}
               <EnviosConductorMapsButton url={maps} />
             </div>

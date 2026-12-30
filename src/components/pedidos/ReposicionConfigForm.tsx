@@ -7,7 +7,13 @@ import { cn } from "@/lib/utils";
 import {
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  FLEX_COL_GAP_2_CLASS,
+  FLEX_JUSTIFY_CENTER_CLASS,
+  FONT_SEMIBOLD_FOREGROUND_CLASS,
+  HOVER_BG_TRANSPARENT_BG_MUTED_50_CLASS,
+  TABLA_GESTION_W_FULL_CLASS,
 } from "@/lib/ui-classes";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -316,11 +322,11 @@ function PisoCorpReposicionResumen({
   ];
   return (
     <p className="flex flex-wrap items-center justify-center gap-x-2 rounded-md border border-primary px-3 py-1.5 text-xs leading-tight text-muted-foreground">
-      <span className="font-semibold text-foreground">CORPORATIVA:</span>
+      <span className={FONT_SEMIBOLD_FOREGROUND_CLASS}>CORPORATIVA:</span>
       {datos.map((d, i) => (
         <span key={d.etiqueta} className="tabular-nums">
           {i > 0 ? <span className="mr-2" aria-hidden>·</span> : null}
-          {d.etiqueta} <span className="font-semibold text-foreground">{d.valor}</span>
+          {d.etiqueta} <span className={FONT_SEMIBOLD_FOREGROUND_CLASS}>{d.valor}</span>
         </span>
       ))}
     </p>
@@ -503,8 +509,8 @@ export default function ReposicionConfigCampos({
         />
       ) : null}
 
-      <div className="flex flex-col gap-2">
-        <div className="flex justify-center">
+      <div className={FLEX_COL_GAP_2_CLASS}>
+        <div className={FLEX_JUSTIFY_CENTER_CLASS}>
           <Button
             type="button"
             variant="default"
@@ -518,9 +524,9 @@ export default function ReposicionConfigCampos({
           </Button>
         </div>
         <div className="border border-border rounded-lg overflow-auto max-h-64">
-          <Table variant="compact" scrollX={false} className="w-full tabla-gestion-compacta">
+          <Table variant="compact" scrollX={false} className={TABLA_GESTION_W_FULL_CLASS}>
             <TableHeader>
-              <TableRow className="hover:bg-transparent bg-muted/50">
+              <TableRow className={HOVER_BG_TRANSPARENT_BG_MUTED_50_CLASS}>
                 <TableHead className="text-xs text-center">DESCRIPCIÓN</TableHead>
                 <TableHead className="w-10 text-xs text-center" aria-label="Acciones" />
               </TableRow>

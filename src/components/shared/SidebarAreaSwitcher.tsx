@@ -30,6 +30,11 @@ import { RUTA_INGRESO } from "@/lib/ingreso";
 import SidebarModulosRecuadro from "@/components/layout/SidebarModulosRecuadro";
 import { cn } from "@/lib/utils";
 
+import {
+  FLEX_ITEMS_CENTER_GAP_2_CLASS,
+  TEXT_SM_FOREGROUND_CLASS,
+} from "@/lib/ui-classes";
+
 interface Props {
   /** Usuario que ingresó en `/ingresar` (sesión del servidor). */
   usuario: UsuarioSesion;
@@ -150,7 +155,7 @@ export default function SidebarAreaSwitcher({ usuario }: Props) {
         <AppModal
           size="sm"
           title={
-            <div className="flex items-center gap-2">
+            <div className={FLEX_ITEMS_CENTER_GAP_2_CLASS}>
               <LogOut className="h-5 w-5" aria-hidden />
               <span>Cerrar Sesión</span>
             </div>
@@ -171,7 +176,7 @@ export default function SidebarAreaSwitcher({ usuario }: Props) {
             </>
           }
         >
-          <p className="text-sm text-foreground">
+          <p className={TEXT_SM_FOREGROUND_CLASS}>
             Vas a salir como <span className="font-semibold">{labelUsuario}</span>. Para volver
             a entrar (o cambiar de usuario) se pide la contraseña.
           </p>

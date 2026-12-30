@@ -9,6 +9,11 @@ import SelectDiscriminaIva, {
   type DiscriminaIvaRespuesta,
 } from "@/components/finanzas/SelectDiscriminaIva";
 import type { PendienteDiscriminaIvaCargaMesItem } from "@/services/finBalGastoMensualBalance.service";
+import {
+  FLEX_W_FULL_FLEX_WRAP_JUSTIFY_END_GAP_2_CLASS,
+  GRID_GAP_3_CLASS,
+  RECUADRO_MUTED_30_CLASS,
+} from "@/lib/ui-classes";
 
 interface Props {
   open: boolean;
@@ -54,7 +59,7 @@ export default function IvaDiscriminaCargaMesModal({ open, onOpenChange, items, 
         className="max-w-lg"
         padding="sm"
         actions={
-          <div className="flex w-full flex-wrap justify-end gap-2">
+          <div className={FLEX_W_FULL_FLEX_WRAP_JUSTIFY_END_GAP_2_CLASS}>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cancelar
             </Button>
@@ -69,11 +74,11 @@ export default function IvaDiscriminaCargaMesModal({ open, onOpenChange, items, 
             Algunos gastos del catálogo tienen política de IVA «pregunta». Indicá si discrimina IVA (SI / NO) por
             cada uno antes de crear las filas del mes.
           </p>
-          <ul className="grid gap-3">
+          <ul className={GRID_GAP_3_CLASS}>
             {items.map((it) => (
               <li
                 key={it.gastoFinalId}
-                className="rounded-md border border-border bg-muted/30 px-3 py-2"
+                className={RECUADRO_MUTED_30_CLASS}
               >
                 <div className="mb-2 font-medium text-foreground leading-snug">{it.etiqueta}</div>
                 <ModalMicroLabel className="mb-1 block">

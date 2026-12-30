@@ -57,6 +57,17 @@ import {
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
   TD_DATOS_DERECHA_CLASS,
+  CELDA_ACCION_RELLENO_P0_CLASS,
+  TABLA_VINCULOS_MODAL_W_FULL_MIN_W_0_CLASS,
+  BTN_PRIMARIO_GESTION_GAP_2_SHRINK_0_CLASS,
+  FLEX_COL_CLASS,
+  FLEX_COL_GAP_3_CLASS,
+  FLEX_SHRINK_0_ITEMS_CENTER_GAP_2_CLASS,
+  FLEX_GAP_2_CLASS,
+  INLINE_FLEX_ITEMS_CENTER_JUSTIFY_END_GAP_1_CLASS,
+  CELDA_FONT_MEDIUM_CLASS,
+  CELDA_WHITESPACE_NORMAL_BREAK_WORDS_CLASS,
+  JUSTIFY_CENTER_GAP_05_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 
@@ -195,7 +206,7 @@ export default function ReglasDescuentosListaPrecioModal({ onSuccess }: Props) {
             type="button"
             variant="default"
             size="default"
-            className="btn-primario-gestion gap-2 shrink-0"
+            className={BTN_PRIMARIO_GESTION_GAP_2_SHRINK_0_CLASS}
           >
             <Percent className="h-4 w-4 shrink-0" aria-hidden />
             Reglas Desc.
@@ -208,7 +219,7 @@ export default function ReglasDescuentosListaPrecioModal({ onSuccess }: Props) {
           className="max-w-[57.6rem] min-h-[min(62vh,34.5rem)]"
           padding="sm"
           bodyShellClassName="p-3"
-          bodyClassName="flex flex-col"
+          bodyClassName={FLEX_COL_CLASS}
           scrollBody={false}
           hideBodyScrollbars
           actions={
@@ -217,9 +228,9 @@ export default function ReglasDescuentosListaPrecioModal({ onSuccess }: Props) {
             </Button>
           }
         >
-          <div className="flex flex-col gap-3">
-            <div className="flex shrink-0 items-center gap-2">
-              <div className="flex gap-2">
+          <div className={FLEX_COL_GAP_3_CLASS}>
+            <div className={FLEX_SHRINK_0_ITEMS_CENTER_GAP_2_CLASS}>
+              <div className={FLEX_GAP_2_CLASS}>
                 <Button
                   type="button"
                   size="sm"
@@ -371,7 +382,7 @@ export default function ReglasDescuentosListaPrecioModal({ onSuccess }: Props) {
               />
             ) : (
             <div className={REGLAS_DESCUENTOS_TABLA_AREA_CLASS}>
-              <Table variant="compact" className="tabla-vinculos-modal w-full min-w-0">
+              <Table variant="compact" className={TABLA_VINCULOS_MODAL_W_FULL_MIN_W_0_CLASS}>
                 <ColgroupAnchosPct anchos={COL_WIDTHS_PCT} />
                 <TableHeader>
                   <TableRow className="hover:bg-transparent">
@@ -395,20 +406,20 @@ export default function ReglasDescuentosListaPrecioModal({ onSuccess }: Props) {
                   ) : (
                     reglasFiltradas.map((regla) => (
                       <TableRow key={regla.id}>
-                        <TableCell className="celda-datos whitespace-normal break-words">
+                        <TableCell className={CELDA_WHITESPACE_NORMAL_BREAK_WORDS_CLASS}>
                           {celdaCondicionReglaDescuento(regla, "proveedor")}
                         </TableCell>
-                        <TableCell className="celda-datos whitespace-normal break-words">
+                        <TableCell className={CELDA_WHITESPACE_NORMAL_BREAK_WORDS_CLASS}>
                           {celdaCondicionReglaDescuento(regla, "marca")}
                         </TableCell>
-                        <TableCell className="celda-datos whitespace-normal break-words">
+                        <TableCell className={CELDA_WHITESPACE_NORMAL_BREAK_WORDS_CLASS}>
                           {celdaCondicionReglaDescuento(regla, "rubro")}
                         </TableCell>
-                        <TableCell className={cn("celda-datos font-medium", TD_DIVIDER_CLASS)}>
+                        <TableCell className={cn(CELDA_FONT_MEDIUM_CLASS, TD_DIVIDER_CLASS)}>
                           {labelCampoReglaDescuento(regla.campo)}
                         </TableCell>
                         <TableCell className={TD_DATOS_DERECHA_CLASS}>
-                          <span className="inline-flex items-center justify-end gap-1">
+                          <span className={INLINE_FLEX_ITEMS_CENTER_JUSTIFY_END_GAP_1_CLASS}>
                             {fmtPorcentajeTabla(regla.valor)}
                             {tipoCampoReglaDescuento(regla.campo) === "descuento" ? (
                               <ArrowDown
@@ -425,14 +436,14 @@ export default function ReglasDescuentosListaPrecioModal({ onSuccess }: Props) {
                         </TableCell>
                         <TableCell
                           className={cn(
-                            "celda-datos celda-datos--accion-relleno-fila p-0",
+                            CELDA_ACCION_RELLENO_P0_CLASS,
                             REGLAS_DESCUENTOS_ACCIONES_CELL_DIVIDER_CLASS
                           )}
                         >
                           <div
                             className={cn(
                               TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
-                              "justify-center gap-0.5"
+                              JUSTIFY_CENTER_GAP_05_CLASS
                             )}
                           >
                             <Button

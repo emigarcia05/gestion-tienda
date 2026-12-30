@@ -23,9 +23,15 @@ import { eliminarProductoTiendaAction } from "@/actions/listaProductos";
 import { PERMISOS, puede, type Rol } from "@/lib/permisos";
 import type { ItemTiendaParaTabla } from "@/actions/tienda";
 import {
+  CELDA_ACCION_RELLENO_CLASS,
+  CELDA_MIN_W_0_TRUNCATE_CLASS,
+  CELDA_MONO_NOWRAP_CLASS,
+  FONT_SEMIBOLD_FOREGROUND_CLASS,
+  MODAL_FOOTER_ACTIONS_CLASS,
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  TEXT_SM_MUTED_CLASS,
 } from "@/lib/ui-classes";
 import { fmtCelda } from "@/lib/format";
 
@@ -108,17 +114,17 @@ export default function TablaTienda({
           ) : (
             items.map((item) => (
               <TableRow key={item.id} className="hover:bg-transparent">
-                <TableCell className="celda-datos celda-mono whitespace-nowrap">{item.codItem}</TableCell>
+                <TableCell className={CELDA_MONO_NOWRAP_CLASS}>{item.codItem}</TableCell>
                 <TableCell className="celda-datos celda-destacado min-w-0 overflow-hidden">
                   {item.descripcion}
                 </TableCell>
-                <TableCell className="celda-datos min-w-0 truncate">{fmtCelda(item.rubro)}</TableCell>
-                <TableCell className="celda-datos min-w-0 truncate">{fmtCelda(item.subRubro)}</TableCell>
-                <TableCell className="celda-datos min-w-0 truncate">{fmtCelda(item.marca)}</TableCell>
-                <TableCell className="celda-datos min-w-0 truncate">{fmtCelda(item.lineaNombre)}</TableCell>
-                <TableCell className="celda-datos min-w-0 truncate">{fmtCelda(item.color)}</TableCell>
-                <TableCell className="celda-datos min-w-0 truncate">{fmtCelda(item.presentacion)}</TableCell>
-                <TableCell className="celda-datos celda-datos--accion-relleno-fila">
+                <TableCell className={CELDA_MIN_W_0_TRUNCATE_CLASS}>{fmtCelda(item.rubro)}</TableCell>
+                <TableCell className={CELDA_MIN_W_0_TRUNCATE_CLASS}>{fmtCelda(item.subRubro)}</TableCell>
+                <TableCell className={CELDA_MIN_W_0_TRUNCATE_CLASS}>{fmtCelda(item.marca)}</TableCell>
+                <TableCell className={CELDA_MIN_W_0_TRUNCATE_CLASS}>{fmtCelda(item.lineaNombre)}</TableCell>
+                <TableCell className={CELDA_MIN_W_0_TRUNCATE_CLASS}>{fmtCelda(item.color)}</TableCell>
+                <TableCell className={CELDA_MIN_W_0_TRUNCATE_CLASS}>{fmtCelda(item.presentacion)}</TableCell>
+                <TableCell className={CELDA_ACCION_RELLENO_CLASS}>
                   <div className={TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS}>
                     <Button
                       type="button"
@@ -193,7 +199,7 @@ export default function TablaTienda({
           title="BORRAR PRODUCTO"
           size="sm"
           actions={
-            <div className="flex w-full justify-end gap-2">
+            <div className={MODAL_FOOTER_ACTIONS_CLASS}>
               <Button type="button" variant="outline" disabled={borrarPending} onClick={() => setBorrando(null)}>
                 Cancelar
               </Button>
@@ -208,9 +214,9 @@ export default function TablaTienda({
             </div>
           }
         >
-          <p className="text-sm text-muted-foreground">
-            ¿Borrar <span className="font-semibold text-foreground">{borrando?.codItem}</span> ·{" "}
-            <span className="font-semibold text-foreground">{borrando?.descripcion}</span>? Sus vínculos con
+          <p className={TEXT_SM_MUTED_CLASS}>
+            ¿Borrar <span className={FONT_SEMIBOLD_FOREGROUND_CLASS}>{borrando?.codItem}</span> ·{" "}
+            <span className={FONT_SEMIBOLD_FOREGROUND_CLASS}>{borrando?.descripcion}</span>? Sus vínculos con
             proveedores quedan libres. Si tiene stock, compras, ventas o estadísticas no se puede borrar: se
             deshabilita y deja de mostrarse.
           </p>

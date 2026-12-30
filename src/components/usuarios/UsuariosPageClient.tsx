@@ -31,6 +31,14 @@ import {
   etiquetaSucursalPorDefecto,
 } from "@/lib/usuarios";
 import {
+  CELDA_ACCION_DIVIDER_CLASS,
+  CELDA_CENTRO_CLASS,
+  CELDA_FONT_MEDIUM_UPPER_CLASS,
+  CONTENEDOR_TABLA_FLEX_CLASS,
+  FILTROS_CONTENEDOR_TIENDA_CARD_CLASS,
+  FLEX_ITEMS_CENTER_GAP_3_CLASS,
+  TABLA_BLOQUE_SECUNDARIO_HEAD_CENTER_CLASS,
+  TABLA_GESTION_W_FULL_CLASS,
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
@@ -97,8 +105,8 @@ export default function UsuariosPageClient({ items, esEditor }: Props) {
           ) : null
         }
         filters={
-          <FilterBar className="filtros-contenedor-tienda bg-card">
-            <div className="flex items-center gap-3">
+          <FilterBar className={FILTROS_CONTENEDOR_TIENDA_CARD_CLASS}>
+            <div className={FLEX_ITEMS_CENTER_GAP_3_CLASS}>
               <FilterRowSearch className="flex-1">
                 <FiltroBusquedaInput
                   id="filtro-usuarios-busqueda"
@@ -114,8 +122,8 @@ export default function UsuariosPageClient({ items, esEditor }: Props) {
           </FilterBar>
         }
       >
-        <div className="contenedor-tabla-gestion min-h-0 flex-1">
-          <Table variant="compact" className="tabla-gestion-compacta w-full">
+        <div className={CONTENEDOR_TABLA_FLEX_CLASS}>
+          <Table variant="compact" className={TABLA_GESTION_W_FULL_CLASS}>
             <colgroup>
               <col className="w-[22%]" />
               <col className="w-[16%]" />
@@ -132,7 +140,7 @@ export default function UsuariosPageClient({ items, esEditor }: Props) {
                 <TableHead className="text-center">TABLERO CONTROL</TableHead>
                 <TableHead className="text-center">TITULAR FINANCIERO</TableHead>
                 {esEditor ? (
-                  <TableHead className="tabla-bloque-secundario-head-divider text-center">
+                  <TableHead className={TABLA_BLOQUE_SECUNDARIO_HEAD_CENTER_CLASS}>
                     ACCIONES
                   </TableHead>
                 ) : null}
@@ -151,10 +159,10 @@ export default function UsuariosPageClient({ items, esEditor }: Props) {
               ) : (
                 itemsFiltrados.map((item) => (
                   <TableRow key={item.idPersonal}>
-                    <TableCell className="celda-datos font-medium uppercase">
+                    <TableCell className={CELDA_FONT_MEDIUM_UPPER_CLASS}>
                       {item.nombrePersonal}
                     </TableCell>
-                    <TableCell className="celda-datos text-center">
+                    <TableCell className={CELDA_CENTRO_CLASS}>
                       {etiquetaSucursalPorDefecto(item.sucursalPorDefecto)}
                     </TableCell>
                     <TableCell className="celda-datos">
@@ -162,14 +170,14 @@ export default function UsuariosPageClient({ items, esEditor }: Props) {
                         ? "SUPER (TODOS)"
                         : etiquetaModulosPermitidos(item.modulosPermitidos)}
                     </TableCell>
-                    <TableCell className="celda-datos text-center">
+                    <TableCell className={CELDA_CENTRO_CLASS}>
                       {item.vistaTablero === "vendedor" ? "VENDEDOR" : "GERENTE"}
                     </TableCell>
-                    <TableCell className="celda-datos text-center">
+                    <TableCell className={CELDA_CENTRO_CLASS}>
                       {item.titularFinanciero ? "SI" : "NO"}
                     </TableCell>
                     {esEditor ? (
-                      <TableCell className="celda-datos celda-datos--accion-relleno-fila tabla-bloque-secundario-cell-divider">
+                      <TableCell className={CELDA_ACCION_DIVIDER_CLASS}>
                         <div className={TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS}>
                           <Button
                             type="button"

@@ -80,6 +80,15 @@ import {
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
   TYPEAHEAD_LISTBOX_PANEL_CLASS,
   TYPEAHEAD_LISTBOX_PANEL_FILL_BLOCK_CLASS,
+  CELDA_MIN_TRUNCATE_CENTRO_TABULAR_CLASS,
+  EST_VTAS_HEADER_TITULO_COL_CLASS,
+  FILTRO_INDIVIDUAL_RELATIVE_MIN_W_0_CLASS,
+  FLEX_SHRINK_0_ITEMS_CENTER_GAP_2_CLASS,
+  BTN_H10_W_FULL_CLASS,
+  INPUT_CANTIDAD_REMITO_CLASS,
+  MIN_H_0_FLEX_1_CLASS,
+  TABLE_W_FULL_FIXED_CLASS,
+  TEXT_PX3_PY3_SM_MUTED_CLASS,
 } from "@/lib/ui-classes";
 import { leerUsuarioSesion } from "@/lib/usuarioSesion";
 import { cn } from "@/lib/utils";
@@ -613,7 +622,7 @@ export default function FacturaCrearLineasBlock({
       ref={wrapRef}
       className="relative flex h-full min-h-0 flex-1 flex-col gap-4 overflow-hidden p-4"
     >
-      <div className="flex shrink-0 items-center gap-2">
+      <div className={FLEX_SHRINK_0_ITEMS_CENTER_GAP_2_CLASS}>
         <Button
           type="button"
           variant="default"
@@ -629,7 +638,7 @@ export default function FacturaCrearLineasBlock({
           Desc.
         </Button>
         <div className="relative z-30 min-w-0 flex-1">
-          <div className="filtro-individual-container relative min-w-0">
+          <div className={FILTRO_INDIVIDUAL_RELATIVE_MIN_W_0_CLASS}>
             <Input
               ref={ref}
               id="factura-crear-buscar-producto"
@@ -684,7 +693,7 @@ export default function FacturaCrearLineasBlock({
               aria-controls={listboxId}
               aria-autocomplete="list"
               className={cn(
-                "h-10 w-full",
+                BTN_H10_W_FULL_CLASS,
                 q && (isDebouncing || loading) && "pr-14",
                 q && !(isDebouncing || loading) && "pr-10",
                 !q && (isDebouncing || loading) && "pr-10"
@@ -749,7 +758,7 @@ export default function FacturaCrearLineasBlock({
         ref={tablaScrollRef}
         className="contenedor-tabla-gestion relative z-0 min-h-0 flex-1 overflow-y-auto border-primary"
       >
-        <Table className="w-full table-fixed" scrollX={false}>
+        <Table className={TABLE_W_FULL_FIXED_CLASS} scrollX={false}>
           <colgroup>
             <col style={{ width: `${REMITO_COL_PCT.acciones}%` }} />
             <col style={{ width: `${REMITO_COL_PCT.cod}%` }} />
@@ -909,11 +918,11 @@ export default function FacturaCrearLineasBlock({
                         })()}
                       </div>
                     </TableCell>
-                    <TableCell className="celda-datos min-w-0 truncate text-center tabular-nums">
+                    <TableCell className={CELDA_MIN_TRUNCATE_CENTRO_TABULAR_CLASS}>
                       {linea.codTienda}
                     </TableCell>
                     <TableCell className="celda-datos min-w-0 text-center">
-                      <div className="flex min-w-0 flex-col items-center gap-0.5">
+                      <div className={EST_VTAS_HEADER_TITULO_COL_CLASS}>
                         <span className="w-full min-w-0 break-words">
                           {descripcionVisible}
                         </span>
@@ -933,7 +942,7 @@ export default function FacturaCrearLineasBlock({
                           }}
                           type="text"
                           inputMode="decimal"
-                          className="h-[1.75rem] w-[2.75rem] max-w-[2.75rem] shrink-0 px-0.5 text-center tabular-nums"
+                          className={INPUT_CANTIDAD_REMITO_CLASS}
                           value={
                             cantidadDrafts[linea.key] ??
                             formatCantidadInputValor(linea.cantidad)
@@ -986,10 +995,10 @@ export default function FacturaCrearLineasBlock({
                         aria-label={`Descuento de ${linea.descripcion}`}
                       />
                     </TableCell>
-                    <TableCell className="celda-datos min-w-0 truncate text-center tabular-nums">
+                    <TableCell className={CELDA_MIN_TRUNCATE_CENTRO_TABULAR_CLASS}>
                       {`$${fmtPrecio(pxDesc)}`}
                     </TableCell>
-                    <TableCell className="celda-datos min-w-0 truncate text-center tabular-nums">
+                    <TableCell className={CELDA_MIN_TRUNCATE_CENTRO_TABULAR_CLASS}>
                       {`$${fmtPrecio(totalFila)}`}
                     </TableCell>
                   </TableRow>
@@ -1014,9 +1023,9 @@ export default function FacturaCrearLineasBlock({
             )}
           >
             {loading || isDebouncing ? (
-              <p className="px-3 py-3 text-sm text-muted-foreground">Buscando…</p>
+              <p className={TEXT_PX3_PY3_SM_MUTED_CLASS}>Buscando…</p>
             ) : sugerencias.length === 0 ? (
-              <p className="px-3 py-3 text-sm text-muted-foreground">
+              <p className={TEXT_PX3_PY3_SM_MUTED_CLASS}>
                 Sin resultados.
               </p>
             ) : (
@@ -1034,7 +1043,7 @@ export default function FacturaCrearLineasBlock({
                 }}
                 descuento={descuento}
                 lineas={lineas}
-                className="min-h-0 flex-1"
+                className={MIN_H_0_FLEX_1_CLASS}
               />
             )}
           </div>

@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import {
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  TEXT_CENTER_TABULAR_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 
@@ -22,7 +23,7 @@ const stepperContenedorVariants = cva("", {
   defaultVariants: { variante: "tabla" },
 });
 
-const stepperInputVariants = cva("text-center tabular-nums", {
+const stepperInputVariants = cva(TEXT_CENTER_TABULAR_CLASS, {
   variants: {
     variante: {
       tabla: "h-6 w-14 self-center text-sm font-normal",
@@ -34,7 +35,7 @@ const stepperInputVariants = cva("text-center tabular-nums", {
 
 /** `formulario`: + / − apilados a la derecha del input (mitad de alto cada uno). */
 const STEPPER_BTN_APILADO_CLASS =
-  "h-auto min-h-0 w-full flex-1 rounded-sm border-0 bg-[#0072BB] p-0 text-xs leading-none text-white shadow-none hover:bg-[#0072BB]/90 hover:text-white disabled:cursor-not-allowed disabled:opacity-50";
+  "h-auto min-h-0 w-full flex-1 rounded-sm border-0 bg-primary p-0 text-xs leading-none text-white shadow-none hover:bg-primary/90 hover:text-white disabled:cursor-not-allowed disabled:opacity-50";
 
 /** + / − junto a un input. `col`: apilados. `fila`: uno al lado del otro, alto del input de tabla (1.75rem). */
 export function BotoneraStepperVertical({

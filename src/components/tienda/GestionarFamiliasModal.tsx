@@ -29,8 +29,20 @@ import { editarFamiliaAction, listarFamiliasCatalogoAction } from "@/actions/lis
 import { matchByMultiTerm } from "@/lib/busqueda";
 import type { FamiliaCatalogoItem } from "@/lib/listaProductos";
 import {
+  FLEX_COL_GAP_1_CLASS,
+  FLEX_COL_GAP_4_CLASS,
+  FLEX_ITEMS_CENTER_GAP_2_CLASS,
   GESTIONAR_LIST_ROW_CLASS,
+  GESTIONAR_LIST_UL_55VH_CLASS,
+  H_10_PL_9_CLASS,
   LIST_ROW_ICON_BTN_CLASS,
+  MIN_H_12REM_CLASS,
+  MIN_W_0_FLEX_1_TRUNCATE_SM_FOREGROUND_CLASS,
+  ML_2_TEXT_XS_MUTED_CLASS,
+  RELATIVE_MIN_W_0_FLEX_1_CLASS,
+  SEARCH_ICON_ABS_LEFT_3_CLASS,
+  TEXT_SM_FOREGROUND_CLASS,
+  TEXT_SM_MUTED_CLASS,
 } from "@/lib/ui-classes";
 
 interface Props {
@@ -134,8 +146,8 @@ export default function GestionarFamiliasModal({
             </Button>
           }
         >
-          <div className="flex flex-col gap-4">
-            <div className="flex items-center gap-2">
+          <div className={FLEX_COL_GAP_4_CLASS}>
+            <div className={FLEX_ITEMS_CENTER_GAP_2_CLASS}>
               <FiltroIndividualContainer
                 className="w-44 max-w-44 shrink-0 flex-none"
                 activo={Boolean(fichaFiltro)}
@@ -154,37 +166,37 @@ export default function GestionarFamiliasModal({
                   </SelectContent>
                 </Select>
               </FiltroIndividualContainer>
-              <div className="relative min-w-0 flex-1">
-                <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-primary" />
+              <div className={RELATIVE_MIN_W_0_FLEX_1_CLASS}>
+                <Search className={SEARCH_ICON_ABS_LEFT_3_CLASS} />
                 <Input
                   value={busqueda}
                   onChange={(e) => setBusqueda(e.target.value)}
                   placeholder="BUSCAR POR DESCRIPCIÓN..."
-                  className="h-10 pl-9"
+                  className={H_10_PL_9_CLASS}
                   aria-label="Buscar familia"
                 />
               </div>
             </div>
-            <div className="min-h-[12rem]">
+            <div className={MIN_H_12REM_CLASS}>
               {loading && items.length === 0 ? (
-                <p className="text-sm text-muted-foreground">Cargando...</p>
+                <p className={TEXT_SM_MUTED_CLASS}>Cargando...</p>
               ) : listaFiltrada.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
+                <p className={TEXT_SM_MUTED_CLASS}>
                   {items.length === 0
                     ? "No hay familias. Se crean al guardar un producto."
                     : "Ninguna familia coincide con la búsqueda."}
                 </p>
               ) : (
-                <ul className="flex max-h-[55vh] flex-col gap-2 overflow-y-auto pr-1">
+                <ul className={GESTIONAR_LIST_UL_55VH_CLASS}>
                   {listaFiltrada.map((familia) => (
                     <li
                       key={familia.id}
                       className={GESTIONAR_LIST_ROW_CLASS}
                     >
-                      <p className="min-w-0 flex-1 truncate text-sm text-foreground" title={familia.nombre}>
+                      <p className={MIN_W_0_FLEX_1_TRUNCATE_SM_FOREGROUND_CLASS} title={familia.nombre}>
                         {familia.nombre}
                         {familia.tieneFicha ? (
-                          <span className="ml-2 text-xs text-muted-foreground">CON FICHA</span>
+                          <span className={ML_2_TEXT_XS_MUTED_CLASS}>CON FICHA</span>
                         ) : null}
                       </p>
                       {esEditor ? (
@@ -224,9 +236,9 @@ export default function GestionarFamiliasModal({
             </>
           }
         >
-          <div className="flex flex-col gap-4">
-            <p className="text-sm text-foreground">{editing?.nombre ?? ""}</p>
-            <div className="flex flex-col gap-1">
+          <div className={FLEX_COL_GAP_4_CLASS}>
+            <p className={TEXT_SM_FOREGROUND_CLASS}>{editing?.nombre ?? ""}</p>
+            <div className={FLEX_COL_GAP_1_CLASS}>
               <ModalMicroLabel>URL</ModalMicroLabel>
               <Input
                 value={formUrl}

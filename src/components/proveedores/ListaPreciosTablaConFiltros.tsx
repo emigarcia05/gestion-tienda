@@ -39,6 +39,15 @@ import {
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  BLOCK_TRUNCATE_CLASS,
+  FLEX_H_FULL_MIN_H_0_COL_GAP_05_CLASS,
+  FILTROS_CONTENEDOR_TIENDA_CARD_CLASS,
+  FLEX_ITEMS_CENTER_GAP_3_CLASS,
+  CELDA_ACCION_RELLENO_P0_CLASS,
+  CELDA_MONO_NOWRAP_CLASS,
+  CELDA_MIN_W_0_OVERFLOW_HIDDEN_CLASS,
+  CONTENEDOR_TABLA_NO_SCROLL_X_CLASS,
+  JUSTIFY_CENTER_GAP_05_CLASS,
 } from "@/lib/ui-classes";
 import EdicionMasivaListaPreciosModal from "@/components/proveedores/EdicionMasivaListaPreciosModal";
 import EliminarListaPrecioModal from "@/components/proveedores/EliminarListaPrecioModal";
@@ -115,7 +124,7 @@ function DescripcionCelda({ fila }: { fila: FilaListaPrecioParaCliente }) {
 function CeldaTextoTabla({ valor }: { valor: string | null | undefined }) {
   const texto = valor?.trim() || "—";
   return (
-    <span className="block truncate" title={texto !== "—" ? texto : undefined}>
+    <span className={BLOCK_TRUNCATE_CLASS} title={texto !== "—" ? texto : undefined}>
       {texto}
     </span>
   );
@@ -322,8 +331,8 @@ export default function ListaPreciosTablaConFiltros({
   }
 
   return (
-    <div className="flex flex-col h-full min-h-0 gap-0.5">
-      <FilterBar className="filtros-contenedor-tienda bg-card">
+    <div className={FLEX_H_FULL_MIN_H_0_COL_GAP_05_CLASS}>
+      <FilterBar className={FILTROS_CONTENEDOR_TIENDA_CARD_CLASS}>
         <FilterRowSelection>
           <FilaFiltrosDesplegables>
             <FiltroIndividualContainer
@@ -443,7 +452,7 @@ export default function ListaPreciosTablaConFiltros({
             </FiltroIndividualContainer>
           </FilaFiltrosDesplegables>
         </FilterRowSelection>
-        <div className="flex items-center gap-3">
+        <div className={FLEX_ITEMS_CENTER_GAP_3_CLASS}>
           <FilterRowSearch className="flex-1">
             <FiltroBusquedaInput
               id="filtro-lista-precios-busqueda"
@@ -458,7 +467,7 @@ export default function ListaPreciosTablaConFiltros({
         </div>
       </FilterBar>
 
-      <div className="contenedor-tabla-gestion no-scroll-x">
+      <div className={CONTENEDOR_TABLA_NO_SCROLL_X_CLASS}>
         <Table variant="compact" scrollX={false} className="tabla-lista-precios-proveedor">
           <ColgroupAnchosPct anchos={COL_WIDTHS_PCT} />
           <TableHeader>
@@ -476,16 +485,16 @@ export default function ListaPreciosTablaConFiltros({
               !loading &&
               filteredFilas.map((fila) => (
                 <TableRow key={fila.id}>
-                  <TableCell className="celda-datos celda-mono whitespace-nowrap">
+                  <TableCell className={CELDA_MONO_NOWRAP_CLASS}>
                     {fila.codExt}
                   </TableCell>
                   <TableCell className="celda-datos min-w-0 overflow-hidden text-left">
                     <DescripcionCelda fila={fila} />
                   </TableCell>
-                  <TableCell className="celda-datos min-w-0 overflow-hidden">
+                  <TableCell className={CELDA_MIN_W_0_OVERFLOW_HIDDEN_CLASS}>
                     <CeldaTextoTabla valor={fila.marca} />
                   </TableCell>
-                  <TableCell className="celda-datos min-w-0 overflow-hidden">
+                  <TableCell className={CELDA_MIN_W_0_OVERFLOW_HIDDEN_CLASS}>
                     <CeldaTextoTabla valor={fila.rubro} />
                   </TableCell>
                   <TableCell
@@ -494,11 +503,11 @@ export default function ListaPreciosTablaConFiltros({
                   >
                     {fmtPrecioTabla(fila.pxCompraFinalSinIva)}
                   </TableCell>
-                  <TableCell className="celda-datos celda-datos--accion-relleno-fila p-0">
+                  <TableCell className={CELDA_ACCION_RELLENO_P0_CLASS}>
                     <div
                       className={cn(
                         TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
-                        "justify-center gap-0.5"
+                        JUSTIFY_CENTER_GAP_05_CLASS
                       )}
                     >
                       <DescuentosListaPreciosCelda

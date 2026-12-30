@@ -1,6 +1,11 @@
 "use client";
 
-import { TD_DATOS_DERECHA_CLASS } from "@/lib/ui-classes";
+import {
+  TD_DATOS_DERECHA_CLASS,
+  CELDA_DATOS_MIN_W_0_CLASS,
+  SPACE_Y_4_CLASS,
+  PY_6_TEXT_CENTER_SM_FOREGROUND_CLASS,
+} from "@/lib/ui-classes";
 
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -109,7 +114,7 @@ export default function StockComprobanteDetalleModal({
       <AppModal
         size="lg"
         title={titulo}
-        bodyClassName="space-y-4"
+        bodyClassName={SPACE_Y_4_CLASS}
         actions={
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
             Cerrar
@@ -117,7 +122,7 @@ export default function StockComprobanteDetalleModal({
         }
       >
         {loading ? (
-          <p className="py-6 text-center text-sm text-foreground">Cargando…</p>
+          <p className={PY_6_TEXT_CENTER_SM_FOREGROUND_CLASS}>Cargando…</p>
         ) : null}
         {!loading && datos ? (
           <>
@@ -163,7 +168,7 @@ export default function StockComprobanteDetalleModal({
                   ) : (
                     datos.lineas.map((linea) => (
                       <TableRow key={linea.id}>
-                        <TableCell className="celda-datos min-w-0">
+                        <TableCell className={CELDA_DATOS_MIN_W_0_CLASS}>
                           {fmtCelda(linea.item)}
                         </TableCell>
                         <TableCell className="celda-datos">
@@ -187,7 +192,7 @@ export default function StockComprobanteDetalleModal({
           </>
         ) : null}
         {!loading && !datos ? (
-          <p className="py-6 text-center text-sm text-foreground">
+          <p className={PY_6_TEXT_CENTER_SM_FOREGROUND_CLASS}>
             Sin datos del comprobante.
           </p>
         ) : null}

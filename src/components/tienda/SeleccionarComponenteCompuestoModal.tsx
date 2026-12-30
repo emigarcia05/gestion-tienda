@@ -11,9 +11,18 @@ import { buscarComponentesCandidatosAction } from "@/actions/listaProductos";
 import type { ComponenteCandidatoItem } from "@/lib/productoCompuesto";
 import { fmtPrecio } from "@/lib/format";
 import {
+  FLEX_COL_GAP_4_CLASS,
   GESTIONAR_LIST_ROW_CLASS,
   GESTIONAR_LIST_UL_CLASS,
+  H_10_PL_9_CLASS,
   LIST_ROW_ICON_BTN_CLASS,
+  LOADER_H4_SPIN_CLASS,
+  MIN_H_12REM_CLASS,
+  MIN_W_0_FLEX_1_TEXT_LEFT_CLASS,
+  SEARCH_ICON_ABS_LEFT_3_CLASS,
+  TEXT_SM_MUTED_CLASS,
+  TEXT_XS_MUTED_CLASS,
+  TRUNCATE_FONT_MEDIUM_FOREGROUND_CLASS,
 } from "@/lib/ui-classes";
 
 const BUSQUEDA_DEBOUNCE_MS = 300;
@@ -71,26 +80,26 @@ export default function SeleccionarComponenteCompuestoModal({
           </Button>
         }
       >
-        <div className="flex flex-col gap-4">
+        <div className={FLEX_COL_GAP_4_CLASS}>
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary" />
+            <Search className={SEARCH_ICON_ABS_LEFT_3_CLASS} />
             <Input
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
               placeholder="BUSCAR POR DESCRIPCIÓN O CÓDIGO..."
-              className="h-10 pl-9"
+              className={H_10_PL_9_CLASS}
               aria-label="Buscar producto"
               autoFocus
             />
           </div>
-          <div className="min-h-[12rem]">
+          <div className={MIN_H_12REM_CLASS}>
             {cargando ? (
               <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+                <Loader2 className={LOADER_H4_SPIN_CLASS} aria-hidden />
                 Buscando...
               </p>
             ) : visibles.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Ningún producto coincide con la búsqueda.</p>
+              <p className={TEXT_SM_MUTED_CLASS}>Ningún producto coincide con la búsqueda.</p>
             ) : (
               <ul className={GESTIONAR_LIST_UL_CLASS}>
                 {visibles.map((c) => (
@@ -98,11 +107,11 @@ export default function SeleccionarComponenteCompuestoModal({
                     key={c.codTienda}
                     className={GESTIONAR_LIST_ROW_CLASS}
                   >
-                    <div className="min-w-0 flex-1 text-left">
-                      <p className="truncate font-medium text-foreground" title={c.descripcion}>
+                    <div className={MIN_W_0_FLEX_1_TEXT_LEFT_CLASS}>
+                      <p className={TRUNCATE_FONT_MEDIUM_FOREGROUND_CLASS} title={c.descripcion}>
                         {c.descripcion || c.codTienda}
                       </p>
-                      <p className="text-xs text-muted-foreground">
+                      <p className={TEXT_XS_MUTED_CLASS}>
                         {c.codTienda} · COSTO <span className="tabular-nums">${fmtPrecio(c.costoUnitario)}</span>
                       </p>
                     </div>

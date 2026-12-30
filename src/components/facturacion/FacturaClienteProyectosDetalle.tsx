@@ -10,6 +10,9 @@ import {
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  CELDA_ACCION_DIVIDER_CLASS,
+  CELDA_MAX_W_0_CLASS,
+  MIN_W_0_FLEX_1_CLASS,
 } from "@/lib/ui-classes";
 import {
   etiquetaProyectoConDireccion,
@@ -54,7 +57,7 @@ export default function FacturaClienteProyectosDetalle({
             <TableCell className={cn("celda-datos", TABLA_FILA_DETALLE_COMPETENCIA_HUECA_CLASS)} aria-hidden />
             <TableCell
               colSpan={5}
-              className={cn("celda-datos max-w-0", TABLA_FILA_DETALLE_COMPETENCIA_CELDA_CLASS)}
+              className={cn(CELDA_MAX_W_0_CLASS, TABLA_FILA_DETALLE_COMPETENCIA_CELDA_CLASS)}
             >
               <div
                 className="flex min-w-0 items-baseline gap-1.5 text-xs text-foreground"
@@ -71,7 +74,7 @@ export default function FacturaClienteProyectosDetalle({
                     <span className="shrink-0 text-muted-foreground" aria-hidden>
                       -
                     </span>
-                    <span className="min-w-0 flex-1 truncate text-left font-normal">
+                    <span className={cn(MIN_W_0_FLEX_1_CLASS, "truncate text-left font-normal")}>
                       {direccion}
                     </span>
                   </>
@@ -80,7 +83,7 @@ export default function FacturaClienteProyectosDetalle({
             </TableCell>
             <TableCell
               className={cn(
-                "celda-datos celda-datos--accion-relleno-fila tabla-bloque-secundario-cell-divider",
+                CELDA_ACCION_DIVIDER_CLASS,
                 TABLA_FILA_DETALLE_COMPETENCIA_CELDA_CLASS
               )}
             >

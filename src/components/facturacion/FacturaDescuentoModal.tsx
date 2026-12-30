@@ -54,10 +54,19 @@ import {
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  CELDA_ACCION_RELLENO_P0_CLASS,
+  CELDA_CENTRO_TABULAR_CLASS,
+  CELDA_UPPER_CLASS,
+  FLEX_MIN_H_0_FLEX_1_COL_GAP_4_CLASS,
+  FLEX_MIN_W_0_FLEX_1_WRAP_CENTER_GAP_2_CLASS,
+  FLEX_W_FIFTH_SHRINK_JUSTIFY_END_CLASS,
+  FLEX_W_FULL_COL_GAP_2_CLASS,
+  FLEX_W_FULL_ITEMS_CENTER_GAP_2_CLASS,
+  INPUT_TABULAR_PRIMARY_W_FULL_CLASS,
+  TEXT_CENTER_SM_MUTED_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 
-const INPUT_CONTROL_CLASS = "tabular-nums border-primary w-full min-w-0";
 const SELECCION_PERSONALIZADO = "personalizado";
 type VistaDescPromo = "descuentos" | "personalizado";
 const VISTAS_DESC_PROMO: { id: VistaDescPromo; etiqueta: string }[] = [
@@ -81,7 +90,7 @@ function CeldaAccionesPromo({
     <TableCell
       rowSpan={rowSpan}
       className={cn(
-        "celda-datos celda-datos--accion-relleno-fila p-0",
+        CELDA_ACCION_RELLENO_P0_CLASS,
         className
       )}
     >
@@ -134,25 +143,25 @@ function SelectorFormaPagoDescuento({
 
   if (pagos.length === 0) {
     return (
-      <p className="text-center text-sm text-muted-foreground">
+      <p className={TEXT_CENTER_SM_MUTED_CLASS}>
         No hay formas de pago en los descuentos.
       </p>
     );
   }
 
   return (
-    <div className="flex w-full flex-col gap-2">
+    <div className={FLEX_W_FULL_COL_GAP_2_CLASS}>
       <p
         aria-live="polite"
         className={cn(MODAL_SECCION_TITULO_CLASS, !(enCuotas && pago) && "invisible")}
       >
         {enCuotas && pago ? pago.nombre : "\u00A0"}
       </p>
-      <div className="flex w-full items-center gap-2">
+      <div className={FLEX_W_FULL_ITEMS_CENTER_GAP_2_CLASS}>
         <div
           role="radiogroup"
           aria-label={etiqueta}
-          className="flex min-w-0 flex-1 flex-wrap items-center justify-center gap-2"
+          className={FLEX_MIN_W_0_FLEX_1_WRAP_CENTER_GAP_2_CLASS}
         >
           {enCuotas
             ? cuotas.map((cuota) => {
@@ -196,7 +205,7 @@ function SelectorFormaPagoDescuento({
                 );
               })}
         </div>
-        <div className="flex w-1/5 shrink-0 justify-end">
+        <div className={FLEX_W_FIFTH_SHRINK_JUSTIFY_END_CLASS}>
           <Button
             type="button"
             variant="outline"
@@ -618,7 +627,7 @@ export default function FacturaDescuentoModal({
             />
           )}
           {esVistaPersonalizada ? (
-            <div className="flex min-h-0 flex-1 flex-col gap-4">
+            <div className={FLEX_MIN_H_0_FLEX_1_COL_GAP_4_CLASS}>
               <label className="grid grid-cols-[7rem_1fr] items-center gap-3">
                 <ModalMicroLabel>DESC. %</ModalMicroLabel>
                 <PorcentajeCentInput
@@ -628,7 +637,7 @@ export default function FacturaDescuentoModal({
                   maxCents={FACTURA_DESCUENTO_MAX_CENTS}
                   treatEmptyNormalizedAsBlank
                   pctSuffixAlwaysVisible
-                  className={cn(INPUT_CONTROL_CLASS, "h-9")}
+                  className={cn(INPUT_TABULAR_PRIMARY_W_FULL_CLASS, "h-9")}
                   aria-label="Descuento porcentaje"
                 />
               </label>
@@ -640,7 +649,7 @@ export default function FacturaDescuentoModal({
                   onValueNormalizedChange={handleTotalChange}
                   treatEmptyNormalizedAsBlank
                   soloPesosEnteros
-                  className={cn(INPUT_CONTROL_CLASS, "h-9")}
+                  className={cn(INPUT_TABULAR_PRIMARY_W_FULL_CLASS, "h-9")}
                   aria-label="Descuento total factura"
                 />
               </label>
@@ -727,14 +736,14 @@ export default function FacturaDescuentoModal({
                             {i === 0 ? (
                               <TableCell
                                 rowSpan={nFilas}
-                                className="celda-datos text-center tabular-nums tabla-desc-promo-grupo-fin"
+                                className={cn(CELDA_CENTRO_TABULAR_CLASS, "tabla-desc-promo-grupo-fin")}
                               >
                                 {fmtCelda(textoDescuentosDescPromo(promo))}
                               </TableCell>
                             ) : null}
                             <TableCell
                               className={cn(
-                                "celda-datos uppercase",
+                                CELDA_UPPER_CLASS,
                                 i === nFilas - 1
                                   ? "tabla-desc-promo-grupo-fin"
                                   : "tabla-desc-promo-subdiv"
@@ -747,7 +756,7 @@ export default function FacturaDescuentoModal({
                             {i === 0 ? (
                               <TableCell
                                 rowSpan={nFilas}
-                                className="celda-datos uppercase tabla-desc-promo-grupo-fin"
+                                className={cn(CELDA_UPPER_CLASS, "tabla-desc-promo-grupo-fin")}
                               >
                                 {fmtCelda(etiquetaAlcanceCondicion(promo))}
                               </TableCell>

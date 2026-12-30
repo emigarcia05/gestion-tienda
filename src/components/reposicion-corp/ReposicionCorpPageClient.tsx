@@ -28,6 +28,13 @@ import {
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  CELDA_CENTRO_TABULAR_CLASS,
+  CELDA_CENTRO_CLASS,
+  CONTENEDOR_TABLA_FLEX_CLASS,
+  TABLA_GESTION_W_FULL_CLASS,
+  CELDA_TEXT_LEFT_CLASS,
+  FLEX_H_FULL_MIN_H_0_COL_CLASS,
+  FLEX_SHRINK_0_JUSTIFY_END_PT_2_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 import { labelReposicionFormaPedidoVendedor } from "@/lib/validations/reposicion";
@@ -127,9 +134,9 @@ export default function ReposicionCorpPageClient({
           />
         }
       >
-        <div className="flex h-full min-h-0 flex-col">
-          <div className="contenedor-tabla-gestion min-h-0 flex-1">
-            <Table variant="compact" className="tabla-gestion-compacta w-full">
+        <div className={FLEX_H_FULL_MIN_H_0_COL_CLASS}>
+          <div className={CONTENEDOR_TABLA_FLEX_CLASS}>
+            <Table variant="compact" className={TABLA_GESTION_W_FULL_CLASS}>
               <colgroup>
                 <col />
                 <col className="w-[14%]" />
@@ -152,21 +159,21 @@ export default function ReposicionCorpPageClient({
                 ) : (
                   items.map((row) => (
                     <TableRow key={row.codTienda}>
-                      <TableCell className="celda-datos text-left">
+                      <TableCell className={CELDA_TEXT_LEFT_CLASS}>
                         {fmtCelda(row.descripcionTienda)}
                       </TableCell>
-                      <TableCell className="celda-datos text-center">
+                      <TableCell className={CELDA_CENTRO_CLASS}>
                         {row.configurado
                           ? labelReposicionFormaPedidoVendedor(row.formaPedir)
                           : ""}
                       </TableCell>
-                      <TableCell className="celda-datos text-center tabular-nums">
+                      <TableCell className={CELDA_CENTRO_TABULAR_CLASS}>
                         {row.configurado ? fmtNumero(row.puntoReposicion) : ""}
                       </TableCell>
-                      <TableCell className="celda-datos text-center tabular-nums">
+                      <TableCell className={CELDA_CENTRO_TABULAR_CLASS}>
                         {row.configurado ? fmtNumero(row.cant) : ""}
                       </TableCell>
-                      <TableCell className="celda-datos text-center">
+                      <TableCell className={CELDA_CENTRO_CLASS}>
                         <div className={TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS}>
                           <Button
                             type="button"
@@ -200,7 +207,7 @@ export default function ReposicionCorpPageClient({
             </Table>
           </div>
           {totalPaginas > 1 ? (
-            <div className="flex justify-end pt-2 shrink-0">
+            <div className={FLEX_SHRINK_0_JUSTIFY_END_PT_2_CLASS}>
               <PaginacionTabla
                 basePath={APP_ROUTES.administrador.reposicionCorp.reposicionCorp}
                 params={{

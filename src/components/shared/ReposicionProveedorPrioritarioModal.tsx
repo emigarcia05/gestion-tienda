@@ -14,7 +14,23 @@ import {
 import { Button } from "@/components/ui/button";
 import { Check, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { TABLE_ROW_ACTION_ICON_CLASS } from "@/lib/ui-classes";
+import {
+  TABLE_ROW_ACTION_ICON_CLASS,
+  BLOCK_TRUNCATE_CLASS,
+  FLEX_W_FULL_FLEX_WRAP_ITEMS_CENTER_JUSTIFY_END_GAP_2_CLASS,
+  LOADER_H4_SPIN_CLASS,
+  PT_4_PB_3_CLASS,
+  TEXT_SM_LEADING_SNUG_FOREGROUND_CLASS,
+  CELDA_CENTRO_TABULAR_CLASS,
+  FLEX_COL_GAP_2_CLASS,
+  FLEX_H_FULL_W_FULL_CENTER_CLASS,
+  FONT_SEMIBOLD_PRIMARY_CLASS,
+  TABLE_W_FULL_FIXED_CLASS,
+  W_35REM_TEXT_CENTER_CLASS,
+  W_45_TEXT_CENTER_CLASS,
+  MIN_H_0_OVERFLOW_HIDDEN_ROUNDED_LG_BORDER_BG_CLASS,
+  FLEX_MIN_H_0_COL_GAP_4_CLASS,
+} from "@/lib/ui-classes";
 import type { ReposicionProveedorPrioritarioItem } from "@/services/pedidosEnvio.service";
 
 export type ReposicionProveedorPrioritarioSeleccion = {
@@ -102,10 +118,10 @@ export default function ReposicionProveedorPrioritarioModal({
         className="max-w-[50.4rem]"
         padding="sm"
         scrollBody={false}
-        headerClassName="pt-4 pb-3"
+        headerClassName={PT_4_PB_3_CLASS}
         footerClassName="py-3"
         actions={
-          <div className="flex w-full flex-wrap items-center justify-end gap-2">
+          <div className={FLEX_W_FULL_FLEX_WRAP_ITEMS_CENTER_JUSTIFY_END_GAP_2_CLASS}>
             <Button
               type="button"
               variant="outline"
@@ -120,29 +136,29 @@ export default function ReposicionProveedorPrioritarioModal({
               disabled={pending}
               onClick={() => void onConfirmar(buildSeleccion())}
             >
-              {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : "Generar Pedido"}
+              {pending ? <Loader2 className={LOADER_H4_SPIN_CLASS} /> : "Generar Pedido"}
             </Button>
           </div>
         }
       >
-        <div className="flex min-h-0 flex-col gap-4">
+        <div className={FLEX_MIN_H_0_COL_GAP_4_CLASS}>
           {gruposPorProveedor.map((grupo) => (
-            <div key={grupo.etiqueta} className="flex flex-col gap-2">
-              <p className="text-sm leading-snug text-foreground">
+            <div key={grupo.etiqueta} className={FLEX_COL_GAP_2_CLASS}>
+              <p className={TEXT_SM_LEADING_SNUG_FOREGROUND_CLASS}>
                 Estos productos están asignados a{" "}
-                <strong className="font-semibold text-primary">{grupo.etiqueta}</strong>, pero por
+                <strong className={FONT_SEMIBOLD_PRIMARY_CLASS}>{grupo.etiqueta}</strong>, pero por
                 temas de stock y logística podés incluirlos en el pedido de{" "}
-                <strong className="font-semibold text-primary">{proveedorPedidoEtiqueta}</strong>.
+                <strong className={FONT_SEMIBOLD_PRIMARY_CLASS}>{proveedorPedidoEtiqueta}</strong>.
               </p>
             </div>
           ))}
 
-          <div className="min-h-0 overflow-hidden rounded-lg border border-border bg-background">
+          <div className={MIN_H_0_OVERFLOW_HIDDEN_ROUNDED_LG_BORDER_BG_CLASS}>
             <div className="max-h-[min(50vh,24rem)] overflow-y-auto">
-              <Table variant="compact" className="table-fixed w-full">
+              <Table variant="compact" className={TABLE_W_FULL_FIXED_CLASS}>
                 <TableHeader>
                   <TableRow className="hover:bg-transparent">
-                    <TableHead className="w-[3.5rem] text-center">
+                    <TableHead className={W_35REM_TEXT_CENTER_CLASS}>
                       <Check
                         className="mx-auto h-4 w-4 shrink-0 text-primary-foreground"
                         aria-hidden
@@ -150,7 +166,7 @@ export default function ReposicionProveedorPrioritarioModal({
                       <span className="sr-only">Incluir</span>
                     </TableHead>
                     <TableHead>DESCRIPCIÓN</TableHead>
-                    <TableHead className="w-[4.5rem] text-center">CANT.</TableHead>
+                    <TableHead className={W_45_TEXT_CENTER_CLASS}>CANT.</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -166,7 +182,7 @@ export default function ReposicionProveedorPrioritarioModal({
                         )}
                       >
                         <TableCell className="celda-datos celda-datos--accion-relleno-fila w-[3.5rem]">
-                          <div className="flex h-full w-full items-center justify-center">
+                          <div className={FLEX_H_FULL_W_FULL_CENTER_CLASS}>
                             <Button
                               type="button"
                               variant="ghost"
@@ -196,9 +212,9 @@ export default function ReposicionProveedorPrioritarioModal({
                           className="celda-datos min-w-0 text-left"
                           title={item.descripcion}
                         >
-                          <span className="block truncate">{item.descripcion}</span>
+                          <span className={BLOCK_TRUNCATE_CLASS}>{item.descripcion}</span>
                         </TableCell>
-                        <TableCell className="celda-datos tabular-nums text-center">
+                        <TableCell className={CELDA_CENTRO_TABULAR_CLASS}>
                           {item.cantPedir}
                         </TableCell>
                       </TableRow>

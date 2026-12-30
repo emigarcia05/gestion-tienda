@@ -6,6 +6,10 @@ import { Dialog } from "@/components/ui/dialog";
 import AppModal from "@/components/shared/AppModal";
 import { Button } from "@/components/ui/button";
 import { eliminarFinBalGastoMensualAction } from "@/actions/finBalGastoMensualBalance";
+import {
+  MODAL_FOOTER_ACTIONS_CLASS,
+  TEXT_SM_MUTED_CLASS,
+} from "@/lib/ui-classes";
 
 interface Props {
   open: boolean;
@@ -54,7 +58,7 @@ export default function EliminarFinBalGastoMensualModal({
         size="sm"
         className="max-w-md"
         actions={
-          <div className="flex w-full justify-end gap-2">
+          <div className={MODAL_FOOTER_ACTIONS_CLASS}>
             <Button type="button" variant="outline" disabled={pending} onClick={() => onOpenChange(false)}>
               Cancelar
             </Button>
@@ -69,7 +73,7 @@ export default function EliminarFinBalGastoMensualModal({
           </div>
         }
       >
-        <p className="text-sm text-muted-foreground">
+        <p className={TEXT_SM_MUTED_CLASS}>
           {id && etiqueta
             ? `¿Eliminar la imputación de "${etiqueta}"? Esta acción no se puede deshacer.`
             : "Seleccioná una fila para eliminar."}

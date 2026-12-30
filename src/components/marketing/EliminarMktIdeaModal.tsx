@@ -9,6 +9,11 @@ import {
   eliminarMktIdeaDetalleAction,
   eliminarMktIdeaSeccionAction,
 } from "@/actions/mktPublicacionesIdeas";
+import {
+  FONT_SEMIBOLD_FOREGROUND_CLASS,
+  MODAL_FOOTER_ACTIONS_CLASS,
+  TEXT_SM_MUTED_CLASS,
+} from "@/lib/ui-classes";
 
 type Kind = "seccion" | "detalle";
 
@@ -64,7 +69,7 @@ export default function EliminarMktIdeaModal({
         title={title}
         size="sm"
         actions={
-          <div className="flex w-full justify-end gap-2">
+          <div className={MODAL_FOOTER_ACTIONS_CLASS}>
             <Button type="button" variant="outline" disabled={pending} onClick={() => onOpenChange(false)}>
               Cancelar
             </Button>
@@ -79,9 +84,9 @@ export default function EliminarMktIdeaModal({
           </div>
         }
       >
-        <p className="text-sm text-muted-foreground">
+        <p className={TEXT_SM_MUTED_CLASS}>
           ¿Eliminar {noun}{" "}
-          <span className="font-semibold text-foreground">{label}</span>?
+          <span className={FONT_SEMIBOLD_FOREGROUND_CLASS}>{label}</span>?
           {kind === "seccion" ? " También se eliminarán sus detalles." : ""} Esta acción no se puede
           deshacer.
         </p>

@@ -21,6 +21,7 @@ import { resolverConfigAsistenteIaAction } from "@/actions/prodIaDisenoPromp";
 import type { ProdIaDisenoCatalogoNombreItem } from "@/lib/prodIaDisenoCatalogos";
 import { textoCatalogoParaPrompt } from "@/lib/prodIaDisenoCatalogos";
 import { cn } from "@/lib/utils";
+import { TEXT_SM_MUTED_CLASS, FLEX_COL_GAP_1_CLASS, BTN_H10_PX4_GAP_2_CLASS, FLEX_WRAP_ITEMS_CENTER_GAP_2_CLASS, MIN_W_0_FLEX_1_CLASS } from "@/lib/ui-classes";
 
 export interface AsistenteIaDisenarColoresCatalogos {
   modosDiseno: ProdIaDisenoCatalogoNombreItem[];
@@ -69,7 +70,7 @@ function OpcionCheck({
   trailing?: ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className={FLEX_WRAP_ITEMS_CENTER_GAP_2_CLASS}>
       <label
         className={cn(
           "flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-muted",
@@ -138,7 +139,7 @@ function PreguntaNavItem({
           aria-hidden
         />
       )}
-      <span className="min-w-0 flex-1">
+      <span className={MIN_W_0_FLEX_1_CLASS}>
         <span
           className={cn(
             "block text-sm font-semibold uppercase tracking-wide",
@@ -405,13 +406,13 @@ export default function AsistenteIaDisenarColoresVista({
       case 1:
         if (catalogos.modosDiseno.length === 0) {
           return (
-            <p className="text-sm text-muted-foreground">
+            <p className={TEXT_SM_MUTED_CLASS}>
               No hay modos. Cargalos en GESTION DISEÑO.
             </p>
           );
         }
         return (
-          <div className="flex flex-col gap-1" role="radiogroup">
+          <div className={FLEX_COL_GAP_1_CLASS} role="radiogroup">
             {catalogos.modosDiseno.map((item) => {
               const checked = modoDisenoId === item.id;
               return (
@@ -438,13 +439,13 @@ export default function AsistenteIaDisenarColoresVista({
       case 2:
         if (catalogos.objetivos.length === 0) {
           return (
-            <p className="text-sm text-muted-foreground">
+            <p className={TEXT_SM_MUTED_CLASS}>
               No hay objetivos. Cargalos en GESTION DISEÑO.
             </p>
           );
         }
         return (
-          <div className="flex flex-col gap-1" role="radiogroup">
+          <div className={FLEX_COL_GAP_1_CLASS} role="radiogroup">
             {catalogos.objetivos.map((item) => {
               const checked = objetivoId === item.id;
               return (
@@ -471,13 +472,13 @@ export default function AsistenteIaDisenarColoresVista({
       case 3:
         if (catalogos.estilos.length === 0) {
           return (
-            <p className="text-sm text-muted-foreground">
+            <p className={TEXT_SM_MUTED_CLASS}>
               No hay estilos. Cargalos en GESTION DISEÑO.
             </p>
           );
         }
         return (
-          <div className="flex flex-col gap-1" role="radiogroup">
+          <div className={FLEX_COL_GAP_1_CLASS} role="radiogroup">
             {catalogos.estilos.map((item) => {
               const checked = estiloId === item.id;
               return (
@@ -504,13 +505,13 @@ export default function AsistenteIaDisenarColoresVista({
       case 4:
         if (catalogos.luzNatural.length === 0) {
           return (
-            <p className="text-sm text-muted-foreground">
+            <p className={TEXT_SM_MUTED_CLASS}>
               No hay opciones. Cargalas en GESTION DISEÑO (Luz Natural).
             </p>
           );
         }
         return (
-          <div className="flex flex-col gap-1" role="radiogroup">
+          <div className={FLEX_COL_GAP_1_CLASS} role="radiogroup">
             {catalogos.luzNatural.map((item) => {
               const checked = luzNaturalId === item.id;
               return (
@@ -528,7 +529,7 @@ export default function AsistenteIaDisenarColoresVista({
                     checked={checked}
                     onChange={() => setLuzNaturalId(item.id)}
                   />
-                  <span className="min-w-0 flex-1">{item.nombre}</span>
+                  <span className={MIN_W_0_FLEX_1_CLASS}>{item.nombre}</span>
                 </label>
               );
             })}
@@ -537,13 +538,13 @@ export default function AsistenteIaDisenarColoresVista({
       case 5:
         if (catalogos.luzArtificial.length === 0) {
           return (
-            <p className="text-sm text-muted-foreground">
+            <p className={TEXT_SM_MUTED_CLASS}>
               No hay opciones. Cargalas en GESTION DISEÑO (Luz Artificial).
             </p>
           );
         }
         return (
-          <div className="flex flex-col gap-1" role="radiogroup">
+          <div className={FLEX_COL_GAP_1_CLASS} role="radiogroup">
             {catalogos.luzArtificial.map((item) => {
               const checked = luzArtificialId === item.id;
               return (
@@ -561,7 +562,7 @@ export default function AsistenteIaDisenarColoresVista({
                     checked={checked}
                     onChange={() => setLuzArtificialId(item.id)}
                   />
-                  <span className="min-w-0 flex-1">{item.nombre}</span>
+                  <span className={MIN_W_0_FLEX_1_CLASS}>{item.nombre}</span>
                 </label>
               );
             })}
@@ -570,13 +571,13 @@ export default function AsistenteIaDisenarColoresVista({
       case 6:
         if (catalogos.combinar.length === 0) {
           return (
-            <p className="text-sm text-muted-foreground">
+            <p className={TEXT_SM_MUTED_CLASS}>
               No hay elementos. Cargalos en GESTION DISEÑO (opcional).
             </p>
           );
         }
         return (
-          <div className="flex flex-col gap-1">
+          <div className={FLEX_COL_GAP_1_CLASS}>
             {catalogos.combinar.map((item) => (
               <OpcionCheck
                 key={item.id}
@@ -590,13 +591,13 @@ export default function AsistenteIaDisenarColoresVista({
       case 7:
         if (catalogos.superficies.length === 0) {
           return (
-            <p className="text-sm text-muted-foreground">
+            <p className={TEXT_SM_MUTED_CLASS}>
               No hay superficies. Cargalas en GESTION DISEÑO.
             </p>
           );
         }
         return (
-          <div className="flex flex-col gap-1">
+          <div className={FLEX_COL_GAP_1_CLASS}>
             {catalogos.superficies.map((item) => {
               const selected = superficies.find((s) => s.id === item.id);
               return (
@@ -681,7 +682,7 @@ export default function AsistenteIaDisenarColoresVista({
       <div className="shrink-0">
         <Button
           type="button"
-          className="h-10 gap-2 px-4"
+          className={BTN_H10_PX4_GAP_2_CLASS}
           disabled={enviando}
           onClick={() => void handleGenerarPrompt()}
         >

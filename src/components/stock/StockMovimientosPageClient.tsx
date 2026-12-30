@@ -12,7 +12,6 @@ import FilterBar, {
   FilterRowSearch,
   FilterRowSelection,
   LimpiarFiltrosButton,
-  SELECT_TRIGGER_FILTER_CLASS,
 } from "@/components/FilterBar";
 import ClassicFilteredTableLayout from "@/components/shared/ClassicFilteredTableLayout";
 import FiltroBusquedaInput from "@/components/shared/FiltroBusquedaInput";
@@ -49,8 +48,13 @@ import {
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
   TD_DATOS_DERECHA_CLASS,
+  CELDA_DATOS_MIN_W_0_CLASS,
+  FILTROS_CONTENEDOR_TIENDA_CARD_CLASS,
+  FLEX_ITEMS_CENTER_GAP_3_CLASS,
+  CELDA_TABULAR_CLASS,
+  CELDA_CENTRO_CLASS,
+  INPUT_FILTRO_W_FULL_CLASS,
 } from "@/lib/ui-classes";
-import { cn } from "@/lib/utils";
 import {
   EVENTO_USUARIO_SESION,
   leerUsuarioSesion,
@@ -320,7 +324,7 @@ export default function StockMovimientosPageClient() {
       title="Stock"
       subtitle="Movimientos"
       filters={
-        <FilterBar className="filtros-contenedor-tienda bg-card">
+        <FilterBar className={FILTROS_CONTENEDOR_TIENDA_CARD_CLASS}>
           <FilaFiltrosDesplegables columnas={4}>
             <FiltroIndividualContainer
               className={FILTER_SELECT_WRAPPER_CLASS}
@@ -328,7 +332,7 @@ export default function StockMovimientosPageClient() {
               onLimpiar={limpiarPeriodo}
             >
               <Select value={periodo} onValueChange={onPeriodoChange}>
-                <SelectTrigger className={cn(SELECT_TRIGGER_FILTER_CLASS, "w-full")}>
+                <SelectTrigger className={INPUT_FILTRO_W_FULL_CLASS}>
                   {periodo === PERIODO_RANGO && rangoDesde && rangoHasta ? (
                     <span data-slot="select-value" className="truncate">
                       {etiquetaRangoFechasFiltro(rangoDesde, rangoHasta)}
@@ -371,7 +375,7 @@ export default function StockMovimientosPageClient() {
                   }
                 }}
               >
-                <SelectTrigger className={cn(SELECT_TRIGGER_FILTER_CLASS, "w-full")}>
+                <SelectTrigger className={INPUT_FILTRO_W_FULL_CLASS}>
                   <SelectValue placeholder="TIPO" />
                 </SelectTrigger>
                 <SelectContent
@@ -397,7 +401,7 @@ export default function StockMovimientosPageClient() {
                 value={filtroCategoria || undefined}
                 onValueChange={setFiltroCategoria}
               >
-                <SelectTrigger className={cn(SELECT_TRIGGER_FILTER_CLASS, "w-full")}>
+                <SelectTrigger className={INPUT_FILTRO_W_FULL_CLASS}>
                   <SelectValue placeholder="CATEGORÍA" />
                 </SelectTrigger>
                 <SelectContent
@@ -423,7 +427,7 @@ export default function StockMovimientosPageClient() {
                 value={filtroContraparte || undefined}
                 onValueChange={setFiltroContraparte}
               >
-                <SelectTrigger className={cn(SELECT_TRIGGER_FILTER_CLASS, "w-full")}>
+                <SelectTrigger className={INPUT_FILTRO_W_FULL_CLASS}>
                   <SelectValue placeholder="CLIENTES/PROVEEDORES" />
                 </SelectTrigger>
                 <SelectContent
@@ -441,7 +445,7 @@ export default function StockMovimientosPageClient() {
               </Select>
             </FiltroIndividualContainer>
           </FilaFiltrosDesplegables>
-          <div className="flex items-center gap-3">
+          <div className={FLEX_ITEMS_CENTER_GAP_3_CLASS}>
             <FilterRowSearch className="flex-1">
               <FiltroBusquedaInput
                 id="filtro-stock-movimientos-item"
@@ -507,7 +511,7 @@ export default function StockMovimientosPageClient() {
               ) : (
                 filasFiltradas.map((fila) => (
                   <TableRow key={fila.id}>
-                    <TableCell className="celda-datos tabular-nums">
+                    <TableCell className={CELDA_TABULAR_CLASS}>
                       {formatDdMmHhMmArgentina(new Date(fila.fechaMs))}
                     </TableCell>
                     <TableCell className="celda-datos">
@@ -516,16 +520,16 @@ export default function StockMovimientosPageClient() {
                     <TableCell className="celda-datos">
                       {fmtCelda(fila.usuarioNombre)}
                     </TableCell>
-                    <TableCell className="celda-datos min-w-0">
+                    <TableCell className={CELDA_DATOS_MIN_W_0_CLASS}>
                       {fmtCelda(fila.contraparteNombre)}
                     </TableCell>
-                    <TableCell className="celda-datos min-w-0">
+                    <TableCell className={CELDA_DATOS_MIN_W_0_CLASS}>
                       {fmtCelda(fila.item)}
                     </TableCell>
                     <TableCell className={TD_DATOS_DERECHA_CLASS}>
                       {fmtCantidadMovimiento(fila.cantidad, fila.tipoMovimiento)}
                     </TableCell>
-                    <TableCell className="celda-datos text-center">
+                    <TableCell className={CELDA_CENTRO_CLASS}>
                       <Button
                         type="button"
                         variant="ghost"

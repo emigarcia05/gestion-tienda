@@ -24,6 +24,10 @@ import {
   type EnviosHoraValue,
 } from "@/lib/envios";
 import { abrirSelectorFechaNativo } from "@/lib/selectorFechaNativo";
+import {
+  FLEX_ITEMS_CENTER_GAP_2_CLASS,
+  TEXT_SM_FOREGROUND_CLASS,
+} from "@/lib/ui-classes";
 
 interface Props {
   fechaIso: string;
@@ -139,7 +143,7 @@ export default function EnviosFechaHorarioCampos({
       <div className="flex w-full flex-col items-center gap-2">
         <ModalMicroLabel align="center">RANGO HORARIO</ModalMicroLabel>
         <div className="flex items-center justify-center gap-3">
-          <div className="flex items-center gap-2">
+          <div className={FLEX_ITEMS_CENTER_GAP_2_CLASS}>
             <ModalMicroLabel className="w-auto shrink-0">HORA DESDE</ModalMicroLabel>
             <Select
               value={horaDesde || undefined}
@@ -158,10 +162,10 @@ export default function EnviosFechaHorarioCampos({
               </SelectContent>
             </Select>
           </div>
-          <span className="text-sm text-foreground" aria-hidden>
+          <span className={TEXT_SM_FOREGROUND_CLASS} aria-hidden>
             -
           </span>
-          <div className="flex items-center gap-2">
+          <div className={FLEX_ITEMS_CENTER_GAP_2_CLASS}>
             <ModalMicroLabel className="w-auto shrink-0">HORA HASTA</ModalMicroLabel>
             <Select
               value={horaHasta || undefined}

@@ -107,6 +107,10 @@ import { grupoFacturaPorReceptor, mensajePtoVtaFacturaSinConfigurar } from "@/li
 import {
   TYPEAHEAD_LISTBOX_ANCHOR_CLASS,
   TYPEAHEAD_LISTBOX_ANCHOR_OPEN_CLASS,
+  FLEX_COL_GAP_3_CLASS,
+  FLEX_MIN_W_0_COL_GAP_1_CLASS,
+  H_9_MIN_MAX_CLASS,
+  RELATIVE_W_FULL_CLASS,
 } from "@/lib/ui-classes";
 import {
   lineasDesdeTextosFormasPagoPresupuesto,
@@ -132,11 +136,6 @@ const CABECERA_EDITOR_FILA1_CLASS =
 
 const CABECERA_EDITOR_FILA2_CLASS =
   "grid w-full min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1fr)_10.5rem] items-end gap-3";
-
-const CABECERA_EDITOR_SLOT_CLASS = "flex min-w-0 flex-col gap-1";
-
-/** Misma altura que el input CLIENTE. Gana a `main button` (2.5rem) y a `.input-filtro-unificado`. */
-const CABECERA_CAMPO_ALTO_CLASS = "!h-9 !min-h-9 !max-h-9";
 
 /** Fila CLIENTE / PROYECTO / SALDO: mismo alto que el Select PROYECTO (`.input-filtro-unificado`, 2.5rem). */
 const CABECERA_FILA2_ALTO_CLASS = "!h-10 !min-h-10 !max-h-10";
@@ -482,7 +481,7 @@ export default function FacturaCrearPageClient({
       variant="ghost"
       size="icon"
       className={cn(
-        CABECERA_CAMPO_ALTO_CLASS,
+        H_9_MIN_MAX_CLASS,
         "!w-9 shrink-0 !p-0 hover:bg-muted",
         hayComentarioCabecera
           ? "text-primary hover:text-primary"
@@ -774,15 +773,15 @@ export default function FacturaCrearPageClient({
             clientesAbierto && TYPEAHEAD_LISTBOX_ANCHOR_OPEN_CLASS
           )}
         >
-          <div className="flex flex-col gap-3">
+          <div className={FLEX_COL_GAP_3_CLASS}>
           <div className={CABECERA_EDITOR_FILA1_CLASS}>
-            <label className={cn(CABECERA_EDITOR_SLOT_CLASS, "w-full")}>
-              <div className="relative w-full">
+            <label className={cn(FLEX_MIN_W_0_COL_GAP_1_CLASS, "w-full")}>
+              <div className={RELATIVE_W_FULL_CLASS}>
                 <Input
                   type="text"
                   readOnly
                   value={formatIsoYmdDdMmYyyyArgentina(fechaIso)}
-                  className={cn(CABECERA_CAMPO_ALTO_CLASS, "tabular-nums", "pr-10", "cursor-pointer")}
+                  className={cn(H_9_MIN_MAX_CLASS, "tabular-nums", "pr-10", "cursor-pointer")}
                   onClick={() => abrirSelectorFechaNativo(hiddenFechaRef.current)}
                   title="Clic para abrir el calendario"
                   aria-label="Fecha del comprobante. Clic para abrir el calendario."
@@ -792,7 +791,7 @@ export default function FacturaCrearPageClient({
                   variant="ghost"
                   size="icon"
                   className={cn(
-                    CABECERA_CAMPO_ALTO_CLASS,
+                    H_9_MIN_MAX_CLASS,
                     "absolute right-0 top-0 !w-9 shrink-0 !p-0 rounded-r-md text-muted-foreground hover:bg-muted hover:text-foreground"
                   )}
                   onClick={() => abrirSelectorFechaNativo(hiddenFechaRef.current)}
@@ -816,7 +815,7 @@ export default function FacturaCrearPageClient({
               />
             </label>
 
-            <label className={CABECERA_EDITOR_SLOT_CLASS}>
+            <label className={FLEX_MIN_W_0_COL_GAP_1_CLASS}>
               <Select
                 value={claseActual}
                 onValueChange={(value) => {
@@ -830,7 +829,7 @@ export default function FacturaCrearPageClient({
                 }}
               >
                 <SelectTrigger
-                  className={cn(SELECT_TRIGGER_FILTER_CLASS, CABECERA_CAMPO_ALTO_CLASS, "w-full")}
+                  className={cn(SELECT_TRIGGER_FILTER_CLASS, H_9_MIN_MAX_CLASS, "w-full")}
                   aria-label="Tipo comprobante"
                   title="Tipo comprobante"
                 >
@@ -847,7 +846,7 @@ export default function FacturaCrearPageClient({
             </label>
 
             {claseActual === "presupuesto" ? (
-              <label className={CABECERA_EDITOR_SLOT_CLASS}>
+              <label className={FLEX_MIN_W_0_COL_GAP_1_CLASS}>
                 <Select
                   value={formatoPresupuesto}
                   onValueChange={(value) => {
@@ -864,7 +863,7 @@ export default function FacturaCrearPageClient({
                   }}
                 >
                   <SelectTrigger
-                    className={cn(SELECT_TRIGGER_FILTER_CLASS, CABECERA_CAMPO_ALTO_CLASS, "w-full")}
+                    className={cn(SELECT_TRIGGER_FILTER_CLASS, H_9_MIN_MAX_CLASS, "w-full")}
                     aria-label="Formato de presupuesto"
                     title="Formato de presupuesto"
                   >
@@ -885,7 +884,7 @@ export default function FacturaCrearPageClient({
               aria-hidden={!mostrarFiscal}
               inert={mostrarFiscal ? undefined : true}
             >
-              <label className={CABECERA_EDITOR_SLOT_CLASS}>
+              <label className={FLEX_MIN_W_0_COL_GAP_1_CLASS}>
                 <Select
                   value={fiscalActual ?? "no_fiscal"}
                   onValueChange={(value) => {
@@ -895,7 +894,7 @@ export default function FacturaCrearPageClient({
                   }}
                 >
                   <SelectTrigger
-                    className={cn(SELECT_TRIGGER_FILTER_CLASS, CABECERA_CAMPO_ALTO_CLASS, "w-full")}
+                    className={cn(SELECT_TRIGGER_FILTER_CLASS, H_9_MIN_MAX_CLASS, "w-full")}
                     aria-label="Condición fiscal"
                     title="Condición fiscal"
                   >
@@ -917,7 +916,7 @@ export default function FacturaCrearPageClient({
           </div>
 
           <div className={CABECERA_EDITOR_FILA2_CLASS}>
-            <label className={CABECERA_EDITOR_SLOT_CLASS}>
+            <label className={FLEX_MIN_W_0_COL_GAP_1_CLASS}>
               <div
                 ref={clienteWrapRef}
                 className={cn(
@@ -1046,7 +1045,7 @@ export default function FacturaCrearPageClient({
             </label>
 
             {mostrarBotonConsumidorFinal ? (
-              <div className={CABECERA_EDITOR_SLOT_CLASS}>
+              <div className={FLEX_MIN_W_0_COL_GAP_1_CLASS}>
                 <Button
                   type="button"
                   variant="default"
@@ -1065,8 +1064,8 @@ export default function FacturaCrearPageClient({
               aria-hidden={!mostrarProyecto}
               inert={mostrarProyecto ? undefined : true}
             >
-              <label className={CABECERA_EDITOR_SLOT_CLASS}>
-                <div className="filtro-individual-container relative w-full">
+              <label className={FLEX_MIN_W_0_COL_GAP_1_CLASS}>
+                <div className={cn(RELATIVE_W_FULL_CLASS, "filtro-individual-container")}>
                   <Select
                     value={proyectoId ?? "none"}
                     onValueChange={(value) => {
@@ -1112,7 +1111,7 @@ export default function FacturaCrearPageClient({
             </div>
             )}
 
-            <div className={cn(CABECERA_EDITOR_SLOT_CLASS, "items-center")}>
+            <div className={cn(FLEX_MIN_W_0_COL_GAP_1_CLASS, "items-center")}>
               <Button
                 type="button"
                 variant="ghost"

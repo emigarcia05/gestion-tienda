@@ -25,6 +25,14 @@ import {
 } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 
+import {
+  CELDA_TEXT_LEFT_CLASS,
+  RELATIVE_W_FULL_MIN_W_0_CLASS,
+  MIN_H_0_FLEX_1_OVERFLOW_Y_AUTO_CLASS,
+  HOVER_BG_TRANSPARENT_BG_MUTED_50_CLASS,
+  MODAL_APP_HEADER_SHRINK_0_CLASS,
+} from "@/lib/ui-classes";
+
 export interface SelectorProductosCheckboxItem {
   id: string;
   descripcion: string;
@@ -108,7 +116,7 @@ export default function SelectorProductosCheckboxModal({
       }}
     >
       <DialogContent className="modal-app max-w-[40rem] w-[calc(100%-2rem)] max-h-[85vh] flex flex-col gap-0 p-0 overflow-hidden">
-        <DialogHeader className="modal-app__header shrink-0">
+        <DialogHeader className={MODAL_APP_HEADER_SHRINK_0_CLASS}>
           <DialogTitle className="modal-app__title">{title}</DialogTitle>
         </DialogHeader>
 
@@ -121,7 +129,7 @@ export default function SelectorProductosCheckboxModal({
                 activo={!!q.trim()}
                 onLimpiar={() => onQChange("")}
               >
-                <div className="relative w-full min-w-0">
+                <div className={RELATIVE_W_FULL_MIN_W_0_CLASS}>
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
                   <Input
                     type="text"
@@ -139,14 +147,14 @@ export default function SelectorProductosCheckboxModal({
               <div className="shrink-0">
                 <Table variant="compact">
                   <TableHeader>
-                    <TableRow className="hover:bg-transparent bg-muted/50">
+                    <TableRow className={HOVER_BG_TRANSPARENT_BG_MUTED_50_CLASS}>
                       <TableHead className="w-12 text-xs">{headerCheck ?? " "}</TableHead>
                       <TableHead className="text-xs">DESCRIPCIÓN</TableHead>
                     </TableRow>
                   </TableHeader>
                 </Table>
               </div>
-              <div className="flex-1 min-h-0 overflow-y-auto">
+              <div className={MIN_H_0_FLEX_1_OVERFLOW_Y_AUTO_CLASS}>
                 <Table variant="compact">
                   <TableBody>
                     {loading ? <SelectorTablaMensaje>Cargando...</SelectorTablaMensaje> : null}
@@ -189,7 +197,7 @@ export default function SelectorProductosCheckboxModal({
                                   ) : null}
                                 </button>
                               </TableCell>
-                              <TableCell className="celda-datos text-left">
+                              <TableCell className={CELDA_TEXT_LEFT_CLASS}>
                                 {item.descripcion}
                               </TableCell>
                             </TableRow>

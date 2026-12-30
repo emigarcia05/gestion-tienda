@@ -5,6 +5,11 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { fmtPrecio } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import {
+  FLEX_COL_GAP_3_CLASS,
+  FLEX_W_FULL_JUSTIFY_END_CLASS,
+  FONT_SEMIBOLD_UPPER_CLASS,
+} from "@/lib/ui-classes";
 
 interface Props {
   open: boolean;
@@ -30,21 +35,21 @@ export default function FacturaSaldoClienteModal({
         title="Saldo Cliente"
         size="sm"
         actions={
-          <div className="flex w-full justify-end">
+          <div className={FLEX_W_FULL_JUSTIFY_END_CLASS}>
             <Button type="button" onClick={() => onOpenChange(false)}>
               Cerrar
             </Button>
           </div>
         }
       >
-        <div className="flex flex-col gap-3">
+        <div className={FLEX_COL_GAP_3_CLASS}>
           <p className="truncate text-center text-sm font-semibold uppercase">{cliente}</p>
           <div className={FILA_CLASS}>
-            <span className="font-semibold uppercase">Saldo Total:</span>
+            <span className={FONT_SEMIBOLD_UPPER_CLASS}>Saldo Total:</span>
             <span className="tabular-nums">{`$${fmtPrecio(saldoTotal)}`}</span>
           </div>
           <div className={FILA_CLASS}>
-            <span className="font-semibold uppercase">Saldo Vencido:</span>
+            <span className={FONT_SEMIBOLD_UPPER_CLASS}>Saldo Vencido:</span>
             <span
               className={cn(
                 "tabular-nums",

@@ -41,6 +41,10 @@ import {
   CATALOGO_FINDER_COLUMN_NOVO_BUTTON_CLASS,
   MODAL_SECCION_TITULO_CLASS,
   TABLE_ROW_ACTION_ICON_CLASS,
+  MODAL_FOOTER_ACTIONS_CLASS,
+  FLEX_COL_GAP_1_CLASS,
+  FLEX_COL_GAP_2_CLASS,
+  FLEX_SHRINK_0_ITEMS_CENTER_GAP_1_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 
@@ -332,7 +336,7 @@ export default function CrearEditarClienteModal({
           title={modo === "editar" ? `Editar ${tituloBase}` : `Nuevo ${tituloBase}`}
           size="lg"
           actions={
-            <div className="flex w-full justify-end gap-2">
+            <div className={MODAL_FOOTER_ACTIONS_CLASS}>
               <Button type="button" variant="outline" disabled={saving} onClick={() => onOpenChange(false)}>
                 Cancelar
               </Button>
@@ -348,7 +352,7 @@ export default function CrearEditarClienteModal({
                 CREAR CON CUIT
               </p>
               <div className="grid grid-cols-2 gap-3">
-                <div className="flex flex-col gap-1">
+                <div className={FLEX_COL_GAP_1_CLASS}>
                   <ModalMicroLabel>CUIT</ModalMicroLabel>
                   <div className="relative">
                     <Input
@@ -395,7 +399,7 @@ export default function CrearEditarClienteModal({
                     </div>
                   </div>
                 </div>
-                <div className="flex flex-col gap-1">
+                <div className={FLEX_COL_GAP_1_CLASS}>
                   <ModalMicroLabel>CONDICIÓN IVA</ModalMicroLabel>
                   <Input
                     value={condicionIvaDescripcion ?? ""}
@@ -406,7 +410,7 @@ export default function CrearEditarClienteModal({
                   />
                 </div>
               </div>
-              <label className="flex flex-col gap-1">
+              <label className={FLEX_COL_GAP_1_CLASS}>
                 <ModalMicroLabel>DOMICILIO FISCAL</ModalMicroLabel>
                 <Input
                   value={domicilioFiscal ?? ""}
@@ -422,7 +426,7 @@ export default function CrearEditarClienteModal({
               <p className={MODAL_SECCION_TITULO_CLASS}>
                 DATOS CONTACTO
               </p>
-              <label className="flex flex-col gap-1">
+              <label className={FLEX_COL_GAP_1_CLASS}>
                 <ModalMicroLabel>NOMBRE</ModalMicroLabel>
                 <Input
                   value={nombreCompleto}
@@ -447,13 +451,13 @@ export default function CrearEditarClienteModal({
                     }}
                     className="sr-only"
                   />
-                  <span className="flex h-5 w-5 items-center justify-center rounded-sm border-2 border-primary bg-white">
+                  <span className="flex h-5 w-5 items-center justify-center rounded-sm border-2 border-primary bg-card">
                     {cargarComoConsFinal ? <Check className="h-3.5 w-3.5 text-primary" aria-hidden /> : null}
                   </span>
                   <span>Cliente Sin Nombre - Identificado por Num. Celular</span>
                 </label>
               ) : null}
-              <label className="flex flex-col gap-1">
+              <label className={FLEX_COL_GAP_1_CLASS}>
                 <ModalMicroLabel>{esConsFinalCargado ? "CEL (OBLIGATORIO)" : "CEL"}</ModalMicroLabel>
                 <Input
                   value={cel}
@@ -483,7 +487,7 @@ export default function CrearEditarClienteModal({
                   }}
                 />
                 {muestraPintorAsociado ? (
-                  <div className="flex flex-col gap-2">
+                  <div className={FLEX_COL_GAP_2_CLASS}>
                     <ModalMicroLabel>PINTOR ASOCIADO</ModalMicroLabel>
                     {pintorAsociado ? (
                       <div
@@ -494,7 +498,7 @@ export default function CrearEditarClienteModal({
                         <span className="min-w-0 flex-1 truncate text-sm text-foreground">
                           {nombreCompletoCliente(pintorAsociado)}
                         </span>
-                        <div className="flex shrink-0 items-center gap-1">
+                        <div className={FLEX_SHRINK_0_ITEMS_CENTER_GAP_1_CLASS}>
                           <Button
                             type="button"
                             variant="ghost"
@@ -563,7 +567,7 @@ export default function CrearEditarClienteModal({
                 CUENTA CORRIENTE
               </p>
               <div className="grid grid-cols-2 gap-3">
-                <div className="flex flex-col gap-1">
+                <div className={FLEX_COL_GAP_1_CLASS}>
                   <ModalMicroLabel>PLAZO DÍAS</ModalMicroLabel>
                   <Input
                     inputMode="numeric"
@@ -578,7 +582,7 @@ export default function CrearEditarClienteModal({
                     aria-label="Plazo días cuenta corriente"
                   />
                 </div>
-                <div className="flex flex-col gap-1">
+                <div className={FLEX_COL_GAP_1_CLASS}>
                   <ModalMicroLabel>MONTO MÁX.</ModalMicroLabel>
                   <MontoArInput
                     valueNormalized={ctaCorrienteMontoMaxNorm}
@@ -597,7 +601,7 @@ export default function CrearEditarClienteModal({
                   PROYECTOS
                 </p>
                 {direccionesLocal.length > 0 ? (
-                  <div className="flex flex-col gap-2">
+                  <div className={FLEX_COL_GAP_2_CLASS}>
                     {direccionesLocal.map((dir) => (
                       <div
                         key={dir.id}
@@ -606,7 +610,7 @@ export default function CrearEditarClienteModal({
                         )}
                       >
                         <EnviosProyectoListadoLineas dir={dir} />
-                        <div className="flex shrink-0 items-center gap-1">
+                        <div className={FLEX_SHRINK_0_ITEMS_CENTER_GAP_1_CLASS}>
                           <EnviosMapsLink url={dir.urlMaps} />
                           <Button
                             type="button"
@@ -718,7 +722,7 @@ export default function CrearEditarClienteModal({
               title="Eliminar Proyecto"
               size="sm"
               actions={
-                <div className="flex w-full justify-end gap-2">
+                <div className={MODAL_FOOTER_ACTIONS_CLASS}>
                   <Button
                     type="button"
                     variant="outline"

@@ -24,6 +24,13 @@ import { fmtCelda } from "@/lib/format";
 import { textoHorarioSucursal } from "@/lib/horarioSucursal";
 import { useFiltrosConBusqueda } from "@/lib/hooks/useFiltrosConBusqueda";
 import {
+  CELDA_ACCION_DIVIDER_CLASS,
+  CELDA_FONT_MEDIUM_UPPER_CLASS,
+  CONTENEDOR_TABLA_FLEX_CLASS,
+  FILTROS_CONTENEDOR_TIENDA_CARD_CLASS,
+  FLEX_ITEMS_CENTER_GAP_3_CLASS,
+  TABLA_BLOQUE_SECUNDARIO_HEAD_CENTER_CLASS,
+  TABLA_GESTION_W_FULL_CLASS,
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
@@ -75,8 +82,8 @@ export default function SucursalesPageClient({ items, esEditor }: Props) {
         subtitle="Sucursales"
         contentWidth="full"
         filters={
-          <FilterBar className="filtros-contenedor-tienda bg-card">
-            <div className="flex items-center gap-3">
+          <FilterBar className={FILTROS_CONTENEDOR_TIENDA_CARD_CLASS}>
+            <div className={FLEX_ITEMS_CENTER_GAP_3_CLASS}>
               <FilterRowSearch className="flex-1">
                 <FiltroBusquedaInput
                   id="filtro-sucursales-busqueda"
@@ -92,8 +99,8 @@ export default function SucursalesPageClient({ items, esEditor }: Props) {
           </FilterBar>
         }
       >
-        <div className="contenedor-tabla-gestion min-h-0 flex-1">
-          <Table variant="compact" className="tabla-gestion-compacta w-full">
+        <div className={CONTENEDOR_TABLA_FLEX_CLASS}>
+          <Table variant="compact" className={TABLA_GESTION_W_FULL_CLASS}>
             <colgroup>
               <col className="w-[16%]" />
               <col className="w-[18%]" />
@@ -110,7 +117,7 @@ export default function SucursalesPageClient({ items, esEditor }: Props) {
                 <TableHead>TELÉFONO</TableHead>
                 <TableHead>HORARIO</TableHead>
                 {esEditor ? (
-                  <TableHead className="tabla-bloque-secundario-head-divider text-center">
+                  <TableHead className={TABLA_BLOQUE_SECUNDARIO_HEAD_CENTER_CLASS}>
                     ACCIONES
                   </TableHead>
                 ) : null}
@@ -129,7 +136,7 @@ export default function SucursalesPageClient({ items, esEditor }: Props) {
               ) : (
                 itemsFiltrados.map((item) => (
                   <TableRow key={item.id}>
-                    <TableCell className="celda-datos font-medium uppercase">
+                    <TableCell className={CELDA_FONT_MEDIUM_UPPER_CLASS}>
                       {item.nombre}
                     </TableCell>
                     <TableCell className="celda-datos">{fmtCelda(item.direccion)}</TableCell>
@@ -152,7 +159,7 @@ export default function SucursalesPageClient({ items, esEditor }: Props) {
                       {textoHorarioSucursal(item.horario)}
                     </TableCell>
                     {esEditor ? (
-                      <TableCell className="celda-datos celda-datos--accion-relleno-fila tabla-bloque-secundario-cell-divider">
+                      <TableCell className={CELDA_ACCION_DIVIDER_CLASS}>
                         <div className={TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS}>
                           <Button
                             type="button"

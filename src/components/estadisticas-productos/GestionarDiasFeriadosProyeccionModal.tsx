@@ -39,6 +39,10 @@ import { formatIsoYmdDdMmYyyyArgentina } from "@/lib/fechaArgentina";
 import {
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  FLEX_COL_GAP_1_CLASS,
+  FLEX_COL_GAP_4_CLASS,
+  FLEX_ITEMS_CENTER_JUSTIFY_CENTER_GAP_1_CLASS,
+  FLEX_W_FULL_ITEMS_CENTER_JUSTIFY_END_GAP_2_CLASS,
 } from "@/lib/ui-classes";
 
 interface Props {
@@ -175,7 +179,7 @@ export default function GestionarDiasFeriadosProyeccionModal({
         title="Gestionar Días Feriados"
         size="xl"
         actions={
-          <div className="flex w-full items-center justify-end gap-2">
+          <div className={FLEX_W_FULL_ITEMS_CENTER_JUSTIFY_END_GAP_2_CLASS}>
             <Button
               type="button"
               variant="outline"
@@ -187,10 +191,10 @@ export default function GestionarDiasFeriadosProyeccionModal({
           </div>
         }
       >
-        <div className="flex flex-col gap-4">
+        <div className={FLEX_COL_GAP_4_CLASS}>
           {esEditor ? (
             <div className="grid grid-cols-[10rem_minmax(0,1fr)_10rem_auto] items-end gap-2">
-              <div className="flex flex-col gap-1">
+              <div className={FLEX_COL_GAP_1_CLASS}>
                 <ModalMicroLabel>FECHA</ModalMicroLabel>
                 <Input
                   type="date"
@@ -201,7 +205,7 @@ export default function GestionarDiasFeriadosProyeccionModal({
                   aria-label="Fecha del feriado"
                 />
               </div>
-              <div className="flex flex-col gap-1">
+              <div className={FLEX_COL_GAP_1_CLASS}>
                 <ModalMicroLabel>NOMBRE</ModalMicroLabel>
                 <Input
                   className="input-filtro-unificado"
@@ -211,7 +215,7 @@ export default function GestionarDiasFeriadosProyeccionModal({
                   aria-label="Nombre del feriado"
                 />
               </div>
-              <div className="flex flex-col gap-1">
+              <div className={FLEX_COL_GAP_1_CLASS}>
                 <ModalMicroLabel>APERTURA</ModalMicroLabel>
                 <Select
                   value={apertura}
@@ -269,7 +273,7 @@ export default function GestionarDiasFeriadosProyeccionModal({
                       <TableCell>{etiquetaAperturaFeriadoProyeccion(fila.apertura)}</TableCell>
                       {esEditor ? (
                         <TableCell>
-                          <div className="flex items-center justify-center gap-1">
+                          <div className={FLEX_ITEMS_CENTER_JUSTIFY_CENTER_GAP_1_CLASS}>
                             <Button
                               type="button"
                               variant="ghost"

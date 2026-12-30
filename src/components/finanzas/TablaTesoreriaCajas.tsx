@@ -23,10 +23,19 @@ import {
   Trash2,
 } from "lucide-react";
 import {
+  BLOCK_TRUNCATE_CLASS,
+  CELDA_ACCION_DIVIDER_CLASS,
+  CELDA_DESTACADO_BLOCK_TRUNCATE_CLASS,
   CELDA_MIN_CLASS,
+  CELDA_WHITESPACE_NOWRAP_CLASS,
+  CONTENEDOR_TABLA_PIE_FIJO_CARD_CLASS,
+  FLEX_FLEX_1_MIN_H_0_COL_PB_4_CLASS,
+  FLEX_W_FULL_COL_GAP_2_CLASS,
+  TABLA_BLOQUE_SECUNDARIO_HEAD_CENTER_CLASS,
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  TABLE_W_FULL_FIXED_CLASS,
   TD_DATOS_DERECHA_CLASS,
   TH_NUM_DERECHA_CLASS,
 } from "@/lib/ui-classes";
@@ -167,10 +176,10 @@ export default function TablaTesoreriaCajas({
   const anchosColPct = mostrarAcciones ? COL_WIDTHS_PCT_CON_ACCIONES : COL_WIDTHS_PCT_SIN_ACCIONES;
 
   return (
-    <div className="flex flex-1 min-h-0 flex-col pb-4">
-      <div className="contenedor-tabla-gestion contenedor-tabla-gestion--pie-fijo flex min-h-0 flex-1 flex-col overflow-hidden rounded-md border border-border bg-card">
+    <div className={FLEX_FLEX_1_MIN_H_0_COL_PB_4_CLASS}>
+      <div className={CONTENEDOR_TABLA_PIE_FIJO_CARD_CLASS}>
         <div className="contenedor-tabla-gestion--pie-fijo-scroll">
-          <Table variant="compact" scrollX={false} className="table-fixed w-full">
+          <Table variant="compact" scrollX={false} className={TABLE_W_FULL_FIXED_CLASS}>
             <ColgroupAnchosPct anchos={anchosColPct} />
             <TableHeader>
               <TableRow className="hover:bg-transparent">
@@ -181,7 +190,7 @@ export default function TablaTesoreriaCajas({
                 <TableHead className={cn(TH_NUM_DERECHA_CLASS, CELDA_MIN_CLASS)}>MONTO DISPONIBLE</TableHead>
                 <TableHead className={cn(TH_NUM_DERECHA_CLASS, CELDA_MIN_CLASS)}>MONTO A ACREDITAR</TableHead>
                 {mostrarAcciones ? (
-                  <TableHead className={cn("text-center tabla-bloque-secundario-head-divider", CELDA_MIN_CLASS)}>
+                  <TableHead className={cn(TABLA_BLOQUE_SECUNDARIO_HEAD_CENTER_CLASS, CELDA_MIN_CLASS)}>
                     ACCIONES
                   </TableHead>
                 ) : null}
@@ -193,17 +202,17 @@ export default function TablaTesoreriaCajas({
               ) : (
                 filas.map((f) => (
                   <TableRow key={f.id}>
-                    <TableCell className={cn("celda-datos whitespace-nowrap", CELDA_MIN_CLASS)}>
+                    <TableCell className={cn(CELDA_WHITESPACE_NOWRAP_CLASS, CELDA_MIN_CLASS)}>
                       {etiquetaTipoCajaEnPantalla(f.tipoCaja as TipoCajaTesoreria)}
                     </TableCell>
                     <TableCell className={cn("celda-datos", CELDA_MIN_CLASS)} title={f.entidadNombre}>
-                      <span className="celda-destacado block truncate">{fmtCelda(f.entidadNombre)}</span>
+                      <span className={CELDA_DESTACADO_BLOCK_TRUNCATE_CLASS}>{fmtCelda(f.entidadNombre)}</span>
                     </TableCell>
                     <TableCell className={cn("celda-datos", CELDA_MIN_CLASS)} title={f.sucursalNombre || undefined}>
-                      <span className="block truncate">{fmtCelda(f.sucursalNombre)}</span>
+                      <span className={BLOCK_TRUNCATE_CLASS}>{fmtCelda(f.sucursalNombre)}</span>
                     </TableCell>
                     <TableCell className={cn("celda-datos", CELDA_MIN_CLASS)} title={f.titular}>
-                      <span className="block truncate">{f.titular}</span>
+                      <span className={BLOCK_TRUNCATE_CLASS}>{f.titular}</span>
                     </TableCell>
                     <TableCell className={cn(TD_DATOS_DERECHA_CLASS, "celda-destacado", CELDA_MIN_CLASS)}>
                       ${fmtPrecio(f.montoDisponible)}
@@ -214,7 +223,7 @@ export default function TablaTesoreriaCajas({
                     {mostrarAcciones ? (
                       <TableCell
                         className={cn(
-                          "celda-datos celda-datos--accion-relleno-fila tabla-bloque-secundario-cell-divider",
+                          CELDA_ACCION_DIVIDER_CLASS,
                           CELDA_MIN_CLASS
                         )}
                       >
@@ -361,7 +370,7 @@ export default function TablaTesoreriaCajas({
           >
             <div
               className={cn(
-                "flex w-full flex-col gap-2",
+                FLEX_W_FULL_COL_GAP_2_CLASS,
                 "[&_.finanzas-resumen-tarjeta]:!w-full [&_.finanzas-resumen-tarjeta]:!min-w-0 [&_.finanzas-resumen-tarjeta]:!max-w-none"
               )}
             >

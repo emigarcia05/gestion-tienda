@@ -23,7 +23,17 @@ import type {
 } from "@/services/pedidosHistoria.service";
 import { AlertTriangle } from "lucide-react";
 import { Download, Loader2 } from "lucide-react";
-import { ICON_WARNING_INTERACTIVE_CLASS } from "@/lib/ui-classes";
+import {
+  ICON_WARNING_INTERACTIVE_CLASS,
+  CELDA_TABULAR_CLASS,
+  FLEX_MIN_H_0_FLEX_1_COL_OVERFLOW_HIDDEN_CLASS,
+  FLEX_MIN_W_0_ITEMS_CENTER_GAP_2_CLASS,
+  FLEX_WRAP_ITEMS_CENTER_JUSTIFY_END_GAP_2_CLASS,
+  LOADER_H4_SPIN_CLASS,
+  TEXT_SM_DESTRUCTIVE_CLASS,
+  TEXT_SM_MUTED_CLASS,
+} from "@/lib/ui-classes";
+
 import { cn } from "@/lib/utils";
 import { formatDdMmHhMmArgentina, formatIsoYmdDdMmYyyyArgentina, toDate } from "@/lib/fechaArgentina";
 import { fmtPesos } from "@/lib/format";
@@ -133,7 +143,7 @@ export default function PedidoHistoriaLecturaModal({
         scrollBody={false}
         padding="default"
         actions={
-          <div className={cn("flex flex-wrap items-center justify-end gap-2")}>
+          <div className={cn(FLEX_WRAP_ITEMS_CENTER_JUSTIFY_END_GAP_2_CLASS)}>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cerrar
             </Button>
@@ -152,7 +162,7 @@ export default function PedidoHistoriaLecturaModal({
                 disabled={descargandoPdf}
               >
                 {descargandoPdf ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <Loader2 className={LOADER_H4_SPIN_CLASS} />
                 ) : (
                   <Download className="h-4 w-4" />
                 )}
@@ -163,11 +173,11 @@ export default function PedidoHistoriaLecturaModal({
         }
       >
         {errorMsg ? (
-          <p className="text-sm text-destructive">{errorMsg}</p>
+          <p className={TEXT_SM_DESTRUCTIVE_CLASS}>{errorMsg}</p>
         ) : detalle ? (
-          <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+          <div className={FLEX_MIN_H_0_FLEX_1_COL_OVERFLOW_HIDDEN_CLASS}>
             <div className="flex min-w-0 shrink-0 flex-col gap-1 pb-2">
-              <div className="flex min-w-0 items-center gap-2">
+              <div className={FLEX_MIN_W_0_ITEMS_CENTER_GAP_2_CLASS}>
                 <Badge
                   className="w-fit shrink-0"
                   variant={esRecibido ? "secondary" : "default"}
@@ -285,7 +295,7 @@ export default function PedidoHistoriaLecturaModal({
                               )}
                             </TableCell>
                           ) : null}
-                          <TableCell className="celda-datos tabular-nums">
+                          <TableCell className={CELDA_TABULAR_CLASS}>
                             {it.cantPedida.toLocaleString("es-AR")}
                           </TableCell>
                           {esRecibido ? (
@@ -307,7 +317,7 @@ export default function PedidoHistoriaLecturaModal({
             </div>
           </div>
         ) : loading ? (
-          <p className="text-sm text-muted-foreground">Cargando…</p>
+          <p className={TEXT_SM_MUTED_CLASS}>Cargando…</p>
         ) : null}
       </AppModal>
     </Dialog>

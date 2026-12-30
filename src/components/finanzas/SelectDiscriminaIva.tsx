@@ -7,6 +7,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { INPUT_FILTRO_W_FULL_CLASS } from "@/lib/ui-classes";
 
 export type DiscriminaIvaRespuesta = "none" | "si" | "no";
 
@@ -36,7 +37,7 @@ export default function SelectDiscriminaIva({
       }}
       disabled={disabled}
     >
-      <SelectTrigger className="input-filtro-unificado w-full" aria-label={ariaLabel}>
+      <SelectTrigger className={INPUT_FILTRO_W_FULL_CLASS} aria-label={ariaLabel}>
         <SelectValue placeholder="SELECCIONAR" />
       </SelectTrigger>
       <SelectContent position="popper" side="bottom" align="start" className="select-content-filtro">

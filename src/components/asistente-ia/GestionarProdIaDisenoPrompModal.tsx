@@ -37,7 +37,7 @@ import {
 } from "@/lib/asistenteIa";
 import { matchByMultiTerm } from "@/lib/busqueda";
 import type { ActionResult } from "@/lib/types";
-import { LIST_ROW_ICON_BTN_CLASS } from "@/lib/ui-classes";
+import { LIST_ROW_ICON_BTN_CLASS, TEXT_SM_MUTED_CLASS, FLEX_COL_GAP_1_CLASS, FLEX_COL_GAP_2_CLASS, FLEX_COL_GAP_3_CLASS, FLEX_COL_GAP_4_CLASS, FLEX_WRAP_ITEMS_CENTER_GAP_2_CLASS, TEXT_XS_MUTED_CLASS, MIN_H_12REM_CLASS, MIN_W_0_FLEX_1_CLASS, TEXT_SM_FONT_SEMIBOLD_CLASS } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 
 /** Módulo del hub al que aplica la fila (el `submodulo` de BD puede ser legacy). */
@@ -293,7 +293,7 @@ export default function GestionarProdIaDisenoPrompModal({
             </Button>
           }
         >
-          <div className="flex flex-col gap-4">
+          <div className={FLEX_COL_GAP_4_CLASS}>
             <GestionarListaBusquedaBar
               value={busqueda}
               onValueChange={setBusqueda}
@@ -310,24 +310,24 @@ export default function GestionarProdIaDisenoPrompModal({
               onAgregar={abrirCrear}
             />
 
-            <div className="min-h-[12rem]">
+            <div className={MIN_H_12REM_CLASS}>
               {loading ? (
-                <p className="text-sm text-muted-foreground">Cargando...</p>
+                <p className={TEXT_SM_MUTED_CLASS}>Cargando...</p>
               ) : items.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
+                <p className={TEXT_SM_MUTED_CLASS}>
                   No hay prompts. Usá el botón + para agregar el primero.
                 </p>
               ) : listaFiltrada.length === 0 ? (
-                <p className="text-sm text-muted-foreground">Sin resultados.</p>
+                <p className={TEXT_SM_MUTED_CLASS}>Sin resultados.</p>
               ) : (
-                <ul className="flex flex-col gap-2">
+                <ul className={FLEX_COL_GAP_2_CLASS}>
                   {listaFiltrada.map((item) => (
                     <li
                       key={item.id}
                       className="flex items-center gap-2 rounded-lg border border-border bg-muted/30 p-3"
                     >
-                      <div className="min-w-0 flex-1">
-                        <p className="text-sm font-semibold text-foreground">
+                      <div className={MIN_W_0_FLEX_1_CLASS}>
+                        <p className={TEXT_SM_FONT_SEMIBOLD_CLASS}>
                           {etiquetaModulo(item)}
                         </p>
                       </div>
@@ -404,8 +404,8 @@ export default function GestionarProdIaDisenoPrompModal({
             </>
           }
         >
-          <div className="flex flex-col gap-3">
-            <div className="flex flex-col gap-1">
+          <div className={FLEX_COL_GAP_3_CLASS}>
+            <div className={FLEX_COL_GAP_1_CLASS}>
               <ModalMicroLabel>Submódulo</ModalMicroLabel>
               {editingItem ? (
                 <Input
@@ -444,9 +444,9 @@ export default function GestionarProdIaDisenoPrompModal({
                 </Select>
               )}
             </div>
-            <div className="flex flex-col gap-1">
+            <div className={FLEX_COL_GAP_1_CLASS}>
               <ModalMicroLabel>Prompt</ModalMicroLabel>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className={FLEX_WRAP_ITEMS_CENTER_GAP_2_CLASS}>
                 <DropdownMenu.Root modal={false}>
                   <DropdownMenu.Trigger asChild>
                     <Button
@@ -490,7 +490,7 @@ export default function GestionarProdIaDisenoPrompModal({
                             <span className="font-mono text-xs font-semibold">
                               {variable.token}
                             </span>
-                            <span className="text-xs text-muted-foreground">
+                            <span className={TEXT_XS_MUTED_CLASS}>
                               {variable.etiqueta}
                             </span>
                           </span>
@@ -512,7 +512,7 @@ export default function GestionarProdIaDisenoPrompModal({
                 ) : null}
               </div>
               {!editingItem ? (
-                <p className="text-xs text-muted-foreground">
+                <p className={TEXT_XS_MUTED_CLASS}>
                   Guardá el prompt para poder gestionar los nombres de las
                   variables.
                 </p>
@@ -531,7 +531,7 @@ export default function GestionarProdIaDisenoPrompModal({
                 )}
               />
             </div>
-            <div className="flex flex-col gap-1">
+            <div className={FLEX_COL_GAP_1_CLASS}>
               <ModalMicroLabel>Url Redirección</ModalMicroLabel>
               <Input
                 value={formUrl}
@@ -542,7 +542,7 @@ export default function GestionarProdIaDisenoPrompModal({
               />
             </div>
             {esFormDisenarColores ? (
-              <div className="flex flex-col gap-1">
+              <div className={FLEX_COL_GAP_1_CLASS}>
                 <ModalMicroLabel>Plantilla Superficies</ModalMicroLabel>
                 <Input
                   value={formPlantillaSuperficies}
@@ -553,7 +553,7 @@ export default function GestionarProdIaDisenoPrompModal({
                 />
               </div>
             ) : null}
-            <p className="text-xs text-muted-foreground">
+            <p className={TEXT_XS_MUTED_CLASS}>
               Frases opcionales: envolvé el texto con{" "}
               <code className="rounded bg-muted px-1 py-0.5 text-[0.7rem]">
                 {"{{#VARIABLE}}…{{/VARIABLE}}"}

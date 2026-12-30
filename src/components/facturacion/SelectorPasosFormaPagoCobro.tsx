@@ -6,6 +6,10 @@ import {
   BOTON_FORMA_PAGO_CLASS,
   BOTON_FORMA_PAGO_ETIQUETA_CLASS,
   MODAL_SECCION_TITULO_CLASS,
+  FLEX_MIN_W_0_FLEX_1_WRAP_CENTER_GAP_2_CLASS,
+  FLEX_W_FIFTH_SHRINK_JUSTIFY_END_CLASS,
+  FLEX_W_FULL_COL_GAP_2_CLASS,
+  FLEX_W_FULL_ITEMS_CENTER_GAP_2_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 import type { CobrosCuotaItem } from "@/lib/cobrosCuotas";
@@ -105,19 +109,19 @@ export default function SelectorPasosFormaPagoCobro({
   if (pagos.length === 0) return null;
 
   return (
-    <div className="flex w-full flex-col gap-2">
+    <div className={FLEX_W_FULL_COL_GAP_2_CLASS}>
       <p
         aria-live="polite"
         className={cn(MODAL_SECCION_TITULO_CLASS, !elegidoTexto && "invisible")}
       >
         {elegidoTexto || "\u00A0"}
       </p>
-      <div className="flex w-full items-center gap-2">
+      <div className={FLEX_W_FULL_ITEMS_CENTER_GAP_2_CLASS}>
       <div
         role="radiogroup"
         aria-label={etiqueta}
         className={cn(
-          "flex min-w-0 flex-1 flex-wrap items-center justify-center gap-2",
+          FLEX_MIN_W_0_FLEX_1_WRAP_CENTER_GAP_2_CLASS,
           hayPrioritario && "pt-3"
         )}
       >
@@ -149,7 +153,7 @@ export default function SelectorPasosFormaPagoCobro({
           );
         })}
       </div>
-      <div className="flex w-1/5 shrink-0 justify-end">
+      <div className={FLEX_W_FIFTH_SHRINK_JUSTIFY_END_CLASS}>
         <Button
           type="button"
           variant="outline"

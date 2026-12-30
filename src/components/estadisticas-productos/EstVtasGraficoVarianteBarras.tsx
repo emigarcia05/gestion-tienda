@@ -33,8 +33,20 @@ import {
 } from "@/lib/estVtasGrafico";
 import { fmtPctMcProyeccion, fmtPctParticipacion } from "@/lib/format";
 import {
+  EST_VTAS_BARRA_BTN_CLASS,
+  EST_VTAS_CARD_CLASS,
+  EST_VTAS_ETIQUETA_BARRA_CLASS,
+  EST_VTAS_GRAFICO_HEADER_CLASS,
+  EST_VTAS_HEADER_TITULO_COL_CLASS,
+  EST_VTAS_LEYENDA_CLASS,
   EST_VTAS_SELECT_DESGLOSE_CLASS,
   EST_VTAS_SELECT_TITULO_CLASS,
+  EST_VTAS_VACIO_MSG_CLASS,
+  FLEX_ITEMS_CENTER_GAP_1_CLASS,
+  FLEX_JUSTIFY_START_CLASS,
+  FLEX_MIN_W_0_FLEX_1_ITEMS_CENTER_CLASS,
+  FLEX_MIN_W_0_ITEMS_CENTER_GAP_2_CLASS,
+  MIN_W_0_FLEX_1_CLASS,
 } from "@/lib/ui-classes";
 
 interface Props {
@@ -105,8 +117,8 @@ function renderEncabezadosUnPct(enPesos = false, enPorcentaje = false) {
       aria-hidden
     >
       <span className="min-w-0" />
-      <div className="flex min-w-0 items-center gap-2">
-        <div className="min-w-0 flex-1" />
+      <div className={FLEX_MIN_W_0_ITEMS_CENTER_GAP_2_CLASS}>
+        <div className={MIN_W_0_FLEX_1_CLASS} />
         <span className={EST_VTAS_VALORES_WRAP_CLASS}>
           <span
             className={cn(
@@ -330,7 +342,7 @@ export default function EstVtasGraficoVarianteBarras({
   return (
     <section
       className={cn(
-        "flex min-h-0 min-w-0 flex-col gap-2 rounded-lg border border-border bg-card p-4 shadow-sm",
+        EST_VTAS_CARD_CLASS,
         className
       )}
       aria-label={
@@ -339,11 +351,11 @@ export default function EstVtasGraficoVarianteBarras({
           : `Unidades vendidas por ${labelDimension.toLowerCase()}`
       }
     >
-      <header className="grid w-full shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-y-0.5">
-        <div className="flex justify-start">
+      <header className={EST_VTAS_GRAFICO_HEADER_CLASS}>
+        <div className={FLEX_JUSTIFY_START_CLASS}>
           <EstVtasOrdenBarrasSelect orden={orden} onOrdenChange={setOrden} />
         </div>
-        <div className="flex min-w-0 flex-col items-center gap-0.5">
+        <div className={EST_VTAS_HEADER_TITULO_COL_CLASS}>
         <Select
           value={dimension}
           onValueChange={(v) => onDimensionChange(v as EstVtasDimensionGrafico)}
@@ -370,7 +382,7 @@ export default function EstVtasGraficoVarianteBarras({
         </Select>
 
         {conDesglose ? (
-          <div className="flex items-center gap-1">
+          <div className={FLEX_ITEMS_CENTER_GAP_1_CLASS}>
             <Select
               value={desglose}
               onValueChange={(v) => onDesgloseChange(v as EstVtasDesglose)}
@@ -413,7 +425,7 @@ export default function EstVtasGraficoVarianteBarras({
           style={{ height: `${plotHeightRem}rem` }}
         >
           {vacio ? (
-            <p className="max-w-[16rem] px-2 text-center text-xs text-muted-foreground">
+            <p className={EST_VTAS_VACIO_MSG_CLASS}>
               {vacioPorDependencia
                 ? vacioPorDependencia
                 : sinVentasCargadas
@@ -449,12 +461,12 @@ export default function EstVtasGraficoVarianteBarras({
                       style={{ height: `${EST_VTAS_BARRAS_FILA_REM}rem` }}
                     >
                       <span
-                        className="min-w-0 truncate pr-0.5 text-right text-[11px] font-medium uppercase leading-tight text-foreground"
+                        className={EST_VTAS_ETIQUETA_BARRA_CLASS}
                         title={g.etiqueta}
                       >
                         {g.etiqueta}
                       </span>
-                      <div className="flex min-w-0 items-center gap-2">
+                      <div className={FLEX_MIN_W_0_ITEMS_CENTER_GAP_2_CLASS}>
                         {seleccionablePlano ? (
                           <button
                             type="button"
@@ -475,7 +487,7 @@ export default function EstVtasGraficoVarianteBarras({
                             )}
                             onClick={() => handleBarraPlanaClick(g.etiqueta)}
                             className={cn(
-                              "est-vtas-barra-btn flex min-w-0 flex-1 items-center border-0 bg-transparent p-0",
+                              EST_VTAS_BARRA_BTN_CLASS,
                               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-1",
                               padreActivo &&
                                 "rounded-full ring-2 ring-primary/70 ring-offset-1 ring-offset-card"
@@ -485,7 +497,7 @@ export default function EstVtasGraficoVarianteBarras({
                           </button>
                         ) : (
                           <div
-                            className="flex min-w-0 flex-1 items-center"
+                            className={FLEX_MIN_W_0_FLEX_1_ITEMS_CENTER_CLASS}
                             role="img"
                             aria-label={ariaUnidadesConPct(
                               g.unidades,
@@ -536,12 +548,12 @@ export default function EstVtasGraficoVarianteBarras({
                           }}
                         >
                           <span
-                            className="min-w-0 truncate pr-0.5 text-right text-[11px] font-medium uppercase leading-tight text-foreground"
+                            className={EST_VTAS_ETIQUETA_BARRA_CLASS}
                             title={h.etiqueta}
                           >
                             {resumen}
                           </span>
-                          <div className="flex min-w-0 items-center gap-2">
+                          <div className={FLEX_MIN_W_0_ITEMS_CENTER_GAP_2_CLASS}>
                             {seleccionableDesglose ? (
                               <button
                                 type="button"
@@ -563,7 +575,7 @@ export default function EstVtasGraficoVarianteBarras({
                                   })
                                 }
                                 className={cn(
-                                  "est-vtas-barra-btn flex min-w-0 flex-1 items-center border-0 bg-transparent p-0",
+                                  EST_VTAS_BARRA_BTN_CLASS,
                                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-1",
                                   activa &&
                                     "rounded-full ring-2 ring-primary/70 ring-offset-1 ring-offset-card"
@@ -573,7 +585,7 @@ export default function EstVtasGraficoVarianteBarras({
                               </button>
                             ) : (
                               <div
-                                className="flex min-w-0 flex-1 items-center"
+                                className={FLEX_MIN_W_0_FLEX_1_ITEMS_CENTER_CLASS}
                                 role="img"
                                 aria-label={ariaUnidadesConPct(
                                   h.unidades,
@@ -612,13 +624,13 @@ export default function EstVtasGraficoVarianteBarras({
                     style={{ height: `${EST_VTAS_BARRAS_FILA_REM}rem` }}
                   >
                     <span
-                      className="min-w-0 truncate pr-0.5 text-right text-[11px] font-medium uppercase leading-tight text-foreground"
+                      className={EST_VTAS_ETIQUETA_BARRA_CLASS}
                       title={b.etiqueta}
                     >
                       {b.etiqueta}
                     </span>
 
-                    <div className="flex min-w-0 items-center gap-2">
+                    <div className={FLEX_MIN_W_0_ITEMS_CENTER_GAP_2_CLASS}>
                       {seleccionablePlano ? (
                         <button
                           type="button"
@@ -632,7 +644,7 @@ export default function EstVtasGraficoVarianteBarras({
                           )}
                           onClick={() => handleBarraPlanaClick(b.etiqueta)}
                           className={cn(
-                            "est-vtas-barra-btn flex min-w-0 flex-1 items-center border-0 bg-transparent p-0",
+                            EST_VTAS_BARRA_BTN_CLASS,
                             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-1",
                             activa &&
                               "rounded-full ring-2 ring-primary/70 ring-offset-1 ring-offset-card"
@@ -642,7 +654,7 @@ export default function EstVtasGraficoVarianteBarras({
                         </button>
                       ) : (
                         <div
-                          className="flex min-w-0 flex-1 items-center"
+                          className={FLEX_MIN_W_0_FLEX_1_ITEMS_CENTER_CLASS}
                           role="img"
                           aria-label={ariaUnidadesConPct(
                             b.unidades,
@@ -668,7 +680,7 @@ export default function EstVtasGraficoVarianteBarras({
         </div>
         <div className="mt-1.5 flex shrink-0 items-center justify-center gap-1.5">
           <span className="h-0.5 w-5 rounded-full bg-primary" aria-hidden />
-          <span className="text-[9px] font-medium uppercase tracking-wide text-muted-foreground">
+          <span className={EST_VTAS_LEYENDA_CLASS}>
             Un. Vendidas
           </span>
         </div>

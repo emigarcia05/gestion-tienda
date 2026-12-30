@@ -10,7 +10,13 @@ import {
 } from "@/components/ui/table";
 import CeldaVerComprobante from "@/components/finanzas/CeldaVerComprobante";
 import { fmtCx } from "@/lib/balCxMercVend";
-import { CELDA_NUMERO_DERECHA_CLASS } from "@/lib/ui-classes";
+import {
+  CELDA_FONT_BOLD_UPPER_CLASS,
+  CELDA_FONT_MEDIUM_CLASS,
+  CELDA_NUMERO_DERECHA_CLASS,
+  CONTENEDOR_TABLA_NO_SCROLL_X_MIN_H_0_FLEX_1_CLASS,
+  TABLA_GESTION_W_FULL_FIXED_CLASS,
+} from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 import type { ResumenCxMercVend } from "@/services/balCxMercaderia.service";
 
@@ -39,8 +45,8 @@ export default function TablaResumenCxMercVend({
   const colSpan = 2 + columnas.length + (onVer ? 1 : 0);
 
   return (
-    <div className="contenedor-tabla-gestion no-scroll-x min-h-0 flex-1">
-      <Table variant="compact" scrollX={false} className="tabla-gestion-compacta w-full table-fixed">
+    <div className={CONTENEDOR_TABLA_NO_SCROLL_X_MIN_H_0_FLEX_1_CLASS}>
+      <Table variant="compact" scrollX={false} className={TABLA_GESTION_W_FULL_FIXED_CLASS}>
         <colgroup>
           <col style={{ width: `${pctFila}%` }} />
           <col style={{ width: `${pctTotal}%` }} />
@@ -69,7 +75,7 @@ export default function TablaResumenCxMercVend({
               const conMovimiento = Object.keys(f.porSucursal).length > 0;
               return (
                 <TableRow key={f.clave}>
-                  <TableCell className="celda-datos font-medium">{f.etiqueta}</TableCell>
+                  <TableCell className={CELDA_FONT_MEDIUM_CLASS}>{f.etiqueta}</TableCell>
                   <TableCell className={cn(CELDA_NUMERO_DERECHA_CLASS, "celda-destacado")}>
                     {conMovimiento ? fmtCx(f.total) : ""}
                   </TableCell>
@@ -96,7 +102,7 @@ export default function TablaResumenCxMercVend({
         {filas.length > 0 ? (
           <TableFooter>
             <TableRow className="hover:bg-transparent">
-              <TableCell className="celda-datos font-bold uppercase">TOTAL</TableCell>
+              <TableCell className={CELDA_FONT_BOLD_UPPER_CLASS}>TOTAL</TableCell>
               <TableCell className={cn(CELDA_NUMERO_DERECHA_CLASS, "font-bold")}>{fmtCx(totales.total)}</TableCell>
               {columnas.map((c) => (
                 <TableCell key={c.value} className={cn(CELDA_NUMERO_DERECHA_CLASS, "font-bold")}>

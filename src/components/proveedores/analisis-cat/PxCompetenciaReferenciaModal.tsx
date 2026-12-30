@@ -15,6 +15,11 @@ import { matchByMultiTerm } from "@/lib/busqueda";
 import { useFiltrosConBusqueda } from "@/lib/hooks/useFiltrosConBusqueda";
 import type { ReferenciaPxCompetenciaCompra } from "@/services/pxCompetenciaPage.service";
 
+import {
+  TEXT_RIGHT_TABULAR_CLASS,
+  W_FULL_FLEX_NONE_CLASS,
+} from "@/lib/ui-classes";
+
 /** El modal es 50 % más ancho (`126rem`). El extra va a DESCRIPCION; prefijo y PX LISTA conservan el ancho de antes. */
 const ANCHOS_COLUMNAS = [14.67, 70.66, 14.67] as const;
 const FILTRO_TODOS = "todos";
@@ -93,7 +98,7 @@ export default function PxCompetenciaReferenciaModal({
       {
         key: "pxLista",
         label: "PX LISTA",
-        className: "text-right tabular-nums",
+        className: TEXT_RIGHT_TABULAR_CLASS,
         render: (item) => fmtPxLista(item.pxLista),
       },
     ],
@@ -110,7 +115,7 @@ export default function PxCompetenciaReferenciaModal({
       filterContent={
         <>
           <FiltroIndividualContainer
-            className="w-full flex-none"
+            className={W_FULL_FLEX_NONE_CLASS}
             activo={competidorId !== FILTRO_TODOS}
             onLimpiar={() => setCompetidorId(FILTRO_TODOS)}
           >

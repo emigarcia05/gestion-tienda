@@ -11,6 +11,13 @@ import {
 import { fmtPrecioPesos } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { TableroVentasParticipacion } from "@/services/tableroVentas.service";
+import {
+  FLEX_COL_GAP_2_CLASS,
+  FLEX_COL_GAP_3_CLASS,
+  FLEX_MIN_W_0_ITEMS_CENTER_GAP_2_CLASS,
+  INLINE_FLEX_ITEMS_CENTER_GAP_1_TEXT_10_FONT_SEMIBOLD_UPPER_TRACKING_CLASS,
+  TEXT_CENTER_SM_MUTED_CLASS,
+} from "@/lib/ui-classes";
 
 type PeriodoParticipacion = "dia" | "mes";
 type MedidaParticipacion = "porcentaje" | "monto";
@@ -128,7 +135,7 @@ export default function ParticipacionTablero({ filas }: { filas: TableroVentasPa
 
   return (
     <div className="grid h-full min-h-0 grid-cols-[7rem_minmax(0,1fr)] items-start gap-4">
-      <div className="flex flex-col gap-2">
+      <div className={FLEX_COL_GAP_2_CLASS}>
         <Select
           value={periodo}
           onValueChange={(valor) => {
@@ -160,21 +167,21 @@ export default function ParticipacionTablero({ filas }: { filas: TableroVentasPa
       </div>
       <div className="flex min-w-0 flex-col gap-3">
         <div className="flex items-center justify-center gap-4">
-          <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide">
+          <span className={INLINE_FLEX_ITEMS_CENTER_GAP_1_TEXT_10_FONT_SEMIBOLD_UPPER_TRACKING_CLASS}>
             <span className="h-2.5 w-2.5 rounded-sm bg-primary" aria-hidden />
             {etiquetaPeriodo}
           </span>
-          <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide">
+          <span className={INLINE_FLEX_ITEMS_CENTER_GAP_1_TEXT_10_FONT_SEMIBOLD_UPPER_TRACKING_CLASS}>
             <span className="h-2.5 w-0.5 bg-accent2" aria-hidden />
             Promedio
           </span>
         </div>
         {ordenadas.length === 0 ? (
-          <p className="text-center text-sm text-muted-foreground">Sin ventas.</p>
+          <p className={TEXT_CENTER_SM_MUTED_CLASS}>Sin ventas.</p>
         ) : (
-          <ul className="flex flex-col gap-3">
+          <ul className={FLEX_COL_GAP_3_CLASS}>
             {ordenadas.map((fila) => (
-              <li key={fila.id} className="flex min-w-0 items-center gap-2">
+              <li key={fila.id} className={FLEX_MIN_W_0_ITEMS_CENTER_GAP_2_CLASS}>
                 <span className="w-28 shrink-0 truncate text-xs font-semibold" title={fila.nombre}>
                   {fila.nombre}
                 </span>

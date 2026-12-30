@@ -43,10 +43,22 @@ import ReglaDescEspecialAgregarProductosModal, {
   type FiltrosReglaDescEspecialProductos,
 } from "@/components/proveedores/ReglaDescEspecialAgregarProductosModal";
 import type { ProductoVinculadoReglaDescEspecial } from "@/lib/descEspecialProductosUi";
+
 import {
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  BLOCK_TRUNCATE_CLASS,
+  BORDER_PRIMARY_W_FULL_MIN_W_0_CLASS,
+  CELDA_ACCION_RELLENO_P0_CLASS,
+  CELDA_DATOS_MIN_W_0_CLASS,
+  FLEX_SHRINK_0_ITEMS_CENTER_JUSTIFY_BETWEEN_GAP_2_CLASS,
+  INPUT_FILTRO_W_FULL_MIN_W_0_CLASS,
+  LOADER_H4_SPIN_CLASS,
+  PT_4_PB_3_CLASS,
+  TABLA_VINCULOS_MODAL_W_FULL_MIN_W_0_CLASS,
+  TEXT_RIGHT_FONT_MEDIUM_SM_CLASS,
+  TEXT_SM_FONT_MEDIUM_FOREGROUND_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 
@@ -62,8 +74,6 @@ interface Props {
 
 const FORM_GRID_4_COL_CLASS =
   "grid shrink-0 grid-cols-4 gap-x-3 gap-y-2 items-center min-w-0";
-const LABEL_CLASS = "text-right font-medium text-sm";
-const SELECT_CLASS = "input-filtro-unificado w-full min-w-0";
 const FORM_CONTROL_CLASS = "min-w-0";
 
 /** Modal alto: la sección productos reserva ≥50% del cuerpo útil. */
@@ -241,7 +251,7 @@ export default function CrearEditarReglaDescEspecialModal({
           scrollBody={false}
           bodyShellClassName="flex min-h-0 flex-1 items-stretch p-4"
           bodyClassName={REGLA_DESC_ESPECIAL_BODY_CLASS}
-          headerClassName="pt-4 pb-3"
+          headerClassName={PT_4_PB_3_CLASS}
           footerClassName="py-3"
           actions={
             <>
@@ -249,14 +259,14 @@ export default function CrearEditarReglaDescEspecialModal({
                 Cancelar
               </Button>
               <Button type="button" onClick={handleGuardar} disabled={pending}>
-                {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : "Guardar"}
+                {pending ? <Loader2 className={LOADER_H4_SPIN_CLASS} /> : "Guardar"}
               </Button>
             </>
           }
         >
           <div className="flex h-full min-h-0 flex-1 flex-col gap-3">
             <div className={FORM_GRID_4_COL_CLASS}>
-              <Label htmlFor="nombre-regla-esp" className={LABEL_CLASS}>
+              <Label htmlFor="nombre-regla-esp" className={TEXT_RIGHT_FONT_MEDIUM_SM_CLASS}>
                 DESCRIPCIÓN
               </Label>
               <div className={cn(FORM_CONTROL_CLASS, "col-span-3")}>
@@ -269,7 +279,7 @@ export default function CrearEditarReglaDescEspecialModal({
                 />
               </div>
 
-              <Label htmlFor="proveedor-regla-esp" className={LABEL_CLASS}>
+              <Label htmlFor="proveedor-regla-esp" className={TEXT_RIGHT_FONT_MEDIUM_SM_CLASS}>
                 PROVEEDOR
               </Label>
               <div className={FORM_CONTROL_CLASS}>
@@ -280,7 +290,7 @@ export default function CrearEditarReglaDescEspecialModal({
                   }
                   disabled={!catalogos}
                 >
-                  <SelectTrigger id="proveedor-regla-esp" className={SELECT_CLASS}>
+                  <SelectTrigger id="proveedor-regla-esp" className={INPUT_FILTRO_W_FULL_MIN_W_0_CLASS}>
                     <SelectValue placeholder="TODOS" />
                   </SelectTrigger>
                   <SelectContent>
@@ -295,7 +305,7 @@ export default function CrearEditarReglaDescEspecialModal({
                 </Select>
               </div>
 
-              <Label htmlFor="rubro-regla-esp" className={LABEL_CLASS}>
+              <Label htmlFor="rubro-regla-esp" className={TEXT_RIGHT_FONT_MEDIUM_SM_CLASS}>
                 RUBRO
               </Label>
               <div className={FORM_CONTROL_CLASS}>
@@ -306,7 +316,7 @@ export default function CrearEditarReglaDescEspecialModal({
                   }
                   disabled={!catalogos}
                 >
-                  <SelectTrigger id="rubro-regla-esp" className={SELECT_CLASS}>
+                  <SelectTrigger id="rubro-regla-esp" className={INPUT_FILTRO_W_FULL_MIN_W_0_CLASS}>
                     <SelectValue placeholder="TODOS" />
                   </SelectTrigger>
                   <SelectContent>
@@ -320,7 +330,7 @@ export default function CrearEditarReglaDescEspecialModal({
                 </Select>
               </div>
 
-              <Label htmlFor="marca-regla-esp" className={LABEL_CLASS}>
+              <Label htmlFor="marca-regla-esp" className={TEXT_RIGHT_FONT_MEDIUM_SM_CLASS}>
                 MARCA
               </Label>
               <div className={FORM_CONTROL_CLASS}>
@@ -331,7 +341,7 @@ export default function CrearEditarReglaDescEspecialModal({
                   }
                   disabled={!catalogos}
                 >
-                  <SelectTrigger id="marca-regla-esp" className={SELECT_CLASS}>
+                  <SelectTrigger id="marca-regla-esp" className={INPUT_FILTRO_W_FULL_MIN_W_0_CLASS}>
                     <SelectValue placeholder="TODAS" />
                   </SelectTrigger>
                   <SelectContent>
@@ -345,7 +355,7 @@ export default function CrearEditarReglaDescEspecialModal({
                 </Select>
               </div>
 
-              <Label htmlFor="valor-regla-esp" className={LABEL_CLASS}>
+              <Label htmlFor="valor-regla-esp" className={TEXT_RIGHT_FONT_MEDIUM_SM_CLASS}>
                 VALOR
               </Label>
               <div className={FORM_CONTROL_CLASS}>
@@ -354,7 +364,7 @@ export default function CrearEditarReglaDescEspecialModal({
                   valueNormalized={valorNorm}
                   onValueNormalizedChange={setValorNorm}
                   placeholder="0,00%"
-                  className="border-primary w-full min-w-0"
+                  className={BORDER_PRIMARY_W_FULL_MIN_W_0_CLASS}
                 />
               </div>
             </div>
@@ -363,8 +373,8 @@ export default function CrearEditarReglaDescEspecialModal({
               aria-label="Productos vinculados a la regla"
               className={REGLA_DESC_ESPECIAL_PRODUCTOS_CLASS}
             >
-              <div className="flex shrink-0 items-center justify-between gap-2">
-                <p className="text-sm font-medium text-foreground">
+              <div className={FLEX_SHRINK_0_ITEMS_CENTER_JUSTIFY_BETWEEN_GAP_2_CLASS}>
+                <p className={TEXT_SM_FONT_MEDIUM_FOREGROUND_CLASS}>
                   Productos asociados ({productosVinculados.length})
                 </p>
                 <Button type="button" size="sm" variant="default" onClick={abrirAgregarProductos}>
@@ -377,7 +387,7 @@ export default function CrearEditarReglaDescEspecialModal({
                 className="contenedor-tabla-gestion no-scroll-x min-h-0 flex-1 overflow-y-auto"
                 style={{ height: "auto" }}
               >
-                <Table variant="compact" scrollX={false} className="tabla-vinculos-modal w-full min-w-0">
+                <Table variant="compact" scrollX={false} className={TABLA_VINCULOS_MODAL_W_FULL_MIN_W_0_CLASS}>
                   <colgroup>
                     <col style={{ width: "88%" }} />
                     <col style={{ width: "12%" }} />
@@ -394,12 +404,12 @@ export default function CrearEditarReglaDescEspecialModal({
                     ) : (
                       productosOrdenados.map((producto) => (
                         <TableRow key={producto.codExt}>
-                          <TableCell className="celda-datos min-w-0">
-                            <span className="block truncate" title={producto.descripcion}>
+                          <TableCell className={CELDA_DATOS_MIN_W_0_CLASS}>
+                            <span className={BLOCK_TRUNCATE_CLASS} title={producto.descripcion}>
                               {producto.descripcion}
                             </span>
                           </TableCell>
-                          <TableCell className="celda-datos celda-datos--accion-relleno-fila p-0">
+                          <TableCell className={CELDA_ACCION_RELLENO_P0_CLASS}>
                             <div
                               className={cn(
                                 TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,

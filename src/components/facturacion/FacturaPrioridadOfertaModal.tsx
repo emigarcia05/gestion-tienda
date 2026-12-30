@@ -17,6 +17,13 @@ import { fmtPrecio } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { ProductoFacturaBusquedaItem } from "@/services/facturaProductos.service";
 import { itemDesdeOpcionPrioridad } from "@/components/facturacion/FacturaProductoBusquedaLista";
+import {
+  BLOCK_TRUNCATE_CLASS,
+  CELDA_CENTRO_CLASS,
+  CELDA_FONT_BOLD_CLASS,
+  CELDA_MAX_W_0_CLASS,
+  CELDA_NUMERO_CLASS,
+} from "@/lib/ui-classes";
 
 function diferenciaPrecioPct(pxPropuesta: number, pxElegida: number): number | null {
   if (!(pxElegida > 0) || !Number.isFinite(pxPropuesta) || !Number.isFinite(pxElegida)) return null;
@@ -95,16 +102,16 @@ export default function FacturaPrioridadOfertaModal({
                   key={`${opcion.orden}-${opcion.codTienda}`}
                   className={cn(esActual && "fila-opcion-actual")}
                 >
-                  <TableCell className="celda-datos font-bold">
+                  <TableCell className={CELDA_FONT_BOLD_CLASS}>
                     {esActual ? "OPCION ACTUAL" : `PRIORIDAD ${opcion.orden}`}
                   </TableCell>
                   <TableCell className="celda-datos">{opcion.categoriaMc}</TableCell>
-                  <TableCell className="celda-datos max-w-0">
-                    <span className="block truncate" title={opcion.descripcion}>
+                  <TableCell className={CELDA_MAX_W_0_CLASS}>
+                    <span className={BLOCK_TRUNCATE_CLASS} title={opcion.descripcion}>
                       {opcion.descripcion}
                     </span>
                   </TableCell>
-                  <TableCell className="celda-datos celda-numero">{`$${fmtPrecio(opcion.pxLista)}`}</TableCell>
+                  <TableCell className={CELDA_NUMERO_CLASS}>{`$${fmtPrecio(opcion.pxLista)}`}</TableCell>
                   <TableCell className="celda-datos">
                     {diferencia == null ? null : (
                       <span
@@ -127,8 +134,8 @@ export default function FacturaPrioridadOfertaModal({
                       </span>
                     )}
                   </TableCell>
-                  <TableCell className="celda-datos celda-numero">{fmtCantidad(opcion.stock)}</TableCell>
-                  <TableCell className="celda-datos text-center">
+                  <TableCell className={CELDA_NUMERO_CLASS}>{fmtCantidad(opcion.stock)}</TableCell>
+                  <TableCell className={CELDA_CENTRO_CLASS}>
                     <Button
                       type="button"
                       size="icon-xs"

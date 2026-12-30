@@ -39,6 +39,14 @@ import {
   MENSAJE_SIN_FILTRO_PX_LISTAS,
 } from "@/lib/pxListasPreciosFiltros";
 
+import {
+  FLEX_H_FULL_MIN_H_0_COL_GAP_05_CLASS,
+  AREA_PAGE_SHELL_GRIS_CLASS,
+  FLEX_SHRINK_0_JUSTIFY_END_PT_2_CLASS,
+  BTN_W_FULL_JUSTIFY_START_CLASS,
+  CONTENEDOR_TABLA_FLEX_CLASS,
+} from "@/lib/ui-classes";
+
 const BASE_PATH = GP_ROUTES.analisisPrecios.cxYPxTienda.pxListas;
 
 function precioEdicionDifiereDefinitivo(celda: PrecioListaPxListasCelda): boolean {
@@ -395,7 +403,7 @@ export default function PxListasPreciosPageClient({
   }
 
   return (
-    <div className="area-page-shell bg-gris">
+    <div className={AREA_PAGE_SHELL_GRIS_CLASS}>
       <ClassicFilteredTableLayout
         title="Px Listas"
         actions={
@@ -405,7 +413,7 @@ export default function PxListasPreciosPageClient({
               loadingLabel="Exportando…"
               loading={exportando}
               icon={<FileSpreadsheet />}
-              className="w-full justify-start"
+              className={BTN_W_FULL_JUSTIFY_START_CLASS}
               onClick={() => void exportarExcel()}
             />
             {puedeEditar ? (
@@ -420,7 +428,7 @@ export default function PxListasPreciosPageClient({
                 loadingLabel="Guardando…"
                 loading={guardando}
                 icon={<Save />}
-                className="w-full justify-start"
+                className={BTN_W_FULL_JUSTIFY_START_CLASS}
                 disabled={!puedeGuardar}
                 onClick={() => void guardarCambios()}
               />
@@ -443,8 +451,8 @@ export default function PxListasPreciosPageClient({
           />
         }
       >
-        <div className="flex h-full min-h-0 flex-col gap-0.5">
-          <div className="contenedor-tabla-gestion flex-1 min-h-0">
+        <div className={FLEX_H_FULL_MIN_H_0_COL_GAP_05_CLASS}>
+          <div className={CONTENEDOR_TABLA_FLEX_CLASS}>
             <TablaPxListasPrecios
               items={itemsBd}
               listas={listas}
@@ -459,7 +467,7 @@ export default function PxListasPreciosPageClient({
             />
           </div>
           {totalPaginas > 1 ? (
-            <div className="flex shrink-0 justify-end pt-2">
+            <div className={FLEX_SHRINK_0_JUSTIFY_END_PT_2_CLASS}>
               <PaginacionTabla
                 basePath={BASE_PATH}
                 params={{ q, rubro, marca, subRubro, catMc, pxVinculado }}

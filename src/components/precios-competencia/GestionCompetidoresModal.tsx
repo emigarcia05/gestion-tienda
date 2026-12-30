@@ -16,6 +16,10 @@ import ConfiguracionCompetidorModal from "@/components/precios-competencia/Confi
 import {
   GESTIONAR_LIST_ROW_CLASS,
   LIST_ROW_ICON_BTN_CLASS,
+  FLEX_COL_GAP_4_CLASS,
+  GESTIONAR_LIST_UL_CLASS,
+  ML_AUTO_FLEX_SHRINK_0_ITEMS_CENTER_JUSTIFY_END_GAP_15_CLASS,
+  TEXT_SM_MUTED_CLASS,
 } from "@/lib/ui-classes";
 
 interface Props {
@@ -70,7 +74,7 @@ export default function GestionCompetidoresModal({ open, onOpenChange, onChanged
             </Button>
           }
         >
-          <div className="flex flex-col gap-4">
+          <div className={FLEX_COL_GAP_4_CLASS}>
             <GestionarListaBusquedaBar
               value={busqueda}
               onValueChange={setBusqueda}
@@ -83,17 +87,17 @@ export default function GestionCompetidoresModal({ open, onOpenChange, onChanged
 
             <div className="min-h-[12rem]">
               {loading ? (
-                <p className="text-sm text-muted-foreground">Cargando...</p>
+                <p className={TEXT_SM_MUTED_CLASS}>Cargando...</p>
               ) : lista.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
+                <p className={TEXT_SM_MUTED_CLASS}>
                   No hay competidores. Usá el botón + para agregar el primero.
                 </p>
               ) : listaFiltrada.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
+                <p className={TEXT_SM_MUTED_CLASS}>
                   Ningún competidor coincide con la búsqueda.
                 </p>
               ) : (
-                <ul className="flex flex-col gap-2 max-h-[50vh] overflow-y-auto pr-1">
+                <ul className={GESTIONAR_LIST_UL_CLASS}>
                   {listaFiltrada.map((row) => (
                     <li
                       key={row.id}
@@ -104,7 +108,7 @@ export default function GestionCompetidoresModal({ open, onOpenChange, onChanged
                           {row.nombre}
                         </p>
                       </div>
-                      <div className="ml-auto flex shrink-0 items-center justify-end gap-1.5">
+                      <div className={ML_AUTO_FLEX_SHRINK_0_ITEMS_CENTER_JUSTIFY_END_GAP_15_CLASS}>
                         <Button
                           type="button"
                           variant="ghost"

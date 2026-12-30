@@ -30,7 +30,19 @@ import {
 import { formatIsoYmdDdMmYyyyArgentina } from "@/lib/fechaArgentina";
 import { fmtCelda } from "@/lib/format";
 import { PAGE_SIZE } from "@/lib/pagination";
-import { CELDA_NUMERO_DERECHA_CLASS } from "@/lib/ui-classes";
+import {
+  CELDA_NUMERO_DERECHA_CLASS,
+  BTN_H10_PX4_GAP_2_CLASS,
+  CELDA_CENTRO_CLASS,
+  CELDA_CENTRO_TABULAR_CLASS,
+  CELDA_FONT_BOLD_UPPER_CLASS,
+  CELDA_TEXT_LEFT_CLASS,
+  CONTENEDOR_TABLA_FLEX_CLASS,
+  FLEX_H_FULL_MIN_H_0_COL_CLASS,
+  FLEX_ITEMS_CENTER_GAP_2_CLASS,
+  FLEX_SHRINK_0_JUSTIFY_END_PT_2_CLASS,
+  TABLA_GESTION_W_FULL_CLASS,
+} from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 import type { VistaCxMercVend } from "@/lib/validations/balCxMercaderia";
 import type { CxMercVendData } from "@/services/balCxMercaderia.service";
@@ -78,14 +90,14 @@ export default function FinBalCxMercVendPageClient({ data }: Props) {
       subtitle={`Cx Merc. Vend. · ${ETIQUETA_VISTA_CX_MERC_VEND[vista]}`}
       contentWidth="full"
       actions={
-        <div className="flex items-center gap-2">
+        <div className={FLEX_ITEMS_CENTER_GAP_2_CLASS}>
           {ORDEN_VISTAS.map((v) => {
             const Icono = ICONO_VISTA[v];
             return (
               <Button
                 key={v}
                 type="button"
-                className="h-10 gap-2 px-4"
+                className={BTN_H10_PX4_GAP_2_CLASS}
                 disabled={v === vista}
                 aria-current={v === vista ? "page" : undefined}
                 onClick={() => cambiarVista(v)}
@@ -118,7 +130,7 @@ export default function FinBalCxMercVendPageClient({ data }: Props) {
         />
       }
     >
-      <div className="flex h-full min-h-0 flex-col">
+      <div className={FLEX_H_FULL_MIN_H_0_COL_CLASS}>
         {data.resumen ? (
           <TablaResumenCxMercVend
             resumen={data.resumen}
@@ -127,8 +139,8 @@ export default function FinBalCxMercVendPageClient({ data }: Props) {
           />
         ) : (
           <>
-            <div className="contenedor-tabla-gestion min-h-0 flex-1">
-              <Table variant="compact" className="tabla-gestion-compacta w-full">
+            <div className={CONTENEDOR_TABLA_FLEX_CLASS}>
+              <Table variant="compact" className={TABLA_GESTION_W_FULL_CLASS}>
                 <colgroup>
                   <col className="w-[10%]" />
                   <col className="w-[10%]" />
@@ -153,13 +165,13 @@ export default function FinBalCxMercVendPageClient({ data }: Props) {
                   ) : (
                     filas.map((f) => (
                       <TableRow key={f.id}>
-                        <TableCell className="celda-datos text-center tabular-nums">
+                        <TableCell className={CELDA_CENTRO_TABULAR_CLASS}>
                           {formatIsoYmdDdMmYyyyArgentina(f.fechaIso)}
                         </TableCell>
-                        <TableCell className="celda-datos text-center tabular-nums">
+                        <TableCell className={CELDA_CENTRO_TABULAR_CLASS}>
                           {f.codItem}
                         </TableCell>
-                        <TableCell className="celda-datos text-left">
+                        <TableCell className={CELDA_TEXT_LEFT_CLASS}>
                           {fmtCelda(f.descripcion)}
                         </TableCell>
                         <TableCell
@@ -170,7 +182,7 @@ export default function FinBalCxMercVendPageClient({ data }: Props) {
                         >
                           {fmtCx(f.cx)}
                         </TableCell>
-                        <TableCell className="celda-datos text-center">
+                        <TableCell className={CELDA_CENTRO_CLASS}>
                           {f.sucursalNombre}
                         </TableCell>
                         <CeldaVerComprobante onVer={() => setComprobanteVerId(f.comprobanteVtaId)} />
@@ -181,7 +193,7 @@ export default function FinBalCxMercVendPageClient({ data }: Props) {
                 {data.total > 0 ? (
                   <TableFooter>
                     <TableRow className="hover:bg-transparent">
-                      <TableCell colSpan={3} className="celda-datos font-bold uppercase">
+                      <TableCell colSpan={3} className={CELDA_FONT_BOLD_UPPER_CLASS}>
                         TOTAL CX
                       </TableCell>
                       <TableCell className="celda-datos celda-numero text-right font-bold tabular-nums">
@@ -194,7 +206,7 @@ export default function FinBalCxMercVendPageClient({ data }: Props) {
               </Table>
             </div>
             {data.totalPaginas > 1 ? (
-              <div className="flex justify-end pt-2 shrink-0">
+              <div className={FLEX_SHRINK_0_JUSTIFY_END_PT_2_CLASS}>
                 <PaginacionTabla
                   basePath={BASE_PATH}
                   params={params}

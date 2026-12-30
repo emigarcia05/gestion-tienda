@@ -8,6 +8,11 @@ import {
 } from "@/lib/tintometricoFormatoCod";
 import { cn } from "@/lib/utils";
 
+import {
+  FLEX_MIN_W_0_COL_GAP_1_CLASS,
+  TEXT_XS_DESTRUCTIVE_CLASS,
+} from "@/lib/ui-classes";
+
 interface Props {
   /** Máscara de la marca (`prod_marcas.formato_cod_tintometrico`); `null` = código libre. */
   formatoCod: string | null;
@@ -44,7 +49,7 @@ const CodColorTintometricoInput = forwardRef<HTMLInputElement, Props>(function C
   }
 
   return (
-    <div className="flex min-w-0 flex-col gap-1">
+    <div className={FLEX_MIN_W_0_COL_GAP_1_CLASS}>
       <Input
         ref={inputRef}
         value={value}
@@ -65,7 +70,7 @@ const CodColorTintometricoInput = forwardRef<HTMLInputElement, Props>(function C
         autoComplete="off"
         spellCheck={false}
       />
-      {error ? <span className="text-xs text-destructive">{error}</span> : null}
+      {error ? <span className={TEXT_XS_DESTRUCTIVE_CLASS}>{error}</span> : null}
     </div>
   );
 });

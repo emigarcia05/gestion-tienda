@@ -36,14 +36,24 @@ import type {
   MarcaTintometricaCatalogo,
   ProveedorTintometrico,
 } from "@/services/tintometrico.service";
+import {
+  BTN_H10_W_FULL_CLASS,
+  CELDA_CENTRO_CLASS,
+  CELDA_MIN_W_0_TRUNCATE_CLASS,
+  CONTENEDOR_TABLA_NO_SCROLL_X_MIN_H_0_FLEX_1_CLASS,
+  FLEX_GAP_2_CLASS,
+  FLEX_MIN_H_0_FLEX_1_COL_GAP_2_CLASS,
+  FLEX_MIN_H_0_FLEX_1_COL_GAP_4_CLASS,
+  FLEX_MIN_W_0_COL_GAP_1_CLASS,
+  GRID_COLS_2_ITEMS_START_GAP_3_CLASS,
+  TABLA_GESTION_W_FULL_FIXED_CLASS,
+} from "@/lib/ui-classes";
 
 type Catalogo = {
   proveedores: ProveedorTintometrico[];
   marcas: MarcaTintometricaCatalogo[];
   bases: BaseTintometricaCatalogo[];
 };
-
-const CAMPO_CLASS = "flex min-w-0 flex-col gap-1";
 
 function descripcionConCodigo(base: string, codigo: string): string {
   return descripcionConCodColor(base, codigo).toUpperCase();
@@ -170,9 +180,9 @@ export default function AgregarTintometricoModal({
         size="lg"
         scrollBody={false}
         className="h-[85vh]"
-        bodyClassName="flex min-h-0 flex-1 flex-col gap-4"
+        bodyClassName={FLEX_MIN_H_0_FLEX_1_COL_GAP_4_CLASS}
         actions={
-          <div className="flex gap-2">
+          <div className={FLEX_GAP_2_CLASS}>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cancelar
             </Button>
@@ -182,10 +192,10 @@ export default function AgregarTintometricoModal({
           </div>
         }
       >
-        <div className={CAMPO_CLASS}>
+        <div className={FLEX_MIN_W_0_COL_GAP_1_CLASS}>
           <ModalMicroLabel>PROVEEDOR</ModalMicroLabel>
           <Select value={proveedorId} onValueChange={setProveedorId} disabled={cargando || !catalogo}>
-            <SelectTrigger className="h-10 w-full" aria-label="Proveedor">
+            <SelectTrigger className={BTN_H10_W_FULL_CLASS} aria-label="Proveedor">
               <SelectValue placeholder={cargando ? "Cargando..." : "PROVEEDOR"} />
             </SelectTrigger>
             <SelectContent position="popper" side="bottom" align="start">
@@ -198,8 +208,8 @@ export default function AgregarTintometricoModal({
           </Select>
         </div>
 
-        <div className="grid grid-cols-2 items-start gap-3">
-          <div className={CAMPO_CLASS}>
+        <div className={GRID_COLS_2_ITEMS_START_GAP_3_CLASS}>
+          <div className={FLEX_MIN_W_0_COL_GAP_1_CLASS}>
             <ModalMicroLabel>COD. COLOR (MARCA)</ModalMicroLabel>
             <Select
               value={idMarca}
@@ -213,7 +223,7 @@ export default function AgregarTintometricoModal({
               }}
               disabled={!catalogo}
             >
-              <SelectTrigger className="h-10 w-full" aria-label="Marca">
+              <SelectTrigger className={BTN_H10_W_FULL_CLASS} aria-label="Marca">
                 <SelectValue placeholder="MARCA" />
               </SelectTrigger>
               <SelectContent position="popper" side="bottom" align="start">
@@ -225,7 +235,7 @@ export default function AgregarTintometricoModal({
               </SelectContent>
             </Select>
           </div>
-          <div className={CAMPO_CLASS}>
+          <div className={FLEX_MIN_W_0_COL_GAP_1_CLASS}>
             <ModalMicroLabel>COD. COLOR</ModalMicroLabel>
             <CodColorTintometricoInput
               key={idMarca}
@@ -237,7 +247,7 @@ export default function AgregarTintometricoModal({
           </div>
         </div>
 
-        <div className="flex min-h-0 flex-1 flex-col gap-2">
+        <div className={FLEX_MIN_H_0_FLEX_1_COL_GAP_2_CLASS}>
           <FiltroBusquedaInput
             id="agregar-tintometrico-filtro-descripcion"
             placeholder="BUSCAR POR DESCRIPCIÓN..."
@@ -247,8 +257,8 @@ export default function AgregarTintometricoModal({
             inputRef={searchRef}
             disabled={!marca}
           />
-          <div className="contenedor-tabla-gestion no-scroll-x min-h-0 flex-1">
-            <Table variant="compact" scrollX={false} className="tabla-gestion-compacta w-full table-fixed">
+          <div className={CONTENEDOR_TABLA_NO_SCROLL_X_MIN_H_0_FLEX_1_CLASS}>
+            <Table variant="compact" scrollX={false} className={TABLA_GESTION_W_FULL_FIXED_CLASS}>
               <colgroup>
                 <col style={{ width: "82%" }} />
                 <col style={{ width: "18%" }} />
@@ -270,10 +280,10 @@ export default function AgregarTintometricoModal({
                 ) : (
                   basesFiltradas.map((b) => (
                     <TableRow key={b.codTienda}>
-                      <TableCell className="celda-datos min-w-0 truncate" title={b.descripcionTienda}>
+                      <TableCell className={CELDA_MIN_W_0_TRUNCATE_CLASS} title={b.descripcionTienda}>
                         {descripcionConCodigo(b.descripcionTienda, codigoValido ? codigoTrim : "")}
                       </TableCell>
-                      <TableCell className="celda-datos text-center">
+                      <TableCell className={CELDA_CENTRO_CLASS}>
                         <Input
                           inputMode="numeric"
                           value={cantPorCod[b.codTienda] ?? ""}

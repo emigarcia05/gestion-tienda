@@ -34,9 +34,19 @@ import { parsearCSVCrudo } from "@/lib/parsearImport";
 import { fmtCotizacionUsd } from "@/lib/format";
 import { etiquetaProveedorConPrefijo } from "@/lib/proveedorEtiqueta";
 import { cn } from "@/lib/utils";
-import { BADGE_SUCCESS_TINT_CLASS } from "@/lib/ui-classes";
+import {
+  BADGE_SUCCESS_TINT_CLASS,
+  MAX_W_FULL_MIN_W_0_CLASS,
+  SPACE_Y_3_PT_2_MIN_W_0_OVERFLOW_HIDDEN_CLASS,
+  TEXT_SM_FONT_MEDIUM_FOREGROUND_CLASS,
+  TEXT_SM_MUTED_CLASS,
+  TEXT_XS_MUTED_CLASS,
+  TABULAR_FOREGROUND_CLASS,
+  TABLE_W_FULL_FIXED_CLASS,
+  SPACE_Y_15_CLASS,
+  INPUT_FILTRO_W_FULL_CLASS,
+} from "@/lib/ui-classes";
 import ModalSiNoChoice from "@/components/shared/ModalSiNoChoice";
-import { SELECT_TRIGGER_FILTER_CLASS } from "@/components/FilterBar";
 
 const SELECT_NONE = "none";
 
@@ -200,7 +210,7 @@ export default function ImportarListaPreciosModal({ proveedores, cotizacionUsd }
       <AppModal
         size="xl"
         className="h-[min(52rem,85vh)]"
-        bodyClassName="max-w-full min-w-0"
+        bodyClassName={MAX_W_FULL_MIN_W_0_CLASS}
         title="Importar Lista De Precios"
         actions={
           <>
@@ -219,15 +229,15 @@ export default function ImportarListaPreciosModal({ proveedores, cotizacionUsd }
           </>
         }
       >
-        <div className="space-y-3 pt-2 min-w-0 overflow-hidden">
+        <div className={SPACE_Y_3_PT_2_MIN_W_0_OVERFLOW_HIDDEN_CLASS}>
             {/* Fila 0: Proveedor */}
-            <div className="space-y-1.5">
-              <label className="text-sm font-medium text-foreground">PROVEEDOR</label>
+            <div className={SPACE_Y_15_CLASS}>
+              <label className={TEXT_SM_FONT_MEDIUM_FOREGROUND_CLASS}>PROVEEDOR</label>
               <Select
                 value={proveedorId || SELECT_NONE}
                 onValueChange={(v) => setProveedorId(v === SELECT_NONE ? "" : v)}
               >
-                <SelectTrigger className={cn(SELECT_TRIGGER_FILTER_CLASS, "w-full")}>
+                <SelectTrigger className={INPUT_FILTRO_W_FULL_CLASS}>
                   <SelectValue placeholder="SELECCIONAR PROVEEDOR..." />
                 </SelectTrigger>
                 <SelectContent
@@ -280,7 +290,7 @@ export default function ImportarListaPreciosModal({ proveedores, cotizacionUsd }
                 onDragLeave={() => setIsDragging(false)}
                 onDrop={onDrop}
               >
-                <span className="text-sm text-muted-foreground">O arrastrá un archivo .csv aquí</span>
+                <span className={TEXT_SM_MUTED_CLASS}>O arrastrá un archivo .csv aquí</span>
               </div>
             ) : null}
             {proveedorId && fileName ? (
@@ -304,9 +314,9 @@ export default function ImportarListaPreciosModal({ proveedores, cotizacionUsd }
                   onChange={setPrecioEnDolares}
                 />
                 {precioEnDolares ? (
-                  <p className="text-xs text-muted-foreground">
+                  <p className={TEXT_XS_MUTED_CLASS}>
                     Se aplicará la cotización global vigente:{" "}
-                    <strong className="text-foreground tabular-nums">
+                    <strong className={TABULAR_FOREGROUND_CLASS}>
                       ${" "}
                       {fmtCotizacionUsd(cotizacionUsd)}
                     </strong>
@@ -329,7 +339,7 @@ export default function ImportarListaPreciosModal({ proveedores, cotizacionUsd }
             {proveedorId && fileName && colLabels.length > 0 && (
               <>
                 <div className="rounded-lg border border-border/50 overflow-hidden bg-card max-h-[220px] overflow-y-auto w-full min-w-0">
-                  <Table variant="compact" className="table-fixed w-full">
+                  <Table variant="compact" className={TABLE_W_FULL_FIXED_CLASS}>
                     <TableHeader>
                       <TableRow className="hover:bg-transparent">
                         <TableHead className="w-[45%]">PRIMERA FILA</TableHead>

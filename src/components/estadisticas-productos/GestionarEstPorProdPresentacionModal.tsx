@@ -38,9 +38,23 @@ import {
   GESTIONAR_LIST_ROW_CLASS,
   GESTIONAR_LIST_UL_CLASS,
   SELECT_SIDE_ICON_BTN_CLASS,
+  FLEX_COL_GAP_1_CLASS,
+  FLEX_COL_GAP_3_CLASS,
+  FLEX_COL_GAP_4_CLASS,
+  FLEX_ITEMS_CENTER_GAP_2_CLASS,
+  FONT_SEMIBOLD_FOREGROUND_CLASS,
+  INPUT_FILTRO_W_FULL_CLASS,
+  MIN_H_12REM_CLASS,
+  MIN_W_0_FLEX_1_CLASS,
+  MIN_W_0_FLEX_1_TEXT_LEFT_CLASS,
+  MODAL_FOOTER_ACTIONS_CLASS,
+  MODAL_MAX_W_XL_CLASS,
+  SELECT_CONTENT_FILTRO_MAX_H_60_CLASS,
+  TEXT_SM_MUTED_CLASS,
+  TEXT_XS_MUTED_CLASS,
+  TRUNCATE_FONT_MEDIUM_FOREGROUND_CLASS,
 } from "@/lib/ui-classes";
-
-const SELECT_TRIGGER_CLASS = "input-filtro-unificado w-full";
+import { cn } from "@/lib/utils";
 
 const INPUT_READONLY_CLASS = "bg-muted/40 cursor-default";
 
@@ -347,7 +361,7 @@ export default function GestionarEstPorProdPresentacionModal({
         <AppModal
           title="Gestion Presentacion"
           size="lg"
-          className="max-w-xl"
+          className={MODAL_MAX_W_XL_CLASS}
           scrollBody
           hideBodyScrollbars
           actions={
@@ -361,9 +375,9 @@ export default function GestionarEstPorProdPresentacionModal({
             </Button>
           }
         >
-          <div className="flex flex-col gap-4">
+          <div className={FLEX_COL_GAP_4_CLASS}>
             {sinUnidades ? (
-              <p className="text-xs text-muted-foreground">
+              <p className={TEXT_XS_MUTED_CLASS}>
                 Primero creá al menos una unidad en «Gestion Unidades» para poder agregar
                 presentaciones.
               </p>
@@ -379,17 +393,17 @@ export default function GestionarEstPorProdPresentacionModal({
               onAgregar={abrirCrear}
             />
 
-            <div className="min-h-[12rem]">
+            <div className={MIN_H_12REM_CLASS}>
               {loading ? (
-                <p className="text-sm text-muted-foreground">Cargando...</p>
+                <p className={TEXT_SM_MUTED_CLASS}>Cargando...</p>
               ) : items.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
+                <p className={TEXT_SM_MUTED_CLASS}>
                   {sinUnidades
                     ? "No hay presentaciones. Creá unidades primero y luego usá el botón +."
                     : "No hay presentaciones. Usá el botón + para agregar la primera."}
                 </p>
               ) : listaFiltrada.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
+                <p className={TEXT_SM_MUTED_CLASS}>
                   Ninguna presentación coincide con la búsqueda.
                 </p>
               ) : (
@@ -399,10 +413,10 @@ export default function GestionarEstPorProdPresentacionModal({
                       key={item.id}
                       className={GESTIONAR_LIST_ROW_CLASS}
                     >
-                      <div className="min-w-0 flex-1 text-left">
-                        <p className="truncate font-medium text-foreground">{item.texto}</p>
+                      <div className={MIN_W_0_FLEX_1_TEXT_LEFT_CLASS}>
+                        <p className={TRUNCATE_FONT_MEDIUM_FOREGROUND_CLASS}>{item.texto}</p>
                         {item.conversionAUnidad ? (
-                          <p className="text-xs text-muted-foreground">
+                          <p className={TEXT_XS_MUTED_CLASS}>
                             {`= ${etiquetaPresentacionConversion(item)}`}
                           </p>
                         ) : null}
@@ -442,7 +456,7 @@ export default function GestionarEstPorProdPresentacionModal({
           scrollBody
           hideBodyScrollbars
           actions={
-            <div className="flex w-full justify-end gap-2">
+            <div className={MODAL_FOOTER_ACTIONS_CLASS}>
               <Button
                 type="button"
                 variant="outline"
@@ -465,8 +479,8 @@ export default function GestionarEstPorProdPresentacionModal({
             </div>
           }
         >
-          <div className="flex flex-col gap-4">
-            <section className="flex flex-col gap-3" aria-labelledby="presentacion-form-seccion">
+          <div className={FLEX_COL_GAP_4_CLASS}>
+            <section className={FLEX_COL_GAP_3_CLASS} aria-labelledby="presentacion-form-seccion">
               <ModalMicroLabel
                 id="presentacion-form-seccion"
                 align="center"
@@ -474,23 +488,23 @@ export default function GestionarEstPorProdPresentacionModal({
               >
                 Presentacion
               </ModalMicroLabel>
-              <div className="flex flex-col gap-1">
+              <div className={FLEX_COL_GAP_1_CLASS}>
                 <ModalMicroLabel>Unidad medida</ModalMicroLabel>
-                <div className="flex items-center gap-2">
-                  <div className="min-w-0 flex-1">
+                <div className={FLEX_ITEMS_CENTER_GAP_2_CLASS}>
+                  <div className={MIN_W_0_FLEX_1_CLASS}>
                     <Select
                       value={formUnidadMedidaId ?? ""}
                       onValueChange={onChangeUnidadMedida}
                       disabled={pending}
                     >
-                      <SelectTrigger className={SELECT_TRIGGER_CLASS} aria-label="Unidad medida">
+                      <SelectTrigger className={INPUT_FILTRO_W_FULL_CLASS} aria-label="Unidad medida">
                         <SelectValue placeholder="SELECCIONAR UNIDAD" />
                       </SelectTrigger>
                       <SelectContent
                         position="popper"
                         side="bottom"
                         align="start"
-                        className="select-content-filtro max-h-60"
+                        className={SELECT_CONTENT_FILTRO_MAX_H_60_CLASS}
                       >
                         {unidades.map((u) => (
                           <SelectItem key={u.id} value={u.id}>
@@ -516,7 +530,7 @@ export default function GestionarEstPorProdPresentacionModal({
                   ) : null}
                 </div>
               </div>
-              <div className="flex flex-col gap-1">
+              <div className={FLEX_COL_GAP_1_CLASS}>
                 <ModalMicroLabel>Presentacion numerica</ModalMicroLabel>
                 <Input
                   value={formPresentacionNumerica}
@@ -527,7 +541,7 @@ export default function GestionarEstPorProdPresentacionModal({
                   autoFocus
                 />
               </div>
-              <div className="flex flex-col gap-1">
+              <div className={FLEX_COL_GAP_1_CLASS}>
                 <ModalMicroLabel>Unidad completa</ModalMicroLabel>
                 <Input
                   value={unidadCompletaPreview}
@@ -541,7 +555,7 @@ export default function GestionarEstPorProdPresentacionModal({
             </section>
 
             <section
-              className="flex flex-col gap-3 border-t border-border pt-4"
+              className={cn(FLEX_COL_GAP_3_CLASS, "border-t border-border pt-4")}
               aria-labelledby="conversion-form-seccion"
             >
               <ModalMicroLabel
@@ -551,7 +565,7 @@ export default function GestionarEstPorProdPresentacionModal({
               >
                 Conversion
               </ModalMicroLabel>
-              <div className="flex flex-col gap-1">
+              <div className={FLEX_COL_GAP_1_CLASS}>
                 <ModalMicroLabel>Convertir a un.</ModalMicroLabel>
                 <Select
                   value={formConversionAUnidadId || SIN_CONVERSION}
@@ -559,7 +573,7 @@ export default function GestionarEstPorProdPresentacionModal({
                   disabled={pending || !formUnidadMedidaId}
                 >
                   <SelectTrigger
-                    className={SELECT_TRIGGER_CLASS}
+                    className={INPUT_FILTRO_W_FULL_CLASS}
                     aria-label="Convertir a un."
                   >
                     <SelectValue placeholder="SIN CONVERSIÓN" />
@@ -568,7 +582,7 @@ export default function GestionarEstPorProdPresentacionModal({
                     position="popper"
                     side="bottom"
                     align="start"
-                    className="select-content-filtro max-h-60"
+                    className={SELECT_CONTENT_FILTRO_MAX_H_60_CLASS}
                   >
                     <SelectItem value={SIN_CONVERSION}>SIN CONVERSION</SelectItem>
                     {unidadesConversion.map((u) => (
@@ -579,7 +593,7 @@ export default function GestionarEstPorProdPresentacionModal({
                   </SelectContent>
                 </Select>
               </div>
-              <div className="flex flex-col gap-1">
+              <div className={FLEX_COL_GAP_1_CLASS}>
                 <ModalMicroLabel>Convertir a presentacion.</ModalMicroLabel>
                 <Input
                   value={formConversionAUnidadPresentacion}
@@ -595,7 +609,7 @@ export default function GestionarEstPorProdPresentacionModal({
                   }}
                 />
               </div>
-              <div className="flex flex-col gap-1">
+              <div className={FLEX_COL_GAP_1_CLASS}>
                 <ModalMicroLabel>Unidad convertida completa</ModalMicroLabel>
                 <Input
                   value={unidadConvertidaCompletaPreview}
@@ -619,7 +633,7 @@ export default function GestionarEstPorProdPresentacionModal({
           title="Eliminar Presentacion"
           size="sm"
           actions={
-            <div className="flex w-full justify-end gap-2">
+            <div className={MODAL_FOOTER_ACTIONS_CLASS}>
               <Button
                 type="button"
                 variant="outline"
@@ -639,9 +653,9 @@ export default function GestionarEstPorProdPresentacionModal({
             </div>
           }
         >
-          <p className="text-sm text-muted-foreground">
+          <p className={TEXT_SM_MUTED_CLASS}>
             ¿Eliminar la presentación{" "}
-            <span className="font-semibold text-foreground">{borrarTarget?.texto}</span>
+            <span className={FONT_SEMIBOLD_FOREGROUND_CLASS}>{borrarTarget?.texto}</span>
             {borrarTarget?.conversionAUnidad
               ? ` (= ${etiquetaPresentacionConversion(borrarTarget)})`
               : ""}

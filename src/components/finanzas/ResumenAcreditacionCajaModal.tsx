@@ -6,7 +6,6 @@ import { listarPendientesAcreditacionCajaAction } from "@/actions/tesoreriaMovim
 import {
   FILTER_SELECT_WRAPPER_CLASS,
   FiltroIndividualContainer,
-  SELECT_TRIGGER_FILTER_CLASS,
 } from "@/components/FilterBar";
 import type { TesoreriaCajaFila } from "@/components/finanzas/TablaTesoreriaCajas";
 import AppModal from "@/components/shared/AppModal";
@@ -31,7 +30,14 @@ import {
 } from "@/components/ui/table";
 import { formatIsoYmdDdMmYyyyArgentina } from "@/lib/fechaArgentina";
 import { fmtCelda, fmtPrecio } from "@/lib/format";
-import { TD_DATOS_DERECHA_CLASS } from "@/lib/ui-classes";
+import {
+  CELDA_DERECHA_FONT_BOLD_TABULAR_CLASS,
+  CELDA_FONT_BOLD_CLASS,
+  FLEX_COL_GAP_4_CLASS,
+  INPUT_FILTRO_W_FULL_CLASS,
+  MODAL_MAX_W_MIN_72REM_CLASS,
+  TD_DATOS_DERECHA_CLASS,
+} from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 import type { ResumenPendientesAcreditacionCaja } from "@/services/tesoreriaMovimientos.service";
 
@@ -108,14 +114,14 @@ export default function ResumenAcreditacionCajaModal({ open, onOpenChange, caja 
         <AppModal
           title="MONTO A ACREDITAR"
           size="lg"
-          className="max-w-[min(72rem,calc(100%-2rem))]"
+          className={MODAL_MAX_W_MIN_72REM_CLASS}
           actions={
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cerrar
             </Button>
           }
         >
-          <div className="flex flex-col gap-4">
+          <div className={FLEX_COL_GAP_4_CLASS}>
             <FiltroIndividualContainer
               className={cn(FILTER_SELECT_WRAPPER_CLASS, "w-[20rem]")}
               activo={Boolean(filtroFormaPago)}
@@ -127,7 +133,7 @@ export default function ResumenAcreditacionCajaModal({ open, onOpenChange, caja 
                 disabled={formasPago.length === 0}
               >
                 <SelectTrigger
-                  className={cn(SELECT_TRIGGER_FILTER_CLASS, "w-full")}
+                  className={INPUT_FILTRO_W_FULL_CLASS}
                   aria-label="Forma de pago"
                 >
                   <SelectValue placeholder="FORMA DE PAGO" />
@@ -180,10 +186,10 @@ export default function ResumenAcreditacionCajaModal({ open, onOpenChange, caja 
                 {filasFiltradas.length > 0 ? (
                   <TableFooter>
                     <TableRow>
-                      <TableCell colSpan={3} className="celda-datos font-bold">
+                      <TableCell colSpan={3} className={CELDA_FONT_BOLD_CLASS}>
                         TOTAL
                       </TableCell>
-                      <TableCell className="celda-datos text-right font-bold tabular-nums">
+                      <TableCell className={CELDA_DERECHA_FONT_BOLD_TABULAR_CLASS}>
                         ${fmtPrecio(totalFiltrado)}
                       </TableCell>
                     </TableRow>

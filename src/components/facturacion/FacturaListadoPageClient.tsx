@@ -90,6 +90,15 @@ import {
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  CONTENEDOR_TABLA_PIE_FIJO_FLEX_CLASS,
+  FILTROS_CONTENEDOR_TIENDA_CARD_CLASS,
+  FLEX_ITEMS_CENTER_GAP_3_CLASS,
+  FLEX_NOWRAP_JUSTIFY_CENTER_CLASS,
+  MODAL_FOOTER_ACTIONS_CLASS,
+  TABLA_BLOQUE_SECUNDARIO_HEAD_CENTER_CLASS,
+  TABLA_GESTION_FIXED_CENTER_CLASS,
+  TEXT_CENTER_WRAP_CLASS,
+  TEXT_SM_FOREGROUND_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 import { hrefFacturaCrear } from "@/lib/facturacionRoutes";
@@ -117,8 +126,6 @@ const PERIODO_HOY = "hoy";
 const PERIODO_RANGO = "rango";
 /** Ancho fijo de PROYECTO. El hueco se reserva aunque no se muestre. */
 const FILTRO_CLIENTE_PROYECTO_ANCHO_CLASS = "w-[20rem] shrink-0 flex-none";
-/** Texto de celda alineado al `th` (`.table-head-inner` centra en 100% del ancho). */
-const CELDA_TEXTO_CLASS = "text-center whitespace-normal";
 
 type ColumnaOrdenListado = "fecha" | "total";
 type SentidoOrdenListado = "asc" | "desc";
@@ -582,7 +589,7 @@ export default function FacturaListadoPageClient({
         />
       }
       filters={
-        <FilterBar className="filtros-contenedor-tienda bg-card">
+        <FilterBar className={FILTROS_CONTENEDOR_TIENDA_CARD_CLASS}>
             <FilaFiltrosDesplegables columnas={esFacturas ? 6 : 4}>
               <FiltroIndividualContainer
                 activo={periodo !== PERIODO_HOY}
@@ -752,7 +759,7 @@ export default function FacturaListadoPageClient({
                 </FiltroIndividualContainer>
               ) : null}
             </FilaFiltrosDesplegables>
-          <div className="flex items-center gap-3">
+          <div className={FLEX_ITEMS_CENTER_GAP_3_CLASS}>
               {esFacturas ? (
                 <>
                   <FilterRowSearch className="flex-1">
@@ -824,11 +831,11 @@ export default function FacturaListadoPageClient({
         </FilterBar>
       }
     >
-      <div className="contenedor-tabla-gestion contenedor-tabla-gestion--pie-fijo min-h-0 flex-1">
+      <div className={CONTENEDOR_TABLA_PIE_FIJO_FLEX_CLASS}>
         <div className="contenedor-tabla-gestion--pie-fijo-scroll">
         <Table
           variant="compact"
-          className="tabla-gestion-compacta w-full table-fixed text-center"
+          className={TABLA_GESTION_FIXED_CENTER_CLASS}
         >
           <colgroup>
             {esFacturas ? LISTADO_FACTURAS_COLGROUP : LISTADO_PRESUPUESTOS_COLGROUP}
@@ -878,7 +885,7 @@ export default function FacturaListadoPageClient({
               <TableHead className="text-center">SUCURSAL</TableHead>
               <TableHead className="text-center">PERSONAL</TableHead>
               <TableHead
-                className="tabla-bloque-secundario-head-divider text-center"
+                className={TABLA_BLOQUE_SECUNDARIO_HEAD_CENTER_CLASS}
                 aria-sort={
                   !esFacturas
                     ? undefined
@@ -922,7 +929,7 @@ export default function FacturaListadoPageClient({
                   DÍAS VENC.
                 </TableHead>
               ) : null}
-              <TableHead className="tabla-bloque-secundario-head-divider text-center">
+              <TableHead className={TABLA_BLOQUE_SECUNDARIO_HEAD_CENTER_CLASS}>
                 ACCIONES
               </TableHead>
             </TableRow>
@@ -940,7 +947,7 @@ export default function FacturaListadoPageClient({
             ) : (
               itemsFiltrados.map((item) => (
                 <TableRow key={item.id}>
-                  <TableCell className={cn(CELDA_TEXTO_CLASS, "tabular-nums")}>
+                  <TableCell className={cn(TEXT_CENTER_WRAP_CLASS, "tabular-nums")}>
                     <span className={CELDA_PILA_FECHA_CLASS}>
                       <span>{formatIsoYmdDdMmYyyyArgentina(item.fechaIso)}</span>
                       <span>
@@ -949,29 +956,29 @@ export default function FacturaListadoPageClient({
                     </span>
                   </TableCell>
                   {esFacturas ? (
-                    <TableCell className={cn(CELDA_TEXTO_CLASS, "uppercase")}>
+                    <TableCell className={cn(TEXT_CENTER_WRAP_CLASS, "uppercase")}>
                       {etiquetaTipoListaComprobantes(item.tipo)}
                     </TableCell>
                   ) : null}
-                  <TableCell className={cn(CELDA_TEXTO_CLASS, "uppercase")}>
+                  <TableCell className={cn(TEXT_CENTER_WRAP_CLASS, "uppercase")}>
                     {item.cliente}
                   </TableCell>
                   <TableCell
-                    className={cn(CELDA_TEXTO_CLASS, "tabular-nums")}
+                    className={cn(TEXT_CENTER_WRAP_CLASS, "tabular-nums")}
                     title={item.nroComprobante || undefined}
                   >
                     {fmtCelda(ultimosDigitosNroComprobante(item.nroComprobante, 5))}
                   </TableCell>
-                  <TableCell className={cn(CELDA_TEXTO_CLASS, "uppercase")}>
+                  <TableCell className={cn(TEXT_CENTER_WRAP_CLASS, "uppercase")}>
                     {fmtCelda(item.sucursalNombres.join(" · "))}
                   </TableCell>
-                  <TableCell className={cn(CELDA_TEXTO_CLASS, "uppercase")}>
+                  <TableCell className={cn(TEXT_CENTER_WRAP_CLASS, "uppercase")}>
                     {fmtCelda(item.usuarioNombre)}
                   </TableCell>
                   <TableCell
                     className={cn(
                       "celda-datos tabular-nums tabla-bloque-secundario-cell-divider",
-                      CELDA_TEXTO_CLASS
+                      TEXT_CENTER_WRAP_CLASS
                     )}
                   >
                     ${fmtPrecio(item.impTotal)}
@@ -980,7 +987,7 @@ export default function FacturaListadoPageClient({
                     <TableCell
                       className={cn(
                         "celda-datos tabular-nums tabla-bloque-secundario-cell",
-                        CELDA_TEXTO_CLASS
+                        TEXT_CENTER_WRAP_CLASS
                       )}
                     >
                       {item.saldoPendiente != null
@@ -992,7 +999,7 @@ export default function FacturaListadoPageClient({
                     <TableCell
                       className={cn(
                         "celda-datos tabular-nums tabla-bloque-secundario-cell",
-                        CELDA_TEXTO_CLASS,
+                        TEXT_CENTER_WRAP_CLASS,
                         item.diasVencido != null && "text-destructive"
                       )}
                     >
@@ -1004,13 +1011,13 @@ export default function FacturaListadoPageClient({
                   <TableCell
                     className={cn(
                       "tabla-bloque-secundario-cell-divider",
-                      CELDA_TEXTO_CLASS
+                      TEXT_CENTER_WRAP_CLASS
                     )}
                   >
                     <div
                       className={cn(
                         TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
-                        "flex-nowrap justify-center"
+                        FLEX_NOWRAP_JUSTIFY_CENTER_CLASS
                       )}
                     >
                       <Button
@@ -1263,7 +1270,7 @@ export default function FacturaListadoPageClient({
           }
           size="sm"
           actions={
-            <div className="flex w-full justify-end gap-2">
+            <div className={MODAL_FOOTER_ACTIONS_CLASS}>
               <Button
                 type="button"
                 variant="outline"
@@ -1291,7 +1298,7 @@ export default function FacturaListadoPageClient({
             </div>
           }
         >
-          <p className="text-sm text-foreground">
+          <p className={TEXT_SM_FOREGROUND_CLASS}>
             {modalAccion.open && modalAccion.kind === "convertir"
               ? busyId != null
                 ? "Consultando ARCA para obtener el CAE. Puede tardar hasta un minuto."

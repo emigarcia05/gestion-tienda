@@ -13,6 +13,14 @@ import { cn } from "@/lib/utils";
 import type { EstVtasBarraProducto } from "@/lib/estVtasTypes";
 import { textoValorEstadistica } from "@/lib/estVtasGrafico";
 import { fmtPctParticipacion } from "@/lib/format";
+import {
+  EST_VTAS_CARD_CLASS,
+  EST_VTAS_GRAFICO_HEADER_CLASS,
+  EST_VTAS_HEADER_TITULO_COL_CLASS,
+  EST_VTAS_VACIO_MSG_CLASS,
+  EST_VTAS_VACIO_PLOT_CLASS,
+  FLEX_JUSTIFY_START_CLASS,
+} from "@/lib/ui-classes";
 
 interface Props {
   filas: EstVtasBarraProducto[];
@@ -63,7 +71,7 @@ export default function EstVtasGraficoTopProductos({
   return (
     <section
       className={cn(
-        "flex min-h-0 min-w-0 flex-col gap-2 rounded-lg border border-border bg-card p-4 shadow-sm",
+        EST_VTAS_CARD_CLASS,
         className
       )}
       aria-label={
@@ -74,9 +82,9 @@ export default function EstVtasGraficoTopProductos({
             : "Top 10 productos por unidades vendidas"
       }
     >
-      <header className="grid w-full shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-y-0.5">
-        <div className="flex justify-start">{accionTitulo}</div>
-        <div className="flex min-w-0 flex-col items-center gap-0.5">
+      <header className={EST_VTAS_GRAFICO_HEADER_CLASS}>
+        <div className={FLEX_JUSTIFY_START_CLASS}>{accionTitulo}</div>
+        <div className={EST_VTAS_HEADER_TITULO_COL_CLASS}>
           <h2 className="est-vtas-titulo-pildora">Top 10 Productos</h2>
         </div>
         <span aria-hidden />
@@ -84,8 +92,8 @@ export default function EstVtasGraficoTopProductos({
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         {vacio ? (
-          <div className="flex min-h-[14rem] flex-1 items-center justify-center border-l border-b border-border">
-            <p className="max-w-[16rem] px-2 text-center text-xs text-muted-foreground">
+          <div className={EST_VTAS_VACIO_PLOT_CLASS}>
+            <p className={EST_VTAS_VACIO_MSG_CLASS}>
               {vacioPorDependencia
                 ? vacioPorDependencia
                 : sinVentasCargadas

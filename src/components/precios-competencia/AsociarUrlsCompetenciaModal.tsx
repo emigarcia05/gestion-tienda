@@ -20,7 +20,23 @@ import { toast } from "sonner";
 import {
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  BTN_H7_W7_MIN_P0_IMPORTANT_CLASS,
+  FLEX_COL_GAP_2_CLASS,
+  FLEX_COL_GAP_3_CLASS,
+  FLEX_COL_GAP_4_CLASS,
+  FLEX_ITEMS_CENTER_GAP_1_CLASS,
+  FLEX_ITEMS_CENTER_GAP_2_CLASS,
+  GRID_GAP_3_CLASS,
+  RELATIVE_MIN_W_0_FLEX_1_CLASS,
+  SEARCH_ICON_ABS_LEFT_3_CLASS,
+  TEXT_CENTER_SM_FONT_SEMIBOLD_FOREGROUND_CLASS,
+  TEXT_SM_FOREGROUND_CLASS,
+  TEXT_SM_MUTED_CLASS,
+  TEXT_XS_MUTED_CLASS,
+  W_FULL_MIN_W_0_CLASS,
+  W_FULL_PL_9_CLASS,
 } from "@/lib/ui-classes";
+
 import { cn } from "@/lib/utils";
 import { ESTADO_RELEVAMIENTO_COMPETENCIA } from "@/lib/competenciaRelevamiento";
 import {
@@ -37,7 +53,7 @@ const ASOCIAR_URLS_MODAL_MAX_WIDTH = "max-w-[54rem]";
 /** Botón compacto #0072BB en grilla del modal (7×7 rem). */
 const MODAL_ROW_ACTION_BTN_CLASS = cn(
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
-  "!h-7 !w-7 min-h-7 min-w-7 shrink-0 !p-0"
+  BTN_H7_W7_MIN_P0_IMPORTANT_CLASS
 );
 
 interface Props {
@@ -338,17 +354,17 @@ export default function AsociarUrlsCompetenciaModal({
             )
           }
         >
-          <div className="flex flex-col gap-4">
-            <p className="text-sm text-foreground">
+          <div className={FLEX_COL_GAP_4_CLASS}>
+            <p className={TEXT_SM_FOREGROUND_CLASS}>
               <span className="font-semibold">{codTienda}</span>
               {descripcion ? ` — ${descripcion}` : null}
             </p>
 
             {competencias.length > 0 && (puedeEditar || filas.length > 0) ? (
-              <div className="flex items-center gap-2">
-                <div className="relative min-w-0 flex-1">
+              <div className={FLEX_ITEMS_CENTER_GAP_2_CLASS}>
+                <div className={RELATIVE_MIN_W_0_FLEX_1_CLASS}>
                   <Search
-                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary"
+                    className={SEARCH_ICON_ABS_LEFT_3_CLASS}
                     aria-hidden
                   />
                   <Input
@@ -356,7 +372,7 @@ export default function AsociarUrlsCompetenciaModal({
                     onChange={(e) => setBusquedaFiltro(e.target.value)}
                     placeholder="BUSCAR PROVEEDOR..."
                     disabled={saving || filas.length === 0}
-                    className={cn("w-full pl-9", INPUT_FILTER_CLASS)}
+                    className={cn(W_FULL_PL_9_CLASS, INPUT_FILTER_CLASS)}
                     aria-label="Filtrar proveedores con URL cargada"
                   />
                 </div>
@@ -378,25 +394,25 @@ export default function AsociarUrlsCompetenciaModal({
             ) : null}
 
             {competencias.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No hay competidores registrados.</p>
+              <p className={TEXT_SM_MUTED_CLASS}>No hay competidores registrados.</p>
             ) : filas.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
+              <p className={TEXT_SM_MUTED_CLASS}>
                 No hay URLs asociadas para este producto. Usá el botón + para agregar un
                 proveedor.
               </p>
             ) : filasFiltradas.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
+              <p className={TEXT_SM_MUTED_CLASS}>
                 Ningún proveedor coincide con la búsqueda.
               </p>
             ) : (
-              <div className="flex flex-col gap-2">
+              <div className={FLEX_COL_GAP_2_CLASS}>
                 <div className={gridRowClass}>
                   <span className="sr-only">Relevar y quitar</span>
                   <ModalMicroLabel align="center">Proveedor</ModalMicroLabel>
                   <ModalMicroLabel align="left">Ficha de Producto</ModalMicroLabel>
                   <ModalMicroLabel align="left">URL</ModalMicroLabel>
                 </div>
-                <ul className="flex flex-col gap-3">
+                <ul className={FLEX_COL_GAP_3_CLASS}>
                   {filasFiltradas.map((f) => {
                     const index = filas.findIndex(
                       (row) => row.competenciaId === f.competenciaId
@@ -409,7 +425,7 @@ export default function AsociarUrlsCompetenciaModal({
                       >
                         <div className={gridRowClass}>
                           {puedeEditar ? (
-                            <div className="flex items-center gap-1">
+                            <div className={FLEX_ITEMS_CENTER_GAP_1_CLASS}>
                               <Button
                                 type="button"
                                 variant="ghost"
@@ -452,7 +468,7 @@ export default function AsociarUrlsCompetenciaModal({
                           ) : (
                             <span />
                           )}
-                          <span className="text-center text-sm font-semibold text-foreground">
+                          <span className={TEXT_CENTER_SM_FONT_SEMIBOLD_FOREGROUND_CLASS}>
                             {f.nombre}
                           </span>
                           {urlBloqueada ? (
@@ -474,7 +490,7 @@ export default function AsociarUrlsCompetenciaModal({
                                   }
                                 >
                                   <SelectTrigger
-                                    className={cn(SELECT_TRIGGER_FILTER_CLASS, "w-full min-w-0")}
+                                    className={cn(SELECT_TRIGGER_FILTER_CLASS, W_FULL_MIN_W_0_CLASS)}
                                     aria-label={`Ficha de producto — ${f.nombre}`}
                                   >
                                     <SelectValue />
@@ -493,7 +509,7 @@ export default function AsociarUrlsCompetenciaModal({
                                   </SelectContent>
                                 </Select>
                               ) : (
-                                <span className="text-xs text-muted-foreground">
+                                <span className={TEXT_XS_MUTED_CLASS}>
                                   Sin reglas configuradas
                                 </span>
                               )}
@@ -540,7 +556,7 @@ export default function AsociarUrlsCompetenciaModal({
                           )}
                         </div>
                         {!urlBloqueada ? (
-                          <div className={cn("grid gap-3", gridCols)}>
+                          <div className={cn(GRID_GAP_3_CLASS, gridCols)}>
                             <span />
                             <div className="col-span-3">
                               <RelevamientoUltimoMensaje

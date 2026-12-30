@@ -9,6 +9,7 @@ import {
 } from "@/services/globalPtoVtas.service";
 import { listarTesoreriaTitulares } from "@/services/tesoreriaTitulares.service";
 import PtosVtasPageClient from "@/components/vtas-cobros/PtosVtasPageClient";
+import { AREA_PAGE_SHELL_GRIS_CLASS } from "@/lib/ui-classes";
 
 export const dynamic = "force-dynamic";
 
@@ -26,7 +27,7 @@ export default async function VtasCobrosPtosVentaPage() {
   ]);
 
   return (
-    <div className="area-page-shell bg-gris">
+    <div className={AREA_PAGE_SHELL_GRIS_CLASS}>
       <PtosVtasPageClient
         ptoVtas={ptoVtas}
         sucursales={sucursales}

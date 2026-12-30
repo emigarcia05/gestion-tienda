@@ -15,7 +15,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { SELECT_TRIGGER_FILTER_CLASS } from "@/components/FilterBar";
 import { crearContrasenaUsuarioAction, ingresarUsuarioAction } from "@/actions/sesion";
 import { getMainAppAreaById } from "@/lib/main-app-areas";
 import { type SucursalPreferida } from "@/lib/sucursalPreferida";
@@ -24,6 +23,11 @@ import { guardarUsuarioSesion, type UsuarioSesion } from "@/lib/usuarioSesion";
 import { cn } from "@/lib/utils";
 import { CONTRASENA_MIN } from "@/lib/validations/ingreso";
 import type { UsuarioIngresoItem } from "@/services/ingreso.service";
+import {
+  INPUT_FILTRO_W_FULL_CLASS,
+  TEXT_SM_DESTRUCTIVE_CLASS,
+  TEXT_SM_MUTED_CLASS,
+} from "@/lib/ui-classes";
 
 interface Props {
   usuarios: UsuarioIngresoItem[];
@@ -178,9 +182,9 @@ export default function IngresarPageClient({ usuarios, errorCarga }: Props) {
         onSubmit={handleSubmit}
         aria-label="Ingreso"
       >
-        {errorCarga ? <p className="text-sm text-destructive">{errorCarga}</p> : null}
+        {errorCarga ? <p className={TEXT_SM_DESTRUCTIVE_CLASS}>{errorCarga}</p> : null}
         {!errorCarga && sucursales.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
+          <p className={TEXT_SM_MUTED_CLASS}>
             No hay usuarios configurados. Cargá sucursal y módulos en Usuarios.
           </p>
         ) : null}
@@ -194,7 +198,7 @@ export default function IngresarPageClient({ usuarios, errorCarga }: Props) {
           >
             <SelectTrigger
               id="ingreso-sucursal"
-              className={cn(SELECT_TRIGGER_FILTER_CLASS, "w-full")}
+              className={INPUT_FILTRO_W_FULL_CLASS}
             >
               <SelectValue placeholder="SUCURSAL" />
             </SelectTrigger>
@@ -222,7 +226,7 @@ export default function IngresarPageClient({ usuarios, errorCarga }: Props) {
           >
             <SelectTrigger
               id="ingreso-usuario"
-              className={cn(SELECT_TRIGGER_FILTER_CLASS, "w-full")}
+              className={INPUT_FILTRO_W_FULL_CLASS}
             >
               <SelectValue placeholder="USUARIO" />
             </SelectTrigger>
@@ -242,7 +246,7 @@ export default function IngresarPageClient({ usuarios, errorCarga }: Props) {
         </div>
 
         {creando ? (
-          <p className="text-sm text-muted-foreground">
+          <p className={TEXT_SM_MUTED_CLASS}>
             Primer ingreso: mínimo {CONTRASENA_MIN} caracteres.
           </p>
         ) : null}
@@ -272,7 +276,7 @@ export default function IngresarPageClient({ usuarios, errorCarga }: Props) {
             autoComplete="new-password"
           />
         ) : null}
-        {error ? <p className="text-sm text-destructive">{error}</p> : null}
+        {error ? <p className={TEXT_SM_DESTRUCTIVE_CLASS}>{error}</p> : null}
         <Button
           type="submit"
           className="w-full"

@@ -5,6 +5,11 @@ import AppModal from "@/components/shared/AppModal";
 import ModalMicroLabel from "@/components/shared/ModalMicroLabel";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import {
+  FLEX_COL_DIVIDE_Y_PRIMARY_25_CLASS,
+  FLEX_W_FULL_JUSTIFY_END_CLASS,
+  WHITESPACE_PRE_WRAP_TEXT_SM_FOREGROUND_CLASS,
+} from "@/lib/ui-classes";
 
 interface Props {
   open: boolean;
@@ -26,7 +31,7 @@ function CampoLectura({
   return (
     <div className={cn("flex flex-col gap-1 py-3", className)}>
       <ModalMicroLabel>{label}</ModalMicroLabel>
-      <p className="whitespace-pre-wrap text-sm text-foreground">{value.trim() ? value : "—"}</p>
+      <p className={WHITESPACE_PRE_WRAP_TEXT_SM_FOREGROUND_CLASS}>{value.trim() ? value : "—"}</p>
     </div>
   );
 }
@@ -47,14 +52,14 @@ export default function VerMktIdeaDetalleModal({
         scrollBody
         hideBodyScrollbars
         actions={
-          <div className="flex w-full justify-end">
+          <div className={FLEX_W_FULL_JUSTIFY_END_CLASS}>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cerrar
             </Button>
           </div>
         }
       >
-        <div className="flex flex-col divide-y divide-primary/25">
+        <div className={FLEX_COL_DIVIDE_Y_PRIMARY_25_CLASS}>
           <CampoLectura label="Título" value={tituloIdea} className="pt-0" />
           <CampoLectura label="Detalle" value={detalle} />
           <CampoLectura label="Usada" value={usada ? "SI" : "NO"} className="pb-0" />

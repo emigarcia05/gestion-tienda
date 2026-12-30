@@ -22,6 +22,12 @@ import {
   OPCIONES_FILTRO_PX_PROMEDIO_COMPETENCIA,
   type FiltroPxPromedioCompetencia,
 } from "@/lib/pxCompetenciaFiltros";
+
+import {
+  FILTROS_CONTENEDOR_TIENDA_CARD_CLASS,
+  FLEX_ITEMS_CENTER_GAP_3_CLASS,
+} from "@/lib/ui-classes";
+
 const FOCUS_KEY = "filtros-px-competencia-focus";
 
 interface Props {
@@ -90,7 +96,7 @@ export default function FiltrosPxCompetencia({
   }
 
   return (
-    <FilterBar className="filtros-contenedor-tienda bg-card">
+    <FilterBar className={FILTROS_CONTENEDOR_TIENDA_CARD_CLASS}>
       <FilterRowSelection>
         <FilaFiltrosDesplegables>
           <FiltroIndividualContainer
@@ -184,7 +190,7 @@ export default function FiltrosPxCompetencia({
           </FiltroIndividualContainer>
         </FilaFiltrosDesplegables>
       </FilterRowSelection>
-      <div className="flex items-center gap-3">
+      <div className={FLEX_ITEMS_CENTER_GAP_3_CLASS}>
         <FilterRowSearch className="flex-1">
           <FiltroBusquedaInput
             id="filtro-px-listas-busqueda"

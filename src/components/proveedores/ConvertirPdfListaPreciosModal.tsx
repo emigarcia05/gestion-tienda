@@ -49,11 +49,33 @@ import {
   previsualizarImportListaPdfAction,
 } from "@/actions/prodPreciosRex";
 import { eliminarListaPrecioAction } from "@/actions/listaPrecios";
+
 import {
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
   CELDA_NUMERO_CENTRO_CLASS,
+  BLOCK_TRUNCATE_TEXT_XS_CLASS,
+  BTN_PRIMARIO_GESTION_GAP_2_SHRINK_0_CLASS,
+  CELDA_ACCION_RELLENO_P0_CLASS,
+  CELDA_CENTRO_CLASS,
+  CELDA_CENTRO_TEXT_XS_CLASS,
+  CELDA_DATOS_MIN_W_0_CLASS,
+  FONT_MEDIUM_FOREGROUND_CLASS,
+  INPUT_FILTRO_W_FULL_CLASS,
+  LOADER_H4_SPIN_CLASS,
+  MAX_W_FULL_MIN_W_0_CLASS,
+  MODAL_FOOTER_ACTIONS_CLASS,
+  SPACE_Y_3_PT_2_MIN_W_0_OVERFLOW_HIDDEN_CLASS,
+  TABLE_W_FULL_FIXED_CLASS,
+  TEXT_SM_DESTRUCTIVE_CLASS,
+  TEXT_SM_FONT_MEDIUM_FOREGROUND_CLASS,
+  TEXT_SM_MUTED_CLASS,
+  TEXT_XS_MUTED_CLASS,
+  VARIACION_COSTO_NEUTRA_TEXT_XS_CLASS,
+  W_12_TEXT_CENTER_CLASS,
+  W_20_TEXT_CENTER_CLASS,
+  W_FULL_MIN_W_0_CLASS,
 } from "@/lib/ui-classes";
 import type {
   FilaPreviewImportPdf,
@@ -78,7 +100,7 @@ interface Props {
 type Estado = "idle" | "config" | "procesando" | "preview" | "aplicando" | "error";
 
 function Variacion({ precio, pxActual }: { precio: number; pxActual: number }) {
-  if (pxActual <= 0) return <span className="variacion-costo--neutra text-xs">—</span>;
+  if (pxActual <= 0) return <span className={VARIACION_COSTO_NEUTRA_TEXT_XS_CLASS}>—</span>;
   const pct = ((precio - pxActual) / pxActual) * 100;
   const redondeado = Math.round(pct * 10) / 10;
   const clase =
@@ -123,19 +145,19 @@ function BuscadorItemPdf({ item, itemsPdf, claveAsignada, onElegir }: BuscadorIt
         isDebouncing={false}
         inputRef={inputRef}
       />
-      <p className="text-xs text-muted-foreground">
+      <p className={TEXT_XS_MUTED_CLASS}>
         {resultados.length > MAX_RESULTADOS_PDF
           ? `Mostrando ${MAX_RESULTADOS_PDF} de ${resultados.length} ítems; refiná la búsqueda.`
           : `${resultados.length} ítem(s) del PDF. Hacé clic en el que corresponde.`}
       </p>
       <div className="contenedor-tabla-gestion max-h-[min(24rem,50vh)] overflow-y-auto overflow-x-hidden border border-border rounded-lg">
-        <Table variant="compact" scrollX={false} className="table-fixed w-full">
+        <Table variant="compact" scrollX={false} className={TABLE_W_FULL_FIXED_CLASS}>
           <TableHeader>
             <TableRow className="hover:bg-transparent">
               <TableHead>DESCRIPCIÓN PDF</TableHead>
               <TableHead className="w-32 text-center">PRESENTACIÓN</TableHead>
               <TableHead className="w-24 text-center">PX. PDF</TableHead>
-              <TableHead className="w-20 text-center">VAR.</TableHead>
+              <TableHead className={W_20_TEXT_CENTER_CLASS}>VAR.</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -153,16 +175,16 @@ function BuscadorItemPdf({ item, itemsPdf, claveAsignada, onElegir }: BuscadorIt
                   onClick={() => void onElegir(f.clave)}
                   aria-selected={f.clave === claveAsignada}
                 >
-                  <TableCell className="celda-datos min-w-0">
-                    <span className="block truncate text-xs" title={f.descripcionBase}>
+                  <TableCell className={CELDA_DATOS_MIN_W_0_CLASS}>
+                    <span className={BLOCK_TRUNCATE_TEXT_XS_CLASS} title={f.descripcionBase}>
                       {f.descripcionBase}
                     </span>
                   </TableCell>
-                  <TableCell className="celda-datos text-center text-xs">{f.presentacion}</TableCell>
+                  <TableCell className={CELDA_CENTRO_TEXT_XS_CLASS}>{f.presentacion}</TableCell>
                   <TableCell className={CELDA_NUMERO_CENTRO_CLASS}>
                     ${fmtPrecio(f.precio)}
                   </TableCell>
-                  <TableCell className="celda-datos text-center">
+                  <TableCell className={CELDA_CENTRO_CLASS}>
                     <Variacion precio={f.precio} pxActual={item.pxActual} />
                   </TableCell>
                 </TableRow>
@@ -214,7 +236,7 @@ function VincularItemPdfModal({
       {item && indice !== null && (
         <AppModal
           className="max-w-4xl"
-          bodyClassName="max-w-full min-w-0"
+          bodyClassName={MAX_W_FULL_MIN_W_0_CLASS}
           title="Vincular con ítem del PDF"
           actions={
             <>
@@ -335,14 +357,14 @@ function TablaVinculosAutomaticos({
         inputRef={ref}
       />
       <div className="contenedor-tabla-gestion max-h-[min(28rem,55vh)] overflow-y-auto overflow-x-hidden border border-border rounded-lg">
-        <Table variant="compact" scrollX={false} className="table-fixed w-full">
+        <Table variant="compact" scrollX={false} className={TABLE_W_FULL_FIXED_CLASS}>
           <TableHeader>
             <TableRow className="hover:bg-transparent">
               <TableHead className="w-[34%]">ÍTEM LISTA</TableHead>
               <TableHead className="w-24 text-center">PX. ACTUAL</TableHead>
               <TableHead>ÍTEM PDF</TableHead>
               <TableHead className="w-24 text-center">PX. PDF</TableHead>
-              <TableHead className="w-20 text-center">VAR.</TableHead>
+              <TableHead className={W_20_TEXT_CENTER_CLASS}>VAR.</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -366,8 +388,8 @@ function TablaVinculosAutomaticos({
                 const abierto = filaAbierta === item.codExt;
                 return (
                   <TableRow key={item.codExt}>
-                    <TableCell className="celda-datos min-w-0">
-                      <span className="block truncate text-xs" title={item.descripcionProveedor}>
+                    <TableCell className={CELDA_DATOS_MIN_W_0_CLASS}>
+                      <span className={BLOCK_TRUNCATE_TEXT_XS_CLASS} title={item.descripcionProveedor}>
                         <span className="celda-mono">{item.codProdProveedor}</span> · {item.descripcionProveedor}
                       </span>
                     </TableCell>
@@ -382,7 +404,7 @@ function TablaVinculosAutomaticos({
                         onValueChange={(nueva) => onCambiar(item.codExt, nueva)}
                         disabled={ocupado}
                       >
-                        <SelectTrigger className={cn(SELECT_TRIGGER_FILTER_CLASS, "w-full min-w-0")}>
+                        <SelectTrigger className={cn(SELECT_TRIGGER_FILTER_CLASS, W_FULL_MIN_W_0_CLASS)}>
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent position="popper" side="bottom" align="start" className="select-content-filtro">
@@ -401,7 +423,7 @@ function TablaVinculosAutomaticos({
                     <TableCell className={CELDA_NUMERO_CENTRO_CLASS}>
                       ${fmtPrecio(pdf.precio)}
                     </TableCell>
-                    <TableCell className="celda-datos text-center">
+                    <TableCell className={CELDA_CENTRO_CLASS}>
                       <Variacion precio={pdf.precio} pxActual={item.pxActual} />
                     </TableCell>
                   </TableRow>
@@ -434,13 +456,13 @@ function TablaSinPrecioPdf({
 }) {
   return (
     <div className="contenedor-tabla-gestion max-h-[min(28rem,55vh)] overflow-y-auto overflow-x-hidden border border-border rounded-lg">
-      <Table variant="compact" scrollX={false} className="table-fixed w-full">
+      <Table variant="compact" scrollX={false} className={TABLE_W_FULL_FIXED_CLASS}>
         <TableHeader>
           <TableRow className="hover:bg-transparent">
             <TableHead className="w-[48%]">ÍTEM LISTA</TableHead>
             <TableHead className="w-24 text-center">PX. ACTUAL</TableHead>
             <TableHead className="w-[34%]">ÍTEM PDF</TableHead>
-            <TableHead className="w-12 text-center">ACCIONES</TableHead>
+            <TableHead className={W_12_TEXT_CENTER_CLASS}>ACCIONES</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -457,15 +479,15 @@ function TablaSinPrecioPdf({
               const esSugerido = !!pdf && clave === item.claveSugerida;
               return (
                 <TableRow key={item.codExt}>
-                  <TableCell className="celda-datos min-w-0">
-                    <span className="block truncate text-xs" title={item.descripcionProveedor}>
+                  <TableCell className={CELDA_DATOS_MIN_W_0_CLASS}>
+                    <span className={BLOCK_TRUNCATE_TEXT_XS_CLASS} title={item.descripcionProveedor}>
                       <span className="celda-mono">{item.codProdProveedor}</span> · {item.descripcionProveedor}
                     </span>
                   </TableCell>
                   <TableCell className={CELDA_NUMERO_CENTRO_CLASS}>
                     ${fmtPrecio(item.pxActual)}
                   </TableCell>
-                  <TableCell className="celda-datos min-w-0">
+                  <TableCell className={CELDA_DATOS_MIN_W_0_CLASS}>
                     <div className="flex items-center gap-1 min-w-0">
                       <Button
                         type="button"
@@ -498,7 +520,7 @@ function TablaSinPrecioPdf({
                       )}
                     </div>
                   </TableCell>
-                  <TableCell className="celda-datos celda-datos--accion-relleno-fila p-0">
+                  <TableCell className={CELDA_ACCION_RELLENO_P0_CLASS}>
                     <div className={TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS}>
                       <Button
                         type="button"
@@ -826,7 +848,7 @@ export default function ConvertirPdfListaPreciosModal({ proveedores }: Props) {
   return (
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogTrigger asChild>
-        <Button variant="default" size="default" className="btn-primario-gestion gap-2 shrink-0">
+        <Button variant="default" size="default" className={BTN_PRIMARIO_GESTION_GAP_2_SHRINK_0_CLASS}>
           <FileText className="h-4 w-4 shrink-0" />
           Imp. Lista PDF
         </Button>
@@ -834,7 +856,7 @@ export default function ConvertirPdfListaPreciosModal({ proveedores }: Props) {
 
       <AppModal
         className={vistaRevision || sinPrecio.length > 0 ? "max-w-5xl" : "max-w-3xl"}
-        bodyClassName="max-w-full min-w-0"
+        bodyClassName={MAX_W_FULL_MIN_W_0_CLASS}
         title={
           vistaRevision === "auto"
             ? "Actualización Automática"
@@ -859,13 +881,13 @@ export default function ConvertirPdfListaPreciosModal({ proveedores }: Props) {
                 onClick={() => void guardar()}
                 disabled={ocupado || guardandoAuto || vinculosAuto.length + manuales.size === 0}
               >
-                {estado === "aplicando" ? <Loader2 className="h-4 w-4 animate-spin" /> : "Guardar"}
+                {estado === "aplicando" ? <Loader2 className={LOADER_H4_SPIN_CLASS} /> : "Guardar"}
               </Button>
             ) : null}
             {mostrarBotonConversion && (
               <Button onClick={() => void procesarPdf()} className="gap-2 min-w-[150px]" disabled={ocupado}>
                 {estado === "procesando" ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <Loader2 className={LOADER_H4_SPIN_CLASS} />
                 ) : (
                   <ArrowRight className="h-4 w-4" />
                 )}
@@ -875,7 +897,7 @@ export default function ConvertirPdfListaPreciosModal({ proveedores }: Props) {
           </>
         }
       >
-        <div className="space-y-3 pt-2 min-w-0 overflow-hidden" aria-busy={ocupado}>
+        <div className={SPACE_Y_3_PT_2_MIN_W_0_OVERFLOW_HIDDEN_CLASS} aria-busy={ocupado}>
           {vistaRevision === "auto" && preview ? (
             <TablaVinculosAutomaticos
               filas={preview.filas}
@@ -900,13 +922,13 @@ export default function ConvertirPdfListaPreciosModal({ proveedores }: Props) {
           {vistaRevision ? null : (
           <>
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-foreground">PROVEEDOR</label>
+            <label className={TEXT_SM_FONT_MEDIUM_FOREGROUND_CLASS}>PROVEEDOR</label>
             <Select
               value={proveedorId || SELECT_NONE}
               onValueChange={(v) => cambiarProveedor(v === SELECT_NONE ? "" : v)}
               disabled={ocupado}
             >
-              <SelectTrigger className={cn(SELECT_TRIGGER_FILTER_CLASS, "w-full")}>
+              <SelectTrigger className={INPUT_FILTRO_W_FULL_CLASS}>
                 <SelectValue placeholder="SELECCIONAR PROVEEDOR…" />
               </SelectTrigger>
               <SelectContent position="popper" side="bottom" align="start" className="select-content-filtro">
@@ -923,7 +945,7 @@ export default function ConvertirPdfListaPreciosModal({ proveedores }: Props) {
           {!preview && (
             <div className="rounded-lg border border-primary/30 bg-muted/30 p-3">
               <div className="grid grid-cols-[1fr_8rem] gap-x-4 items-center">
-                <span className="text-sm font-medium text-foreground">LOS DATOS COMIENZAN EN LA PÁGINA</span>
+                <span className={TEXT_SM_FONT_MEDIUM_FOREGROUND_CLASS}>LOS DATOS COMIENZAN EN LA PÁGINA</span>
                 <EnteroStepperInput
                   variante="formulario"
                   min={1}
@@ -938,7 +960,7 @@ export default function ConvertirPdfListaPreciosModal({ proveedores }: Props) {
           )}
 
           {!fileName ? (
-            <div className="w-full min-w-0">
+            <div className={W_FULL_MIN_W_0_CLASS}>
               <Button
                 type="button"
                 variant="default"
@@ -971,7 +993,7 @@ export default function ConvertirPdfListaPreciosModal({ proveedores }: Props) {
           )}
 
           {errorMsg && (
-            <p className="text-sm text-destructive" role="alert">
+            <p className={TEXT_SM_DESTRUCTIVE_CLASS} role="alert">
               {errorMsg}
             </p>
           )}
@@ -1034,7 +1056,7 @@ export default function ConvertirPdfListaPreciosModal({ proveedores }: Props) {
                   size="sm"
                   className="max-w-md"
                   actions={
-                    <div className="flex w-full justify-end gap-2">
+                    <div className={MODAL_FOOTER_ACTIONS_CLASS}>
                       <Button
                         type="button"
                         variant="outline"
@@ -1054,9 +1076,9 @@ export default function ConvertirPdfListaPreciosModal({ proveedores }: Props) {
                     </div>
                   }
                 >
-                  <p className="text-sm text-muted-foreground">
+                  <p className={TEXT_SM_MUTED_CLASS}>
                     ¿Confirmás eliminar{" "}
-                    <span className="font-medium text-foreground">
+                    <span className={FONT_MEDIUM_FOREGROUND_CLASS}>
                       {itemEliminar?.descripcionProveedor.trim() || itemEliminar?.codProdProveedor || "—"}
                     </span>
                     {itemEliminar?.codExt ? (

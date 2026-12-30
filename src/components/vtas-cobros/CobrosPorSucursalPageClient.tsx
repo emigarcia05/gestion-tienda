@@ -35,9 +35,18 @@ import AppModal from "@/components/shared/AppModal";
 import CrearEditarCobroModal from "@/components/vtas-cobros/CrearEditarCobroModal";
 import { eliminarCobroPorSucursalAction } from "@/actions/cobrosPorSucursal";
 import {
+  CELDA_ACCION_RELLENO_CLASS,
+  CELDA_CENTRO_MUTED_CLASS,
+  CELDA_CENTRO_TEXT_XS_FONT_MEDIUM_CLASS,
+  COL_SPAN_2_GAP_2_CLASS,
+  CONTENEDOR_TABLA_FLEX_OVERFLOW_HIDDEN_CLASS,
+  FILTROS_CONTENEDOR_TIENDA_CARD_CLASS,
+  FONT_SEMIBOLD_FOREGROUND_CLASS,
+  MODAL_FOOTER_ACTIONS_CLASS,
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  TEXT_SM_MUTED_CLASS,
 } from "@/lib/ui-classes";
 import { fmtCelda } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -181,7 +190,7 @@ export default function CobrosPorSucursalPageClient({
           ) : undefined
         }
         filters={
-          <FilterBar className="filtros-contenedor-tienda bg-card">
+          <FilterBar className={FILTROS_CONTENEDOR_TIENDA_CARD_CLASS}>
             <FilterRowSelection>
               <FilaFiltrosDesplegables columnas={5}>
                 <FiltroIndividualContainer
@@ -271,7 +280,7 @@ export default function CobrosPorSucursalPageClient({
                     </SelectContent>
                   </Select>
                 </FiltroIndividualContainer>
-                <div className={cn(FILTER_INLINE_ACTION_SLOT_CLASS, "col-span-2 gap-2")}>
+                <div className={cn(FILTER_INLINE_ACTION_SLOT_CLASS, COL_SPAN_2_GAP_2_CLASS)}>
                   <LimpiarFiltrosButton onClick={limpiarFiltros} />
                 </div>
               </FilaFiltrosDesplegables>
@@ -279,7 +288,7 @@ export default function CobrosPorSucursalPageClient({
           </FilterBar>
         }
       >
-        <div className="contenedor-tabla-gestion flex min-h-0 flex-1 flex-col overflow-hidden">
+        <div className={CONTENEDOR_TABLA_FLEX_OVERFLOW_HIDDEN_CLASS}>
           <div className="min-h-0 flex-1 overflow-x-auto overflow-y-auto">
             <Table variant="compact">
               <TableHeader>
@@ -303,7 +312,7 @@ export default function CobrosPorSucursalPageClient({
                   <TableRow>
                     <TableCell
                       colSpan={5 + (esEditor ? 1 : 0)}
-                      className="celda-datos text-center text-muted-foreground"
+                      className={CELDA_CENTRO_MUTED_CLASS}
                     >
                       {filas.length === 0
                         ? "No hay cobros creados. Usá Nuevo Cobro en ACCIONES."
@@ -316,16 +325,16 @@ export default function CobrosPorSucursalPageClient({
                       <TableCell className="celda-datos text-left text-xs font-medium">
                         {fila.pagoNombre}
                       </TableCell>
-                      <TableCell className="celda-datos text-center text-xs font-medium">
+                      <TableCell className={CELDA_CENTRO_TEXT_XS_FONT_MEDIUM_CLASS}>
                         {fmtCelda(fila.entidadNombre)}
                       </TableCell>
-                      <TableCell className="celda-datos text-center text-xs font-medium">
+                      <TableCell className={CELDA_CENTRO_TEXT_XS_FONT_MEDIUM_CLASS}>
                         {fila.sucursalNombre}
                       </TableCell>
-                      <TableCell className="celda-datos text-center text-xs font-medium">
+                      <TableCell className={CELDA_CENTRO_TEXT_XS_FONT_MEDIUM_CLASS}>
                         {fila.generaIvaCredito ? "SI" : "NO"}
                       </TableCell>
-                      <TableCell className="celda-datos text-center text-xs font-medium">
+                      <TableCell className={CELDA_CENTRO_TEXT_XS_FONT_MEDIUM_CLASS}>
                         {fila.seguimientoFiscal ? "SI" : "NO"}
                         {fila.seguimientoFiscal && fila.titularNombre ? (
                           <span className="block text-[0.65rem] font-normal text-muted-foreground">
@@ -334,7 +343,7 @@ export default function CobrosPorSucursalPageClient({
                         ) : null}
                       </TableCell>
                       {esEditor ? (
-                        <TableCell className="celda-datos celda-datos--accion-relleno-fila">
+                        <TableCell className={CELDA_ACCION_RELLENO_CLASS}>
                           <div
                             className={cn(
                               TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
@@ -412,7 +421,7 @@ export default function CobrosPorSucursalPageClient({
           size="sm"
           className="max-w-md"
           actions={
-            <div className="flex w-full justify-end gap-2">
+            <div className={MODAL_FOOTER_ACTIONS_CLASS}>
               <Button
                 type="button"
                 variant="outline"
@@ -432,9 +441,9 @@ export default function CobrosPorSucursalPageClient({
             </div>
           }
         >
-          <p className="text-sm text-muted-foreground">
+          <p className={TEXT_SM_MUTED_CLASS}>
             ¿Eliminar el cobro{" "}
-            <span className="font-semibold text-foreground">
+            <span className={FONT_SEMIBOLD_FOREGROUND_CLASS}>
               {filaBorrar?.pagoNombre} · {filaBorrar?.entidadNombre} ·{" "}
               {filaBorrar?.sucursalNombre}
             </span>

@@ -14,9 +14,22 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
+  CELDA_ACCION_DIVIDER_CLASS,
+  CELDA_CENTRO_TABULAR_CLASS,
+  CELDA_TEXT_LEFT_FONT_MEDIUM_CLASS,
+  FLEX_COL_ITEMS_CENTER_GAP_1_CLASS,
+  FLEX_H_FULL_MIN_H_0_COL_GAP_3_CLASS,
+  FLEX_H_FULL_MIN_H_0_COL_ROUNDED_LG_BORDER_BG_CARD_P_4_CLASS,
+  FLEX_ITEMS_CENTER_JUSTIFY_CENTER_CLASS,
+  GRID_COLS_2_GAP_2_CLASS,
+  H_05_W_70_ROUNDED_FULL_BG_PRIMARY_CLASS,
+  H_FULL_MIN_H_0_OVERFLOW_Y_AUTO_NO_SCROLLBAR_CLASS,
+  MIN_H_0_FLEX_1_OVERFLOW_HIDDEN_ROUNDED_LG_BORDER_BG_CLASS,
+  RELATIVE_W_FULL_MIN_W_0_CLASS,
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  TEXT_CENTER_SM_FONT_SEMIBOLD_UPPER_FOREGROUND_CLASS,
 } from "@/lib/ui-classes";
 import { SELECT_TRIGGER_FILTER_CLASS } from "@/components/FilterBar";
 import GestionTiposPinturaModal from "@/components/tienda/GestionTiposPinturaModal";
@@ -43,7 +56,7 @@ import { Trash2 } from "lucide-react";
 /** Dimensión en metros: el usuario edita solo el número; el sufijo **Mts.** es solo visual (`aria-hidden`). */
 function InputDimensionMts({ className, ...props }: ComponentProps<typeof Input>) {
   return (
-    <div className="relative w-full min-w-0">
+    <div className={RELATIVE_W_FULL_MIN_W_0_CLASS}>
       <Input {...props} className={cn("h-8 pr-10 text-center", className)} />
       <span
         aria-hidden
@@ -245,15 +258,15 @@ export default function TiendaCalcLitrosPageClient({
           ) : undefined
         }
       >
-        <section className="flex h-full min-h-0 flex-col rounded-lg border border-border bg-card p-4">
-          <div className="flex h-full min-h-0 flex-col gap-3">
-            <div className="flex flex-col items-center gap-1">
-              <h2 className="text-center text-sm font-semibold uppercase text-foreground">
+        <section className={FLEX_H_FULL_MIN_H_0_COL_ROUNDED_LG_BORDER_BG_CARD_P_4_CLASS}>
+          <div className={FLEX_H_FULL_MIN_H_0_COL_GAP_3_CLASS}>
+            <div className={FLEX_COL_ITEMS_CENTER_GAP_1_CLASS}>
+              <h2 className={TEXT_CENTER_SM_FONT_SEMIBOLD_UPPER_FOREGROUND_CLASS}>
                 CALCULO DE LTS
               </h2>
-              <span className="h-0.5 w-[70%] rounded-full bg-primary" aria-hidden />
+              <span className={H_05_W_70_ROUNDED_FULL_BG_PRIMARY_CLASS} aria-hidden />
             </div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className={GRID_COLS_2_GAP_2_CLASS}>
               <Select
                 value={formaCalculo}
                 onValueChange={(value) => setFormaCalculo(value as FormaCalculoLts)}
@@ -294,8 +307,8 @@ export default function TiendaCalcLitrosPageClient({
                 </SelectContent>
               </Select>
             </div>
-            <div className="min-h-0 flex-1 overflow-hidden rounded-lg border border-border bg-background">
-              <div className="h-full min-h-0 overflow-y-auto no-scrollbar">
+            <div className={MIN_H_0_FLEX_1_OVERFLOW_HIDDEN_ROUNDED_LG_BORDER_BG_CLASS}>
+              <div className={H_FULL_MIN_H_0_OVERFLOW_Y_AUTO_NO_SCROLLBAR_CLASS}>
                 {formaCalculo === "POR_PAREDES" ? (
                   <>
                   <Table variant="compact" scrollX={false}>
@@ -325,7 +338,7 @@ export default function TiendaCalcLitrosPageClient({
 
                         return (
                           <TableRow key={row.id}>
-                            <TableCell className="celda-datos text-left font-medium">
+                            <TableCell className={CELDA_TEXT_LEFT_FONT_MEDIUM_CLASS}>
                               Pared {index + 1}
                             </TableCell>
                             <TableCell className="celda-datos">
@@ -362,16 +375,16 @@ export default function TiendaCalcLitrosPageClient({
                                 aria-label="Ancho en metros"
                               />
                             </TableCell>
-                            <TableCell className="celda-datos text-center tabular-nums">
+                            <TableCell className={CELDA_CENTRO_TABULAR_CLASS}>
                               {formatDecimal(mts2, 1)} mts2
                             </TableCell>
-                            <TableCell className="celda-datos text-center tabular-nums">
+                            <TableCell className={CELDA_CENTRO_TABULAR_CLASS}>
                               {formatDecimal(lts1Mano, 1)} lts
                             </TableCell>
-                            <TableCell className="celda-datos text-center tabular-nums">
+                            <TableCell className={CELDA_CENTRO_TABULAR_CLASS}>
                               {formatDecimal(lts2Manos, 1)} lts
                             </TableCell>
-                            <TableCell className="celda-datos celda-datos--accion-relleno-fila tabla-bloque-secundario-cell-divider">
+                            <TableCell className={CELDA_ACCION_DIVIDER_CLASS}>
                               <div className={TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS}>
                                 <Button
                                   type="button"
@@ -462,7 +475,7 @@ export default function TiendaCalcLitrosPageClient({
                             />
                           </TableCell>
                           <TableCell className="celda-datos">
-                            <div className="flex items-center justify-center">
+                            <div className={FLEX_ITEMS_CENTER_JUSTIFY_CENTER_CLASS}>
                               <input
                                 type="checkbox"
                                 checked={moduloIncluyeTecho}
@@ -491,7 +504,7 @@ export default function TiendaCalcLitrosPageClient({
                       <TableBody>
                         {calculoModulo.filas.map((row) => (
                           <TableRow key={row.id}>
-                            <TableCell className="celda-datos text-left font-medium">
+                            <TableCell className={CELDA_TEXT_LEFT_FONT_MEDIUM_CLASS}>
                               {row.label}
                             </TableCell>
                             <TableCell
@@ -502,13 +515,13 @@ export default function TiendaCalcLitrosPageClient({
                             >
                               {row.tamano}
                             </TableCell>
-                            <TableCell className="celda-datos text-center tabular-nums">
+                            <TableCell className={CELDA_CENTRO_TABULAR_CLASS}>
                               {formatDecimal(row.mts2, 1)} mts2
                             </TableCell>
-                            <TableCell className="celda-datos text-center tabular-nums">
+                            <TableCell className={CELDA_CENTRO_TABULAR_CLASS}>
                               {formatDecimal(row.lts1Mano, 1)} lts
                             </TableCell>
-                            <TableCell className="celda-datos text-center tabular-nums">
+                            <TableCell className={CELDA_CENTRO_TABULAR_CLASS}>
                               {formatDecimal(row.lts2Manos, 1)} lts
                             </TableCell>
                           </TableRow>
@@ -605,19 +618,19 @@ export default function TiendaCalcLitrosPageClient({
                       <TableBody>
                         {calculoPileta.filas.map((row) => (
                           <TableRow key={row.id}>
-                            <TableCell className="celda-datos text-left font-medium">
+                            <TableCell className={CELDA_TEXT_LEFT_FONT_MEDIUM_CLASS}>
                               {row.label}
                             </TableCell>
                             <TableCell className="celda-datos text-center tabular-nums text-xs whitespace-normal">
                               {row.tamano}
                             </TableCell>
-                            <TableCell className="celda-datos text-center tabular-nums">
+                            <TableCell className={CELDA_CENTRO_TABULAR_CLASS}>
                               {formatDecimal(row.mts2, 1)} mts2
                             </TableCell>
-                            <TableCell className="celda-datos text-center tabular-nums">
+                            <TableCell className={CELDA_CENTRO_TABULAR_CLASS}>
                               {formatDecimal(row.lts1Mano, 1)} lts
                             </TableCell>
-                            <TableCell className="celda-datos text-center tabular-nums">
+                            <TableCell className={CELDA_CENTRO_TABULAR_CLASS}>
                               {formatDecimal(row.lts2Manos, 1)} lts
                             </TableCell>
                           </TableRow>

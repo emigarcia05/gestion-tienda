@@ -6,6 +6,14 @@ import ModalMicroLabel from "@/components/shared/ModalMicroLabel";
 import { Button } from "@/components/ui/button";
 import type { ParametrosFormulaMargenContribucion } from "@/lib/finAnaMcFormulas";
 import { cn } from "@/lib/utils";
+import {
+  FLEX_COL_GAP_2_BORDER_T_PT_4_CLASS,
+  FLEX_COL_GAP_2_CLASS,
+  FLEX_COL_GAP_5_CLASS,
+  MODAL_MAX_W_XL_CLASS,
+  TEXT_SM_LEADING_RELAXED_FOREGROUND_CLASS,
+  TEXT_XS_MUTED_CLASS,
+} from "@/lib/ui-classes";
 
 interface Props {
   open: boolean;
@@ -21,7 +29,7 @@ function FormulaLinea({
   className?: string;
 }) {
   return (
-    <p className={cn("text-sm leading-relaxed text-foreground", className)}>
+    <p className={cn(TEXT_SM_LEADING_RELAXED_FOREGROUND_CLASS, className)}>
       {children}
     </p>
   );
@@ -55,7 +63,7 @@ export default function GestionCxYFormulasMargenContribucionModal({
       <AppModal
         title="Info Cx. & Formulas"
         size="lg"
-        className="max-w-xl"
+        className={MODAL_MAX_W_XL_CLASS}
         scrollBody
         actions={
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
@@ -63,8 +71,8 @@ export default function GestionCxYFormulasMargenContribucionModal({
           </Button>
         }
       >
-        <div className="flex flex-col gap-5">
-          <div className="flex flex-col gap-2">
+        <div className={FLEX_COL_GAP_5_CLASS}>
+          <div className={FLEX_COL_GAP_2_CLASS}>
             <ModalMicroLabel>VARIABLES</ModalMicroLabel>
             <FormulaLinea>
               <strong>PX LISTA</strong> = {fmtDecimal(pxLista)}
@@ -83,7 +91,7 @@ export default function GestionCxYFormulasMargenContribucionModal({
             </FormulaLinea>
           </div>
 
-          <div className="flex flex-col gap-2 border-t border-border pt-4">
+          <div className={FLEX_COL_GAP_2_BORDER_T_PT_4_CLASS}>
             <ModalMicroLabel>VARIABLES CALCULADAS</ModalMicroLabel>
             <FormulaLinea>
               <strong>PX LISTA S/ IVA</strong> = PX LISTA / (1 + IVA)
@@ -91,7 +99,7 @@ export default function GestionCxYFormulasMargenContribucionModal({
             <FormulaLinea>
               <strong>PX VENTA C/ IVA</strong> = PX LISTA × (1 + DESCUENTO)
             </FormulaLinea>
-            <FormulaLinea className="text-xs text-muted-foreground">
+            <FormulaLinea className={TEXT_XS_MUTED_CLASS}>
               DESCUENTO con signo: − = descuento (p. ej. −25% → 75); + = recargo (p. ej. +10% →
               110). Por defecto el input arranca en −.
             </FormulaLinea>

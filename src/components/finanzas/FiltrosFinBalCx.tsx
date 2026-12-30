@@ -21,6 +21,11 @@ import FiltroBusquedaInput from "@/components/shared/FiltroBusquedaInput";
 import { useFiltrosConBusqueda } from "@/lib/hooks/useFiltrosConBusqueda";
 import { hrefCxMercVend } from "@/lib/balCxMercVend";
 import type { OpcionFiltroCxMercVend } from "@/services/balCxMercaderia.service";
+import {
+  FILTROS_CONTENEDOR_TIENDA_CARD_CLASS,
+  FLEX_ITEMS_CENTER_GAP_3_CLASS,
+  SELECT_CONTENT_FILTRO_MAX_H_60_CLASS,
+} from "@/lib/ui-classes";
 
 export interface FiltrosBalCxValores {
   periodo: string;
@@ -91,7 +96,7 @@ export default function FiltrosFinBalCx({
   }
 
   return (
-    <FilterBar className="filtros-contenedor-tienda bg-card">
+    <FilterBar className={FILTROS_CONTENEDOR_TIENDA_CARD_CLASS}>
       <FilterRowSelection>
         <FilaFiltrosDesplegables>
           <FiltroIndividualContainer
@@ -115,7 +120,7 @@ export default function FiltrosFinBalCx({
                 position="popper"
                 side="bottom"
                 align="start"
-                className="select-content-filtro max-h-60"
+                className={SELECT_CONTENT_FILTRO_MAX_H_60_CLASS}
               >
                 {periodos.map((p) => (
                   <SelectItem key={p.value} value={p.value}>
@@ -145,7 +150,7 @@ export default function FiltrosFinBalCx({
                 position="popper"
                 side="bottom"
                 align="start"
-                className="select-content-filtro max-h-60"
+                className={SELECT_CONTENT_FILTRO_MAX_H_60_CLASS}
               >
                 <SelectItem value="todos">{grupo.placeholder}</SelectItem>
                 {grupo.opciones.map((o) => (
@@ -189,7 +194,7 @@ export default function FiltrosFinBalCx({
           </FiltroIndividualContainer>
         </FilaFiltrosDesplegables>
       </FilterRowSelection>
-      <div className="flex items-center gap-3">
+      <div className={FLEX_ITEMS_CENTER_GAP_3_CLASS}>
         <FilterRowSearch className="flex-1">
           <FiltroBusquedaInput
             id={`filtro-${idPrefijo}-busqueda`}

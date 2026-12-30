@@ -7,6 +7,12 @@ import { Input } from "@/components/ui/input";
 import AppModal from "@/components/shared/AppModal";
 import ModalMicroLabel from "@/components/shared/ModalMicroLabel";
 
+import {
+  FLEX_COL_GAP_1_CLASS,
+  FLEX_COL_GAP_2_CLASS,
+  TEXT_CENTER_SM_FONT_SEMIBOLD_FOREGROUND_CLASS,
+} from "@/lib/ui-classes";
+
 interface Props {
   open: boolean;
   familiaNombre: string;
@@ -50,12 +56,12 @@ export default function PrioridadEstrategicaAnalisisCatModal({
           </Button>
         }
       >
-        <div className="flex flex-col gap-2">
-          <p className="text-center text-sm font-semibold text-foreground">{familiaNombre}</p>
+        <div className={FLEX_COL_GAP_2_CLASS}>
+          <p className={TEXT_CENTER_SM_FONT_SEMIBOLD_FOREGROUND_CLASS}>{familiaNombre}</p>
           <p className="text-center text-xs text-foreground">
             Vacío: el puesto sale de M.C. PONDERADO. Un número fija esta familia en esa posición.
           </p>
-          <label className="flex flex-col gap-1">
+          <label className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>PRIORIDAD</ModalMicroLabel>
             <Input
               inputMode="numeric"

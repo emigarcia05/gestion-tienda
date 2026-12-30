@@ -260,44 +260,6 @@
     border-color: var(--primary);
   }
 
-  /**
-   * Botón encubierto: clicable con estética de lectura (no CTA).
-   * Fondo transparente + mismo contorno de campo (`1px` `--primary`).
-   * No usar `Button` shadcn: su CVA fuerza `whitespace-nowrap` y rompe el truncado.
-   */
-  .boton-encubierto {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 2.25rem;
-    padding-inline: 0.75rem;
-    padding-block: 0.25rem;
-    gap: 0.75rem;
-    background-color: transparent;
-    border: 1px solid var(--primary);
-    border-radius: calc(var(--radius) - 2px);
-    color: var(--foreground);
-    font-size: var(--text-sm);
-    font-family: var(--font-sans);
-    font-weight: var(--font-weight-normal);
-    line-height: var(--text-sm--line-height);
-    text-align: center;
-    box-shadow: none;
-    cursor: pointer;
-  }
-  .boton-encubierto:hover:not(:disabled) {
-    background-color: transparent;
-  }
-  .boton-encubierto:focus-visible {
-    outline: none;
-    border-color: var(--ring);
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 20%, transparent);
-  }
-  .boton-encubierto:disabled {
-    cursor: not-allowed;
-    opacity: 0.5;
-  }
-
   /* ─── Clase maestra inputs y selects de filtro (SSOT): misma apariencia para desplegables y filtro descripción ───
    * Un solo estilo: mismo contorno (border primary), fondo, tipografía y altura para todos los filtros.
    */
@@ -1205,32 +1167,6 @@
 .tabla-gestion-compacta thead tr.tabla-thead-segunda-fila th {
   top: var(--tabla-thead-height) !important;
 }
-/* Paso ±5 de DIF. PX: los botones no ocupan todo el `th`. */
-.tabla-gestion-compacta thead th .tabla-head-paso {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0;
-  width: 100%;
-  line-height: 1;
-}
-.tabla-gestion-compacta thead th .tabla-head-paso-controles {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.125rem;
-}
-.tabla-gestion-compacta thead th .tabla-head-paso button {
-  width: 1rem !important;
-  min-width: 1rem !important;
-  height: 1rem !important;
-  color: var(--primary-foreground);
-}
-.tabla-gestion-compacta thead th .tabla-head-paso button:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
 .tabla-gestion-compacta tbody tr:not(.tabla-fila-altura-auto) {
   --tabla-row-bg: var(--card);
   border-bottom: 1px solid var(--primary-foreground) !important;
@@ -1456,28 +1392,6 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-}
-.tabla-gestion-compacta tbody td .tabla-head-paso-controles {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.125rem;
-  width: 100%;
-}
-.tabla-gestion-compacta tbody td button.tabla-head-paso-btn:not(.tabla-check-toggle) {
-  width: 1rem !important;
-  min-width: 1rem !important;
-  height: 1rem !important;
-  max-height: 1rem !important;
-  padding: 0 !important;
-  border: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  color: var(--foreground);
-}
-.tabla-gestion-compacta tbody td button.tabla-head-paso-btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
 }
 .tabla-gestion-compacta tbody td button:not(.tabla-check-toggle):not(.tabla-row-btn-filled-brand) svg {
   width: 0.875rem;
@@ -2482,16 +2396,6 @@ header .section-header-notificaciones .header-acciones-trigger:hover:not(:disabl
   box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
   filter: brightness(0.9);
 }
-header .section-header-notificaciones .header-acciones-trigger.header-notificaciones-trigger--vacio {
-  background-color: var(--sidebar) !important;
-  color: var(--sidebar-foreground) !important;
-  box-shadow: none !important;
-}
-header .section-header-notificaciones .header-acciones-trigger.header-notificaciones-trigger--vacio:hover:not(:disabled) {
-  background-color: var(--sidebar-accent) !important;
-  filter: none;
-  box-shadow: none !important;
-}
 header .section-header-actions .header-acciones-list button {
   height: 2.25rem !important;
   min-height: 2.25rem !important;
@@ -2585,35 +2489,6 @@ main header .section-header-actions .header-acciones-list button:hover:not(:disa
   color: var(--accent-foreground) !important;
   box-shadow: none !important;
   filter: none !important;
-}
-
-/*
- * Botón encubierto: anula `main button` / `:not([data-variant])`
- * (CTA 2.5rem, fondo primary). Lectura clicable: transparente + contorno `--primary`.
- */
-main button.boton-encubierto,
-main button.boton-encubierto:hover:not(:disabled),
-main button.boton-encubierto:focus-visible,
-main button.boton-encubierto:active:not(:disabled) {
-  height: auto !important;
-  min-height: 2.25rem !important;
-  padding: 0.25rem 0.75rem !important;
-  gap: 0.75rem !important;
-  justify-content: center !important;
-  align-items: center !important;
-  white-space: normal !important;
-  font-weight: var(--font-weight-normal) !important;
-  background-color: transparent !important;
-  background-image: none !important;
-  color: var(--foreground) !important;
-  border: 1px solid var(--primary) !important;
-  border-radius: calc(var(--radius) - 2px) !important;
-  box-shadow: none !important;
-  filter: none !important;
-  display: flex !important;
-}
-main button.boton-encubierto:focus-visible {
-  box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 20%, transparent) !important;
 }
 
 /* Consulta Técnica · historial: gana a `main button:not([data-variant])` (CTA azul). */

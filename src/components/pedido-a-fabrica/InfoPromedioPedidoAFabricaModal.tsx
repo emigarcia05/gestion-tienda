@@ -10,6 +10,13 @@ import {
   calcularFechaStockeoPedidoIso,
   normalizarFechaPedidoPedidoAFabrica,
 } from "@/lib/pedidoAFabricaPromVta";
+import {
+  FLEX_COL_GAP_1_CLASS,
+  FLEX_COL_GAP_2_CLASS,
+  FLEX_COL_GAP_4_TEXT_SM_FOREGROUND_CLASS,
+  FONT_NORMAL_FOREGROUND_CLASS,
+  FONT_SEMIBOLD_TRACKING_WIDE_CLASS,
+} from "@/lib/ui-classes";
 
 interface Props {
   open: boolean;
@@ -30,7 +37,7 @@ function FormulaLine({
   return (
     <li className="flex flex-wrap gap-x-1">
       <span className="font-semibold shrink-0">{left}</span>
-      <span className="font-normal text-foreground">= {right}</span>
+      <span className={FONT_NORMAL_FOREGROUND_CLASS}>= {right}</span>
     </li>
   );
 }
@@ -68,9 +75,9 @@ export default function InfoPromedioPedidoAFabricaModal({
           </Button>
         }
       >
-        <div className="flex flex-col gap-4 text-sm text-foreground">
-          <section className="flex flex-col gap-2" aria-labelledby="info-formulas-prom-vta">
-            <h3 id="info-formulas-prom-vta" className="font-semibold tracking-wide">
+        <div className={FLEX_COL_GAP_4_TEXT_SM_FOREGROUND_CLASS}>
+          <section className={FLEX_COL_GAP_2_CLASS} aria-labelledby="info-formulas-prom-vta">
+            <h3 id="info-formulas-prom-vta" className={FONT_SEMIBOLD_TRACKING_WIDE_CLASS}>
               PROM. VTA.
             </h3>
             <p className="rounded-md border border-border bg-muted/40 px-3 py-2 text-xs">
@@ -86,8 +93,8 @@ export default function InfoPromedioPedidoAFabricaModal({
 
           <hr className="border-border" />
 
-          <section className="flex flex-col gap-2" aria-labelledby="info-formulas-fechas">
-            <h3 id="info-formulas-fechas" className="font-semibold tracking-wide">
+          <section className={FLEX_COL_GAP_2_CLASS} aria-labelledby="info-formulas-fechas">
+            <h3 id="info-formulas-fechas" className={FONT_SEMIBOLD_TRACKING_WIDE_CLASS}>
               FECHAS
             </h3>
             <ul className="list-none space-y-1 pl-0">
@@ -137,10 +144,10 @@ export default function InfoPromedioPedidoAFabricaModal({
           <hr className="border-border" />
 
           <section
-            className="flex flex-col gap-2"
+            className={FLEX_COL_GAP_2_CLASS}
             aria-labelledby="info-formulas-stock"
           >
-            <h3 id="info-formulas-stock" className="font-semibold tracking-wide">
+            <h3 id="info-formulas-stock" className={FONT_SEMIBOLD_TRACKING_WIDE_CLASS}>
               STOCK Y CANT. SUGERIDA
             </h3>
             <ul className="list-none space-y-1 pl-0">
@@ -173,7 +180,7 @@ export default function InfoPromedioPedidoAFabricaModal({
                 right="Días hábiles de Tiempo Stockeo × Prom. Vta. total"
               />
             </ul>
-            <div className="flex flex-col gap-1">
+            <div className={FLEX_COL_GAP_1_CLASS}>
               <p className="font-semibold">Cant. Sugerida:</p>
               <ul className="list-none space-y-1 pl-4">
                 <li>

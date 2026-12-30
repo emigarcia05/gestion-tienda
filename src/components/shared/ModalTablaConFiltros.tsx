@@ -26,8 +26,26 @@ import {
 } from "@/components/shared/TableEmptyState";
 import { cn } from "@/lib/utils";
 
+import {
+  LOADER_H4_SPIN_CLASS,
+  CURSOR_POINTER_SELECT_NONE_HOVER_PRIMARY_5_CLASS,
+  TABLE_W_FULL_FIXED_CLASS,
+  FLEX_H_FULL_W_FULL_CENTER_CLASS,
+  FONT_SEMIBOLD_PRIMARY_CLASS,
+  PY_2_PX_3_TEXT_XS_CLASS,
+  TEXT_SM_MUTED_TABULAR_CLASS,
+  LOADER_H6_SPIN_CLASS,
+  MODAL_APP_HEADER_SHRINK_0_CLASS,
+  FLEX_1_MIN_H_0_OVERFLOW_Y_AUTO_BORDER_B_CLASS,
+  HOVER_BG_TRANSPARENT_BORDER_B_0_CLASS,
+  MODAL_APP_MAX_W_84REM_CLASS,
+  MODAL_APP_BODY_PX6_PT4_PB0_CLASS,
+  MODAL_APP_FOOTER_SHRINK_JUSTIFY_BETWEEN_CLASS,
+  SHRINK_0_W_FULL_FLEX_COL_GAP_2_PB_3_BORDER_B_CLASS,
+} from "@/lib/ui-classes";
+
 const modalTablaContentVariants = cva(
-  "modal-app max-w-[84rem] w-[calc(100%-2rem)] max-h-[90vh] flex flex-col gap-0 p-0 overflow-hidden"
+  MODAL_APP_MAX_W_84REM_CLASS
 );
 
 const modalTablaHeadCellVariants = cva(
@@ -37,7 +55,7 @@ const modalTablaHeadCellVariants = cva(
       kind: {
         select: "py-2 px-2 w-10",
         quantity: "py-2 px-2 w-14 text-center",
-        data: "text-xs py-2 px-3",
+        data: PY_2_PX_3_TEXT_XS_CLASS,
       },
     },
     defaultVariants: {
@@ -63,7 +81,7 @@ const modalTablaRowVariants = cva("", {
   variants: {
     interaction: {
       none: "",
-      single: "cursor-pointer select-none hover:bg-primary/5",
+      single: CURSOR_POINTER_SELECT_NONE_HOVER_PRIMARY_5_CLASS,
     },
     selected: {
       true: "bg-primary/5",
@@ -380,7 +398,7 @@ export default function ModalTablaConFiltros<T>({
         onClick={handleConfirm}
         disabled={confirmPending || selectedIds.size === 0}
       >
-        {confirmPending ? <Loader2 className="h-4 w-4 animate-spin" /> : confirmLabel(selectedIds.size)}
+        {confirmPending ? <Loader2 className={LOADER_H4_SPIN_CLASS} /> : confirmLabel(selectedIds.size)}
       </Button>
     </>
   ) : isMultiQuantity ? (
@@ -401,7 +419,7 @@ export default function ModalTablaConFiltros<T>({
         disabled={confirmPending || quantityItems.length === 0}
       >
         {confirmPending ? (
-          <Loader2 className="h-4 w-4 animate-spin" />
+          <Loader2 className={LOADER_H4_SPIN_CLASS} />
         ) : (
           confirmQuantityLabel(quantityItems.length)
         )}
@@ -424,7 +442,7 @@ export default function ModalTablaConFiltros<T>({
         onClick={handleConfirmSingle}
         disabled={confirmPending || confirmSingleDisabled || selectedIds.size === 0}
       >
-        {confirmPending ? <Loader2 className="h-4 w-4 animate-spin" /> : confirmSingleLabel}
+        {confirmPending ? <Loader2 className={LOADER_H4_SPIN_CLASS} /> : confirmSingleLabel}
       </Button>
     </>
   ) : (
@@ -448,18 +466,18 @@ export default function ModalTablaConFiltros<T>({
           contentClassName
         )}
       >
-        <DialogHeader className="modal-app__header shrink-0">
+        <DialogHeader className={MODAL_APP_HEADER_SHRINK_0_CLASS}>
           <DialogTitle className="modal-app__title">{title}</DialogTitle>
         </DialogHeader>
 
         <div className="modal-app__content flex-1 min-h-0 flex flex-col">
-          <div className="modal-app__body flex flex-col flex-1 min-h-0 overflow-hidden px-6 pt-4 pb-0">
+          <div className={MODAL_APP_BODY_PX6_PT4_PB0_CLASS}>
             {subtitle && (
               <p className="text-xs text-muted-foreground shrink-0 uppercase tracking-wide">
                 {subtitle}
               </p>
             )}
-            <div className="shrink-0 w-full flex flex-col gap-2 pb-3 border-b border-border">
+            <div className={SHRINK_0_W_FULL_FLEX_COL_GAP_2_PB_3_BORDER_B_CLASS}>
               {filterContent}
             </div>
 
@@ -467,12 +485,12 @@ export default function ModalTablaConFiltros<T>({
               {loading ? (
                 <>
                   <div className="shrink-0 overflow-hidden">
-                    <Table variant="compact" className="table-fixed w-full">
+                    <Table variant="compact" className={TABLE_W_FULL_FIXED_CLASS}>
                       {tableColumnWidthsPct ? (
                         <ColgroupAnchosPct anchos={tableColumnWidthsPct} />
                       ) : null}
                       <TableHeader>
-                        <TableRow className="hover:bg-transparent border-b-0">
+                        <TableRow className={HOVER_BG_TRANSPARENT_BORDER_B_0_CLASS}>
                           {showSelectColumn ? renderSelectHeadCell() : null}
                           {columns.map((col) => (
                             <TableHead
@@ -490,16 +508,16 @@ export default function ModalTablaConFiltros<T>({
                     </Table>
                   </div>
 
-                  <div className="flex-1 min-h-0 overflow-y-auto border-b border-border">
+                  <div className={FLEX_1_MIN_H_0_OVERFLOW_Y_AUTO_BORDER_B_CLASS}>
                     <div
                       className={cn(
                         modalListLoadingVariants({ padding: "panel" }),
-                        "h-full w-full flex items-center justify-center"
+                        FLEX_H_FULL_W_FULL_CENTER_CLASS
                       )}
                       role="status"
                       aria-live="polite"
                     >
-                      <Loader2 className="h-6 w-6 animate-spin" aria-hidden />
+                      <Loader2 className={LOADER_H6_SPIN_CLASS} aria-hidden />
                       CARGANDO…
                     </div>
                   </div>
@@ -507,12 +525,12 @@ export default function ModalTablaConFiltros<T>({
               ) : rows.length === 0 ? (
                 <>
                   <div className="shrink-0 overflow-hidden">
-                    <Table variant="compact" className="table-fixed w-full">
+                    <Table variant="compact" className={TABLE_W_FULL_FIXED_CLASS}>
                       {tableColumnWidthsPct ? (
                         <ColgroupAnchosPct anchos={tableColumnWidthsPct} />
                       ) : null}
                       <TableHeader>
-                        <TableRow className="hover:bg-transparent border-b-0">
+                        <TableRow className={HOVER_BG_TRANSPARENT_BORDER_B_0_CLASS}>
                           {showSelectColumn ? renderSelectHeadCell() : null}
                           {columns.map((col) => (
                             <TableHead
@@ -530,7 +548,7 @@ export default function ModalTablaConFiltros<T>({
                     </Table>
                   </div>
 
-                  <div className="flex-1 min-h-0 overflow-y-auto border-b border-border">
+                  <div className={FLEX_1_MIN_H_0_OVERFLOW_Y_AUTO_BORDER_B_CLASS}>
                     <div className="h-full w-full flex items-center justify-center px-2">
                       <TableEmptyState message={emptyMessage} placement="panel" />
                     </div>
@@ -539,12 +557,12 @@ export default function ModalTablaConFiltros<T>({
               ) : (
                 <>
                   <div className="shrink-0 overflow-hidden">
-                    <Table variant="compact" className="table-fixed w-full">
+                    <Table variant="compact" className={TABLE_W_FULL_FIXED_CLASS}>
                       {tableColumnWidthsPct ? (
                         <ColgroupAnchosPct anchos={tableColumnWidthsPct} />
                       ) : null}
                       <TableHeader>
-                        <TableRow className="hover:bg-transparent border-b-0">
+                        <TableRow className={HOVER_BG_TRANSPARENT_BORDER_B_0_CLASS}>
                           {showSelectColumn ? renderSelectHeadCell() : null}
                           {columns.map((col) => (
                             <TableHead
@@ -561,8 +579,8 @@ export default function ModalTablaConFiltros<T>({
                       </TableHeader>
                     </Table>
                   </div>
-                  <div className="flex-1 min-h-0 overflow-y-auto border-b border-border">
-                    <Table variant="compact" className="table-fixed w-full">
+                  <div className={FLEX_1_MIN_H_0_OVERFLOW_Y_AUTO_BORDER_B_CLASS}>
+                    <Table variant="compact" className={TABLE_W_FULL_FIXED_CLASS}>
                       {tableColumnWidthsPct ? (
                         <ColgroupAnchosPct anchos={tableColumnWidthsPct} />
                       ) : null}
@@ -664,11 +682,11 @@ export default function ModalTablaConFiltros<T>({
             </div>
           </div>
 
-          <div className="modal-app__footer shrink-0 justify-between">
-            <p className="text-sm text-muted-foreground tabular-nums">
+          <div className={MODAL_APP_FOOTER_SHRINK_JUSTIFY_BETWEEN_CLASS}>
+            <p className={TEXT_SM_MUTED_TABULAR_CLASS}>
               {count !== undefined && (
                 <>
-                  <strong className="text-primary font-semibold">{count.toLocaleString()}</strong>
+                  <strong className={FONT_SEMIBOLD_PRIMARY_CLASS}>{count.toLocaleString()}</strong>
                   {" RESULTADO(S)"}
                 </>
               )}

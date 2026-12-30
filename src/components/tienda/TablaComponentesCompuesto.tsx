@@ -21,8 +21,18 @@ import {
 } from "@/lib/productoCompuesto";
 import { fmtPrecio } from "@/lib/format";
 import {
+  BLOCK_TRUNCATE_TEXT_XS_CLASS,
+  CELDA_CENTRO_CLASS,
+  CELDA_DATOS_MIN_W_0_CLASS,
   CELDA_NUMERO_CENTRO_CLASS,
+  FLEX_ITEMS_CENTER_JUSTIFY_CENTER_GAP_2_PY_3_XS_MUTED_CLASS,
+  H_8_TEXT_CENTER_TABULAR_CLASS,
+  LOADER_H4_SPIN_CLASS,
   SUB_ROW_ICON_BTN_CLASS,
+  TABLE_W_FULL_FIXED_CLASS,
+  W_14_TEXT_CENTER_CLASS,
+  W_20_TEXT_CENTER_CLASS,
+  W_28_TEXT_CENTER_CLASS,
 } from "@/lib/ui-classes";
 
 /** Fila en edición: `cantidadInput` es el texto del input (`0,005`). */
@@ -58,23 +68,23 @@ export default function TablaComponentesCompuesto({
   );
 
   return (
-    <Table variant="compact" scrollX={false} className="table-fixed w-full">
+    <Table variant="compact" scrollX={false} className={TABLE_W_FULL_FIXED_CLASS}>
       <TableHeader>
         <TableRow className="hover:bg-transparent">
-          <TableHead className="w-20 text-center">COD.</TableHead>
+          <TableHead className={W_20_TEXT_CENTER_CLASS}>COD.</TableHead>
           <TableHead>DESCRIPCIÓN</TableHead>
-          <TableHead className="w-20 text-center">CANT.</TableHead>
-          <TableHead className="w-28 text-center">COSTO UN.</TableHead>
-          <TableHead className="w-28 text-center">SUBTOTAL</TableHead>
-          <TableHead className="w-14 text-center" aria-label="Quitar" />
+          <TableHead className={W_20_TEXT_CENTER_CLASS}>CANT.</TableHead>
+          <TableHead className={W_28_TEXT_CENTER_CLASS}>COSTO UN.</TableHead>
+          <TableHead className={W_28_TEXT_CENTER_CLASS}>SUBTOTAL</TableHead>
+          <TableHead className={W_14_TEXT_CENTER_CLASS} aria-label="Quitar" />
         </TableRow>
       </TableHeader>
       <TableBody>
         {cargando ? (
           <TableRow className="hover:bg-transparent">
             <TableCell colSpan={6}>
-              <div className="flex items-center justify-center gap-2 py-3 text-xs text-muted-foreground">
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+              <div className={FLEX_ITEMS_CENTER_JUSTIFY_CENTER_GAP_2_PY_3_XS_MUTED_CLASS}>
+                <Loader2 className={LOADER_H4_SPIN_CLASS} aria-hidden />
                 Cargando componentes...
               </div>
             </TableCell>
@@ -89,18 +99,18 @@ export default function TablaComponentesCompuesto({
           filas.map((f) => (
             <TableRow key={f.codTienda}>
               <TableCell className="celda-datos celda-mono text-center text-xs">{f.codTienda}</TableCell>
-              <TableCell className="celda-datos min-w-0">
-                <span className="block truncate text-xs" title={f.descripcion}>
+              <TableCell className={CELDA_DATOS_MIN_W_0_CLASS}>
+                <span className={BLOCK_TRUNCATE_TEXT_XS_CLASS} title={f.descripcion}>
                   {f.descripcion}
                 </span>
               </TableCell>
-              <TableCell className="celda-datos text-center">
+              <TableCell className={CELDA_CENTRO_CLASS}>
                 <Input
                   value={f.cantidadInput}
                   onChange={(e) => onCantidadChange(f.codTienda, e.target.value)}
                   onBlur={onCantidadBlur ? () => onCantidadBlur(f.codTienda) : undefined}
                   inputMode="decimal"
-                  className="h-8 text-center tabular-nums"
+                  className={H_8_TEXT_CENTER_TABULAR_CLASS}
                   aria-label={`Cantidad de ${f.descripcion || f.codTienda}`}
                   disabled={bloqueado}
                 />

@@ -28,6 +28,13 @@ import type { SucursalPreferida } from "@/lib/sucursalPreferida";
 import { useFiltrosConBusqueda } from "@/lib/hooks/useFiltrosConBusqueda";
 import { leerUsuarioSesion } from "@/lib/usuarioSesion";
 import { cn } from "@/lib/utils";
+import {
+  FLEX_H_FULL_MIN_H_0_COL_GAP_3_CLASS,
+  FLEX_MIN_H_0_FLEX_1_COL_CLASS,
+  MIN_H_0_FLEX_1_CLASS,
+  TEXT_PX3_PY3_SM_MUTED_CLASS,
+  W_FULL_FLEX_NONE_CLASS,
+} from "@/lib/ui-classes";
 import type { ProductoFacturaBusquedaItem } from "@/services/facturaProductos.service";
 
 const FILTRO_TODOS = "todos";
@@ -201,7 +208,7 @@ export default function FacturaBusquedaAvanzadaModal({
         scrollBody={false}
         padding="sm"
         className="h-[85vh]"
-        bodyClassName="flex h-full min-h-0 flex-col gap-3"
+        bodyClassName={FLEX_H_FULL_MIN_H_0_COL_GAP_3_CLASS}
         actions={
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
             Cerrar
@@ -212,7 +219,7 @@ export default function FacturaBusquedaAvanzadaModal({
           <FiltroIndividualContainer
             activo={rubro !== FILTRO_TODOS}
             onLimpiar={() => cambiarRubro(FILTRO_TODOS)}
-            className="w-full flex-none"
+            className={W_FULL_FLEX_NONE_CLASS}
           >
             <Select value={rubro} onValueChange={cambiarRubro}>
               <SelectTrigger className={cn(SELECT_TRIGGER_FILTER_CLASS, "w-full")}>
@@ -236,7 +243,7 @@ export default function FacturaBusquedaAvanzadaModal({
           <FiltroIndividualContainer
             activo={subRubro !== FILTRO_TODOS}
             onLimpiar={() => cambiarSubRubro(FILTRO_TODOS)}
-            className="w-full flex-none"
+            className={W_FULL_FLEX_NONE_CLASS}
           >
             <Select value={subRubro} onValueChange={cambiarSubRubro}>
               <SelectTrigger className={cn(SELECT_TRIGGER_FILTER_CLASS, "w-full")}>
@@ -260,7 +267,7 @@ export default function FacturaBusquedaAvanzadaModal({
           <FiltroIndividualContainer
             activo={marca !== FILTRO_TODOS}
             onLimpiar={() => cambiarMarca(FILTRO_TODOS)}
-            className="w-full flex-none"
+            className={W_FULL_FLEX_NONE_CLASS}
           >
             <Select value={marca} onValueChange={cambiarMarca}>
               <SelectTrigger className={cn(SELECT_TRIGGER_FILTER_CLASS, "w-full")}>
@@ -293,16 +300,16 @@ export default function FacturaBusquedaAvanzadaModal({
         <div
           role="listbox"
           aria-label="Resultados de búsqueda avanzada"
-          className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-md border border-border"
+          className={cn(FLEX_MIN_H_0_FLEX_1_COL_CLASS, "overflow-hidden rounded-md border border-border")}
         >
           {esperando ? (
-            <p className="px-3 py-3 text-sm text-muted-foreground">Buscando…</p>
+            <p className={TEXT_PX3_PY3_SM_MUTED_CLASS}>Buscando…</p>
           ) : !hayFiltro ? (
-            <p className="px-3 py-3 text-sm text-muted-foreground">
+            <p className={TEXT_PX3_PY3_SM_MUTED_CLASS}>
               Elegí rubro, marca, subrubro o una descripción.
             </p>
           ) : items.length === 0 ? (
-            <p className="px-3 py-3 text-sm text-muted-foreground">Sin resultados.</p>
+            <p className={TEXT_PX3_PY3_SM_MUTED_CLASS}>Sin resultados.</p>
           ) : (
             <FacturaProductoBusquedaLista
               items={items}
@@ -313,7 +320,7 @@ export default function FacturaBusquedaAvanzadaModal({
               onVerStock={onVerStock}
               descuento={descuento}
               lineas={lineas}
-              className="min-h-0 flex-1"
+              className={MIN_H_0_FLEX_1_CLASS}
               filaClassName="min-h-10"
             />
           )}

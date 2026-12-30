@@ -28,7 +28,7 @@ Lo es, y se borra en el mismo paso, solo con esta evidencia:
 
 La evidencia de «nadie lo usa» es un grep del símbolo o del nombre de archivo en el repo, excluyendo `node_modules`, `.next` y el cliente generado de Prisma. Leer la carpeta del paso no alcanza: el uso puede estar en otra carpeta. Si el grep devuelve un uso de runtime, no está muerto.
 
-Una mención en docs, CHANGELOG, ADR histórico o en el propio comentario de uso del archivo no es un call site. Si esa mención describe comportamiento actual, actualizala al borrar.
+Una mención en docs o en el propio comentario de uso del archivo no es un call site. Si esa mención describe comportamiento actual, actualizala al borrar.
 
 Si al borrar un export quedan helpers, tipos o imports del mismo archivo sin ningún uso restante, también están muertos: borralos en cascada. Un símbolo que solo se usa en el mismo archivo se conserva.
 

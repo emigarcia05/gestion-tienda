@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import GestionarProdIaDisenoCatalogoNombreModal from "@/components/asistente-ia/GestionarProdIaDisenoCatalogoNombreModal";
 import type { ProdIaDisenoCatalogoKind } from "@/lib/prodIaDisenoCatalogos";
 import { cn } from "@/lib/utils";
+import { FLEX_COL_GAP_2_CLASS } from "@/lib/ui-classes";
 
 interface Props {
   open: boolean;
@@ -93,7 +94,7 @@ export default function GestionarProdIaDisenoHubModal({
             </Button>
           }
         >
-          <div className="flex flex-col gap-2">
+          <div className={FLEX_COL_GAP_2_CLASS}>
             {OPCIONES.map((opt) => (
               <Button
                 key={opt.kind}

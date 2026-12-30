@@ -60,7 +60,27 @@ import {
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  CELDA_MIN_W_0_TRUNCATE_W_50_CLASS,
+  CELDA_TABULAR_W_10_CLASS,
+  CELDA_TABULAR_W_20_CLASS,
+  CELDA_W_15_BLOQUE_DIVIDER_CLASS,
+  CONTENEDOR_TABLA_NO_SCROLL_X_FLEX_COL_OVERFLOW_HIDDEN_CLASS,
+  FLEX_MIN_H_0_FLEX_1_COL_GAP_0_CLASS,
+  FLEX_MIN_H_0_FLEX_1_COL_GAP_2_OVERFLOW_HIDDEN_CLASS,
+  FLEX_MIN_H_0_FLEX_1_COL_OVERFLOW_HIDDEN_CLASS,
+  FONT_MEDIUM_FOREGROUND_CLASS,
+  GRID_MIN_H_0_FLEX_1_ROWS_AUTO_OVERFLOW_HIDDEN_CLASS,
+  H_10_MIN_H_10_CLASS,
+  H_9_PY_0_CLASS,
+  INPUT_CANTIDAD_BORDE_MARCA_CLASS,
+  INPUT_CANTIDAD_REMITO_CLASS,
+  POINTER_EVENTS_NONE_CURSOR_NOT_ALLOWED_OPACITY_50_CLASS,
+  RECEPCION_FILA_VERIFICADA_CURSOR_CLASS,
+  RELATIVE_TABLA_SCROLL_Y_CLASS,
+  TEXT_XS_MUTED_CLASS,
+  TRANSITION_COLORS_DURATION_100_CLASS,
 } from "@/lib/ui-classes";
+
 import {
   dateToIsoYmdArgentina,
   formatDdMmHhMmArgentina,
@@ -113,8 +133,6 @@ function buildChecklistConfirmadoInicial(
   }
   return {};
 }
-
-const inputBorderClassName = "border-[#0072bb] focus-visible:ring-[#0072bb]";
 
 /**
  * Cabecera resumen: proveedor + metadatos | fecha factura (dos columnas ~85% / ~15%).
@@ -900,7 +918,7 @@ export default function PedidoHistoriaDetalleModal({
             </>
           }
         >
-        <div className="flex min-h-0 flex-1 flex-col gap-0">
+        <div className={FLEX_MIN_H_0_FLEX_1_COL_GAP_0_CLASS}>
           <section
             aria-labelledby="pedido-historia-resumen-title"
             className="shrink-0"
@@ -991,7 +1009,7 @@ export default function PedidoHistoriaDetalleModal({
                         value={fiscal}
                         onChange={setFiscal}
                         disabled={!fiscalEditable || loading || sinProveedor}
-                        className="h-9 py-0"
+                        className={H_9_PY_0_CLASS}
                       />
                     </div>
                     <div className="flex min-w-0 flex-col justify-center gap-0.5">
@@ -1004,7 +1022,7 @@ export default function PedidoHistoriaDetalleModal({
                         onCompletar={irAFechaFactura}
                         disabled={loading || sinProveedor}
                         puntoVentaRef={comprobantePvRef}
-                        inputClassName={inputBorderClassName}
+                        inputClassName={INPUT_CANTIDAD_BORDE_MARCA_CLASS}
                       />
                     </div>
                   </>
@@ -1025,7 +1043,7 @@ export default function PedidoHistoriaDetalleModal({
                     aria-label={esNotaCredito ? "FECHA NC" : "FECHA FACTURA"}
                     className={cn(
                       "h-9 w-full min-w-0 tabular-nums text-left",
-                      inputBorderClassName,
+                      INPUT_CANTIDAD_BORDE_MARCA_CLASS,
                       locked || loading || sinProveedor ? "cursor-not-allowed" : "cursor-pointer"
                     )}
                   />
@@ -1034,7 +1052,7 @@ export default function PedidoHistoriaDetalleModal({
             </div>
           </section>
 
-          <div className="grid min-h-0 w-full flex-1 grid-cols-1 grid-rows-[auto_minmax(0,1fr)] gap-x-3 gap-y-0 overflow-hidden">
+          <div className={GRID_MIN_H_0_FLEX_1_ROWS_AUTO_OVERFLOW_HIDDEN_CLASS}>
             <section
               aria-labelledby="pedido-historia-agregar-recepcion-titulo"
               className={cn(
@@ -1042,7 +1060,7 @@ export default function PedidoHistoriaDetalleModal({
                 "flex shrink-0 flex-col gap-0 pb-2 pt-0",
                 !tablaYAltaHabilitados &&
                   !locked &&
-                  "pointer-events-none cursor-not-allowed opacity-50"
+                  POINTER_EVENTS_NONE_CURSOR_NOT_ALLOWED_OPACITY_50_CLASS
               )}
               inert={
                 (!tablaYAltaHabilitados && !locked) ||
@@ -1066,7 +1084,7 @@ export default function PedidoHistoriaDetalleModal({
                     onChange={setBusquedaAgregarProducto}
                     isDebouncing={false}
                     inputRef={busquedaAgregarRef}
-                    className="h-10 min-h-10"
+                    className={H_10_MIN_H_10_CLASS}
                   />
                 </div>
                 <Button
@@ -1088,24 +1106,24 @@ export default function PedidoHistoriaDetalleModal({
 
             <section
               aria-label="Ítems del pedido"
-              className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden"
+              className={FLEX_MIN_H_0_FLEX_1_COL_GAP_2_OVERFLOW_HIDDEN_CLASS}
             >
               <div
                 className={cn(
                   MODAL_SECTION_CARD_CLASS,
-                  "flex min-h-0 flex-1 flex-col overflow-hidden"
+                  FLEX_MIN_H_0_FLEX_1_COL_OVERFLOW_HIDDEN_CLASS
                 )}
               >
                 <div
-                  className="contenedor-tabla-gestion no-scroll-x flex min-h-0 flex-1 flex-col overflow-hidden"
+                  className={CONTENEDOR_TABLA_NO_SCROLL_X_FLEX_COL_OVERFLOW_HIDDEN_CLASS}
                   style={{ height: "auto" }}
                 >
-                  <div className="relative min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto no-scrollbar">
+                  <div className={RELATIVE_TABLA_SCROLL_Y_CLASS}>
                     <div
                       className={cn(
                         !tablaYAltaHabilitados &&
                           !locked &&
-                          "pointer-events-none cursor-not-allowed opacity-50"
+                          POINTER_EVENTS_NONE_CURSOR_NOT_ALLOWED_OPACITY_50_CLASS
                       )}
                     >
                     <Table variant="compact" className="tabla-recepcion-pedido" scrollX={false}>
@@ -1175,9 +1193,9 @@ export default function PedidoHistoriaDetalleModal({
                             editingItemId != null && !isEditing ? true : undefined
                           }
                           className={cn(
-                            "transition-colors duration-100",
+                            TRANSITION_COLORS_DURATION_100_CLASS,
                             checkListConfirmed
-                              ? "recepcion-fila-verificada cursor-not-allowed"
+                              ? RECEPCION_FILA_VERIFICADA_CURSOR_CLASS
                               : "recepcion-fila-activa"
                           )}
                         >
@@ -1188,8 +1206,8 @@ export default function PedidoHistoriaDetalleModal({
                           />
                           <TableCell
                             className={cn(
-                              "celda-datos min-w-0 truncate w-[50%]",
-                              checkListConfirmed && "font-medium text-foreground"
+                              CELDA_MIN_W_0_TRUNCATE_W_50_CLASS,
+                              checkListConfirmed && FONT_MEDIUM_FOREGROUND_CLASS
                             )}
                             title={
                               esItemProdVarioRecepcion(item.codTienda)
@@ -1203,7 +1221,7 @@ export default function PedidoHistoriaDetalleModal({
                           </TableCell>
                           <TableCell
                             className={cn(
-                              "celda-datos tabular-nums w-[10%]",
+                              CELDA_TABULAR_W_10_CLASS,
                               checkListConfirmed && "text-foreground"
                             )}
                           >
@@ -1211,7 +1229,7 @@ export default function PedidoHistoriaDetalleModal({
                           </TableCell>
                           <TableCell
                             className={cn(
-                              "celda-datos tabular-nums w-[20%]",
+                              CELDA_TABULAR_W_20_CLASS,
                               checkListConfirmed && !isEditing && "text-foreground"
                             )}
                           >
@@ -1258,8 +1276,8 @@ export default function PedidoHistoriaDetalleModal({
                                   }}
                                   disabled={locked || busy || !fechaFacturaOk}
                                   className={cn(
-                                    "h-[1.75rem] w-[2.75rem] max-w-[2.75rem] shrink-0 px-0.5 text-center tabular-nums",
-                                    inputBorderClassName
+                                    INPUT_CANTIDAD_REMITO_CLASS,
+                                    INPUT_CANTIDAD_BORDE_MARCA_CLASS
                                   )}
                                 />
                                 <BotoneraStepperVertical
@@ -1287,7 +1305,7 @@ export default function PedidoHistoriaDetalleModal({
                               cantRecibidaCeldaLectura
                             )}
                           </TableCell>
-                          <TableCell className="celda-datos w-[15%] tabla-bloque-secundario-cell-divider">
+                          <TableCell className={CELDA_W_15_BLOQUE_DIVIDER_CLASS}>
                             <div
                               className={cn(
                                 TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
@@ -1350,7 +1368,7 @@ export default function PedidoHistoriaDetalleModal({
                       "min-w-0 shrink-0 border-t border-border bg-background py-2 items-center",
                       !totalPedidoInputHabilitado &&
                         !locked &&
-                        "pointer-events-none cursor-not-allowed opacity-50"
+                        POINTER_EVENTS_NONE_CURSOR_NOT_ALLOWED_OPACITY_50_CLASS
                     )}
                     inert={
                       (!totalPedidoInputHabilitado && !locked) ||
@@ -1377,10 +1395,10 @@ export default function PedidoHistoriaDetalleModal({
                             placeholder={esNotaCredito ? "N° NOTA DE CRÉDITO" : "N° FACTURA"}
                             aria-label={esNotaCredito ? "N° Nota de Crédito" : "N° Factura"}
                             disabled={locked || loading}
-                            className={cn("h-9 min-w-0 flex-1 tabular-nums", inputBorderClassName)}
+                            className={cn("h-9 min-w-0 flex-1 tabular-nums", INPUT_CANTIDAD_BORDE_MARCA_CLASS)}
                           />
                         ) : (
-                          <span className="text-xs text-muted-foreground">
+                          <span className={TEXT_XS_MUTED_CLASS}>
                             N° correlativo automático
                           </span>
                         )}
@@ -1400,7 +1418,7 @@ export default function PedidoHistoriaDetalleModal({
                         onValueNormalizedChange={setTotalPedido}
                         className={cn(
                           "w-full",
-                          inputBorderClassName
+                          INPUT_CANTIDAD_BORDE_MARCA_CLASS
                         )}
                         aria-label={esNotaCredito ? "Total Nota de Crédito" : "Total Pedido"}
                       />

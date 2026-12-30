@@ -23,7 +23,18 @@ import {
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  CELDA_BLOQUE_SECUNDARIO_CELL_CLASS,
+  CELDA_BLOQUE_SECUNDARIO_DIVIDER_CLASS,
+  CELDA_CENTRO_MUTED_CLASS,
+  CELDA_DATOS_MIN_W_0_CLASS,
+  CONTENEDOR_TABLA_NO_SCROLL_X_MIN_H_0_FLEX_1_CLASS,
+  FLEX_W_FULL_ITEMS_CENTER_JUSTIFY_CENTER_CLASS,
+  MIN_W_0_ALIGN_MIDDLE_CLASS,
+  TABLA_BLOQUE_SECUNDARIO_HEAD_CENTER_CLASS,
+  TEXT_CENTER_ALIGN_MIDDLE_TABLA_BLOQUE_HEAD_DIVIDER_CLASS,
+  TEXT_CENTER_TABLA_BLOQUE_HEAD_CLASS,
 } from "@/lib/ui-classes";
+
 import {
   calcularDiasHabilesProvisionHastaLlegadaPedidoAFabrica,
   calcularDiasHabilesStockeoPedidoAFabrica,
@@ -250,7 +261,7 @@ export default function TablaPedidoAFabrica({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-0.5">
-      <div className="contenedor-tabla-gestion no-scroll-x flex-1 min-h-0">
+      <div className={CONTENEDOR_TABLA_NO_SCROLL_X_MIN_H_0_FLEX_1_CLASS}>
         <Table variant="compact" scrollX={false}>
           <colgroup>
             <col style={{ width: `${PCT_DESC}%` }} />
@@ -263,36 +274,36 @@ export default function TablaPedidoAFabrica({
           </colgroup>
           <TableHeader>
             <TableRow className="hover:bg-transparent">
-              <TableHead rowSpan={2} className="min-w-0 align-middle">
+              <TableHead rowSpan={2} className={MIN_W_0_ALIGN_MIDDLE_CLASS}>
                 DESCRIPCIÓN
               </TableHead>
               <TableHead
                 rowSpan={2}
-                className="text-center align-middle tabla-bloque-secundario-head-divider"
+                className={TEXT_CENTER_ALIGN_MIDDLE_TABLA_BLOQUE_HEAD_DIVIDER_CLASS}
               >
                 STOCK
               </TableHead>
               <TableHead
                 colSpan={4}
-                className="text-center align-middle tabla-bloque-secundario-head-divider"
+                className={TEXT_CENTER_ALIGN_MIDDLE_TABLA_BLOQUE_HEAD_DIVIDER_CLASS}
               >
                 COMPRA
               </TableHead>
               <TableHead
                 rowSpan={2}
-                className="text-center align-middle tabla-bloque-secundario-head-divider"
+                className={TEXT_CENTER_ALIGN_MIDDLE_TABLA_BLOQUE_HEAD_DIVIDER_CLASS}
                 aria-label="Promedio de venta por sucursal"
               >
-                <div className="flex w-full items-center justify-center">
+                <div className={FLEX_W_FULL_ITEMS_CENTER_JUSTIFY_CENTER_CLASS}>
                   <Info className={TABLE_ROW_ACTION_ICON_CLASS} aria-hidden />
                 </div>
               </TableHead>
             </TableRow>
             <TableRow className="hover:bg-transparent">
-              <TableHead className="text-center tabla-bloque-secundario-head-divider">
+              <TableHead className={TABLA_BLOQUE_SECUNDARIO_HEAD_CENTER_CLASS}>
                 FORMA
               </TableHead>
-              <TableHead className="text-center tabla-bloque-secundario-head">
+              <TableHead className={TEXT_CENTER_TABLA_BLOQUE_HEAD_CLASS}>
                 BULTO
               </TableHead>
               <TableHead className="text-center whitespace-nowrap tabla-bloque-secundario-head">
@@ -308,7 +319,7 @@ export default function TablaPedidoAFabrica({
               <TableRow>
                 <TableCell
                   colSpan={COL_COUNT}
-                  className="celda-datos text-center text-muted-foreground"
+                  className={CELDA_CENTRO_MUTED_CLASS}
                 >
                   Cargando productos…
                 </TableCell>
@@ -317,7 +328,7 @@ export default function TablaPedidoAFabrica({
               <TableRow>
                 <TableCell
                   colSpan={COL_COUNT}
-                  className="celda-datos text-center text-muted-foreground"
+                  className={CELDA_CENTRO_MUTED_CLASS}
                 >
                   {mensajeVacio}
                 </TableCell>
@@ -355,7 +366,7 @@ export default function TablaPedidoAFabrica({
 
                 return (
                   <TableRow key={p.codExt}>
-                    <TableCell className="celda-datos min-w-0">
+                    <TableCell className={CELDA_DATOS_MIN_W_0_CLASS}>
                       <span
                         className="block min-w-0 flex-1 truncate"
                         title={p.descripcion}
@@ -398,7 +409,7 @@ export default function TablaPedidoAFabrica({
                         </Button>
                       </div>
                     </TableCell>
-                    <TableCell className="celda-datos tabla-bloque-secundario-cell-divider">
+                    <TableCell className={CELDA_BLOQUE_SECUNDARIO_DIVIDER_CLASS}>
                       <Select
                         value={formaPedir}
                         onValueChange={(v) => {
@@ -435,7 +446,7 @@ export default function TablaPedidoAFabrica({
                     <TableCell className={cn(CELDA_NUMERO_CENTRO_CLASS, "tabla-bloque-secundario-cell")}>
                       {p.codTienda ? fmtNumero(p.bulto) : ""}
                     </TableCell>
-                    <TableCell className="celda-datos tabla-bloque-secundario-cell">
+                    <TableCell className={CELDA_BLOQUE_SECUNDARIO_CELL_CLASS}>
                       <EnteroStepperInput
                         value={cantAPedirRaw}
                         onChange={(v) => onCantAPedirChange(p.codExt, v)}

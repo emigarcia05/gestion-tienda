@@ -17,6 +17,13 @@ import {
 import { actualizarCoeficientesTintometricosAction } from "@/actions/proveedores";
 import { toast } from "sonner";
 
+import {
+  CELDA_TEXT_LEFT_CLASS,
+  FLEX_JUSTIFY_CENTER_CLASS,
+  FLEX_W_FULL_ITEMS_CENTER_JUSTIFY_END_GAP_2_CLASS,
+  H_FULL_MIN_H_0_OVERFLOW_Y_AUTO_NO_SCROLLBAR_CLASS,
+} from "@/lib/ui-classes";
+
 type ProveedorCoef = {
   id: string;
   nombre: string;
@@ -99,7 +106,7 @@ export default function EditarCoeficientesModal({
         padding="sm"
         scrollBody={false}
         actions={
-          <div className="flex w-full items-center justify-end gap-2">
+          <div className={FLEX_W_FULL_ITEMS_CENTER_JUSTIFY_END_GAP_2_CLASS}>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>
               Cancelar
             </Button>
@@ -115,7 +122,7 @@ export default function EditarCoeficientesModal({
         }
       >
         <div className="min-h-0 flex-1 overflow-hidden rounded-lg border border-border bg-background">
-          <div className="h-full min-h-0 overflow-y-auto no-scrollbar">
+          <div className={H_FULL_MIN_H_0_OVERFLOW_Y_AUTO_NO_SCROLLBAR_CLASS}>
             <Table variant="compact" scrollX={false}>
               <TableHeader>
                 <TableRow>
@@ -129,9 +136,9 @@ export default function EditarCoeficientesModal({
                 ) : (
                   proveedores.map((p) => (
                     <TableRow key={p.id}>
-                      <TableCell className="celda-datos text-left">{p.nombre}</TableCell>
+                      <TableCell className={CELDA_TEXT_LEFT_CLASS}>{p.nombre}</TableCell>
                       <TableCell className="celda-datos">
-                        <div className="flex justify-center">
+                        <div className={FLEX_JUSTIFY_CENTER_CLASS}>
                           <Input
                             type="text"
                             inputMode="decimal"

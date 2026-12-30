@@ -11,6 +11,11 @@ import {
 import { CAMPO_DESC_ESPECIAL, CAMPO_PX_PROMO_FIJO } from "@/lib/descuentosListaPrecioReglasConstants";
 import type { DescuentoActivoListaPrecio } from "@/services/listaPrecios.service";
 
+import {
+  TEXT_SM_MUTED_CLASS,
+  FONT_MEDIUM_FOREGROUND_CLASS,
+} from "@/lib/ui-classes";
+
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -39,19 +44,19 @@ export default function ReglaDescuentoItemListaPreciosModal({
         }
       >
         {!descuento ? (
-          <p className="text-sm text-muted-foreground">Sin datos de descuento.</p>
+          <p className={TEXT_SM_MUTED_CLASS}>Sin datos de descuento.</p>
         ) : esPromoFijo ? (
           <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 text-sm">
-            <dt className="font-medium text-foreground">Valor</dt>
+            <dt className={FONT_MEDIUM_FOREGROUND_CLASS}>Valor</dt>
             <dd className="tabular-nums">
               {descuento.valor.toLocaleString("es-AR", {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2,
               })}
             </dd>
-            <dt className="font-medium text-foreground">Tipo</dt>
+            <dt className={FONT_MEDIUM_FOREGROUND_CLASS}>Tipo</dt>
             <dd>Precio de compra final del ítem (misma moneda que la lista)</dd>
-            <dt className="font-medium text-foreground">Px. Final</dt>
+            <dt className={FONT_MEDIUM_FOREGROUND_CLASS}>Px. Final</dt>
             <dd>
               Promo × (cotización si el ítem está en US$) × (1 + Cx. Transporte). Sin descuentos % ni
               Dto. extra.
@@ -59,29 +64,29 @@ export default function ReglaDescuentoItemListaPreciosModal({
           </dl>
         ) : esEspecifica && descuento.reglaEspecifica ? (
           <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 text-sm">
-            <dt className="font-medium text-foreground">Regla</dt>
+            <dt className={FONT_MEDIUM_FOREGROUND_CLASS}>Regla</dt>
             <dd>{descuento.reglaEspecifica.nombre}</dd>
-            <dt className="font-medium text-foreground">Valor</dt>
+            <dt className={FONT_MEDIUM_FOREGROUND_CLASS}>Valor</dt>
             <dd className="tabular-nums">{fmtPorcentajeTabla(descuento.valor)}</dd>
-            <dt className="font-medium text-foreground">Tipo</dt>
+            <dt className={FONT_MEDIUM_FOREGROUND_CLASS}>Tipo</dt>
             <dd>Descuento por productos vinculados</dd>
           </dl>
         ) : descuento.regla ? (
           <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 text-sm">
-            <dt className="font-medium text-foreground">Valor</dt>
+            <dt className={FONT_MEDIUM_FOREGROUND_CLASS}>Valor</dt>
             <dd className="tabular-nums">{fmtPorcentajeTabla(descuento.valor)}</dd>
-            <dt className="font-medium text-foreground">Condiciones</dt>
+            <dt className={FONT_MEDIUM_FOREGROUND_CLASS}>Condiciones</dt>
             <dd>
               <CondicionesReglaDetalle regla={descuento.regla} />
             </dd>
-            <dt className="font-medium text-foreground">Especificidad</dt>
+            <dt className={FONT_MEDIUM_FOREGROUND_CLASS}>Especificidad</dt>
             <dd className="tabular-nums">{descuento.regla.especificidad}</dd>
           </dl>
         ) : (
           <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 text-sm">
-            <dt className="font-medium text-foreground">Valor</dt>
+            <dt className={FONT_MEDIUM_FOREGROUND_CLASS}>Valor</dt>
             <dd className="tabular-nums">{fmtPorcentajeTabla(descuento.valor)}</dd>
-            <dt className="font-medium text-foreground">Regla</dt>
+            <dt className={FONT_MEDIUM_FOREGROUND_CLASS}>Regla</dt>
             <dd className="text-muted-foreground">No se encontró la regla que genera este valor.</dd>
           </dl>
         )}

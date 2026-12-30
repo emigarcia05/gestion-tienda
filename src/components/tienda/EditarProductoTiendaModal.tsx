@@ -24,7 +24,13 @@ import GestionarCatalogosProductoTienda, {
 import { editarProductoTiendaAction } from "@/actions/listaProductos";
 import type { ItemTiendaParaTabla } from "@/actions/tienda";
 import { useCatalogosProductoTienda } from "@/lib/hooks/useCatalogosProductoTienda";
-import { MODAL_SECCION_TITULO_CLASS } from "@/lib/ui-classes";
+import {
+  FLEX_COL_GAP_4_CLASS,
+  H_9_PY_0_CLASS,
+  MODAL_FOOTER_ACTIONS_CLASS,
+  MODAL_SECCION_FORM_GAP_3_CLASS,
+  MODAL_SECCION_TITULO_CLASS,
+} from "@/lib/ui-classes";
 
 /** Montar con `key={item.codItem}`: el estado inicial sale del ítem. */
 export default function EditarProductoTiendaModal({
@@ -95,7 +101,7 @@ export default function EditarProductoTiendaModal({
         size="xl"
         className="max-w-[56rem]"
         actions={
-          <div className="flex w-full justify-end gap-2">
+          <div className={MODAL_FOOTER_ACTIONS_CLASS}>
             <Button type="button" variant="outline" disabled={pending} onClick={onClose}>
               Cancelar
             </Button>
@@ -105,8 +111,8 @@ export default function EditarProductoTiendaModal({
           </div>
         }
       >
-        <div className="flex flex-col gap-4">
-          <section className="modal-seccion-formulario flex flex-col gap-3">
+        <div className={FLEX_COL_GAP_4_CLASS}>
+          <section className={MODAL_SECCION_FORM_GAP_3_CLASS}>
             <h3 className={MODAL_SECCION_TITULO_CLASS}>DATOS DEL PRODUCTO</h3>
             <ProductoTiendaCampos
               campos={campos}
@@ -116,7 +122,7 @@ export default function EditarProductoTiendaModal({
               onGestionar={setGestionando}
             />
           </section>
-          <section className="modal-seccion-formulario flex flex-col gap-3">
+          <section className={MODAL_SECCION_FORM_GAP_3_CLASS}>
             <h3 className={MODAL_SECCION_TITULO_CLASS}>Tipo & Costo</h3>
             <VinculosCostoProductoTienda
               codTienda={item.codItem}
@@ -131,7 +137,7 @@ export default function EditarProductoTiendaModal({
               puedeEditarCosto={puedeEditarCosto}
             />
           </section>
-          <section className="modal-seccion-formulario flex flex-col gap-3">
+          <section className={MODAL_SECCION_FORM_GAP_3_CLASS}>
             <h3 className={MODAL_SECCION_TITULO_CLASS}>Px Venta</h3>
             <PxListasItemEnProducto
               ref={pxVentaRef}
@@ -143,7 +149,7 @@ export default function EditarProductoTiendaModal({
               value={campos.precioEditable}
               onChange={(precioEditable) => setCampos((prev) => ({ ...prev, precioEditable }))}
               disabled={pending}
-              className="h-9 py-0"
+              className={H_9_PY_0_CLASS}
             />
           </section>
         </div>

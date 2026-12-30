@@ -17,6 +17,15 @@ import ModalSiNoChoice from "@/components/shared/ModalSiNoChoice";
 import { crearProveedor, editarProveedor } from "@/actions/proveedores";
 import { cn } from "@/lib/utils";
 
+import {
+  TEXT_XS_MUTED_CLASS,
+  LOADER_H4_SPIN_CLASS,
+  GRID_COLS_4_GAP_2_CLASS,
+  POINTER_EVENTS_NONE_OPACITY_50_CLASS,
+  SPACE_Y_15_CLASS,
+  SPACE_Y_4_CLASS,
+} from "@/lib/ui-classes";
+
 type IvaProveedorValue = "SIEMPRE" | "NUNCA" | "PREGUNTA";
 
 interface Props {
@@ -61,7 +70,7 @@ interface Props {
 function SubmitButton({ isEdit, pending }: { isEdit: boolean; pending: boolean }) {
   return (
     <Button type="submit" disabled={pending} className="gap-2">
-      {pending && <Loader2 className="h-4 w-4 animate-spin" />}
+      {pending && <Loader2 className={LOADER_H4_SPIN_CLASS} />}
       {isEdit ? "Guardar Cambios" : "Guardar"}
     </Button>
   );
@@ -237,8 +246,8 @@ export default function ProveedorForm({
   const mercaderiaBloqueada = pending || !esMercaderia;
 
   return (
-    <form id={id} onSubmit={handleSubmit} className="space-y-4">
-      <div className="space-y-1.5">
+    <form id={id} onSubmit={handleSubmit} className={SPACE_Y_4_CLASS}>
+      <div className={SPACE_Y_15_CLASS}>
         <Label htmlFor="nombre">NOMBRE DE PROVEEDOR</Label>
         <Input
           id="nombre"
@@ -251,7 +260,7 @@ export default function ProveedorForm({
         />
       </div>
 
-      <div className="space-y-1.5">
+      <div className={SPACE_Y_15_CLASS}>
         <Label htmlFor="prefijo">PREFIJO</Label>
         <Input
           id="prefijo"
@@ -267,7 +276,7 @@ export default function ProveedorForm({
         />
       </div>
 
-      <div className="space-y-1.5">
+      <div className={SPACE_Y_15_CLASS}>
         <Label htmlFor="iva">IVA</Label>
         <Select
           value={iva}
@@ -286,7 +295,7 @@ export default function ProveedorForm({
         <input type="hidden" name="iva" value={iva} />
       </div>
 
-      <div className="space-y-1.5">
+      <div className={SPACE_Y_15_CLASS}>
         <ModalSiNoChoice
           label="PROVEEDOR DE MERCADERÍA"
           value={esMercaderia}
@@ -300,8 +309,8 @@ export default function ProveedorForm({
         <input type="hidden" name="idProveedorDux" value={proveedor.idProveedorDux} />
       ) : null}
 
-      <div className={cn("space-y-4", !esMercaderia && "pointer-events-none opacity-50")}>
-      <div className="space-y-1.5">
+      <div className={cn(SPACE_Y_4_CLASS, !esMercaderia && POINTER_EVENTS_NONE_OPACITY_50_CLASS)}>
+      <div className={SPACE_Y_15_CLASS}>
         <ModalSiNoChoice
           label="ES FÁBRICA"
           value={esFabrica === "si"}
@@ -314,7 +323,7 @@ export default function ProveedorForm({
         <input type="hidden" name="esFabrica" value={esFabrica} />
       </div>
 
-      <div className="space-y-1.5">
+      <div className={SPACE_Y_15_CLASS}>
         <ModalSiNoChoice
           label="PEDIDO URGENTE"
           value={esFabrica === "si" ? false : pedidoUrgente === "si"}
@@ -324,7 +333,7 @@ export default function ProveedorForm({
         <input type="hidden" name="pedidoUrgente" value={esFabrica === "si" ? "no" : pedidoUrgente} />
       </div>
 
-      <div className="space-y-1.5">
+      <div className={SPACE_Y_15_CLASS}>
         <Label>
           PLAZO PAGO (EN DÍAS)
           {esMercaderia ? (
@@ -338,7 +347,7 @@ export default function ProveedorForm({
         <input type="hidden" name="plazoPago2Dias" value={plazo2} />
         <input type="hidden" name="plazoPago3Dias" value={plazo3} />
         <input type="hidden" name="plazoPago4Dias" value={plazo4} />
-        <div className="grid grid-cols-4 gap-2">
+        <div className={GRID_COLS_4_GAP_2_CLASS}>
           {(
             [
               { label: "1.º", value: plazo1, set: setPlazo1, required: esMercaderia },
@@ -348,7 +357,7 @@ export default function ProveedorForm({
             ] as const
           ).map((slot) => (
             <div key={slot.label} className="space-y-1">
-              <span className="text-xs text-muted-foreground">{slot.label}</span>
+              <span className={TEXT_XS_MUTED_CLASS}>{slot.label}</span>
               <Select
                 value={slot.value || "none"}
                 onValueChange={(v) => slot.set(v === "none" ? "" : v)}
@@ -371,7 +380,7 @@ export default function ProveedorForm({
         </div>
       </div>
 
-      <div className="space-y-1.5">
+      <div className={SPACE_Y_15_CLASS}>
         <Label htmlFor="tiempoEntregaEnDias">
           TIEMPO DE ENTREGA EN MERCADERÍA (EN DÍAS)
           {esMercaderia ? (
@@ -397,7 +406,7 @@ export default function ProveedorForm({
         />
       </div>
 
-      <div className="space-y-1.5">
+      <div className={SPACE_Y_15_CLASS}>
         <Label htmlFor="coeficienteTintometrico">
           COEFICIENTE TINTOMÉTRICO
           {esMercaderia ? (
@@ -419,7 +428,7 @@ export default function ProveedorForm({
         />
       </div>
 
-      <div className="space-y-1.5">
+      <div className={SPACE_Y_15_CLASS}>
         <Label htmlFor="whatsapp">
           WHATSAPP
           {esMercaderia ? (

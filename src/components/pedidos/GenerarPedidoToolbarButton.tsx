@@ -37,7 +37,11 @@ import { descargarPdfBase64 } from "@/lib/descargarPdfBase64";
 import {
   BOTON_FORMA_PAGO_CLASS,
   BOTON_FORMA_PAGO_ETIQUETA_CLASS,
+  FLEX_WRAP_JUSTIFY_CENTER_GAP_2_CLASS,
+  FLEX_W_FULL_FLEX_WRAP_ITEMS_CENTER_JUSTIFY_END_GAP_2_CLASS,
+  TEXT_SM_LEADING_SNUG_FOREGROUND_CLASS,
 } from "@/lib/ui-classes";
+
 import { leerUsuarioSesion } from "@/lib/usuarioSesion";
 import SobreStockReposicionAdvertenciaModal from "@/components/shared/SobreStockReposicionAdvertenciaModal";
 import ReposicionProveedorPrioritarioModal, {
@@ -470,7 +474,7 @@ export default function GenerarPedidoToolbarButton({
           headerClassName="pt-4 pb-3"
           footerClassName="py-3"
           actions={
-            <div className="flex w-full flex-wrap items-center justify-end gap-2">
+            <div className={FLEX_W_FULL_FLEX_WRAP_ITEMS_CENTER_JUSTIFY_END_GAP_2_CLASS}>
               <Button
                 type="button"
                 variant="outline"
@@ -527,7 +531,7 @@ export default function GenerarPedidoToolbarButton({
                     <div
                       role="radiogroup"
                       aria-label="Proveedores"
-                      className="flex flex-wrap justify-center gap-2"
+                      className={FLEX_WRAP_JUSTIFY_CENTER_GAP_2_CLASS}
                     >
                       {proveedoresActivos.map((p) => {
                         const seleccionado = p.id === proveedor.trim();
@@ -565,7 +569,7 @@ export default function GenerarPedidoToolbarButton({
                     <div
                       role="group"
                       aria-label="Tipo de pedido (selección múltiple)"
-                      className="flex flex-wrap justify-center gap-2"
+                      className={FLEX_WRAP_JUSTIFY_CENTER_GAP_2_CLASS}
                     >
                       {tiposDisponibles.map((tipo) => {
                         const seleccionado = tipos.includes(tipo);
@@ -602,7 +606,7 @@ export default function GenerarPedidoToolbarButton({
                     className="h-5 w-5 shrink-0 text-destructive"
                     aria-hidden
                   />
-                  <p className="text-sm leading-snug text-foreground">
+                  <p className={TEXT_SM_LEADING_SNUG_FOREGROUND_CLASS}>
                     {mensajeFaltantes}
                   </p>
                 </div>

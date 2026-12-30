@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { GP_ROUTES } from "@/lib/gestionProductosRoutes";
 import { Button } from "@/components/ui/button";
+import { FLEX_GAP_2_CLASS, TEXT_SM_MUTED_CLASS } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 import "./globals.css";
 
@@ -54,7 +55,7 @@ export default function GlobalError({
           <h1 className="m-0 text-lg font-semibold text-foreground">
             Algo salió mal
           </h1>
-          <p className="mt-2 text-sm text-muted-foreground">
+          <p className={cn("mt-2", TEXT_SM_MUTED_CLASS)}>
             Ocurrió un error inesperado al renderizar la página. Reintentá la
             operación; si el problema persiste, contactá a soporte con el código
             indicado abajo.
@@ -64,7 +65,7 @@ export default function GlobalError({
               digest: {error.digest}
             </p>
           ) : null}
-          <div className="mt-4 flex flex-wrap gap-2">
+          <div className={cn("mt-4 flex-wrap", FLEX_GAP_2_CLASS)}>
             <Button type="button" onClick={() => reset()}>
               Reintentar
             </Button>

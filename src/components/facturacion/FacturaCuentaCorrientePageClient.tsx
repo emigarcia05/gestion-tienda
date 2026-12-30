@@ -93,6 +93,17 @@ import {
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
   TYPEAHEAD_LISTBOX_ANCHOR_CLASS,
   TYPEAHEAD_LISTBOX_ANCHOR_OPEN_CLASS,
+  BTN_W_FULL_JUSTIFY_START_CLASS,
+  CELDA_CENTRO_TABULAR_CLASS,
+  CELDA_CENTRO_WRAP_CLASS,
+  CONTENEDOR_TABLA_PIE_FIJO_FLEX_CLASS,
+  CELDA_MIN_CLASS,
+  FILTROS_CONTENEDOR_TIENDA_CARD_CLASS,
+  H_9_MIN_MAX_CLASS,
+  TABLA_BLOQUE_SECUNDARIO_HEAD_CENTER_CLASS,
+  TABLA_GESTION_FIXED_CENTER_CLASS,
+  TABLA_GESTION_W_FULL_CLASS,
+  TEXT_CENTER_WRAP_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 import type { CuentaCorrientePublicaSesion } from "@/lib/cuentaCorrientePublica";
@@ -698,7 +709,7 @@ export default function FacturaCuentaCorrientePageClient({
                 esVistaProductos ? "Detalle de Comprobantes" : "Detalle de Productos"
               }
               icon={esVistaProductos ? <FileText /> : <Package />}
-              className="w-full justify-start"
+              className={BTN_W_FULL_JUSTIFY_START_CLASS}
               onClick={() => {
                 setTotalesItemVista(false);
                 setVista(esVistaProductos ? "comprobantes" : "productos");
@@ -708,7 +719,7 @@ export default function FacturaCuentaCorrientePageClient({
               <ToolbarActionButton
                 label="Pago Cuenta Corriente"
                 icon={<Wallet />}
-                className="w-full justify-start"
+                className={BTN_W_FULL_JUSTIFY_START_CLASS}
                 disabled={clienteId == null}
                 onClick={() => setPagoCcOpen(true)}
               />
@@ -718,7 +729,7 @@ export default function FacturaCuentaCorrientePageClient({
                 label="Clientes con Saldo"
                 icon={<Users />}
                 aria-pressed={esVistaClientesSaldo}
-                className="w-full justify-start"
+                className={BTN_W_FULL_JUSTIFY_START_CLASS}
                 onClick={() => {
                   setTotalesItemVista(false);
                   setVista("clientes_saldo");
@@ -729,7 +740,7 @@ export default function FacturaCuentaCorrientePageClient({
               <ToolbarActionButton
                 label="Compartir Cuenta Corriente"
                 icon={<Share2 />}
-                className="w-full justify-start"
+                className={BTN_W_FULL_JUSTIFY_START_CLASS}
                 disabled={clienteId == null}
                 loading={compartiendo}
                 onClick={() => void compartirLink()}
@@ -739,7 +750,7 @@ export default function FacturaCuentaCorrientePageClient({
         }
         filters={
           <div className="filtros-doble-bloque-compacto">
-          <FilterBar className="filtros-contenedor-tienda bg-card">
+          <FilterBar className={FILTROS_CONTENEDOR_TIENDA_CARD_CLASS}>
             <div className="flex w-full min-w-0 items-end gap-3">
               <div className="flex min-w-0 flex-1 items-end gap-3">
               <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -877,21 +888,22 @@ export default function FacturaCuentaCorrientePageClient({
               <LimpiarFiltrosButton onClick={limpiarFiltros} />
             </div>
           </FilterBar>
-          <FilterBar className="filtros-contenedor-tienda bg-card">
+          <FilterBar className={FILTROS_CONTENEDOR_TIENDA_CARD_CLASS}>
             {esVistaProductos ? (
               <div className="grid w-full min-w-0 overflow-hidden grid-cols-[minmax(0,1.5fr)_minmax(0,1.5fr)_minmax(0,1.5fr)_minmax(0,4fr)_minmax(0,1.1fr)] items-center gap-3">
-                <div className="min-w-0">{filtroFecha}</div>
-                <div className="min-w-0">{filtroMarcaSelect}</div>
-                <div className="min-w-0">{filtroRubroSelect}</div>
-                <div className="min-w-0">{filtroDescripcionInput}</div>
-                <div className="min-w-0">
+                <div className={CELDA_MIN_CLASS}>{filtroFecha}</div>
+                <div className={CELDA_MIN_CLASS}>{filtroMarcaSelect}</div>
+                <div className={CELDA_MIN_CLASS}>{filtroRubroSelect}</div>
+                <div className={CELDA_MIN_CLASS}>{filtroDescripcionInput}</div>
+                <div className={CELDA_MIN_CLASS}>
                   <Button
                     type="button"
                     variant={totalesItemVista ? "default" : "outline"}
                     aria-pressed={totalesItemVista}
                     className={cn(
                       SELECT_TRIGGER_FILTER_CLASS,
-                      "!h-9 !min-h-9 !max-h-9 w-full max-w-full truncate px-2"
+                      H_9_MIN_MAX_CLASS,
+                      "w-full max-w-full truncate px-2"
                     )}
                     onClick={() => setTotalesItemVista((v) => !v)}
                   >
@@ -975,10 +987,10 @@ export default function FacturaCuentaCorrientePageClient({
           </div>
         }
       >
-        <div className="contenedor-tabla-gestion contenedor-tabla-gestion--pie-fijo min-h-0 flex-1">
+        <div className={CONTENEDOR_TABLA_PIE_FIJO_FLEX_CLASS}>
           <div className="contenedor-tabla-gestion--pie-fijo-scroll">
           {esVistaClientesSaldo ? (
-          <Table variant="compact" className="tabla-gestion-compacta w-full table-fixed text-center">
+          <Table variant="compact" className={TABLA_GESTION_FIXED_CENTER_CLASS}>
             <colgroup>
               <col className="w-[50%]" />
               <col className="w-[25%]" />
@@ -1000,7 +1012,7 @@ export default function FacturaCuentaCorrientePageClient({
               ) : (
                 clientesConSaldoFiltrados.map((item) => (
                   <TableRow key={item.id}>
-                    <TableCell className="text-center whitespace-normal">
+                    <TableCell className={TEXT_CENTER_WRAP_CLASS}>
                       <Button
                         type="button"
                         variant="link"
@@ -1013,10 +1025,10 @@ export default function FacturaCuentaCorrientePageClient({
                         {fmtCelda(item.etiqueta)}
                       </Button>
                     </TableCell>
-                    <TableCell className="celda-datos text-center tabular-nums">
+                    <TableCell className={CELDA_CENTRO_TABULAR_CLASS}>
                       ${fmtPrecio(item.saldo)}
                     </TableCell>
-                    <TableCell className="celda-datos text-center tabular-nums">
+                    <TableCell className={CELDA_CENTRO_TABULAR_CLASS}>
                       ${fmtPrecio(item.saldoVencido)}
                     </TableCell>
                   </TableRow>
@@ -1026,7 +1038,7 @@ export default function FacturaCuentaCorrientePageClient({
           </Table>
           ) : esVistaProductos ? (
           totalesItemVista ? (
-          <Table variant="compact" className="tabla-gestion-compacta w-full table-fixed text-center">
+          <Table variant="compact" className={TABLA_GESTION_FIXED_CENTER_CLASS}>
             <colgroup>
               <col className="w-[70%]" />
               <col className="w-[30%]" />
@@ -1046,10 +1058,10 @@ export default function FacturaCuentaCorrientePageClient({
               ) : (
                 totalesPorItem.map((item) => (
                   <TableRow key={item.descripcion}>
-                    <TableCell className="celda-datos text-center whitespace-normal uppercase">
+                    <TableCell className={cn(CELDA_CENTRO_WRAP_CLASS, "uppercase")}>
                       {fmtCelda(item.descripcion)}
                     </TableCell>
-                    <TableCell className="celda-datos text-center tabular-nums">
+                    <TableCell className={CELDA_CENTRO_TABULAR_CLASS}>
                       {fmtCantidad(item.cantidad)}
                     </TableCell>
                   </TableRow>
@@ -1058,7 +1070,7 @@ export default function FacturaCuentaCorrientePageClient({
             </TableBody>
           </Table>
           ) : (
-          <Table variant="compact" className="tabla-gestion-compacta w-full table-fixed text-center">
+          <Table variant="compact" className={TABLA_GESTION_FIXED_CENTER_CLASS}>
             <colgroup>
               <col className="w-[16%]" />
               <col className="w-[18%]" />
@@ -1082,7 +1094,7 @@ export default function FacturaCuentaCorrientePageClient({
               ) : (
                 productosFiltrados.map((item) => (
                   <TableRow key={item.id}>
-                    <TableCell className="text-center whitespace-normal tabular-nums">
+                    <TableCell className={cn(TEXT_CENTER_WRAP_CLASS, "tabular-nums")}>
                       <span className={CELDA_PILA_FECHA_CLASS}>
                         <span>
                           {formatIsoYmdDdMmYyyyArgentina(item.fechaIso)}
@@ -1092,13 +1104,13 @@ export default function FacturaCuentaCorrientePageClient({
                         </span>
                       </span>
                     </TableCell>
-                    <TableCell className="text-center whitespace-normal">
+                    <TableCell className={TEXT_CENTER_WRAP_CLASS}>
                       {CUENTA_CORRIENTE_PRODUCTO_TIPO_LABELS[item.tipo]}
                     </TableCell>
-                    <TableCell className="celda-datos text-center whitespace-normal uppercase">
+                    <TableCell className={cn(CELDA_CENTRO_WRAP_CLASS, "uppercase")}>
                       {fmtCelda(item.descripcion)}
                     </TableCell>
-                    <TableCell className="celda-datos text-center tabular-nums">
+                    <TableCell className={CELDA_CENTRO_TABULAR_CLASS}>
                       {fmtCantidad(item.cantidad)}
                     </TableCell>
                   </TableRow>
@@ -1108,7 +1120,7 @@ export default function FacturaCuentaCorrientePageClient({
           </Table>
           )
           ) : (
-          <Table variant="compact" className="tabla-gestion-compacta w-full">
+          <Table variant="compact" className={TABLA_GESTION_W_FULL_CLASS}>
             <colgroup>
               <col className="w-[14%]" />
               <col className="w-[22%]" />
@@ -1124,7 +1136,7 @@ export default function FacturaCuentaCorrientePageClient({
                 <TableHead className="text-center">MONTO</TableHead>
                 <TableHead className="text-center">SALDO COMPR.</TableHead>
                 <TableHead className="text-center">SALDO CC</TableHead>
-                <TableHead className="tabla-bloque-secundario-head-divider text-center">
+                <TableHead className={TABLA_BLOQUE_SECUNDARIO_HEAD_CENTER_CLASS}>
                   ACCIONES
                 </TableHead>
               </TableRow>
@@ -1135,7 +1147,7 @@ export default function FacturaCuentaCorrientePageClient({
               ) : (
                 movimientosFiltrados.map((item) => (
                   <TableRow key={item.id}>
-                    <TableCell className="text-center whitespace-normal tabular-nums">
+                    <TableCell className={cn(TEXT_CENTER_WRAP_CLASS, "tabular-nums")}>
                       <span className={CELDA_PILA_FECHA_CLASS}>
                         <span>
                           {formatIsoYmdDdMmYyyyArgentina(item.fechaIso)}
@@ -1145,7 +1157,7 @@ export default function FacturaCuentaCorrientePageClient({
                         </span>
                       </span>
                     </TableCell>
-                    <TableCell className="text-center whitespace-normal">
+                    <TableCell className={TEXT_CENTER_WRAP_CLASS}>
                       <span className={CELDA_PILA_FECHA_CLASS}>
                         <span>
                           {CUENTA_CORRIENTE_MOVIMIENTO_LABELS[item.tipo]}
@@ -1155,15 +1167,15 @@ export default function FacturaCuentaCorrientePageClient({
                         </span>
                       </span>
                     </TableCell>
-                    <TableCell className="celda-datos text-center whitespace-normal tabular-nums">
+                    <TableCell className={cn(CELDA_CENTRO_WRAP_CLASS, "tabular-nums")}>
                       {item.tipo === "venta"
                         ? `$${fmtPrecio(item.monto)}`
                         : `-$${fmtPrecio(item.monto)}`}
                     </TableCell>
-                    <TableCell className="celda-datos text-center whitespace-normal tabular-nums">
+                    <TableCell className={cn(CELDA_CENTRO_WRAP_CLASS, "tabular-nums")}>
                       ${fmtPrecio(item.saldoComprobante)}
                     </TableCell>
-                    <TableCell className="celda-datos text-center whitespace-normal tabular-nums">
+                    <TableCell className={cn(CELDA_CENTRO_WRAP_CLASS, "tabular-nums")}>
                       ${fmtPrecio(item.saldoCc)}
                     </TableCell>
                     <TableCell className="tabla-bloque-secundario-cell-divider text-center">

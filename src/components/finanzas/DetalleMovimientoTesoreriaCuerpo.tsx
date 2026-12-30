@@ -3,7 +3,10 @@ import { Button } from "@/components/ui/button";
 import type { TesoreriaMovimientoFila } from "@/services/tesoreriaMovimientos.service";
 import { formatIsoYmdDdMmYyyyArgentina } from "@/lib/fechaArgentina";
 import { fmtCelda, fmtPrecio } from "@/lib/format";
-import { MODAL_SECCION_TITULO_CLASS } from "@/lib/ui-classes";
+import {
+  MODAL_SECCION_TITULO_CLASS,
+  FLEX_COL_GAP_4_CLASS,
+} from "@/lib/ui-classes";
 
 export function categoriaDetalleMovimiento(fila: TesoreriaMovimientoFila): string {
   if (fila.catMovimiento !== "COBRO") return fila.categoriaEtiqueta;
@@ -30,7 +33,7 @@ export default function DetalleMovimientoTesoreriaCuerpo({
   onOpenComprobantePreview?: (comprobanteId: string) => void;
 }) {
   return (
-    <div className="flex flex-col gap-4">
+    <div className={FLEX_COL_GAP_4_CLASS}>
       <section className="modal-seccion-formulario">
         <p className={MODAL_SECCION_TITULO_CLASS}>REGISTRO</p>
         <LineaLecturaModal

@@ -20,6 +20,13 @@ import { fmtCx } from "@/lib/balCxMercVend";
 import { saldoAcumuladoAlCierreMes } from "@/lib/balIva";
 import { MESES_FILTRO_EST_POR_PROD } from "@/lib/estPorProdPeriodo";
 import { montoArSignedNormalizedStringToCents } from "@/lib/montoArMask";
+import {
+  FLEX_COL_GAP_1_CLASS,
+  FLEX_COL_GAP_3_CLASS,
+  SELECT_CONTENT_FILTRO_Z90_MAX_H_60_CLASS,
+  TEXT_SM_FONT_MEDIUM_FOREGROUND_CLASS,
+  TEXT_SM_MUTED_CLASS,
+} from "@/lib/ui-classes";
 
 type GuardarAjusteSaldo = (input: {
   mes: number;
@@ -102,14 +109,14 @@ export default function AjustarSaldoBalIvaModal({
           </>
         }
       >
-        <div className="flex flex-col gap-3">
-          <div className="flex flex-col gap-1">
+        <div className={FLEX_COL_GAP_3_CLASS}>
+          <div className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>MES</ModalMicroLabel>
             <Select value={mes} onValueChange={setMes}>
               <SelectTrigger className={SELECT_TRIGGER_FILTER_CLASS} aria-label="Mes">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent position="popper" className="select-content-filtro z-[90] max-h-60">
+              <SelectContent position="popper" className={SELECT_CONTENT_FILTRO_Z90_MAX_H_60_CLASS}>
                 {MESES_FILTRO_EST_POR_PROD.map((opcion) => (
                   <SelectItem key={opcion.value} value={opcion.value}>
                     {opcion.label}
@@ -118,13 +125,13 @@ export default function AjustarSaldoBalIvaModal({
               </SelectContent>
             </Select>
           </div>
-          <div className="flex flex-col gap-1">
+          <div className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>AÑO</ModalMicroLabel>
             <Select value={anio} onValueChange={setAnio}>
               <SelectTrigger className={SELECT_TRIGGER_FILTER_CLASS} aria-label="Año">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent position="popper" className="select-content-filtro z-[90] max-h-60">
+              <SelectContent position="popper" className={SELECT_CONTENT_FILTRO_Z90_MAX_H_60_CLASS}>
                 {anios.map((opcion) => (
                   <SelectItem key={opcion} value={String(opcion)}>
                     {opcion}
@@ -133,7 +140,7 @@ export default function AjustarSaldoBalIvaModal({
               </SelectContent>
             </Select>
           </div>
-          <div className="flex flex-col gap-1">
+          <div className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>SALDO REAL</ModalMicroLabel>
             <MontoArInput
               soloPesosEnteros
@@ -146,13 +153,13 @@ export default function AjustarSaldoBalIvaModal({
             />
           </div>
           {delta != null && delta !== 0 ? (
-            <p className="text-sm font-medium text-foreground">
+            <p className={TEXT_SM_FONT_MEDIUM_FOREGROUND_CLASS}>
               {soloDebito ? "DÉBITO" : delta > 0 ? "DÉBITO" : "CRÉDITO"}{" "}
               {fmtCx(soloDebito ? delta : Math.abs(delta))}
             </p>
           ) : null}
           {delta === 0 ? (
-            <p className="text-sm text-muted-foreground">El saldo del sistema ya coincide.</p>
+            <p className={TEXT_SM_MUTED_CLASS}>El saldo del sistema ya coincide.</p>
           ) : null}
         </div>
       </AppModal>

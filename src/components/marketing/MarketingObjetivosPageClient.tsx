@@ -36,7 +36,19 @@ import {
 import {
   CAT_RANGO_ICON_BTN_CLASS,
   TABLE_ROW_ACTION_ICON_CLASS,
+  FLEX_COL_GAP_3_CLASS,
+  FLEX_ITEMS_CENTER_GAP_2_BORDER_B_PX_3_PY_2_LAST_CLASS,
+  FLEX_MIN_H_0_COL_CLASS,
+  FLEX_MIN_H_0_FLEX_1_COL_OVERFLOW_Y_AUTO_CLASS,
+  FLEX_SHRINK_0_ITEMS_CENTER_GAP_15_CLASS,
+  FONT_SEMIBOLD_FOREGROUND_CLASS,
+  MIN_W_0_FLEX_1_CLASS,
+  MODAL_FOOTER_ACTIONS_CLASS,
+  TEXT_SM_MUTED_CLASS,
+  TEXT_XS_FONT_BOLD_UPPER_TRACKING_PRIMARY_CLASS,
+  TEXT_XS_FONT_BOLD_UPPER_TRACKING_PRIMARY_FG_CLASS,
 } from "@/lib/ui-classes";
+
 import { cn } from "@/lib/utils";
 
 interface Props {
@@ -256,14 +268,14 @@ export default function MarketingObjetivosPageClient({
     return (
       <li
         key={obj.id}
-        className="flex items-center gap-2 border-b border-border px-3 py-2 last:border-b-0"
+        className={FLEX_ITEMS_CENTER_GAP_2_BORDER_B_PX_3_PY_2_LAST_CLASS}
       >
         <Target className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-        <div className="min-w-0 flex-1">
+        <div className={MIN_W_0_FLEX_1_CLASS}>
           <p className="truncate text-sm font-medium text-foreground">{obj.destinoNombre}</p>
         </div>
         {esEditor ? (
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className={FLEX_SHRINK_0_ITEMS_CENTER_GAP_15_CLASS}>
             <Button
               type="button"
               variant="ghost"
@@ -310,7 +322,7 @@ export default function MarketingObjetivosPageClient({
                 aria-label={titulo}
               >
                 <header className="flex shrink-0 items-center justify-center border-b border-border bg-primary px-3 py-2 text-center">
-                  <h3 className="text-xs font-bold uppercase tracking-wide text-primary-foreground">
+                  <h3 className={TEXT_XS_FONT_BOLD_UPPER_TRACKING_PRIMARY_FG_CLASS}>
                     {titulo}
                   </h3>
                 </header>
@@ -324,11 +336,11 @@ export default function MarketingObjetivosPageClient({
                     return (
                       <section
                         key={periodoObjetivo}
-                        className="flex min-h-0 flex-col"
+                        className={FLEX_MIN_H_0_COL_CLASS}
                         aria-label={`${titulo} ${etiquetaPeriodo}`}
                       >
                         <div className="relative flex shrink-0 items-center justify-center border-b border-primary/30 bg-primary/15 px-10 py-1.5">
-                          <h4 className="text-xs font-bold uppercase tracking-wide text-primary">
+                          <h4 className={TEXT_XS_FONT_BOLD_UPPER_TRACKING_PRIMARY_CLASS}>
                             {etiquetaPeriodo}
                           </h4>
                           {esEditor ? (
@@ -349,7 +361,7 @@ export default function MarketingObjetivosPageClient({
                             </Button>
                           ) : null}
                         </div>
-                        <ul className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+                        <ul className={FLEX_MIN_H_0_FLEX_1_COL_OVERFLOW_Y_AUTO_CLASS}>
                           {filasPeriodo.length === 0 ? (
                             <li className="px-3 py-5 text-center text-xs text-muted-foreground">
                               Sin objetivos
@@ -381,7 +393,7 @@ export default function MarketingObjetivosPageClient({
           scrollBody
           hideBodyScrollbars
           actions={
-            <div className="flex w-full justify-end gap-2">
+            <div className={MODAL_FOOTER_ACTIONS_CLASS}>
               <Button
                 type="button"
                 variant="outline"
@@ -400,7 +412,7 @@ export default function MarketingObjetivosPageClient({
             </div>
           }
         >
-          <div className="flex flex-col gap-3">
+          <div className={FLEX_COL_GAP_3_CLASS}>
             <ModalMicroLabel>
               {esEdicion ? "Editar Objetivo" : "Nuevo Objetivo"}
             </ModalMicroLabel>
@@ -485,7 +497,7 @@ export default function MarketingObjetivosPageClient({
           title="Eliminar Objetivo"
           size="sm"
           actions={
-            <div className="flex w-full justify-end gap-2">
+            <div className={MODAL_FOOTER_ACTIONS_CLASS}>
               <Button
                 type="button"
                 variant="outline"
@@ -505,9 +517,9 @@ export default function MarketingObjetivosPageClient({
             </div>
           }
         >
-          <p className="text-sm text-muted-foreground">
+          <p className={TEXT_SM_MUTED_CLASS}>
             ¿Eliminar el objetivo de{" "}
-            <span className="font-semibold text-foreground">{borrarTarget?.destinoNombre}</span>?
+            <span className={FONT_SEMIBOLD_FOREGROUND_CLASS}>{borrarTarget?.destinoNombre}</span>?
           </p>
         </AppModal>
       </Dialog>

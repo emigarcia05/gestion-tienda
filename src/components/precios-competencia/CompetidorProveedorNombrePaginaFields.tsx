@@ -10,6 +10,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { getProveedoresMercaderia } from "@/actions/proveedores";
+import { FLEX_COL_CLASS } from "@/lib/ui-classes";
 
 export const SIN_PROVEEDOR_ASOCIADO = "__SIN_PROVEEDOR__";
 
@@ -96,7 +97,7 @@ export default function CompetidorProveedorNombrePaginaFields({
           readOnly={nombreBloqueadoPorProveedor}
         />
       </div>
-      <div className="flex flex-col">
+      <div className={FLEX_COL_CLASS}>
         <ModalMicroLabel>Prefijo</ModalMicroLabel>
         <Input
           value={prefijo}

@@ -14,7 +14,13 @@ import {
 } from "@/actions/cotizacionUsd";
 import { fmtCotizacionUsd } from "@/lib/format";
 import { montoArNumberToNormalizedString, montoArNormalizedStringToPesosNumber } from "@/lib/montoArMask";
-import { cn } from "@/lib/utils";
+
+import {
+  FLEX_COL_GAP_4_CLASS,
+  INPUT_TABULAR_PRIMARY_W_FULL_CLASS,
+  LOADER_H4_SPIN_CLASS,
+  TEXT_SM_MUTED_CLASS,
+} from "@/lib/ui-classes";
 
 interface Props {
   puedeEditar: boolean;
@@ -121,13 +127,13 @@ export default function CotizacionUsdListaPreciosControl({
               Cancelar
             </Button>
             <Button type="button" onClick={handleGuardar} disabled={pending}>
-              {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : "Guardar"}
+              {pending ? <Loader2 className={LOADER_H4_SPIN_CLASS} /> : "Guardar"}
             </Button>
           </>
         }
       >
-        <div className="flex flex-col gap-4">
-          <p className="text-sm text-muted-foreground">
+        <div className={FLEX_COL_GAP_4_CLASS}>
+          <p className={TEXT_SM_MUTED_CLASS}>
             Valor único para todos los productos importados o marcados con precio en dólares. Al guardar se
             actualizan los precios de compra de esos ítems.
           </p>
@@ -140,7 +146,7 @@ export default function CotizacionUsdListaPreciosControl({
               placeholder="0,00"
               valueNormalized={valorNorm}
               onValueNormalizedChange={setValorNorm}
-              className={cn("tabular-nums border-primary w-full min-w-0")}
+              className={INPUT_TABULAR_PRIMARY_W_FULL_CLASS}
             />
           </div>
         </div>

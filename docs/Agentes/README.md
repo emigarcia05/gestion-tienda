@@ -44,6 +44,8 @@ Cuando pidan la lista o un prompt para copiar:
 |---|--------|----------|---------|
 | 3.1 | AUDITOR CÓDIGO MUERTO | Antes de un ciclo nuevo revisa el código actual y arma el mínimo de pasos que cabe en cada tanda. Borra solo el código muerto comprobado y espera confirmación antes de la tanda siguiente | [auditor-codigo-muerto.md](./auditor-codigo-muerto.md) |
 | 3.2 | MODULARIZAR | Corre después del 3.1. Recorre el código por tandas, modulariza lo repetido o lo que está en la capa equivocada, y borra lo que eso deje obsoleto | [modularizar.md](./modularizar.md) |
+| 3.3 | AUDITOR DE ESTILOS | Corre después del 3.2. Recorre el frente por tandas, unifica estilos repetidos en una clase o constante, y borra la que quede sin uso. El aspecto no cambia | [auditor-estilos.md](./auditor-estilos.md) |
+| 3.4 | AUDITOR DE DOCUMENTACIÓN | Corre después del 3.3. Deja una sola versión vigente de la documentación, segmentada como mínimo en back, back API y front. Borra el historial y la documentación vieja | [auditor-documentacion.md](./auditor-documentacion.md) |
 
 ## 4. Agentes especialistas en negocios
 

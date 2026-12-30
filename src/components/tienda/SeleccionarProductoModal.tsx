@@ -38,7 +38,38 @@ import {
   tableEmptyStateMessageVariants,
 } from "@/components/shared/TableEmptyState";
 import { etiquetaProveedorConPrefijo } from "@/lib/proveedorEtiqueta";
-import { TABLE_ROW_ACTION_ICON_CLASS } from "@/lib/ui-classes";
+import {
+  BLOCK_TRUNCATE_CLASS,
+  BTN_PRIMARIO_GESTION_GAP_2_CLASS,
+  CELDA_ACCION_RELLENO_W10_CENTRO_CLASS,
+  CELDA_DATOS_MIN_W_0_CLASS,
+  FLEX_1_MIN_H_0_OVERFLOW_Y_AUTO_BORDER_B_CLASS,
+  FLEX_H_FULL_W_FULL_CENTER_CLASS,
+  FLEX_ITEMS_CENTER_GAP_2_CLASS,
+  FLEX_MIN_W_0_ITEMS_CENTER_GAP_2_CLASS,
+  FONT_SEMIBOLD_FOREGROUND_CLASS,
+  FONT_SEMIBOLD_PRIMARY_CLASS,
+  HOVER_BG_TRANSPARENT_BORDER_B_0_CLASS,
+  INPUT_FILTRO_W_FULL_CLASS,
+  INPUT_FILTRO_W_FULL_MIN_W_0_CLASS,
+  LOADER_H4_SPIN_CLASS,
+  LOADER_H6_SPIN_CLASS,
+  MODAL_APP_BODY_PX6_PT4_PB0_CLASS,
+  MODAL_APP_CONTENT_FLEX_1_MIN_H_0_CLASS,
+  MODAL_APP_FOOTER_SHRINK_JUSTIFY_BETWEEN_CLASS,
+  MODAL_APP_HEADER_SHRINK_0_CLASS,
+  MODAL_APP_MAX_W_84REM_CLASS,
+  MX_AUTO_SIZE_7_PRIMARY_FG_HOVER_CLASS,
+  SHRINK_0_W_FULL_FLEX_COL_GAP_2_PB_3_BORDER_B_CLASS,
+  TABLA_CHECK_TOGGLE_ALTO_FILA_SHRINK_0_CLASS,
+  TABLE_ROW_ACTION_ICON_CLASS,
+  TABLE_W_FULL_FIXED_CLASS,
+  TEXT_SM_MUTED_CLASS,
+  TEXT_SM_MUTED_TABULAR_CLASS,
+  TEXT_XS_MUTED_CLASS,
+  W_10_TEXT_CENTER_CLASS,
+  W_28_TEXT_CENTER_CLASS,
+} from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 
 /** Forma que espera TablaTienda (Cx Compra) al seleccionar un producto proveedor. */
@@ -305,17 +336,17 @@ export default function SeleccionarProductoModal({
     >
       <DialogContent
         className={cn(
-          "modal-app max-w-[84rem] w-[calc(100%-2rem)] max-h-[90vh] flex flex-col gap-0 p-0 overflow-hidden"
+          MODAL_APP_MAX_W_84REM_CLASS
         )}
       >
-        <DialogHeader className="modal-app__header shrink-0">
+        <DialogHeader className={MODAL_APP_HEADER_SHRINK_0_CLASS}>
           <DialogTitle className="modal-app__title">Vincular Nuevo Producto</DialogTitle>
         </DialogHeader>
 
         {/* Plantilla modal-app: content (cuerpo + footer) según globals.css */}
-        <div className="modal-app__content flex-1 min-h-0">
+        <div className={MODAL_APP_CONTENT_FLEX_1_MIN_H_0_CLASS}>
           {/* Cuerpo: Filtro Proveedor (fijo) + Filtro Descripción (fijo) + Encabezado (fijo) + Tabla (scroll) */}
-          <div className="modal-app__body flex flex-col flex-1 min-h-0 overflow-hidden px-6 pt-4 pb-0">
+          <div className={MODAL_APP_BODY_PX6_PT4_PB0_CLASS}>
             <div className="flex shrink-0 flex-col gap-1 pb-2 text-center">
               <p className="text-sm font-semibold text-foreground break-words">{itemDescripcion}</p>
               {lineaMarcaRubroSub ? (
@@ -324,7 +355,7 @@ export default function SeleccionarProductoModal({
             </div>
 
             {/* Mismo ancho que la tabla: contenedor y filtros a ancho completo */}
-            <div className="shrink-0 w-full flex flex-col gap-2 pb-3 border-b border-border">
+            <div className={SHRINK_0_W_FULL_FLEX_COL_GAP_2_PB_3_BORDER_B_CLASS}>
               {/* Filtro Proveedor (fijo) */}
               <FiltroIndividualContainer
                 className="w-full"
@@ -335,7 +366,7 @@ export default function SeleccionarProductoModal({
                   value={proveedorId || "none"}
                   onValueChange={(v) => setProveedorId(v === "none" ? "" : v)}
                 >
-                  <SelectTrigger className="input-filtro-unificado w-full">
+                  <SelectTrigger className={INPUT_FILTRO_W_FULL_CLASS}>
                     <SelectValue placeholder="PROVEEDOR" />
                   </SelectTrigger>
                   <SelectContent>
@@ -358,7 +389,7 @@ export default function SeleccionarProductoModal({
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
                   placeholder="DESCRIPCIÓN"
-                  className="input-filtro-unificado w-full min-w-0"
+                  className={INPUT_FILTRO_W_FULL_MIN_W_0_CLASS}
                 />
               </FiltroIndividualContainer>
             </div>
@@ -381,7 +412,7 @@ export default function SeleccionarProductoModal({
                     <Button
                       type="button"
                       variant="default"
-                      className="btn-primario-gestion gap-2"
+                      className={BTN_PRIMARIO_GESTION_GAP_2_CLASS}
                       aria-pressed={esPropio}
                       disabled={togglePropioPending}
                       onClick={() => handleToggleProductoPropio()}
@@ -397,7 +428,7 @@ export default function SeleccionarProductoModal({
                   role="status"
                   aria-live="polite"
                 >
-                  <Loader2 className="h-6 w-6 animate-spin" aria-hidden />
+                  <Loader2 className={LOADER_H6_SPIN_CLASS} aria-hidden />
                   CARGANDO…
                 </div>
               ) : rows.length === 0 ? (
@@ -409,21 +440,21 @@ export default function SeleccionarProductoModal({
                 <>
                   {/* Encabezado fijo: fuera del contenedor con scroll */}
                   <div className="shrink-0">
-                    <Table variant="compact" scrollX={false} className="table-fixed w-full">
+                    <Table variant="compact" scrollX={false} className={TABLE_W_FULL_FIXED_CLASS}>
                       <colgroup>
                         <col className="w-10" />
                         <col className="w-28" />
                         <col />
                       </colgroup>
                       <TableHeader>
-                        <TableRow className="hover:bg-transparent border-b-0">
-                          <TableHead className="w-10 text-center">
+                        <TableRow className={HOVER_BG_TRANSPARENT_BORDER_B_0_CLASS}>
+                          <TableHead className={W_10_TEXT_CENTER_CLASS}>
                             {seleccionMultiple ? (
                               <Button
                                 type="button"
                                 variant="ghost"
                                 size="icon"
-                                className="mx-auto size-7 text-primary-foreground hover:bg-primary/80 hover:text-primary-foreground"
+                                className={MX_AUTO_SIZE_7_PRIMARY_FG_HOVER_CLASS}
                                 aria-label="Seleccionar Todos"
                                 disabled={filasSeleccionables.length === 0}
                                 onClick={toggleSeleccionarVisibles}
@@ -440,15 +471,15 @@ export default function SeleccionarProductoModal({
                               </>
                             )}
                           </TableHead>
-                          <TableHead className="w-28 text-center">PROVEEDOR</TableHead>
+                          <TableHead className={W_28_TEXT_CENTER_CLASS}>PROVEEDOR</TableHead>
                           <TableHead className="min-w-0">DESCRIPCIÓN</TableHead>
                         </TableRow>
                       </TableHeader>
                     </Table>
                   </div>
                   {/* Cuerpo con scroll: solo tbody */}
-                  <div className="flex-1 min-h-0 overflow-y-auto border-b border-border">
-                    <Table variant="compact" scrollX={false} className="table-fixed w-full">
+                  <div className={FLEX_1_MIN_H_0_OVERFLOW_Y_AUTO_BORDER_B_CLASS}>
+                    <Table variant="compact" scrollX={false} className={TABLE_W_FULL_FIXED_CLASS}>
                       <colgroup>
                         <col className="w-10" />
                         <col className="w-28" />
@@ -477,19 +508,19 @@ export default function SeleccionarProductoModal({
                               aria-disabled={bloqueado || undefined}
                               data-state={tildado ? "selected" : undefined}
                             >
-                              <TableCell className="celda-datos celda-datos--accion-relleno-fila w-10 text-center">
+                              <TableCell className={CELDA_ACCION_RELLENO_W10_CENTRO_CLASS}>
                                 {bloqueado ? (
                                   <Lock
                                     className="mx-auto h-3.5 w-3.5 text-muted-foreground"
                                     aria-hidden
                                   />
                                 ) : (
-                                  <div className="flex h-full w-full items-center justify-center">
+                                  <div className={FLEX_H_FULL_W_FULL_CENTER_CLASS}>
                                     <Button
                                       type="button"
                                       variant="ghost"
                                       size="icon"
-                                      className="tabla-check-toggle tabla-check-toggle--alto-fila shrink-0"
+                                      className={TABLA_CHECK_TOGGLE_ALTO_FILA_SHRINK_0_CLASS}
                                       aria-pressed={tildado}
                                       aria-label={`Seleccionar ${row.descripcionProveedor}`}
                                       onClick={(e) => {
@@ -509,12 +540,12 @@ export default function SeleccionarProductoModal({
                                   {row.proveedor.prefijo}
                                 </Badge>
                               </TableCell>
-                              <TableCell className="celda-datos min-w-0">
+                              <TableCell className={CELDA_DATOS_MIN_W_0_CLASS}>
                                 <span
-                                  className="flex items-center gap-2 min-w-0"
+                                  className={FLEX_MIN_W_0_ITEMS_CENTER_GAP_2_CLASS}
                                   title={row.descripcionProveedor}
                                 >
-                                  <span className="block truncate">
+                                  <span className={BLOCK_TRUNCATE_CLASS}>
                                     {row.descripcionProveedor}
                                   </span>
                                 </span>
@@ -530,16 +561,16 @@ export default function SeleccionarProductoModal({
             </div>
           </div>
 
-          <div className="modal-app__footer shrink-0 justify-between">
-            <p className="text-sm text-muted-foreground tabular-nums">
+          <div className={MODAL_APP_FOOTER_SHRINK_JUSTIFY_BETWEEN_CLASS}>
+            <p className={TEXT_SM_MUTED_TABULAR_CLASS}>
               {rows.length > 0 && (
                 <>
-                  <strong className="text-primary font-semibold">{rows.length.toLocaleString()}</strong>
+                  <strong className={FONT_SEMIBOLD_PRIMARY_CLASS}>{rows.length.toLocaleString()}</strong>
                   {" RESULTADO(S)"}
                   {seleccionados.size > 0 ? (
                     <>
                       {" · "}
-                      <strong className="text-primary font-semibold">
+                      <strong className={FONT_SEMIBOLD_PRIMARY_CLASS}>
                         {seleccionados.size.toLocaleString()}
                       </strong>
                       {" SELECCIONADO(S)"}
@@ -548,7 +579,7 @@ export default function SeleccionarProductoModal({
                 </>
               )}
             </p>
-            <div className="flex items-center gap-2">
+            <div className={FLEX_ITEMS_CENTER_GAP_2_CLASS}>
               <Button variant="outline" size="sm" onClick={onClose} disabled={guardando}>
                 Cancelar
               </Button>
@@ -559,7 +590,7 @@ export default function SeleccionarProductoModal({
                 onClick={() => void handleGuardar()}
                 disabled={guardando || seleccionados.size === 0}
               >
-                {guardando ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : "Guardar"}
+                {guardando ? <Loader2 className={LOADER_H4_SPIN_CLASS} aria-hidden /> : "Guardar"}
               </Button>
             </div>
           </div>
@@ -574,14 +605,14 @@ export default function SeleccionarProductoModal({
       }}
     >
       <DialogContent className="modal-app max-w-md w-[calc(100%-2rem)] flex flex-col gap-0 p-0 overflow-hidden">
-        <DialogHeader className="modal-app__header shrink-0">
+        <DialogHeader className={MODAL_APP_HEADER_SHRINK_0_CLASS}>
           <DialogTitle className="modal-app__title">Producto Ya Vinculado</DialogTitle>
         </DialogHeader>
         <div className="modal-app__content">
           <div className="modal-app__body px-6 py-4 flex flex-col gap-3">
-            <p className="text-sm text-muted-foreground">
+            <p className={TEXT_SM_MUTED_CLASS}>
               Este producto del proveedor{" "}
-              <strong className="text-foreground font-semibold">
+              <strong className={FONT_SEMIBOLD_FOREGROUND_CLASS}>
                 [{infoVinculo?.prefijo}]
               </strong>{" "}
               ya está vinculado al siguiente ítem de tienda:
@@ -600,7 +631,7 @@ export default function SeleccionarProductoModal({
                 {infoVinculo?.descripcion?.trim() || "(sin descripción)"}
               </span>
             </div>
-            <p className="text-xs text-muted-foreground">
+            <p className={TEXT_XS_MUTED_CLASS}>
               Para vincularlo a otro ítem, primero desvinculá este producto desde su ítem
               tienda actual.
             </p>

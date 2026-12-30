@@ -33,7 +33,19 @@ import {
   TABLE_ROW_CELL_ICON_ACTIONS_FLEX_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
   TEXTO_LINEA_CLAMP_2_CLASS,
+  BTN_H10_PX4_GAP_2_CLASS,
+  CONTENEDOR_TABLA_FLEX_CLASS,
+  FILTROS_CONTENEDOR_TIENDA_CARD_CLASS,
+  FLEX_ITEMS_CENTER_GAP_3_CLASS,
+  FLEX_WRAP_ITEMS_CENTER_GAP_2_CLASS,
+  FONT_MEDIUM_UPPERCASE_CLASS,
+  MODAL_FOOTER_ACTIONS_CLASS,
+  TABLA_BLOQUE_SECUNDARIO_HEAD_CENTER_CLASS,
+  TABLA_GESTION_W_FULL_CLASS,
+  TEXT_SM_FOREGROUND_CLASS,
+  TEXT_SM_MUTED_CLASS,
 } from "@/lib/ui-classes";
+
 interface Props {
   items: MktColorMarcaItem[];
   esEditor: boolean;
@@ -41,7 +53,7 @@ interface Props {
 
 function MktColorMarcaSwatches({ codes }: { codes: string[] }) {
   if (codes.length === 0) {
-    return <span className="text-sm text-muted-foreground">—</span>;
+    return <span className={TEXT_SM_MUTED_CLASS}>—</span>;
   }
   return (
     <div className="flex flex-wrap items-center justify-center gap-2">
@@ -125,11 +137,11 @@ export default function MarketingColoresMarcaPageClient({ items, esEditor }: Pro
         contentWidth="full"
         actions={
           esEditor ? (
-            <div className="flex flex-wrap items-center gap-2">
+            <div className={FLEX_WRAP_ITEMS_CENTER_GAP_2_CLASS}>
               <Button
                 type="button"
                 variant="default"
-                className="h-10 gap-2 px-4"
+                className={BTN_H10_PX4_GAP_2_CLASS}
                 onClick={() => setModalForm({ open: true, modo: "crear" })}
               >
                 <Plus className="size-4 shrink-0" aria-hidden />
@@ -139,8 +151,8 @@ export default function MarketingColoresMarcaPageClient({ items, esEditor }: Pro
           ) : undefined
         }
         filters={
-          <FilterBar className="filtros-contenedor-tienda bg-card">
-            <div className="flex items-center gap-3">
+          <FilterBar className={FILTROS_CONTENEDOR_TIENDA_CARD_CLASS}>
+            <div className={FLEX_ITEMS_CENTER_GAP_3_CLASS}>
               <FilterRowSearch className="flex-1">
                 <FiltroBusquedaInput
                   id="filtro-colores-marca-busqueda"
@@ -156,15 +168,15 @@ export default function MarketingColoresMarcaPageClient({ items, esEditor }: Pro
           </FilterBar>
         }
       >
-        <div className="contenedor-tabla-gestion min-h-0 flex-1">
-          <Table variant="compact" className="tabla-gestion-compacta w-full">
+        <div className={CONTENEDOR_TABLA_FLEX_CLASS}>
+          <Table variant="compact" className={TABLA_GESTION_W_FULL_CLASS}>
             <ColgroupAnchosPct anchos={[40, 20, 30, 10]} />
             <TableHeader>
               <TableRow>
                 <TableHead>NOMBRE</TableHead>
                 <TableHead className="text-center">CÓD. HEX.</TableHead>
                 <TableHead>DESCRIPCIÓN</TableHead>
-                <TableHead className="tabla-bloque-secundario-head-divider text-center">
+                <TableHead className={TABLA_BLOQUE_SECUNDARIO_HEAD_CENTER_CLASS}>
                   ACCIONES
                 </TableHead>
               </TableRow>
@@ -182,7 +194,7 @@ export default function MarketingColoresMarcaPageClient({ items, esEditor }: Pro
               ) : (
                 itemsFiltrados.map((item) => (
                     <TableRow key={item.id}>
-                      <TableCell className="font-medium uppercase">{item.nombre}</TableCell>
+                      <TableCell className={FONT_MEDIUM_UPPERCASE_CLASS}>{item.nombre}</TableCell>
                       <TableCell className="text-center">
                         <MktColorMarcaSwatches codes={item.codHexadecimales} />
                       </TableCell>
@@ -226,7 +238,7 @@ export default function MarketingColoresMarcaPageClient({ items, esEditor }: Pro
                           </Button>
                         </div>
                       ) : (
-                        <span className="text-sm text-muted-foreground">—</span>
+                        <span className={TEXT_SM_MUTED_CLASS}>—</span>
                       )}
                     </TableCell>
                   </TableRow>
@@ -256,7 +268,7 @@ export default function MarketingColoresMarcaPageClient({ items, esEditor }: Pro
           title="Eliminar Color Marca"
           size="sm"
           actions={
-            <div className="flex w-full justify-end gap-2">
+            <div className={MODAL_FOOTER_ACTIONS_CLASS}>
               <Button
                 type="button"
                 variant="outline"
@@ -271,7 +283,7 @@ export default function MarketingColoresMarcaPageClient({ items, esEditor }: Pro
             </div>
           }
         >
-          <p className="text-sm text-foreground">
+          <p className={TEXT_SM_FOREGROUND_CLASS}>
             ¿Eliminar{" "}
             <span className="font-semibold">
               {modalEliminar.open ? modalEliminar.label : ""}

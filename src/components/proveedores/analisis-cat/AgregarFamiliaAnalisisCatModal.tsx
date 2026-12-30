@@ -7,6 +7,16 @@ import FiltroBusquedaInput from "@/components/shared/FiltroBusquedaInput";
 import { Button } from "@/components/ui/button";
 import { matchByMultiTerm } from "@/lib/busqueda";
 import { useFiltrosConBusqueda } from "@/lib/hooks/useFiltrosConBusqueda";
+import {
+  BORDER_B_BORDER_CLASS,
+  FLEX_COL_CLASS,
+  FLEX_COL_MIN_H_0_MAX_H_MIN_28REM_62VH_CLASS,
+  FLEX_MIN_H_0_FLEX_1_COL_CLASS,
+  MIN_H_0_FLEX_1_OVERFLOW_Y_AUTO_CLASS,
+  PX_1_PB_2_TEXT_CENTER_SM_SEMIBOLD_UPPER_TRACKING_CLASS,
+  PX_1_PY_4_TEXT_SM_MUTED_CLASS,
+  SHRINK_0_PB_2_CLASS,
+} from "@/lib/ui-classes";
 
 interface FamiliaOpcion {
   id: string;
@@ -40,7 +50,7 @@ export default function AgregarFamiliaAnalisisCatModal({
       <AppModal
         title="Agregar familia"
         size="lg"
-        bodyClassName="flex flex-col min-h-0 max-h-[min(28rem,62vh)]"
+        bodyClassName={FLEX_COL_MIN_H_0_MAX_H_MIN_28REM_62VH_CLASS}
         scrollBody={false}
         actions={
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
@@ -48,8 +58,8 @@ export default function AgregarFamiliaAnalisisCatModal({
           </Button>
         }
       >
-        <div className="flex min-h-0 flex-1 flex-col">
-          <p className="px-1 pb-2 text-center text-sm font-semibold uppercase tracking-wide text-foreground">
+        <div className={FLEX_MIN_H_0_FLEX_1_COL_CLASS}>
+          <p className={PX_1_PB_2_TEXT_CENTER_SM_SEMIBOLD_UPPER_TRACKING_CLASS}>
             {tituloComparacion}
           </p>
           {open ? (
@@ -92,7 +102,7 @@ function ListaFamiliasModal({
 
   return (
     <>
-      <div className="shrink-0 pb-2">
+      <div className={SHRINK_0_PB_2_CLASS}>
         <FiltroBusquedaInput
           id="analisis-cat-buscar-familia"
           placeholder="DESCRIPCION..."
@@ -102,21 +112,21 @@ function ListaFamiliasModal({
           inputRef={ref}
         />
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      <div className={MIN_H_0_FLEX_1_OVERFLOW_Y_AUTO_CLASS}>
         {cargando ? (
-          <p className="px-1 py-4 text-sm text-muted-foreground">Cargando familias…</p>
+          <p className={PX_1_PY_4_TEXT_SM_MUTED_CLASS}>Cargando familias…</p>
         ) : familias.length === 0 ? (
-          <p className="px-1 py-4 text-sm text-muted-foreground">
+          <p className={PX_1_PY_4_TEXT_SM_MUTED_CLASS}>
             No hay familias de {tituloComparacion} sin calidad.
           </p>
         ) : visibles.length === 0 ? (
-          <p className="px-1 py-4 text-sm text-muted-foreground">
+          <p className={PX_1_PY_4_TEXT_SM_MUTED_CLASS}>
             Ninguna familia coincide con la descripción.
           </p>
         ) : (
-          <ul className="flex flex-col">
+          <ul className={FLEX_COL_CLASS}>
             {visibles.map((familia) => (
-              <li key={familia.id} className="border-b border-border">
+              <li key={familia.id} className={BORDER_B_BORDER_CLASS}>
                 <Button
                   type="button"
                   variant="ghost"

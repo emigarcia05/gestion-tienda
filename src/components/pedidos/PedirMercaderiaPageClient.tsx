@@ -36,6 +36,12 @@ import {
   type TipoPedido,
 } from "@/lib/pedidos";
 import type { PedidoUrgenteItem } from "@/services/listaPrecios.service";
+import {
+  CONTENEDOR_TABLA_NO_SCROLL_X_MIN_H_0_FLEX_1_CLASS,
+  FLEX_H_FULL_MIN_H_0_COL_GAP_05_CLASS,
+  FLEX_ITEMS_CENTER_GAP_2_CLASS,
+  FLEX_SHRINK_0_JUSTIFY_END_PT_2_CLASS,
+} from "@/lib/ui-classes";
 
 const TIPOS_GENERAR_PEDIDO: TipoPedido[] = ["URGENTE", "TINTOMETRICO", "REPOSICION"];
 
@@ -205,7 +211,7 @@ export default function PedirMercaderiaPageClient({
   }
 
   const actions = (
-    <div className="flex items-center gap-2">
+    <div className={FLEX_ITEMS_CENTER_GAP_2_CLASS}>
       <Button
         type="button"
         size="sm"
@@ -243,8 +249,8 @@ export default function PedirMercaderiaPageClient({
         actions={actions}
         filters={filters}
       >
-        <div className="flex h-full min-h-0 flex-col gap-0.5">
-          <div className="contenedor-tabla-gestion no-scroll-x flex-1 min-h-0">
+        <div className={FLEX_H_FULL_MIN_H_0_COL_GAP_05_CLASS}>
+          <div className={CONTENEDOR_TABLA_NO_SCROLL_X_MIN_H_0_FLEX_1_CLASS}>
             <TablaPedirMercaderia
               productos={productos}
               sinFiltros={sinFiltros}
@@ -261,7 +267,7 @@ export default function PedirMercaderiaPageClient({
             />
           </div>
           {!sinFiltros && sucursalValida && totalPaginas > 1 ? (
-            <div className="flex justify-end pt-2 shrink-0">
+            <div className={FLEX_SHRINK_0_JUSTIFY_END_PT_2_CLASS}>
               <PaginacionTabla
                 basePath={GP_ROUTES.pedidoMercaderia.pedirMercaderia}
                 params={{ sucursal: sucursalValida, proveedor, q, pedido: pedidoValida }}

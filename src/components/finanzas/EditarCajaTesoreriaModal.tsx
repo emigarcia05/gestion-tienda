@@ -19,6 +19,7 @@ import type {
 } from "@prisma/client";
 import CajaTesoreriaCamposForm from "@/components/finanzas/CajaTesoreriaCamposForm";
 import EliminarCajaTesoreriaModal from "@/components/finanzas/EliminarCajaTesoreriaModal";
+import { MODAL_MAX_W_XL_CLASS } from "@/lib/ui-classes";
 
 interface Props {
   open: boolean;
@@ -158,7 +159,7 @@ export default function EditarCajaTesoreriaModal({
         <AppModal
           title="EDITAR CAJA"
           size="md"
-          className="max-w-xl"
+          className={MODAL_MAX_W_XL_CLASS}
           actions={
             <div className="flex w-full flex-wrap items-center justify-between gap-2">
               <Button

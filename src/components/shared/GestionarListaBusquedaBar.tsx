@@ -4,6 +4,13 @@ import { Plus, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
+import {
+  FLEX_ITEMS_CENTER_GAP_2_CLASS,
+  H_10_PL_9_CLASS,
+  SEARCH_ICON_ABS_LEFT_3_CLASS,
+  RELATIVE_MIN_W_0_FLEX_1_CLASS,
+} from "@/lib/ui-classes";
+
 interface Props {
   value: string;
   onValueChange: (value: string) => void;
@@ -29,14 +36,14 @@ export default function GestionarListaBusquedaBar({
   onAgregar,
 }: Props) {
   return (
-    <div className="flex items-center gap-2">
-      <div className="relative min-w-0 flex-1">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary" />
+    <div className={FLEX_ITEMS_CENTER_GAP_2_CLASS}>
+      <div className={RELATIVE_MIN_W_0_FLEX_1_CLASS}>
+        <Search className={SEARCH_ICON_ABS_LEFT_3_CLASS} />
         <Input
           value={value}
           onChange={(e) => onValueChange(e.target.value)}
           placeholder={placeholder}
-          className="h-10 pl-9"
+          className={H_10_PL_9_CLASS}
           aria-label={searchAriaLabel}
         />
       </div>

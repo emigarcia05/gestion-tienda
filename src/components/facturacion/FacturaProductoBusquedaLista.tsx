@@ -14,6 +14,8 @@ import {
   TYPEAHEAD_LISTBOX_HEADER_CLASS,
   TYPEAHEAD_LISTBOX_OPTION_ACTIVE_CLASS,
   TYPEAHEAD_LISTBOX_UL_CLASS,
+  FLEX_NONE_OVERFLOW_VISIBLE_CLASS,
+  TABULAR_FOREGROUND_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 import type {
@@ -90,7 +92,7 @@ export default function FacturaProductoBusquedaLista({
         <span className={TYPEAHEAD_LISTBOX_CELL_CLASS}>STOCK</span>
         <span className={TYPEAHEAD_LISTBOX_CELL_CLASS}>RENTABILIDAD</span>
       </div>
-      <ul className={cn(TYPEAHEAD_LISTBOX_UL_CLASS, "flex-none overflow-visible")}>
+      <ul className={cn(TYPEAHEAD_LISTBOX_UL_CLASS, FLEX_NONE_OVERFLOW_VISIBLE_CLASS)}>
         {items.map((item, idx) => {
           const activo = idx === activoIndex;
           const pct = porcentajeDescuentoParaProductoBusqueda(
@@ -118,7 +120,7 @@ export default function FacturaProductoBusquedaLista({
                 <span
                   className={cn(
                     TYPEAHEAD_LISTBOX_CELL_CLASS,
-                    "tabular-nums text-foreground"
+                    TABULAR_FOREGROUND_CLASS
                   )}
                 >
                   {item.codTienda}
@@ -151,7 +153,7 @@ export default function FacturaProductoBusquedaLista({
                 <span
                   className={cn(
                     TYPEAHEAD_LISTBOX_CELL_CLASS,
-                    "tabular-nums text-foreground"
+                    TABULAR_FOREGROUND_CLASS
                   )}
                 >
                   {`$${fmtPrecio(pxLista)}`}
@@ -159,7 +161,7 @@ export default function FacturaProductoBusquedaLista({
                 <span
                   className={cn(
                     TYPEAHEAD_LISTBOX_CELL_CLASS,
-                    "tabular-nums text-foreground"
+                    TABULAR_FOREGROUND_CLASS
                   )}
                 >
                   {`$${fmtPrecio(pxDesc)}`}

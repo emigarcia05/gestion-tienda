@@ -45,6 +45,14 @@ import type {
   TesoreriaMovimientoFila,
 } from "@/services/tesoreriaMovimientos.service";
 import type { FlujoFondoDetalleDiaFila } from "@/services/vencimientosPorFecha.service";
+import {
+  FILTROS_CONTENEDOR_TIENDA_CARD_CLASS,
+  FLEX_COL_GAP_2_CLASS,
+  FLEX_MIN_H_0_FLEX_1_COL_OVERFLOW_HIDDEN_CLASS,
+  FLEX_MIN_H_0_MIN_W_0_COL_GAP_2_CLASS,
+  FLEX_SHRINK_0_JUSTIFY_END_PT_2_CLASS,
+  MIN_H_0_FLEX_1_CLASS,
+} from "@/lib/ui-classes";
 
 export interface FinanzasVencPorFechaPageClientProps {
   detallesPorDia: Record<string, FlujoFondoDetalleDiaFila[]>;
@@ -122,14 +130,14 @@ export default function FinanzasVencPorFechaPageClient({
     }
   }
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+    <div className={FLEX_MIN_H_0_FLEX_1_COL_OVERFLOW_HIDDEN_CLASS}>
       <ClassicFilteredTableLayout
         title="FIN & CONT."
         subtitle="Flujo De Fondo"
-        className="min-h-0 flex-1"
+        className={MIN_H_0_FLEX_1_CLASS}
         contentWidth="full"
         filters={
-          <FilterBar className="filtros-contenedor-tienda bg-card">
+          <FilterBar className={FILTROS_CONTENEDOR_TIENDA_CARD_CLASS}>
             <FilterRowSelection>
               <FilaFiltrosDesplegables>
                 <FiltroIndividualContainer
@@ -174,7 +182,7 @@ export default function FinanzasVencPorFechaPageClient({
           />
 
           {totalPaginas > 1 ? (
-            <div className="flex shrink-0 justify-end pt-2">
+            <div className={FLEX_SHRINK_0_JUSTIFY_END_PT_2_CLASS}>
               <PaginacionTabla
                 basePath="/finanzas/tesoreria/flujo-de-fondos"
                 params={{}}
@@ -211,7 +219,7 @@ export default function FinanzasVencPorFechaPageClient({
           }
         >
           <div className="grid min-h-0 flex-1 grid-cols-2 gap-4">
-            <section className="flex min-h-0 min-w-0 flex-col gap-2">
+            <section className={FLEX_MIN_H_0_MIN_W_0_COL_GAP_2_CLASS}>
               <TituloSeccionDetalleDia>Vencimientos</TituloSeccionDetalleDia>
               <TablaFlujoDeFondoDetalleDia
                 filas={detalleFilas}
@@ -220,7 +228,7 @@ export default function FinanzasVencPorFechaPageClient({
                 onVerDetalle={setDetalleVencimientoFila}
               />
             </section>
-            <section className="flex min-h-0 min-w-0 flex-col gap-2">
+            <section className={FLEX_MIN_H_0_MIN_W_0_COL_GAP_2_CLASS}>
               <TituloSeccionDetalleDia>Ingresos</TituloSeccionDetalleDia>
               <TablaFlujoDeFondoIngresosCaja
                 filas={ingresosFilas}
@@ -245,7 +253,7 @@ export default function FinanzasVencPorFechaPageClient({
               </Button>
             }
           >
-            <div className="flex flex-col gap-2">
+            <div className={FLEX_COL_GAP_2_CLASS}>
               <LineaLecturaModal
                 etiqueta="FECHA DEVENGADO"
                 valor={formatIsoYmdDdMmYyyyArgentina(detalleVencimientoFila.fechaDevengadaIso)}

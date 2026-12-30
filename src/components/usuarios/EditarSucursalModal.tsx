@@ -17,7 +17,16 @@ import {
 import { actualizarSucursalCatalogoAction } from "@/actions/sucursalesCatalogo";
 import type { SucursalCatalogoItem } from "@/services/sucursalesCatalogo.service";
 import type { HorarioBloque, HorarioSucursal } from "@/lib/validations/sucursalCatalogo";
-import { MODAL_SECCION_TITULO_CLASS } from "@/lib/ui-classes";
+import {
+  FLEX_COL_GAP_1_CLASS,
+  FLEX_COL_GAP_2_CLASS,
+  FLEX_COL_GAP_4_CLASS,
+  GRID_COLS_2_GAP_3_CLASS,
+  INPUT_FILTRO_W_FULL_CLASS,
+  MODAL_FOOTER_ACTIONS_CLASS,
+  MODAL_SECCION_FORM_GAP_3_CLASS,
+  MODAL_SECCION_TITULO_CLASS,
+} from "@/lib/ui-classes";
 
 interface Props {
   open: boolean;
@@ -164,7 +173,7 @@ export default function EditarSucursalModal({
         size="lg"
         scrollBody
         actions={
-          <div className="flex w-full justify-end gap-2">
+          <div className={MODAL_FOOTER_ACTIONS_CLASS}>
             <Button
               type="button"
               variant="outline"
@@ -179,8 +188,8 @@ export default function EditarSucursalModal({
           </div>
         }
       >
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1">
+        <div className={FLEX_COL_GAP_4_CLASS}>
+          <div className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>Nombre</ModalMicroLabel>
             <Input
               value={nombre}
@@ -189,7 +198,7 @@ export default function EditarSucursalModal({
               aria-label="Nombre"
             />
           </div>
-          <div className="flex flex-col gap-1">
+          <div className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>Dirección</ModalMicroLabel>
             <Input
               value={direccion}
@@ -198,7 +207,7 @@ export default function EditarSucursalModal({
               aria-label="Dirección"
             />
           </div>
-          <div className="flex flex-col gap-1">
+          <div className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>Maps</ModalMicroLabel>
             <Input
               value={maps}
@@ -208,7 +217,7 @@ export default function EditarSucursalModal({
               placeholder="HTTPS://..."
             />
           </div>
-          <div className="flex flex-col gap-1">
+          <div className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>Teléfono</ModalMicroLabel>
             <Input
               value={telefono}
@@ -218,12 +227,12 @@ export default function EditarSucursalModal({
             />
           </div>
           {horario ? (
-            <section className="modal-seccion-formulario flex flex-col gap-3">
+            <section className={MODAL_SECCION_FORM_GAP_3_CLASS}>
               <h3 className={MODAL_SECCION_TITULO_CLASS}>Horarios</h3>
               {BLOQUES.map((bloque) => {
                 const valor = horario[bloque.clave];
                 return (
-                  <div key={bloque.clave} className="flex flex-col gap-2">
+                  <div key={bloque.clave} className={FLEX_COL_GAP_2_CLASS}>
                     <ModalMicroLabel>{bloque.etiqueta}</ModalMicroLabel>
                     <Select
                       value={valor.modo}
@@ -235,7 +244,7 @@ export default function EditarSucursalModal({
                       disabled={saving}
                     >
                       <SelectTrigger
-                        className="input-filtro-unificado w-full"
+                        className={INPUT_FILTRO_W_FULL_CLASS}
                         aria-label={bloque.etiqueta}
                       >
                         <SelectValue />
@@ -252,7 +261,7 @@ export default function EditarSucursalModal({
                       </SelectContent>
                     </Select>
                     {valor.modo === "corrido" ? (
-                      <div className="grid grid-cols-2 gap-3">
+                      <div className={GRID_COLS_2_GAP_3_CLASS}>
                         <CampoHora
                           etiqueta="DESDE"
                           valor={horaCorrido(valor, "desde")}
@@ -268,7 +277,7 @@ export default function EditarSucursalModal({
                       </div>
                     ) : null}
                     {valor.modo === "cortado" ? (
-                      <div className="grid grid-cols-2 gap-3">
+                      <div className={GRID_COLS_2_GAP_3_CLASS}>
                         <CampoHora
                           etiqueta="MAÑANA DESDE"
                           valor={horaCortado(valor, "mananaDesde")}
@@ -318,7 +327,7 @@ function CampoHora({
   onChange: (valor: string) => void;
 }) {
   return (
-    <div className="flex flex-col gap-1">
+    <div className={FLEX_COL_GAP_1_CLASS}>
       <ModalMicroLabel>{etiqueta}</ModalMicroLabel>
       <Input
         type="time"

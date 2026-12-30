@@ -15,6 +15,12 @@ import {
   editarFinBalGastoRubroAction,
   editarFinBalGastoTipoAction,
 } from "@/actions/finBalGastosCatalogo";
+import {
+  CAMPO_LECTURA_MUTED_CLASS,
+  FLEX_COL_GAP_1_CLASS,
+  GRID_MIN_H_0_COLS_1_GAP_3_CLASS,
+  MODAL_FOOTER_ACTIONS_CLASS,
+} from "@/lib/ui-classes";
 
 /**
  * Modal unificado de alta/edición para los 3 niveles del catálogo jerárquico
@@ -154,7 +160,7 @@ export default function CrearEditarFinBalCatalogoItemModal({
         size="md"
         className="max-w-lg"
         actions={
-          <div className="flex w-full justify-end gap-2">
+          <div className={MODAL_FOOTER_ACTIONS_CLASS}>
             <Button
               type="button"
               variant="outline"
@@ -169,17 +175,17 @@ export default function CrearEditarFinBalCatalogoItemModal({
           </div>
         }
       >
-        <div className="grid min-h-0 grid-cols-1 gap-3">
+        <div className={GRID_MIN_H_0_COLS_1_GAP_3_CLASS}>
           {nivel !== "tipo" && parentNombre && !esAltaGastoSoloNombre ? (
-            <div className="flex flex-col gap-1">
+            <div className={FLEX_COL_GAP_1_CLASS}>
               <ModalMicroLabel>{labels.parentLabel}</ModalMicroLabel>
-              <div className="rounded-md border border-input bg-muted px-3 py-2 text-sm font-medium">
+              <div className={CAMPO_LECTURA_MUTED_CLASS}>
                 {parentNombre}
               </div>
             </div>
           ) : null}
 
-          <label className="flex flex-col gap-1">
+          <label className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>NOMBRE</ModalMicroLabel>
             <Input
               value={nombre}

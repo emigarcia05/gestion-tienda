@@ -3,6 +3,12 @@
 import {
   INPUT_CANTIDAD_BORDE_MARCA_CLASS,
   TD_DATOS_DERECHA_CLASS,
+  CELDA_DATOS_MIN_W_0_CLASS,
+  BLOCK_TRUNCATE_CLASS,
+  INPUT_CANTIDAD_REMITO_CLASS,
+  BLOCK_TRUNCATE_TEXT_XS_MUTED_CLASS,
+  W_8REM_TEXT_RIGHT_CLASS,
+  PT_3_PB_3_CLASS,
 } from "@/lib/ui-classes";
 
 import { useEffect, useState } from "react";
@@ -165,7 +171,7 @@ export default function ReservarStockNotificacionModal({
         title="Reservar Stock"
         size="xl"
         className="max-w-[56rem]"
-        headerClassName="pt-3 pb-3"
+        headerClassName={PT_3_PB_3_CLASS}
         footerClassName="py-3"
         padding="sm"
         actions={
@@ -195,7 +201,7 @@ export default function ReservarStockNotificacionModal({
           <TableHeader>
             <TableRow>
               <TableHead>DESCRIPCIÓN</TableHead>
-              <TableHead className="w-[8rem] text-right">STOCK</TableHead>
+              <TableHead className={W_8REM_TEXT_RIGHT_CLASS}>STOCK</TableHead>
               <TableHead className="w-[12rem]">CANT. RESERVAR</TableHead>
             </TableRow>
           </TableHeader>
@@ -211,9 +217,9 @@ export default function ReservarStockNotificacionModal({
                 const sinStock = item.cantidadConfirmada <= 0;
                 return (
                   <TableRow key={item.codTienda}>
-                    <TableCell className="celda-datos min-w-0" title={item.descripcion}>
-                      <span className="block truncate">{item.descripcion}</span>
-                      <span className="block truncate text-xs text-muted-foreground">
+                    <TableCell className={CELDA_DATOS_MIN_W_0_CLASS} title={item.descripcion}>
+                      <span className={BLOCK_TRUNCATE_CLASS}>{item.descripcion}</span>
+                      <span className={BLOCK_TRUNCATE_TEXT_XS_MUTED_CLASS}>
                         {item.codTienda}
                       </span>
                     </TableCell>
@@ -236,7 +242,7 @@ export default function ReservarStockNotificacionModal({
                             }}
                             disabled={guardando}
                             className={cn(
-                              "h-[1.75rem] w-[2.75rem] max-w-[2.75rem] shrink-0 px-0.5 text-center tabular-nums",
+                              INPUT_CANTIDAD_REMITO_CLASS,
                               INPUT_CANTIDAD_BORDE_MARCA_CLASS
                             )}
                             aria-label={`Cantidad a reservar de ${item.descripcion}`}

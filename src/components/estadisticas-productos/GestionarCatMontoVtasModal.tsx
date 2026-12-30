@@ -28,6 +28,10 @@ import {
 import {
   CAT_RANGO_ICON_BTN_CLASS,
   TABLE_ROW_ACTION_ICON_CLASS,
+  FLEX_COL_GAP_2_CLASS,
+  FLEX_COL_GAP_3_CLASS,
+  FLEX_ITEMS_CENTER_JUSTIFY_CENTER_CLASS,
+  FLEX_W_FULL_ITEMS_CENTER_JUSTIFY_END_GAP_2_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 
@@ -208,7 +212,7 @@ export default function GestionarCatMontoVtasModal({
         title="Gestionar Categorias Montos"
         size="xl"
         actions={
-          <div className="flex w-full items-center justify-end gap-2">
+          <div className={FLEX_W_FULL_ITEMS_CENTER_JUSTIFY_END_GAP_2_CLASS}>
             <Button
               type="button"
               variant="outline"
@@ -229,7 +233,7 @@ export default function GestionarCatMontoVtasModal({
           </div>
         }
       >
-        <div className="flex flex-col gap-3">
+        <div className={FLEX_COL_GAP_3_CLASS}>
           <div className={cn(GRILLA_CLASS, "items-end")}>
             <div className="col-span-2 flex flex-col items-stretch gap-0.5">
               <ModalMicroLabel align="center">MONTO</ModalMicroLabel>
@@ -241,7 +245,7 @@ export default function GestionarCatMontoVtasModal({
             <span className="sr-only">Acciones</span>
           </div>
 
-          <div className="flex flex-col gap-2">
+          <div className={FLEX_COL_GAP_2_CLASS}>
             {filas.map((fila, index) => (
               <div key={fila.key} className={GRILLA_CLASS}>
                 {index === 0 ? (
@@ -265,7 +269,7 @@ export default function GestionarCatMontoVtasModal({
                   disabled={!esEditor || bloqueado}
                   ariaLabel={`Hasta de la fila ${index + 1}`}
                 />
-                <div className="flex items-center justify-center">
+                <div className={FLEX_ITEMS_CENTER_JUSTIFY_CENTER_CLASS}>
                   {esEditor && index === filas.length - 1 && filas.length > 1 ? (
                     <Button
                       type="button"

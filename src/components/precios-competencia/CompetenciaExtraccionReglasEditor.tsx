@@ -18,6 +18,12 @@ import {
   type ReglaExtraccionPagina,
 } from "@/lib/competenciaConfigExtraccion";
 import { cn } from "@/lib/utils";
+import {
+  FLEX_COL_GAP_3_CLASS,
+  FLEX_ITEMS_CENTER_JUSTIFY_BETWEEN_GAP_2_CLASS,
+  FONT_MONO_FOREGROUND_CLASS,
+  MIN_W_0_FLEX_1_CLASS,
+} from "@/lib/ui-classes";
 
 const PLACEHOLDER_SELECTOR_PRECIO =
   "Clic derecho sobre el precio → Inspeccionar → Copiar → Copiar selector y pegá ese valor en el campo de arriba.";
@@ -64,7 +70,7 @@ export default function CompetenciaExtraccionReglasEditor({ value, onChange, cla
   const reglaDefaultValue = value.reglaDefaultId ?? reglas[0]?.id ?? "";
 
   return (
-    <div className={cn("flex flex-col gap-3", className)}>
+    <div className={cn(FLEX_COL_GAP_3_CLASS, className)}>
       {reglas.length === 0 ? (
         <Button type="button" variant="outline" size="sm" onClick={agregarRegla}>
           <Plus className="h-4 w-4 mr-1" />
@@ -100,14 +106,14 @@ export default function CompetenciaExtraccionReglasEditor({ value, onChange, cla
             </div>
           ) : null}
 
-          <ul className="flex flex-col gap-3">
+          <ul className={FLEX_COL_GAP_3_CLASS}>
             {reglas.map((regla, index) => (
               <li
                 key={`${regla.id}-${index}`}
                 className="rounded-md border border-border bg-muted/30 p-3 flex flex-col gap-3"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="min-w-0 flex-1">
+                <div className={FLEX_ITEMS_CENTER_JUSTIFY_BETWEEN_GAP_2_CLASS}>
+                  <div className={MIN_W_0_FLEX_1_CLASS}>
                     <ModalMicroLabel>Nombre de esta plantilla</ModalMicroLabel>
                     <Input
                       value={regla.nombre}
@@ -140,10 +146,10 @@ export default function CompetenciaExtraccionReglasEditor({ value, onChange, cla
                   />
                   <p className="mt-1.5 text-xs text-muted-foreground">
                     Si el ID cambia por producto (ej.{" "}
-                    <span className="font-mono text-foreground">#price-…-5066</span> y{" "}
-                    <span className="font-mono text-foreground">#price-…-5067</span>), pegá un
+                    <span className={FONT_MONO_FOREGROUND_CLASS}>#price-…-5066</span> y{" "}
+                    <span className={FONT_MONO_FOREGROUND_CLASS}>#price-…-5067</span>), pegá un
                     selector de cualquier ficha o usá el prefijo:{" "}
-                    <span className="font-mono text-foreground">
+                    <span className={FONT_MONO_FOREGROUND_CLASS}>
                       [id^=&quot;price-including-tax-product-price-&quot;]
                     </span>
                     . Al guardar un ID con número al final, se prueba también el prefijo

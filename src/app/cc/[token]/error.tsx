@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
+import { TEXT_SM_MUTED_CLASS } from "@/lib/ui-classes";
 
 export default function CuentaCorrientePublicaError({
   error,
@@ -16,7 +17,7 @@ export default function CuentaCorrientePublicaError({
 
   return (
     <div className="flex h-full min-h-[60vh] flex-col items-center justify-center p-6">
-      <p className="text-sm text-muted-foreground">No se pudo cargar la cuenta corriente.</p>
+      <p className={TEXT_SM_MUTED_CLASS}>No se pudo cargar la cuenta corriente.</p>
       <Button type="button" className="mt-4" onClick={() => reset()}>
         Reintentar
       </Button>

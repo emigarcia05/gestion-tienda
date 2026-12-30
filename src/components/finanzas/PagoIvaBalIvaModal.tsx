@@ -22,6 +22,12 @@ import { fmtCx } from "@/lib/balCxMercVend";
 import { dateToIsoYmdArgentina } from "@/lib/fechaArgentina";
 import { montoArNormalizedStringToPesosIntRounded } from "@/lib/montoArMask";
 import type { CajaPagoProveedorOpcion } from "@/services/controlComprobantes.service";
+import {
+  FLEX_COL_GAP_1_CLASS,
+  FLEX_COL_GAP_3_CLASS,
+  SELECT_CONTENT_FILTRO_Z90_MAX_H_60_CLASS,
+  TEXT_SM_DESTRUCTIVE_CLASS,
+} from "@/lib/ui-classes";
 
 const CAJA_VACIA = "none";
 
@@ -119,8 +125,8 @@ export default function PagoIvaBalIvaModal({
           </>
         }
       >
-        <div className="flex flex-col gap-3">
-          <div className="flex flex-col gap-1">
+        <div className={FLEX_COL_GAP_3_CLASS}>
+          <div className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>FECHA</ModalMicroLabel>
             <Input
               type="date"
@@ -131,13 +137,13 @@ export default function PagoIvaBalIvaModal({
               aria-label="Fecha"
             />
           </div>
-          <div className="flex flex-col gap-1">
+          <div className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>CAJA</ModalMicroLabel>
             <Select value={cajaId} onValueChange={setCajaId} disabled={cargandoCajas || guardando}>
               <SelectTrigger className={SELECT_TRIGGER_FILTER_CLASS} aria-label="Caja">
                 <SelectValue placeholder="CAJA" />
               </SelectTrigger>
-              <SelectContent position="popper" className="select-content-filtro z-[90] max-h-60">
+              <SelectContent position="popper" className={SELECT_CONTENT_FILTRO_Z90_MAX_H_60_CLASS}>
                 <SelectItem value={CAJA_VACIA}>CAJA</SelectItem>
                 {cajas.map((opcion) => (
                   <SelectItem key={opcion.id} value={opcion.id}>
@@ -152,7 +158,7 @@ export default function PagoIvaBalIvaModal({
               </p>
             ) : null}
           </div>
-          <div className="flex flex-col gap-1">
+          <div className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>MONTO</ModalMicroLabel>
             <MontoArInput
               soloPesosEnteros
@@ -163,7 +169,7 @@ export default function PagoIvaBalIvaModal({
               aria-label="Monto"
             />
             {superaDisponible ? (
-              <p className="text-sm text-destructive">El monto supera el disponible de la caja.</p>
+              <p className={TEXT_SM_DESTRUCTIVE_CLASS}>El monto supera el disponible de la caja.</p>
             ) : null}
           </div>
         </div>

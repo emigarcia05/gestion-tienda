@@ -25,6 +25,11 @@ import type {
   PtoVtaFacturaFila,
   PtoVtaFacturaOpcion,
 } from "@/services/ptoVtaFactura.service";
+import {
+  CELDA_TEXT_LEFT_CLASS,
+  SELECT_CONTENT_FILTRO_MAX_H_60_CLASS,
+  TABLA_GESTION_W_FULL_CLASS,
+} from "@/lib/ui-classes";
 
 const SIN_CONFIGURAR_VALUE = "__sin_configurar__";
 const ETIQUETA_SIN_CONFIGURAR = "SIN CONFIGURAR";
@@ -90,7 +95,7 @@ function CeldaPtoVta({
         position="popper"
         side="bottom"
         align="start"
-        className="select-content-filtro max-h-60"
+        className={SELECT_CONTENT_FILTRO_MAX_H_60_CLASS}
       >
         <SelectItem value={SIN_CONFIGURAR_VALUE}>{ETIQUETA_SIN_CONFIGURAR}</SelectItem>
         {fila.opciones.map((opcion) => (
@@ -117,7 +122,7 @@ export default function PtoVtaFacturaTabla({ filasIniciales, esEditor }: Props) 
   }
 
   return (
-    <Table variant="compact" className="tabla-gestion-compacta w-full">
+    <Table variant="compact" className={TABLA_GESTION_W_FULL_CLASS}>
       <colgroup>
         <col className="w-[30%]" />
         <col className="w-[18%]" />
@@ -164,7 +169,7 @@ export default function PtoVtaFacturaTabla({ filasIniciales, esEditor }: Props) 
                   {ETIQUETA_GRUPO_FACTURA_PTO_VTA[fila.grupo]}
                 </TableCell>
                 <TableCell
-                  className={cn("celda-datos text-left", ultimaDeSucursal && "tabla-grupo-fin")}
+                  className={cn(CELDA_TEXT_LEFT_CLASS, ultimaDeSucursal && "tabla-grupo-fin")}
                 >
                   <CeldaPtoVta
                     fila={fila}

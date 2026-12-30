@@ -28,6 +28,13 @@ import { fmtCelda, fmtPrecio } from "@/lib/format";
 import {
   CELDA_PILA_FECHA_CLASS,
   COMPROBANTE_LINK_CLASS,
+  CELDA_CENTRO_CLASS,
+  CELDA_CENTRO_TABULAR_CLASS,
+  CELDA_CENTRO_WRAP_CLASS,
+  FACTURA_COBRO_TABLA_SCROLL_CLASS,
+  FLEX_MIN_H_0_COL_GAP_3_CLASS,
+  TABLE_W_FULL_FIXED_CENTER_CLASS,
+  TEXT_SM_MUTED_CLASS,
 } from "@/lib/ui-classes";
 
 import type { ActionResult } from "@/lib/types";
@@ -149,18 +156,18 @@ export default function FacturaCobroDetalleModal({
           }
         >
           {loading ? (
-            <p className="text-sm text-muted-foreground">Cargando…</p>
+            <p className={TEXT_SM_MUTED_CLASS}>Cargando…</p>
           ) : datos == null || forma == null ? (
-            <p className="text-sm text-muted-foreground">No se pudo mostrar el cobro.</p>
+            <p className={TEXT_SM_MUTED_CLASS}>No se pudo mostrar el cobro.</p>
           ) : (
-            <div className="flex min-h-0 flex-col gap-3">
+            <div className={FLEX_MIN_H_0_COL_GAP_3_CLASS}>
               {datos.esClienteCobro ? (
                 <p className="text-center text-sm font-semibold tabular-nums">
                   SALDO DISPONIBLE: ${fmtPrecio(datos.saldoDisponible)}
                 </p>
               ) : null}
-              <div className="contenedor-tabla-gestion min-h-0 max-h-[40vh] overflow-auto">
-                <Table className="w-full table-fixed text-center">
+              <div className={FACTURA_COBRO_TABLA_SCROLL_CLASS}>
+                <Table className={TABLE_W_FULL_FIXED_CENTER_CLASS}>
                   <colgroup>
                     <col className="w-[40%]" />
                     <col className="w-[25%]" />
@@ -177,7 +184,7 @@ export default function FacturaCobroDetalleModal({
                   </TableHeader>
                   <TableBody>
                     <TableRow>
-                      <TableCell className="celda-datos text-center whitespace-normal">
+                      <TableCell className={CELDA_CENTRO_WRAP_CLASS}>
                         <span className={CELDA_PILA_FECHA_CLASS}>
                           <span className="uppercase">{forma.linea1}</span>
                           {forma.linea2 ? (
@@ -185,10 +192,10 @@ export default function FacturaCobroDetalleModal({
                           ) : null}
                         </span>
                       </TableCell>
-                      <TableCell className="celda-datos text-center tabular-nums">
+                      <TableCell className={CELDA_CENTRO_TABULAR_CLASS}>
                         ${fmtPrecio(datos.cobro.montoCents / 100)}
                       </TableCell>
-                      <TableCell className="celda-datos text-center whitespace-normal">
+                      <TableCell className={CELDA_CENTRO_WRAP_CLASS}>
                         {datos.comprobantes.length === 0 ? (
                           fmtCelda("")
                         ) : (
@@ -212,8 +219,8 @@ export default function FacturaCobroDetalleModal({
                 </Table>
               </div>
               {muestraAsignar ? (
-                <div className="contenedor-tabla-gestion min-h-0 max-h-[40vh] overflow-auto">
-                  <Table className="w-full table-fixed text-center">
+                <div className={FACTURA_COBRO_TABLA_SCROLL_CLASS}>
+                  <Table className={TABLE_W_FULL_FIXED_CENTER_CLASS}>
                     <colgroup>
                       <col className="w-[22%]" />
                       <col className="w-[34%]" />
@@ -237,10 +244,10 @@ export default function FacturaCobroDetalleModal({
                       ) : (
                         datos.ventasPendientes.map((venta) => (
                           <TableRow key={venta.id}>
-                            <TableCell className="celda-datos text-center tabular-nums">
+                            <TableCell className={CELDA_CENTRO_TABULAR_CLASS}>
                               {formatIsoYmdDdMmYyyyArgentina(venta.fechaIso)}
                             </TableCell>
-                            <TableCell className="celda-datos text-center tabular-nums">
+                            <TableCell className={CELDA_CENTRO_TABULAR_CLASS}>
                               <Button
                                 type="button"
                                 variant="link"
@@ -251,10 +258,10 @@ export default function FacturaCobroDetalleModal({
                                 {venta.nroComprobante}
                               </Button>
                             </TableCell>
-                            <TableCell className="celda-datos text-center tabular-nums">
+                            <TableCell className={CELDA_CENTRO_TABULAR_CLASS}>
                               ${fmtPrecio(venta.saldoPendiente)}
                             </TableCell>
-                            <TableCell className="celda-datos text-center">
+                            <TableCell className={CELDA_CENTRO_CLASS}>
                               <Button
                                 type="button"
                                 size="sm"

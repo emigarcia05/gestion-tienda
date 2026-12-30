@@ -25,6 +25,19 @@ import {
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
   TD_DATOS_DERECHA_CLASS,
+  CELDA_CENTRO_CLASS,
+  CELDA_TEXT_LEFT_CLASS,
+  FACTURA_COBRO_TABLA_SCROLL_CLASS,
+  FLEX_COL_GAP_1_CLASS,
+  FLEX_COL_GAP_4_CLASS,
+  FONT_SEMIBOLD_UPPER_CLASS,
+  MODAL_SECCION_FORM_GAP_2_CLASS,
+  TABLE_W_FULL_FIXED_CLASS,
+  TEXT_SM_FONT_SEMIBOLD_UPPER_FOREGROUND_CLASS,
+  TEXT_SM_FONT_SEMIBOLD_UPPER_LEADING_SNUG_FOREGROUND_CLASS,
+  TEXT_SM_FOREGROUND_CLASS,
+  W_12_TEXT_CENTER_CLASS,
+  W_8REM_TEXT_RIGHT_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 import type { ProductoFacturaBusquedaItem } from "@/services/facturaProductos.service";
@@ -116,11 +129,11 @@ export default function FacturaProductoStockModal({
           </Button>
         }
       >
-        <div className="flex flex-col gap-4">
-          <section className="modal-seccion-formulario flex flex-col gap-2">
+        <div className={FLEX_COL_GAP_4_CLASS}>
+          <section className={MODAL_SECCION_FORM_GAP_2_CLASS}>
             <h3 className={MODAL_SECCION_TITULO_CLASS}>SOLICITADO</h3>
             <div className="flex flex-col items-center gap-0.5 text-center">
-              <p className="text-sm font-semibold uppercase leading-snug text-foreground">
+              <p className={TEXT_SM_FONT_SEMIBOLD_UPPER_LEADING_SNUG_FOREGROUND_CLASS}>
                 {nombreItem}
               </p>
               {cobertura ? (
@@ -134,7 +147,7 @@ export default function FacturaProductoStockModal({
             </div>
           </section>
 
-          <section className="modal-seccion-formulario flex flex-col gap-2">
+          <section className={MODAL_SECCION_FORM_GAP_2_CLASS}>
             <h3 className={MODAL_SECCION_TITULO_CLASS}>STOCK</h3>
             {activa ? (
               <div
@@ -150,13 +163,13 @@ export default function FacturaProductoStockModal({
                 </span>
               </div>
             ) : null}
-            <div className="contenedor-tabla-gestion min-h-0 max-h-[40vh] overflow-auto">
-              <Table className="w-full table-fixed">
+            <div className={FACTURA_COBRO_TABLA_SCROLL_CLASS}>
+              <Table className={TABLE_W_FULL_FIXED_CLASS}>
                 <TableHeader>
                   <TableRow>
                     <TableHead>SUCURSAL</TableHead>
-                    <TableHead className="w-[8rem] text-right">STOCK</TableHead>
-                    <TableHead className="w-12 text-center">
+                    <TableHead className={W_8REM_TEXT_RIGHT_CLASS}>STOCK</TableHead>
+                    <TableHead className={W_12_TEXT_CENTER_CLASS}>
                       <span className="sr-only">Confirmar stock</span>
                     </TableHead>
                   </TableRow>
@@ -172,13 +185,13 @@ export default function FacturaProductoStockModal({
                   ) : (
                     otras.map((f) => (
                       <TableRow key={f.codigo}>
-                        <TableCell className="celda-datos text-left">
+                        <TableCell className={CELDA_TEXT_LEFT_CLASS}>
                           {f.nombre.toLocaleUpperCase("es")}
                         </TableCell>
                         <TableCell className={TD_DATOS_DERECHA_CLASS}>
                           {fmtCantidad(f.stock)}
                         </TableCell>
-                        <TableCell className="celda-datos text-center">
+                        <TableCell className={CELDA_CENTRO_CLASS}>
                           <Button
                             type="button"
                             variant="ghost"
@@ -204,19 +217,19 @@ export default function FacturaProductoStockModal({
           </section>
 
           {mostrarMovimientos && cobertura ? (
-            <section className="modal-seccion-formulario flex flex-col gap-2">
+            <section className={MODAL_SECCION_FORM_GAP_2_CLASS}>
               <h3 className={MODAL_SECCION_TITULO_CLASS}>MOVIMIENTOS</h3>
-              <p className="text-sm text-foreground">
-                <span className="font-semibold uppercase">Unidades a comprar: </span>
+              <p className={TEXT_SM_FOREGROUND_CLASS}>
+                <span className={FONT_SEMIBOLD_UPPER_CLASS}>Unidades a comprar: </span>
                 <span className="font-bold tabular-nums">{fmtCantidad(cobertura.faltanteTotal)}</span>
               </p>
-              <p className="text-sm text-foreground">
-                <span className="font-semibold uppercase">Unidades a trasladar: </span>
+              <p className={TEXT_SM_FOREGROUND_CLASS}>
+                <span className={FONT_SEMIBOLD_UPPER_CLASS}>Unidades a trasladar: </span>
                 <span className="font-bold tabular-nums">{fmtCantidad(unidadesTrasladar)}</span>
               </p>
               {cobertura.aportes.length > 0 ? (
-                <div className="flex flex-col gap-1">
-                  <p className="text-sm font-semibold uppercase text-foreground">Traslados</p>
+                <div className={FLEX_COL_GAP_1_CLASS}>
+                  <p className={TEXT_SM_FONT_SEMIBOLD_UPPER_FOREGROUND_CLASS}>Traslados</p>
                   {cobertura.aportes.map((a) => (
                     <div
                       key={a.codigo}

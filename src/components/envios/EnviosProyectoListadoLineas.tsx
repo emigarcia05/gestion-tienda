@@ -2,6 +2,10 @@
 
 import { partesProyectoEnvioListado, type EnviosDireccionItem } from "@/lib/envios";
 import { cn } from "@/lib/utils";
+import {
+  MIN_W_0_FLEX_1_CLASS,
+  TEXT_SM_FOREGROUND_CLASS,
+} from "@/lib/ui-classes";
 
 interface Props {
   dir: EnviosDireccionItem;
@@ -15,7 +19,7 @@ export default function EnviosProyectoListadoLineas({ dir, className }: Props) {
     .join(" ");
   return (
     <div
-      className={cn("min-w-0 flex-1 flex flex-col gap-0.5 text-sm text-foreground", className)}
+      className={cn(MIN_W_0_FLEX_1_CLASS, "flex flex-col gap-0.5", TEXT_SM_FOREGROUND_CLASS, className)}
       title={title}
     >
       {partes.nombre !== "" ? (

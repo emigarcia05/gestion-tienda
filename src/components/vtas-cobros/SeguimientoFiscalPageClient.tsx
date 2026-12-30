@@ -32,7 +32,6 @@ import {
 import { APP_ROUTES } from "@/lib/appRoutes";
 import { fmtCx, hrefCxMercVend } from "@/lib/balCxMercVend";
 import { accionEquilibrioRelacionIva, relacionIvaPct, type RangoRelacionObjetivoIva } from "@/lib/balIva";
-import { CELDA_NUMERO_DERECHA_CLASS, TITULO_SECCION_CLASS } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 import FacturaFiscalObligatoriaTabla from "@/components/vtas-cobros/FacturaFiscalObligatoriaTabla";
 import PtoVtaFacturaTabla from "@/components/vtas-cobros/PtoVtaFacturaTabla";
@@ -40,6 +39,19 @@ import type { SumasBalIva } from "@/services/balIva.service";
 import type { FacturaFiscalObligatoriaFila } from "@/services/facturaFiscalObligatoria.service";
 import type { PtoVtaFacturaFila } from "@/services/ptoVtaFactura.service";
 import type { SeguimientoFiscalData } from "@/services/seguimientoFiscal.service";
+import {
+  BLOCK_FONT_SEMIBOLD_TABULAR_CLASS,
+  BLOCK_TEXT_065_FONT_SEMIBOLD_CLASS,
+  CELDA_FONT_BOLD_UPPER_CLASS,
+  CELDA_NUMERO_DERECHA_CLASS,
+  CELDA_PX2_PY1_LEADING_TIGHT_CLASS,
+  CELDA_TEXT_LEFT_FONT_MEDIUM_CLASS,
+  COL_SPAN_2_GAP_2_CLASS,
+  FILTROS_CONTENEDOR_TIENDA_CARD_CLASS,
+  SELECT_CONTENT_FILTRO_MAX_H_60_CLASS,
+  TABLA_GESTION_W_FULL_CLASS,
+  TITULO_SECCION_CLASS,
+} from "@/lib/ui-classes";
 
 const BASE_PATH = APP_ROUTES.administrador.cobrosDesc.seguimientoFiscal;
 
@@ -60,8 +72,8 @@ function CeldaAccion({ cobro, ventasFiscales }: { cobro: number; ventasFiscales:
   if (!r) return <TableCell className="celda-datos" />;
   return (
     <TableCell className="celda-datos px-2 py-1 text-center leading-tight">
-      <span className="block font-semibold tabular-nums">{fmtCx(r.monto)}</span>
-      <span className="block text-[0.65rem] font-semibold">{r.accion}</span>
+      <span className={BLOCK_FONT_SEMIBOLD_TABULAR_CLASS}>{fmtCx(r.monto)}</span>
+      <span className={BLOCK_TEXT_065_FONT_SEMIBOLD_CLASS}>{r.accion}</span>
     </TableCell>
   );
 }
@@ -91,11 +103,11 @@ function FilaSaldoIva({
   const accion = accionEquilibrioRelacionIva(sumas.debito, sumas.credito, objetivo);
   return (
     <TableRow>
-      <TableCell className="celda-datos text-left font-medium">{concepto}</TableCell>
+      <TableCell className={CELDA_TEXT_LEFT_FONT_MEDIUM_CLASS}>{concepto}</TableCell>
       {accion ? (
-        <TableCell className="celda-datos px-2 py-1 leading-tight">
-          <span className="block font-semibold tabular-nums">{fmtCx(accion.monto)}</span>
-          <span className="block text-[0.65rem] font-semibold">{accion.etiqueta}</span>
+        <TableCell className={CELDA_PX2_PY1_LEADING_TIGHT_CLASS}>
+          <span className={BLOCK_FONT_SEMIBOLD_TABULAR_CLASS}>{fmtCx(accion.monto)}</span>
+          <span className={BLOCK_TEXT_065_FONT_SEMIBOLD_CLASS}>{accion.etiqueta}</span>
         </TableCell>
       ) : (
         <TableCell className="celda-datos" />
@@ -136,7 +148,7 @@ export default function SeguimientoFiscalPageClient({
       subtitle="Seguimiento Fiscal"
       contentWidth="full"
       filters={
-        <FilterBar className="filtros-contenedor-tienda bg-card">
+        <FilterBar className={FILTROS_CONTENEDOR_TIENDA_CARD_CLASS}>
           <FilterRowSelection>
             <FilaFiltrosDesplegables columnas={5}>
               <FiltroIndividualContainer
@@ -156,7 +168,7 @@ export default function SeguimientoFiscalPageClient({
                     position="popper"
                     side="bottom"
                     align="start"
-                    className="select-content-filtro max-h-60"
+                    className={SELECT_CONTENT_FILTRO_MAX_H_60_CLASS}
                   >
                     {data.periodos.map((p) => (
                       <SelectItem key={p.value} value={p.value}>
@@ -166,7 +178,7 @@ export default function SeguimientoFiscalPageClient({
                   </SelectContent>
                 </Select>
               </FiltroIndividualContainer>
-              <div className={cn(FILTER_INLINE_ACTION_SLOT_CLASS, "col-span-2 gap-2")}>
+              <div className={cn(FILTER_INLINE_ACTION_SLOT_CLASS, COL_SPAN_2_GAP_2_CLASS)}>
                 <LimpiarFiltrosButton onClick={() => irAPeriodo(periodoDefault)} />
               </div>
             </FilaFiltrosDesplegables>
@@ -176,7 +188,7 @@ export default function SeguimientoFiscalPageClient({
     >
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-2 lg:grid-rows-2">
         <Cuadrante titulo="BALANCE COBROS / FACTURAS">
-          <Table variant="compact" className="tabla-gestion-compacta w-full">
+          <Table variant="compact" className={TABLA_GESTION_W_FULL_CLASS}>
             <colgroup>
               <col />
               <col className="w-[18%]" />
@@ -202,7 +214,7 @@ export default function SeguimientoFiscalPageClient({
                   <TableRow key={fila.titular ?? "__sin_titular__"}>
                     <TableCell
                       className={cn(
-                        "celda-datos text-left font-medium",
+                        CELDA_TEXT_LEFT_FONT_MEDIUM_CLASS,
                         fila.titular == null && "text-muted-foreground"
                       )}
                     >
@@ -217,7 +229,7 @@ export default function SeguimientoFiscalPageClient({
             </TableBody>
             <TableFooter>
               <TableRow className="hover:bg-transparent">
-                <TableCell className="celda-datos font-bold uppercase">TOTAL DEL MES</TableCell>
+                <TableCell className={CELDA_FONT_BOLD_UPPER_CLASS}>TOTAL DEL MES</TableCell>
                 <TableCell className={cn(CELDA_NUMERO_DERECHA_CLASS, "font-bold")}>{fmtCx(data.totalCobro)}</TableCell>
                 <TableCell className={cn(CELDA_NUMERO_DERECHA_CLASS, "font-bold")}>
                   {fmtCx(data.totalVentasFiscales)}
@@ -228,7 +240,7 @@ export default function SeguimientoFiscalPageClient({
           </Table>
         </Cuadrante>
         <Cuadrante titulo="BALANCE IVA">
-          <Table variant="compact" className="tabla-gestion-compacta w-full">
+          <Table variant="compact" className={TABLA_GESTION_W_FULL_CLASS}>
             <colgroup>
               <col />
               <col className="w-[34%]" />

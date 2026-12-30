@@ -105,6 +105,11 @@ import { toast } from "sonner";
 import ToolbarActionButton from "@/components/shared/ToolbarActionButton";
 import GestionarDiasFeriadosProyeccionModal from "@/components/estadisticas-productos/GestionarDiasFeriadosProyeccionModal";
 import type { FeriadoProyeccion } from "@/lib/estProyeccionCalendario";
+import {
+  EST_VTAS_COLUMNA_RELATIVA_CLASS,
+  EST_VTAS_GRAFICO_LLENO_CLASS,
+  FLEX_ITEMS_CENTER_GAP_3_CLASS,
+} from "@/lib/ui-classes";
 
 const FILTRO_TODOS = "none";
 const PERIODO_GRAFICO_VACIO: number[] = [];
@@ -1575,7 +1580,7 @@ export default function EstVtasPageClient({
               </FilaFiltrosDesplegables>
             </FilterRowSelection>
 
-            <div className="flex items-center gap-3">
+            <div className={FLEX_ITEMS_CENTER_GAP_3_CLASS}>
               <FilterRowSearch className="flex-1">
                 <FiltroBusquedaInput
                   id="filtro-est-vtas-descripcion"
@@ -1657,7 +1662,7 @@ export default function EstVtasPageClient({
           ariaLabelDesglose="Desglose del gráfico 2"
           className="h-full max-h-full min-w-0 flex-1 self-start"
         />
-        <div className="relative flex h-full max-h-full min-w-0 flex-1 self-start">
+        <div className={EST_VTAS_COLUMNA_RELATIVA_CLASS}>
           {graficoColumna3 === "mes" ? (
             <EstVtasGraficoBarrasMensual
               puntos={[]}
@@ -1706,7 +1711,7 @@ export default function EstVtasPageClient({
               expandido={false}
               accionTitulo={botonCambiarGrafico}
               accionDerecha={botonFiltroTiempo}
-              className="h-full max-h-full w-full min-w-0"
+              className={EST_VTAS_GRAFICO_LLENO_CLASS}
             />
           ) : (
             <EstVtasGraficoTopProductos
@@ -1719,7 +1724,7 @@ export default function EstVtasPageClient({
               enPorcentaje={mideMcPct}
               mensajeSinCargadas={midePesos ? mensajeSinPesos : undefined}
               accionTitulo={botonCambiarGrafico}
-              className="h-full max-h-full w-full min-w-0"
+              className={EST_VTAS_GRAFICO_LLENO_CLASS}
             />
           )}
         </div>

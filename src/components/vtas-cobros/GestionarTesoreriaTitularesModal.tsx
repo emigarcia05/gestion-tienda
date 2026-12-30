@@ -17,7 +17,14 @@ import { Input } from "@/components/ui/input";
 import type { TesoreriaTitularItem } from "@/lib/cajasTesoreriaTitulares";
 import {
   CAT_RANGO_ICON_BTN_CLASS,
+  FLEX_COL_GAP_1_CLASS,
+  FLEX_GAP_2_CLASS,
+  FLEX_MIN_H_0_COL_GAP_4_CLASS,
+  FLEX_SHRINK_0_ITEMS_CENTER_GAP_15_CLASS,
+  FONT_SEMIBOLD_FOREGROUND_CLASS,
+  MODAL_FOOTER_ACTIONS_CLASS,
   TABLE_ROW_ACTION_ICON_CLASS,
+  TEXT_SM_MUTED_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 
@@ -136,11 +143,11 @@ export default function GestionarTesoreriaTitularesModal({
             </Button>
           }
         >
-          <div className="flex min-h-0 flex-col gap-4">
+          <div className={FLEX_MIN_H_0_COL_GAP_4_CLASS}>
             {esEditor ? (
-              <div className="flex flex-col gap-1">
+              <div className={FLEX_COL_GAP_1_CLASS}>
                 <ModalMicroLabel>NUEVO TITULAR</ModalMicroLabel>
-                <div className="flex gap-2">
+                <div className={FLEX_GAP_2_CLASS}>
                   <Input
                     value={nuevoNombre}
                     onChange={(e) => setNuevoNombre(e.target.value)}
@@ -212,7 +219,7 @@ export default function GestionarTesoreriaTitularesModal({
                           {titular.nombre}
                         </span>
                         {esEditor ? (
-                          <div className="flex shrink-0 items-center gap-1.5">
+                          <div className={FLEX_SHRINK_0_ITEMS_CENTER_GAP_15_CLASS}>
                             <Button
                               type="button"
                               variant="ghost"
@@ -260,7 +267,7 @@ export default function GestionarTesoreriaTitularesModal({
           title="ELIMINAR TITULAR"
           size="sm"
           actions={
-            <div className="flex w-full justify-end gap-2">
+            <div className={MODAL_FOOTER_ACTIONS_CLASS}>
               <Button type="button" variant="outline" disabled={borrando} onClick={() => setBorrarTarget(null)}>
                 Cancelar
               </Button>
@@ -275,9 +282,9 @@ export default function GestionarTesoreriaTitularesModal({
             </div>
           }
         >
-          <p className="text-sm text-muted-foreground">
+          <p className={TEXT_SM_MUTED_CLASS}>
             ¿Eliminar el titular{" "}
-            <span className="font-semibold text-foreground">{borrarTarget?.nombre}</span>? Esta
+            <span className={FONT_SEMIBOLD_FOREGROUND_CLASS}>{borrarTarget?.nombre}</span>? Esta
             acción no se puede deshacer.
           </p>
         </AppModal>

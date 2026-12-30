@@ -53,6 +53,14 @@ import { resolverCategoriaMargenPxListas } from "@/lib/pxListasPreciosCategoria"
 import type { FinAnaMcCategoriaItem } from "@/lib/finAnaMcCategorias";
 import { cn } from "@/lib/utils";
 
+import {
+  BLOCK_TRUNCATE_CLASS,
+  BLOCK_TRUNCATE_TEXT_XS_CLASS,
+  BORDER_L_BORDER_CLASS,
+  BORDER_L_PRIMARY_FOREGROUND_25_CLASS,
+  W_FULL_BORDER_PRIMARY_CLASS,
+} from "@/lib/ui-classes";
+
 /** `null` descarta el pendiente (el valor en pantalla volvió a coincidir con la BD). */
 export type OnCambioPxListas = (
   codTienda: string,
@@ -172,7 +180,7 @@ function CeldaPxLista({
       }}
       className={cn(
         INPUT_PX_LISTA_CLASS,
-        "w-full border-primary",
+        W_FULL_BORDER_PRIMARY_CLASS,
         tieneEdicion && "px-lista-input--edicion"
       )}
       aria-label="Precio calculado"
@@ -245,7 +253,7 @@ function CeldaMargenLista({
       }}
       className={cn(
         INPUT_MARGEN_PX_LISTA_CLASS,
-        "w-full border-primary",
+        W_FULL_BORDER_PRIMARY_CLASS,
         tieneEdicion && "px-lista-input--edicion"
       )}
       aria-label="% Marcación"
@@ -288,7 +296,7 @@ function CeldaCompetenciaRefGeneral({
     );
     const label = op?.etiqueta ?? PX_LISTAS_COMP_REF_NINGUNO;
     return (
-      <span className="block truncate text-xs" title={op?.nombre ?? label}>
+      <span className={BLOCK_TRUNCATE_TEXT_XS_CLASS} title={op?.nombre ?? label}>
         {label}
       </span>
     );
@@ -519,7 +527,7 @@ function FilaPxListasPrecios({
       <TableCell
         className="celda-datos celda-px-listas-col-fija celda-px-listas-col-fija-desc"
       >
-        <span className="block truncate" title={item.descripcion}>
+        <span className={BLOCK_TRUNCATE_CLASS} title={item.descripcion}>
           {item.descripcion}
         </span>
       </TableCell>
@@ -527,7 +535,7 @@ function FilaPxListasPrecios({
         className="celda-datos whitespace-nowrap celda-px-listas-col-fija celda-px-listas-col-fija-cat"
         title={categoriaMargen || undefined}
       >
-        <span className="block truncate">{categoriaMargen}</span>
+        <span className={BLOCK_TRUNCATE_CLASS}>{categoriaMargen}</span>
       </TableCell>
       {item.preciosPorLista.flatMap((celda) => {
         const pendiente = cambioDe(celda.idLista) != null;
@@ -560,7 +568,7 @@ function FilaPxListasPrecios({
             key={`${item.codTienda}-${celda.idLista}-px`}
             className={cn(
               "celda-datos celda-numero celda-px-lista-col",
-              !esGeneral && "border-l border-border"
+              !esGeneral && BORDER_L_BORDER_CLASS
             )}
           >
             <CeldaPxLista
@@ -706,7 +714,7 @@ export default function TablaPxListasPrecios({
                 key={`${lista.idLista}-px-h`}
                 className={cn(
                   "text-center tabla-px-listas-col-lista",
-                  !esGeneral && "border-l border-primary-foreground/25"
+                  !esGeneral && BORDER_L_PRIMARY_FOREGROUND_25_CLASS
                 )}
               >
                 PX

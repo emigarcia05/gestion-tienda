@@ -37,6 +37,7 @@ import type { RgbColor } from "@/lib/colorMuestraImagen";
 import { descargarPdfAproximacionCodigoImagen } from "@/lib/exportAproximacionCodigoPdfClient";
 import { parseRespuestaIaCoincidencias } from "@/lib/parseRespuestaIaCoincidencias";
 import { cn } from "@/lib/utils";
+import { BTN_H10_PX4_GAP_2_CLASS, BTN_H10_PX4_CLASS, FLEX_WRAP_ITEMS_CENTER_GAP_2_CLASS, FLEX_GAP_2_CLASS } from "@/lib/ui-classes";
 
 type VistaActiva = "hub" | "buscar-codigo" | "disenar-colores";
 
@@ -225,12 +226,12 @@ export default function AsistenteIaBuscarColorImagenPageClient({
         subtitle={subtituloAsistente}
         contentWidth="default"
         actions={
-          <div className="flex flex-wrap items-center gap-2">
+          <div className={FLEX_WRAP_ITEMS_CENTER_GAP_2_CLASS}>
             {esEditor ? (
               <>
                 <Button
                   type="button"
-                  className="h-10 px-4 gap-2"
+                  className={BTN_H10_PX4_GAP_2_CLASS}
                   onClick={() => setGestionarOpen(true)}
                 >
                   <Settings2 className="h-4 w-4 shrink-0" aria-hidden />
@@ -238,7 +239,7 @@ export default function AsistenteIaBuscarColorImagenPageClient({
                 </Button>
                 <Button
                   type="button"
-                  className="h-10 px-4 gap-2"
+                  className={BTN_H10_PX4_GAP_2_CLASS}
                   onClick={() => setGestionDisenoOpen(true)}
                 >
                   <Palette className="h-4 w-4 shrink-0" aria-hidden />
@@ -250,7 +251,7 @@ export default function AsistenteIaBuscarColorImagenPageClient({
               <Button
                 type="button"
                 variant="outline"
-                className="h-10 px-4"
+                className={BTN_H10_PX4_CLASS}
                 onClick={volverAlHub}
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden />
@@ -324,10 +325,10 @@ export default function AsistenteIaBuscarColorImagenPageClient({
                   )}
                   aria-label="Respuesta de IA"
                 />
-                <div className="flex flex-wrap gap-2">
+                <div className={cn("flex-wrap", FLEX_GAP_2_CLASS)}>
                   <Button
                     type="button"
-                    className="h-10 px-4"
+                    className={BTN_H10_PX4_CLASS}
                     disabled={
                       !paso1Completo ||
                       !respuestaIa.trim() ||

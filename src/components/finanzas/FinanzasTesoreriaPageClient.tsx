@@ -34,6 +34,11 @@ import {
   compararCajasTesoreriaListado,
   etiquetaTipoCajaEnPantalla,
 } from "@/lib/cajasTesoreriaTipos";
+import {
+  BTN_H10_PX4_GAP_2_CLASS,
+  FILTROS_CONTENEDOR_TIENDA_CARD_CLASS,
+  FLEX_WRAP_ITEMS_CENTER_JUSTIFY_END_GAP_2_CLASS,
+} from "@/lib/ui-classes";
 
 interface Props {
   filas: TesoreriaCajaFila[];
@@ -108,7 +113,7 @@ export default function FinanzasTesoreriaPageClient({
         title="FIN & CONT."
         subtitle="Fondos"
         filters={
-          <FilterBar className="filtros-contenedor-tienda bg-card">
+          <FilterBar className={FILTROS_CONTENEDOR_TIENDA_CARD_CLASS}>
             <FilterRowSelection>
               <FilaFiltrosDesplegables columnas={4}>
                 <FiltroIndividualContainer
@@ -218,11 +223,11 @@ export default function FinanzasTesoreriaPageClient({
         }
         actions={
           esEditor ? (
-            <div className="flex flex-wrap items-center justify-end gap-2">
+            <div className={FLEX_WRAP_ITEMS_CENTER_JUSTIFY_END_GAP_2_CLASS}>
               <Button
                 type="button"
                 onClick={() => setOpenNuevaCaja(true)}
-                className="h-10 gap-2 px-4"
+                className={BTN_H10_PX4_GAP_2_CLASS}
               >
                 <Plus className="size-4 shrink-0" aria-hidden />
                 Nueva Caja
@@ -230,7 +235,7 @@ export default function FinanzasTesoreriaPageClient({
               <Button
                 type="button"
                 onClick={() => setOpenGestionarTipoCaja(true)}
-                className="h-10 gap-2 px-4"
+                className={BTN_H10_PX4_GAP_2_CLASS}
               >
                 <Wallet className="size-4 shrink-0" aria-hidden />
                 Gestionar Tipo Caja
@@ -238,7 +243,7 @@ export default function FinanzasTesoreriaPageClient({
               <Button
                 type="button"
                 onClick={() => setOpenGestionarEntidades(true)}
-                className="h-10 gap-2 px-4"
+                className={BTN_H10_PX4_GAP_2_CLASS}
               >
                 <Settings2 className="size-4 shrink-0" aria-hidden />
                 Gestionar Entidad
@@ -246,7 +251,7 @@ export default function FinanzasTesoreriaPageClient({
               <Button
                 type="button"
                 onClick={() => setOpenGestionarTitulares(true)}
-                className="h-10 gap-2 px-4"
+                className={BTN_H10_PX4_GAP_2_CLASS}
               >
                 <Users className="size-4 shrink-0" aria-hidden />
                 Gestionar Titulares

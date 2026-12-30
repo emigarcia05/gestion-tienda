@@ -53,6 +53,16 @@ import type {
 } from "@/lib/pxListasPrecios";
 import type { CambioPxListas } from "@/lib/validations/pxListasPrecios";
 import { cn } from "@/lib/utils";
+import {
+  BORDER_L_BORDER_CLASS,
+  BORDER_L_PRIMARY_FOREGROUND_25_CLASS,
+  CELDA_CENTRO_SM_MUTED_CLASS,
+  CELDA_NUMERO_CLASS,
+  CELDA_NUMERO_TEXT_CENTER_CLASS,
+  INPUT_TABLA_ROW_MIN_H_XS_TABULAR_CLASS,
+  TEXT_SM_MUTED_CLASS,
+  W_FULL_BORDER_PRIMARY_CLASS,
+} from "@/lib/ui-classes";
 
 export type PxVentaItemHandle = {
   /** Persiste REF. y PORC. UTILIDAD. Sin cambios, no llama al servidor. */
@@ -65,9 +75,6 @@ interface DatosPxListasItem {
   categoriasMc: FinAnaMcCategoriaItem[];
   item: ItemPxListasPreciosTabla;
 }
-
-const INPUT_MARGEN_CLASS =
-  "h-[calc(var(--tabla-body-row-min-height)-0.5rem)] min-w-0 max-h-full text-xs tabular-nums";
 
 function textoPx(valor: number | null): string {
   if (valor == null || !(valor > 0)) return "";
@@ -230,7 +237,7 @@ function PxListasItemEnProductoInner(
   }
 
   if (!datos) {
-    return <p className="text-sm text-muted-foreground">Cargando…</p>;
+    return <p className={TEXT_SM_MUTED_CLASS}>Cargando…</p>;
   }
 
   const { listas, idListaGeneral, categoriasMc } = datos;
@@ -294,7 +301,7 @@ function PxListasItemEnProductoInner(
                   key={`${lista.idLista}-px`}
                   className={cn(
                     "text-center",
-                    !esGeneral && "border-l border-primary-foreground/25"
+                    !esGeneral && BORDER_L_PRIMARY_FOREGROUND_25_CLASS
                   )}
                 >
                   PX
@@ -312,7 +319,7 @@ function PxListasItemEnProductoInner(
             <TableRow>
               <TableCell
                 colSpan={columnas}
-                className="celda-datos text-center text-sm text-muted-foreground"
+                className={CELDA_CENTRO_SM_MUTED_CLASS}
               >
                 Sin listas de precios.
               </TableCell>
@@ -349,13 +356,13 @@ function PxListasItemEnProductoInner(
                   <TableCell
                     key={`${lista.idLista}-px`}
                     className={cn(
-                      "celda-datos celda-numero text-center",
-                      !esGeneral && "border-l border-border"
+                      CELDA_NUMERO_TEXT_CENTER_CLASS,
+                      !esGeneral && BORDER_L_BORDER_CLASS
                     )}
                   >
                     {textoPx(vista?.pxEfectivo ?? null)}
                   </TableCell>,
-                  <TableCell key={`${lista.idLista}-mg`} className="celda-datos celda-numero">
+                  <TableCell key={`${lista.idLista}-mg`} className={CELDA_NUMERO_CLASS}>
                     <CeldaPorcUtilidad
                       idLista={lista.idLista}
                       celda={vista}
@@ -467,7 +474,7 @@ function CeldaPorcUtilidad({
         }
         onMargen(margen, true);
       }}
-      className={cn(INPUT_MARGEN_CLASS, "w-full border-primary")}
+      className={cn(INPUT_TABLA_ROW_MIN_H_XS_TABULAR_CLASS, W_FULL_BORDER_PRIMARY_CLASS)}
       aria-label={`Porc. utilidad lista ${idLista}`}
       title="Porc. utilidad"
     />

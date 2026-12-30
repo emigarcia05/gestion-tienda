@@ -10,6 +10,17 @@ import SelectSearchInput from "@/components/shared/SelectSearchInput";
 import { filterItemsBySelectSearch } from "@/lib/selectSearch";
 import { cn } from "@/lib/utils";
 
+import {
+  FLEX_W_FULL_CURSOR_POINTER_ITEMS_CENTER_GAP_2_ROUNDED_PX_2_PY_15_CLASS,
+  MIN_H_0_FLEX_1_OVERFLOW_Y_AUTO_P_1_CLASS,
+  PX_2_PY_15_TEXT_SM_MUTED_CLASS,
+  SHRINK_0_BORDER_B_P_1_CLASS,
+  MIN_W_0_FLEX_1_TRUNCATE_CLASS,
+  FLEX_W_FULL_ITEMS_CENTER_JUSTIFY_BETWEEN_GAP_2_TEXT_LEFT_SEMIBOLD_CLASS,
+  CURSOR_NOT_ALLOWED_OPACITY_50_CLASS,
+  CHECKBOX_H4_SHRINK_0_CURSOR_ACCENT_PRIMARY_CLASS,
+} from "@/lib/ui-classes";
+
 export type FiltroMultiSelectOpcion = { value: string; label: string };
 
 function normalizarOpciones(
@@ -147,12 +158,12 @@ export default function FiltroMultiSelect({
         aria-multiselectable="true"
         data-filtro-multiselect-panel=""
       >
-        <div className="shrink-0 border-b border-border p-1">
+        <div className={SHRINK_0_BORDER_B_P_1_CLASS}>
           <SelectSearchInput value={query} onValueChange={setQuery} autoFocus />
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto p-1">
+        <div className={MIN_H_0_FLEX_1_OVERFLOW_Y_AUTO_P_1_CLASS}>
           {filtradas.length === 0 ? (
-            <p className="px-2 py-1.5 text-sm text-muted-foreground" role="status">
+            <p className={PX_2_PY_15_TEXT_SM_MUTED_CLASS} role="status">
               SIN RESULTADOS
             </p>
           ) : (
@@ -164,7 +175,7 @@ export default function FiltroMultiSelect({
                   role="option"
                   aria-selected={checked}
                   className={cn(
-                    "flex w-full cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm font-medium hover:bg-muted",
+                    FLEX_W_FULL_CURSOR_POINTER_ITEMS_CENTER_GAP_2_ROUNDED_PX_2_PY_15_CLASS,
                     checked && "bg-muted"
                   )}
                 >
@@ -172,10 +183,10 @@ export default function FiltroMultiSelect({
                     type="checkbox"
                     checked={checked}
                     onChange={() => toggle(item.value)}
-                    className="h-4 w-4 shrink-0 cursor-pointer accent-primary"
+                    className={CHECKBOX_H4_SHRINK_0_CURSOR_ACCENT_PRIMARY_CLASS}
                     aria-label={item.label}
                   />
-                  <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                  <span className={MIN_W_0_FLEX_1_TRUNCATE_CLASS}>{item.label}</span>
                 </label>
               );
             })
@@ -204,8 +215,8 @@ export default function FiltroMultiSelect({
         }}
         className={cn(
           SELECT_TRIGGER_FILTER_CLASS,
-          "flex w-full items-center justify-between gap-2 text-left font-semibold",
-          disabled && "cursor-not-allowed opacity-50"
+          FLEX_W_FULL_ITEMS_CENTER_JUSTIFY_BETWEEN_GAP_2_TEXT_LEFT_SEMIBOLD_CLASS,
+          disabled && CURSOR_NOT_ALLOWED_OPACITY_50_CLASS
         )}
         aria-expanded={panelOpen}
         aria-haspopup="listbox"

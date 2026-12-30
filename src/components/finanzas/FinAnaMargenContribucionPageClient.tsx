@@ -61,6 +61,16 @@ import {
 import type { FinAnaMcCategoriaItem } from "@/lib/finAnaMcCategorias";
 import type { FinAnaCosFinaItem } from "@/services/finAnaCosFina.service";
 import type { DescuentosMargenContribucionMap, ParticipacionMargenContribucionMap } from "@/services/margenContribucionDesc.service";
+import {
+  BTN_W_FULL_JUSTIFY_START_CLASS,
+  FILTROS_CONTENEDOR_TIENDA_CARD_CLASS,
+  FLEX_MIN_H_0_FLEX_1_COL_CLASS,
+  MIN_H_0_FLEX_1_CLASS,
+  SHRINK_0_GAP_2_CLASS,
+  TEXT_CENTER_SM_FONT_SEMIBOLD_CLASS,
+  TEXT_SM_FOREGROUND_CLASS,
+} from "@/lib/ui-classes";
+
 /** Espera tras el último dígito antes de guardar el DESC. (evita guardar cada tecla). */
 const DESCUENTO_GUARDADO_DEBOUNCE_MS = 500;
 
@@ -464,7 +474,7 @@ export default function FinAnaMargenContribucionPageClient({
                   porcUtilidadMarca={graficoMc.porcUtilidadMarca}
                   revisionFiltros={graficoMc.revisionFiltros}
                   categoriasMc={categoriasMc}
-                  className="min-h-0 flex-1"
+                  className={MIN_H_0_FLEX_1_CLASS}
                 />
               </div>
               <button
@@ -483,26 +493,26 @@ export default function FinAnaMargenContribucionPageClient({
             <ToolbarActionButton
               label="Gestionar Cat. M.C."
               icon={<Tags />}
-              className="w-full justify-start"
+              className={BTN_W_FULL_JUSTIFY_START_CLASS}
               onClick={() => setModalCategoriasAbierto(true)}
             />
             <ToolbarActionButton
               label="Info Cx. & Formulas"
               icon={<Calculator />}
-              className="w-full justify-start"
+              className={BTN_W_FULL_JUSTIFY_START_CLASS}
               onClick={() => setModalCxFormulasAbierto(true)}
             />
             <ToolbarActionButton
               label="Ordenar"
               icon={<ArrowDownWideNarrow />}
-              className="w-full justify-start"
+              className={BTN_W_FULL_JUSTIFY_START_CLASS}
               onClick={ordenarFormasPago}
             />
             {esEditor ? (
               <ToolbarActionButton
                 label="Actualizar"
                 icon={<RefreshCw />}
-                className="w-full justify-start"
+                className={BTN_W_FULL_JUSTIFY_START_CLASS}
                 disabled={
                   actualizandoMarcacion ||
                   todasLasColumnas.length === 0 ||
@@ -519,7 +529,7 @@ export default function FinAnaMargenContribucionPageClient({
           </>
         }
         filters={
-          <FilterBar className="filtros-contenedor-tienda bg-card">
+          <FilterBar className={FILTROS_CONTENEDOR_TIENDA_CARD_CLASS}>
             <FilterRowSelection className="flex-nowrap items-start">
               <div className="flex min-w-0 flex-1 flex-col gap-3">
                 <FilaFiltrosDesplegables columnas={5}>
@@ -576,7 +586,7 @@ export default function FinAnaMargenContribucionPageClient({
                     onEmpty={() => setPorcUtilidadPct(null)}
                     sufijoEnTexto
                     className="input-filtro-unificado flex items-center justify-center rounded-md border border-primary bg-transparent"
-                    inputClassName="text-center text-sm font-semibold"
+                    inputClassName={TEXT_CENTER_SM_FONT_SEMIBOLD_CLASS}
                     aria-label="Marcación sin IVA"
                     title={`Marcación sin IVA (CX MERCADERÍA), entero de ${MC_GRAFICO_PORC_UTILIDAD_MIN} a ${MC_GRAFICO_PORC_UTILIDAD_MAX} %`}
                     disabled={!esEditor}
@@ -589,7 +599,7 @@ export default function FinAnaMargenContribucionPageClient({
                     onValueChange={cambiarParticipacionConIva}
                     sufijoEnTexto
                     className="input-filtro-unificado flex items-center justify-center rounded-md border border-primary bg-transparent"
-                    inputClassName="text-center text-sm font-semibold"
+                    inputClassName={TEXT_CENTER_SM_FONT_SEMIBOLD_CLASS}
                     aria-label="Porcentaje de ventas con IVA"
                     title="Parte de las ventas con IVA. Sin IVA es el complemento a 100."
                   />
@@ -611,7 +621,7 @@ export default function FinAnaMargenContribucionPageClient({
                   </div>
                 </div>
               </div>
-              <div className={cn(FILTER_INLINE_ACTION_SLOT_CLASS, "shrink-0 gap-2")}>
+              <div className={cn(FILTER_INLINE_ACTION_SLOT_CLASS, SHRINK_0_GAP_2_CLASS)}>
                 <LimpiarFiltrosButton onClick={limpiarFiltros} />
               </div>
             </FilterRowSelection>
@@ -619,8 +629,8 @@ export default function FinAnaMargenContribucionPageClient({
         }
         filtersAriaLabel="Configuración de margen contribución"
       >
-        <div className="flex min-h-0 flex-1 flex-col">
-          <div className="flex min-h-0 flex-1 flex-col">
+        <div className={FLEX_MIN_H_0_FLEX_1_COL_CLASS}>
+          <div className={FLEX_MIN_H_0_FLEX_1_COL_CLASS}>
             <TablaFinAnaMcResumenFormasPago
               columnas={columnasVisuales}
               columnasParaPromedio={todasLasColumnas}
@@ -682,7 +692,7 @@ export default function FinAnaMargenContribucionPageClient({
             </>
           }
         >
-          <p className="text-sm text-foreground">
+          <p className={TEXT_SM_FOREGROUND_CLASS}>
             Se usa el % de IVA de esta pantalla ({participacionConIvaPct}% con
             IVA, {participacionSinIvaPct}% sin IVA) y la participación de cada
             forma de pago. Con eso se guarda una fila por marcación, de 0 a

@@ -19,6 +19,10 @@ import FilterBar, {
 import FiltroBusquedaInput from "@/components/shared/FiltroBusquedaInput";
 import FiltroCatalogo from "@/components/shared/FiltroCatalogo";
 import { useFiltrosConBusqueda } from "@/lib/hooks/useFiltrosConBusqueda";
+import {
+  FILTROS_CONTENEDOR_TIENDA_CARD_CLASS,
+  FLEX_ITEMS_CENTER_GAP_3_CLASS,
+} from "@/lib/ui-classes";
 
 const FOCUS_KEY = "filtros-tienda-focus";
 
@@ -113,7 +117,7 @@ export default function FiltrosTienda({
   }
 
   return (
-    <FilterBar className="filtros-contenedor-tienda bg-card">
+    <FilterBar className={FILTROS_CONTENEDOR_TIENDA_CARD_CLASS}>
       <FilterRowSelection>
         <FilaFiltrosDesplegables columnas={7}>
           <FiltroCatalogo
@@ -181,7 +185,7 @@ export default function FiltrosTienda({
           </FiltroIndividualContainer>
         </FilaFiltrosDesplegables>
       </FilterRowSelection>
-      <div className="flex items-center gap-3">
+      <div className={FLEX_ITEMS_CENTER_GAP_3_CLASS}>
         <FilterRowSearch className="flex-1">
           <FiltroBusquedaInput
             id="filtro-tienda-busqueda"

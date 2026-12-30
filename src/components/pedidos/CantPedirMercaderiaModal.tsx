@@ -16,7 +16,16 @@ import { ordenarMiembrosPedidoUrgentePorMenorCostoComparable } from "@/lib/preci
 import { valoresReposicionVendedor } from "@/lib/reposicionCorp";
 import { normalizarReposicionFormaPedido } from "@/lib/validations/reposicion";
 import type { PedidoUrgenteItem } from "@/services/listaPrecios.service";
-import { MODAL_SECCION_TITULO_CLASS } from "@/lib/ui-classes";
+import {
+  MODAL_SECCION_TITULO_CLASS,
+  FLEX_GAP_2_CLASS,
+  ML_2_TEXT_XS_MUTED_CLASS,
+  MODAL_SECCION_FORM_GAP_3_CLASS,
+  TEXT_SM_FONT_MEDIUM_FOREGROUND_CLASS,
+  TEXT_SM_MUTED_CLASS,
+  TEXT_XS_MUTED_CLASS,
+} from "@/lib/ui-classes";
+
 /** Ancho fijo de la columna CANT. A PEDIR (input + − / + apilados). */
 const ANCHO_CANT_URGENTE_CLASS = "w-44";
 
@@ -197,7 +206,7 @@ export default function CantPedirMercaderiaModal({
         title="Cant. a Pedir"
         className="max-w-[56rem]"
         actions={
-          <div className="flex gap-2">
+          <div className={FLEX_GAP_2_CLASS}>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cerrar
             </Button>
@@ -212,9 +221,9 @@ export default function CantPedirMercaderiaModal({
         }
       >
         <div className="flex w-full flex-col gap-4 text-center">
-          <p className="text-sm font-medium text-foreground">{producto.descripcion}</p>
+          <p className={TEXT_SM_FONT_MEDIUM_FOREGROUND_CLASS}>{producto.descripcion}</p>
 
-          <section className="modal-seccion-formulario flex flex-col gap-3">
+          <section className={MODAL_SECCION_FORM_GAP_3_CLASS}>
             <h3 className={MODAL_SECCION_TITULO_CLASS}>Urgente</h3>
             <div className="grid grid-cols-2 items-center gap-x-4 gap-y-2">
               <ModalMicroLabel className="text-right">PROVEEDOR</ModalMicroLabel>
@@ -226,7 +235,7 @@ export default function CantPedirMercaderiaModal({
                   <span className="truncate text-right text-sm text-foreground">
                     {m.prefijo?.trim() || `Proveedor ${idx + 1}`}
                     {miembros.length > 1 && idx === 0 ? (
-                      <span className="ml-2 text-xs text-muted-foreground">(prioridad por costo)</span>
+                      <span className={ML_2_TEXT_XS_MUTED_CLASS}>(prioridad por costo)</span>
                     ) : null}
                   </span>
                   <EnteroStepperInput
@@ -246,13 +255,13 @@ export default function CantPedirMercaderiaModal({
             </div>
           </section>
 
-          <section className="modal-seccion-formulario flex flex-col gap-3">
+          <section className={MODAL_SECCION_FORM_GAP_3_CLASS}>
             <h3 className={MODAL_SECCION_TITULO_CLASS}>Reposición</h3>
             {repoEditable ? (
               <>
                 {regla?.omitidaEnPedido ? (
                   <div className="flex flex-col items-center gap-2">
-                    <p className="text-xs text-muted-foreground">
+                    <p className={TEXT_XS_MUTED_CLASS}>
                       No se pide en este pedido; vuelve a pedirse al generar el pedido del proveedor.
                     </p>
                     <Button type="button" size="sm" onClick={() => onReactivarReposicion(producto)}>
@@ -269,7 +278,7 @@ export default function CantPedirMercaderiaModal({
                 />
               </>
             ) : (
-              <p className="text-sm text-muted-foreground">
+              <p className={TEXT_SM_MUTED_CLASS}>
                 Disponible solo para productos registrados en Tienda.
               </p>
             )}

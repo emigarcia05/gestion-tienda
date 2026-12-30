@@ -30,6 +30,13 @@ import { cn } from "@/lib/utils";
 import { filtrarPagosCostosFinancieros, type FinAnaCosFinaPagoItem } from "@/lib/finAnaCosFinaPagos";
 import type { FinAnaCosFinaTerminalMarcaItem } from "@/lib/finAnaCosFinaTerminalesMarcas";
 import type { CobrosCuotaItem } from "@/lib/cobrosCuotas";
+import {
+  BTN_H10_PX4_GAP_2_CLASS,
+  FILTROS_CONTENEDOR_TIENDA_CARD_CLASS,
+  FLEX_WRAP_ITEMS_CENTER_JUSTIFY_END_GAP_2_CLASS,
+  MIN_W_0_FLEX_1_CLASS,
+  SHRINK_0_GAP_2_CLASS,
+} from "@/lib/ui-classes";
 
 interface Props {
   filas: FinAnaCosFinaFila[];
@@ -135,11 +142,11 @@ export default function FinAnaCosFinaPageClient({
         title="Administrador"
         subtitle="Cobros & Cx Financiero"
         actions={
-          <div className="flex flex-wrap items-center justify-end gap-2">
+          <div className={FLEX_WRAP_ITEMS_CENTER_JUSTIFY_END_GAP_2_CLASS}>
             <Button
               type="button"
               onClick={() => setOpenCalculoCxTotal(true)}
-              className="h-10 gap-2 px-4"
+              className={BTN_H10_PX4_GAP_2_CLASS}
             >
               <Calculator className="size-4 shrink-0" aria-hidden />
               Cálculo Cx. Total
@@ -147,7 +154,7 @@ export default function FinAnaCosFinaPageClient({
             <Button
               type="button"
               onClick={() => setOpenGestionarPagos(true)}
-              className="h-10 gap-2 px-4"
+              className={BTN_H10_PX4_GAP_2_CLASS}
             >
               <Settings2 className="size-4 shrink-0" aria-hidden />
               Gestionar Formas De Pago
@@ -155,7 +162,7 @@ export default function FinAnaCosFinaPageClient({
             <Button
               type="button"
               onClick={() => setOpenGestionarMarcas(true)}
-              className="h-10 gap-2 px-4"
+              className={BTN_H10_PX4_GAP_2_CLASS}
             >
               <Settings2 className="size-4 shrink-0" aria-hidden />
               Gestionar Entidades
@@ -163,7 +170,7 @@ export default function FinAnaCosFinaPageClient({
             <Button
               type="button"
               onClick={() => setOpenGestionarCuotas(true)}
-              className="h-10 gap-2 px-4"
+              className={BTN_H10_PX4_GAP_2_CLASS}
             >
               <Settings2 className="size-4 shrink-0" aria-hidden />
               Gestionar Cuotas
@@ -171,7 +178,7 @@ export default function FinAnaCosFinaPageClient({
             <Button
               type="button"
               onClick={() => setOpenGestionarMetodos(true)}
-              className="h-10 gap-2 px-4"
+              className={BTN_H10_PX4_GAP_2_CLASS}
             >
               <Settings2 className="size-4 shrink-0" aria-hidden />
               Gestionar Métodos
@@ -179,9 +186,9 @@ export default function FinAnaCosFinaPageClient({
           </div>
         }
         filters={
-          <FilterBar className="filtros-contenedor-tienda bg-card">
+          <FilterBar className={FILTROS_CONTENEDOR_TIENDA_CARD_CLASS}>
             <FilterRowSelection className="flex-nowrap">
-              <div className="min-w-0 flex-1">
+              <div className={MIN_W_0_FLEX_1_CLASS}>
                 <FilaFiltrosDesplegables columnas={4}>
                 <FiltroIndividualContainer
                   className={FILTER_SELECT_WRAPPER_CLASS}
@@ -286,7 +293,7 @@ export default function FinAnaCosFinaPageClient({
                 </FiltroIndividualContainer>
                 </FilaFiltrosDesplegables>
               </div>
-              <div className={cn(FILTER_INLINE_ACTION_SLOT_CLASS, "shrink-0 gap-2")}>
+              <div className={cn(FILTER_INLINE_ACTION_SLOT_CLASS, SHRINK_0_GAP_2_CLASS)}>
                 <LimpiarFiltrosButton onClick={limpiarFiltros} />
               </div>
             </FilterRowSelection>

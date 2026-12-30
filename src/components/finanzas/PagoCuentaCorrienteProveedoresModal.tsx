@@ -43,7 +43,25 @@ import {
 } from "@/lib/fechaArgentina";
 import { fmtCelda, fmtPrecio } from "@/lib/format";
 import { montoArNormalizedStringToCents } from "@/lib/montoArMask";
-import { BOTON_FORMA_PAGO_ETIQUETA_CLASS } from "@/lib/ui-classes";
+import {
+  BOTON_FORMA_PAGO_ETIQUETA_CLASS,
+  CELDA_CENTRO_CLASS,
+  CELDA_CENTRO_TABULAR_CLASS,
+  CHECKBOX_H4_ACCENT_PRIMARY_CLASS,
+  FACTURA_COBRO_TABLA_SCROLL_CLASS,
+  FLEX_COL_ITEMS_CENTER_GAP_1_CLASS,
+  FLEX_JUSTIFY_CENTER_CLASS,
+  FLEX_MIN_H_0_COL_GAP_3_CLASS,
+  FLEX_MIN_W_0_COL_GAP_1_CLASS,
+  FLEX_WRAP_JUSTIFY_CENTER_GAP_2_CLASS,
+  INPUT_FILTRO_TABULAR_CLASS,
+  INPUT_FILTRO_W_FULL_CLASS,
+  LABEL_MONTO_COBRO_CLASS,
+  TABLE_W_FULL_FIXED_CENTER_CLASS,
+  TEXT_CENTER_SM_MUTED_CLASS,
+  TEXT_SM_MUTED_CLASS,
+  TEXT_XS_DESTRUCTIVE_CLASS,
+} from "@/lib/ui-classes";
 import {
   formatearNumeroComprobanteCompra,
   numeroComprobanteCompraCompleto,
@@ -341,10 +359,10 @@ export default function PagoCuentaCorrienteProveedoresModal({
         }
       >
         {loading ? (
-          <p className="text-sm text-muted-foreground">Cargando…</p>
+          <p className={TEXT_SM_MUTED_CLASS}>Cargando…</p>
         ) : (
-          <div className="flex min-h-0 flex-col gap-3">
-            <div className="flex justify-center">
+          <div className={FLEX_MIN_H_0_COL_GAP_3_CLASS}>
+            <div className={FLEX_JUSTIFY_CENTER_CLASS}>
               <Select
                 value={modoImputacion}
                 onValueChange={(v) => {
@@ -376,7 +394,7 @@ export default function PagoCuentaCorrienteProveedoresModal({
             <div
               role="radiogroup"
               aria-label="Origen del pago"
-              className="flex flex-wrap justify-center gap-2"
+              className={FLEX_WRAP_JUSTIFY_CENTER_GAP_2_CLASS}
             >
                 {cajas.map((caja) => {
                   const seleccionado = caja.id === cajaId;
@@ -423,13 +441,13 @@ export default function PagoCuentaCorrienteProveedoresModal({
               </Button>
             </div>
             {cajas.length === 0 ? (
-              <p className="text-center text-sm text-muted-foreground">
+              <p className={TEXT_CENTER_SM_MUTED_CLASS}>
                 No hay cajas de tesorería con saldo disponible ni que emitan cheque.
               </p>
             ) : null}
             {esNotaCredito ? (
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                <label className="flex min-w-0 flex-col gap-1">
+                <label className={FLEX_MIN_W_0_COL_GAP_1_CLASS}>
                   <ModalMicroLabel>N° NOTA CRÉDITO</ModalMicroLabel>
                   <NumeroComprobanteBloquesInput
                     puntoVenta={ncPuntoVenta}
@@ -439,24 +457,24 @@ export default function PagoCuentaCorrienteProveedoresModal({
                     disabled={guardando}
                   />
                 </label>
-                <label className="flex min-w-0 flex-col gap-1">
+                <label className={FLEX_MIN_W_0_COL_GAP_1_CLASS}>
                   <ModalMicroLabel>FECHA</ModalMicroLabel>
                   <Input
                     type="date"
                     value={ncFecha}
                     onChange={(e) => setNcFecha(e.target.value)}
                     disabled={guardando}
-                    className="input-filtro-unificado tabular-nums"
+                    className={INPUT_FILTRO_TABULAR_CLASS}
                   />
                 </label>
-                <label className="flex min-w-0 flex-col gap-1">
+                <label className={FLEX_MIN_W_0_COL_GAP_1_CLASS}>
                   <ModalMicroLabel>COMPROBANTE</ModalMicroLabel>
                   <Select
                     value={ncComprobanteId || VACIO}
                     onValueChange={(value) => seleccionarComprobanteNc(value === VACIO ? "" : value)}
                     disabled={guardando}
                   >
-                    <SelectTrigger className={cn(SELECT_TRIGGER_FILTER_CLASS, "w-full")}>
+                    <SelectTrigger className={INPUT_FILTRO_W_FULL_CLASS}>
                       <SelectValue placeholder="COMPROBANTE" />
                     </SelectTrigger>
                     <SelectContent
@@ -474,7 +492,7 @@ export default function PagoCuentaCorrienteProveedoresModal({
                     </SelectContent>
                   </Select>
                 </label>
-                <label className="flex min-w-0 flex-col gap-1">
+                <label className={FLEX_MIN_W_0_COL_GAP_1_CLASS}>
                   <ModalMicroLabel>MONTO</ModalMicroLabel>
                   <MontoArInput
                     valueNormalized={montoNorm}
@@ -500,7 +518,7 @@ export default function PagoCuentaCorrienteProveedoresModal({
             ) : null}
             {esEcheq ? (
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                <label className="flex min-w-0 flex-col gap-1">
+                <label className={FLEX_MIN_W_0_COL_GAP_1_CLASS}>
                   <ModalMicroLabel>N° ECHEQ</ModalMicroLabel>
                   <Input
                     value={numeroEcheq}
@@ -508,20 +526,20 @@ export default function PagoCuentaCorrienteProveedoresModal({
                     maxLength={50}
                     placeholder="Opcional"
                     disabled={guardando}
-                    className="input-filtro-unificado tabular-nums"
+                    className={INPUT_FILTRO_TABULAR_CLASS}
                   />
                 </label>
-                <label className="flex min-w-0 flex-col gap-1">
+                <label className={FLEX_MIN_W_0_COL_GAP_1_CLASS}>
                   <ModalMicroLabel>FECHA EMISIÓN</ModalMicroLabel>
                   <Input
                     type="date"
                     value={fechaEmision}
                     onChange={(e) => setFechaEmision(e.target.value)}
                     disabled={guardando}
-                    className="input-filtro-unificado tabular-nums"
+                    className={INPUT_FILTRO_TABULAR_CLASS}
                   />
                 </label>
-                <label className="flex min-w-0 flex-col gap-1">
+                <label className={FLEX_MIN_W_0_COL_GAP_1_CLASS}>
                   <ModalMicroLabel>FECHA PAGO</ModalMicroLabel>
                   <Input
                     type="date"
@@ -529,10 +547,10 @@ export default function PagoCuentaCorrienteProveedoresModal({
                     min={fechaEmision || undefined}
                     onChange={(e) => setFechaPago(e.target.value)}
                     disabled={guardando}
-                    className="input-filtro-unificado tabular-nums"
+                    className={INPUT_FILTRO_TABULAR_CLASS}
                   />
                 </label>
-                <label className="flex min-w-0 flex-col gap-1">
+                <label className={FLEX_MIN_W_0_COL_GAP_1_CLASS}>
                   <ModalMicroLabel>MONTO</ModalMicroLabel>
                   <MontoArInput
                     valueNormalized={montoNorm}
@@ -543,8 +561,8 @@ export default function PagoCuentaCorrienteProveedoresModal({
                 </label>
               </div>
             ) : esNotaCredito ? null : (
-              <div className="flex flex-col items-center gap-1">
-                <label className="flex w-[8.5rem] shrink-0 flex-col gap-1">
+              <div className={FLEX_COL_ITEMS_CENTER_GAP_1_CLASS}>
+                <label className={LABEL_MONTO_COBRO_CLASS}>
                   <ModalMicroLabel>MONTO</ModalMicroLabel>
                   <MontoArInput
                     valueNormalized={montoNorm}
@@ -554,7 +572,7 @@ export default function PagoCuentaCorrienteProveedoresModal({
                   />
                 </label>
                 {superaDisponible ? (
-                  <p className="text-xs text-destructive">
+                  <p className={TEXT_XS_DESTRUCTIVE_CLASS}>
                     Supera el disponible de la caja (${fmtPrecio(cajaSel.montoDisponible)}).
                   </p>
                 ) : null}
@@ -566,8 +584,8 @@ export default function PagoCuentaCorrienteProveedoresModal({
                 {fmtPrecio(totalSeleccionado)}
               </p>
             ) : null}
-            <div className="contenedor-tabla-gestion min-h-0 max-h-[40vh] overflow-auto">
-              <Table className="w-full table-fixed text-center">
+            <div className={FACTURA_COBRO_TABLA_SCROLL_CLASS}>
+              <Table className={TABLE_W_FULL_FIXED_CENTER_CLASS}>
                 <colgroup>
                   <col className="w-[8%]" />
                   <col className="w-[20%]" />
@@ -595,26 +613,26 @@ export default function PagoCuentaCorrienteProveedoresModal({
                   ) : (
                     filas.map((fila) => (
                       <TableRow key={fila.id}>
-                        <TableCell className="celda-datos text-center">
+                        <TableCell className={CELDA_CENTRO_CLASS}>
                           <input
                             type="checkbox"
                             checked={porSeleccion ? seleccionIds.has(fila.id) : fila.asignado > 0}
                             onChange={() => toggleSeleccion(fila.id)}
                             disabled={guardando || !porSeleccion}
-                            className="h-4 w-4 cursor-pointer accent-primary disabled:cursor-not-allowed disabled:opacity-60"
+                            className={CHECKBOX_H4_ACCENT_PRIMARY_CLASS}
                             aria-label={`Seleccionar ${fila.nroComprobante}`}
                           />
                         </TableCell>
-                        <TableCell className="celda-datos text-center tabular-nums">
+                        <TableCell className={CELDA_CENTRO_TABULAR_CLASS}>
                           {formatIsoYmdDdMmYyyyArgentina(fila.fechaIso)}
                         </TableCell>
-                        <TableCell className="celda-datos text-center tabular-nums">
+                        <TableCell className={CELDA_CENTRO_TABULAR_CLASS}>
                           {fila.nroComprobante}
                         </TableCell>
-                        <TableCell className="celda-datos text-center tabular-nums">
+                        <TableCell className={CELDA_CENTRO_TABULAR_CLASS}>
                           ${fmtPrecio(fila.saldoPendiente)}
                         </TableCell>
-                        <TableCell className="celda-datos text-center tabular-nums">
+                        <TableCell className={CELDA_CENTRO_TABULAR_CLASS}>
                           {fila.asignado > 0
                             ? `$${fmtPrecio(fila.asignado)}`
                             : fmtCelda("")}

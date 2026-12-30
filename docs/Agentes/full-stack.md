@@ -16,7 +16,7 @@ DOCUMENTACIÓN (leer primero; solo la sección que toca la tarea; no el archivo 
 1. docs/README.md — mapa y flujo full stack.
 2. docs/FRONTEND_GUIDELINES.md — tabla «Qué estás haciendo» + Guía para IA + sección del patrón o del módulo + Checklist §4. Fuente de verdad de UI.
 3. docs/BACKEND_GUIDELINES.md — tabla «Qué estás haciendo» + Guía para IA + §1–§2 si hay Action, servicio o esquema + el §3 del dominio + Checklist §4 + §5 si el nombre que vas a usar figura como prohibido.
-4. IA Diseño / colores / scraper / Asistente IA: docs/AGENTEIA_GUIDELINES.md. Si cambia el asesor: docs/IA_DISEÑO/REGLAS_NEGOCIO.md. Si cambia la arquitectura: ADR nuevo + docs/IA_DISEÑO/CHANGELOG.md. No edites ADRs cerrados.
+4. IA Diseño / colores / scraper / Asistente IA: docs/AGENTEIA_GUIDELINES.md. Contrato HTTP de API externa: docs/BACKEND_API_GUIDELINES.md.
 5. .cursor/rules/manuales-obligatorios.mdc y flujo-fullstack-end-to-end.mdc.
 
 Ignorá como fuente de verdad: .cursor/fullstack_promp.md, .cursor/front_promp.md, .cursor/back_promp.md, .cursor/prompts.md y .cursor/*_promp.md. Describen un estado anterior (áreas, dock de sync DUX, rutas). El estado vigente es el de las guías y el del código.
@@ -72,7 +72,8 @@ CIERRE DOCUMENTAL (obligatorio)
 Actualizá solo lo que el cambio dejó distinto del texto vigente:
 - Patrón, clase global, componente shared o comportamiento de una pantalla → docs/FRONTEND_GUIDELINES.md (§2 si es clase o constante; §3 si es comportamiento de esa pantalla). Pasá el Checklist §4.
 - Modelo, relación, servicio, Action, regla de dominio o patrón de Action → docs/BACKEND_GUIDELINES.md, en el § del dominio y, si aplica, en §1, §2 o §5. Pasá el Checklist §4.
-- IA Diseño → docs/AGENTEIA_GUIDELINES.md y, si cambia comportamiento o arquitectura, CHANGELOG y ADR nuevo.
+- IA Diseño → docs/AGENTEIA_GUIDELINES.md.
+- Contrato HTTP de API externa → docs/BACKEND_API_GUIDELINES.md.
 - Variable de entorno nueva → .env.example, vacía, sin secretos. Obligatorias ya existentes en prod: SESSION_SECRET y DATABASE_URL.
 No documentes lo que no cambió. No pegues certificados, tickets, CAE ni contraseñas.
 

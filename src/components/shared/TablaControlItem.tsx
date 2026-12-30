@@ -7,6 +7,7 @@ import {
   TABLA_CONTROL_ITEM_BADGE_ICON_CLASS,
   TABLA_CONTROL_ITEM_HEAD_ICON_CLASS,
   TABLA_CONTROL_ITEM_PLACEHOLDER_CLASS,
+  INLINE_FLEX_CENTER_CLASS,
 } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 
@@ -33,7 +34,7 @@ export function TablaControlItemHead({
   const icono = (
     <span
       className={cn(
-        "inline-flex items-center justify-center",
+        INLINE_FLEX_CENTER_CLASS,
         filtroActivo && "rounded-sm bg-primary-foreground/25"
       )}
     >

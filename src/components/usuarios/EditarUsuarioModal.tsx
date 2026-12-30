@@ -31,6 +31,14 @@ import {
   type SucursalPreferida,
 } from "@/lib/sucursalPreferida";
 import type { MainAppAreaId } from "@/lib/main-app-areas";
+import {
+  FLEX_COL_GAP_1_CLASS,
+  FLEX_COL_GAP_2_CLASS,
+  FLEX_COL_GAP_4_CLASS,
+  INPUT_FILTRO_W_FULL_CLASS,
+  MODAL_FOOTER_ACTIONS_CLASS,
+  TEXT_SM_FONT_MEDIUM_UPPER_FOREGROUND_CLASS,
+} from "@/lib/ui-classes";
 
 interface Props {
   open: boolean;
@@ -134,7 +142,7 @@ export default function EditarUsuarioModal({
         scrollBody
         hideBodyScrollbars
         actions={
-          <div className="flex w-full justify-end gap-2">
+          <div className={MODAL_FOOTER_ACTIONS_CLASS}>
             <Button
               type="button"
               variant="outline"
@@ -153,9 +161,9 @@ export default function EditarUsuarioModal({
           </div>
         }
       >
-        <div className="flex flex-col gap-4">
+        <div className={FLEX_COL_GAP_4_CLASS}>
           {esAlta ? (
-            <div className="flex flex-col gap-1">
+            <div className={FLEX_COL_GAP_1_CLASS}>
               <ModalMicroLabel>Nombre</ModalMicroLabel>
               <Input
                 value={nombre}
@@ -167,15 +175,15 @@ export default function EditarUsuarioModal({
               />
             </div>
           ) : (
-            <div className="flex flex-col gap-1">
+            <div className={FLEX_COL_GAP_1_CLASS}>
               <ModalMicroLabel>Nombre</ModalMicroLabel>
-              <p className="text-sm font-medium uppercase text-foreground">
+              <p className={TEXT_SM_FONT_MEDIUM_UPPER_FOREGROUND_CLASS}>
                 {item?.nombrePersonal ?? ""}
               </p>
             </div>
           )}
           {esAlta ? (
-            <div className="flex flex-col gap-1">
+            <div className={FLEX_COL_GAP_1_CLASS}>
               <ModalMicroLabel>ID DUX</ModalMicroLabel>
               <Input
                 value={idDux}
@@ -187,7 +195,7 @@ export default function EditarUsuarioModal({
               />
             </div>
           ) : null}
-          <div className="flex flex-col gap-1">
+          <div className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>Sucursal Por Defecto</ModalMicroLabel>
             <Select
               value={sucursal || SUCURSAL_VACIA}
@@ -197,7 +205,7 @@ export default function EditarUsuarioModal({
               disabled={saving}
             >
               <SelectTrigger
-                className="input-filtro-unificado w-full"
+                className={INPUT_FILTRO_W_FULL_CLASS}
                 aria-label="Sucursal Por Defecto"
               >
                 <SelectValue placeholder="SUCURSAL POR DEFECTO" />
@@ -217,7 +225,7 @@ export default function EditarUsuarioModal({
               </SelectContent>
             </Select>
           </div>
-          <div className="flex flex-col gap-2">
+          <div className={FLEX_COL_GAP_2_CLASS}>
             <ModalMicroLabel>Módulos Permitidos</ModalMicroLabel>
             <ModalSiNoChoice
               label="SUPER (TODOS LOS MÓDULOS)"
@@ -239,7 +247,7 @@ export default function EditarUsuarioModal({
               disabled={saving || superUsuario}
             />
           </div>
-          <div className="flex flex-col gap-1">
+          <div className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>Tablero de control</ModalMicroLabel>
             <Select
               value={vistaTablero}
@@ -248,7 +256,7 @@ export default function EditarUsuarioModal({
               }}
               disabled={saving}
             >
-              <SelectTrigger className="input-filtro-unificado w-full" aria-label="Tablero de control">
+              <SelectTrigger className={INPUT_FILTRO_W_FULL_CLASS} aria-label="Tablero de control">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent
@@ -262,7 +270,7 @@ export default function EditarUsuarioModal({
               </SelectContent>
             </Select>
           </div>
-          <div className="flex flex-col gap-1">
+          <div className={FLEX_COL_GAP_1_CLASS}>
             <ModalSiNoChoice
               label="TITULAR FINANCIERO"
               value={titularFinanciero}

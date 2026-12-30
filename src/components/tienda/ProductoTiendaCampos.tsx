@@ -19,11 +19,19 @@ import {
   TERMINACIONES_PROD_LISTA,
 } from "@/lib/prodListaTerminacion";
 import { cn } from "@/lib/utils";
+import {
+  FLEX_COL_GAP_1_CLASS,
+  FLEX_MIN_W_0_COL_GAP_1_CLASS,
+  FOCUS_WITHIN_BORDER_RING_CLASS,
+  GRID_COLS_2_GAP_3_CLASS,
+  W_FULL_MIN_W_0_CLASS,
+} from "@/lib/ui-classes";
+
 /** Sentinel de los Select opcionales (SUB-RUBRO / LÍNEA / PRESENTACIÓN / COLOR / TERMINACIÓN). */
 export const SIN_VALOR_PRODUCTO_TIENDA = "none";
 
 /** Grilla de dos columnas (switches / acciones) en Agregar / Editar producto. */
-export const PRODUCTO_TIENDA_GRID_CLASS = "grid grid-cols-2 gap-3";
+export const PRODUCTO_TIENDA_GRID_CLASS = GRID_COLS_2_GAP_3_CLASS;
 
 /** Campos RUBRO…BULTO: hasta 3 columnas por fila (modal `xl`). */
 export const PRODUCTO_TIENDA_CAMPOS_GRID_CLASS = "grid grid-cols-3 gap-3";
@@ -139,7 +147,7 @@ function SelectCatalogo({
     <Select value={value} onValueChange={onChange} disabled={disabled}>
       <SelectTrigger
         className={cn(
-          "w-full min-w-0",
+          W_FULL_MIN_W_0_CLASS,
           onGestionar &&
             "h-full min-h-0 flex-1 rounded-none border-0 shadow-none focus-visible:border-transparent focus-visible:ring-0"
         )}
@@ -158,14 +166,14 @@ function SelectCatalogo({
   );
 
   return (
-    <div className="flex min-w-0 flex-col gap-1">
+    <div className={FLEX_MIN_W_0_COL_GAP_1_CLASS}>
       <ModalMicroLabel>{label}</ModalMicroLabel>
       {onGestionar ? (
         <div
           className={cn(
             "flex h-9 w-full min-w-0 items-stretch overflow-hidden rounded-md border border-input bg-transparent shadow-xs",
             "transition-[color,box-shadow]",
-            "focus-within:border-ring focus-within:ring-ring/50 focus-within:ring-[3px]"
+            FOCUS_WITHIN_BORDER_RING_CLASS
           )}
         >
           {select}
@@ -234,7 +242,7 @@ export default function ProductoTiendaCampos({
       : "";
   return (
     <>
-      <div className="flex flex-col gap-1">
+      <div className={FLEX_COL_GAP_1_CLASS}>
         <ModalMicroLabel>DESCRIPCIÓN</ModalMicroLabel>
         <Input
           value={campos.descripcion}
@@ -323,7 +331,7 @@ export default function ProductoTiendaCampos({
           disabled={disabled}
           gestionarLabel="Terminación"
         />
-        <div className="flex min-w-0 flex-col gap-1">
+        <div className={FLEX_MIN_W_0_COL_GAP_1_CLASS}>
           <ModalMicroLabel>UN. POR BULTO</ModalMicroLabel>
           <Input
             value={campos.bulto}
@@ -334,7 +342,7 @@ export default function ProductoTiendaCampos({
             aria-invalid={bultoInvalido || undefined}
           />
         </div>
-        <div className="flex min-w-0 flex-col gap-1">
+        <div className={FLEX_MIN_W_0_COL_GAP_1_CLASS}>
           <ModalMicroLabel>FAMILIA</ModalMicroLabel>
           <Input
             value={familiaNombre}

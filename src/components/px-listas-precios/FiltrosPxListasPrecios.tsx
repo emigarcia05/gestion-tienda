@@ -23,6 +23,12 @@ import {
   PX_LISTAS_PX_VINCULADO_SIN_VINCULAR,
   type OpcionFiltroPxVinculado,
 } from "@/lib/pxListasCompetenciaRef";
+
+import {
+  FILTROS_CONTENEDOR_TIENDA_CARD_CLASS,
+  FLEX_ITEMS_CENTER_GAP_3_CLASS,
+} from "@/lib/ui-classes";
+
 const FOCUS_KEY = "filtros-px-listas-precios-focus";
 
 interface Props {
@@ -127,7 +133,7 @@ export default function FiltrosPxListasPrecios({
   }
 
   return (
-    <FilterBar className="filtros-contenedor-tienda bg-card">
+    <FilterBar className={FILTROS_CONTENEDOR_TIENDA_CARD_CLASS}>
       <FilterRowSelection>
         <FilaFiltrosDesplegables>
           <FiltroIndividualContainer
@@ -292,7 +298,7 @@ export default function FiltrosPxListasPrecios({
         </FilaFiltrosDesplegables>
       </FilterRowSelection>
 
-      <div className="flex items-center gap-3">
+      <div className={FLEX_ITEMS_CENTER_GAP_3_CLASS}>
         <FilterRowSearch className="flex-1">
           <FiltroBusquedaInput
             id="filtro-px-listas-precios-busqueda"

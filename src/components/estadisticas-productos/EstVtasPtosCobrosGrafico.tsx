@@ -22,6 +22,31 @@ import { fmtIngresosEstadistica } from "@/lib/format";
 import {
   EST_VTAS_SELECT_DESGLOSE_CLASS,
   EST_VTAS_SELECT_TITULO_CLASS,
+  EST_VTAS_BARRA_BTN_CLASS,
+  EST_VTAS_COL_HEAD_CLASS,
+  EST_VTAS_COL_PCT_CLASS,
+  EST_VTAS_COL_PESOS_CLASS,
+  EST_VTAS_ETIQUETA_BARRA_CLASS,
+  EST_VTAS_FILA_GRID_CLASS,
+  EST_VTAS_GRAFICO_HEADER_CLASS,
+  EST_VTAS_HEADER_TITULO_COL_CLASS,
+  EST_VTAS_LEYENDA_CLASS,
+  EST_VTAS_LEYENDA_FILA_CLASS,
+  EST_VTAS_LEYENDA_MARCA_CLASS,
+  EST_VTAS_PISTA_BARRA_CLASS,
+  EST_VTAS_PLOT_SCROLL_CLASS,
+  EST_VTAS_STICKY_HEAD_CLASS,
+  EST_VTAS_VACIO_MSG_CLASS,
+  EST_VTAS_VALORES_WRAP_CLASS,
+  FLEX_COL_CLASS,
+  FLEX_ITEMS_CENTER_GAP_1_CLASS,
+  FLEX_ITEMS_CENTER_JUSTIFY_CENTER_CLASS,
+  FLEX_JUSTIFY_START_CLASS,
+  FLEX_MIN_H_0_FLEX_1_COL_CLASS,
+  FLEX_MIN_W_0_FLEX_1_ITEMS_CENTER_CLASS,
+  FLEX_MIN_W_0_ITEMS_CENTER_GAP_2_CLASS,
+  MIN_W_0_FLEX_1_CLASS,
+  TEXT_11_FOREGROUND_CLASS,
 } from "@/lib/ui-classes";
 import {
   DIMENSIONES_VTAS_PTOS,
@@ -37,10 +62,6 @@ import {
 import { fmtPctParticipacion } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-const FILA_GRID_CLASS = "grid grid-cols-[minmax(0,15%)_minmax(0,1fr)] items-center gap-x-2";
-const VALORES_WRAP_CLASS = "flex shrink-0 items-center justify-end gap-1";
-const COL_PESOS_CLASS = "w-[3.75rem] text-center leading-none tabular-nums";
-const COL_PCT_CLASS = "w-9 text-center leading-none tabular-nums";
 /** Viewport de 9 filas, igual que el gráfico de unidades por rubro. */
 const PLOT_HEIGHT_REM = 9 * 2 + 1.25;
 
@@ -150,7 +171,7 @@ export default function EstVtasPtosCobrosGrafico({
 
   function pistaBarra(monto: number, fillClass: string) {
     return (
-      <div className="min-w-0 flex-1 overflow-hidden rounded-full bg-muted/35" aria-hidden>
+      <div className={EST_VTAS_PISTA_BARRA_CLASS} aria-hidden>
         <div
           className={cn("h-3.5 rounded-full transition-[width] duration-200 ease-out", fillClass)}
           style={{ width: `${anchoBarraPctEstVtas(monto, max)}%` }}
@@ -163,11 +184,11 @@ export default function EstVtasPtosCobrosGrafico({
     const pct = fmtPctParticipacion(monto, totalPct, false);
     const conNeto = facturas != null && notasCredito != null;
     return (
-      <span className={VALORES_WRAP_CLASS}>
+      <span className={EST_VTAS_VALORES_WRAP_CLASS}>
         {conNeto ? (
           <span
             className={cn(
-              COL_PESOS_CLASS,
+              EST_VTAS_COL_PESOS_CLASS,
               "flex flex-col items-center gap-px text-[10px] text-foreground"
             )}
           >
@@ -178,11 +199,11 @@ export default function EstVtasPtosCobrosGrafico({
             </span>
           </span>
         ) : (
-          <span className={cn(COL_PESOS_CLASS, "text-[11px] text-foreground", monto < 0 && "text-destructive")}>
+          <span className={cn(EST_VTAS_COL_PESOS_CLASS, TEXT_11_FOREGROUND_CLASS, monto < 0 && "text-destructive")}>
             {formatearValor(monto)}
           </span>
         )}
-        <span className={cn(COL_PCT_CLASS, "text-[11px] text-foreground")}>{pct}</span>
+        <span className={cn(EST_VTAS_COL_PCT_CLASS, TEXT_11_FOREGROUND_CLASS)}>{pct}</span>
       </span>
     );
   }
@@ -211,16 +232,16 @@ export default function EstVtasPtosCobrosGrafico({
     return (
       <div
         key={params.key}
-        className={cn(FILA_GRID_CLASS, params.indentada && "pl-4")}
+        className={cn(EST_VTAS_FILA_GRID_CLASS, params.indentada && "pl-4")}
         style={{ height: `${conNeto ? 2.75 : (params.altoRem ?? 2)}rem` }}
       >
         <span
-          className="min-w-0 truncate pr-0.5 text-right text-[11px] font-medium uppercase leading-tight text-foreground"
+          className={EST_VTAS_ETIQUETA_BARRA_CLASS}
           title={params.etiquetaCompleta}
         >
           {params.etiquetaVisible}
         </span>
-        <div className="flex min-w-0 items-center gap-2">
+        <div className={FLEX_MIN_W_0_ITEMS_CENTER_GAP_2_CLASS}>
           {params.onClick ? (
             <button
               type="button"
@@ -229,7 +250,7 @@ export default function EstVtasPtosCobrosGrafico({
               title={titulo}
               onClick={params.onClick}
               className={cn(
-                "est-vtas-barra-btn flex min-w-0 flex-1 items-center border-0 bg-transparent p-0",
+                EST_VTAS_BARRA_BTN_CLASS,
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-1",
                 params.activa && "rounded-full ring-2 ring-primary/70 ring-offset-1 ring-offset-card"
               )}
@@ -237,7 +258,7 @@ export default function EstVtasPtosCobrosGrafico({
               {pista}
             </button>
           ) : (
-            <div className="flex min-w-0 flex-1 items-center" role="img" aria-label={titulo} title={titulo}>
+            <div className={FLEX_MIN_W_0_FLEX_1_ITEMS_CENTER_CLASS} role="img" aria-label={titulo} title={titulo}>
               {pista}
             </div>
           )}
@@ -255,11 +276,11 @@ export default function EstVtasPtosCobrosGrafico({
       )}
       aria-label={etiquetaDimensionVtasPtos(dimension)}
     >
-      <header className="grid w-full shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-y-0.5">
-        <div className="flex justify-start">
+      <header className={EST_VTAS_GRAFICO_HEADER_CLASS}>
+        <div className={FLEX_JUSTIFY_START_CLASS}>
           <EstVtasOrdenBarrasSelect orden={orden} onOrdenChange={setOrden} />
         </div>
-        <div className="flex min-w-0 flex-col items-center gap-0.5">
+        <div className={EST_VTAS_HEADER_TITULO_COL_CLASS}>
         <Select
           value={dimension}
           onValueChange={(valor) => {
@@ -282,7 +303,7 @@ export default function EstVtasPtosCobrosGrafico({
             ))}
           </SelectContent>
         </Select>
-        <div className="flex items-center gap-1">
+        <div className={FLEX_ITEMS_CENTER_GAP_1_CLASS}>
           <Select
             value={desglose}
             onValueChange={(valor) => {
@@ -308,35 +329,35 @@ export default function EstVtasPtosCobrosGrafico({
         </div>
         <span aria-hidden />
       </header>
-      <div className="flex min-h-0 flex-1 flex-col">
+      <div className={FLEX_MIN_H_0_FLEX_1_COL_CLASS}>
         <div
           className={cn(
-            "overflow-y-auto border-l border-b border-border pl-2 pr-1.5",
-            vacio && "flex items-center justify-center"
+            EST_VTAS_PLOT_SCROLL_CLASS,
+            vacio && FLEX_ITEMS_CENTER_JUSTIFY_CENTER_CLASS
           )}
           style={{ height: `${PLOT_HEIGHT_REM}rem` }}
         >
           {vacio ? (
-            <p className="max-w-[16rem] px-2 text-center text-xs text-muted-foreground">{mensaje}</p>
+            <p className={EST_VTAS_VACIO_MSG_CLASS}>{mensaje}</p>
           ) : (
             <>
-              <div className={cn(FILA_GRID_CLASS, "sticky top-0 z-10 h-5 bg-card")} aria-hidden>
+              <div className={cn(EST_VTAS_FILA_GRID_CLASS, EST_VTAS_STICKY_HEAD_CLASS)} aria-hidden>
                 <span className="min-w-0" />
-                <div className="flex min-w-0 items-center gap-2">
-                  <div className="min-w-0 flex-1" />
-                  <span className={VALORES_WRAP_CLASS}>
+                <div className={FLEX_MIN_W_0_ITEMS_CENTER_GAP_2_CLASS}>
+                  <div className={MIN_W_0_FLEX_1_CLASS} />
+                  <span className={EST_VTAS_VALORES_WRAP_CLASS}>
                     <span
                       className={cn(
-                        COL_PESOS_CLASS,
-                        "text-[9px] font-bold uppercase tracking-wide text-foreground"
+                        EST_VTAS_COL_PESOS_CLASS,
+                        EST_VTAS_COL_HEAD_CLASS
                       )}
                     >
                       {etiquetaColumna}
                     </span>
                     <span
                       className={cn(
-                        COL_PCT_CLASS,
-                        "text-[9px] font-bold uppercase tracking-wide text-foreground"
+                        EST_VTAS_COL_PCT_CLASS,
+                        EST_VTAS_COL_HEAD_CLASS
                       )}
                     >
                       %
@@ -344,13 +365,13 @@ export default function EstVtasPtosCobrosGrafico({
                   </span>
                 </div>
               </div>
-              <div className="flex flex-col">
+              <div className={FLEX_COL_CLASS}>
                 {modoGrupos && gruposOrdenados
                   ? gruposOrdenados.map((grupo) => {
                       const padreActivo =
                         seleccionada === grupo.id && seleccionDesglose?.categoriaId !== grupo.id;
                       return (
-                        <div key={grupo.id} className="flex flex-col" role="group" aria-label={grupo.etiqueta}>
+                        <div key={grupo.id} className={FLEX_COL_CLASS} role="group" aria-label={grupo.etiqueta}>
                           {filaBarra({
                             key: grupo.id,
                             etiquetaVisible: grupo.etiqueta,
@@ -400,9 +421,9 @@ export default function EstVtasPtosCobrosGrafico({
             </>
           )}
         </div>
-        <div className="mt-1.5 flex shrink-0 items-center justify-center gap-1.5">
-          <span className="h-0.5 w-5 rounded-full bg-primary" aria-hidden />
-          <span className="text-[9px] font-medium uppercase tracking-wide text-muted-foreground">
+        <div className={EST_VTAS_LEYENDA_FILA_CLASS}>
+          <span className={EST_VTAS_LEYENDA_MARCA_CLASS} aria-hidden />
+          <span className={EST_VTAS_LEYENDA_CLASS}>
             Ventas
           </span>
         </div>

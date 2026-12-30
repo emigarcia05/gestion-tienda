@@ -11,6 +11,9 @@ import TablaControlComprobantes, {
   type ControlComprobanteRow,
 } from "@/components/finanzas/TablaControlComprobantes";
 import type { ProveedorMercaderiaPlazosFila } from "@/services/proveedor.service";
+import {
+  BTN_W_FULL_JUSTIFY_START_CLASS,
+} from "@/lib/ui-classes";
 
 export default function ControlComprobantesPageClient({
   filas,
@@ -40,7 +43,7 @@ export default function ControlComprobantesPageClient({
               <ToolbarActionButton
                 label="Pago Cuenta Corriente"
                 icon={<Wallet />}
-                className="w-full justify-start"
+                className={BTN_W_FULL_JUSTIFY_START_CLASS}
                 disabled={!proveedorFiltrado}
                 title={proveedorFiltrado ? undefined : "Filtrá un proveedor para registrar el pago."}
                 onClick={() => setOpenPagoCc(true)}
@@ -48,7 +51,7 @@ export default function ControlComprobantesPageClient({
               <ToolbarActionButton
                 label="Gestionar Venc."
                 icon={<CalendarClock />}
-                className="w-full justify-start"
+                className={BTN_W_FULL_JUSTIFY_START_CLASS}
                 onClick={() => setOpenGestionarVenc(true)}
               />
             </>

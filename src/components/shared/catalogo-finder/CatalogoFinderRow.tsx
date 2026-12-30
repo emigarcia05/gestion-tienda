@@ -7,6 +7,12 @@ import {
   CATALOGO_FINDER_ROW_SELECTED_CLASS,
   TABLE_ROW_ACTION_ICON_CLASS,
   TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS,
+  MIN_W_0_FLEX_1_CLASS,
+  FLEX_SHRINK_0_ITEMS_CENTER_GAP_1_CLASS,
+  FONT_NORMAL_FOREGROUND_CLASS,
+  TRUNCATE_TEXT_11_MUTED_CLASS,
+  BTN_H7_W7_P1_CLASS,
+  MIN_W_0_FLEX_1_FLEX_COL_GAP_05_CLASS,
 } from "@/lib/ui-classes";
 import { Button } from "@/components/ui/button";
 
@@ -96,20 +102,20 @@ export default function CatalogoFinderRow({
         }
       }}
     >
-      <div className="min-w-0 flex-1 flex flex-col gap-0.5">
+      <div className={MIN_W_0_FLEX_1_FLEX_COL_GAP_05_CLASS}>
         {gastoFinalDetalle ? (
           <>
             <div className="min-w-0 truncate text-[11px] leading-tight">
               <span className="font-semibold uppercase tracking-wide text-foreground">
                 SUCURSAL:{" "}
               </span>
-              <span className="font-normal text-foreground">{gastoFinalDetalle.sucursalNombre}</span>
+              <span className={FONT_NORMAL_FOREGROUND_CLASS}>{gastoFinalDetalle.sucursalNombre}</span>
             </div>
             <div className="min-w-0 truncate text-[11px] leading-tight">
               <span className="font-semibold uppercase tracking-wide text-foreground">
                 PROVEEDOR:{" "}
               </span>
-              <span className="font-normal text-foreground">{gastoFinalDetalle.proveedorNombre}</span>
+              <span className={FONT_NORMAL_FOREGROUND_CLASS}>{gastoFinalDetalle.proveedorNombre}</span>
             </div>
             {gastoFinalDetalle.comentarios?.trim() ? (
               <div
@@ -119,7 +125,7 @@ export default function CatalogoFinderRow({
                 <span className="font-semibold uppercase tracking-wide text-foreground">
                   COMENTARIOS:{" "}
                 </span>
-                <span className="font-normal text-foreground">
+                <span className={FONT_NORMAL_FOREGROUND_CLASS}>
                   {gastoFinalDetalle.comentarios.trim()}
                 </span>
               </div>
@@ -148,7 +154,7 @@ export default function CatalogoFinderRow({
                 </div>
               ) : null}
               {nombreContenido ? (
-                <div className="min-w-0 flex-1">{nombreContenido}</div>
+                <div className={MIN_W_0_FLEX_1_CLASS}>{nombreContenido}</div>
               ) : (
                 <div
                   className={cn(
@@ -182,7 +188,7 @@ export default function CatalogoFinderRow({
                 </div>
               ) : null}
             </div>
-            {meta && <div className="truncate text-[11px] text-muted-foreground">{meta}</div>}
+            {meta && <div className={TRUNCATE_TEXT_11_MUTED_CLASS}>{meta}</div>}
             {terceraLinea && (
               <div
                 className="line-clamp-2 break-words text-[11px] text-muted-foreground"
@@ -197,7 +203,7 @@ export default function CatalogoFinderRow({
 
       {mostrarAcciones && accionesFijas ? (
         <div
-          className="flex shrink-0 items-center gap-1"
+          className={FLEX_SHRINK_0_ITEMS_CENTER_GAP_1_CLASS}
           onClick={(e) => e.stopPropagation()}
           onKeyDown={(e) => e.stopPropagation()}
         >
@@ -222,7 +228,7 @@ export default function CatalogoFinderRow({
                     type="button"
                     variant="ghost"
                     size="icon"
-                    className={cn(TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS, "!h-7 !w-7 !p-1")}
+                    className={cn(TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS, BTN_H7_W7_P1_CLASS)}
                     title="Editar"
                     aria-label={`Editar ${nombre}`}
                     onClick={() => onEditar()}
@@ -237,7 +243,7 @@ export default function CatalogoFinderRow({
                       type="button"
                       variant="ghost"
                       size="icon"
-                      className={cn(TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS, "!h-7 !w-7 !p-1")}
+                      className={cn(TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS, BTN_H7_W7_P1_CLASS)}
                       title="Ver"
                       aria-label={`Ver ${nombre}`}
                       onClick={() => onVer()}
@@ -250,7 +256,7 @@ export default function CatalogoFinderRow({
                       type="button"
                       variant="ghost"
                       size="icon"
-                      className={cn(TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS, "!h-7 !w-7 !p-1")}
+                      className={cn(TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS, BTN_H7_W7_P1_CLASS)}
                       title="Editar"
                       aria-label={`Editar ${nombre}`}
                       onClick={() => onEditar()}

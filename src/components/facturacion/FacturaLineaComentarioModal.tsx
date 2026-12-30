@@ -7,6 +7,12 @@ import { Input } from "@/components/ui/input";
 import AppModal from "@/components/shared/AppModal";
 import ModalMicroLabel from "@/components/shared/ModalMicroLabel";
 
+import {
+  FLEX_COL_GAP_1_CLASS,
+  FLEX_COL_GAP_3_CLASS,
+  TEXT_SM_MUTED_CLASS,
+} from "@/lib/ui-classes";
+
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -59,11 +65,11 @@ export default function FacturaLineaComentarioModal({
           </>
         }
       >
-        <div className="flex flex-col gap-3">
+        <div className={FLEX_COL_GAP_3_CLASS}>
           {descripcionItem ? (
-            <p className="text-sm text-muted-foreground">{descripcionItem}</p>
+            <p className={TEXT_SM_MUTED_CLASS}>{descripcionItem}</p>
           ) : null}
-          <label className="flex flex-col gap-1">
+          <label className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>COMENTARIO</ModalMicroLabel>
             <Input
               type="text"

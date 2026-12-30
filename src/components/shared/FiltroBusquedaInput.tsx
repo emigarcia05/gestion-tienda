@@ -6,6 +6,11 @@ import { Input } from "@/components/ui/input";
 import { INPUT_FILTER_CLASS } from "@/components/FilterBar";
 import { cn } from "@/lib/utils";
 
+import {
+  FILTRO_INDIVIDUAL_RELATIVE_MIN_W_0_CLASS,
+  W_FULL_PL_9_CLASS,
+} from "@/lib/ui-classes";
+
 export interface FiltroBusquedaInputProps {
   id: string;
   placeholder: string;
@@ -34,7 +39,7 @@ export default function FiltroBusquedaInput({
   disabled = false,
 }: FiltroBusquedaInputProps) {
   return (
-    <div className="filtro-individual-container relative min-w-0">
+    <div className={FILTRO_INDIVIDUAL_RELATIVE_MIN_W_0_CLASS}>
       <Search className="absolute left-3 top-1/2 z-[1] h-4 w-4 -translate-y-1/2 text-primary pointer-events-none" />
       <Input
         ref={inputRef}
@@ -44,7 +49,7 @@ export default function FiltroBusquedaInput({
         placeholder={placeholder}
         disabled={disabled}
         className={cn(
-          "pl-9 w-full",
+          W_FULL_PL_9_CLASS,
           value && isDebouncing && "pr-14",
           INPUT_FILTER_CLASS,
           className

@@ -26,6 +26,15 @@ import type { MktIdeaDetalleItem, MktIdeaSeccionItem } from "@/lib/mktPublicacio
 import type { MktPublicacionCalendarioItem } from "@/lib/mktPublicaciones";
 import { formatIsoYmdDdMmYyyyArgentina } from "@/lib/fechaArgentina";
 import { cn } from "@/lib/utils";
+import {
+  FLEX_COL_DIVIDE_Y_PRIMARY_25_CLASS,
+  FLEX_COL_GAP_1_CLASS,
+  FLEX_ITEMS_CENTER_GAP_2_CLASS,
+  MIN_W_0_FLEX_1_CLASS,
+  MODAL_FOOTER_ACTIONS_CLASS,
+  TEXT_SM_FONT_MEDIUM_FOREGROUND_CLASS,
+  TEXT_XS_FONT_BOLD_UPPER_TRACKING_PRIMARY_CLASS,
+} from "@/lib/ui-classes";
 
 interface Props {
   open: boolean;
@@ -187,7 +196,7 @@ export default function CrearEditarMktPublicacionModal({
           scrollBody
           hideBodyScrollbars
           actions={
-            <div className="flex w-full justify-end gap-2">
+            <div className={MODAL_FOOTER_ACTIONS_CLASS}>
               <Button type="button" variant="outline" disabled={saving} onClick={() => onOpenChange(false)}>
                 Cancelar
               </Button>
@@ -201,17 +210,17 @@ export default function CrearEditarMktPublicacionModal({
             </div>
           }
         >
-          <div className="flex flex-col divide-y divide-primary/25">
+          <div className={FLEX_COL_DIVIDE_Y_PRIMARY_25_CLASS}>
             <section className="flex flex-col gap-3 pb-4" aria-labelledby="mkt-pub-sec-publicacion">
               <h3
                 id="mkt-pub-sec-publicacion"
-                className="text-xs font-bold uppercase tracking-wide text-primary"
+                className={TEXT_XS_FONT_BOLD_UPPER_TRACKING_PRIMARY_CLASS}
               >
                 Publicación
               </h3>
-              <div className="flex flex-col gap-1">
+              <div className={FLEX_COL_GAP_1_CLASS}>
                 <ModalMicroLabel>Fecha</ModalMicroLabel>
-                <p className="text-sm font-medium text-foreground">
+                <p className={TEXT_SM_FONT_MEDIUM_FOREGROUND_CLASS}>
                   {fechaIso ? formatIsoYmdDdMmYyyyArgentina(fechaIso) : "—"}
                 </p>
               </div>
@@ -249,17 +258,17 @@ export default function CrearEditarMktPublicacionModal({
             <section className="flex flex-col gap-3 py-4" aria-labelledby="mkt-pub-sec-idea">
               <h3
                 id="mkt-pub-sec-idea"
-                className="text-xs font-bold uppercase tracking-wide text-primary"
+                className={TEXT_XS_FONT_BOLD_UPPER_TRACKING_PRIMARY_CLASS}
               >
                 Idea
               </h3>
-              <div className="flex items-center gap-2">
+              <div className={FLEX_ITEMS_CENTER_GAP_2_CLASS}>
                 <Select
                   value={seccionId ?? ""}
                   onValueChange={handleSeccionChange}
                   disabled={saving || seccionesIdeas.length === 0}
                 >
-                  <SelectTrigger className={cn("min-w-0 flex-1")} aria-label="Sección">
+                  <SelectTrigger className={cn(MIN_W_0_FLEX_1_CLASS)} aria-label="Sección">
                     <SelectValue
                       placeholder={
                         seccionesIdeas.length === 0 ? "SIN SECCIONES CARGADAS" : "SECCION"
@@ -310,7 +319,7 @@ export default function CrearEditarMktPublicacionModal({
                   ))}
                 </SelectContent>
               </Select>
-              <div className="flex flex-col gap-1">
+              <div className={FLEX_COL_GAP_1_CLASS}>
                 <ModalMicroLabel>Detalle</ModalMicroLabel>
                 <p
                   className="min-h-[5.5rem] whitespace-pre-wrap rounded-md border border-border bg-muted/30 px-3 py-2 text-sm text-foreground"
@@ -324,11 +333,11 @@ export default function CrearEditarMktPublicacionModal({
             <section className="flex flex-col gap-3 pt-4" aria-labelledby="mkt-pub-sec-contenido">
               <h3
                 id="mkt-pub-sec-contenido"
-                className="text-xs font-bold uppercase tracking-wide text-primary"
+                className={TEXT_XS_FONT_BOLD_UPPER_TRACKING_PRIMARY_CLASS}
               >
                 Contenido
               </h3>
-              <div className="flex flex-col gap-1">
+              <div className={FLEX_COL_GAP_1_CLASS}>
                 <ModalMicroLabel>URL (Google Drive)</ModalMicroLabel>
                 <Input
                   type="url"

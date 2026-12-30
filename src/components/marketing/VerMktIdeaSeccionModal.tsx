@@ -4,6 +4,13 @@ import { Dialog } from "@/components/ui/dialog";
 import AppModal from "@/components/shared/AppModal";
 import ModalMicroLabel from "@/components/shared/ModalMicroLabel";
 import { Button } from "@/components/ui/button";
+import {
+  FLEX_COL_GAP_1_CLASS,
+  FLEX_COL_GAP_4_CLASS,
+  FLEX_W_FULL_JUSTIFY_END_CLASS,
+  TEXT_SM_FONT_MEDIUM_FOREGROUND_CLASS,
+  WHITESPACE_PRE_WRAP_TEXT_SM_FOREGROUND_CLASS,
+} from "@/lib/ui-classes";
 
 interface Props {
   open: boolean;
@@ -26,21 +33,21 @@ export default function VerMktIdeaSeccionModal({
         scrollBody
         hideBodyScrollbars
         actions={
-          <div className="flex w-full justify-end">
+          <div className={FLEX_W_FULL_JUSTIFY_END_CLASS}>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cerrar
             </Button>
           </div>
         }
       >
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1">
+        <div className={FLEX_COL_GAP_4_CLASS}>
+          <div className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>Nombre</ModalMicroLabel>
-            <p className="text-sm font-medium text-foreground">{nombre || "—"}</p>
+            <p className={TEXT_SM_FONT_MEDIUM_FOREGROUND_CLASS}>{nombre || "—"}</p>
           </div>
-          <div className="flex flex-col gap-1">
+          <div className={FLEX_COL_GAP_1_CLASS}>
             <ModalMicroLabel>Resumen</ModalMicroLabel>
-            <p className="whitespace-pre-wrap text-sm text-foreground">
+            <p className={WHITESPACE_PRE_WRAP_TEXT_SM_FOREGROUND_CLASS}>
               {resumen.trim() ? resumen : "—"}
             </p>
           </div>

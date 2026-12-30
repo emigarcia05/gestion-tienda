@@ -3,6 +3,13 @@
 import { useMemo, useRef, useState, type ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
+import {
+  CURSOR_NOT_ALLOWED_OPACITY_50_CLASS,
+  FOCUS_VISIBLE_RING_0_OUTLINE_NONE_CLASS,
+  INPUT_MASCARA_SUFIJO_PCT_CLASS,
+  INPUT_MASCARA_INNER_CLASS,
+} from "@/lib/ui-classes";
+
 type NativeInputProps = Omit<
   ComponentProps<"input">,
   "value" | "onChange" | "type" | "inputMode"
@@ -252,9 +259,9 @@ export default function PorcentajeEnteroMaskInput({
           applyValue(parsed);
         }}
         className={cn(
-          "min-h-0 min-w-0 flex-1 border-0 bg-transparent px-1 py-0 text-center text-sm tabular-nums shadow-none outline-none",
-          "focus-visible:ring-0 focus-visible:outline-none",
-          disabled && "cursor-not-allowed opacity-50",
+          INPUT_MASCARA_INNER_CLASS,
+          FOCUS_VISIBLE_RING_0_OUTLINE_NONE_CLASS,
+          disabled && CURSOR_NOT_ALLOWED_OPACITY_50_CLASS,
           inputClassName
         )}
         {...props}
@@ -262,7 +269,7 @@ export default function PorcentajeEnteroMaskInput({
       {sufijoEnTexto ? null : (
         <span
           className={cn(
-            "input-mascara-sufijo__pct pointer-events-none select-none px-1.5 text-xs text-muted-foreground tabular-nums",
+            INPUT_MASCARA_SUFIJO_PCT_CLASS,
             vacio && "invisible"
           )}
           aria-hidden
