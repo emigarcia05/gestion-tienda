@@ -11,7 +11,6 @@ export const sucursalPorDefectoOpcionalSchema = z.preprocess(
 export const moduloPermitidoUsuarioSchema = z.enum([
   "gestion-productos",
   "finanzas",
-  "marketing",
   "area-finanzas",
 ]);
 
@@ -40,7 +39,7 @@ const idDuxPersonalOpcionalSchema = z.preprocess((value) => {
 
 const modulosPermitidosSchema = z
   .array(moduloPermitidoUsuarioSchema)
-  .max(4)
+  .max(3)
   .refine((mods) => new Set(mods).size === mods.length, {
     message: "Módulos duplicados.",
   });

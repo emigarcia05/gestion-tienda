@@ -32,14 +32,6 @@ export function requireEditorFinanzas(): Promise<ActionGateFail | null> {
   return requirePermisoEditor(PERMISOS.finanzas.acceso, "Sin permisos para finanzas.");
 }
 
-export function requireMarketingLectura(): Promise<ActionGateFail | null> {
-  return requirePermiso(PERMISOS.marketing.acceso, "Sin permisos para marketing.");
-}
-
-export function requireEditorMarketing(): Promise<ActionGateFail | null> {
-  return requirePermisoEditor(PERMISOS.marketing.acceso, "Sin permisos para marketing.");
-}
-
 export function requireFacturacionLectura(): Promise<ActionGateFail | null> {
   return requirePermiso(PERMISOS.facturacion.acceso, "Sin permisos para facturación.");
 }

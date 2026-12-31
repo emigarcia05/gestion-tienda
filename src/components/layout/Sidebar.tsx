@@ -15,12 +15,6 @@ import {
   Wrench,
   PackageCheck,
   Boxes,
-  Megaphone,
-  CalendarRange,
-  Lightbulb,
-  Target,
-  Images,
-  Palette,
   Truck,
   ScanSearch,
   Paintbrush,
@@ -42,7 +36,6 @@ import { PERMISOS, puede } from "@/lib/permisos";
 import { getMainAppAreaIdFromPathname } from "@/lib/main-app-areas";
 import { pathnameEnPrefijo } from "@/lib/appRoutes";
 import { GP_ROUTES } from "@/lib/gestionProductosRoutes";
-import { MARKETING_ROUTES } from "@/lib/marketingRoutes";
 import { FACTURA_CREAR_QUERY_CLASE, FACTURACION_ROUTES } from "@/lib/facturacionRoutes";
 import AdministracionAccordionNav from "@/components/layout/AdministracionAccordionNav";
 import { FIN_PILLARS } from "@/lib/administracionNav";
@@ -60,8 +53,7 @@ type ModuleId =
   | "pedidos"
   | "control-stock"
   | "herramientas";
-type MarketingModuleId = "publicaciones" | "base-multimedia";
-type SidebarModuleId = ModuleId | MarketingModuleId;
+type SidebarModuleId = ModuleId;
 
 interface SubmoduleItem {
   href: string;
@@ -210,53 +202,6 @@ const MODULES: NavModule[] = [
   },
 ];
 
-const MARKETING_MODULES: NavModule[] = [
-  {
-    id: "publicaciones",
-    label: "PUBLICACIONES",
-    icon: <Megaphone className={iconClass} />,
-    submodules: [
-      {
-        href: MARKETING_ROUTES.publicaciones.calendario,
-        label: "Calendario",
-        icon: <CalendarRange className="h-4 w-4 shrink-0" />,
-        permiso: PERMISOS.marketing.acceso,
-      },
-      {
-        href: MARKETING_ROUTES.publicaciones.ideas,
-        label: "Ideas Contenido",
-        icon: <Lightbulb className="h-4 w-4 shrink-0" />,
-        permiso: PERMISOS.marketing.acceso,
-      },
-      {
-        href: MARKETING_ROUTES.publicaciones.objetivos,
-        label: "Objetivos",
-        icon: <Target className="h-4 w-4 shrink-0" />,
-        permiso: PERMISOS.marketing.acceso,
-      },
-    ],
-  },
-  {
-    id: "base-multimedia",
-    label: "BASE MULTIMEDIA",
-    icon: <Images className={iconClass} />,
-    submodules: [
-      {
-        href: MARKETING_ROUTES.baseMultimedia.contenido,
-        label: "Base Multimedia",
-        icon: <Images className="h-4 w-4 shrink-0" />,
-        permiso: PERMISOS.marketing.acceso,
-      },
-      {
-        href: MARKETING_ROUTES.baseMultimedia.coloresMarca,
-        label: "Colores Marca",
-        icon: <Palette className="h-4 w-4 shrink-0" />,
-        permiso: PERMISOS.marketing.acceso,
-      },
-    ],
-  },
-];
-
 function isSubmoduleActive(
   pathname: string,
   href: string,
@@ -307,11 +252,7 @@ export default function Sidebar({ rol, usuario }: { rol: Rol; usuario: UsuarioSe
   }
 
   const modulesForArea: NavModule[] =
-    mainAreaId === "gestion-productos"
-      ? MODULES
-      : mainAreaId === "marketing"
-        ? MARKETING_MODULES
-        : [];
+    mainAreaId === "gestion-productos" ? MODULES : [];
 
   const visibleModules: NavModule[] = modulesForArea.filter((module) => {
     if (module.href && module.permiso && puede(rol, module.permiso)) return true;

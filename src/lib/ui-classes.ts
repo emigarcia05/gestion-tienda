@@ -236,7 +236,7 @@ export const EST_VTAS_SELECT_DESGLOSE_CLASS =
 /** Píldora `.est-vtas-ordenar` (MAYOR / MENOR / ABC, o NO / SÍ del gráfico de tiempo). */
 export const EST_VTAS_ORDENAR_CLASS = "est-vtas-ordenar gap-1 [&_svg]:size-3 [&_svg]:opacity-70";
 
-/** Botón `h-8` de Cat. M.C., Cat. Montos, Gestionar Titulares y Objetivos de Marketing. */
+/** Botón `h-8` de Cat. M.C., Cat. Montos y Gestionar Titulares. */
 export const CAT_RANGO_ICON_BTN_CLASS = `${TABLE_ROW_ICON_BUTTON_FILLED_BRAND_CLASS} !size-8 max-h-8 min-h-8 min-w-8 shrink-0 !p-0`;
 
 /** Fila de configuración TRUE/FALSE (SÍ/NO) en modal: etiqueta + `Switch`. Ver `ModalSiNoChoice`. Contorno = campo (`border-input` / `--primary`). */
@@ -1210,9 +1210,6 @@ export const FLEX_COL_DIVIDE_Y_PRIMARY_25_CLASS = "flex flex-col divide-y divide
 
 /** Fila de lista con divisor inferior. */
 export const FLEX_ITEMS_CENTER_GAP_2_BORDER_B_PX_3_PY_2_LAST_CLASS = "flex items-center gap-2 border-b border-border px-3 py-2 last:border-b-0";
-
-/** Bloque fijo de calendario Marketing. */
-export const FLEX_SHRINK_0_COL_GAP_2_PX_8_PB_2_PT_2_CLASS = "flex shrink-0 flex-col gap-2 px-8 pb-2 pt-2";
 
 /** Texto medium en mayúsculas. */
 export const FONT_MEDIUM_UPPERCASE_CLASS = "font-medium uppercase";

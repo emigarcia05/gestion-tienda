@@ -54,7 +54,7 @@ export default function CatalogoFinderRow({
   selected: boolean;
   onClick?: () => void;
   mostrarAcciones: boolean;
-  /** Opcional: modal de solo lectura (p. ej. Marketing · Ideas). */
+  /** Opcional: modal de solo lectura. */
   onVer?: () => void;
   onEditar?: () => void;
   onEliminar?: () => void;

@@ -22,7 +22,7 @@ El contrato HTTP de una API externa (ARCA, WhatsApp / Meta, `OPENIA_`, Mercado P
 | Pedidos (urgente, reposición, historial, a fábrica, sobrestock) | **§3.7** |
 | Finanzas (tesorería, gastos, balance, IVA, IIBB, M.C., cobros) | **§3.8** |
 | Estadísticas VENTAS | **§3.9** |
-| Marketing | **§3.10** |
+| Marketing (eliminado) | **§3.10** + **§5** |
 | Asistente IA | **§3.11** |
 | Route Handlers internos | **§3.12** |
 | Tipos pintura / rendimientos / tintométrico | **§3.13** |
@@ -98,13 +98,13 @@ El contrato HTTP de una API externa (ARCA, WhatsApp / Meta, `OPENIA_`, Mercado P
 | Consulta Técnica | Lectura y envío: `requireConsultaTecnicaLectura`. Alta/baja de fichas de recomendación: `requireEditorConsultaTecnica`. |
 | Margen de contribución | Guardar DESC. y participación de una columna: `requireFinanzasLectura` (no solo editor). |
 
-**Todo lo demás crítico** (catálogos maestros, finanzas, marketing CRUD, competencia, lista precios, usuarios, import, scraping, WhatsApp prueba): módulo + `esEditor()`.
+**Todo lo demás crítico** (catálogos maestros, finanzas, competencia, lista precios, usuarios, import, scraping, WhatsApp prueba): módulo + `esEditor()`.
 
 #### 1.2.4 IDs Prisma
 
 | Tipo | Schema | Modelos típicos |
 |------|--------|-----------------|
-| CUID | `prismaCuidSchema` | `Proveedor`, `PedidoHistoria`, gastos, tesorería, competencia, marketing, envíos |
+| CUID | `prismaCuidSchema` | `Proveedor`, `PedidoHistoria`, gastos, tesorería, competencia, envíos |
 | UUID | `uuidSchema` | `ProdPedMerc2`, `prod_rendimientos` |
 | Mixto / seed | `prismaCuidOrUuidSchema`, `globalSucursalIdSchema`, `prismaIdSchema` | sucursales (incluye `suc_corporativo`); catálogos con UUID de backfill |
 | `cod_ext` | `listaPreciosCodExtSchema` / `listaPreciosCodExtListSchema` | `proveedores_prod_lista` |
@@ -201,7 +201,6 @@ Esquemas en `src/lib/validations/<dominio>.ts`. Comunes en `@/lib/validations/co
 | Helper | Dónde |
 |--------|--------|
 | `requireEditorFinanzas` / `requireFinanzasLectura` / `requireCargarGastoEventual` | `@/lib/actionGates.ts` |
-| `requireEditorMarketing` / `requireMarketingLectura` | idem |
 | `requireFacturacionLectura` | idem |
 | `requireEditorEstadisticas` / `requireEstadisticasLectura` | idem |
 | `requireEditorAsistenteIa` / `requireAsistenteIaLectura` | idem |
@@ -237,7 +236,7 @@ GET de estado y POST del mismo job: **mismo guard**.
 
 CRUD: `src/actions/proveedores.ts` + `proveedor.service.ts`. Mutaciones: `PERMISOS.proveedores.acciones.nuevoProveedor`. Eliminar: `deleteProveedor` (respeta FK).
 
-**`usuarios`** (Prisma `GlobalPersonal` `@@map("usuarios")`): PK `id_personal`. `id_dux` TEXT unique si informado. Alta nueva: `id_dux` opcional, no se copia el PK. `sucursal_por_defecto` + `modulos_permitidos` (ids de `MainAppAreaId`: `gestion-productos` \| `finanzas` \| `marketing` \| `area-finanzas`) + `titular_financiero` + `super_usuario`. SUPER = todos los módulos de `MAIN_APP_AREAS`; resolver con `modulosEfectivosUsuario`. Sin SUPER: ≥1 módulo. **`contrasena`**: solo hash scrypt (`src/lib/contrasena.ts`, formato `scrypt$N$r$p$salt$hash`, `timingSafeEqual`); null = sin contraseña. El cliente Prisma la omite por defecto; leerla solo en servidor y mapear a `tieneContrasena`. Restablecer / alta / update / baja: `usuarios.acceso` + editor. Baja rechazada si el nombre figura como `tesoreria_cajas.titular`. FKs de otras tablas: `personal_id` → `usuarios.id_personal`. **`vista_tablero`**: `gerente` \| `vendedor` (default `gerente`). En `/ventas`, `vendedor` oculta Ventas globales.
+**`usuarios`** (Prisma `GlobalPersonal` `@@map("usuarios")`): PK `id_personal`. `id_dux` TEXT unique si informado. Alta nueva: `id_dux` opcional, no se copia el PK. `sucursal_por_defecto` + `modulos_permitidos` (ids de `MainAppAreaId`: `gestion-productos` \| `finanzas` \| `area-finanzas`) + `titular_financiero` + `super_usuario`. SUPER = todos los módulos de `MAIN_APP_AREAS`; resolver con `modulosEfectivosUsuario`. Sin SUPER: ≥1 módulo. **`contrasena`**: solo hash scrypt (`src/lib/contrasena.ts`, formato `scrypt$N$r$p$salt$hash`, `timingSafeEqual`); null = sin contraseña. El cliente Prisma la omite por defecto; leerla solo en servidor y mapear a `tieneContrasena`. Restablecer / alta / update / baja: `usuarios.acceso` + editor. Baja rechazada si el nombre figura como `tesoreria_cajas.titular`. FKs de otras tablas: `personal_id` → `usuarios.id_personal`. **`vista_tablero`**: `gerente` \| `vendedor` (default `gerente`). En `/ventas`, `vendedor` oculta Ventas globales.
 
 **Sucursales** (`/administrador/usuarios/sucursales`): `direccion` TEXT nullable; `maps` URL http/https o null; teléfono = `whatsapp`; `horario` JSONB (`lunVie` / `sabado` / `domingo`: `cerrado` \| `corrido` \| `cortado`). Lectura `listarSucursalesCatalogo`. Mutación `actualizarSucursalCatalogoAction` / `eliminarSucursalCatalogoAction` (`usuarios.acceso` + editor; id `globalSucursalIdSchema`). No cambia `codigo`. Borrar con FK → «No se puede borrar: la sucursal está en uso.» Sin alta desde esta pantalla.
 
@@ -364,7 +363,7 @@ Vtas por Prod. `/administrador/estadisticas/ventas`; Vtas, Ptos y Cobros `/admin
 
 ### 3.10 Marketing
 
-`marketing.acceso`. CRUD + editor (`requireEditorMarketing`). Publicaciones `mkt_publi`; ideas; base multimedia; objetivos. `usada` se deriva de la publicación. No hay export a Google Sheets.
+Área eliminada. No hay pantallas `/marketing`, Actions `mkt*`, permiso `marketing.acceso` ni tablas `mkt_*`. Quien solo tenía el id `marketing` en `usuarios.modulos_permitidos` pasa a `gestion-productos`. URLs `/marketing` y `/marketing/:path*` redirigen a `/ventas`. Ver **§5**.
 
 ### 3.11 Asistente IA
 
@@ -464,6 +463,7 @@ Una cuenta. El `terminal_id` no se persiste. Entidad `MERCADOPAGO` en `cobros_en
 | `activarModoEditor` / `ADMINISTRADOR_PASSWORD` | Ingreso por usuario; rol desde módulos |
 | `entidad_obligatoria` en formas de pago | N:M opcional; `acepta_cuotas` en la forma |
 | `presupuesto_formas_pago_texto` | Snapshot `formas_pago_pdf` |
+| Área Marketing, id `marketing`, rutas `/marketing`, Actions/servicios `mkt*`, tablas `mkt_*` | Área eliminada; `/marketing` redirige a `/ventas` |
 
 **Deuda aceptada (no copiar en código nuevo):** Prisma / SQL inline en `tienda.ts`, `stock.ts`, `reposicion.ts`, `vinculos.ts`, `tiposPinturaRendimientos.ts`. Firmas tipadas (no `unknown`) en listados legacy: al tocarlas, pasar a `unknown` + Zod.
 

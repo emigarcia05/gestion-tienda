@@ -1,6 +1,6 @@
 /**
  * Áreas principales de la aplicación (macro-secciones).
- * Orden UI: **Ventas** → **Administrador** → **Fin & Cont.** → **Marketing**.
+ * Orden UI: **Ventas** → **Administrador** → **Fin & Cont.**.
  * URL = `/{área}/{módulo}/{función}` (`APP_ROUTES`): el primer segmento define el área.
  * Los ids internos se conservan por compatibilidad con `usuarios.modulos_permitidos`:
  * `gestion-productos` = Ventas, `finanzas` = Administrador, `area-finanzas` = Fin & Cont.
@@ -11,7 +11,6 @@ import { APP_ROUTES, pathnameEnPrefijo } from "@/lib/appRoutes";
 export type MainAppAreaId =
   | "gestion-productos"
   | "finanzas"
-  | "marketing"
   | "area-finanzas";
 
 interface MainAppAreaDefinition {
@@ -43,18 +42,11 @@ export const MAIN_APP_AREAS: MainAppAreaDefinition[] = [
     statusLabel: "A construir",
     href: APP_ROUTES.finanzas.hub,
   },
-  {
-    id: "marketing",
-    label: "Marketing",
-    statusLabel: "A construir",
-    href: APP_ROUTES.marketing.hub,
-  },
 ];
 
 export function getMainAppAreaIdFromPathname(pathname: string): MainAppAreaId {
   if (pathnameEnPrefijo(pathname, APP_ROUTES.administrador.hub)) return "finanzas";
   if (pathnameEnPrefijo(pathname, APP_ROUTES.finanzas.hub)) return "area-finanzas";
-  if (pathnameEnPrefijo(pathname, APP_ROUTES.marketing.hub)) return "marketing";
   return "gestion-productos";
 }
 

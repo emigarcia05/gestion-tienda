@@ -6,7 +6,6 @@
 const VENTAS = "/ventas";
 const ADMINISTRADOR = "/administrador";
 const FINANZAS = "/finanzas";
-const MARKETING = "/marketing";
 
 export const APP_ROUTES = {
   ventas: {
@@ -113,18 +112,6 @@ export const APP_ROUTES = {
     operaciones: {
       compCompras: `${FINANZAS}/operaciones/comp-compras`,
       vencGastos: `${FINANZAS}/operaciones/venc-gastos`,
-    },
-  },
-  marketing: {
-    hub: MARKETING,
-    publicaciones: {
-      calendario: `${MARKETING}/publicaciones/calendario`,
-      ideasContenido: `${MARKETING}/publicaciones/ideas-contenido`,
-      objetivos: `${MARKETING}/publicaciones/objetivos`,
-    },
-    baseMultimedia: {
-      baseMultimedia: `${MARKETING}/base-multimedia/base-multimedia`,
-      coloresMarca: `${MARKETING}/base-multimedia/colores-marca`,
     },
   },
 } as const;
@@ -335,11 +322,9 @@ export const LEGACY_ROUTE_REDIRECTS: readonly (readonly [string, string])[] = [
   ["/finanzas/posicion-iva", R.finanzas.balance.balanceIva],
   ["/finanzas/balance/posicion-iva", R.finanzas.balance.balanceIva],
 
-  // Marketing
-  ["/marketing/publicaciones", R.marketing.publicaciones.calendario],
-  ["/marketing/publicaciones/ideas", R.marketing.publicaciones.ideasContenido],
-  ["/marketing/publicaciones/objetivo", R.marketing.publicaciones.objetivos],
-  ["/marketing/base-multimedia", R.marketing.baseMultimedia.baseMultimedia],
+  // Marketing (área eliminada)
+  ["/marketing", R.ventas.hub],
+  ["/marketing/:path*", R.ventas.hub],
 ];
 
 /** `pathname` es `prefijo` o una ruta descendiente. */

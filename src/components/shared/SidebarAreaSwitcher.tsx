@@ -6,7 +6,6 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   Landmark,
   LogOut,
-  Megaphone,
   Scale,
   Store,
   User,
@@ -43,7 +42,6 @@ interface Props {
 const ICONO_MODULO: Record<MainAppAreaId, LucideIcon> = {
   "gestion-productos": Store,
   finanzas: Landmark,
-  marketing: Megaphone,
   "area-finanzas": Scale,
 };
 
@@ -68,9 +66,11 @@ export default function SidebarAreaSwitcher({ usuario }: Props) {
   const currentId = getMainAppAreaIdFromPathname(pathname);
 
   useLayoutEffect(() => {
+    /* eslint-disable react-hooks/set-state-in-effect -- el ancla del recuadro vive en el DOM del slidenav */
     setAnclaModuloGeneral(
       document.getElementById("sidebar-modulo-general-ancla")
     );
+    /* eslint-enable react-hooks/set-state-in-effect */
   }, [pathname]);
 
   function aplicarModulo(areaId: MainAppAreaId) {

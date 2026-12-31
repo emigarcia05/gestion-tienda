@@ -28,7 +28,7 @@ Lógica de negocio, persistencia y gates: `docs/BACKEND_GUIDELINES.md`. Contrato
 | IA Diseño / Asistente IA | `docs/AGENTEIA_GUIDELINES.md` |
 | Prohibido reintroducir | **§5** |
 
-`/administrador`, `/finanzas` y `/marketing` son **hubs vacíos** (panel central sin datos). `/ventas` (`/` redirige acá) muestra el **tablero** (Ventas sucursal / Ventas globales). El resto del contenido aparece al elegir una **ruta hoja** en el sidenav. Al cambiar de área: **Ventas** → `/ventas`, **Administrador** → `/administrador`, **FIN & CONT.** → `/finanzas`, **Marketing** → `/marketing`.
+`/administrador` y `/finanzas` son **hubs vacíos** (panel central sin datos). `/ventas` (`/` redirige acá) muestra el **tablero** (Ventas sucursal / Ventas globales). El resto del contenido aparece al elegir una **ruta hoja** en el sidenav. Al cambiar de área: **Ventas** → `/ventas`, **Administrador** → `/administrador`, **FIN & CONT.** → `/finanzas`.
 
 ---
 
@@ -77,7 +77,7 @@ Lógica de negocio, persistencia y gates: `docs/BACKEND_GUIDELINES.md`. Contrato
 - `contentWidth`: `default` (`max-w-7xl`) | `wide150` (Comp. Para Vta. y Comp. Para Compra) | `full` (Balance, Gastos, Flujo, Calcular Lts, Px Tintométricos, Envios).
 - El hueco encabezado → primer bloque lo pone `.contenedor-pagina-con-filtros` (`--espacio-filtros-vertical` = `1rem`). No añadir `py-4` en `children`.
 - Card envolviendo tabla: `className={cn("card-tabla-envoltorio", "flex-1")}`.
-- CFTL **sin** `filters`: Calcular Lts, Px Tintométricos (card de cálculo; acciones de editor en `actions`). Hubs vacíos: `return null`. Finder sin `FilterBar`: Gestionar Gastos (modal de Gastos), Ideas Marketing. Envios · Programados abre el wizard de alta desde el header (sin finder de página).
+- CFTL **sin** `filters`: Calcular Lts, Px Tintométricos (card de cálculo; acciones de editor en `actions`). Hubs vacíos: `return null`. Finder sin `FilterBar`: Gestionar Gastos (modal de Gastos). Envios · Programados abre el wizard de alta desde el header (sin finder de página).
 
 ### 1.2 Filtros
 
@@ -114,7 +114,7 @@ Lógica de negocio, persistencia y gates: `docs/BACKEND_GUIDELINES.md`. Contrato
 
 ### 1.5 Finder
 
-`@/components/shared/catalogo-finder/` + `CATALOGO_FINDER_*` en `ui-classes`. Columnas con header `bg-primary` (`headerVariant="finder"` default), `+` (`nuevoLado`: `end` default, `start` en Ideas), `className?` para altura en modal. Wizard Envios: `headerVariant="titulo"` **en todos los pasos**. Paso CLIENTE / DIRECCIÓN: `mostrarNuevo={false}` y CTA **Nuevo Cliente** / **Nueva Dirección**. Filas: hover editar/eliminar por default; `eliminarSiempreVisible` deja el `Trash2` fijo. En Envios · CLIENTE y DIRECCIÓN, `accionesSiempreVisibles`. Selección `CATALOGO_FINDER_ROW_SELECTED_CLASS`. `nombreAccion` opcional (Envios · DIRECCIÓN: `MapPin`). `iconoIzquierda` opcional (Envios · PINTOR: `Users`). Envios · CLIENTE: `reservarEspacioIconoIzquierda`. Envios · DIRECCIÓN: `nombreContenido` + `EnviosProyectoListadoLineas` (3 líneas). `busqueda?` queda fijo bajo el encabezado. Usos: Gestionar Gastos (5 cols, modal de Gastos), Comp. Categorías (4), Ideas (2), Envios · Crear Envío. Columna **GASTO FINAL**: la fila muestra **SUCURSAL** y **PROVEEDOR**. Al hover, `Eye` **Ver** + `Pencil` / `Trash2` (editor). **Ver** abre `VerFinBalGastoFinalModal`.
+`@/components/shared/catalogo-finder/` + `CATALOGO_FINDER_*` en `ui-classes`. Columnas con header `bg-primary` (`headerVariant="finder"` default), `+` (`nuevoLado`: `end` default), `className?` para altura en modal. Wizard Envios: `headerVariant="titulo"` **en todos los pasos**. Paso CLIENTE / DIRECCIÓN: `mostrarNuevo={false}` y CTA **Nuevo Cliente** / **Nueva Dirección**. Filas: hover editar/eliminar por default; `eliminarSiempreVisible` deja el `Trash2` fijo. En Envios · CLIENTE y DIRECCIÓN, `accionesSiempreVisibles`. Selección `CATALOGO_FINDER_ROW_SELECTED_CLASS`. `nombreAccion` opcional (Envios · DIRECCIÓN: `MapPin`). `iconoIzquierda` opcional (Envios · PINTOR: `Users`). Envios · CLIENTE: `reservarEspacioIconoIzquierda`. Envios · DIRECCIÓN: `nombreContenido` + `EnviosProyectoListadoLineas` (3 líneas). `busqueda?` queda fijo bajo el encabezado. Usos: Gestionar Gastos (5 cols, modal de Gastos), Comp. Categorías (4), Envios · Crear Envío. Columna **GASTO FINAL**: la fila muestra **SUCURSAL** y **PROVEEDOR**. Al hover, `Eye` **Ver** + `Pencil` / `Trash2` (editor). **Ver** abre `VerFinBalGastoFinalModal`.
 
 ### 1.6 Sidebar y áreas
 
@@ -125,19 +125,16 @@ SSOT: `src/lib/appRoutes.ts` (URLs), `src/lib/main-app-areas.ts`, `administracio
 | Ventas | `gestion-productos` | `/ventas` (`/` redirige acá) |
 | Administrador | `finanzas` (habilitarlo da rol `editor`) | `/administrador` |
 | FIN & CONT. | `area-finanzas` | `/finanzas` (`/area-finanzas` redirige) |
-| Marketing | `marketing` | `/marketing` |
 
-**Área por URL:** `getMainAppAreaIdFromPathname` usa solo el **primer segmento** (`/administrador` → `finanzas`, `/finanzas` → `area-finanzas`, `/marketing` → `marketing`, resto → `gestion-productos`).
+**Área por URL:** `getMainAppAreaIdFromPathname` usa solo el **primer segmento** (`/administrador` → `finanzas`, `/finanzas` → `area-finanzas`, resto → `gestion-productos`).
 
-El recuadro de **módulo general** (VENTAS / ADMINISTRADOR / FIN & CONT. / MARKETING) vive en un ancla fija al tope del slidenav. Orden SSOT: `MAIN_APP_AREAS`.
+El recuadro de **módulo general** (VENTAS / ADMINISTRADOR / FIN & CONT.) vive en un ancla fija al tope del slidenav. Orden SSOT: `MAIN_APP_AREAS`.
 
 **Ventas:** hover en el recuadro lista todos los módulos; click carga las funciones **debajo**. Si no hay módulo de ruta ni elección, el recuadro queda en el **primer** módulo visible. Logo `fuentes_logos/logo_tiendacolor_letras_blancas.png` al pie (`w-[50%]`): enlace al hub `/ventas`. Orden: **VENTAS** (Nuevo Comprobante / Facturas / Presupuestos / Clientes / Envios / Px Tintométrico / Consulta Técnica) → **COMPRAS** (Pedir Mercadería / Recep. Pendientes / Recep. Confirmadas; Tintométrico sale del menú y la ruta se conserva) → **HERRAMIENTAS** (Calculadora de Lts / Buscar Cod. Imagen / Diseñar) → **STOCK** (Control Stock, Trans. Depósitos, Movimientos). URLs en `/ventas/{módulo}/{función}` (§1.7). Rol `simple` ve estos módulos; CRUD de prompts IA solo `editor`.
 
 **FIN & CONT.** (`AdministracionAccordionNav pillars={FIN_PILLARS}`): TESORERIA → Cajas / Movimientos / Flujo De Fondos | BALANCE → Balance Mensual / Gastos / Cx Merc. Vend. / Cx Fin Cobros / Balance IVA / Balance IIBB | OPERACIONES → Comp. Compras / Venc. Gastos. Cada pilar tiene `basePath` (`/finanzas/{módulo}`).
 
 **Administrador** (`AdministracionAccordionNav`): **PRODUCTOS** (Lista Productos / Px. Listas / Px. Competencia / Comp. Para Vta.) → **PROVEEDORES** (Lista Prod. Prov. / Proveedores / Comp. Para Compra; Reglas Descuentos activa este pilar) → **COBROS & DESC.** (Descuentos / Cobros & Cajas / Cobros & Cx Financiero / Seguimiento Fiscal / Margen Contribución / Ptos. Vtas.; Descuentos `PERMISOS.descPromos.acceso`, las de cobros `PERMISOS.finanzas.acceso`) → **COMPRAS CORP.** (Pedido Reposición / Conf. Reposición / Pedidos A Fábrica) → **ESTADÍSTICAS** (Vtas por Prod. / Vtas, Ptos y Cobros / Vtas & Proyecciones) → **USU. & SUC.** (Usuarios / Sucursales) → **WHATSAPP** (Prueba; solo editor).
-
-**Marketing:** **PUBLICACIONES** (Calendario, Ideas Contenido, Objetivos) → **BASE MULTIMEDIA** (Base Multimedia, Colores Marca). Lectura libre; mutaciones `editor`.
 
 **Dock** (abajo, `mt-auto`, `gap-2`): `ImportStatusIndicator` (sin caja si no hay importación) → separador → superficie sesión (`sidebar-user-switcher-surface`) → logo. El usuario del dock (ícono `User`, nombre y debajo la sucursal) viene de la sesión del servidor (`AppShell` → `Sidebar` → `SidebarAreaSwitcher usuario`); click abre **Cerrar Sesión** (`AppModal` sm → `cerrarSesionAction` → `/ingresar`). El recuadro de módulo general lista **solo** `modulos_permitidos` y cambia de área **sin clave**. Import Excel: `ImportStatusIndicator`.
 
@@ -147,7 +144,7 @@ El recuadro de **módulo general** (VENTAS / ADMINISTRADOR / FIN & CONT. / MARKE
 
 ### 1.7 URLs
 
-**Regla:** toda función vive en `/{área}/{módulo}/{función}`, con los mismos nombres que el sidenav (kebab-case). Las carpetas de `src/app/` siguen ese árbol. **SSOT:** `APP_ROUTES` en `src/lib/appRoutes.ts`. Las constantes por dominio (`GP_ROUTES`, `FACTURACION_ROUTES`, `VTAS_COBROS_ROUTES`, `MARKETING_ROUTES`, `ESTADISTICAS_PRODUCTOS_ROUTES`, `USUARIOS_PATH`, `SUCURSALES_CATALOGO_PATH`, `DESC_PROMOS_PATH`) **derivan** de `APP_ROUTES`; no escribir literales de ruta en `revalidatePath`, `router.push` ni `href`.
+**Regla:** toda función vive en `/{área}/{módulo}/{función}`, con los mismos nombres que el sidenav (kebab-case). Las carpetas de `src/app/` siguen ese árbol. **SSOT:** `APP_ROUTES` en `src/lib/appRoutes.ts`. Las constantes por dominio (`GP_ROUTES`, `FACTURACION_ROUTES`, `VTAS_COBROS_ROUTES`, `ESTADISTICAS_PRODUCTOS_ROUTES`, `USUARIOS_PATH`, `SUCURSALES_CATALOGO_PATH`, `DESC_PROMOS_PATH`) **derivan** de `APP_ROUTES`; no escribir literales de ruta en `revalidatePath`, `router.push` ni `href`.
 
 | Área | Módulo | Funciones |
 |------|--------|-----------|
@@ -167,8 +164,6 @@ El recuadro de **módulo general** (VENTAS / ADMINISTRADOR / FIN & CONT. / MARKE
 | `/finanzas` | `tesoreria` | `cajas`, `movimientos`, `flujo-de-fondos` |
 | | `balance` | `balance-mensual`, `gastos`, `cx-merc-vend`, `cx-fin-cobros`, `balance-iva`, `balance-iibb` (`/finanzas/balance` redirige a Balance Mensual) |
 | | `operaciones` | `comp-compras`, `venc-gastos` |
-| `/marketing` | `publicaciones` | `calendario`, `ideas-contenido`, `objetivos` |
-| | `base-multimedia` | `base-multimedia`, `colores-marca` |
 
 Fuera del árbol: `/ingresar`, `/cc/{token}`, `/conductor/{token}`, `/api/...`.
 
@@ -367,10 +362,6 @@ Patrón por defecto = **§1**. Acá solo lo que un agente rompería si copia el 
 - **Seguimiento Fiscal:** matriz 2×2 (`grid grid-cols-1 gap-4 lg:grid-cols-2 lg:grid-rows-2`). Cuadrantes: BALANCE COBROS / FACTURAS · BALANCE IVA · FACTURA FISCAL OBLIGATORIA · PTOS VTAS SEGÚN TIPO FAC. & SUC. Filtro único **FECHA**. BACKEND **§3.8**.
 - **Factura · DESCUENTO** (`FacturaDescuentoModal`): toggle **DESC. POR FORMA PAGO** / **PERSONALIZADO**. En forma de pago, el clic en forma o cuota aplica y cierra. Pie **Cancelar**; PERSONALIZADO también **Aplicar**. Alto `h-[calc(100dvh-2rem)]`. Tabla compacta ACCIONES (`Eye`) | NOMBRE | DESC. | FORMA PAGO | ALCANCE. PERSONALIZADO: DESC. % y DESC. TOTAL (`soloPesosEnteros`).
 
-### Marketing
-
-SSOT `MARKETING_ROUTES`. Calendario: grilla mes + Cuadro De Mando; ícono `MktRedSocialIcon`. Ideas: Finder 2 columnas. Objetivos: 3 ejes × semanal/mensual. Base Multimedia / Colores Marca: tablas CFTL. BACKEND **§3.10**.
-
 ### Ventas · Consulta Técnica
 
 `/ventas/ventas/consulta-tecnica`. CFTL Ventas / Consulta Técnica, `contentWidth="full"`. Sidenav **VENTAS**. Sin filtros. Dos columnas (`CHAT_DOS_COLUMNAS_GRID_CLASS`). Izquierda **CONSULTAS**: `Plus` **Nueva Consulta** + historial `.consulta-historial-item`. Derecha: hilo + `.consulta-composer` (**Adjuntar** / **Enviar**). **Nueva Consulta:** paso 1 **VAS A EMPEZAR CONSULTANDO SOBRE**; paso 2 busca ítem (mín. 3 letras). Vacío = `ELEGÍ NUEVA CONSULTA.` Pantalla y gates: BACKEND **§3.17**. Cliente de texto y descarga de ficha: BACKEND_API **§4** y **§6**.
@@ -426,7 +417,7 @@ UI en `src/components/asistente-ia/`. Pasos: `ProcesoPaso`. Contratos, prompts y
 - Inventar layout “dashboard” o segunda variante de tabla.
 - Fila de botones sueltos en el header de página.
 - Etiqueta **Crear** o **Agregar** para dar de alta un elemento.
-- Recrear páginas en URLs redirigidas (`/proveedores`, `/finanzas/flujo-de-fondo`, `/ventas/ventas/px-sugeridos`, `/administrador/cobros-desc/formas-pago-presupuesto`, …).
+- Recrear páginas en URLs redirigidas (`/proveedores`, `/finanzas/flujo-de-fondo`, `/ventas/ventas/px-sugeridos`, `/administrador/cobros-desc/formas-pago-presupuesto`, `/marketing`, …).
 - Copiar el hex de Balance mensual a otras pantallas.
 - Lógica de negocio, auth o persistencia en el cliente.
 - Array u objeto (prop con default `= []`, `.map(...)` inline) en las dependencias de un `useEffect` que hace `setState`. Derivar una clave primitiva y no reasignar `[]` si ya está vacío.

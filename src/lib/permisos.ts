@@ -118,12 +118,6 @@ export const PERMISOS = {
     acceso: { simple: true, editor: true },
   },
 
-  // ─── Área /marketing ──────────────────────────────────────────────────────
-  marketing: {
-    /** Libre acceso de lectura/navegación; mutaciones CRUD siguen con `esEditor()`. */
-    acceso: { simple: true, editor: true },
-  },
-
   // ─── Módulo /ventas/ventas ────────────────────────────────────────────────────
   facturacion: {
     /** Acceso al área: leer y emitir comprobantes (sin clave de editor). */
